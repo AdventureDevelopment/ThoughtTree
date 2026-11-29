@@ -126,6 +126,12 @@
       },
       "thoughttree.domain": {
         "type": "Project"
+      },
+      "thoughttree.testing": {
+        "type": "Project",
+        "dependencies": {
+          "ThoughtTree.Domain": "[1.0.0, )"
+        }
       }
     }
   }

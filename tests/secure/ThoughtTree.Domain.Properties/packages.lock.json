@@ -138,6 +138,12 @@
         "dependencies": {
           "ThoughtTree.Domain": "[1.0.0, )"
         }
+      },
+      "thoughttree.testing": {
+        "type": "Project",
+        "dependencies": {
+          "ThoughtTree.Domain": "[1.0.0, )"
+        }
       }
     }
   }
