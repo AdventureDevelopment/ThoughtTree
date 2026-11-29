@@ -2,4 +2,3 @@
 # Protected files wait for the owner-approved rename in docs/plan/next-work.md. Remove a line once the file is renamed;
 # NameRules fails on a listed file that no longer has a one-letter name.
 
-tests/secure/ThoughtTree.Domain.Model/ReferenceModel.cs
