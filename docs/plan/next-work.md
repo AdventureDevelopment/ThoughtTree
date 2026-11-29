@@ -28,10 +28,10 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    spec change" and "Next property change"), together with S3 to S7 of `docs/reviews/2026-11-26-clean-code.md` (one
    spec helper, one tree renderer, scenarios in the class of their topic, the snapshot class name, Given/When/Then in
    the INV-11 specs; owner, 2026-11-26). Spec changes need the owner's approval (ADR-035).
-7. **Settle the open parts of "Limits of late events and large trees"** (owner, 2026-11-28; open decision in
-   `docs/architecture.md` section 9, direction set): the PF6 wording, before foundation step 2a closes (item 8), and
-   whether the notice shares the sketch of the rebuild progress. The threshold of the size hint is set when the hint is
-   built, from the spike 2 indication (no dedicated phone run, owner 2026-11-29). The sketches and the code follow.
+7. **Word PF6 for late events** (owner, 2026-11-28; open decision "Limits of late events and large trees" in
+   `docs/architecture.md` section 9, direction set): reword PF6 (section 10) after what the approach promises, before
+   foundation step 2a closes (item 8). The size hint, the notice with progress and the suggestion of a tree of its own
+   are deferred until late batches show up as a problem (owner, 2026-11-29); no sketch or code before then.
 8. **Rest of foundation step 2a**: the payload wrapper and INV-9 to INV-14, INV-13 first (same event id with different
    content), after the open decisions "Archive, content and erasure" (ADR-091), which changes what "content" means, and "Identity
    and signed events" (spike 3), which adds a signature to the wrapper;
