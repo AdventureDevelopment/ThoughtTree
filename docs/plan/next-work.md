@@ -37,19 +37,13 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
 8. **Bring the Domain in line with ADR-091** (found when ADR-091 was accepted, 2026-11-29): new specs first
    (`tests/specify`; changing existing ones needs the owner's approval, ADR-035), then `item.lifecycle-changed` and
    `tree.lifecycle-changed` in place of `item.deleted` and `item.restored`, and hiding below an archived ancestor; the
-   protected test files and the reference model change in item 11, the INV-5 check with them. Content blobs and
+   protected test files and the reference model change in item 10, the INV-5 check with them. Content blobs and
    erasure follow with the payload wrapper (item 7).
-9. **Reword "delete" in the ADRs ADR-091 does not amend** (found by the independent review when ADR-091 was accepted,
-   2026-11-29): ADR-004 (tombstoned siblings), ADR-023 (`why:`, delete conflicts), ADR-066 (the inbox "moved or
-   deleted"), ADR-077 and ADR-084 (relations of deleted items, the Relation types branch) still say "deleted"; the owner
-   decides whether ADR-091 amends them and whether the Relation types branch may be archived (the UX texts now say the
-   inbox and, by ADR-082, the Tags branch cannot be archived; owner, 2026-11-29). Then the decided row "Tags and relation
-   types as items" and "Marker events and older apps" in `docs/architecture.md` follow.
-10. **Decide where doc comments stay** (owner, 2026-11-26, after the clean-code review): the owner wants code readable at
+9. **Decide where doc comments stay** (owner, 2026-11-26, after the clean-code review): the owner wants code readable at
    first glance and finds summaries clutter. Open: summaries in spec classes, secure tests and `src/`; what carries the
    ADR and INV links instead (traits, an attribute, `applies_to`); timing open. The clean-code review's H1 (summary
    check) and S2 (spec summaries) depend on it.
-11. **One approved sweep over the protected test files** (owner, 2026-11-26): write out the one-letter names in
+10. **One approved sweep over the protected test files** (owner, 2026-11-26): write out the one-letter names in
    `tests/specify/**` and the reference model (the files left in `eng/pending-renames.txt`, AGENTS.md section 4b), and
    turn `Item.Deleted` into the state `Lifecycle { Live, Archived }` (owner, 2026-11-27; the event types are renamed
    with ADR-091), changed through one method per value instead of
@@ -57,10 +51,10 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    model also (owner, 2026-11-26): `sb` written out, `IdOrNone` without `id.Value.Value`, `Quote` without its unreachable
    `null` branch, the `Report` field `Item` named `ItemId`; better names only, no restructuring towards the Domain's
    code, so the referee stays independent (ADR-035). Needs the owner's approval before it starts (ADR-035).
-12. **Sketch: archived trees page** (owner, 2026-11-28; ADR-091, "Archive, content and erasure" in
+11. **Sketch: archived trees page** (owner, 2026-11-28; ADR-091, "Archive, content and erasure" in
    `docs/architecture.md` section 9): More › Trees › Archived trees…, with restoring a tree (ADR-064), and where a tree is archived: the tree's ⋯ in D-119 has no Archive yet (found by the independent review, 2026-11-29). Before release 1,
    not needed for the first preview deployment.
-13. **Sketch: restore view** (ADR-091, "Archive, content and erasure" in
+12. **Sketch: restore view** (ADR-091, "Archive, content and erasure" in
    `docs/architecture.md` section 9; found by the independent review, 2026-11-28): the list of archived items
    with Restore and Erase permanently (ADR-064). Before release 1, not needed for the first preview deployment; the question
    before erasing needs no sketch (owner, 2026-11-28).
