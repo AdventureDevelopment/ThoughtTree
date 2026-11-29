@@ -5,7 +5,7 @@ Read this first. Rules carry their ADR id in brackets; the ADR has the detail an
 ## 1. What this is and where truth lives
 
 - ThoughtTree is a hierarchical note-taking PWA for structuring thoughts as an outline tree (touch-first; phone, tablet, desktop).
-- Blazor WebAssembly client in C# on .NET 10 [ADR-001, architecture.md section 2]; ASP.NET Core sync server later; one language throughout.
+- Blazor WebAssembly client in C# on .NET 11 [ADR-001, architecture.md section 2]; ASP.NET Core sync server later; one language throughout.
 - Offline-first, standalone-first: a device works with no server and no account [ADR-008]. Event sourcing: the tree is a projection of an immutable event log [ADR-002].
 - End-to-end encrypted: the server only relays ciphertext [ADR-015, ADR-030].
 - Built largely by AI coding agents; the test harness is the specification you work towards [architecture.md section 8].
@@ -171,7 +171,7 @@ Run from the repository root; every command was run when it was written down. Do
 | Tests of one ADR | `dotnet test --filter "ADR=ADR-0xx"` [docs/adr/README.md] |
 | Inner loop (area being changed) | `dotnet test tests/<intent>/<Project>` for the area (for example `tests/specify/ThoughtTree.Domain.Specs`), plus `dotnet test tests/secure/ThoughtTree.Architecture.Rules` (about 15 seconds) |
 | Compile the Bicep templates [ADR-046] | `bicep build infra/main.bicep`, `bicep build infra/bootstrap/bootstrap.bicep`, `bicep build-params infra/test.bicepparam`, `bicep build-params infra/production.bicepparam`, `bicep build-params infra/preview.bicepparam` (standalone Bicep CLI; on GitHub the workflow `infra-check.yml` runs the same with `az bicep`, outside the gate because it downloads the Bicep CLI) |
-| Branch check | `eng/branch-check.sh` (the steps of `.github/workflows/checks.yml`; writes the verify report to `tests/secure/ThoughtTree.Architecture.Rules/bin/Release/net10.0/verify-report.md`) |
+| Branch check | `eng/branch-check.sh` (the steps of `.github/workflows/checks.yml`; writes the verify report to `tests/secure/ThoughtTree.Architecture.Rules/bin/Release/net11.0/verify-report.md`) |
 | Push gate | `eng/branch-check.sh`, then the protected-data diffs in `.github/workflows/push-gate.yml`; its other parts are not in place yet (listed in that file) |
 | Mutation tests (changed Domain code) | `dotnet tool restore`, then in `src/ThoughtTree.Domain`: `dotnet stryker --since:origin/main` (changed code; config in `stryker-config.json` there, fails below 80 %), or `dotnet stryker` for all Domain code (about 2 minutes) |
 | Complexity checks (PF6: replay, wide parent, projector, sync batch at 1,000, 10,000 and 100,000 events) | `dotnet test tests/secure/ThoughtTree.Domain.Budgets` (about 40 seconds; only growth against a reference is checked) |

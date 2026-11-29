@@ -13,4 +13,4 @@ for intent in Specify Secure Confirm; do
   echo "== Tests: $intent"
   dotnet test ThoughtTree.slnx --no-build --configuration Release --filter "Intent=$intent"
 done
-echo "== Verify report: tests/secure/ThoughtTree.Architecture.Rules/bin/Release/net10.0/verify-report.md"
+echo "== Verify report: tests/secure/ThoughtTree.Architecture.Rules/bin/Release/net11.0/verify-report.md"

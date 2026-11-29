@@ -42,7 +42,7 @@ ThoughtTree is a hierarchical note-taking Progressive Web App for structuring th
 
 ## 2. Constraints
 
-- Technology: C# on .NET 10 (the current long-term support release, pinned in `global.json`), Blazor WebAssembly as PWA, ASP.NET Core with SignalR on the server
+- Technology: C# 15 on .NET 11 (a standard-term support release, supported until 2028-11-14, the same day as .NET 10 LTS; owner decision 2026-11-29, for C# 15 union types; pinned in `global.json`), Blazor WebAssembly as PWA, ASP.NET Core with SignalR on the server
 - Must work offline; network is optional and intermittent
 - Source control: GitHub repository `AdventureDevelopment/ThoughtTree`, private until the first release, public from then on
 - Licence: Apache 2.0 for the whole repository; the name "ThoughtTree" is not licensed

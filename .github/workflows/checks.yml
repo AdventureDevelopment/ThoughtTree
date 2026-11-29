@@ -54,7 +54,7 @@ jobs:
       - name: Report verify filters without tests
         if: always()
         run: |
-          report=tests/secure/ThoughtTree.Architecture.Rules/bin/Release/net10.0/verify-report.md
+          report=tests/secure/ThoughtTree.Architecture.Rules/bin/Release/net11.0/verify-report.md
           if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi
 
       - name: Not yet in place in the branch check
