@@ -39,9 +39,7 @@ public sealed record Projector
             AppliedInAgreedOrder = this.AppliedInAgreedOrder.Insert(position, treeEvent),
         };
 
-        return position == this.AppliedInAgreedOrder.Count
-            ? withEvent.ApplyFrom(position, this.Tree)
-            : withEvent.RewindTo(this.Checkpoints.FindLast(kept => kept.Position <= position)!);
+        return this.Rebuilt(withEvent, position);
     }
 
     /// <summary>Rebuilds once, from the earliest new event, however many of the events arrive late.</summary>
@@ -60,17 +58,19 @@ public sealed record Projector
         }
 
         var earliestNew = applied.BinarySearch(newEvents[0], EventKey.AgreedOrder);
-        var allArriveAfterEverythingApplied = earliestNew == this.AppliedInAgreedOrder.Count;
         var withEvents = this with
         {
             Ids = this.Ids.Union(newEvents.Select(treeEvent => treeEvent.EventId)),
             AppliedInAgreedOrder = applied,
         };
 
-        return allArriveAfterEverythingApplied
-            ? withEvents.ApplyFrom(earliestNew, this.Tree)
-            : withEvents.RewindTo(this.Checkpoints.FindLast(kept => kept.Position <= earliestNew)!);
+        return this.Rebuilt(withEvents, earliestNew);
     }
+
+    private Projector Rebuilt(Projector withNewEvents, int earliestNew) =>
+        earliestNew == this.AppliedInAgreedOrder.Count
+            ? withNewEvents.ApplyFrom(earliestNew, this.Tree)
+            : withNewEvents.RewindTo(this.Checkpoints.FindLast(kept => kept.Position <= earliestNew)!);
 
     private Projector RewindTo(Checkpoint checkpoint) =>
         (this with { Checkpoints = this.Checkpoints.RemoveAll(later => later.Position > checkpoint.Position) })

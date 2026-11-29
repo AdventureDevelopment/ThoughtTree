@@ -10,99 +10,99 @@ public static class Projection
             .Order(EventKey.AgreedOrder)
             .ToList();
 
-        var tree = Tree.Empty.ToBuilder();
+        var builder = Tree.Empty.ToBuilder();
         foreach (var treeEvent in ordered)
         {
-            Apply(tree, treeEvent);
+            Apply(builder, treeEvent);
         }
 
-        return tree.ToImmutable();
+        return builder.ToImmutable();
     }
 
-    internal static void Apply(TreeBuilder tree, TreeEvent treeEvent)
+    internal static void Apply(TreeBuilder builder, TreeEvent treeEvent)
     {
-        if (treeEvent is ItemEvent { ItemId: var id } and not ItemCreated && !tree.Contains(id))
+        if (treeEvent is ItemEvent { ItemId: var id } and not ItemCreated && !builder.Contains(id))
         {
-            tree.AddAnomaly(AnomalyKind.UnknownItem, treeEvent, id);
+            builder.AddAnomaly(AnomalyKind.UnknownItem, treeEvent, id);
             return;
         }
 
         switch (treeEvent)
         {
-            case ItemCreated created when tree.Contains(created.ItemId):
-                tree.AddAnomaly(AnomalyKind.DuplicateCreate, treeEvent, created.ItemId);
+            case ItemCreated created when builder.Contains(created.ItemId):
+                builder.AddAnomaly(AnomalyKind.DuplicateCreate, treeEvent, created.ItemId);
                 break;
             case ItemCreated created:
-                CreateWithFallbackPlace(tree, created);
+                CreateWithFallbackPlace(builder, created);
                 break;
             case ItemTitleChanged { Title: { } title } titleChanged:
-                tree.SetItem(tree[titleChanged.ItemId].WithTitle(title));
+                builder.SetItem(builder[titleChanged.ItemId].WithTitle(title));
                 break;
             case ItemTitleChanged:
                 break;
             case ItemNoteChanged { Note: { } note } noteChanged:
-                tree.SetItem(tree[noteChanged.ItemId].WithNote(note));
+                builder.SetItem(builder[noteChanged.ItemId].WithNote(note));
                 break;
             case ItemNoteChanged:
                 break;
             case ItemMoved moved:
-                MoveUnlessImpossible(tree, moved);
+                MoveUnlessImpossible(builder, moved);
                 break;
             case ItemDeleted deleted:
-                tree.SetItem(tree[deleted.ItemId].WithDeleted(true));
+                builder.SetItem(builder[deleted.ItemId].WithDeleted(true));
                 break;
             case ItemRestored restored:
-                tree.SetItem(tree[restored.ItemId].WithDeleted(false));
+                builder.SetItem(builder[restored.ItemId].WithDeleted(false));
                 break;
             default:
-                tree.AddAnomaly(AnomalyKind.UnknownEventType, treeEvent, null);
+                builder.AddAnomaly(AnomalyKind.UnknownEventType, treeEvent, null);
                 break;
         }
     }
 
-    private static void CreateWithFallbackPlace(TreeBuilder tree, ItemCreated created)
+    private static void CreateWithFallbackPlace(TreeBuilder builder, ItemCreated created)
     {
         var parent = created.ParentId;
-        if (tree.IsUnknownParent(parent))
+        if (builder.IsUnknownParent(parent))
         {
-            tree.AddAnomaly(AnomalyKind.UnknownParent, created, created.ItemId);
+            builder.AddAnomaly(AnomalyKind.UnknownParent, created, created.ItemId);
             parent = null;
         }
 
         var after = created.AfterItemId;
-        if (tree.IsUnusableAfter(after, created.ItemId))
+        if (builder.IsUnusableAfter(after, created.ItemId))
         {
-            tree.AddAnomaly(AnomalyKind.UnknownAfter, created, created.ItemId);
+            builder.AddAnomaly(AnomalyKind.UnknownAfter, created, created.ItemId);
             after = null;
         }
 
-        tree.SetItem(new Item(created.ItemId, created.Title ?? default, created.Note ?? default).WithParent(parent));
-        tree.InsertChild(parent, created.ItemId, after);
+        builder.SetItem(new Item(created.ItemId, created.Title ?? default, created.Note ?? default).WithParent(parent));
+        builder.InsertChild(parent, created.ItemId, after);
     }
 
-    private static void MoveUnlessImpossible(TreeBuilder tree, ItemMoved moved)
+    private static void MoveUnlessImpossible(TreeBuilder builder, ItemMoved moved)
     {
-        if (tree.IsUnknownParent(moved.ParentId))
+        if (builder.IsUnknownParent(moved.ParentId))
         {
-            tree.AddAnomaly(AnomalyKind.UnknownParent, moved, moved.ItemId);
+            builder.AddAnomaly(AnomalyKind.UnknownParent, moved, moved.ItemId);
             return;
         }
 
-        if (tree.IsUnusableAfter(moved.AfterItemId, moved.ItemId))
+        if (builder.IsUnusableAfter(moved.AfterItemId, moved.ItemId))
         {
-            tree.AddAnomaly(AnomalyKind.UnknownAfter, moved, moved.ItemId);
+            builder.AddAnomaly(AnomalyKind.UnknownAfter, moved, moved.ItemId);
             return;
         }
 
-        if (moved.ParentId is { } target && tree.IsSameOrDescendant(target, moved.ItemId))
+        if (moved.ParentId is { } target && builder.IsSameOrDescendant(target, moved.ItemId))
         {
-            tree.AddAnomaly(AnomalyKind.Cycle, moved, moved.ItemId);
+            builder.AddAnomaly(AnomalyKind.Cycle, moved, moved.ItemId);
             return;
         }
 
-        var item = tree[moved.ItemId].WithParent(moved.ParentId);
-        tree.RemoveChild(moved.ItemId);
-        tree.SetItem(item);
-        tree.InsertChild(moved.ParentId, moved.ItemId, moved.AfterItemId);
+        var item = builder[moved.ItemId].WithParent(moved.ParentId);
+        builder.RemoveChild(moved.ItemId);
+        builder.SetItem(item);
+        builder.InsertChild(moved.ParentId, moved.ItemId, moved.AfterItemId);
     }
 }

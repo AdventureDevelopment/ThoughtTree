@@ -6,10 +6,6 @@ namespace ThoughtTree.Domain.Outline;
 /// <summary>The tree as a projection of the event log, immutable (ADR-002); <see cref="TreeBuilder"/> makes the changes.</summary>
 public sealed record Tree
 {
-    private Tree()
-    {
-    }
-
     internal Tree(
         ImmutableDictionary<ItemId, Item> items,
         ItemId? firstTopLevel,
@@ -26,22 +22,28 @@ public sealed record Tree
         this.Reports = reports;
     }
 
-    public static Tree Empty { get; } = new();
+    public static Tree Empty { get; } = new(
+        ImmutableDictionary<ItemId, Item>.Empty,
+        null,
+        ImmutableDictionary<ItemId, ItemId>.Empty,
+        ImmutableDictionary<ItemId, ItemId>.Empty,
+        ImmutableDictionary<ItemId, ItemId>.Empty,
+        []);
 
-    internal ImmutableDictionary<ItemId, Item> Items { get; private init; } = ImmutableDictionary<ItemId, Item>.Empty;
+    internal ImmutableDictionary<ItemId, Item> Items { get; }
 
-    internal ItemId? FirstTopLevel { get; private init; }
+    internal ItemId? FirstTopLevel { get; }
 
-    internal ImmutableDictionary<ItemId, ItemId> FirstChild { get; private init; } = ImmutableDictionary<ItemId, ItemId>.Empty;
+    internal ImmutableDictionary<ItemId, ItemId> FirstChild { get; }
 
-    internal ImmutableDictionary<ItemId, ItemId> NextSibling { get; private init; } = ImmutableDictionary<ItemId, ItemId>.Empty;
+    internal ImmutableDictionary<ItemId, ItemId> NextSibling { get; }
 
-    internal ImmutableDictionary<ItemId, ItemId> PreviousSibling { get; private init; } = ImmutableDictionary<ItemId, ItemId>.Empty;
+    internal ImmutableDictionary<ItemId, ItemId> PreviousSibling { get; }
 
     /// <summary>Grouped by item id, those without an item last; agreed order inside a group (model rules 18, 19).</summary>
     public IReadOnlyList<Anomaly> Anomalies => this.Reports;
 
-    internal ImmutableList<Anomaly> Reports { get; private init; } = [];
+    internal ImmutableList<Anomaly> Reports { get; }
 
     /// <summary>Deleted items included (INV-5).</summary>
     public IReadOnlyCollection<Item> AllItems => new ItemCollection(this.Items);
