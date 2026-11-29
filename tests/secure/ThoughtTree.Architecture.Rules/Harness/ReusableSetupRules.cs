@@ -15,14 +15,14 @@ public sealed class ReusableSetupRules
     [Fact]
     public void Every_listed_part_of_the_reusable_setup_exists()
     {
-        EntriesOf(ReusableSetup).Where(path => !File.Exists(Repository.PathOf(path)) && !Directory.Exists(Repository.PathOf(path)))
+        Repository.ListedLines(ReusableSetup).Where(path => !File.Exists(Repository.PathOf(path)) && !Directory.Exists(Repository.PathOf(path)))
             .ToList().ShouldBeEmpty($"remove or fix stale lines in {ReusableSetup}");
     }
 
     [Fact]
     public void No_part_of_the_reusable_setup_uses_a_domain_term()
     {
-        var terms = TermPattern(EntriesOf(DomainTerms));
+        var terms = TermPattern(Repository.ListedLines(DomainTerms));
         var offenders = ReusableFiles()
             .SelectMany(file => File.ReadLines(file).Select((line, index) => (File: file, Line: index + 1, Text: line)))
             .Where(numberedLine => terms.IsMatch(numberedLine.Text))
@@ -41,14 +41,10 @@ public sealed class ReusableSetupRules
         TermPattern(["Widget"]).IsMatch(text).ShouldBe(found);
     }
 
-    private static Regex TermPattern(IEnumerable<string> terms) =>
-        new($@"\b({string.Join('|', terms.Select(Regex.Escape))})\b", RegexOptions.CultureInvariant);
-
-    private static IEnumerable<string> EntriesOf(string list) =>
-        File.ReadAllLines(Repository.PathOf(list)).Select(line => line.Trim()).Where(line => line.Length > 0 && !line.StartsWith('#'));
+    private static Regex TermPattern(IEnumerable<string> terms) => WholeWords.Matching(terms);
 
     private static IEnumerable<string> ReusableFiles() =>
-        EntriesOf(ReusableSetup).SelectMany(entry => entry.EndsWith('/')
+        Repository.ListedLines(ReusableSetup).SelectMany(entry => entry.EndsWith('/')
             ? Directory.EnumerateFiles(Repository.PathOf(entry), "*", SearchOption.AllDirectories).Where(file => !IsSkipped(file))
             : [Repository.PathOf(entry)]);
 

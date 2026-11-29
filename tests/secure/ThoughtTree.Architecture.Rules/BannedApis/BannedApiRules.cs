@@ -185,9 +185,7 @@ public sealed class BannedApiRules
         }
         """;
 
-    private static IEnumerable<string> Lines(string file) => File.ReadAllLines(Repository.PathOf("src", file))
-        .Select(line => line.Trim())
-        .Where(line => line.Length > 0 && !line.StartsWith('#'));
+    private static IEnumerable<string> Lines(string file) => Repository.ListedLines("src", file);
 
     private static BannedSymbolFile[] FilesOf(params string[] files) =>
         [.. files.Select(file => BannedSymbolFile.FromDisk(Repository.PathOf("src", file)))];

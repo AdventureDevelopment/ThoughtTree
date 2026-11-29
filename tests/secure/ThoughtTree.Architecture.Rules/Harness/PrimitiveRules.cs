@@ -103,9 +103,7 @@ public sealed class PrimitiveRules
         type.IsValueType && type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Length == 1;
 
     private static IEnumerable<string> Approved() =>
-        File.ReadAllLines(Repository.PathOf(ApprovedList))
-            .Select(line => line.Split('#', 2)[0].Trim())
-            .Where(line => line.Length > 0);
+        Repository.ListedLines(ApprovedList).Select(line => line.Split('#', 2)[0].Trim());
 
     public sealed class SampleWithPrimitives(string name)
     {

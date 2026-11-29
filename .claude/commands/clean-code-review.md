@@ -4,7 +4,9 @@ description: Start one independent clean-code review of the last finished work i
 
 Start one reviewer session (create_session) on this repository and branch, same permission mode as yours, never plan
 mode. One reviewer at a time; do no review work yourself. Scope: $ARGUMENTS if given (a commit range), otherwise the
-commits of the last finished work item. Send the reviewer this brief, with the scope filled in:
+commits of the last finished work item. If the scope changes only `spikes/` and `docs/`, leave the spike code out of
+the scope and give the reviewer the yardstick of the prose rule in AGENTS.md section 4b and the contradictions between
+the ADRs, `docs/architecture.md` and AGENTS.md instead of the code emphasis below (owner, 2026-11-29). Send the reviewer this brief, with the scope filled in:
 
 - Read AGENTS.md, `docs/adr/README.md` and every `Accepted` ADR whose `applies_to` matches a file in the scope.
 - Review the code, specifications and tests changed in the scope; read the whole branch as context.

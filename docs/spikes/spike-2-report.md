@@ -1,6 +1,6 @@
 # Spike 2 report: content blobs and replay speed
 
-Brief and decision rule: `docs/plan/next-work.md`, item "Spike 2: content blobs and replay speed" (owner, 2026-11-27): blobs go ahead if (2) or (3) stays within about 10 to 20 % of (1) on the phone; otherwise (4) decides, as a UX question for the owner. Blob shape: ADR-091 "Content" (Proposed). Code: `spikes/spike-2/` (disposable, outside `src/` and the gate). Raw results: `docs/spikes/spike-2/data/results/`.
+Brief and decision rule: former next-work item "Spike 2: content blobs and replay speed" (owner, 2026-11-27): blobs go ahead if (2) or (3) stays within about 10 to 20 % of (1) on the phone; otherwise (4) decides, as a UX question for the owner. Blob shape: ADR-091 "Content" (accepted 2026-11-29). Code: `spikes/spike-2/` (disposable, outside `src/` and the gate). Raw results: `docs/spikes/spike-2/data/results/`.
 
 **Status, 2026-11-29.** Desktop measured by the agent in headless Chromium 158, AOT (the release build) and interpreted, plus CPU throttling 4x as phone fallback (2026-11-28). Phone and tablet measured by the owner in Chrome 158, AOT, 3 rounds each through the on-device runner (2026-11-29): the Fairphone 5 (8 GB) and a Samsung tablet (4 GB, Android 10). Firefox and Safari are not measured; section 3 keeps the estimate made before these runs. This report recommends; the owner decides.
 
@@ -10,9 +10,9 @@ Brief and decision rule: `docs/plan/next-work.md`, item "Spike 2: content blobs 
 - **Phone (measured, Fairphone 5, Chrome, AOT, 3 rounds):** (1) 2.44 s, (2) 2.48 s (**+1 %**), (3) 2.50 s (**+2 %**); the tree without text 2.16 s (-12 %). Spread over the 3 rounds: (1) 2.34 to 2.55 s, (2) 2.45 to 2.49 s, (3) 2.43 to 2.54 s, so the cases overlap.
 - **Tablet (measured, Samsung, 4 GB, Chrome, AOT, 3 rounds):** (1) 2.60 s, (2) 2.70 s (**+4 %**), (3) 2.88 s (**+11 %**); the tree without text 2.22 s (-15 %). Spread over the 3 rounds: (1) 2.55 to 2.71 s, (2) 2.47 to 2.79 s, (3) 2.65 to 2.94 s. Of the 0.28 s that (3) adds, reading the blocks accounts for 81 ms and is the noisiest part (365 to 591 ms between rounds); joining the blobs adds 68 ms. The fastest rounds differ by +4 % for (3).
 - **Reading:** both stay inside "about 10 to 20 %" in every configuration measured. On the phone, which the rule names, both stay inside 10 % even read strictly; on the tablet (3) is at +11 % by median and +4 % by the fastest round, (2) at +4 %. So the rule is met, and (4) is not needed as a fallback. It is still worth having, at no replay cost: the tree without text shows 10 to 15 % sooner.
-- **Owner decision, 2026-11-29:** content blobs go ahead with layout (3); a smaller first bucket for blobs is to be proposed as a change of ADR-087; Safari is measured before release 1 fixes the stored formats (`docs/plan/next-work.md`, ADR-091).
+- **Owner decision, 2026-11-29:** content blobs go ahead with layout (3), padded from 256 B (ADR-087, section 8); Safari is measured before release 1 fixes the stored formats (`docs/plan/next-work.md`, ADR-091).
 - **Recommendation:** go ahead with content blobs, with layout (3), separate event and content blocks. On replay it costs about 1 point more than (2) on the phone, 4 on the desktop and 7 on the tablet (by median, inside the run spread), and it makes erasing about 2 times cheaper on the phone, 2.7 times on the tablet and 2.5 to 4 times on the desktop, because event blocks never change. Safari still has no reference at all.
-- **Costs that come with blobs:** stored size +30 to +33 % (blob padding: 10.7 MB of text padded to 43.8 MB, +310 %); sync batch +53 % on the wire and 1.4 to 1.5 times the time to save, on the phone 360 against 243 ms, on the tablet 569 against 399 ms (section 4).
+- **Costs that come with blobs:** stored size +30 to +33 % (blob padding: 10.7 MB of text padded to 43.8 MB, +310 %); sync batch +53 % on the wire and 1.4 to 1.5 times the time to save, on the phone 360 against 243 ms, on the tablet 569 against 399 ms (section 4). With the first bucket of 256 B for blobs (ADR-087), the stored size of (3) drops to +20 % and the sync batch to +29 % (section 8).
 
 ## 2. Measured (generated)
 
@@ -145,7 +145,7 @@ Made on 2026-11-28, before the phone run, and kept as it was. Against the Fairph
 - **(6) sync batch of 1,000 events.**
   - **Bytes on the wire:** 725 blobs are added, 1.10 MB against 0.72 MB (+53 %). Almost all of it is blob padding: a title of about 60 bytes is padded to 512 bytes.
   - **Saving** (serialise, pad, encrypt, store; the acknowledgement): 150 ms against 99 ms on the desktop, and 277 against 202 ms at 4x. The block follows in 7 to 21 ms.
-- **Stored size.** (1) 125 MB, (2) 163 MB (+30 %), (3) 166 MB (+33 %), counting ciphertext, nonces and ids. Without text, event envelopes shrink from 64.2 to 52.5 MB padded: most still fill the 512 B bucket. The blobs add 49 MB for 10.7 MB of text. A smaller first bucket for blobs (for example 128 or 256 B) would cut most of it. That is an ADR-087 question for the owner, not measured here.
+- **Stored size.** (1) 125 MB, (2) 163 MB (+30 %), (3) 166 MB (+33 %), counting ciphertext, nonces and ids. Without text, event envelopes shrink from 64.2 to 52.5 MB padded: most still fill the 512 B bucket. The blobs add 49 MB for 10.7 MB of text. A smaller first bucket for blobs cuts most of it: section 8 computes 128 and 256 B with the same dataset.
 
 ## 5. Owner runs on the devices
 
@@ -175,7 +175,7 @@ What is lost without a computer is the same as in spike 1: no forced browser res
   - **(1)** Event envelopes with the text inside, plus local blocks of 1,000 events (ADR-086).
   - **(2)** Event envelopes without text, one blob per event that carries text (72,496 of 100,000), and blocks whose lines carry the event and its text.
   - **(3)** The same envelopes and blobs, plus event blocks without text and content blocks aligned to the same 1,000-event ranges.
-- **Blobs** take their id from the event id (spike choice: the event id's second group set to `00cb`). Each has its own random nonce, is padded to the ADR-087 buckets and is encrypted with the tree key through a non-extractable handle. Its additional data is the context label, version, `KeyId`, blob id and account id. Blocks are padded to a multiple of 16 KiB, with the additional data of ADR-086.
+- **Blobs** take their id from the event id (spike choice: the event id's second group set to `00cb`). Each has its own random nonce, is padded to the event payload buckets of ADR-087 (from 512 B) and is encrypted with the tree key through a non-extractable handle. Its additional data is the context label, version, `KeyId`, blob id and account id. Blocks are padded to a multiple of 16 KiB, with the additional data of ADR-086.
 - **Scenarios:**
   - Replays (1) to (3), each in chunks of 10 blocks, with one Web Crypto call per block in parallel.
   - (4): the structure from event blocks, the visible text from single blobs, the rest from content blocks.
@@ -198,3 +198,38 @@ Run from `spikes/spike-2`. Toolchain: .NET SDK 10.0.404 with `dotnet workload in
 | Desktop series (writes the setup into a persistent profile on first use) | `node harness/run.mjs --build aot --runs 10`, `node harness/run.mjs --build aot --runs 10 --throttle 4`, `node harness/run.mjs --build interpreted --runs 5` |
 | Device site and its flow in emulated Chromium under the site's CSP | `harness/publish-device.sh`, then `node harness/device-e2e.mjs` |
 | Tables of sections 2 and 3 | `node harness/summarise.mjs`, `node harness/estimate.mjs` |
+| Blob buckets of section 8 (no browser; .NET 10 runtime, or `DOTNET_ROLL_FORWARD=Major` with a later one) | `dotnet run --project BucketSizes -c Release` |
+
+## 8. Smaller first buckets for content blobs
+
+Brief (owner, 2026-11-29): measure stored size and sync bytes for first buckets of 128 and 256 B, and weigh what finer sizes reveal. **Owner decision, 2026-11-29: the row "256", a first bucket of 256 B for blobs, no 128 B bucket; event payloads keep 512 B ([ADR-087](../adr/ADR-087-stored-size-limits.md)).** The agent had proposed 128 and 256 B; the rows below were the options. Computed on 2026-11-29 by `spikes/spike-2/BucketSizes` with spike 2's dataset (spike 1's 100,000 events, checksum checked) and the byte count of the setup run; local blocks from `desktop-chromium-aot.json`. For 512 B it gives the numbers of section 2 to the byte (blobs 49,053,360 B stored). Only the blob buckets change; event envelopes keep ADR-087's buckets. Sizes only: the time to save a sync batch was not measured again.
+
+| Blob buckets below 512 B | Blobs padded | Blob padding overhead | Total stored, layout (3) | Against (1) | Sync batch on the wire | Against (1) | Blobs in the first bucket | Bits a blob's size reveals |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| none (512 B, as before ADR-092) | 43.8 MB | +310 % | 166.2 MB | +33 % | 1098 kB | +53 % | 95 % | 0.38 |
+| 256 | 27.1 MB | +154 % | 149.5 MB | +20 % | 931 kB | +29 % | 90 % | 0.66 |
+| 128, 256 | 19.1 MB | +79 % | 141.5 MB | +13 % | 851 kB | +18 % | 86 % | 0.89 |
+| 128, no 256 | 19.8 MB | +86 % | 142.2 MB | +14 % | 858 kB | +19 % | 86 % | 0.80 |
+| 64, 128, 256 (for comparison) | 15.8 MB | +48 % | 138.2 MB | +11 % | 818 kB | +14 % | 71 % | 1.48 |
+
+Layout (1), text in events: 125.1 MB stored, sync batch 719 kB. "Bits a blob's size reveals": the entropy of the padded sizes over all 72,496 blobs, that is how much the server learns on average about one blob from its size.
+
+**Which text lands in which bucket** (blob plaintext is the JSON of the content, `{"title":"…"}` adds 12 bytes, padding one more):
+
+| Event that carries the text | Blobs | Median plaintext | 64 B | 128 B | 256 B | 512 B | 1 KiB | larger |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| item.title-changed | 45,987 | 42 B | 88 % | 12 % | 0 % | 0 % | 0 % | 0 % |
+| item.note-changed | 16,000 | 100 B | 30 % | 22 % | 11 % | 17 % | 6 % | 13 % |
+| item.created | 10,000 | 58 B | 56 % | 21 % | 7 % | 8 % | 2 % | 5 % |
+| relation.note-changed | 500 | 143 B | 17 % | 29 % | 53 % | 1 % | 0 % | 0 % |
+| relation-type.set, device.joined | 9 | 25 to 54 B | 100 % | 0 % | 0 % | 0 % | 0 % | 0 % |
+
+**What finer sizes reveal about text length.**
+- **512 B (before ADR-092):** 95 % of the blobs look alike; the size says only "up to about 500 bytes of text" or, above, the length within a factor of two.
+- **256 B:** a blob of 256 B holds up to about 240 bytes of text: every title and about 60 % of the notes. Beyond that the server learns "between about 240 and 500 bytes".
+- **128 and 256 B:** a blob of 128 B holds up to about 115 bytes of text: every title of the dataset, and half of the notes, look alike. The server can tell text of title length from a longer note; it cannot tell a title from a short note, and it learns nothing of the content.
+- **64 B (for comparison only):** would also split short titles from long ones (1.48 bits), so it shows title lengths; the saving over 128 B is small (138.2 against 141.5 MB).
+- **Context the server has anyway:** the blob id is derived from the event id, so the server pairs a blob's size with its event's time and envelope size. The event's own size says little: event payloads without text are 372 B in the median and at most 525 B, none below 256 B, so almost all fill ADR-087's 512 B bucket. Above 512 B, ADR-087 already reveals the length within a factor of two; a first bucket of 256 B keeps that factor at the short end; 128 B would too.
+- **Limits of the dataset:** the text is spike 1's generator text (titles 42 B in the median), not real notes. Real titles in languages with multi-byte characters are longer in bytes and move up one bucket sooner.
+- **Changing the list later:** a reader strips the padding by its marker byte, so stored blobs stay readable under any bucket list. A change after release 1 would still show the server which app version wrote a blob, so the list is fixed with the stored formats.
+
