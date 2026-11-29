@@ -6,6 +6,8 @@ applies_to: `src/ThoughtTree.Contracts/**`, `src/ThoughtTree.Client*/**`
 
 Amends ADR-015 (authenticated data), ADR-012 (extractable key), ADR-028 (key handed in for each operation) and ADR-007 (exchange file header); owner decision 2026-11-15.
 
+Amended by ADR-091 (content blobs are encrypted like events); owner decisions 2026-11-27 to 2026-11-29, accepted by the owner 2026-11-29.
+
 - **MUST** bind every plaintext envelope field except the nonce (the encryption's own input) and `ServerSequence` (envelope version, `KeyId`, `EventId`) plus the account id and a fixed context label as additional authenticated data
 - **MUST** encrypt a payload wrapper object with room for optional parts (for example a later device signature), not the bare event
 - **MUST** encrypt and decrypt only through a non-extractable key handle; **MUST** store the raw tree key only wrapped by a non-extractable device key, unwrapped only for pairing, sharing or key backup
