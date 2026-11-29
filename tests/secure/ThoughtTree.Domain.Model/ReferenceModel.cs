@@ -57,7 +57,7 @@ public static partial class ReferenceModel
     }
 
     private static string? IdOrNone(ItemId? id) =>
-        id is { Value: { Length: > 0 } text } ? text : null;
+        id?.Value is { Length: > 0 } text ? text : null;
 
     // R26, R27
     private static string TitleText(string text) =>
@@ -272,14 +272,14 @@ public static partial class ReferenceModel
             this.Place(id, parent, after);
         }
 
-        private Node? Existing(TreeEvent treeEvent, ItemId item)
+        private Node? Existing(TreeEvent treeEvent, ItemId itemId)
         {
-            if (this.items.TryGetValue(item.Value, out var node))
+            if (this.items.TryGetValue(itemId.Value, out var node))
             {
                 return node;
             }
 
-            this.reports.Add(new Report("unknown-item", treeEvent.EventId.Value, item.Value)); // R6
+            this.reports.Add(new Report("unknown-item", treeEvent.EventId.Value, itemId.Value)); // R6
             return null;
         }
 
