@@ -63,6 +63,7 @@ Rules read as trigger and action, the way hooks do: when the trigger occurs, do 
 - **Nightly, after deployment and before release:** the further loops run [architecture.md section 8].
 - **When you write a commit message:** the first line is the TL;DR, imperative, up to 72 characters, `<prefix>: <outcome>`; prefixes `spec` (`tests/specify`), `feat`, `fix`, `test` (securing tests), `refactor`, `build` (project setup, CI, `infra/`), `docs`, `chore`. The body is technical and plain: what changed and how, naming the ADR, `INV-n` and `D-n` ids touched; a reason only where it is not obvious. The attribution line added by the tooling is the last line.
 - **When you write a pull request description:** follow `.github/pull_request_template.md`, with a one-line TL;DR first, then a short paragraph with the intent and the why; do not list the changes (the diff and the commit messages show them); the attribution line added by the tooling comes last.
+- **When you push to a branch with an open pull request:** read its title and description against the whole diff; if the change grew or shifted (new decisions, files, scope, or a statement that no longer holds), update both in the same step, following the rules for pull request descriptions above.
 - **When you change `docs/**`, `README.md` or this file:** before editing, read the whole row or section you change and its neighbours. After editing, search `docs/`, `README.md` and this file for every term the change touches, and name in the commit body each hit you updated and each you left unchanged on purpose. Before opening the pull request, let a second agent that does not know your reasoning read the full diff for contradictions between ADRs, `architecture.md` and this file.
 - **When you open a pull request:** use `.github/pull_request_template.md`. Protected paths (`tests/specify/**`, `tests/data/**`, reference model, `*.verified.*`, `docs/**`, `eng/approved-suppressions.txt`, `eng/approved-comments.txt`, `eng/approved-primitives.txt`, `.github/CODEOWNERS`, the reviewer workflow and prompt, secrets) need the owner's review of the latest push [ADR-035]. `AGENTS.md`, `CLAUDE.md` and the rest of `.github/**` you may change yourself: once the independent reviewer agent exists they merge on its approval, until then the owner reviews them too. ADRs stay the owner's to change; you may only propose one with status `Proposed`.
 - **When you change the UI:** first read the UX principles, terms and decisions for the screen [ADR-064]. Fill the template's UI checklist (principles, terms, tokens only, sketch linked, screenshots, keyboard paths; accessible names, roles and live-region announcements checked by specs and component rules). Attach phone and tablet screenshots (light and dark), the sketch link and the preview link [ADR-064]. Use the terms of the glossary [ADR-063].
@@ -80,12 +81,12 @@ using Shouldly;
 using Xunit;
 
 [Trait("Intent", "Specify")]
-[Trait("ADR", "ADR-005")]
 [Trait("ADR", "ADR-059")]
-public sealed class DeleteAndUndoSpecs
+[Trait("ADR", "ADR-091")]
+public sealed class ArchiveAndUndoSpecs
 {
     [Scenario]
-    public void Undoing_a_delete_brings_the_item_back_with_its_children()
+    public void Undoing_an_archive_brings_the_item_back_with_its_children()
     {
         Device phone = default!;
         ItemId ideas = default!;
@@ -93,8 +94,8 @@ public sealed class DeleteAndUndoSpecs
         "Given a tree with the item 'Ideas' that has one child"
             .x(() => { phone = new Device(); ideas = phone.AddItem("Ideas", child: "Draft"); });
 
-        "When the user deletes 'Ideas'"
-            .x(() => phone.Delete(ideas));
+        "When the user archives 'Ideas'"
+            .x(() => phone.Archive(ideas));
 
         "And the user undoes the last action"
             .x(() => phone.Undo());
@@ -102,14 +103,14 @@ public sealed class DeleteAndUndoSpecs
         "Then 'Ideas' is visible again with its child"
             .x(() => phone.Tree.Titles("Ideas", "Draft").ShouldBe(new[] { "Ideas", "Draft" }));
 
-        "And the undo is a new event that names the delete it reverts"
+        "And the undo is a new event that names the archive it reverts"
             .x(() => phone.Log.Last().Reverts.ShouldNotBeNull());
     }
 }
 
 // placeholder types: not implemented yet
 public record ItemId(string Value);
-public class Device { /* AddItem, Delete, Undo, Tree, Log */ }
+public class Device { /* AddItem, Archive, Undo, Tree, Log */ }
 ```
 
 - Write in domain language: items, trees, events, devices, undo, conflict [ADR-063]; no class, method or storage names in step texts.

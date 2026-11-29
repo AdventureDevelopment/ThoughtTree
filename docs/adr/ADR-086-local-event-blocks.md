@@ -6,6 +6,8 @@ applies_to: `src/ThoughtTree.Client*/**`
 
 Owner decision 2026-11-25 (spike 1 decision 4, option A), accepted by the owner 2026-11-25 after reviewing the text. Meets the "SHOULD batch Web Crypto calls during replay" rule of ADR-073; amends no ADR. Part of the local store layout (ADR-074), versioned by ADR-038 and free to change before release 1 (ADR-085).
 
+Amended by ADR-091 (content blobs get local content blocks of their own); owner decisions 2026-11-27 to 2026-11-29, accepted by the owner 2026-11-29.
+
 - **MUST** keep the per-event envelopes as the source of truth; blocks are a local copy that can be rebuilt from them at any time
 - **MUST NOT** sync, export or send blocks to a server; sync and the envelope format stay unchanged
 - **MUST** also store a tree's events locally in encrypted blocks of about 1,000 events

@@ -6,7 +6,9 @@ applies_to: `src/ThoughtTree.Client*/**`
 
 Amended by ADR-078 (new ids only for items the tree does not know; update import), ADR-079 (reading headings as items is a tree feature), ADR-080 (a branch, not only the whole tree), ADR-082 (tags imported as items) and ADR-084 (no type is reused by a fixed id; no display names); owner decisions 2026-11-17 to 2026-11-19.
 
-- **MUST** export unencrypted only the current tree (Markdown, OPML, JSON), without history, deleted items or device information (amended by ADR-080: also one branch)
+Amended by ADR-091 ("deleted" reads "archived"); owner decisions 2026-11-27 to 2026-11-29, accepted by the owner 2026-11-29.
+
+- **MUST** export unencrypted only the current tree (Markdown, OPML, JSON), without history, deleted items or device information (amended by ADR-080: also one branch) (amended by ADR-091: archived items, and items below an archived ancestor, are left out)
 - **MUST NOT** export the event log unencrypted
 - **MUST NOT** make readable export a default or automatic; MUST require a confirmed warning and mark the file name as unencrypted
 - **MUST** import readable files as a new tree or into an item, with ordinary events of the current event types (for example `item.created`, and for JSON also relations, relation types, display names, tags, themes, views, template markings and note changes) (amended by ADR-082, ADR-084: tags and relation types are items in the marked branches; display names do not exist)
