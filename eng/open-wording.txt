@@ -1,0 +1,4 @@
+# Phrases that leave a rule open. DocPointerRules fails the branch check on any of them in a rule line of an accepted
+# ADR; an amending ADR replaces them (docs/adr/README.md). One phrase per line, matched ignoring case.
+for now
+to be proposed
