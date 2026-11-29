@@ -6,11 +6,11 @@ applies_to: `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**`, `src/Th
 
 Sets the numbers left open by ADR-015 (padding to a size bucket) and ADR-028 (name and address maximums). Owner decision 2026-11-25 (spike 1 decision 6), accepted by the owner 2026-11-25; user name and address limits changed by the owner the same day after the independent review (largest code against the QR size, ADR-028), as was the padding scope (event payloads only). Content blob buckets and the padding scheme for both lists added by the owner 2026-11-29, folding in ADR-092 (the row "256" of spike 2 report section 8; 128 B and 64 B not taken; card A of `docs/reviews/2026-11-29-blob-buckets-docs.md`).
 
-Amends ADR-091 (content blobs are padded to buckets of their own, from 256 B, not to the event payload buckets; taken over from ADR-092); owner decision 2026-11-29.
+Supersedes ADR-092 and amends ADR-091 (content blobs are padded to buckets of their own, from 256 B, not to the event payload buckets; taken over from ADR-092); owner decision 2026-11-29.
 
 Amended by ADR-091 (content blobs are padded); owner decisions 2026-11-27 to 2026-11-29, accepted by the owner 2026-11-29.
 
-- **MUST** pad every event payload of an envelope before encryption to the smallest of the buckets 512 B, 1 KiB, 2 KiB, 4 KiB, 8 KiB and 16 KiB that holds it, and a payload above 16 KiB to a multiple of 16 KiB; encrypted local-only data follows its own rules (event blocks: ADR-086) and is not padded otherwise (snapshots, drafts, search index) (amended by ADR-091: content blobs are padded, to the buckets of the next rule)
+- **MUST** pad every event payload of an envelope before encryption to the smallest of the buckets 512 B, 1 KiB, 2 KiB, 4 KiB, 8 KiB and 16 KiB that holds it, and a payload above 16 KiB to a multiple of 16 KiB; encrypted local-only data follows its own rules (event blocks: ADR-086) and is not padded otherwise (snapshots, drafts, search index) (amended by ADR-091: content blobs are padded too, by the next rule)
 - **MUST** pad every content blob (ADR-091) before encryption to the smallest of the buckets 256 B, 512 B, 1 KiB, 2 KiB, 4 KiB, 8 KiB and 16 KiB that holds it, and a blob above 16 KiB to a multiple of 16 KiB
 - **MUST** pad event payloads and content blobs the same way: the plaintext, the marker byte 0x80, then zeros up to the bucket's size; a bucket holds a plaintext when the plaintext and the marker byte fit into it; a reader removes the trailing zeros and the marker byte
 - **MUST** limit a note to 50,000 characters and a title to 1,000 characters, enforced when an event is written

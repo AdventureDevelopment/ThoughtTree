@@ -2,7 +2,7 @@
 
 TL;DR: an independent review of `bdcf1df..b99006d`, the work item "Act on the review" of `docs/reviews/2026-11-29-blob-buckets-docs.md`. Code: `DocPointerRules` with `eng/open-wording.txt` (`6ba9e30`). Docs: the fold of ADR-092 into ADR-087, the README convention, two AGENTS.md rules, next-work and the spike 2 report. The open-wording part works and is small. The pointer part passes but checks nothing: its one pointer form occurs nowhere outside `docs/reviews/`, and it would not have caught H2, the case that started it. The docs edits do what the earlier review's cards decided. 17 findings: 11 in the check, 2 in its tests, 4 in the docs; 2 on protected paths, 4 more in part. 2 are known in kind. 2 need an owner decision (cards at the end).
 
-Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open-wording part; card B, no preference. With card A, P1, P2, P3 and T2 are moot, and P4, P5 and P6 are moot in part (marked at each). By the owner's word through the coordinator, 2026-11-29, the fixes were applied in the same branch (PR #26): done are P4 to P8, P10 (card B (c)), P11, T1, D2, D3 and the part of D4 outside the ADRs. Left, because each edits an ADR and ADRs are the owner's to change: P9 (ADR-063:12, then "today" in the list), D1 (ADR-087) and D4 in ADR-091:9; work item "Act on the review" in `docs/plan/next-work.md`.
+Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open-wording part; card B, no preference. With card A, P1, P2, P3 and T2 are moot, and P4, P5 and P6 are moot in part (marked at each). By the owner's word through the coordinator, 2026-11-29, the fixes were applied in the same branch (PR #26): done are P4 to P8, P10 (card B (c)), P11, T1, D2, D3 and the part of D4 outside the ADRs. The ADR edits P9 (ADR-063:12, then "today" in the list), D1 (ADR-087) and D4 in ADR-091:9, with the `Supersedes ADR-092` line in ADR-087 and "today's format" in ADR-092 from the contradiction check, were made in PR #26 with the owner's approval of 2026-11-29, for the owner's review there; nothing of this review is left.
 
 ## How the review ran
 
@@ -87,7 +87,7 @@ Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open
 - Why: the list and the prose rule cover different words, with no reason given.
 - Fix: add "today" to the list. "now" alone gives false hits ("known", "now holds"), so it stays out. The owner rewrites ADR-063:12 ("unchanged from the glossary of 2026-11-17", or drop the parenthesis).
 - Effort: S. Protected: the ADR-063 edit, yes.
-- Open, 2026-11-29: with "today" in the list the check fails on ADR-063:12, as expected; the edit of ADR-063 was not made, since ADRs are the owner's to change. "today" goes into the list once the owner has rewritten that line.
+- Done: 2026-11-29, with the owner's approval: ADR-063:12 drops the parenthesis (the date of "today's glossary" is not certain), and "today" is in the list.
 
 **P10 · `tests/secure/ThoughtTree.Architecture.Rules/Support/AdrVerifyLines.cs:49`, `docs/adr/ADR-092-content-blob-buckets.md:15`**
 - What: the verify report reads every `ADR-*.md`, whatever its status. ADR-092 is "Superseded by ADR-087" but keeps `dotnet test --filter "ADR=ADR-092"`. That line stays in the report as unmatched, and the release 1 check fails on zero matches (README). ADR-081 (superseded) has the same problem. `DocPointerRules.IsAccepted` already parses the status, but in a different class.
@@ -128,7 +128,7 @@ Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open
 - Why: the reader works out which of the two ADRs decides blob padding. It is ADR-091 that blobs are padded, ADR-087 to what.
 - Fix: rule 1's mark: "(amended by ADR-091: content blobs are padded too, by the next rule)". Or the owner rewrites rule 1 without the mark, keeping the back-pointer line.
 - Effort: S. Protected: yes.
-- Open, 2026-11-29: an ADR edit, left for the owner.
+- Done: 2026-11-29, with the owner's approval: rule 1's mark as proposed.
 
 **D2 · `AGENTS.md:22`**
 - What: "It may replace open wording in the marks it closes". The README (line 32) says "inside an earlier amendment mark, or next to it in the sentence that mark amends". "Closes" is defined nowhere, and AGENTS.md leaves out the second case. The bullet also holds three rules and a check.
@@ -148,7 +148,7 @@ Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open
 - Fix: outside the two ADRs, name ADR-087 only, for example "content blobs padded from 256 B (ADR-087)". Keep one "(decided 2026-11-29)" where the date matters.
 - Effort: S. Protected: yes.
 - Known in kind (2026-11-29-blob-buckets-docs, B4: the same statement in several places, which can drift).
-- Done: 2026-11-29, `architecture.md` rows 999, 1000 and 1059 and spike 2 report lines 13, 15 and 205 name ADR-087 only. Left: ADR-091:9 (an ADR, the owner's), the ADR index rows (they state the status) and spike report lines 209 and 228 ("before ADR-092" names the earlier measurement).
+- Done: 2026-11-29, `architecture.md` rows 999, 1000 and 1059 and spike 2 report lines 13, 15 and 205 name ADR-087 only. ADR-091:9 names ADR-087 only, done 2026-11-29 with the owner's approval. Left: the ADR index rows (they state the status) and spike report lines 209 and 228 ("before ADR-092" names the earlier measurement).
 
 Checked, no finding: the class and its tests carry `[Trait("Intent", "Secure")]`. They secure a README convention and AGENTS.md rules, not an ADR, so no ADR trait applies (ADR-035, ADR-054). The test names state behaviour, and there are no one-letter names. `eng/open-wording.txt` and the class hold no term of `eng/domain-terms.txt`, and both are reusable: the queue path, the review folder and the ADR header format are part of the setup that moves with `.claude/commands/`. ADR-092's status line and index row follow ADR-081's form. ADR-087's padding rules match B1, B2 and B5 as decided. The renumbered "(item 6)" pointers in `next-work.md` name the payload wrapper. `b99006d` left the earlier review's "(item 7)" on purpose, which is right for a record.
 

@@ -3,3 +3,4 @@
 # matched as whole words, ignoring case. "now" alone is not listed: it gives false hits.
 for now
 to be proposed
+today

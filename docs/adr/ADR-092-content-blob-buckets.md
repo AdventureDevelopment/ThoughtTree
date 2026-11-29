@@ -15,4 +15,4 @@ verify:
 dotnet test --filter "ADR=ADR-092"
 ```
 
-why: With spike 2's dataset, padding blobs to 512 B made the typed text 310 % larger, the stored total of layout (3) 33 % and a sync batch 53 % larger than today's format; 256 B brings that down to +154 %, +20 % and +29 %, while every title and most short notes still look alike (a blob's size tells the server on average 0.66 bits instead of 0.38); no event payload is shorter than 256 B.
+why: With spike 2's dataset, padding blobs to 512 B made the typed text 310 % larger, the stored total of layout (3) 33 % and a sync batch 53 % larger than layout (1), the format without content blobs; 256 B brings that down to +154 %, +20 % and +29 %, while every title and most short notes still look alike (a blob's size tells the server on average 0.66 bits instead of 0.38); no event payload is shorter than 256 B.
