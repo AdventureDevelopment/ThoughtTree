@@ -16,7 +16,7 @@ public static class CanonicalTree
         {
             var siblings = item.Parent is { } parent ? tree.ChildrenOf(parent) : tree.TopLevelOrder;
             lines.Add($"item {Quote(item.Id.Value)} parent {(item.Parent is { } parentId ? Quote(parentId.Value) : "none")} " +
-                $"position {IndexOf(siblings, item.Id)} deleted {Bool(item.Deleted)} visible {Bool(IsVisible(tree, item))} " +
+                $"position {IndexOf(siblings, item.Id)} deleted {Bool(Hiding.IsArchived(item))} visible {Bool(!Hiding.IsHidden(tree, item))} " +
                 $"title {Quote(item.Title.Text)} note {Quote(item.Note.Text)}");
         }
 
@@ -49,19 +49,6 @@ public static class CanonicalTree
         }
 
         return -1;
-    }
-
-    private static bool IsVisible(Tree tree, Item item)
-    {
-        for (Item? current = item; current is not null; current = current.Parent is { } parent ? tree.Find(parent) : null)
-        {
-            if (current.Deleted)
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private static string Bool(bool value) => value ? "true" : "false";

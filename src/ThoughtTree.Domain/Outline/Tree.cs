@@ -45,18 +45,18 @@ public sealed record Tree
 
     internal ImmutableList<Anomaly> Reports { get; }
 
-    /// <summary>Deleted items included (INV-5).</summary>
+    /// <summary>Archived items included (INV-5).</summary>
     public IReadOnlyCollection<Item> AllItems => new ItemCollection(this.Items);
 
-    /// <summary>Deleted items included.</summary>
+    /// <summary>Archived items included.</summary>
     public IReadOnlyList<ItemId> TopLevelOrder => this.SiblingsFrom(this.FirstOf(null));
 
-    /// <summary>Deleted items included.</summary>
+    /// <summary>Archived items included.</summary>
     public IReadOnlyList<ItemId> ChildrenOf(ItemId id) => this.SiblingsFrom(this.FirstOf(id));
 
     public Item? Find(ItemId id) => this.Items.GetValueOrDefault(id);
 
-    /// <summary>Items not deleted and without a deleted ancestor, in outline order.</summary>
+    /// <summary>Items not archived and without an archived ancestor, in outline order.</summary>
     public IReadOnlyList<(Depth Depth, Item Item)> VisibleOutline()
     {
         var result = new List<(Depth, Item)>();
@@ -68,13 +68,11 @@ public sealed record Tree
             foreach (var id in ids)
             {
                 var item = this.Items[id];
-                if (item.Deleted)
+                if (IsLive(item))
                 {
-                    continue;
+                    result.Add((depth, item));
+                    Walk(this.ChildrenOf(id), depth.Below());
                 }
-
-                result.Add((depth, item));
-                Walk(this.ChildrenOf(id), depth.Below());
             }
         }
     }
@@ -86,6 +84,12 @@ public sealed record Tree
     public override string ToString() => $"Tree with {this.Items.Count} items";
 
     internal TreeBuilder ToBuilder() => new(this);
+
+    private static bool IsLive(Item item) => item.Lifecycle switch
+    {
+        Lifecycle.Live => true,
+        Lifecycle.Archived => false,
+    };
 
     private ItemId? NextOf(ItemId id) => this.NextSibling.TryGetValue(id, out var next) ? next : null;
 

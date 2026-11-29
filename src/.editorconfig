@@ -1,0 +1,7 @@
+# Source projects only. Approved in eng/approved-suppressions.txt (ADR-042).
+[*.cs]
+# Switch expressions over a state have no `_` arm (AGENTS.md section 4b), so CS8509 reports a named value that is missing;
+# it is an error also where warnings are not errors, such as in an editor.
+dotnet_diagnostic.CS8509.severity = error
+# CS8524 (a number cast to the enum) is off: only named values are made; stored or synced values must pass a parser (AGENTS.md section 4b).
+dotnet_diagnostic.CS8524.severity = none

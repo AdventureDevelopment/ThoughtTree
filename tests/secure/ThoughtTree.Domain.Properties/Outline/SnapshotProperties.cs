@@ -2,6 +2,7 @@ using CsCheck;
 using ThoughtTree.Domain.Outline;
 using ThoughtTree.Domain.Properties.Generators;
 using ThoughtTree.Domain.Properties.Support;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Domain.Properties.Outline;
 
@@ -37,11 +38,11 @@ public sealed class SnapshotProperties
         {
             var (history, keptSubset, empty) = sample;
             var inKept = history.Shuffled.Where((_, index) => keptSubset[index % keptSubset.Count]).ToList();
-            var kept = inKept.Aggregate(empty, (projectorSoFar, treeEvent) => projectorSoFar.Add(treeEvent));
+            var kept = empty.TakingOneAtATime(inKept);
             var keptBefore = CanonicalTree.Render(kept.Tree);
 
             var rest = history.Shuffled.Except(inKept).Concat(history.Shuffled.Take(2));
-            var resumed = rest.Aggregate(kept, (projectorSoFar, treeEvent) => projectorSoFar.Add(treeEvent));
+            var resumed = kept.TakingOneAtATime(rest);
 
             CanonicalTree.Render(resumed.Tree).ShouldBe(CanonicalTree.OfReplay(history.Events));
             CanonicalTree.Render(kept.Tree).ShouldBe(keptBefore);
@@ -73,7 +74,7 @@ public sealed class SnapshotProperties
         Gen.Select(HistoryGen.HistoryAndShuffle, Gen.Int[1, 4]).SampleFixed(sample =>
         {
             var (history, interval) = sample;
-            var projector = history.Shuffled.Aggregate(Projector.WithCheckpointInterval(interval), (projectorSoFar, treeEvent) => projectorSoFar.Add(treeEvent));
+            var projector = Projector.WithCheckpointInterval(interval).TakingOneAtATime(history.Shuffled);
             var applied = history.Shuffled.DistinctBy(treeEvent => treeEvent.EventId).Count();
 
             projector.CheckpointCount.ShouldBe((applied / interval) + 1);

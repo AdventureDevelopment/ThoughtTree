@@ -16,7 +16,7 @@ namespace ThoughtTree.Domain.Model;
 /// report KIND event S item S|none                                     (in the order of R18 and R19)
 /// </code>
 /// S is a quoted string: '"', then each UTF-16 unit as itself if in 0x20..0x7E other than '"' and '\',
-/// else '\"', '\\' or '\uXXXX' (4 uppercase hex digits), then '"'. A null string renders as the bare token null.
+/// else '\"', '\\' or '\uXXXX' (4 uppercase hex digits), then '"'.
 /// K is the zero-based index among all children of the same parent, deleted ones included; B is true or false.
 /// KIND is one of duplicate-create, unknown-item, unknown-parent, unknown-after, cycle, unknown-event-type.
 /// </remarks>
@@ -26,9 +26,9 @@ public static partial class ReferenceModel
     {
         ArgumentNullException.ThrowIfNull(events);
         var state = new State();
-        foreach (var e in Order(events))
+        foreach (var treeEvent in Order(events))
         {
-            state.Apply(e);
+            state.Apply(treeEvent);
         }
 
         return state.Render();
@@ -39,25 +39,25 @@ public static partial class ReferenceModel
         // R1
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var kept = new List<TreeEvent>();
-        foreach (var e in events)
+        foreach (var treeEvent in events)
         {
-            if (seen.Add(e.EventId.Value))
+            if (seen.Add(treeEvent.EventId.Value))
             {
-                kept.Add(e);
+                kept.Add(treeEvent);
             }
         }
 
         // R2, R3
-        kept.Sort((a, b) =>
+        kept.Sort((first, second) =>
         {
-            var byClock = a.Clock.Value.CompareTo(b.Clock.Value);
-            return byClock != 0 ? byClock : string.CompareOrdinal(a.EventId.Value, b.EventId.Value);
+            var byClock = first.Clock.Value.CompareTo(second.Clock.Value);
+            return byClock != 0 ? byClock : string.CompareOrdinal(first.EventId.Value, second.EventId.Value);
         });
         return kept;
     }
 
     private static string? IdOrNone(ItemId? id) =>
-        id is null || string.IsNullOrEmpty(id.Value.Value) ? null : id.Value.Value;
+        id?.Value is { Length: > 0 } text ? text : null;
 
     // R26, R27
     private static string TitleText(string text) =>
@@ -73,37 +73,32 @@ public static partial class ReferenceModel
     [GeneratedRegex("[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]", RegexOptions.CultureInvariant)]
     private static partial Regex UnpairedSurrogate();
 
-    private static string Quote(string? s)
+    private static string Quote(string text)
     {
-        if (s is null)
+        var builder = new StringBuilder();
+        builder.Append('"');
+        foreach (var character in text)
         {
-            return "null";
-        }
-
-        var sb = new StringBuilder();
-        sb.Append('"');
-        foreach (var c in s)
-        {
-            if (c == '"')
+            if (character == '"')
             {
-                sb.Append("\\\"");
+                builder.Append("\\\"");
             }
-            else if (c == '\\')
+            else if (character == '\\')
             {
-                sb.Append("\\\\");
+                builder.Append("\\\\");
             }
-            else if (c >= 0x20 && c <= 0x7E)
+            else if (character >= 0x20 && character <= 0x7E)
             {
-                sb.Append(c);
+                builder.Append(character);
             }
             else
             {
-                sb.Append("\\u").Append(((int)c).ToString("X4", CultureInfo.InvariantCulture));
+                builder.Append("\\u").Append(((int)character).ToString("X4", CultureInfo.InvariantCulture));
             }
         }
 
-        sb.Append('"');
-        return sb.ToString();
+        builder.Append('"');
+        return builder.ToString();
     }
 
     private sealed class Node
@@ -119,7 +114,7 @@ public static partial class ReferenceModel
         public string Note { get; set; } = "";
     }
 
-    private sealed record Report(string Kind, string EventId, string? Item);
+    private sealed record Report(string Kind, string EventId, string? ItemId);
 
     private sealed class State
     {
@@ -128,46 +123,46 @@ public static partial class ReferenceModel
         private readonly List<string> topLevel = [];
         private readonly List<Report> reports = [];
 
-        public void Apply(TreeEvent e)
+        public void Apply(TreeEvent treeEvent)
         {
-            switch (e)
+            switch (treeEvent)
             {
-                case ItemCreated c:
-                    this.Create(c);
+                case ItemCreated creation:
+                    this.Create(creation);
                     break;
-                case ItemTitleChanged t:
-                    if (this.Existing(t, t.ItemId) is { } titled && t.Title is { } title)
+                case ItemTitleChanged titleChange:
+                    if (this.Existing(titleChange, titleChange.ItemId) is { } titled && titleChange.Title is { } title)
                     {
                         titled.Title = TitleText(title.Text); // R7, R9
                     }
 
                     break;
-                case ItemNoteChanged n:
-                    if (this.Existing(n, n.ItemId) is { } noted && n.Note is { } note)
+                case ItemNoteChanged noteChange:
+                    if (this.Existing(noteChange, noteChange.ItemId) is { } noted && noteChange.Note is { } note)
                     {
                         noted.Note = NoteText(note.Text); // R7, R9
                     }
 
                     break;
-                case ItemMoved m:
-                    this.Move(m);
+                case ItemMoved move:
+                    this.Move(move);
                     break;
-                case ItemDeleted d:
-                    if (this.Existing(d, d.ItemId) is { } deleted)
+                case ItemDeleted deletion:
+                    if (this.Existing(deletion, deletion.ItemId) is { } deleted)
                     {
                         deleted.Deleted = true; // R8
                     }
 
                     break;
-                case ItemRestored r:
-                    if (this.Existing(r, r.ItemId) is { } restored)
+                case ItemRestored restoration:
+                    if (this.Existing(restoration, restoration.ItemId) is { } restored)
                     {
                         restored.Deleted = false; // R8
                     }
 
                     break;
                 default:
-                    this.reports.Add(new Report("unknown-event-type", e.EventId.Value, null)); // R16
+                    this.reports.Add(new Report("unknown-event-type", treeEvent.EventId.Value, null)); // R16
                     break;
             }
         }
@@ -202,73 +197,73 @@ public static partial class ReferenceModel
 
             // R18, R19: the sort is stable, so replay order stays inside a group.
             var ordered = this.reports
-                .OrderBy(r => r.Item is null ? 1 : 0)
-                .ThenBy(r => r.Item ?? "", StringComparer.Ordinal)
+                .OrderBy(report => report.ItemId is null ? 1 : 0)
+                .ThenBy(report => report.ItemId ?? "", StringComparer.Ordinal)
                 .ToList();
             lines.Add("reports " + ordered.Count.ToString(CultureInfo.InvariantCulture));
-            foreach (var r in ordered)
+            foreach (var report in ordered)
             {
                 // R17
-                lines.Add("report " + r.Kind + " event " + Quote(r.EventId) + " item " + (r.Item is null ? "none" : Quote(r.Item)));
+                lines.Add("report " + report.Kind + " event " + Quote(report.EventId) + " item " + (report.ItemId is null ? "none" : Quote(report.ItemId)));
             }
 
             return string.Join("\n", lines);
         }
 
-        private void Create(ItemCreated c)
+        private void Create(ItemCreated creation)
         {
-            var id = c.ItemId.Value;
+            var id = creation.ItemId.Value;
             if (this.items.ContainsKey(id))
             {
-                this.reports.Add(new Report("duplicate-create", c.EventId.Value, id)); // R5
+                this.reports.Add(new Report("duplicate-create", creation.EventId.Value, id)); // R5
                 return;
             }
 
-            var parent = IdOrNone(c.ParentId);
+            var parent = IdOrNone(creation.ParentId);
             if (parent is not null && !this.items.ContainsKey(parent))
             {
-                this.reports.Add(new Report("unknown-parent", c.EventId.Value, id)); // R12
+                this.reports.Add(new Report("unknown-parent", creation.EventId.Value, id)); // R12
                 parent = null;
             }
 
-            var after = IdOrNone(c.AfterItemId);
+            var after = IdOrNone(creation.AfterItemId);
             if (after is not null && (after == id || !this.items.ContainsKey(after)))
             {
-                this.reports.Add(new Report("unknown-after", c.EventId.Value, id)); // R13
+                this.reports.Add(new Report("unknown-after", creation.EventId.Value, id)); // R13
                 after = null;
             }
 
             // R4
-            this.items[id] = new Node { Id = id, Parent = parent, Title = TitleText(c.Title?.Text ?? ""), Note = NoteText(c.Note?.Text ?? "") };
+            this.items[id] = new Node { Id = id, Parent = parent, Title = TitleText(creation.Title?.Text ?? ""), Note = NoteText(creation.Note?.Text ?? "") };
             this.Place(id, parent, after);
         }
 
-        private void Move(ItemMoved m)
+        private void Move(ItemMoved move)
         {
-            var node = this.Existing(m, m.ItemId);
+            var node = this.Existing(move, move.ItemId);
             if (node is null)
             {
                 return;
             }
 
             var id = node.Id;
-            var parent = IdOrNone(m.ParentId);
-            var after = IdOrNone(m.AfterItemId);
+            var parent = IdOrNone(move.ParentId);
+            var after = IdOrNone(move.AfterItemId);
             if (parent is not null && !this.items.ContainsKey(parent))
             {
-                this.reports.Add(new Report("unknown-parent", m.EventId.Value, id)); // R14
+                this.reports.Add(new Report("unknown-parent", move.EventId.Value, id)); // R14
                 return;
             }
 
             if (after is not null && (after == id || !this.items.ContainsKey(after)))
             {
-                this.reports.Add(new Report("unknown-after", m.EventId.Value, id)); // R14
+                this.reports.Add(new Report("unknown-after", move.EventId.Value, id)); // R14
                 return;
             }
 
             if (parent is not null && this.IsSelfOrDescendant(parent, id))
             {
-                this.reports.Add(new Report("cycle", m.EventId.Value, id)); // R15
+                this.reports.Add(new Report("cycle", move.EventId.Value, id)); // R15
                 return;
             }
 
@@ -277,14 +272,14 @@ public static partial class ReferenceModel
             this.Place(id, parent, after);
         }
 
-        private Node? Existing(TreeEvent e, ItemId item)
+        private Node? Existing(TreeEvent treeEvent, ItemId itemId)
         {
-            if (this.items.TryGetValue(item.Value, out var node))
+            if (this.items.TryGetValue(itemId.Value, out var node))
             {
                 return node;
             }
 
-            this.reports.Add(new Report("unknown-item", e.EventId.Value, item.Value)); // R6
+            this.reports.Add(new Report("unknown-item", treeEvent.EventId.Value, itemId.Value)); // R6
             return null;
         }
 

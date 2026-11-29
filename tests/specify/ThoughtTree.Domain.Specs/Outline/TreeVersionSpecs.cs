@@ -1,5 +1,6 @@
 using LambdaTale;
 using ThoughtTree.Domain.Outline;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Domain.Specs.Outline;
 
@@ -18,7 +19,7 @@ public sealed class TreeVersionSpecs
             .x(() =>
             {
                 var log = new Log().Create(1, "a", "A").Create(2, "b", "B", parent: "a");
-                projector = log.Events.Aggregate(Projector.Empty, (p, e) => p.Add(e));
+                projector = Projector.Empty.TakingOneAtATime(log.Events);
                 held = projector.Tree;
                 before = TreeText.Full(held);
             });
@@ -28,7 +29,7 @@ public sealed class TreeVersionSpecs
             {
                 var more = new Log("b0000000-0000-0000-0000-000000000002")
                     .Rename(3, "a", "Renamed").Move(4, "b", null).Delete(5, "a").Rename(6, "missing", "x");
-                projector = more.Events.Aggregate(projector, (p, e) => p.Add(e));
+                projector = projector.TakingOneAtATime(more.Events);
             });
 
         "Then the kept tree still shows the earlier state, and the projector's tree shows the new one"

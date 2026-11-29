@@ -14,6 +14,9 @@
     <Project Path="tests/secure/ThoughtTree.Domain.Model/ThoughtTree.Domain.Model.csproj" />
     <Project Path="tests/secure/ThoughtTree.Domain.Properties/ThoughtTree.Domain.Properties.csproj" />
   </Folder>
+  <Folder Name="/tests/support/">
+    <Project Path="tests/support/ThoughtTree.Testing/ThoughtTree.Testing.csproj" />
+  </Folder>
   <Folder Name="/tests/specify/">
     <Project Path="tests/specify/ThoughtTree.Domain.Specs/ThoughtTree.Domain.Specs.csproj" />
   </Folder>

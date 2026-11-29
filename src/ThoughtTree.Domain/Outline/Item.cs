@@ -1,6 +1,6 @@
 namespace ThoughtTree.Domain.Outline;
 
-/// <summary>One item of the tree, deleted items included (ADR-005).</summary>
+/// <summary>One item of the tree, archived items included (ADR-005).</summary>
 public sealed record Item
 {
     internal Item(ItemId id, Title title, Note note)
@@ -8,6 +8,7 @@ public sealed record Item
         this.Id = id;
         this.Title = title;
         this.Note = note;
+        this.Lifecycle = Lifecycle.Live;
     }
 
     public ItemId Id { get; private init; }
@@ -16,7 +17,7 @@ public sealed record Item
 
     public Note Note { get; private init; }
 
-    public bool Deleted { get; private init; }
+    public Lifecycle Lifecycle { get; private init; }
 
     public ItemId? Parent { get; private init; }
 
@@ -26,7 +27,9 @@ public sealed record Item
 
     internal Item WithNote(Note note) => this with { Note = note };
 
-    internal Item WithDeleted(bool deleted) => this with { Deleted = deleted };
+    internal Item AsArchived() => this with { Lifecycle = Lifecycle.Archived };
+
+    internal Item AsLive() => this with { Lifecycle = Lifecycle.Live };
 
     internal Item WithParent(ItemId? parent) => this with { Parent = parent };
 }
