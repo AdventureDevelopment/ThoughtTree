@@ -5,12 +5,12 @@ The queue of work items, first item next. It only orders the work and points to 
 decisions in `docs/architecture.md` section 9. When an item is done, remove it; add new work you find, with its source
 (AGENTS.md section 4).
 
-1. **Decide on spike 2's results** (`docs/spikes/spike-2-report.md`, desktop measured 2026-11-28; ADR-091 bet card).
-   Desktop: (2) +1 %, (3) +5 % against (1); phone and tablet estimated from spike 1 at +1 to +9 % and +5 to +13 %, inside
-   the decision rule. The owner runs 3 rounds on the Fairphone 5 in Chrome first (2026-11-29, review card D of
-   `docs/reviews/2026-11-29-pr20-late-changes.md`; preview from PR #22, report section 5); then: layout (2) or (3) (the
-   report recommends (3): erasing about 2.5 to 4 times cheaper); the cost of padding blobs to ADR-087's buckets (stored
-   size +30 %, text +310 %, sync batch +53 %); whether Safari must be measured.
+1. **Decide on spike 2's results** (`docs/spikes/spike-2-report.md`; ADR-091 bet card). Measured on the desktop
+   (2026-11-28) and on the Fairphone 5 in Chrome (owner, 2026-11-29, review card D of
+   `docs/reviews/2026-11-29-pr20-late-changes.md`): on the phone (2) +1 %, (3) +2 % against (1), inside the decision rule
+   even read as 10 %; the tablet is estimated. For the owner: layout (2) or (3) (the report recommends (3): erasing about
+   2 times cheaper on the phone); the cost of padding blobs to ADR-087's buckets (stored size +30 %, text +310 %, sync
+   batch +53 %); whether Safari must be measured; then ADR-091's content rules.
 2. **Spike 3: signed events** (owner, 2026-11-28; open decision "Identity and signed events" in `docs/architecture.md`
    section 9). Reuses the harness of spikes 1 and 2. Measure on the owner's phone and tablet (Chrome,
    Firefox, Safari): (1) Web Crypto support for Ed25519 and ECDSA P-256 with a non-extractable private key; (2) replay of
