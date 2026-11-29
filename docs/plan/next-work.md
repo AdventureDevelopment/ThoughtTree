@@ -45,8 +45,10 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    Relation types branch); the owner decides whether ADR-091 amends them, and whether the inbox and the Relation types
    branch may be archived (ADR-082 now says the Tags branch may not); (b) UX decisions D-68, D-85, D-88, D-138, D-143,
    D-145, D-162, D-167, D-173, D-178, D-180, D-194 and the open questions on managing tags and on the item menu
-   length in `docs/ux-concept.md`: the owner decides each wording (archive, erase or remove from this device); (c) then
-   `docs/architecture.md` is rewritten where it carries "(amended by ADR-091: …)" marks.
+   length in `docs/ux-concept.md`: the owner decides each wording (archive, erase or remove from this device); (c) then the
+   places in `docs/architecture.md` that follow (a) and (b): the inbox and the marked branches that "cannot be moved or
+   deleted", the connection map's "no lines to deleted thoughts" (D-173) and the inbox spec in "Marker events and older
+   apps".
 10. **Decide where doc comments stay** (owner, 2026-11-26, after the clean-code review): the owner wants code readable at
    first glance and finds summaries clutter. Open: summaries in spec classes, secure tests and `src/`; what carries the
    ADR and INV links instead (traits, an attribute, `applies_to`); timing open. The clean-code review's H1 (summary
