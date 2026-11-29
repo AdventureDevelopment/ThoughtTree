@@ -7,10 +7,10 @@ Brief and decision rule: `docs/plan/next-work.md`, item "Spike 2: content blobs 
 ## 1. Result against the decision rule
 
 - **Desktop (measured, indication only):** (2) +1 %, (3) +5 % against (1), AOT; interpreted +6 % and +8 %. With 4x CPU throttling: +9 % and +13 %.
-- **Phone and tablet (estimated, not measured):** (2) +1 to +9 %, (3) +5 to +13 %, AOT; about 2.4 to 3.1 s for (1) on the Fairphone 5 and 2.2 to 2.4 s on the tablet (section 3).
+- **Phone and tablet (estimated, not measured):** (2) +1 to +9 %, (3) +5 to +13 %, AOT (the upper end comes from the 4x throttled desktop run, a pessimistic stand-in, not a bound); about 2.4 to 3.1 s for (1) on the Fairphone 5 and 2.2 to 2.4 s on the tablet (section 3).
 - **Reading:** both stay inside "about 10 to 20 %" in every configuration measured or estimated. (2) stays at or under 10 %; (3) may pass 10 % on a slow phone. So the rule is met on this evidence, and (4) is not needed as a fallback. It is still worth having, at no replay cost: the tree without text shows 10 to 15 % sooner.
-- **Recommendation:** go ahead with content blobs, with layout (3), separate event and content blocks. On replay it costs only about 4 points more than (2), and it makes erasing 3 to 4 times cheaper, because event blocks never change. One phone run in Chrome confirms it (section 5). It is needed only if the owner reads the rule as 10 % strictly; Safari has no reference at all.
-- **Costs that come with blobs:** stored size +30 to +33 % (blob padding: 10.7 MB of text padded to 43.8 MB, +310 %); sync batch +53 % on the wire and about 1.5× the time to save (section 4).
+- **Recommendation:** go ahead with content blobs, with layout (3), separate event and content blocks. On replay it costs only about 4 points more than (2), and it makes erasing about 2.5 to 4 times cheaper, because event blocks never change. One phone run in Chrome confirms it (section 5). It is needed only if the owner reads the rule as 10 % strictly; Safari has no reference at all.
+- **Costs that come with blobs:** stored size +30 to +33 % (blob padding: 10.7 MB of text padded to 43.8 MB, +310 %); sync batch +53 % on the wire and 1.4 to 1.5 times the time to save (section 4).
 
 ## 2. Measured (generated)
 
@@ -116,6 +116,8 @@ Result files: `desktop-chromium-aot.json`, `desktop-chromium-interpreted.json`, 
 - **Safari (iPhone, iPad):** no reference at all; no estimate is possible.
 - **Throttling:** spike 1 found the 4x fallback off by about a factor of two; here it serves only as the pessimistic end.
 - **The same devices only:** the Fairphone 5 has 8 GB, above the plan's 4 to 6 GB class.
+- **Throwaway projection:** the replay applies spike 1's simple projection, not the Domain's (`src/ThoughtTree.Domain`, which replays 100,000 events in about 0.36 s in native Release). With the Domain, the absolute times are probably higher, which matters for PF1 and the load budgets, and the change between the layouts is probably smaller, because the base is larger.
+- **Spread between runs:** on the desktop with AOT, (1) ran 1.05 to 1.14 s, (2) 1.10 to 1.21 s and (3) 1.13 to 1.29 s over 10 runs; the p95 of (2) lies above the median of (3). The 4-point gap between (2) and (3) is near the noise there and clearer only at 4x (+9 % against +13 %, runs 5.03 to 5.70 s and 5.18 to 5.96 s).
 
 **Device runs still needed.** None to decide (2), which stays near 10 % even at the pessimistic end. For (3), only if the owner reads the rule as 10 % strictly: then one run on the Fairphone 5 in Chrome settles it. That phone has the slowest parse and apply in spike 1, so it is the worst case among the reference devices. Firefox and the tablet would not change the decision. Safari needs a run on an iPhone or iPad if it is to count, because nothing estimates it.
 
@@ -123,10 +125,10 @@ Result files: `desktop-chromium-aot.json`, `desktop-chromium-interpreted.json`, 
 
 - **(1) to (3) replay.** Parsing JSON dominates: 747 ms of 1.12 s on the desktop with AOT. With blocks, read plus decrypt take only about 180 ms. (2) parses slightly longer lines than (1). (3) reads 7 % more block bytes and joins about 72,500 blobs by id through a dictionary: +34 ms on the desktop, +212 ms at 4x.
 - **(4) structure first.** The tree without text appears 10 to 15 % sooner than in (1). The text of the first 50 visible items (85 blobs, read singly) follows in 8 to 50 ms, and all text is joined in the background about 0.25 s (desktop) to 1.2 s (4x) later. As a UX option it is cheap, but it gains little, because parsing structure dominates as well.
-- **(5) erase.** A typical leaf (4 blobs in 4 blocks) takes 12 to 45 ms in (3) and 44 to 162 ms in (2). A branch of 96 items (693 blobs) touches 97 of the 100 blocks, because an item's history is spread over the whole log: 0.26 to 0.75 s in (3) against 0.67 to 2.6 s in (2). In (3), only the content blocks change and the event blocks stay. In (1), erasing is impossible without rewriting events. Every erase was checked: no erased text left in the rebuilt blocks, and no erased blob readable.
+- **(5) erase.** A typical leaf (4 blobs in 4 blocks) takes 12 to 40 ms in (3) and 44 to 162 ms in (2). A branch of 96 items (693 blobs) touches 97 of the 100 blocks, because an item's history is spread over the whole log: 0.26 to 0.75 s in (3) against 0.67 to 2.6 s in (2). In (3), only the content blocks change and the event blocks stay. In (1), erasing is impossible without rewriting events. Every erase was checked: no erased text left in the rebuilt blocks, and no erased blob readable.
 - **(6) sync batch of 1,000 events.**
   - **Bytes on the wire:** 725 blobs are added, 1.10 MB against 0.72 MB (+53 %). Almost all of it is blob padding: a title of about 60 bytes is padded to 512 bytes.
-  - **Saving** (serialise, pad, encrypt, store; the acknowledgement): 150 ms against 99 ms on the desktop, and 277 against 202 ms at 4x. The block follows in 10 to 24 ms.
+  - **Saving** (serialise, pad, encrypt, store; the acknowledgement): 150 ms against 99 ms on the desktop, and 277 against 202 ms at 4x. The block follows in 7 to 21 ms.
 - **Stored size.** (1) 125 MB, (2) 163 MB (+30 %), (3) 166 MB (+33 %), counting ciphertext, nonces and ids. Without text, event envelopes shrink from 64.2 to 52.5 MB padded: most still fill the 512 B bucket. The blobs add 49 MB for 10.7 MB of text. A smaller first bucket for blobs (for example 128 or 256 B) would cut most of it. That is an ADR-087 question for the owner, not measured here.
 
 ## 5. Owner runs on the devices
