@@ -39,17 +39,12 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    `tree.lifecycle-changed` in place of `item.deleted` and `item.restored`, and hiding below an archived ancestor; the
    protected test files and the reference model change in item 11, the INV-5 check with them. Content blobs and
    erasure follow with the payload wrapper (item 7).
-9. **Reword "delete" where ADR-091 does not reach** (found by the independent review when ADR-091 was accepted,
-   2026-11-29): (a) ADRs outside its Amends line still say "deleted": ADR-004 (tombstoned siblings), ADR-023 (`why:`,
-   delete conflicts), ADR-066 (the inbox "moved or deleted"), ADR-077 and ADR-084 (relations of deleted items, the
-   Relation types branch); the owner decides whether ADR-091 amends them, and whether the inbox and the Relation types
-   branch may be archived (ADR-082 now says the Tags branch may not); (b) UX decisions D-68, D-85, D-88, D-138, D-143,
-   D-145, D-162, D-167, D-173, D-178, D-180, D-194 and the open questions on managing tags and on the item menu
-   length in `docs/ux-concept.md`: the owner decides each wording (archive, erase or remove from this device); (c) then the
-   places in `docs/architecture.md` that follow (a) and (b): the inbox and the marked branches that "cannot be moved or
-   deleted", the connection map's "no lines to deleted thoughts" (D-173) the inbox spec in "Marker events and older
-   apps", and in the decided row "Tags and relation types as items" the relation types moved out or deleted and the
-   reference to relations of deleted items.
+9. **Reword "delete" in the ADRs ADR-091 does not amend** (found by the independent review when ADR-091 was accepted,
+   2026-11-29): ADR-004 (tombstoned siblings), ADR-023 (`why:`, delete conflicts), ADR-066 (the inbox "moved or
+   deleted"), ADR-077 and ADR-084 (relations of deleted items, the Relation types branch) still say "deleted"; the owner
+   decides whether ADR-091 amends them and whether the Relation types branch may be archived (the UX texts now say the
+   inbox and, by ADR-082, the Tags branch cannot be archived; owner, 2026-11-29). Then the decided row "Tags and relation
+   types as items" and "Marker events and older apps" in `docs/architecture.md` follow.
 10. **Decide where doc comments stay** (owner, 2026-11-26, after the clean-code review): the owner wants code readable at
    first glance and finds summaries clutter. Open: summaries in spec classes, secure tests and `src/`; what carries the
    ADR and INV links instead (traits, an attribute, `applies_to`); timing open. The clean-code review's H1 (summary
