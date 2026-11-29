@@ -1,6 +1,7 @@
 # Source projects only. Approved in eng/approved-suppressions.txt (ADR-042).
 [*.cs]
-# A switch expression over a state has no `_` catch-all (AGENTS.md section 4b): a named value it does not handle
-# fails the build, an unnamed enum value cast from a number is not asked for.
+# Switch expressions over a state have no `_` arm (AGENTS.md section 4b), so CS8509 reports a named value that is missing;
+# it is an error also where warnings are not errors, such as in an editor.
 dotnet_diagnostic.CS8509.severity = error
+# CS8524 (a number cast to the enum) is off: only named values are made, and wire values pass a parser first.
 dotnet_diagnostic.CS8524.severity = none
