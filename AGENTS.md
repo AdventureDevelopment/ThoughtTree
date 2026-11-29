@@ -80,12 +80,12 @@ using Shouldly;
 using Xunit;
 
 [Trait("Intent", "Specify")]
-[Trait("ADR", "ADR-005")]
 [Trait("ADR", "ADR-059")]
-public sealed class DeleteAndUndoSpecs
+[Trait("ADR", "ADR-091")]
+public sealed class ArchiveAndUndoSpecs
 {
     [Scenario]
-    public void Undoing_a_delete_brings_the_item_back_with_its_children()
+    public void Undoing_an_archive_brings_the_item_back_with_its_children()
     {
         Device phone = default!;
         ItemId ideas = default!;
@@ -93,8 +93,8 @@ public sealed class DeleteAndUndoSpecs
         "Given a tree with the item 'Ideas' that has one child"
             .x(() => { phone = new Device(); ideas = phone.AddItem("Ideas", child: "Draft"); });
 
-        "When the user deletes 'Ideas'"
-            .x(() => phone.Delete(ideas));
+        "When the user archives 'Ideas'"
+            .x(() => phone.Archive(ideas));
 
         "And the user undoes the last action"
             .x(() => phone.Undo());
@@ -102,14 +102,14 @@ public sealed class DeleteAndUndoSpecs
         "Then 'Ideas' is visible again with its child"
             .x(() => phone.Tree.Titles("Ideas", "Draft").ShouldBe(new[] { "Ideas", "Draft" }));
 
-        "And the undo is a new event that names the delete it reverts"
+        "And the undo is a new event that names the archive it reverts"
             .x(() => phone.Log.Last().Reverts.ShouldNotBeNull());
     }
 }
 
 // placeholder types: not implemented yet
 public record ItemId(string Value);
-public class Device { /* AddItem, Delete, Undo, Tree, Log */ }
+public class Device { /* AddItem, Archive, Undo, Tree, Log */ }
 ```
 
 - Write in domain language: items, trees, events, devices, undo, conflict [ADR-063]; no class, method or storage names in step texts.

@@ -6,9 +6,11 @@ applies_to: `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Contracts/**`
 
 Amends ADR-019 (a branch, not only the whole tree); owner decision 2026-11-17 (Zettelkasten session), accepted by the owner 2026-11-19.
 
+Amended by ADR-091 ("deleted" reads "archived"); owner decisions 2026-11-27 to 2026-11-29, accepted by the owner 2026-11-29.
+
 - **MUST** offer readable export of an item with its whole branch from the item's actions (its ⋯ menu and Focus), in every readable format, the Obsidian form included
 - **MUST** write a single item without children as one `.md` file, and a branch as a zip of files
-- **MUST** keep every rule of ADR-019 for a branch: unencrypted only after a confirmed warning, never automatic, no history, deleted items or device information, file name marked as unencrypted
+- **MUST** keep every rule of ADR-019 for a branch: unencrypted only after a confirmed warning, never automatic, no history, deleted items or device information, file name marked as unencrypted (amended by ADR-091: archived items, not deleted ones)
 - **MUST** offer "Import into this thought…" in the same place, accepting one or several files or a zip; files carrying ids of this tree update their items (ADR-078)
 - **MUST** write links to items outside the exported branch so that Obsidian can resolve them against earlier exports (the form is fixed with the Zettelkasten export, [zettelkasten-claim.md](../zettelkasten-claim.md))
 
