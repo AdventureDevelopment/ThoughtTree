@@ -2,6 +2,8 @@
 
 TL;DR: an independent review of `bdcf1df..b99006d`, the work item "Act on the review" of `docs/reviews/2026-11-29-blob-buckets-docs.md`. Code: `DocPointerRules` with `eng/open-wording.txt` (`6ba9e30`). Docs: the fold of ADR-092 into ADR-087, the README convention, two AGENTS.md rules, next-work and the spike 2 report. The open-wording part works and is small. The pointer part passes but checks nothing: its one pointer form occurs nowhere outside `docs/reviews/`, and it would not have caught H2, the case that started it. The docs edits do what the earlier review's cards decided. 17 findings: 11 in the check, 2 in its tests, 4 in the docs; 2 on protected paths, 4 more in part. 2 are known in kind. 2 need an owner decision (cards at the end).
 
+Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open-wording part; card B, no preference. With card A, P1, P2, P3 and T2 are moot, and P4, P5 and P6 are moot in part (marked at each). The rest stays open for the work item "Act on the review" in `docs/plan/next-work.md`.
+
 ## How the review ran
 
 - One reviewer agent that did not write the change read AGENTS.md, `docs/adr/README.md`, the Accepted ADRs whose `applies_to` matches the scope (ADR-035, ADR-054, ADR-075 for `tests/**`; ADR-063, ADR-065 for `docs/**`; ADR-049 for all), ADR-087, ADR-091 and ADR-092 in full, `DocPointerRules.cs` and its neighbours in `Harness/` and `Support/`, both `eng/` lists, every commit body of the scope and the whole diff.
@@ -11,12 +13,12 @@ TL;DR: an independent review of `bdcf1df..b99006d`, the work item "Act on the re
 
 ## Refactoring order (value against risk)
 
-1. Card A, then P1, P2, P3: make the pointer check see the pointers that exist, or drop it (tests/secure; the pointer edits it forces are protected, S to M).
-2. P4, P5, P6: split the class by concern and name the queue's work items as the queue does (not protected, S).
+1. Card A (decided: c): remove the pointer part, `Every_named_queue_entry_exists`, `Every_entry_number_inside_the_queue_exists` and their tests; the owner's decision is the approval to delete them (ADR-035). P1, P2, P3 and T2 are moot (not protected, S).
+2. P4, P6: name the class after the open-wording check it keeps; P5 is settled by step 1 and P7 (not protected, S).
 3. P7: one reader for listed files in `Support/` instead of seven copies (not protected, S).
 4. T1, T2: tests that use the same path as the facts (not protected, S).
 5. P8, P9: open wording in every line of a rule, and "today" in the list (ADR-063 edit protected, S).
-6. Card B, then P10: verify lines of superseded ADRs (S).
+6. Card B (owner: no preference), then P10: verify lines of superseded ADRs (S).
 7. D1 to D4: small edits in ADR-087, AGENTS.md and the fold's history (D1, D4 protected, S).
 
 ## The check (`tests/secure/ThoughtTree.Architecture.Rules/Harness/DocPointerRules.cs`)
@@ -26,36 +28,42 @@ TL;DR: an independent review of `bdcf1df..b99006d`, the work item "Act on the re
 - Why: the reader of the branch check trusts a green rule. A bare pointer such as "the Safari run of spike 2 (`docs/plan/next-work.md`)" goes stale when item 1 is removed, and the check stays green.
 - Fix: card A.
 - Effort: S to M. Protected: no for the check; yes for the pointers it would make agents rewrite.
+- Decision: moot, card A (c) drops the pointer part (owner, 2026-11-29).
 
 **P2 · `DocPointerRules.cs:101-105`**
 - What: `PointingDocs` reads `docs/**/*.md`, AGENTS.md and README.md. H2 of `2026-11-29-item-10-sweep.md`, the first case of this kind, was in `eng/pending-renames.txt`. `.claude/commands/coordinator.md` also names the queue (lines 8, 11, 12, 23).
 - Why: the check misses the file kind that started it.
 - Fix: read every tracked `*.md` and `eng/*.txt` except `docs/reviews/`, for example `Repository.Files(".", "*.md")` plus `Repository.Files("eng", "*.txt")`.
 - Effort: S. Protected: no.
+- Decision: moot, card A (c) (owner, 2026-11-29).
 
 **P3 · `DocPointerRules.cs:28-36, 135`**
 - What: `Every_entry_number_inside_the_queue_exists` fails only on a number above the last item. When an item is removed, every pointer after it still names a number in range, now the wrong item. `5e1d692` renumbered "(item 7)" to "(item 6)" by hand. One it missed would stay green. The pattern also takes only the first number of "items 2 and 3" (`:79`).
 - Why: the check catches the rare failure, out of range, and misses the common one, off by one.
 - Fix: card A (b) or (a). Under (a) the queue points to its items by title, and the check fails on every `item <n>`.
 - Effort: S. Protected: the queue edit, yes.
+- Decision: moot, card A (c) (owner, 2026-11-29).
 
 **P4 · `DocPointerRules.cs:7, 9`, `AGENTS.md:22`**
 - What: one class holds two unrelated checks: pointers into the queue, and open wording in ADR rules. Its name says only the first. AGENTS.md section 2 has to say that "`DocPointerRules` … fails the branch check on a phrase of `eng/open-wording.txt`". The summary joins both with "and".
 - Why: an agent that looks for the open-wording rule by name does not find it. A failure message names a class that sounds like something else.
 - Fix: `QueuePointerRules` (P1 to P3) and `OpenWordingRules` (lines 38-50, 82-99, 119-127). AGENTS.md section 2 names the second.
 - Effort: S. Protected: no.
+- Decision: the split is moot, card A (c) leaves one concern; the rename to `OpenWordingRules` and the AGENTS.md section 2 edit stay open (owner, 2026-11-29).
 
 **P5 · `DocPointerRules.cs:16, 29, 33, 101, 113, 116, 126`**
 - What: "entry" means two things in one class. It means a work item of the queue (`Every_named_queue_entry_exists`, `EntryNumbersIn`, `NamedEntriesIn`, `Entry: title`), and it means a line of a list file (`EntriesOf`). The queue, AGENTS.md section 4 and `coordinator.md` call the first a "work item" or "item". `ReusableSetupRules` matches `Item` case-sensitively as a whole word, so `WorkItem` and "work item" pass it.
 - Why: the reader maps "entry" to "item" each time, and `EntriesOf` next to `NamedEntriesIn` suggests they read the same thing.
 - Fix: `Every_named_work_item_exists`, `WorkItemTitlesIn`, `WorkItemNumbersIn`, `NamedWorkItemsIn`; `EntriesOf` becomes `ListedLines` (P7). Use "work item" in the messages and the InlineData too.
 - Effort: S. Protected: no.
+- Decision: moot, card A (c) removes the queue names; `EntriesOf` goes with P7 (owner, 2026-11-29).
 
 **P6 · `DocPointerRules.cs:20, 107`**
 - What: line 20 nests three lambdas on one line, and renames `title` to `Entry` inside the tuple. The tuple element `Where` (line 107) makes `line.Where` read like LINQ's `Where` in a LINQ chain.
 - Why: this is the line where the eye stops longest in the file.
 - Fix: `private static IEnumerable<(string Location, string Title)> PointersIn(string file)`. Line 20 then reads `.SelectMany(PointersIn)`. Rename `Where` to `Location` in `NumberedLines` too.
 - Effort: S. Protected: no.
+- Decision: line 20 is moot, card A (c); the rename of `Where` to `Location` in `NumberedLines` stays open, since the open-wording fact uses it (owner, 2026-11-29).
 
 **P7 · `DocPointerRules.cs:126-127`**
 - What: `EntriesOf` is a byte-for-byte copy of `ReusableSetupRules.cs:47-48`. The same "skip blank lines and `#` lines" reader is written again in `CommentRules.cs:66`, `SuppressionRules.cs:99`, `PrimitiveRules.cs:106`, `NameRules.cs:92` and `BannedApiRules.cs:188`: seven copies, some with `Trim`, some without.
@@ -81,6 +89,7 @@ TL;DR: an independent review of `bdcf1df..b99006d`, the work item "Act on the re
 - Why: the fold leaves a check that can only fail at release 1, or makes someone tag new tests with a superseded id.
 - Fix: card B. Under (a), move `IsAccepted` to `Support/` and use it in both.
 - Effort: S. Protected: (a) the README line, yes; (b) the ADR edits, yes.
+- Decision: card B, owner: no preference, 2026-11-29.
 - Pre-existing (since ADR-081), made visible by the fold.
 
 **P11 · `DocPointerRules.cs:123-124`**
@@ -102,6 +111,7 @@ TL;DR: an independent review of `bdcf1df..b99006d`, the work item "Act on the re
 - Why: the reader cannot tell a decided limit from a bug.
 - Fix: after card A, drop the test with the number check (a), or expect `[7, 2, 3]` (b).
 - Effort: S. Protected: no.
+- Decision: moot, card A (c) drops the test with the number check (owner, 2026-11-29).
 
 ## Docs
 
@@ -134,18 +144,20 @@ Checked, no finding: the class and its tests carry `[Trait("Intent", "Secure")]`
 
 - P7: known in kind (2026-11-26-clean-code T1; 2026-11-29-item-10-sweep S3, S5: one helper written again in the same project). The item-10 sweep proposed the AGENTS.md rule "one tree renderer per purpose" (next-work item 8). Proposal: widen it to "Before you write a helper in a test project, search `Support/` and the project for one that does the same; move a second use there." No check can tell two helpers with the same job apart in general. A narrow architecture rule could still fail on `StartsWith('#')` in `Harness/` outside `Support/`.
 - D4: known in kind (2026-11-29-blob-buckets-docs B4). The rule from that review's overlap section is in AGENTS.md section 2 ("states only what it changes"), but it is written for amending ADRs. Proposal: one line in the prose rule of section 4b: "Write a decision's history once, in its ADR; elsewhere name the ADR that holds it." No check can tell history from a pointer.
-- P1 to P3 are about the check written for the known kind "pointer to a next-work item that is gone" (item-10-sweep H2, pr20-late-changes D4, blob-buckets-docs B3, B14). They are not repeats. Card A decides whether the kind stays with a check.
+- P1 to P3 are about the check written for the known kind "pointer to a next-work item that is gone" (item-10-sweep H2, pr20-late-changes D4, blob-buckets-docs B3, B14). They are not repeats. Card A decides whether the kind stays with a check. Decided (c): it does not; stale pointers stay a review finding (owner, 2026-11-29).
 
 ## Decision cards for the owner
 
 Neutral: options with consequences and risks, no recommendation.
 
 **Card A: how a doc points into the work queue (P1, P2, P3, T2)**
+- Decision: (c), drop the pointer part of the check, keep the open-wording part (owner, 2026-11-29). P1, P2, P3 and T2 are moot; P4, P5 and P6 in part.
 - (a) One pointer form, required. Every pointer to `docs/plan/next-work.md` names a work item title (`next-work.md, item "<title>"`). Inside the queue, work items point to each other by title, not number. The check fails on a pointer without a title, on an unknown title and on any `item <n>`. A plain mention that is not a pointer ("update `docs/plan/next-work.md`") stays allowed when it is not in parentheses. Consequence: about six pointers in `architecture.md`, the spike 2 report, AGENTS.md and the queue are rewritten (protected). Risk: one more convention for agents, and the parenthesis test can misjudge a sentence.
 - (b) Widen the matcher to the forms in use: both orders and quoted titles inside the queue. Bare pointers stay unchecked, and the number check stays. Consequence: no doc edits. Risk: a bare pointer and an in-range but shifted number still go stale silently, and the next new phrasing escapes again.
 - (c) Drop the pointer part, keep the open-wording part. Stale pointers stay a review finding. Consequence: less code. Risk: the kind has come back four times, and AGENTS.md section 4 says a repeat becomes a check.
 
 **Card B: verify lines of a superseded ADR (P10)**
+- Decision: owner: no preference, 2026-11-29. The worker acting on the review picks the option with the least change to protected files and names its choice in the pull request description for the owner's review.
 - (a) The verify report and the release check run only the verify lines of `Accepted` ADRs, and `docs/adr/README.md` says so. A superseded ADR keeps its verify block as history. Consequence: a code change in `AdrVerifyLines` and one README line (protected). Risk: a fold that forgets to move a check into the surviving ADR loses it without notice. A `Proposed` ADR's lines stop running too.
 - (b) Whoever supersedes an ADR moves its verify lines into the surviving ADR and empties the old block. ADR-092 and ADR-081 need that edit now. Consequence: one owner edit per fold. The README stays as is. Risk: the step is easy to forget, and nothing reminds anyone of it before release 1.
 - (c) Keep running them. Tests of the content blob buckets carry both `ADR-087` and `ADR-092` traits. Consequence: no change to code or ADRs. Risk: traits name a superseded ADR for good, and ADR-081 needs tests tagged with it as well.
