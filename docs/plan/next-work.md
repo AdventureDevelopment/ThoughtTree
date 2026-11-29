@@ -5,8 +5,9 @@ The queue of work items, first item next. It only orders the work and points to 
 decisions in `docs/architecture.md` section 9. When an item is done, remove it; add new work you find, with its source
 (AGENTS.md section 4).
 
-1. **Act on the review** (`docs/reviews/2026-11-29-doc-pointer-rules.md`, 2026-11-29): the three ADR edits left there
-   (P9, D1, D4) are the owner's; "today" goes into `eng/open-wording.txt` after P9.
+1. **Act on the review** (`docs/reviews/2026-11-29-doc-pointer-rules.md`, 2026-11-29): the ADR edits left there
+   (P9, D1, D4, and from the contradiction check a `Supersedes ADR-092` line in ADR-087 and "today's format" in
+   ADR-092) are the owner's; "today" goes into `eng/open-wording.txt` after P9.
 2. **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
    section 5), since every installed app there runs on WebKit. Before release 1 fixes the stored formats; a result
    outside the decision rule reopens ADR-091.
@@ -32,16 +33,17 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    content), after ADR-091 (accepted 2026-11-29), which changes what "content" means, and the open decision "Identity
    and signed events" (spike 3), which adds a signature to the wrapper. `docs/architecture.md` section 9 ("Release 1
    scope", decision 7) and the invariant catalogue in section 8. Padding of event payloads and content blobs (ADR-087)
-   follows in step 3.
+   follows in step 3; its tests carry `ADR-087` and `ADR-092`, and ADR-081 needs a tagged test before release 1 (card B
+   of `docs/reviews/2026-11-29-doc-pointer-rules.md`).
 8. **Bring the Domain in line with ADR-091** (found when ADR-091 was accepted, 2026-11-29): new specs first
    (`tests/specify`; changing existing ones needs the owner's approval, ADR-035), then `item.lifecycle-changed` and
    `tree.lifecycle-changed` in place of `item.deleted` and `item.restored`, and hiding below an archived ancestor; the
    protected test files and the reference model change with it (owner's approval, ADR-035), the INV-5 check with them; with the events, `Log.Delete`, the step texts, the canonical text (`deleted true`) and `RULES.md` take the archive terms, and the reference model's node names of T4 with them (owner, 2026-11-29, card 1 and T4 of `docs/reviews/2026-11-29-item-10-sweep.md`). Content blobs and
    erasure follow with the payload wrapper ("Rest of foundation step 2a").
 9. **Checks for the repeat findings** (`docs/reviews/2026-11-29-item-10-sweep.md`, "Overlap with earlier reviews";
-   AGENTS.md section 4, a repeat becomes a check): `NameRules` for names of id-typed values (T3), and the two proposed
-   AGENTS.md rules where no check can catch the kind: one tree renderer per purpose (S5), summaries that keep a renamed
-   term (S4).
+   AGENTS.md section 4, a repeat becomes a check): `NameRules` for names of id-typed values (T3), and the proposed
+   AGENTS.md rule where no check can catch the kind: summaries that keep a renamed term (S4). S5 (one tree renderer per
+   purpose) is covered by the helper rule of AGENTS.md section 4b (`docs/reviews/2026-11-29-doc-pointer-rules.md`).
 10. **Decide where doc comments stay** (owner, 2026-11-26, after the clean-code review): the owner wants code readable at
    first glance and finds summaries clutter. Open: summaries in spec classes, secure tests and `src/`; what carries the
    ADR and INV links instead (traits, an attribute, `applies_to`); timing open. The clean-code review's H1 (summary
