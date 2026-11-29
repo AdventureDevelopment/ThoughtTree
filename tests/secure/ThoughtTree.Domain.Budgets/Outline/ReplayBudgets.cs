@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using ThoughtTree.Domain.Outline;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Domain.Budgets.Outline;
 
@@ -38,7 +39,7 @@ public sealed class ReplayBudgets
         AssertLinear(size =>
         {
             var history = ReferenceHistories.BranchingTree(size);
-            return () => _ = history.Aggregate(Projector.Empty, (projectorSoFar, treeEvent) => projectorSoFar.Add(treeEvent));
+            return () => _ = Projector.Empty.TakingOneAtATime(history);
         });
 
     [Fact]

@@ -3,6 +3,7 @@ using ThoughtTree.Domain.Model;
 using ThoughtTree.Domain.Outline;
 using ThoughtTree.Domain.Properties.Generators;
 using ThoughtTree.Domain.Properties.Support;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Domain.Properties.Outline;
 
@@ -85,7 +86,7 @@ public sealed class OutlineProperties
     {
         ThreeLogs.SampleFixed(logs =>
         {
-            var projector = logs.A.Concat(logs.B).Concat(logs.C).Aggregate(Projector.Empty, (projectorSoFar, treeEvent) => projectorSoFar.Add(treeEvent));
+            var projector = Projector.Empty.TakingOneAtATime(logs.A.Concat(logs.B).Concat(logs.C));
             CanonicalTree.Render(projector.Tree).ShouldBe(CanonicalTree.OfReplay(logs.All));
         });
     }

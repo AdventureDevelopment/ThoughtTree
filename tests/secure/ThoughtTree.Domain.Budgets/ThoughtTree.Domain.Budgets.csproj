@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\ThoughtTree.Domain\ThoughtTree.Domain.csproj" />
+    <ProjectReference Include="..\..\support\ThoughtTree.Testing\ThoughtTree.Testing.csproj" />
   </ItemGroup>
 
 </Project>
