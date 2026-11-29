@@ -1,0 +1,2428 @@
+{
+ "spike": 2,
+ "device": "Samsung Tablet (tablet, on-device runner, no adb)",
+ "browser": "chrome",
+ "browserVersion": "158.0.0.0",
+ "build": "aot",
+ "throttle": 1,
+ "gitCommit": "91065fa7787eabe94f8c7a42ec61503bab3e46fc",
+ "os": "Android 10",
+ "machine": {
+  "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "deviceMemory": 4,
+  "hardwareConcurrency": 8,
+  "privateModeLikely": false,
+  "kind": "tablet"
+ },
+ "runProtocol": "on-device runner: warm page loads (normal reload), one warm-up round, then rounds with the six scenarios in seeded order; no CPU throttling",
+ "setup": {
+  "scenario": "setup",
+  "build": "aot",
+  "generatorChecksumOk": true,
+  "events": 100000,
+  "blobs": 72496,
+  "sizes": {
+   "L1.events": {
+    "count": 100000,
+    "plainBytes": 48816016,
+    "paddedBytes": 64204800,
+    "storedBytes": 71504800
+   },
+   "L23.events": {
+    "count": 100000,
+    "plainBytes": 38214118,
+    "paddedBytes": 52480000,
+    "storedBytes": 59780000
+   },
+   "L23.blobs": {
+    "count": 72496,
+    "plainBytes": 10674394,
+    "paddedBytes": 43761152,
+    "storedBytes": 49053360
+   },
+   "L1.blocks": {
+    "count": 100,
+    "plainBytes": 52716016,
+    "paddedBytes": 53575680,
+    "storedBytes": 53578480
+   },
+   "L2.blocks": {
+    "count": 100,
+    "plainBytes": 53585968,
+    "paddedBytes": 54394880,
+    "storedBytes": 54397680
+   },
+   "L3.eblocks": {
+    "count": 100,
+    "plainBytes": 42114118,
+    "paddedBytes": 42598400,
+    "storedBytes": 42601200
+   },
+   "L3.cblocks": {
+    "count": 100,
+    "plainBytes": 13936714,
+    "paddedBytes": 14729216,
+    "storedBytes": 14732016
+   }
+  },
+  "appReadyMs": 5815.2,
+  "phases": {
+   "generateMs": 2146.1,
+   "setupSerializeMs": 10479.9
+  },
+  "jsPhases": {
+   "openMs": 18.3,
+   "setupEncryptMs": 12544.8,
+   "setupWriteMs": 108365.2
+  },
+  "storage": {
+   "usage": 505633458,
+   "quota": 11243051698,
+   "usageDetails": {
+    "indexedDB": 505633458
+   }
+  },
+  "environment": {
+   "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+   "deviceMemory": 4,
+   "hardwareConcurrency": 8,
+   "serviceWorkerAvailable": true
+  },
+  "dotnetVersion": ".NET 10.0.15"
+ },
+ "series": [
+  {
+   "scenario": "replay1",
+   "samples": [
+    {
+     "scenario": "replay1",
+     "build": "aot",
+     "replayMs": 2600.9,
+     "treeVisibleMs": 3347.9,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 56800000,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 733.8,
+     "phases": {
+      "copyMs": 20.8,
+      "parseMs": 1757.2,
+      "applyMs": 183.9
+     },
+     "jsPhases": {
+      "openMs": 4,
+      "readMs": 492.3,
+      "decryptMs": 75.3,
+      "joinMs": 27.6
+     },
+     "storage": {
+      "usage": 490297363,
+      "quota": 11227715603,
+      "usageDetails": {
+       "indexedDB": 490297363
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    },
+    {
+     "scenario": "replay1",
+     "build": "aot",
+     "replayMs": 2713.1,
+     "treeVisibleMs": 3499.9,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 56800000,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 771.1,
+     "phases": {
+      "copyMs": 21.3,
+      "parseMs": 1807.3,
+      "applyMs": 193.8
+     },
+     "jsPhases": {
+      "openMs": 5.7,
+      "readMs": 549,
+      "decryptMs": 77.4,
+      "joinMs": 26.6
+     },
+     "storage": {
+      "usage": 490578632,
+      "quota": 11227996872,
+      "usageDetails": {
+       "indexedDB": 490578632
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    },
+    {
+     "scenario": "replay1",
+     "build": "aot",
+     "replayMs": 2553.4,
+     "treeVisibleMs": 3322.5,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 56800000,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 754.7,
+     "phases": {
+      "copyMs": 19.6,
+      "parseMs": 1815.7,
+      "applyMs": 195.3
+     },
+     "jsPhases": {
+      "openMs": 4.3,
+      "readMs": 368.6,
+      "decryptMs": 76.9,
+      "joinMs": 26.2
+     },
+     "storage": {
+      "usage": 488992144,
+      "quota": 11226410384,
+      "usageDetails": {
+       "indexedDB": 488992144
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 3,
+     "median": 754.7,
+     "p95": 771.1,
+     "min": 733.8,
+     "max": 771.1
+    },
+    "environment.deviceMemory": {
+     "n": 3,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "environment.hardwareConcurrency": {
+     "n": 3,
+     "median": 8,
+     "p95": 8,
+     "min": 8,
+     "max": 8
+    },
+    "eventsApplied": {
+     "n": 3,
+     "median": 100000,
+     "p95": 100000,
+     "min": 100000,
+     "max": 100000
+    },
+    "items": {
+     "n": 3,
+     "median": 10000,
+     "p95": 10000,
+     "min": 10000,
+     "max": 10000
+    },
+    "jsPhases.decryptMs": {
+     "n": 3,
+     "median": 76.9,
+     "p95": 77.4,
+     "min": 75.3,
+     "max": 77.4
+    },
+    "jsPhases.joinMs": {
+     "n": 3,
+     "median": 26.6,
+     "p95": 27.6,
+     "min": 26.2,
+     "max": 27.6
+    },
+    "jsPhases.openMs": {
+     "n": 3,
+     "median": 4.3,
+     "p95": 5.7,
+     "min": 4,
+     "max": 5.7
+    },
+    "jsPhases.readMs": {
+     "n": 3,
+     "median": 492.3,
+     "p95": 549,
+     "min": 368.6,
+     "max": 549
+    },
+    "memoryAfterTree.jsHeapUsed": {
+     "n": 3,
+     "median": 56800000,
+     "p95": 56800000,
+     "min": 56800000,
+     "max": 56800000
+    },
+    "memoryAfterTree.wasmMemory": {
+     "n": 3,
+     "median": 173670400,
+     "p95": 173670400,
+     "min": 173670400,
+     "max": 173670400
+    },
+    "phases.applyMs": {
+     "n": 3,
+     "median": 193.8,
+     "p95": 195.3,
+     "min": 183.9,
+     "max": 195.3
+    },
+    "phases.copyMs": {
+     "n": 3,
+     "median": 20.8,
+     "p95": 21.3,
+     "min": 19.6,
+     "max": 21.3
+    },
+    "phases.parseMs": {
+     "n": 3,
+     "median": 1807.3,
+     "p95": 1815.7,
+     "min": 1757.2,
+     "max": 1815.7
+    },
+    "replayMs": {
+     "n": 3,
+     "median": 2600.9,
+     "p95": 2713.1,
+     "min": 2553.4,
+     "max": 2713.1
+    },
+    "storage.quota": {
+     "n": 3,
+     "median": 11227715603,
+     "p95": 11227996872,
+     "min": 11226410384,
+     "max": 11227996872
+    },
+    "storage.usage": {
+     "n": 3,
+     "median": 490297363,
+     "p95": 490578632,
+     "min": 488992144,
+     "max": 490578632
+    },
+    "storage.usageDetails.indexedDB": {
+     "n": 3,
+     "median": 490297363,
+     "p95": 490578632,
+     "min": 488992144,
+     "max": 490578632
+    },
+    "treeVisibleMs": {
+     "n": 3,
+     "median": 3347.9,
+     "p95": 3499.9,
+     "min": 3322.5,
+     "max": 3499.9
+    }
+   }
+  },
+  {
+   "scenario": "replay2",
+   "samples": [
+    {
+     "scenario": "replay2",
+     "build": "aot",
+     "replayMs": 2467.7,
+     "treeVisibleMs": 4686.7,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 56800000,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2098.6,
+     "phases": {
+      "copyMs": 21.6,
+      "parseMs": 1801.9,
+      "applyMs": 195.6
+     },
+     "jsPhases": {
+      "openMs": 106.1,
+      "readMs": 303.4,
+      "decryptMs": 78.7,
+      "joinMs": 28.4
+     },
+     "storage": {
+      "usage": 490326095,
+      "quota": 11227744335,
+      "usageDetails": {
+       "indexedDB": 490326095
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    },
+    {
+     "scenario": "replay2",
+     "build": "aot",
+     "replayMs": 2695.9,
+     "treeVisibleMs": 3497.9,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 56800000,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 783.2,
+     "phases": {
+      "copyMs": 21.8,
+      "parseMs": 1915.9,
+      "applyMs": 234.9
+     },
+     "jsPhases": {
+      "openMs": 7.6,
+      "readMs": 371.5,
+      "decryptMs": 77.7,
+      "joinMs": 28
+     },
+     "storage": {
+      "usage": 490573583,
+      "quota": 11227991823,
+      "usageDetails": {
+       "indexedDB": 490573583
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    },
+    {
+     "scenario": "replay2",
+     "build": "aot",
+     "replayMs": 2788.2,
+     "treeVisibleMs": 3577.8,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 56800000,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 762.6,
+     "phases": {
+      "copyMs": 24.8,
+      "parseMs": 1966.9,
+      "applyMs": 215.1
+     },
+     "jsPhases": {
+      "openMs": 11.9,
+      "readMs": 419.3,
+      "decryptMs": 86.8,
+      "joinMs": 33.3
+     },
+     "storage": {
+      "usage": 488527589,
+      "quota": 11225945829,
+      "usageDetails": {
+       "indexedDB": 488527589
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 3,
+     "median": 783.2,
+     "p95": 2098.6,
+     "min": 762.6,
+     "max": 2098.6
+    },
+    "environment.deviceMemory": {
+     "n": 3,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "environment.hardwareConcurrency": {
+     "n": 3,
+     "median": 8,
+     "p95": 8,
+     "min": 8,
+     "max": 8
+    },
+    "eventsApplied": {
+     "n": 3,
+     "median": 100000,
+     "p95": 100000,
+     "min": 100000,
+     "max": 100000
+    },
+    "items": {
+     "n": 3,
+     "median": 10000,
+     "p95": 10000,
+     "min": 10000,
+     "max": 10000
+    },
+    "jsPhases.decryptMs": {
+     "n": 3,
+     "median": 78.7,
+     "p95": 86.8,
+     "min": 77.7,
+     "max": 86.8
+    },
+    "jsPhases.joinMs": {
+     "n": 3,
+     "median": 28.4,
+     "p95": 33.3,
+     "min": 28,
+     "max": 33.3
+    },
+    "jsPhases.openMs": {
+     "n": 3,
+     "median": 11.9,
+     "p95": 106.1,
+     "min": 7.6,
+     "max": 106.1
+    },
+    "jsPhases.readMs": {
+     "n": 3,
+     "median": 371.5,
+     "p95": 419.3,
+     "min": 303.4,
+     "max": 419.3
+    },
+    "memoryAfterTree.jsHeapUsed": {
+     "n": 3,
+     "median": 56800000,
+     "p95": 56800000,
+     "min": 56800000,
+     "max": 56800000
+    },
+    "memoryAfterTree.wasmMemory": {
+     "n": 3,
+     "median": 173670400,
+     "p95": 173670400,
+     "min": 173670400,
+     "max": 173670400
+    },
+    "phases.applyMs": {
+     "n": 3,
+     "median": 215.1,
+     "p95": 234.9,
+     "min": 195.6,
+     "max": 234.9
+    },
+    "phases.copyMs": {
+     "n": 3,
+     "median": 21.8,
+     "p95": 24.8,
+     "min": 21.6,
+     "max": 24.8
+    },
+    "phases.parseMs": {
+     "n": 3,
+     "median": 1915.9,
+     "p95": 1966.9,
+     "min": 1801.9,
+     "max": 1966.9
+    },
+    "replayMs": {
+     "n": 3,
+     "median": 2695.9,
+     "p95": 2788.2,
+     "min": 2467.7,
+     "max": 2788.2
+    },
+    "storage.quota": {
+     "n": 3,
+     "median": 11227744335,
+     "p95": 11227991823,
+     "min": 11225945829,
+     "max": 11227991823
+    },
+    "storage.usage": {
+     "n": 3,
+     "median": 490326095,
+     "p95": 490573583,
+     "min": 488527589,
+     "max": 490573583
+    },
+    "storage.usageDetails.indexedDB": {
+     "n": 3,
+     "median": 490326095,
+     "p95": 490573583,
+     "min": 488527589,
+     "max": 490573583
+    },
+    "treeVisibleMs": {
+     "n": 3,
+     "median": 3577.8,
+     "p95": 4686.7,
+     "min": 3497.9,
+     "max": 4686.7
+    }
+   }
+  },
+  {
+   "scenario": "replay3",
+   "samples": [
+    {
+     "scenario": "replay3",
+     "build": "aot",
+     "replayMs": 2877.5,
+     "treeVisibleMs": 3746.8,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 56800000,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 849.4,
+     "phases": {
+      "copyMs": 44.1,
+      "parseMs": 1846.7,
+      "joinApplyMs": 261.2
+     },
+     "jsPhases": {
+      "openMs": 8.7,
+      "readMs": 572.8,
+      "decryptMs": 88,
+      "joinMs": 27.1
+     },
+     "storage": {
+      "usage": 494074430,
+      "quota": 11231492670,
+      "usageDetails": {
+       "indexedDB": 494074430
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    },
+    {
+     "scenario": "replay3",
+     "build": "aot",
+     "replayMs": 2941.7,
+     "treeVisibleMs": 4045.1,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 56800000,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 1082.4,
+     "phases": {
+      "copyMs": 43.9,
+      "parseMs": 1887.7,
+      "joinApplyMs": 264.9
+     },
+     "jsPhases": {
+      "openMs": 8.8,
+      "readMs": 591.2,
+      "decryptMs": 90.6,
+      "joinMs": 26.1
+     },
+     "storage": {
+      "usage": 495159202,
+      "quota": 11232577442,
+      "usageDetails": {
+       "indexedDB": 495159202
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    },
+    {
+     "scenario": "replay3",
+     "build": "aot",
+     "replayMs": 2647.7,
+     "treeVisibleMs": 3648,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 56800000,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 980.9,
+     "phases": {
+      "copyMs": 43.2,
+      "parseMs": 1820.8,
+      "joinApplyMs": 261.8
+     },
+     "jsPhases": {
+      "openMs": 8.9,
+      "readMs": 365,
+      "decryptMs": 87.2,
+      "joinMs": 27.1
+     },
+     "storage": {
+      "usage": 488898845,
+      "quota": 11226317085,
+      "usageDetails": {
+       "indexedDB": 488898845
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 3,
+     "median": 980.9,
+     "p95": 1082.4,
+     "min": 849.4,
+     "max": 1082.4
+    },
+    "environment.deviceMemory": {
+     "n": 3,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "environment.hardwareConcurrency": {
+     "n": 3,
+     "median": 8,
+     "p95": 8,
+     "min": 8,
+     "max": 8
+    },
+    "eventsApplied": {
+     "n": 3,
+     "median": 100000,
+     "p95": 100000,
+     "min": 100000,
+     "max": 100000
+    },
+    "items": {
+     "n": 3,
+     "median": 10000,
+     "p95": 10000,
+     "min": 10000,
+     "max": 10000
+    },
+    "jsPhases.decryptMs": {
+     "n": 3,
+     "median": 88,
+     "p95": 90.6,
+     "min": 87.2,
+     "max": 90.6
+    },
+    "jsPhases.joinMs": {
+     "n": 3,
+     "median": 27.1,
+     "p95": 27.1,
+     "min": 26.1,
+     "max": 27.1
+    },
+    "jsPhases.openMs": {
+     "n": 3,
+     "median": 8.8,
+     "p95": 8.9,
+     "min": 8.7,
+     "max": 8.9
+    },
+    "jsPhases.readMs": {
+     "n": 3,
+     "median": 572.8,
+     "p95": 591.2,
+     "min": 365,
+     "max": 591.2
+    },
+    "memoryAfterTree.jsHeapUsed": {
+     "n": 3,
+     "median": 56800000,
+     "p95": 56800000,
+     "min": 56800000,
+     "max": 56800000
+    },
+    "memoryAfterTree.wasmMemory": {
+     "n": 3,
+     "median": 173670400,
+     "p95": 173670400,
+     "min": 173670400,
+     "max": 173670400
+    },
+    "phases.copyMs": {
+     "n": 3,
+     "median": 43.9,
+     "p95": 44.1,
+     "min": 43.2,
+     "max": 44.1
+    },
+    "phases.joinApplyMs": {
+     "n": 3,
+     "median": 261.8,
+     "p95": 264.9,
+     "min": 261.2,
+     "max": 264.9
+    },
+    "phases.parseMs": {
+     "n": 3,
+     "median": 1846.7,
+     "p95": 1887.7,
+     "min": 1820.8,
+     "max": 1887.7
+    },
+    "replayMs": {
+     "n": 3,
+     "median": 2877.5,
+     "p95": 2941.7,
+     "min": 2647.7,
+     "max": 2941.7
+    },
+    "storage.quota": {
+     "n": 3,
+     "median": 11231492670,
+     "p95": 11232577442,
+     "min": 11226317085,
+     "max": 11232577442
+    },
+    "storage.usage": {
+     "n": 3,
+     "median": 494074430,
+     "p95": 495159202,
+     "min": 488898845,
+     "max": 495159202
+    },
+    "storage.usageDetails.indexedDB": {
+     "n": 3,
+     "median": 494074430,
+     "p95": 495159202,
+     "min": 488898845,
+     "max": 495159202
+    },
+    "treeVisibleMs": {
+     "n": 3,
+     "median": 3746.8,
+     "p95": 4045.1,
+     "min": 3648,
+     "max": 4045.1
+    }
+   }
+  },
+  {
+   "scenario": "structure4",
+   "samples": [
+    {
+     "scenario": "structure4",
+     "build": "aot",
+     "replayMs": 2220.9,
+     "treeVisibleMs": 2985.4,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 56800000,
+      "wasmMemory": 144703488
+     },
+     "structureMs": 2220.9,
+     "textMs": 2253.7,
+     "visibleItems": 50,
+     "visibleBlobs": 85,
+     "visibleBlobsFound": 85,
+     "visibleTitlesShown": 50,
+     "allTextMs": 2759.6,
+     "checksumOk": true,
+     "appReadyMs": 751.4,
+     "phases": {
+      "copyMs": 16,
+      "parseMs": 1515.8,
+      "applyMs": 215.2,
+      "visibleTextMs": 27.8,
+      "backgroundTextMs": 505.8
+     },
+     "jsPhases": {
+      "openMs": 3.1,
+      "readMs": 498.3,
+      "decryptMs": 87.7,
+      "joinMs": 33.7,
+      "blobReadMs": 20.6,
+      "blobDecryptMs": 3.4
+     },
+     "storage": {
+      "usage": 490331110,
+      "quota": 11227749350,
+      "usageDetails": {
+       "indexedDB": 490331110
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    },
+    {
+     "scenario": "structure4",
+     "build": "aot",
+     "replayMs": 2220.8,
+     "treeVisibleMs": 3025.7,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 56800000,
+      "wasmMemory": 144703488
+     },
+     "structureMs": 2220.8,
+     "textMs": 2249,
+     "visibleItems": 50,
+     "visibleBlobs": 85,
+     "visibleBlobsFound": 85,
+     "visibleTitlesShown": 50,
+     "allTextMs": 2765.3,
+     "checksumOk": true,
+     "appReadyMs": 789.3,
+     "phases": {
+      "copyMs": 16.5,
+      "parseMs": 1533.7,
+      "applyMs": 219.6,
+      "visibleTextMs": 22.9,
+      "backgroundTextMs": 516
+     },
+     "jsPhases": {
+      "openMs": 3.8,
+      "readMs": 490.1,
+      "decryptMs": 87.2,
+      "joinMs": 32.2,
+      "blobReadMs": 13.7,
+      "blobDecryptMs": 5
+     },
+     "storage": {
+      "usage": 491658158,
+      "quota": 11229076398,
+      "usageDetails": {
+       "indexedDB": 491658158
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    },
+    {
+     "scenario": "structure4",
+     "build": "aot",
+     "replayMs": 2195.8,
+     "treeVisibleMs": 2993.5,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 56800000,
+      "wasmMemory": 144703488
+     },
+     "structureMs": 2195.8,
+     "textMs": 2226.5,
+     "visibleItems": 50,
+     "visibleBlobs": 85,
+     "visibleBlobsFound": 85,
+     "visibleTitlesShown": 50,
+     "allTextMs": 2827,
+     "checksumOk": true,
+     "appReadyMs": 783.3,
+     "phases": {
+      "copyMs": 15.6,
+      "parseMs": 1530,
+      "applyMs": 217.4,
+      "visibleTextMs": 26.1,
+      "backgroundTextMs": 600.2
+     },
+     "jsPhases": {
+      "openMs": 3.8,
+      "readMs": 529.5,
+      "decryptMs": 91.3,
+      "joinMs": 34.2,
+      "blobReadMs": 18.6,
+      "blobDecryptMs": 3.4
+     },
+     "storage": {
+      "usage": 488657767,
+      "quota": 11226076007,
+      "usageDetails": {
+       "indexedDB": 488657767
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    }
+   ],
+   "summary": {
+    "allTextMs": {
+     "n": 3,
+     "median": 2765.3,
+     "p95": 2827,
+     "min": 2759.6,
+     "max": 2827
+    },
+    "appReadyMs": {
+     "n": 3,
+     "median": 783.3,
+     "p95": 789.3,
+     "min": 751.4,
+     "max": 789.3
+    },
+    "environment.deviceMemory": {
+     "n": 3,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "environment.hardwareConcurrency": {
+     "n": 3,
+     "median": 8,
+     "p95": 8,
+     "min": 8,
+     "max": 8
+    },
+    "eventsApplied": {
+     "n": 3,
+     "median": 100000,
+     "p95": 100000,
+     "min": 100000,
+     "max": 100000
+    },
+    "items": {
+     "n": 3,
+     "median": 10000,
+     "p95": 10000,
+     "min": 10000,
+     "max": 10000
+    },
+    "jsPhases.blobDecryptMs": {
+     "n": 3,
+     "median": 3.4,
+     "p95": 5,
+     "min": 3.4,
+     "max": 5
+    },
+    "jsPhases.blobReadMs": {
+     "n": 3,
+     "median": 18.6,
+     "p95": 20.6,
+     "min": 13.7,
+     "max": 20.6
+    },
+    "jsPhases.decryptMs": {
+     "n": 3,
+     "median": 87.7,
+     "p95": 91.3,
+     "min": 87.2,
+     "max": 91.3
+    },
+    "jsPhases.joinMs": {
+     "n": 3,
+     "median": 33.7,
+     "p95": 34.2,
+     "min": 32.2,
+     "max": 34.2
+    },
+    "jsPhases.openMs": {
+     "n": 3,
+     "median": 3.8,
+     "p95": 3.8,
+     "min": 3.1,
+     "max": 3.8
+    },
+    "jsPhases.readMs": {
+     "n": 3,
+     "median": 498.3,
+     "p95": 529.5,
+     "min": 490.1,
+     "max": 529.5
+    },
+    "memoryAfterTree.jsHeapUsed": {
+     "n": 3,
+     "median": 56800000,
+     "p95": 56800000,
+     "min": 56800000,
+     "max": 56800000
+    },
+    "memoryAfterTree.wasmMemory": {
+     "n": 3,
+     "median": 144703488,
+     "p95": 144703488,
+     "min": 144703488,
+     "max": 144703488
+    },
+    "phases.applyMs": {
+     "n": 3,
+     "median": 217.4,
+     "p95": 219.6,
+     "min": 215.2,
+     "max": 219.6
+    },
+    "phases.backgroundTextMs": {
+     "n": 3,
+     "median": 516,
+     "p95": 600.2,
+     "min": 505.8,
+     "max": 600.2
+    },
+    "phases.copyMs": {
+     "n": 3,
+     "median": 16,
+     "p95": 16.5,
+     "min": 15.6,
+     "max": 16.5
+    },
+    "phases.parseMs": {
+     "n": 3,
+     "median": 1530,
+     "p95": 1533.7,
+     "min": 1515.8,
+     "max": 1533.7
+    },
+    "phases.visibleTextMs": {
+     "n": 3,
+     "median": 26.1,
+     "p95": 27.8,
+     "min": 22.9,
+     "max": 27.8
+    },
+    "replayMs": {
+     "n": 3,
+     "median": 2220.8,
+     "p95": 2220.9,
+     "min": 2195.8,
+     "max": 2220.9
+    },
+    "storage.quota": {
+     "n": 3,
+     "median": 11227749350,
+     "p95": 11229076398,
+     "min": 11226076007,
+     "max": 11229076398
+    },
+    "storage.usage": {
+     "n": 3,
+     "median": 490331110,
+     "p95": 491658158,
+     "min": 488657767,
+     "max": 491658158
+    },
+    "storage.usageDetails.indexedDB": {
+     "n": 3,
+     "median": 490331110,
+     "p95": 491658158,
+     "min": 488657767,
+     "max": 491658158
+    },
+    "structureMs": {
+     "n": 3,
+     "median": 2220.8,
+     "p95": 2220.9,
+     "min": 2195.8,
+     "max": 2220.9
+    },
+    "textMs": {
+     "n": 3,
+     "median": 2249,
+     "p95": 2253.7,
+     "min": 2226.5,
+     "max": 2253.7
+    },
+    "treeVisibleMs": {
+     "n": 3,
+     "median": 2993.5,
+     "p95": 3025.7,
+     "min": 2985.4,
+     "max": 3025.7
+    },
+    "visibleBlobs": {
+     "n": 3,
+     "median": 85,
+     "p95": 85,
+     "min": 85,
+     "max": 85
+    },
+    "visibleBlobsFound": {
+     "n": 3,
+     "median": 85,
+     "p95": 85,
+     "min": 85,
+     "max": 85
+    },
+    "visibleItems": {
+     "n": 3,
+     "median": 50,
+     "p95": 50,
+     "min": 50,
+     "max": 50
+    },
+    "visibleTitlesShown": {
+     "n": 3,
+     "median": 50,
+     "p95": 50,
+     "min": 50,
+     "max": 50
+    }
+   }
+  },
+  {
+   "scenario": "erase",
+   "samples": [
+    {
+     "scenario": "erase",
+     "build": "aot",
+     "replayMs": 2233.5,
+     "treeVisibleMs": 3038.9,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 56800000,
+      "wasmMemory": 144703488
+     },
+     "erase": {
+      "L2-leaf": {
+       "blobs": 4,
+       "blocks": 4,
+       "eraseMs": 72.6,
+       "readMs": 7,
+       "decryptMs": 3.2,
+       "rewriteMs": 26.5,
+       "encryptMs": 4.9,
+       "writeMs": 22.6,
+       "verified": true
+      },
+      "L3-leaf": {
+       "blobs": 4,
+       "blocks": 4,
+       "eraseMs": 44.9,
+       "readMs": 9.2,
+       "decryptMs": 2.2,
+       "rewriteMs": 3.5,
+       "encryptMs": 3.5,
+       "writeMs": 24.7,
+       "verified": true
+      },
+      "L2-branch": {
+       "blobs": 693,
+       "blocks": 97,
+       "eraseMs": 2198.8,
+       "readMs": 189.9,
+       "decryptMs": 69.1,
+       "rewriteMs": 606.8,
+       "encryptMs": 224.7,
+       "writeMs": 1031.8,
+       "verified": true
+      },
+      "L3-branch": {
+       "blobs": 693,
+       "blocks": 97,
+       "eraseMs": 887.5,
+       "readMs": 123.2,
+       "decryptMs": 21.6,
+       "rewriteMs": 86.2,
+       "encryptMs": 35.1,
+       "writeMs": 608.1,
+       "verified": true
+      },
+      "leafItems": 1,
+      "branchItems": 96
+     },
+     "appReadyMs": 790,
+     "phases": {
+      "copyMs": 16,
+      "parseMs": 1541.3,
+      "applyMs": 241.6,
+      "structureReplayForEraseMs": 2225.8
+     },
+     "jsPhases": {
+      "openMs": 4.2,
+      "readMs": 310.4,
+      "decryptMs": 60.4,
+      "joinMs": 28.8,
+      "eraseReadMs": 645.8,
+      "eraseDecryptMs": 192.2,
+      "eraseEncryptMs": 268.2,
+      "eraseWriteMs": 1687.2,
+      "blobReadMs": 158,
+      "blobDecryptMs": 0.6
+     },
+     "storage": {
+      "usage": 492823357,
+      "quota": 11230241597,
+      "usageDetails": {
+       "indexedDB": 492823357
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    },
+    {
+     "scenario": "erase",
+     "build": "aot",
+     "replayMs": 2276.9,
+     "treeVisibleMs": 3071.7,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 56800000,
+      "wasmMemory": 144703488
+     },
+     "erase": {
+      "L2-leaf": {
+       "blobs": 4,
+       "blocks": 4,
+       "eraseMs": 77.8,
+       "readMs": 10.7,
+       "decryptMs": 3.3,
+       "rewriteMs": 25.6,
+       "encryptMs": 4.3,
+       "writeMs": 25.1,
+       "verified": true
+      },
+      "L3-leaf": {
+       "blobs": 4,
+       "blocks": 4,
+       "eraseMs": 30.7,
+       "readMs": 3.9,
+       "decryptMs": 1.1,
+       "rewriteMs": 3.2,
+       "encryptMs": 2.5,
+       "writeMs": 18.6,
+       "verified": true
+      },
+      "L2-branch": {
+       "blobs": 693,
+       "blocks": 97,
+       "eraseMs": 1387.4,
+       "readMs": 225.5,
+       "decryptMs": 69.3,
+       "rewriteMs": 376.5,
+       "encryptMs": 115.8,
+       "writeMs": 554.8,
+       "verified": true
+      },
+      "L3-branch": {
+       "blobs": 693,
+       "blocks": 97,
+       "eraseMs": 681.9,
+       "readMs": 111.3,
+       "decryptMs": 22.3,
+       "rewriteMs": 81.7,
+       "encryptMs": 34.3,
+       "writeMs": 419,
+       "verified": true
+      },
+      "leafItems": 1,
+      "branchItems": 96
+     },
+     "appReadyMs": 774.2,
+     "phases": {
+      "copyMs": 16.5,
+      "parseMs": 1579.6,
+      "applyMs": 246,
+      "structureReplayForEraseMs": 2268.6
+     },
+     "jsPhases": {
+      "openMs": 8.4,
+      "readMs": 301.1,
+      "decryptMs": 60.4,
+      "joinMs": 32.4,
+      "eraseReadMs": 647.1,
+      "eraseDecryptMs": 194.7,
+      "eraseEncryptMs": 156.9,
+      "eraseWriteMs": 1017.5,
+      "blobReadMs": 144.9,
+      "blobDecryptMs": 0.8
+     },
+     "storage": {
+      "usage": 496819534,
+      "quota": 11234237774,
+      "usageDetails": {
+       "indexedDB": 496819534
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    },
+    {
+     "scenario": "erase",
+     "build": "aot",
+     "replayMs": 2267.2,
+     "treeVisibleMs": 3062.8,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 56800000,
+      "wasmMemory": 144703488
+     },
+     "erase": {
+      "L2-leaf": {
+       "blobs": 4,
+       "blocks": 4,
+       "eraseMs": 74.7,
+       "readMs": 7.1,
+       "decryptMs": 3.4,
+       "rewriteMs": 25.6,
+       "encryptMs": 4.5,
+       "writeMs": 25.5,
+       "verified": true
+      },
+      "L3-leaf": {
+       "blobs": 4,
+       "blocks": 4,
+       "eraseMs": 28.8,
+       "readMs": 4.9,
+       "decryptMs": 1.3,
+       "rewriteMs": 3.1,
+       "encryptMs": 2.4,
+       "writeMs": 15.8,
+       "verified": true
+      },
+      "L2-branch": {
+       "blobs": 693,
+       "blocks": 97,
+       "eraseMs": 1951.2,
+       "readMs": 212.8,
+       "decryptMs": 72.6,
+       "rewriteMs": 555.4,
+       "encryptMs": 179.3,
+       "writeMs": 846.4,
+       "verified": true
+      },
+      "L3-branch": {
+       "blobs": 693,
+       "blocks": 97,
+       "eraseMs": 723.3,
+       "readMs": 114.5,
+       "decryptMs": 32.4,
+       "rewriteMs": 83.4,
+       "encryptMs": 33.8,
+       "writeMs": 430.4,
+       "verified": true
+      },
+      "leafItems": 1,
+      "branchItems": 96
+     },
+     "appReadyMs": 773.7,
+     "phases": {
+      "copyMs": 16.4,
+      "parseMs": 1565.2,
+      "applyMs": 244.1,
+      "structureReplayForEraseMs": 2259.5
+     },
+     "jsPhases": {
+      "openMs": 10.2,
+      "readMs": 316.7,
+      "decryptMs": 61.2,
+      "joinMs": 28.9,
+      "eraseReadMs": 775.8,
+      "eraseDecryptMs": 221.9,
+      "eraseEncryptMs": 220,
+      "eraseWriteMs": 1318.1,
+      "blobReadMs": 120.2,
+      "blobDecryptMs": 0.5
+     },
+     "storage": {
+      "usage": 496229416,
+      "quota": 11233647656,
+      "usageDetails": {
+       "indexedDB": 496229416
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 3,
+     "median": 774.2,
+     "p95": 790,
+     "min": 773.7,
+     "max": 790
+    },
+    "environment.deviceMemory": {
+     "n": 3,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "environment.hardwareConcurrency": {
+     "n": 3,
+     "median": 8,
+     "p95": 8,
+     "min": 8,
+     "max": 8
+    },
+    "erase.L2-branch.blobs": {
+     "n": 3,
+     "median": 693,
+     "p95": 693,
+     "min": 693,
+     "max": 693
+    },
+    "erase.L2-branch.blocks": {
+     "n": 3,
+     "median": 97,
+     "p95": 97,
+     "min": 97,
+     "max": 97
+    },
+    "erase.L2-branch.decryptMs": {
+     "n": 3,
+     "median": 69.3,
+     "p95": 72.6,
+     "min": 69.1,
+     "max": 72.6
+    },
+    "erase.L2-branch.encryptMs": {
+     "n": 3,
+     "median": 179.3,
+     "p95": 224.7,
+     "min": 115.8,
+     "max": 224.7
+    },
+    "erase.L2-branch.eraseMs": {
+     "n": 3,
+     "median": 1951.2,
+     "p95": 2198.8,
+     "min": 1387.4,
+     "max": 2198.8
+    },
+    "erase.L2-branch.readMs": {
+     "n": 3,
+     "median": 212.8,
+     "p95": 225.5,
+     "min": 189.9,
+     "max": 225.5
+    },
+    "erase.L2-branch.rewriteMs": {
+     "n": 3,
+     "median": 555.4,
+     "p95": 606.8,
+     "min": 376.5,
+     "max": 606.8
+    },
+    "erase.L2-branch.writeMs": {
+     "n": 3,
+     "median": 846.4,
+     "p95": 1031.8,
+     "min": 554.8,
+     "max": 1031.8
+    },
+    "erase.L2-leaf.blobs": {
+     "n": 3,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "erase.L2-leaf.blocks": {
+     "n": 3,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "erase.L2-leaf.decryptMs": {
+     "n": 3,
+     "median": 3.3,
+     "p95": 3.4,
+     "min": 3.2,
+     "max": 3.4
+    },
+    "erase.L2-leaf.encryptMs": {
+     "n": 3,
+     "median": 4.5,
+     "p95": 4.9,
+     "min": 4.3,
+     "max": 4.9
+    },
+    "erase.L2-leaf.eraseMs": {
+     "n": 3,
+     "median": 74.7,
+     "p95": 77.8,
+     "min": 72.6,
+     "max": 77.8
+    },
+    "erase.L2-leaf.readMs": {
+     "n": 3,
+     "median": 7.1,
+     "p95": 10.7,
+     "min": 7,
+     "max": 10.7
+    },
+    "erase.L2-leaf.rewriteMs": {
+     "n": 3,
+     "median": 25.6,
+     "p95": 26.5,
+     "min": 25.6,
+     "max": 26.5
+    },
+    "erase.L2-leaf.writeMs": {
+     "n": 3,
+     "median": 25.1,
+     "p95": 25.5,
+     "min": 22.6,
+     "max": 25.5
+    },
+    "erase.L3-branch.blobs": {
+     "n": 3,
+     "median": 693,
+     "p95": 693,
+     "min": 693,
+     "max": 693
+    },
+    "erase.L3-branch.blocks": {
+     "n": 3,
+     "median": 97,
+     "p95": 97,
+     "min": 97,
+     "max": 97
+    },
+    "erase.L3-branch.decryptMs": {
+     "n": 3,
+     "median": 22.3,
+     "p95": 32.4,
+     "min": 21.6,
+     "max": 32.4
+    },
+    "erase.L3-branch.encryptMs": {
+     "n": 3,
+     "median": 34.3,
+     "p95": 35.1,
+     "min": 33.8,
+     "max": 35.1
+    },
+    "erase.L3-branch.eraseMs": {
+     "n": 3,
+     "median": 723.3,
+     "p95": 887.5,
+     "min": 681.9,
+     "max": 887.5
+    },
+    "erase.L3-branch.readMs": {
+     "n": 3,
+     "median": 114.5,
+     "p95": 123.2,
+     "min": 111.3,
+     "max": 123.2
+    },
+    "erase.L3-branch.rewriteMs": {
+     "n": 3,
+     "median": 83.4,
+     "p95": 86.2,
+     "min": 81.7,
+     "max": 86.2
+    },
+    "erase.L3-branch.writeMs": {
+     "n": 3,
+     "median": 430.4,
+     "p95": 608.1,
+     "min": 419,
+     "max": 608.1
+    },
+    "erase.L3-leaf.blobs": {
+     "n": 3,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "erase.L3-leaf.blocks": {
+     "n": 3,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "erase.L3-leaf.decryptMs": {
+     "n": 3,
+     "median": 1.3,
+     "p95": 2.2,
+     "min": 1.1,
+     "max": 2.2
+    },
+    "erase.L3-leaf.encryptMs": {
+     "n": 3,
+     "median": 2.5,
+     "p95": 3.5,
+     "min": 2.4,
+     "max": 3.5
+    },
+    "erase.L3-leaf.eraseMs": {
+     "n": 3,
+     "median": 30.7,
+     "p95": 44.9,
+     "min": 28.8,
+     "max": 44.9
+    },
+    "erase.L3-leaf.readMs": {
+     "n": 3,
+     "median": 4.9,
+     "p95": 9.2,
+     "min": 3.9,
+     "max": 9.2
+    },
+    "erase.L3-leaf.rewriteMs": {
+     "n": 3,
+     "median": 3.2,
+     "p95": 3.5,
+     "min": 3.1,
+     "max": 3.5
+    },
+    "erase.L3-leaf.writeMs": {
+     "n": 3,
+     "median": 18.6,
+     "p95": 24.7,
+     "min": 15.8,
+     "max": 24.7
+    },
+    "erase.branchItems": {
+     "n": 3,
+     "median": 96,
+     "p95": 96,
+     "min": 96,
+     "max": 96
+    },
+    "erase.leafItems": {
+     "n": 3,
+     "median": 1,
+     "p95": 1,
+     "min": 1,
+     "max": 1
+    },
+    "eventsApplied": {
+     "n": 3,
+     "median": 100000,
+     "p95": 100000,
+     "min": 100000,
+     "max": 100000
+    },
+    "items": {
+     "n": 3,
+     "median": 10000,
+     "p95": 10000,
+     "min": 10000,
+     "max": 10000
+    },
+    "jsPhases.blobDecryptMs": {
+     "n": 3,
+     "median": 0.6,
+     "p95": 0.8,
+     "min": 0.5,
+     "max": 0.8
+    },
+    "jsPhases.blobReadMs": {
+     "n": 3,
+     "median": 144.9,
+     "p95": 158,
+     "min": 120.2,
+     "max": 158
+    },
+    "jsPhases.decryptMs": {
+     "n": 3,
+     "median": 60.4,
+     "p95": 61.2,
+     "min": 60.4,
+     "max": 61.2
+    },
+    "jsPhases.eraseDecryptMs": {
+     "n": 3,
+     "median": 194.7,
+     "p95": 221.9,
+     "min": 192.2,
+     "max": 221.9
+    },
+    "jsPhases.eraseEncryptMs": {
+     "n": 3,
+     "median": 220,
+     "p95": 268.2,
+     "min": 156.9,
+     "max": 268.2
+    },
+    "jsPhases.eraseReadMs": {
+     "n": 3,
+     "median": 647.1,
+     "p95": 775.8,
+     "min": 645.8,
+     "max": 775.8
+    },
+    "jsPhases.eraseWriteMs": {
+     "n": 3,
+     "median": 1318.1,
+     "p95": 1687.2,
+     "min": 1017.5,
+     "max": 1687.2
+    },
+    "jsPhases.joinMs": {
+     "n": 3,
+     "median": 28.9,
+     "p95": 32.4,
+     "min": 28.8,
+     "max": 32.4
+    },
+    "jsPhases.openMs": {
+     "n": 3,
+     "median": 8.4,
+     "p95": 10.2,
+     "min": 4.2,
+     "max": 10.2
+    },
+    "jsPhases.readMs": {
+     "n": 3,
+     "median": 310.4,
+     "p95": 316.7,
+     "min": 301.1,
+     "max": 316.7
+    },
+    "memoryAfterTree.jsHeapUsed": {
+     "n": 3,
+     "median": 56800000,
+     "p95": 56800000,
+     "min": 56800000,
+     "max": 56800000
+    },
+    "memoryAfterTree.wasmMemory": {
+     "n": 3,
+     "median": 144703488,
+     "p95": 144703488,
+     "min": 144703488,
+     "max": 144703488
+    },
+    "phases.applyMs": {
+     "n": 3,
+     "median": 244.1,
+     "p95": 246,
+     "min": 241.6,
+     "max": 246
+    },
+    "phases.copyMs": {
+     "n": 3,
+     "median": 16.4,
+     "p95": 16.5,
+     "min": 16,
+     "max": 16.5
+    },
+    "phases.parseMs": {
+     "n": 3,
+     "median": 1565.2,
+     "p95": 1579.6,
+     "min": 1541.3,
+     "max": 1579.6
+    },
+    "phases.structureReplayForEraseMs": {
+     "n": 3,
+     "median": 2259.5,
+     "p95": 2268.6,
+     "min": 2225.8,
+     "max": 2268.6
+    },
+    "replayMs": {
+     "n": 3,
+     "median": 2267.2,
+     "p95": 2276.9,
+     "min": 2233.5,
+     "max": 2276.9
+    },
+    "storage.quota": {
+     "n": 3,
+     "median": 11233647656,
+     "p95": 11234237774,
+     "min": 11230241597,
+     "max": 11234237774
+    },
+    "storage.usage": {
+     "n": 3,
+     "median": 496229416,
+     "p95": 496819534,
+     "min": 492823357,
+     "max": 496819534
+    },
+    "storage.usageDetails.indexedDB": {
+     "n": 3,
+     "median": 496229416,
+     "p95": 496819534,
+     "min": 492823357,
+     "max": 496819534
+    },
+    "treeVisibleMs": {
+     "n": 3,
+     "median": 3062.8,
+     "p95": 3071.7,
+     "min": 3038.9,
+     "max": 3071.7
+    }
+   }
+  },
+  {
+   "scenario": "sync",
+   "samples": [
+    {
+     "scenario": "sync",
+     "build": "aot",
+     "sync": {
+      "A-L1": {
+       "events": 1000,
+       "blobs": 0,
+       "wireBytes": 719144,
+       "paddedBytes": 646144,
+       "serializeMs": 42.4,
+       "encryptMs": 48.4,
+       "storeMs": 288.7,
+       "blockMs": 14,
+       "savedMs": 365.1,
+       "totalMs": 402.3
+      },
+      "B-L2": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 1097701,
+       "paddedBytes": 971776,
+       "serializeMs": 51.8,
+       "encryptMs": 74.7,
+       "storeMs": 430.8,
+       "blockMs": 22.2,
+       "savedMs": 550.1,
+       "totalMs": 581.4
+      },
+      "B-L3": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 1097701,
+       "paddedBytes": 971776,
+       "serializeMs": 39.7,
+       "encryptMs": 75.1,
+       "storeMs": 461.6,
+       "blockMs": 29.3,
+       "savedMs": 574.7,
+       "totalMs": 632.6
+      }
+     },
+     "syncRounds": 5,
+     "appReadyMs": 767,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 4.7,
+      "readMs": 8.2,
+      "decryptMs": 1.2,
+      "joinMs": 0.3
+     },
+     "storage": {
+      "usage": 498229828,
+      "quota": 11235648068,
+      "usageDetails": {
+       "indexedDB": 498229828
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    },
+    {
+     "scenario": "sync",
+     "build": "aot",
+     "sync": {
+      "A-L1": {
+       "events": 1000,
+       "blobs": 0,
+       "wireBytes": 719144,
+       "paddedBytes": 646144,
+       "serializeMs": 41.3,
+       "encryptMs": 47.5,
+       "storeMs": 295.6,
+       "blockMs": 21.1,
+       "savedMs": 398.6,
+       "totalMs": 417.9
+      },
+      "B-L2": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 1097701,
+       "paddedBytes": 971776,
+       "serializeMs": 41.4,
+       "encryptMs": 83.6,
+       "storeMs": 415.1,
+       "blockMs": 27.7,
+       "savedMs": 540.1,
+       "totalMs": 587.9
+      },
+      "B-L3": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 1097701,
+       "paddedBytes": 971776,
+       "serializeMs": 44.4,
+       "encryptMs": 76.9,
+       "storeMs": 457.1,
+       "blockMs": 66.2,
+       "savedMs": 569.2,
+       "totalMs": 638.1
+      }
+     },
+     "syncRounds": 5,
+     "appReadyMs": 823.9,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 7.6,
+      "readMs": 4.6,
+      "decryptMs": 2.2,
+      "joinMs": 0.5
+     },
+     "storage": {
+      "usage": 508484968,
+      "quota": 11245903208,
+      "usageDetails": {
+       "indexedDB": 508484968
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    },
+    {
+     "scenario": "sync",
+     "build": "aot",
+     "sync": {
+      "A-L1": {
+       "events": 1000,
+       "blobs": 0,
+       "wireBytes": 719144,
+       "paddedBytes": 646144,
+       "serializeMs": 37.7,
+       "encryptMs": 43.1,
+       "storeMs": 337.6,
+       "blockMs": 27.7,
+       "savedMs": 418.4,
+       "totalMs": 453.2
+      },
+      "B-L2": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 1097701,
+       "paddedBytes": 971776,
+       "serializeMs": 39.7,
+       "encryptMs": 71.2,
+       "storeMs": 415.7,
+       "blockMs": 29.2,
+       "savedMs": 538.6,
+       "totalMs": 561.3
+      },
+      "B-L3": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 1097701,
+       "paddedBytes": 971776,
+       "serializeMs": 37.8,
+       "encryptMs": 74.6,
+       "storeMs": 411.1,
+       "blockMs": 24.5,
+       "savedMs": 540.8,
+       "totalMs": 614.7
+      }
+     },
+     "syncRounds": 5,
+     "appReadyMs": 799.3,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 5.9,
+      "readMs": 4.4,
+      "decryptMs": 1.1,
+      "joinMs": 0.4
+     },
+     "storage": {
+      "usage": 496761285,
+      "quota": 11234179525,
+      "usageDetails": {
+       "indexedDB": 496761285
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "deviceMemory": 4,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 10.0.15"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 3,
+     "median": 799.3,
+     "p95": 823.9,
+     "min": 767,
+     "max": 823.9
+    },
+    "environment.deviceMemory": {
+     "n": 3,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "environment.hardwareConcurrency": {
+     "n": 3,
+     "median": 8,
+     "p95": 8,
+     "min": 8,
+     "max": 8
+    },
+    "jsPhases.decryptMs": {
+     "n": 3,
+     "median": 1.2,
+     "p95": 2.2,
+     "min": 1.1,
+     "max": 2.2
+    },
+    "jsPhases.joinMs": {
+     "n": 3,
+     "median": 0.4,
+     "p95": 0.5,
+     "min": 0.3,
+     "max": 0.5
+    },
+    "jsPhases.openMs": {
+     "n": 3,
+     "median": 5.9,
+     "p95": 7.6,
+     "min": 4.7,
+     "max": 7.6
+    },
+    "jsPhases.readMs": {
+     "n": 3,
+     "median": 4.6,
+     "p95": 8.2,
+     "min": 4.4,
+     "max": 8.2
+    },
+    "storage.quota": {
+     "n": 3,
+     "median": 11235648068,
+     "p95": 11245903208,
+     "min": 11234179525,
+     "max": 11245903208
+    },
+    "storage.usage": {
+     "n": 3,
+     "median": 498229828,
+     "p95": 508484968,
+     "min": 496761285,
+     "max": 508484968
+    },
+    "storage.usageDetails.indexedDB": {
+     "n": 3,
+     "median": 498229828,
+     "p95": 508484968,
+     "min": 496761285,
+     "max": 508484968
+    },
+    "sync.A-L1.blobs": {
+     "n": 3,
+     "median": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "sync.A-L1.blockMs": {
+     "n": 3,
+     "median": 21.1,
+     "p95": 27.7,
+     "min": 14,
+     "max": 27.7
+    },
+    "sync.A-L1.encryptMs": {
+     "n": 3,
+     "median": 47.5,
+     "p95": 48.4,
+     "min": 43.1,
+     "max": 48.4
+    },
+    "sync.A-L1.events": {
+     "n": 3,
+     "median": 1000,
+     "p95": 1000,
+     "min": 1000,
+     "max": 1000
+    },
+    "sync.A-L1.paddedBytes": {
+     "n": 3,
+     "median": 646144,
+     "p95": 646144,
+     "min": 646144,
+     "max": 646144
+    },
+    "sync.A-L1.savedMs": {
+     "n": 3,
+     "median": 398.6,
+     "p95": 418.4,
+     "min": 365.1,
+     "max": 418.4
+    },
+    "sync.A-L1.serializeMs": {
+     "n": 3,
+     "median": 41.3,
+     "p95": 42.4,
+     "min": 37.7,
+     "max": 42.4
+    },
+    "sync.A-L1.storeMs": {
+     "n": 3,
+     "median": 295.6,
+     "p95": 337.6,
+     "min": 288.7,
+     "max": 337.6
+    },
+    "sync.A-L1.totalMs": {
+     "n": 3,
+     "median": 417.9,
+     "p95": 453.2,
+     "min": 402.3,
+     "max": 453.2
+    },
+    "sync.A-L1.wireBytes": {
+     "n": 3,
+     "median": 719144,
+     "p95": 719144,
+     "min": 719144,
+     "max": 719144
+    },
+    "sync.B-L2.blobs": {
+     "n": 3,
+     "median": 725,
+     "p95": 725,
+     "min": 725,
+     "max": 725
+    },
+    "sync.B-L2.blockMs": {
+     "n": 3,
+     "median": 27.7,
+     "p95": 29.2,
+     "min": 22.2,
+     "max": 29.2
+    },
+    "sync.B-L2.encryptMs": {
+     "n": 3,
+     "median": 74.7,
+     "p95": 83.6,
+     "min": 71.2,
+     "max": 83.6
+    },
+    "sync.B-L2.events": {
+     "n": 3,
+     "median": 1000,
+     "p95": 1000,
+     "min": 1000,
+     "max": 1000
+    },
+    "sync.B-L2.paddedBytes": {
+     "n": 3,
+     "median": 971776,
+     "p95": 971776,
+     "min": 971776,
+     "max": 971776
+    },
+    "sync.B-L2.savedMs": {
+     "n": 3,
+     "median": 540.1,
+     "p95": 550.1,
+     "min": 538.6,
+     "max": 550.1
+    },
+    "sync.B-L2.serializeMs": {
+     "n": 3,
+     "median": 41.4,
+     "p95": 51.8,
+     "min": 39.7,
+     "max": 51.8
+    },
+    "sync.B-L2.storeMs": {
+     "n": 3,
+     "median": 415.7,
+     "p95": 430.8,
+     "min": 415.1,
+     "max": 430.8
+    },
+    "sync.B-L2.totalMs": {
+     "n": 3,
+     "median": 581.4,
+     "p95": 587.9,
+     "min": 561.3,
+     "max": 587.9
+    },
+    "sync.B-L2.wireBytes": {
+     "n": 3,
+     "median": 1097701,
+     "p95": 1097701,
+     "min": 1097701,
+     "max": 1097701
+    },
+    "sync.B-L3.blobs": {
+     "n": 3,
+     "median": 725,
+     "p95": 725,
+     "min": 725,
+     "max": 725
+    },
+    "sync.B-L3.blockMs": {
+     "n": 3,
+     "median": 29.3,
+     "p95": 66.2,
+     "min": 24.5,
+     "max": 66.2
+    },
+    "sync.B-L3.encryptMs": {
+     "n": 3,
+     "median": 75.1,
+     "p95": 76.9,
+     "min": 74.6,
+     "max": 76.9
+    },
+    "sync.B-L3.events": {
+     "n": 3,
+     "median": 1000,
+     "p95": 1000,
+     "min": 1000,
+     "max": 1000
+    },
+    "sync.B-L3.paddedBytes": {
+     "n": 3,
+     "median": 971776,
+     "p95": 971776,
+     "min": 971776,
+     "max": 971776
+    },
+    "sync.B-L3.savedMs": {
+     "n": 3,
+     "median": 569.2,
+     "p95": 574.7,
+     "min": 540.8,
+     "max": 574.7
+    },
+    "sync.B-L3.serializeMs": {
+     "n": 3,
+     "median": 39.7,
+     "p95": 44.4,
+     "min": 37.8,
+     "max": 44.4
+    },
+    "sync.B-L3.storeMs": {
+     "n": 3,
+     "median": 457.1,
+     "p95": 461.6,
+     "min": 411.1,
+     "max": 461.6
+    },
+    "sync.B-L3.totalMs": {
+     "n": 3,
+     "median": 632.6,
+     "p95": 638.1,
+     "min": 614.7,
+     "max": 638.1
+    },
+    "sync.B-L3.wireBytes": {
+     "n": 3,
+     "median": 1097701,
+     "p95": 1097701,
+     "min": 1097701,
+     "max": 1097701
+    },
+    "syncRounds": {
+     "n": 3,
+     "median": 5,
+     "p95": 5,
+     "min": 5,
+     "max": 5
+    }
+   }
+  }
+ ]
+}
