@@ -815,7 +815,7 @@ Performance tests:
 - Reference datasets, generated with fixed seeds: 10,000 items with 100,000 events; a deep tree (50 levels); a wide tree (2,000 children under one item); long notes; many relations; many conflicts
 - The app sets timing marks (`performance.mark`) for app start until the app is ready (PF8, PF9), app ready until the tree is visible (PF1), input until display, search until first hits, and app start until the first sync completes; tests read them, and they help diagnosis on real devices
 - Gate: a download size budget for the first load, measured exactly, with a fixed upper limit
-- Gate: complexity checks: replay, search and conflict detection are measured with 1,000, 10,000 and 100,000 events; their growth is checked against a reference timed alternately with them (filling an immutable dictionary with as many entries, the structure the tree is built on), so a quadratic algorithm fails regardless of the machine's speed and caches
+- Gate: complexity checks: replay and the projector are measured with 1,000, 10,000 and 100,000 events (search and conflict detection join when they are built); their growth may be at most twice the growth of a reference timed alternately with them (filling an immutable dictionary with as many entries through its builder, the way a projection run fills the tree), so a quadratic algorithm fails regardless of the machine's speed and caches; growth of about n^1.5 can still pass (accepted by the owner, 2026-11-29)
 - Absolute timings are not used as tests, because they are too unreliable on shared machines; the targets of section 10 are design targets, secured by the size budget and the complexity checks
 
 Feedback, reports and signals:

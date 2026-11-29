@@ -4,14 +4,14 @@ using ThoughtTree.Domain.Outline;
 namespace ThoughtTree.Domain.Budgets.Outline;
 
 /// <summary>
-/// PF6: ten times more events grow the time about as much as ten times more entries grow it for an immutable dictionary,
-/// the structure the tree is built on, and never quadratically more. The reference runs alternately with each workload,
-/// so the machine's speed, its caches and the depth of the structure cancel out (architecture.md section 8).
+/// PF6: ten times more events grow the time at most twice as much as ten times more entries grow it for an immutable
+/// dictionary filled through its builder, the way a projection run fills the tree. The reference runs alternately with
+/// each workload, so the machine's speed, its caches and the depth of the structure cancel out (architecture.md section 8).
 /// </summary>
 [Trait("Intent", "Secure")]
 public sealed class ReplayBudgets
 {
-    private const double MostGrowthAgainstReference = 3;
+    private const double MostGrowthAgainstReference = 2;
 
     private const int WarmUpRuns = 2;
 
@@ -72,7 +72,7 @@ public sealed class ReplayBudgets
     private static Timing Measure(int size, Func<int, Action> workloadOfSize)
     {
         var workload = workloadOfSize(size);
-        var reference = DictionaryOfItemIds(size);
+        var reference = FillingADictionaryOf(size);
         for (var run = 0; run < WarmUpRuns; run++)
         {
             workload();
@@ -88,10 +88,19 @@ public sealed class ReplayBudgets
         return fastest;
     }
 
-    private static Action DictionaryOfItemIds(int size)
+    private static Action FillingADictionaryOf(int size)
     {
         var ids = Enumerable.Range(0, size).Select(index => new ItemId($"c0000000-0000-0000-0000-{index:D12}")).ToList();
-        return () => _ = ids.Aggregate(ImmutableDictionary<ItemId, int>.Empty, (dictionary, id) => dictionary.SetItem(id, 0));
+        return () =>
+        {
+            var builder = ImmutableDictionary.CreateBuilder<ItemId, int>();
+            foreach (var id in ids)
+            {
+                builder[id] = 0;
+            }
+
+            _ = builder.ToImmutable();
+        };
     }
 
     private static double Time(Action workload)
