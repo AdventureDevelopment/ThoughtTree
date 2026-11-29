@@ -47,8 +47,9 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    D-145, D-162, D-167, D-173, D-178, D-180, D-194 and the open questions on managing tags and on the item menu
    length in `docs/ux-concept.md`: the owner decides each wording (archive, erase or remove from this device); (c) then the
    places in `docs/architecture.md` that follow (a) and (b): the inbox and the marked branches that "cannot be moved or
-   deleted", the connection map's "no lines to deleted thoughts" (D-173) and the inbox spec in "Marker events and older
-   apps".
+   deleted", the connection map's "no lines to deleted thoughts" (D-173) the inbox spec in "Marker events and older
+   apps", and in the decided row "Tags and relation types as items" the relation types moved out or deleted and the
+   reference to relations of deleted items.
 10. **Decide where doc comments stay** (owner, 2026-11-26, after the clean-code review): the owner wants code readable at
    first glance and finds summaries clutter. Open: summaries in spec classes, secure tests and `src/`; what carries the
    ADR and INV links instead (traits, an attribute, `applies_to`); timing open. The clean-code review's H1 (summary
