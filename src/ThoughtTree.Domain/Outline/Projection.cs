@@ -49,10 +49,10 @@ public static class Projection
                 MoveUnlessImpossible(builder, moved);
                 break;
             case ItemDeleted deleted:
-                builder.SetItem(builder[deleted.ItemId].Archived());
+                builder.SetItem(builder[deleted.ItemId].AsArchived());
                 break;
             case ItemRestored restored:
-                builder.SetItem(builder[restored.ItemId].Restored());
+                builder.SetItem(builder[restored.ItemId].AsLive());
                 break;
             default:
                 builder.AddAnomaly(AnomalyKind.UnknownEventType, treeEvent, null);

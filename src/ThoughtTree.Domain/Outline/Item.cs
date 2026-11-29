@@ -8,6 +8,7 @@ public sealed record Item
         this.Id = id;
         this.Title = title;
         this.Note = note;
+        this.Lifecycle = Lifecycle.Live;
     }
 
     public ItemId Id { get; private init; }
@@ -26,9 +27,9 @@ public sealed record Item
 
     internal Item WithNote(Note note) => this with { Note = note };
 
-    internal Item Archived() => this with { Lifecycle = Lifecycle.Archived };
+    internal Item AsArchived() => this with { Lifecycle = Lifecycle.Archived };
 
-    internal Item Restored() => this with { Lifecycle = Lifecycle.Live };
+    internal Item AsLive() => this with { Lifecycle = Lifecycle.Live };
 
     internal Item WithParent(ItemId? parent) => this with { Parent = parent };
 }

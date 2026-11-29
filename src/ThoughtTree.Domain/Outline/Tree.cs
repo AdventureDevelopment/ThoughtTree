@@ -68,7 +68,7 @@ public sealed record Tree
             foreach (var id in ids)
             {
                 var item = this.Items[id];
-                if (IsShownInOutline(item))
+                if (IsLive(item))
                 {
                     result.Add((depth, item));
                     Walk(this.ChildrenOf(id), depth.Below());
@@ -85,7 +85,7 @@ public sealed record Tree
 
     internal TreeBuilder ToBuilder() => new(this);
 
-    private static bool IsShownInOutline(Item item) => item.Lifecycle switch
+    private static bool IsLive(Item item) => item.Lifecycle switch
     {
         Lifecycle.Live => true,
         Lifecycle.Archived => false,
