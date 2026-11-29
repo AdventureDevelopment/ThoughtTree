@@ -18,7 +18,7 @@ public sealed class SnapshotSpecs
                 .Move(4, "b", "a").Delete(5, "b"));
 
         "When a projector takes the events one at a time in agreed order"
-            .x(() => projector = log.Events.Aggregate(Projector.Empty, (p, e) => p.Add(e)));
+            .x(() => projector = log.Events.Aggregate(Projector.Empty, (current, treeEvent) => current.Add(treeEvent)));
 
         "Then its tree is the tree of a full replay"
             .x(() => TreeText.Full(projector.Tree).ShouldBe(TreeText.Full(Projection.Replay(log.Events))));
@@ -35,7 +35,7 @@ public sealed class SnapshotSpecs
             .x(() =>
             {
                 early = new Log().Create(1, "a", "A").Rename(5, "a", "Later title");
-                projector = early.Events.Aggregate(Projector.Empty, (p, e) => p.Add(e));
+                projector = early.Events.Aggregate(Projector.Empty, (current, treeEvent) => current.Add(treeEvent));
             });
 
         "When a rename of 'a' with clock 2 arrives from another device"
@@ -86,11 +86,11 @@ public sealed class SnapshotSpecs
             {
                 log = new Log().Create(1, "a", "A").Create(2, "b", "B", parent: "a").Rename(3, "a", "A2")
                     .Move(4, "b", null).Delete(5, "a");
-                kept = log.Events.Take(3).Aggregate(Projector.Empty, (p, e) => p.Add(e));
+                kept = log.Events.Take(3).Aggregate(Projector.Empty, (current, treeEvent) => current.Add(treeEvent));
             });
 
         "When the app goes on from the kept projector with the events it has not seen, in reverse order"
-            .x(() => resumed = log.Events.Skip(3).Reverse().Aggregate(kept, (p, e) => p.Add(e)));
+            .x(() => resumed = log.Events.Skip(3).Reverse().Aggregate(kept, (current, treeEvent) => current.Add(treeEvent)));
 
         "Then the tree is the tree of a full replay"
             .x(() => TreeText.Full(resumed.Tree).ShouldBe(TreeText.Full(Projection.Replay(log.Events))));
@@ -122,7 +122,7 @@ public sealed class SnapshotSpecs
             .x(() =>
             {
                 laptop = new Log().Create(1, "a", "A").Create(3, "b", "B", after: "a").Rename(9, "a", "A from the laptop");
-                projector = laptop.Events.Aggregate(Projector.Empty, (p, e) => p.Add(e));
+                projector = laptop.Events.Aggregate(Projector.Empty, (current, treeEvent) => current.Add(treeEvent));
             });
 
         "When the phone syncs its events with clocks 2, 4 and 6 as one batch"

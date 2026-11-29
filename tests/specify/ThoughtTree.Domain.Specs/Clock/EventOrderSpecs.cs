@@ -85,7 +85,7 @@ public sealed class EventOrderSpecs
             .x(() => ordered = events.Order(EventKey.Comparer).ToList());
 
         "Then they run by clock, then by event id"
-            .x(() => ordered.Select(k => k.EventId.Value).ShouldBe(["e4", "e2", "e3", "e1"]));
+            .x(() => ordered.Select(key => key.EventId.Value).ShouldBe(["e4", "e2", "e3", "e1"]));
     }
 
     [Scenario]

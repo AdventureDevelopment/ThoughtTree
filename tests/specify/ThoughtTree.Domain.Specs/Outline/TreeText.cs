@@ -9,7 +9,7 @@ internal static class TreeText
     {
         var lines = new List<string>();
         Walk(tree.TopLevelOrder, 0);
-        lines.AddRange(tree.Anomalies.Select(a => $"anomaly {a.Kind} {a.EventId}"));
+        lines.AddRange(tree.Anomalies.Select(anomaly => $"anomaly {anomaly.Kind} {anomaly.EventId}"));
         return string.Join('\n', lines);
 
         void Walk(IReadOnlyList<ItemId> ids, int depth)

@@ -103,22 +103,22 @@ public sealed class OutlineSpecs
         Tree fromAThenB = default!;
         Tree fromBThenA = default!;
         Log root = default!;
-        Log a = default!;
-        Log b = default!;
+        Log deviceA = default!;
+        Log deviceB = default!;
 
         "Given a root item and two devices that each create an item after it with the same clock"
             .x(() =>
             {
                 root = new Log("c0000000-0000-0000-0000-000000000003").Create(1, "root", "Root");
-                a = new Log(DeviceA).Create(5, "fromA", "FromA", after: "root");
-                b = new Log(DeviceB).Create(5, "fromB", "FromB", after: "root");
+                deviceA = new Log(DeviceA).Create(5, "fromA", "FromA", after: "root");
+                deviceB = new Log(DeviceB).Create(5, "fromB", "FromB", after: "root");
             });
 
         "When the tree is rebuilt with device A's events first and again with device B's first"
             .x(() =>
             {
-                fromAThenB = Projection.Replay(root.Events.Concat(a.Events).Concat(b.Events));
-                fromBThenA = Projection.Replay(root.Events.Concat(b.Events).Concat(a.Events));
+                fromAThenB = Projection.Replay(root.Events.Concat(deviceA.Events).Concat(deviceB.Events));
+                fromBThenA = Projection.Replay(root.Events.Concat(deviceB.Events).Concat(deviceA.Events));
             });
 
         "Then the event with the higher event id comes later in the agreed order and sits directly after the root, in both cases"
@@ -197,23 +197,23 @@ public sealed class OutlineSpecs
     [Scenario]
     public void INV_1_The_order_in_which_events_arrive_does_not_change_the_tree()
     {
-        Log a = default!;
-        Log b = default!;
+        Log deviceA = default!;
+        Log deviceB = default!;
         Tree forward = default!;
         Tree backward = default!;
 
         "Given two devices that create, rename, move and delete items concurrently"
             .x(() =>
             {
-                a = new Log(DeviceA).Create(1, "x", "X").Create(3, "y", "Y", after: "x").Move(6, "y", "x").Delete(8, "x");
-                b = new Log(DeviceB).Create(2, "z", "Z", after: "x").Rename(4, "x", "X2").ChangeNote(5, "z", "memo").Restore(9, "x");
+                deviceA = new Log(DeviceA).Create(1, "x", "X").Create(3, "y", "Y", after: "x").Move(6, "y", "x").Delete(8, "x");
+                deviceB = new Log(DeviceB).Create(2, "z", "Z", after: "x").Rename(4, "x", "X2").ChangeNote(5, "z", "memo").Restore(9, "x");
             });
 
         "When the events are replayed in arrival order and in reverse"
             .x(() =>
             {
-                forward = Projection.Replay(a.Events.Concat(b.Events));
-                backward = Projection.Replay(b.Events.Concat(a.Events).Reverse());
+                forward = Projection.Replay(deviceA.Events.Concat(deviceB.Events));
+                backward = Projection.Replay(deviceB.Events.Concat(deviceA.Events).Reverse());
             });
 
         "Then both trees are the same in every item, state and text"
