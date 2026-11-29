@@ -63,8 +63,7 @@ public sealed partial class CommentRules
             .Select(trivia => new Comment(file, trivia.ToString().Trim()));
 
     private static IEnumerable<Comment> Approved() =>
-        File.ReadAllLines(Repository.PathOf(ApprovedList))
-            .Where(line => line.Length > 0 && !line.StartsWith('#'))
+        Repository.ListedLines(ApprovedList)
             .Select(line => line.Split(" :: ", 2))
             .Select(parts => new Comment(parts[0].Trim(), parts[1].Trim()));
 

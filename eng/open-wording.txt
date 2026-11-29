@@ -1,4 +1,5 @@
-# Phrases that leave a rule open. DocPointerRules fails the branch check on any of them in a rule line of an accepted
-# ADR; an amending ADR replaces them (docs/adr/README.md). One phrase per line, matched ignoring case.
+# Phrases that leave a rule open. OpenWordingRules fails the branch check on any of them in a rule of an accepted ADR,
+# every line from its first rule to verify:; an amending ADR replaces them (docs/adr/README.md). One phrase per line,
+# matched as whole words, ignoring case.
 for now
 to be proposed

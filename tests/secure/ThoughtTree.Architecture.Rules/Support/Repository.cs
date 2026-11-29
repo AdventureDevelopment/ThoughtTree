@@ -24,6 +24,10 @@ internal static class Repository
             .ToList();
     }
 
+    /// <summary>The lines of a list file below the root, trimmed, without blank lines and lines starting with <c>#</c>.</summary>
+    public static IEnumerable<string> ListedLines(params string[] parts) =>
+        File.ReadAllLines(PathOf(parts)).Select(line => line.Trim()).Where(line => line.Length > 0 && !line.StartsWith('#'));
+
     private static bool IsBuildOutput(string path)
     {
         var parts = Relative(path).Split('/');

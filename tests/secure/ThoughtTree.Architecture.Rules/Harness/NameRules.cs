@@ -89,7 +89,5 @@ public sealed class NameRules
     };
 
     private static IEnumerable<string> Pending() =>
-        File.ReadAllLines(Repository.PathOf(PendingList))
-            .Select(line => line.Split('#', 2)[0].Trim())
-            .Where(line => line.Length > 0);
+        Repository.ListedLines(PendingList).Select(line => line.Split('#', 2)[0].Trim());
 }

@@ -96,9 +96,7 @@ public sealed partial class SuppressionRules
         [.. ApprovedLines().Select(line => line.Split('#', 2)[0].Trim())];
 
     private static IEnumerable<string> ApprovedLines() =>
-        File.ReadAllLines(Repository.PathOf("eng", "approved-suppressions.txt"))
-            .Select(line => line.Trim())
-            .Where(line => line.Length > 0 && !line.StartsWith('#'));
+        Repository.ListedLines("eng", "approved-suppressions.txt");
 
     [GeneratedRegex(@"#\s*pragma\s+warning\s+disable|\[\s*(assembly\s*:\s*|module\s*:\s*)?(global::)?(System\.Diagnostics\.CodeAnalysis\.)?(Unconditional)?SuppressMessage(Attribute)?\s*\(", RegexOptions.CultureInvariant)]
     private static partial Regex CodeSuppression();
