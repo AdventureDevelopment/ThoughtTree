@@ -147,24 +147,10 @@ public sealed class OutlineProperties
         HistoryGen.HistoryAndShuffle.SampleFixed(histories =>
         {
             Tree tree = Projection.Replay(histories.Shuffled);
-            var items = tree.AllItems.ToDictionary(item => item.Id);
             var outline = tree.VisibleOutline().Select(row => row.Item.Id).ToList();
 
             outline.Distinct().Count().ShouldBe(outline.Count);
-            outline.ToHashSet().SetEquals(items.Values.Where(item => !IsHidden(item)).Select(item => item.Id)).ShouldBeTrue();
-
-            bool IsHidden(Item item)
-            {
-                for (Item? ancestor = item; ancestor is not null; ancestor = ancestor.Parent is { } parent ? items[parent] : null)
-                {
-                    if (ancestor.Lifecycle == Lifecycle.Archived)
-                    {
-                        return true;
-                    }
-                }
-
-                return false;
-            }
+            outline.ToHashSet().SetEquals(tree.AllItems.Where(item => !Hiding.IsHidden(tree, item)).Select(item => item.Id)).ShouldBeTrue();
         });
     }
 
