@@ -26,7 +26,8 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    `docs/architecture.md` section 9, direction set): reword PF6 (section 10) after what the approach promises, before
    foundation step 2a closes (item 7). The size hint, the notice with progress and the suggestion of a tree of its own
    are deferred until late batches show up as a problem (owner, 2026-11-29); no sketch or code before then.
-6. **Act on the review** (`docs/reviews/2026-11-29-blob-buckets-docs.md`; owner, 2026-11-29, card A (b) and card B (b)):
+6. **Act on the review** (`docs/reviews/2026-11-29-blob-buckets-docs.md`; owner, 2026-11-29, card A (b) and card B (b); ADR-092 is folded into
+   ADR-087, so the ADR index and every pointer to ADR-092 change with it, owner 2026-11-29):
    its findings B1 to B14 in its order of fixes, before the payload wrapper (item 7), which follows ADR-092; the
    `DocPointerRules` check with `eng/open-wording.txt` and the two proposed AGENTS.md rules from its section "Overlap
    with earlier reviews"; with B14, the stale pointer in line 3 of `docs/spikes/spike-2-report.md`. ADR, README and
