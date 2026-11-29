@@ -27,6 +27,7 @@ TL;DR: an independent review of the `docs/` changes of `4ad3538` and `75e458f`: 
 - Why: the padding scheme is a stored format, fixed with release 1. ADR-092 fixes it for blobs by pointing to a rule that does not exist, so event payloads have no scheme in writing. An agent implementing envelopes in step 3 does not find it in the ADRs of its path: ADR-092 is about blobs.
 - Fix: card A.
 - **Settled by card A (b), 2026-11-29**: the scheme is written once, in ADR-087, for event payloads and content blobs.
+- **Done 2026-11-29**: ADR-087 holds the scheme for both lists (`dff4efe`).
 - Effort: S. Protected: yes.
 
 **B2 · `docs/adr/ADR-092-content-blob-buckets.md:9`**
@@ -34,6 +35,7 @@ TL;DR: an independent review of the `docs/` changes of `4ad3538` and `75e458f`: 
 - Why: two devices that read "holds it" differently write different sizes for the same text, and stored test data (`tests/data/formats`) is append-only.
 - Fix: "the smallest bucket that holds the plaintext and the marker byte". Do the same in ADR-087 if card A puts the scheme there.
 - **After card A (b), 2026-11-29**: the wording goes into ADR-087's scheme, which covers both lists.
+- **Done 2026-11-29**: ADR-087 says a bucket holds a plaintext when the plaintext and the marker byte fit (`dff4efe`).
 - Effort: S. Protected: yes.
 
 **B3 · `docs/adr/ADR-087-stored-size-limits.md:13`, `docs/adr/ADR-091-archive-content-erasure.md:25`**
@@ -41,6 +43,7 @@ TL;DR: an independent review of the `docs/` changes of `4ad3538` and `75e458f`: 
 - Why: one bullet says "for now X, Y to be proposed" and "amended: Z". The reader has to work out that only Z holds. An agent that follows the pointer finds no item. `docs/adr/README.md` keeps amended text "readable as history until the owner rewrites it", so the README allows this. But it does not say what happens when an amendment itself becomes stale.
 - Fix: card B.
 - **Settled by card B (b), 2026-11-29**: ADR-092 replaces the open wording inside ADR-091's marks in ADR-087 and ADR-091, keeping the mark's ADR id; the stale next-work pointer goes with it.
+- **Done 2026-11-29**: README allows replacing open wording; applied in ADR-087 and ADR-091 (`dff4efe`).
 - Effort: S. Protected: yes.
 - Known in kind (2026-11-29-item-10-sweep, H2; 2026-11-29-pr20-late-changes, D4: a pointer to a next-work item that is gone). Also in the reverted review (R1).
 
@@ -49,6 +52,7 @@ TL;DR: an independent review of the `docs/` changes of `4ad3538` and `75e458f`: 
 - Why: rule 2 adds no obligation that ADR-087 does not already set. Two written lists of the same buckets can drift, and nothing checks that they agree.
 - Fix: drop rule 2 (the amends line already says it). For the repeated list, see card A.
 - **Settled by card A (b), 2026-11-29**: both lists live in ADR-087; ADR-092 keeps neither rule 1's list nor rule 2.
+- **Done 2026-11-29**: one written list per kind, in ADR-087; ADR-092 superseded by ADR-087 (`dff4efe`).
 - Effort: S. Protected: yes.
 - The repeated list was also in the reverted review (R2, its card A).
 
@@ -57,6 +61,7 @@ TL;DR: an independent review of the `docs/` changes of `4ad3538` and `75e458f`: 
 - Why: "layout (3)" and "today's format" are defined only in the spike report. "Today's format" means text inside events, which ADR-091 has already replaced. The last clause is the reason why event payloads keep 512 B, but it reads as a loose fact. README: "`why` gives the reason in one line, for cases the rules do not cover".
 - Fix: "Blobs mostly hold short text: padded from 256 B instead of 512 B, they add 154 % instead of 310 % to the typed text and a sync batch grows by 29 % instead of 53 % (spike 2 report section 8), while every title still pads to the same size; event payloads keep 512 B because none is shorter than 256 B, so a smaller bucket would hide nothing more."
 - **After card A (b), 2026-11-29**: stands; the why line stays in ADR-092, or moves into ADR-087 if ADR-092 is folded.
+- **Done 2026-11-29**: the why line moved into ADR-087 in this form (`dff4efe`).
 - Effort: S. Protected: yes.
 
 **B6 · `docs/adr/ADR-092-content-blob-buckets.md:7`**
@@ -64,6 +69,7 @@ TL;DR: an independent review of the `docs/` changes of `4ad3538` and `75e458f`: 
 - Why: the reader looks in ADR-087 for the blob rule ADR-092 changes and finds a rule about event payloads.
 - **After card A (b), 2026-11-29**: stands if ADR-092 keeps its own file; moot if it is folded into ADR-087.
 - Fix: "Amends ADR-091 (content blobs are padded from 256 B, not to ADR-087's event payload buckets) and the mark ADR-091 left in ADR-087".
+- **Moot 2026-11-29**: ADR-092 is folded into ADR-087 (status "Superseded by ADR-087"); ADR-087 amends ADR-091 in its place (`dff4efe`).
 - Effort: S. Protected: yes.
 
 ## `docs/architecture.md`
@@ -71,23 +77,27 @@ TL;DR: an independent review of the `docs/` changes of `4ad3538` and `75e458f`: 
 **B7 · `docs/architecture.md:999`**
 - What: "(drafted 2026-11-28; amended by ADR-092 the same day: from 256 B)". The date closest to "the same day" is 2026-11-28. ADR-092 is dated 2026-11-29.
 - Fix: "amended by ADR-092 on 2026-11-29: from 256 B".
+- **Done 2026-11-29** (`dff4efe`).
 - Effort: S. Protected: yes.
 
 **B8 · `docs/architecture.md:546, 618`**
 - What: line 546 says payload padding means "the size of an envelope does not reveal the length of titles and notes". Since ADR-091, envelopes hold no titles or notes. Line 618 (Metadata protection) names only envelopes as padded. Neither line names blob padding, or what a blob's size still reveals with 256 B: whether its text fits about 240 bytes or not, and above that its length within a factor of two, paired with its event through the derived blob id (report lines 229, 232).
 - Why: ADR-092 trades some privacy (0.38 → 0.66 bits on average) for size. The threat model is where the accepted leaks are listed ("Remaining leak accepted for B"), and the app's protection text (D-135) is checked against it before release. `75e458f` left line 546 unchanged on purpose for its bucket list. Its reason is stale since ADR-091, not since this change.
 - Fix: line 546: "… so the size of an envelope says little about which event it holds (ADR-087)". Line 618: "Envelopes and content blobs are padded to size buckets (ADR-087, ADR-092)". Add a line next to the remaining leaks: "A content blob's size tells whether its text is up to about 240 bytes or longer, and above 512 B its length within a factor of two (ADR-092)".
+- **Done 2026-11-29**: both lines, and the blob size leak next to the remaining leaks, naming ADR-087 (`dff4efe`).
 - Effort: S. Protected: yes. Pre-existing in part (since ADR-091).
 
 **B9 · `docs/architecture.md:998` (status column), `1058`**
 - What: the "Size limits" row's status column still reads "Stored numbers decided 2026-11-25 (ADR-087)", and release 1 decision 4 reads "the stored numbers are ADR-087". The description of the row names ADR-092.
 - Fix: "(ADR-087, ADR-092)" in both.
+- **Done 2026-11-29**: both name ADR-087, which holds the blob buckets since the fold (`dff4efe`).
 - Effort: S. Protected: yes.
 
 **B10 · `docs/architecture.md:1222`**
 - What: glossary "Padding Bucket: One of the fixed sizes a payload is padded to before encryption". There are now two lists, and a content blob is not a payload in the glossary's sense.
 - Why: ADR-063 makes the glossary the source of terms. An agent that looks up the term finds one list.
 - Fix: "One of the fixed sizes an event payload (ADR-087) or a content blob (ADR-092) is padded to before encryption".
+- **Done 2026-11-29**: "an event payload or a content blob … (ADR-087)" (`dff4efe`).
 - Effort: S. Protected: yes.
 
 ## `docs/plan/next-work.md`
@@ -95,6 +105,7 @@ TL;DR: an independent review of the `docs/` changes of `4ad3538` and `75e458f`: 
 **B11 · `docs/plan/next-work.md:37`**
 - What: "…which adds a signature to the wrapper; content blobs padded per ADR-092; `docs/architecture.md` section 9 (…) and the invariant catalogue in section 8." The new clause sits between the reason and the sources, so the sources read as if they belonged to it. Padding is also foundation step 3 ("Formats and encryption: envelope version 1, padding", `architecture.md` line 1061), not step 2a, which this item is.
 - Fix: end the reason with a full stop and drop the clause, or "Padding of content blobs (ADR-092) follows in step 3." on its own after the sources.
+- **Done 2026-11-29**: the clause is dropped; "Padding of event payloads and content blobs (ADR-087) follows in step 3." after the sources.
 - Effort: S. Protected: yes.
 - Also in the reverted review (R5), without the step 3 point.
 
@@ -104,17 +115,20 @@ TL;DR: an independent review of the `docs/` changes of `4ad3538` and `75e458f`: 
 - What: "none (ADR-087 today)", "Today's format (1)", "512 B (today)". "Today" names two different things in one section: the old blob buckets, and layout (1) with text inside events. Since ADR-092, neither is today's.
 - Why: the reader of section 8 after the decision reads "today" as the current rule.
 - Fix: "none (512 B, as before ADR-092)", "Layout (1), text in events:", "512 B (before ADR-092)".
+- **Done 2026-11-29** (`40b75af`).
 - Effort: S. Protected: yes.
 
 **B13 · `docs/spikes/spike-2-report.md:229-232`**
 - What: the bullet "Context the server has anyway" ends "buckets of 128 and 256 B keep that factor at the short end". That option was not taken. The bullet for the chosen 256 B does not say what a blob of more than 256 B reveals at the short end.
 - Fix: "a first bucket of 256 B keeps that factor at the short end; 128 B would too".
+- **Done 2026-11-29** (`40b75af`).
 - Effort: S. Protected: yes.
 
 **B14 · `docs/spikes/spike-2-report.md:3, 205`**
 - What: line 205 says "Brief: owner, 2026-11-29 (section 1)". Section 1 holds the decision, not the brief, which was next-work item 1 and is now removed. Line 3 points to `docs/plan/next-work.md`, item "Spike 2: content blobs and replay speed", which is also gone. `75e458f` names line 3 as left on purpose.
 - Why: both pointers lead nowhere. The report is the only place the briefs remain.
 - Fix: write the brief out in one line ("measure stored size and sync bytes for first buckets of 128 and 256 B, weigh what finer sizes reveal") and drop the pointer. Line 3: "(former next-work item, owner 2026-11-27)".
+- **Done 2026-11-29**, with line 3 (`40b75af`).
 - Effort: S. Protected: yes. Line 3 is pre-existing.
 - Known in kind (2026-11-29-item-10-sweep, H2).
 
@@ -122,9 +136,9 @@ Checked, no finding: ADR-092 has the header, amends line, rules, `verify` and `w
 
 ## Overlap with earlier reviews
 
-- B3, B14: known in kind (2026-11-29-item-10-sweep, H2; 2026-11-29-pr20-late-changes, D4: a pointer to a next-work item that is gone). It has come back three times, so it should become a check: a `DocPointerRules` architecture test that reads `docs/**` and AGENTS.md. It fails on every `next-work.md, item "<title>"` whose title is not a bold item title in `docs/plan/next-work.md`, and on every `item <n>` inside `next-work.md` beyond the last item. It also fails on any phrase from a listed file `eng/open-wording.txt` ("to be proposed", "for now") in a rule line of an `Accepted` ADR. Both files are listed in `eng/reusable-setup.txt` and hold no domain term. The open-wording part would also catch B3 directly. Card B decides whether such a phrase may stay inside an amendment mark. If it may, the check skips text inside `(amended by …)`. **After card B (b), 2026-11-29**: an amending ADR replaces the open wording inside earlier marks, so the check does not skip text inside `(amended by …)`.
-- New kind, B12 and B5 ("today", "today's format"): words that age when a decision lands. A check would produce false positives in reports, which may say "today" about their own run. Proposed AGENTS.md rule in section 4b, prose: "In ADRs, `architecture.md` and reports, name the ADR or the date, not 'today', 'now' or 'for now'."
-- New kind, B1 and B4: an ADR that restates or points to another ADR's rule, so the two can drift or the pointer leads to nothing. No check can tell a restatement from a new rule. Proposed AGENTS.md rule in section 2: "An amending ADR states only what it changes and names the rule it relies on by ADR id; check that the rule it names exists."
+- B3, B14: known in kind (2026-11-29-item-10-sweep, H2; 2026-11-29-pr20-late-changes, D4: a pointer to a next-work item that is gone). It has come back three times, so it should become a check: a `DocPointerRules` architecture test that reads `docs/**` and AGENTS.md. It fails on every `next-work.md, item "<title>"` whose title is not a bold item title in `docs/plan/next-work.md`, and on every `item <n>` inside `next-work.md` beyond the last item. It also fails on any phrase from a listed file `eng/open-wording.txt` ("to be proposed", "for now") in a rule line of an `Accepted` ADR. Both files are listed in `eng/reusable-setup.txt` and hold no domain term. The open-wording part would also catch B3 directly. Card B decides whether such a phrase may stay inside an amendment mark. If it may, the check skips text inside `(amended by …)`. **After card B (b), 2026-11-29**: an amending ADR replaces the open wording inside earlier marks, so the check does not skip text inside `(amended by …)`. **Done 2026-11-29**: `DocPointerRules` with `eng/open-wording.txt` (`6ba9e30`).
+- New kind, B12 and B5 ("today", "today's format"): words that age when a decision lands. A check would produce false positives in reports, which may say "today" about their own run. Proposed AGENTS.md rule in section 4b, prose: "In ADRs, `architecture.md` and reports, name the ADR or the date, not 'today', 'now' or 'for now'." **Done 2026-11-29**: in AGENTS.md section 4b.
+- New kind, B1 and B4: an ADR that restates or points to another ADR's rule, so the two can drift or the pointer leads to nothing. No check can tell a restatement from a new rule. Proposed AGENTS.md rule in section 2: "An amending ADR states only what it changes and names the rule it relies on by ADR id; check that the rule it names exists." **Done 2026-11-29**: in AGENTS.md section 2.
 
 ## Decision cards for the owner
 
