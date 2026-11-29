@@ -8,7 +8,7 @@ Amends ADR-074 (sharing's formats and Domain rules in release 1; its why) and AD
 
 - **MUST** write in release 1 the final stored formats a tree on one user's own devices needs: envelope version 1, payload wrapper, pairing code, export file, readable formats, local store layout; later releases only add event types, fields and code format versions (ADR-016)
 - **MUST** keep `device.joined` with user identity, `user.name-changed` and `device.label-changed` in release 1, because own devices use them
-- **MUST NOT** fix in release 1 what only sharing needs: the sharing code kind, the derivation of private or shared, rules on names and erasure of other users, vouching for another user's device; they are designed and fixed when sharing is built
+- **MUST NOT** fix in release 1 what only sharing needs: the sharing code's format, the derivation of private or shared, rules on names and erasure of other users, vouching for another user's device; they are designed and fixed when sharing is built
 - **MUST**, before a format is fixed for release 1, check whether it closes a door for sharing, and record the answer where the format is decided
 - **MUST** give the release 1 pairing code no kind field; sharing brings a new code format version, and an app that does not know it says it cannot open the shared tree and offers the update (ADR-016, D-128)
 
