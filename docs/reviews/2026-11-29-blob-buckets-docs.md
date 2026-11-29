@@ -92,7 +92,7 @@ TL;DR: an independent review of the `docs/` changes of `4ad3538` and `75e458f`: 
 
 ## `docs/plan/next-work.md`
 
-**B11 · `docs/plan/next-work.md:31`**
+**B11 · `docs/plan/next-work.md:37`**
 - What: "…which adds a signature to the wrapper; content blobs padded per ADR-092; `docs/architecture.md` section 9 (…) and the invariant catalogue in section 8." The new clause sits between the reason and the sources, so the sources read as if they belonged to it. Padding is also foundation step 3 ("Formats and encryption: envelope version 1, padding", `architecture.md` line 1061), not step 2a, which this item is.
 - Fix: end the reason with a full stop and drop the clause, or "Padding of content blobs (ADR-092) follows in step 3." on its own after the sources.
 - Effort: S. Protected: yes.
@@ -118,7 +118,7 @@ TL;DR: an independent review of the `docs/` changes of `4ad3538` and `75e458f`: 
 - Effort: S. Protected: yes. Line 3 is pre-existing.
 - Known in kind (2026-11-29-item-10-sweep, H2).
 
-Checked, no finding: ADR-092 has the header, amends line, rules, `verify` and `why` of `docs/adr/README.md`. Its `verify` filter matches no test yet, which the README allows until release 1. The back-pointer lines in ADR-087 and ADR-091 follow the README. Every number in ADR-092, in section 1 and in section 8's prose matches the table of section 8. The index row, the data-model paragraph (line 461), the "Size limits" description and release 1 decision 4 name 256 B. AGENTS.md does not mention padding. The renumbering in `next-work.md` updated both references to item 6.
+Checked, no finding: ADR-092 has the header, amends line, rules, `verify` and `why` of `docs/adr/README.md`. Its `verify` filter matches no test yet, which the README allows until release 1. The back-pointer lines in ADR-087 and ADR-091 follow the README. Every number in ADR-092, in section 1 and in section 8's prose matches the table of section 8. The index row, the data-model paragraph (line 461), the "Size limits" description and release 1 decision 4 name 256 B. AGENTS.md does not mention padding. The renumbering in `next-work.md` kept both references to the payload wrapper (item 7) correct.
 
 ## Overlap with earlier reviews
 
