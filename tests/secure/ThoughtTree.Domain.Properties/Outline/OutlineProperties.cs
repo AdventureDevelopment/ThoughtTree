@@ -157,7 +157,7 @@ public sealed class OutlineProperties
             {
                 for (Item? ancestor = item; ancestor is not null; ancestor = ancestor.Parent is { } parent ? items[parent] : null)
                 {
-                    if (ancestor.Deleted)
+                    if (ancestor.Lifecycle == Lifecycle.Archived)
                     {
                         return true;
                     }

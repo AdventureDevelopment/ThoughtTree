@@ -16,7 +16,7 @@ public static class CanonicalTree
         {
             var siblings = item.Parent is { } parent ? tree.ChildrenOf(parent) : tree.TopLevelOrder;
             lines.Add($"item {Quote(item.Id.Value)} parent {(item.Parent is { } parentId ? Quote(parentId.Value) : "none")} " +
-                $"position {IndexOf(siblings, item.Id)} deleted {Bool(item.Deleted)} visible {Bool(IsVisible(tree, item))} " +
+                $"position {IndexOf(siblings, item.Id)} deleted {Bool(IsArchived(item))} visible {Bool(IsVisible(tree, item))} " +
                 $"title {Quote(item.Title.Text)} note {Quote(item.Note.Text)}");
         }
 
@@ -55,7 +55,7 @@ public static class CanonicalTree
     {
         for (Item? current = item; current is not null; current = current.Parent is { } parent ? tree.Find(parent) : null)
         {
-            if (current.Deleted)
+            if (IsArchived(current))
             {
                 return false;
             }
@@ -63,6 +63,8 @@ public static class CanonicalTree
 
         return true;
     }
+
+    private static bool IsArchived(Item item) => item.Lifecycle == Lifecycle.Archived;
 
     private static string Bool(bool value) => value ? "true" : "false";
 

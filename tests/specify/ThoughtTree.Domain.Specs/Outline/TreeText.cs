@@ -17,7 +17,7 @@ internal static class TreeText
             foreach (var id in ids)
             {
                 var item = tree.Find(id)!;
-                lines.Add($"{depth} {id} parent={item.Parent?.ToString() ?? "-"} {(item.Deleted ? "deleted" : "live")} '{item.Title}' '{item.Note}'");
+                lines.Add($"{depth} {id} parent={item.Parent?.ToString() ?? "-"} {item.Lifecycle} '{item.Title}' '{item.Note}'");
                 Walk(tree.ChildrenOf(id), depth + 1);
             }
         }
