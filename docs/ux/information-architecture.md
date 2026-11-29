@@ -32,7 +32,7 @@ Status: **Decided** = place and path decided; **Partly** = place decided, flow o
 | Relation types (manage) | Items in the marked branch "Relation types"; a new tree has only `related` (ADR-084) | More › Relation types; wide: navigation column; a type's page sets reverse name and symmetry | ADR-084, D-177, D-178 | Decided |
 | Connection map | Own place; wide: map in the middle, selected thought at the side | Item ⋯ › Map; ← Back | D-167 to D-174; row "Connection map (follow-ups)" | Decided |
 | Tags: add, remove, rename | Chips in Focus, tag picker, tag popover | `@@`; chip ＋; tap a chip | D-14, D-64, D-90 | Decided |
-| Tags (manage: list, describe, nest, delete, join) | Items in the marked branch "Tags" (ADR-082); renaming a tag is a title change | More › Tags; tag chip › Open the tag; wide: navigation column | ADR-082, D-177, D-178 | Decided |
+| Tags (manage: list, describe, nest, archive, join) | Items in the marked branch "Tags" (ADR-082); renaming a tag is a title change | More › Tags; tag chip › Open the tag; wide: navigation column | ADR-082, D-177, D-178 | Decided |
 | Conflicts | Mark on the thought; More › Conflicts while any exist; top of the history | Exchange summary "Show both versions"; More › Conflicts | D-22, D-23, D-127, D-165, D-163 | Decided |
 | Exchange by file (round trip) | Flow from More | More › Exchange with another device | D-19 to D-21, D-126, D-193 | Decided |
 | Pairing a device | More › This tree… › Pair another device… (shows the code); tree list › ＋ Pair with a device… (scans); also prompted by a file from another tree | More › This tree…; tree list | D-81, D-84, D-187, D-193 | Decided |
@@ -58,7 +58,7 @@ Status: **Decided** = place and path decided; **Partly** = place decided, flow o
 - **G2 Relation note and relation type (closed by D-175):** a relation's type is changed with the type chip (ADR-083); managing the types themselves is G12.
 - **G3 Readable import and export (closed by D-179, D-180).**
 - **G4 Tree-level settings (closed by D-183 to D-185; D-185 provisional until the owner has tried an export).**
-- **G5 The focused thought's ⋯ (closed by D-166):** D-151 removed the strip with its ⋯ (D-65, D-66); Focus now has no item menu of its own, but ADR-080 needs one there, and Move to…, Theme and Delete of the focused thought have no path except ← Back first.
+- **G5 The focused thought's ⋯ (closed by D-166):** D-151 removed the strip with its ⋯ (D-65, D-66); Focus now has no item menu of its own, but ADR-080 needs one there, and Move to…, Theme and Archive of the focused thought have no path except ← Back first.
 - **G6 Length of the item menu (deferred by D-167; simplest form built first, ideas in open question 20):** D-59 had 9 entries; with Copy, Paste below, Sort, Export…, Import into this thought… and the map it grows to about 14. D-80 allows one level only, so it needs grouping or a decision on what stays.
 - **G7 All-trees search (closed by D-186):** not in release 1; search stays per tree.
 - **G8 Pairing (closed by D-187, D-193).**

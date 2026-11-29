@@ -58,7 +58,7 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    `null` branch, the `Report` field `Item` named `ItemId`; better names only, no restructuring towards the Domain's
    code, so the referee stays independent (ADR-035). Needs the owner's approval before it starts (ADR-035).
 12. **Sketch: archived trees page** (owner, 2026-11-28; ADR-091, "Archive, content and erasure" in
-   `docs/architecture.md` section 9): More › Trees › Archived trees…, with restoring a tree (ADR-064). Before release 1,
+   `docs/architecture.md` section 9): More › Trees › Archived trees…, with restoring a tree (ADR-064), and where a tree is archived: the tree's ⋯ in D-119 has no Archive yet (found by the independent review, 2026-11-29). Before release 1,
    not needed for the first preview deployment.
 13. **Sketch: restore view** (ADR-091, "Archive, content and erasure" in
    `docs/architecture.md` section 9; found by the independent review, 2026-11-28): the list of archived items
