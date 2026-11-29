@@ -2,7 +2,7 @@
 
 TL;DR: an independent review of `bdcf1df..b99006d`, the work item "Act on the review" of `docs/reviews/2026-11-29-blob-buckets-docs.md`. Code: `DocPointerRules` with `eng/open-wording.txt` (`6ba9e30`). Docs: the fold of ADR-092 into ADR-087, the README convention, two AGENTS.md rules, next-work and the spike 2 report. The open-wording part works and is small. The pointer part passes but checks nothing: its one pointer form occurs nowhere outside `docs/reviews/`, and it would not have caught H2, the case that started it. The docs edits do what the earlier review's cards decided. 17 findings: 11 in the check, 2 in its tests, 4 in the docs; 2 on protected paths, 4 more in part. 2 are known in kind. 2 need an owner decision (cards at the end).
 
-Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open-wording part; card B, no preference. With card A, P1, P2, P3 and T2 are moot, and P4, P5 and P6 are moot in part (marked at each). The rest stays open for the work item "Act on the review" in `docs/plan/next-work.md`.
+Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open-wording part; card B, no preference. With card A, P1, P2, P3 and T2 are moot, and P4, P5 and P6 are moot in part (marked at each). By the owner's word through the coordinator, 2026-11-29, the fixes were applied in the same branch (PR #26): done are P4 to P8, P10 (card B (c)), P11, T1, D2, D3 and the part of D4 outside the ADRs. Left, because each edits an ADR and ADRs are the owner's to change: P9 (ADR-063:12, then "today" in the list), D1 (ADR-087) and D4 in ADR-091:9; work item "Act on the review" in `docs/plan/next-work.md`.
 
 ## How the review ran
 
@@ -50,6 +50,7 @@ Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open
 - Fix: `QueuePointerRules` (P1 to P3) and `OpenWordingRules` (lines 38-50, 82-99, 119-127). AGENTS.md section 2 names the second.
 - Effort: S. Protected: no.
 - Decision: the split is moot, card A (c) leaves one concern; the rename to `OpenWordingRules` and the AGENTS.md section 2 edit stay open (owner, 2026-11-29).
+- Done: 2026-11-29, the class is `OpenWordingRules`, AGENTS.md section 2 names it.
 
 **P5 · `DocPointerRules.cs:16, 29, 33, 101, 113, 116, 126`**
 - What: "entry" means two things in one class. It means a work item of the queue (`Every_named_queue_entry_exists`, `EntryNumbersIn`, `NamedEntriesIn`, `Entry: title`), and it means a line of a list file (`EntriesOf`). The queue, AGENTS.md section 4 and `coordinator.md` call the first a "work item" or "item". `ReusableSetupRules` matches `Item` case-sensitively as a whole word, so `WorkItem` and "work item" pass it.
@@ -64,6 +65,7 @@ Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open
 - Fix: `private static IEnumerable<(string Location, string Title)> PointersIn(string file)`. Line 20 then reads `.SelectMany(PointersIn)`. Rename `Where` to `Location` in `NumberedLines` too.
 - Effort: S. Protected: no.
 - Decision: line 20 is moot, card A (c); the rename of `Where` to `Location` in `NumberedLines` stays open, since the open-wording fact uses it (owner, 2026-11-29).
+- Done: 2026-11-29, `NumberedLines` is gone; `RuleLines` yields `(Number, Text)` and the fact adds the file name.
 
 **P7 · `DocPointerRules.cs:126-127`**
 - What: `EntriesOf` is a byte-for-byte copy of `ReusableSetupRules.cs:47-48`. The same "skip blank lines and `#` lines" reader is written again in `CommentRules.cs:66`, `SuppressionRules.cs:99`, `PrimitiveRules.cs:106`, `NameRules.cs:92` and `BannedApiRules.cs:188`: seven copies, some with `Trim`, some without.
@@ -71,18 +73,21 @@ Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open
 - Fix: `Repository.ListedLines(string path)` in `Support/`, used by all seven.
 - Effort: S. Protected: no.
 - Known in kind (2026-11-26-clean-code, T1; 2026-11-29-item-10-sweep, S3 and S5: the same helper written again in one project).
+- Done: 2026-11-29, `Repository.ListedLines` in `Support/`, used by all seven; the readers that strip a trailing `#` comment still do so after it. `WholeWords.Matching` in `Support/` builds the whole-word pattern for `ReusableSetupRules` and `OpenWordingRules`.
 
 **P8 · `DocPointerRules.cs:121, 141`**
 - What: a rule line is a top-level bullet that starts with `**MUST`, `**SHOULD` or `**MAY`. Open wording is missed in nested bullets of a rule (ADR-063:9-13, the term list). It is also missed in a rule bullet without a keyword (ADR-063:14, "The glossary of `architecture.md` uses these terms"). The README convention (`docs/adr/README.md:32`) also covers wording "next to [the mark] in the sentence that mark amends". That sentence is a rule line, so it is covered.
 - Why: the check is narrower than AGENTS.md section 2 states it ("a rule of an `Accepted` ADR").
 - Fix: treat every line between the header block and `verify:` as part of a rule.
 - Effort: S. Protected: no.
+- Done: 2026-11-29, `RuleLines` reads from the first top-level bullet to `verify:`; the sample ADR in the tests holds a nested bullet and a bullet without a keyword.
 
 **P9 · `eng/open-wording.txt:3-4`, `docs/adr/ADR-063-terms.md:12`**
 - What: the new AGENTS.md rule in section 4b names "today", "now" and "for now". The list has "for now" and "to be proposed". ADR-063's rule says "unchanged from today's glossary". Once P8 reaches nested bullets, "today" would catch it.
 - Why: the list and the prose rule cover different words, with no reason given.
 - Fix: add "today" to the list. "now" alone gives false hits ("known", "now holds"), so it stays out. The owner rewrites ADR-063:12 ("unchanged from the glossary of 2026-11-17", or drop the parenthesis).
 - Effort: S. Protected: the ADR-063 edit, yes.
+- Open, 2026-11-29: with "today" in the list the check fails on ADR-063:12, as expected; the edit of ADR-063 was not made, since ADRs are the owner's to change. "today" goes into the list once the owner has rewritten that line.
 
 **P10 · `tests/secure/ThoughtTree.Architecture.Rules/Support/AdrVerifyLines.cs:49`, `docs/adr/ADR-092-content-blob-buckets.md:15`**
 - What: the verify report reads every `ADR-*.md`, whatever its status. ADR-092 is "Superseded by ADR-087" but keeps `dotnet test --filter "ADR=ADR-092"`. That line stays in the report as unmatched, and the release 1 check fails on zero matches (README). ADR-081 (superseded) has the same problem. `DocPointerRules.IsAccepted` already parses the status, but in a different class.
@@ -90,6 +95,7 @@ Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open
 - Fix: card B. Under (a), move `IsAccepted` to `Support/` and use it in both.
 - Effort: S. Protected: (a) the README line, yes; (b) the ADR edits, yes.
 - Decision: card B, owner: no preference, 2026-11-29.
+- Done: 2026-11-29, option (c) taken, the one with no change to protected files: verify lines of superseded ADRs keep running. Consequence: the content blob padding tests carry `ADR-087` and `ADR-092`, and ADR-081 needs tests tagged with it before release 1. Named in the PR #26 description for the owner's review.
 - Pre-existing (since ADR-081), made visible by the fold.
 
 **P11 · `DocPointerRules.cs:123-124`**
@@ -97,6 +103,7 @@ Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open
 - Why: "for nowhere" fails. More to the point, the next phrase added ("today") would also match "todays".
 - Fix: `\b`-bounded, case-ignoring pattern built like `ReusableSetupRules.TermPattern`, and the list header says "matched as whole words, ignoring case".
 - Effort: S. Protected: no.
+- Done: 2026-11-29, `WholeWords.Matching` with `IgnoreCase`; the list header says so.
 
 ## Tests of the check
 
@@ -105,6 +112,7 @@ Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open
 - Why: the test can stay green while the fact's chain is wrong.
 - Fix: one helper `OpenWordingIn(string line, IReadOnlyList<string> phrases)`, used by the fact and the theory.
 - Effort: S. Protected: no.
+- Done: 2026-11-29, `OpenWordingIn` takes the lines of an ADR and is used by the fact and by the test on the sample ADR.
 
 **T2 · `DocPointerRules.cs:76-80`**
 - What: `EntryNumbersIn("… after items 2 and 3 …").ShouldBe([7, 2])` writes the miss of "3" into the test as expected behaviour.
@@ -120,16 +128,19 @@ Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open
 - Why: the reader works out which of the two ADRs decides blob padding. It is ADR-091 that blobs are padded, ADR-087 to what.
 - Fix: rule 1's mark: "(amended by ADR-091: content blobs are padded too, by the next rule)". Or the owner rewrites rule 1 without the mark, keeping the back-pointer line.
 - Effort: S. Protected: yes.
+- Open, 2026-11-29: an ADR edit, left for the owner.
 
 **D2 · `AGENTS.md:22`**
 - What: "It may replace open wording in the marks it closes". The README (line 32) says "inside an earlier amendment mark, or next to it in the sentence that mark amends". "Closes" is defined nowhere, and AGENTS.md leaves out the second case. The bullet also holds three rules and a check.
 - Fix: "An amending ADR may replace open wording inside an earlier mark or next to it [docs/adr/README.md]; `OpenWordingRules` … (P4)". Make it its own bullet.
 - Effort: S. Protected: no.
+- Done: 2026-11-29, its own bullet in AGENTS.md section 2.
 
 **D3 · `AGENTS.md:132-133`**
 - What: the new rule "If you are about to write 'today' …: name the ADR or the date instead" stands right above "name what needs it today". That line is about code and means it, but the two read as a contradiction.
 - Fix: "name what needs it in the current change".
 - Effort: S. Protected: no.
+- Done: 2026-11-29, as proposed.
 
 **D4 · `docs/architecture.md:999, 1000, 1059`, `docs/spikes/spike-2-report.md:13, 15, 205`, `docs/adr/ADR-091-archive-content-erasure.md:9`**
 - What: the history of the fold ("decided as ADR-092, folded into ADR-087 the same day") is written in nine places (three of them in row 1000 of `architecture.md`). In the spike report line 13, "the same day" comes twice in one parenthesis.
@@ -137,13 +148,14 @@ Owner decisions, 2026-11-29: card A (c), drop the pointer part and keep the open
 - Fix: outside the two ADRs, name ADR-087 only, for example "content blobs padded from 256 B (ADR-087)". Keep one "(decided 2026-11-29)" where the date matters.
 - Effort: S. Protected: yes.
 - Known in kind (2026-11-29-blob-buckets-docs, B4: the same statement in several places, which can drift).
+- Done: 2026-11-29, `architecture.md` rows 999, 1000 and 1059 and spike 2 report lines 13, 15 and 205 name ADR-087 only. Left: ADR-091:9 (an ADR, the owner's), the ADR index rows (they state the status) and spike report lines 209 and 228 ("before ADR-092" names the earlier measurement).
 
 Checked, no finding: the class and its tests carry `[Trait("Intent", "Secure")]`. They secure a README convention and AGENTS.md rules, not an ADR, so no ADR trait applies (ADR-035, ADR-054). The test names state behaviour, and there are no one-letter names. `eng/open-wording.txt` and the class hold no term of `eng/domain-terms.txt`, and both are reusable: the queue path, the review folder and the ADR header format are part of the setup that moves with `.claude/commands/`. ADR-092's status line and index row follow ADR-081's form. ADR-087's padding rules match B1, B2 and B5 as decided. The renumbered "(item 6)" pointers in `next-work.md` name the payload wrapper. `b99006d` left the earlier review's "(item 7)" on purpose, which is right for a record.
 
 ## Overlap with earlier reviews
 
-- P7: known in kind (2026-11-26-clean-code T1; 2026-11-29-item-10-sweep S3, S5: one helper written again in the same project). The item-10 sweep proposed the AGENTS.md rule "one tree renderer per purpose" (next-work item 8). Proposal: widen it to "Before you write a helper in a test project, search `Support/` and the project for one that does the same; move a second use there." No check can tell two helpers with the same job apart in general. A narrow architecture rule could still fail on `StartsWith('#')` in `Harness/` outside `Support/`.
-- D4: known in kind (2026-11-29-blob-buckets-docs B4). The rule from that review's overlap section is in AGENTS.md section 2 ("states only what it changes"), but it is written for amending ADRs. Proposal: one line in the prose rule of section 4b: "Write a decision's history once, in its ADR; elsewhere name the ADR that holds it." No check can tell history from a pointer.
+- P7: known in kind (2026-11-26-clean-code T1; 2026-11-29-item-10-sweep S3, S5: one helper written again in the same project). The item-10 sweep proposed the AGENTS.md rule "one tree renderer per purpose" (next-work item 8). Proposal: widen it to "Before you write a helper in a test project, search `Support/` and the project for one that does the same; move a second use there." No check can tell two helpers with the same job apart in general. A narrow architecture rule could still fail on `StartsWith('#')` in `Harness/` outside `Support/`. Done, 2026-11-29: the rule is in AGENTS.md section 4b ("If you are about to write a helper in a test project").
+- D4: known in kind (2026-11-29-blob-buckets-docs B4). The rule from that review's overlap section is in AGENTS.md section 2 ("states only what it changes"), but it is written for amending ADRs. Proposal: one line in the prose rule of section 4b: "Write a decision's history once, in its ADR; elsewhere name the ADR that holds it." No check can tell history from a pointer. Done, 2026-11-29: added to the prose rule.
 - P1 to P3 are about the check written for the known kind "pointer to a next-work item that is gone" (item-10-sweep H2, pr20-late-changes D4, blob-buckets-docs B3, B14). They are not repeats. Card A decides whether the kind stays with a check. Decided (c): it does not; stale pointers stay a review finding (owner, 2026-11-29).
 
 ## Decision cards for the owner

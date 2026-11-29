@@ -5,8 +5,8 @@ The queue of work items, first item next. It only orders the work and points to 
 decisions in `docs/architecture.md` section 9. When an item is done, remove it; add new work you find, with its source
 (AGENTS.md section 4).
 
-1. **Act on the review** (`docs/reviews/2026-11-29-doc-pointer-rules.md`; owner decisions on cards A and B and the
-   findings left open are recorded there, 2026-11-29).
+1. **Act on the review** (`docs/reviews/2026-11-29-doc-pointer-rules.md`, 2026-11-29): the three ADR edits left there
+   (P9, D1, D4) are the owner's; "today" goes into `eng/open-wording.txt` after P9.
 2. **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
    section 5), since every installed app there runs on WebKit. Before release 1 fixes the stored formats; a result
    outside the decision rule reopens ADR-091.
