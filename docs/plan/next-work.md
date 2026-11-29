@@ -28,15 +28,19 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    spec change" and "Next property change"), together with S3 to S7 of `docs/reviews/2026-11-26-clean-code.md` (one
    spec helper, one tree renderer, scenarios in the class of their topic, the snapshot class name, Given/When/Then in
    the INV-11 specs; owner, 2026-11-26). Spec changes need the owner's approval (ADR-035).
-7. **Rest of foundation step 2a**: the payload wrapper and INV-9 to INV-14, INV-13 first (same event id with different
+7. **Settle the open parts of "Limits of late events and large trees"** (owner, 2026-11-28; open decision in
+   `docs/architecture.md` section 9, direction set): the PF6 wording, before foundation step 2a closes (item 8), and
+   whether the notice shares the sketch of the rebuild progress. The threshold of the size hint is set when the hint is
+   built, from the spike 2 indication (no dedicated phone run, owner 2026-11-29). The sketches and the code follow.
+8. **Rest of foundation step 2a**: the payload wrapper and INV-9 to INV-14, INV-13 first (same event id with different
    content), after the open decisions "Archive, content and erasure" (ADR-091), which changes what "content" means, and "Identity
    and signed events" (spike 3), which adds a signature to the wrapper;
    `docs/architecture.md` section 9 ("Release 1 scope", decision 7) and the invariant catalogue in section 8.
-8. **Decide where doc comments stay** (owner, 2026-11-26, after the clean-code review): the owner wants code readable at
+9. **Decide where doc comments stay** (owner, 2026-11-26, after the clean-code review): the owner wants code readable at
    first glance and finds summaries clutter. Open: summaries in spec classes, secure tests and `src/`; what carries the
    ADR and INV links instead (traits, an attribute, `applies_to`); timing open. The clean-code review's H1 (summary
    check) and S2 (spec summaries) depend on it.
-9. **One approved sweep over the protected test files** (owner, 2026-11-26): write out the one-letter names in
+10. **One approved sweep over the protected test files** (owner, 2026-11-26): write out the one-letter names in
    `tests/specify/**` and the reference model (the files left in `eng/pending-renames.txt`, AGENTS.md section 4b), and
    turn `Item.Deleted` into the state `Lifecycle { Live, Archived }` (owner, 2026-11-27; the event types are renamed
    with the ADR of the open decision "Archive, content and erasure"), changed through one method per value instead of
@@ -44,10 +48,10 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    model also (owner, 2026-11-26): `sb` written out, `IdOrNone` without `id.Value.Value`, `Quote` without its unreachable
    `null` branch, the `Report` field `Item` named `ItemId`; better names only, no restructuring towards the Domain's
    code, so the referee stays independent (ADR-035). Needs the owner's approval before it starts (ADR-035).
-10. **Sketch: archived trees page** (owner, 2026-11-28; open decision "Archive, content and erasure" in
+11. **Sketch: archived trees page** (owner, 2026-11-28; open decision "Archive, content and erasure" in
    `docs/architecture.md` section 9): More › Trees › Archived trees…, with restoring a tree (ADR-064). Before release 1,
    not needed for the first preview deployment.
-11. **Sketch: restore view** (open decision "Archive, content and erasure" in
+12. **Sketch: restore view** (open decision "Archive, content and erasure" in
    `docs/architecture.md` section 9, ADR-091; found by the independent review, 2026-11-28): the list of archived items
    with Restore and Erase permanently (ADR-064). Before release 1, not needed for the first preview deployment; the question
    before erasing needs no sketch (owner, 2026-11-28).
