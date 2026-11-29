@@ -8,7 +8,9 @@ Sets the numbers left open by ADR-015 (padding to a size bucket) and ADR-028 (na
 
 Amended by ADR-091 (content blobs are padded, to the event payload buckets for now); owner decisions 2026-11-27 to 2026-11-29, accepted by the owner 2026-11-29.
 
-- **MUST** pad every event payload of an envelope before encryption to the smallest of the buckets 512 B, 1 KiB, 2 KiB, 4 KiB, 8 KiB and 16 KiB that holds it, and a payload above 16 KiB to a multiple of 16 KiB; encrypted local-only data follows its own rules (event blocks: ADR-086) and is not padded otherwise (snapshots, drafts, search index) (amended by ADR-091: content blobs are padded to the same buckets for now; a smaller first bucket for blobs is to be proposed, docs/plan/next-work.md)
+Amended by ADR-092 (content blobs get a first bucket of 256 B); owner decision 2026-11-29.
+
+- **MUST** pad every event payload of an envelope before encryption to the smallest of the buckets 512 B, 1 KiB, 2 KiB, 4 KiB, 8 KiB and 16 KiB that holds it, and a payload above 16 KiB to a multiple of 16 KiB; encrypted local-only data follows its own rules (event blocks: ADR-086) and is not padded otherwise (snapshots, drafts, search index) (amended by ADR-091: content blobs are padded to the same buckets for now; a smaller first bucket for blobs is to be proposed, docs/plan/next-work.md; amended by ADR-092: content blobs start at a bucket of 256 B)
 - **MUST** limit a note to 50,000 characters and a title to 1,000 characters, enforced when an event is written
 - **MUST** limit a user name to 32 characters and a server address to 100 ASCII characters (an international domain name in its ASCII form), and put one tree into a pairing code
 - **MUST** count characters as Unicode code points after normalisation (ADR-029), the same on every device; the UI MAY show a count closer to what the user sees
