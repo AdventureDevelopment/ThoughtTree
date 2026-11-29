@@ -85,7 +85,11 @@ public sealed record Tree
 
     internal TreeBuilder ToBuilder() => new(this);
 
-    private static bool IsShownInOutline(Item item) => item.Lifecycle == Lifecycle.Live;
+    private static bool IsShownInOutline(Item item) => item.Lifecycle switch
+    {
+        Lifecycle.Live => true,
+        Lifecycle.Archived => false,
+    };
 
     private ItemId? NextOf(ItemId id) => this.NextSibling.TryGetValue(id, out var next) ? next : null;
 

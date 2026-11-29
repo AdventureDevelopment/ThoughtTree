@@ -1,0 +1,6 @@
+# Source projects only. Approved in eng/approved-suppressions.txt (ADR-042).
+[*.cs]
+# A switch expression over a state has no `_` catch-all (AGENTS.md section 4b): a named value it does not handle
+# fails the build, an unnamed enum value cast from a number is not asked for.
+dotnet_diagnostic.CS8509.severity = error
+dotnet_diagnostic.CS8524.severity = none

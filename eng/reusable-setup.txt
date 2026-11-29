@@ -2,6 +2,7 @@
 # "Reusable setup"). They stay free of the terms in eng/domain-terms.txt; project-specific data lives in separate
 # files. A line ending in "/" means every file below that folder. ReusableSetupRules checks both.
 .editorconfig
+src/.editorconfig
 global.json
 dotnet-tools.json
 Directory.Build.props
