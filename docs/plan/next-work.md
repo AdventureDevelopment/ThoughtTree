@@ -5,10 +5,10 @@ The queue of work items, first item next. It only orders the work and points to 
 decisions in `docs/architecture.md` section 9. When an item is done, remove it; add new work you find, with its source
 (AGENTS.md section 4).
 
-1. **Propose a smaller first bucket for content blobs** (owner, 2026-11-29, spike 2 report section 4): padding to
-   ADR-087's 512 B makes typed text 310 % larger and a sync batch 53 % larger. Measure stored size and sync bytes for
-   first buckets of 128 and 256 B with spike 2's dataset, weigh what finer sizes reveal about text length, then propose
-   the change of ADR-087 with status `Proposed`. Before release 1 fixes the stored formats.
+1. **Decide ADR-092, the first blob buckets** (waiting for the owner; proposed 2026-11-29, spike 2 report section 8):
+   content blobs padded from 128 B instead of 512 B. Before release 1 fixes the stored formats; once decided, ADR-087,
+   ADR-091 and `docs/architecture.md` (the content blob rule of section 5, the "Size limits" row of section 9) take the
+   result.
 2. **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
    section 5), since every installed app there runs on WebKit. Before release 1 fixes the stored formats; a result
    outside the decision rule reopens ADR-091.
