@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Stored size and sync bytes with signatures, and the pairing code with a vouching token (docs/spikes/spike-3-report.md). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../spike-1/SpikeCore/SpikeCore.csproj" />
+    <Compile Include="../../spike-1/DatasetGenerator/EventLogBuilder.cs" Link="Generator/EventLogBuilder.cs" />
+    <Compile Include="../../spike-1/DatasetGenerator/TextSource.cs" Link="Generator/TextSource.cs" />
+    <Compile Include="../../spike-2/Spike2App/ContentModel.cs" Link="Spike2/ContentModel.cs" />
+  </ItemGroup>
+</Project>
