@@ -1,0 +1,2982 @@
+{
+ "spike": 3,
+ "device": "desktop Chromium with CPU throttling 4x (phone fallback, unverified)",
+ "browser": "chromium",
+ "browserVersion": "158.0.8127.36",
+ "build": "aot",
+ "throttle": 4,
+ "gitCommit": "e48be25de9d07a257e7506c7e48f04c1d3fee517",
+ "machine": {
+  "os": "Linux 6.18.44-fc-v880 x64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpuCount": 4,
+  "memoryGB": 16
+ },
+ "runProtocol": "headless Chromium, persistent profile, warm page loads (HTTP cache), one warm-up round, then 5 rounds with the scenarios in seeded order",
+ "setup": null,
+ "series": [
+  {
+   "scenario": "capability",
+   "samples": [
+    {
+     "scenario": "capability",
+     "build": "aot",
+     "capability": {
+      "ed25519": {
+       "generateMs": 0.19999999995343387,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 32,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 178.20000000018626,
+       "verifyUsPerOp": 442.19999999995343,
+       "verifyParallelUsPerOp": 348.5,
+       "allVerified": true,
+       "supported": true
+      },
+      "p256": {
+       "generateMs": 0.6000000000931323,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 65,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 235.9000000001397,
+       "verifyUsPerOp": 460,
+       "verifyParallelUsPerOp": 372.5,
+       "allVerified": true,
+       "supported": true
+      }
+     },
+     "appReadyMs": 2033.1,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 11.3
+     },
+     "storage": {
+      "usage": 250611101,
+      "quota": 10988029341,
+      "usageDetails": {
+       "indexedDB": 250611101
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "capability",
+     "build": "aot",
+     "capability": {
+      "ed25519": {
+       "generateMs": 0.7000000001862645,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 32,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 156.6999999997206,
+       "verifyUsPerOp": 269.8000000002794,
+       "verifyParallelUsPerOp": 263.39999999990687,
+       "allVerified": true,
+       "supported": true
+      },
+      "p256": {
+       "generateMs": 0.20000000018626451,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 65,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 219,
+       "verifyUsPerOp": 396.60000000009313,
+       "verifyParallelUsPerOp": 385.70000000018626,
+       "allVerified": true,
+       "supported": true
+      }
+     },
+     "appReadyMs": 2046.5,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 17.3
+     },
+     "storage": {
+      "usage": 250614896,
+      "quota": 10988033136,
+      "usageDetails": {
+       "indexedDB": 250614896
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "capability",
+     "build": "aot",
+     "capability": {
+      "ed25519": {
+       "generateMs": 0.8999999999068677,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 32,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 144.8000000002794,
+       "verifyUsPerOp": 267.39999999990687,
+       "verifyParallelUsPerOp": 249.60000000009313,
+       "allVerified": true,
+       "supported": true
+      },
+      "p256": {
+       "generateMs": 0.6999999997206032,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 65,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 252.10000000009313,
+       "verifyUsPerOp": 383.79999999981374,
+       "verifyParallelUsPerOp": 339.70000000018626,
+       "allVerified": true,
+       "supported": true
+      }
+     },
+     "appReadyMs": 1895.5,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 2.5
+     },
+     "storage": {
+      "usage": 250614915,
+      "quota": 10988033155,
+      "usageDetails": {
+       "indexedDB": 250614915
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "capability",
+     "build": "aot",
+     "capability": {
+      "ed25519": {
+       "generateMs": 0.20000000018626451,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 32,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 146.09999999962747,
+       "verifyUsPerOp": 262.10000000009313,
+       "verifyParallelUsPerOp": 261.09999999962747,
+       "allVerified": true,
+       "supported": true
+      },
+      "p256": {
+       "generateMs": 1.3000000002793968,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 65,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 239,
+       "verifyUsPerOp": 420.70000000018626,
+       "verifyParallelUsPerOp": 452.60000000009313,
+       "allVerified": true,
+       "supported": true
+      }
+     },
+     "appReadyMs": 2183.3,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 5.5
+     },
+     "storage": {
+      "usage": 248919410,
+      "quota": 10986337650,
+      "usageDetails": {
+       "indexedDB": 248919410
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "capability",
+     "build": "aot",
+     "capability": {
+      "ed25519": {
+       "generateMs": 1.1999999997206032,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 32,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 161.09999999962747,
+       "verifyUsPerOp": 307,
+       "verifyParallelUsPerOp": 309,
+       "allVerified": true,
+       "supported": true
+      },
+      "p256": {
+       "generateMs": 0.10000000009313226,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 65,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 212.60000000009313,
+       "verifyUsPerOp": 418.79999999981374,
+       "verifyParallelUsPerOp": 449.10000000009313,
+       "allVerified": true,
+       "supported": true
+      }
+     },
+     "appReadyMs": 2134.2,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 6.8
+     },
+     "storage": {
+      "usage": 248919505,
+      "quota": 10986337745,
+      "usageDetails": {
+       "indexedDB": 248919505
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 5,
+     "median": 2046.5,
+     "p95": 2183.3,
+     "min": 1895.5,
+     "max": 2183.3
+    },
+    "capability.ed25519.generateMs": {
+     "n": 5,
+     "median": 0.7,
+     "p95": 1.2,
+     "min": 0.2,
+     "max": 1.2
+    },
+    "capability.ed25519.publicKeyBytes": {
+     "n": 5,
+     "median": 32,
+     "p95": 32,
+     "min": 32,
+     "max": 32
+    },
+    "capability.ed25519.signUsPerOp": {
+     "n": 5,
+     "median": 156.7,
+     "p95": 178.2,
+     "min": 144.8,
+     "max": 178.2
+    },
+    "capability.ed25519.signatureBytes": {
+     "n": 5,
+     "median": 64,
+     "p95": 64,
+     "min": 64,
+     "max": 64
+    },
+    "capability.ed25519.storedPairs": {
+     "n": 5,
+     "median": 3,
+     "p95": 3,
+     "min": 3,
+     "max": 3
+    },
+    "capability.ed25519.verifyParallelUsPerOp": {
+     "n": 5,
+     "median": 263.4,
+     "p95": 348.5,
+     "min": 249.6,
+     "max": 348.5
+    },
+    "capability.ed25519.verifyUsPerOp": {
+     "n": 5,
+     "median": 269.8,
+     "p95": 442.2,
+     "min": 262.1,
+     "max": 442.2
+    },
+    "capability.p256.generateMs": {
+     "n": 5,
+     "median": 0.6,
+     "p95": 1.3,
+     "min": 0.1,
+     "max": 1.3
+    },
+    "capability.p256.publicKeyBytes": {
+     "n": 5,
+     "median": 65,
+     "p95": 65,
+     "min": 65,
+     "max": 65
+    },
+    "capability.p256.signUsPerOp": {
+     "n": 5,
+     "median": 235.9,
+     "p95": 252.1,
+     "min": 212.6,
+     "max": 252.1
+    },
+    "capability.p256.signatureBytes": {
+     "n": 5,
+     "median": 64,
+     "p95": 64,
+     "min": 64,
+     "max": 64
+    },
+    "capability.p256.storedPairs": {
+     "n": 5,
+     "median": 3,
+     "p95": 3,
+     "min": 3,
+     "max": 3
+    },
+    "capability.p256.verifyParallelUsPerOp": {
+     "n": 5,
+     "median": 385.7,
+     "p95": 452.6,
+     "min": 339.7,
+     "max": 452.6
+    },
+    "capability.p256.verifyUsPerOp": {
+     "n": 5,
+     "median": 418.8,
+     "p95": 460,
+     "min": 383.8,
+     "max": 460
+    },
+    "environment.deviceMemory": {
+     "n": 5,
+     "median": 16,
+     "p95": 16,
+     "min": 16,
+     "max": 16
+    },
+    "environment.hardwareConcurrency": {
+     "n": 5,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "jsPhases.openMs": {
+     "n": 5,
+     "median": 6.8,
+     "p95": 17.3,
+     "min": 2.5,
+     "max": 17.3
+    },
+    "storage.quota": {
+     "n": 5,
+     "median": 10988029341,
+     "p95": 10988033155,
+     "min": 10986337650,
+     "max": 10988033155
+    },
+    "storage.usage": {
+     "n": 5,
+     "median": 250611101,
+     "p95": 250614915,
+     "min": 248919410,
+     "max": 250614915
+    },
+    "storage.usageDetails.indexedDB": {
+     "n": 5,
+     "median": 250611101,
+     "p95": 250614915,
+     "min": 248919410,
+     "max": 250614915
+    }
+   }
+  },
+  {
+   "scenario": "replay1",
+   "samples": [
+    {
+     "scenario": "replay1",
+     "build": "aot",
+     "replayMs": 6343.6,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 72135756,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 1945.2,
+     "phases": {
+      "copyMs": 123.8,
+      "parseMs": 4430.1,
+      "applyMs": 632.3
+     },
+     "jsPhases": {
+      "openMs": 4.2,
+      "readMs": 570.9,
+      "decryptMs": 249,
+      "headerMs": 0.8,
+      "joinMs": 147
+     },
+     "storage": {
+      "usage": 250611101,
+      "quota": 10988029341,
+      "usageDetails": {
+       "indexedDB": 250611101
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay1",
+     "build": "aot",
+     "replayMs": 6561.5,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 72120868,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2000.4,
+     "phases": {
+      "copyMs": 127.9,
+      "parseMs": 4691.4,
+      "applyMs": 630.5
+     },
+     "jsPhases": {
+      "openMs": 12.2,
+      "readMs": 556.8,
+      "decryptMs": 252.3,
+      "headerMs": 0.2,
+      "joinMs": 141
+     },
+     "storage": {
+      "usage": 250614877,
+      "quota": 10988033117,
+      "usageDetails": {
+       "indexedDB": 250614877
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay1",
+     "build": "aot",
+     "replayMs": 6167,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 40152113,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2186.1,
+     "phases": {
+      "copyMs": 109.2,
+      "parseMs": 4305.9,
+      "applyMs": 601.3
+     },
+     "jsPhases": {
+      "openMs": 18,
+      "readMs": 565.1,
+      "decryptMs": 260.9,
+      "headerMs": 0.3,
+      "joinMs": 147.4
+     },
+     "storage": {
+      "usage": 250614915,
+      "quota": 10988033155,
+      "usageDetails": {
+       "indexedDB": 250614915
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay1",
+     "build": "aot",
+     "replayMs": 6117.4,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 72127626,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2064.8,
+     "phases": {
+      "copyMs": 128.4,
+      "parseMs": 4259.3,
+      "applyMs": 603.9
+     },
+     "jsPhases": {
+      "openMs": 6.8,
+      "readMs": 526.9,
+      "decryptMs": 259.7,
+      "headerMs": 0.4,
+      "joinMs": 150.7
+     },
+     "storage": {
+      "usage": 248919391,
+      "quota": 10986337631,
+      "usageDetails": {
+       "indexedDB": 248919391
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay1",
+     "build": "aot",
+     "replayMs": 6741.3,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 72121506,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2080.5,
+     "phases": {
+      "copyMs": 123,
+      "parseMs": 4699.1,
+      "applyMs": 723.2
+     },
+     "jsPhases": {
+      "openMs": 7,
+      "readMs": 575,
+      "decryptMs": 274.8,
+      "headerMs": 0.8,
+      "joinMs": 165.7
+     },
+     "storage": {
+      "usage": 248919486,
+      "quota": 10986337726,
+      "usageDetails": {
+       "indexedDB": 248919486
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 5,
+     "median": 2064.8,
+     "p95": 2186.1,
+     "min": 1945.2,
+     "max": 2186.1
+    },
+    "environment.deviceMemory": {
+     "n": 5,
+     "median": 16,
+     "p95": 16,
+     "min": 16,
+     "max": 16
+    },
+    "environment.hardwareConcurrency": {
+     "n": 5,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "eventsApplied": {
+     "n": 5,
+     "median": 100000,
+     "p95": 100000,
+     "min": 100000,
+     "max": 100000
+    },
+    "items": {
+     "n": 5,
+     "median": 10000,
+     "p95": 10000,
+     "min": 10000,
+     "max": 10000
+    },
+    "jsPhases.decryptMs": {
+     "n": 5,
+     "median": 259.7,
+     "p95": 274.8,
+     "min": 249,
+     "max": 274.8
+    },
+    "jsPhases.headerMs": {
+     "n": 5,
+     "median": 0.4,
+     "p95": 0.8,
+     "min": 0.2,
+     "max": 0.8
+    },
+    "jsPhases.joinMs": {
+     "n": 5,
+     "median": 147.4,
+     "p95": 165.7,
+     "min": 141,
+     "max": 165.7
+    },
+    "jsPhases.openMs": {
+     "n": 5,
+     "median": 7,
+     "p95": 18,
+     "min": 4.2,
+     "max": 18
+    },
+    "jsPhases.readMs": {
+     "n": 5,
+     "median": 565.1,
+     "p95": 575,
+     "min": 526.9,
+     "max": 575
+    },
+    "memoryAfterTree.jsHeapUsed": {
+     "n": 5,
+     "median": 72121506,
+     "p95": 72135756,
+     "min": 40152113,
+     "max": 72135756
+    },
+    "memoryAfterTree.wasmMemory": {
+     "n": 5,
+     "median": 173670400,
+     "p95": 173670400,
+     "min": 173670400,
+     "max": 173670400
+    },
+    "phases.applyMs": {
+     "n": 5,
+     "median": 630.5,
+     "p95": 723.2,
+     "min": 601.3,
+     "max": 723.2
+    },
+    "phases.copyMs": {
+     "n": 5,
+     "median": 123.8,
+     "p95": 128.4,
+     "min": 109.2,
+     "max": 128.4
+    },
+    "phases.parseMs": {
+     "n": 5,
+     "median": 4430.1,
+     "p95": 4699.1,
+     "min": 4259.3,
+     "max": 4699.1
+    },
+    "replayMs": {
+     "n": 5,
+     "median": 6343.6,
+     "p95": 6741.3,
+     "min": 6117.4,
+     "max": 6741.3
+    },
+    "storage.quota": {
+     "n": 5,
+     "median": 10988029341,
+     "p95": 10988033155,
+     "min": 10986337631,
+     "max": 10988033155
+    },
+    "storage.usage": {
+     "n": 5,
+     "median": 250611101,
+     "p95": 250614915,
+     "min": 248919391,
+     "max": 250614915
+    },
+    "storage.usageDetails.indexedDB": {
+     "n": 5,
+     "median": 250611101,
+     "p95": 250614915,
+     "min": 248919391,
+     "max": 250614915
+    }
+   }
+  },
+  {
+   "scenario": "replay3",
+   "samples": [
+    {
+     "scenario": "replay3",
+     "build": "aot",
+     "replayMs": 7008,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 42339889,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2167.7,
+     "phases": {
+      "copyMs": 218.8,
+      "parseMs": 4553.8,
+      "joinApplyMs": 954.7
+     },
+     "jsPhases": {
+      "openMs": 14.7,
+      "readMs": 604.9,
+      "decryptMs": 298,
+      "headerMs": 0.8,
+      "joinMs": 175.8
+     },
+     "storage": {
+      "usage": 250619129,
+      "quota": 10988037369,
+      "usageDetails": {
+       "indexedDB": 250619129
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3",
+     "build": "aot",
+     "replayMs": 6761,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 42319545,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2177.6,
+     "phases": {
+      "copyMs": 196.2,
+      "parseMs": 4433.9,
+      "joinApplyMs": 883.2
+     },
+     "jsPhases": {
+      "openMs": 17.5,
+      "readMs": 619,
+      "decryptMs": 277.4,
+      "headerMs": 0.6,
+      "joinMs": 162.5
+     },
+     "storage": {
+      "usage": 250622886,
+      "quota": 10988041126,
+      "usageDetails": {
+       "indexedDB": 250622886
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3",
+     "build": "aot",
+     "replayMs": 7010.7,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 42303561,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2136.7,
+     "phases": {
+      "copyMs": 228.8,
+      "parseMs": 4509.5,
+      "joinApplyMs": 971.5
+     },
+     "jsPhases": {
+      "openMs": 16.4,
+      "readMs": 675.6,
+      "decryptMs": 312.4,
+      "headerMs": 1,
+      "joinMs": 152.8
+     },
+     "storage": {
+      "usage": 250617972,
+      "quota": 10988036212,
+      "usageDetails": {
+       "indexedDB": 250617972
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3",
+     "build": "aot",
+     "replayMs": 6644.7,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 42314237,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2040.7,
+     "phases": {
+      "copyMs": 202.3,
+      "parseMs": 4432.3,
+      "joinApplyMs": 903.3
+     },
+     "jsPhases": {
+      "openMs": 6.8,
+      "readMs": 581.9,
+      "decryptMs": 243.7,
+      "headerMs": 0.1,
+      "joinMs": 151
+     },
+     "storage": {
+      "usage": 248928614,
+      "quota": 10986346854,
+      "usageDetails": {
+       "indexedDB": 248928614
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3",
+     "build": "aot",
+     "replayMs": 6853.2,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 88127384,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 1922.3,
+     "phases": {
+      "copyMs": 206.7,
+      "parseMs": 4575.6,
+      "joinApplyMs": 867.1
+     },
+     "jsPhases": {
+      "openMs": 2,
+      "readMs": 565.9,
+      "decryptMs": 283.8,
+      "headerMs": 0.2,
+      "joinMs": 160.7
+     },
+     "storage": {
+      "usage": 248919429,
+      "quota": 10986337669,
+      "usageDetails": {
+       "indexedDB": 248919429
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 5,
+     "median": 2136.7,
+     "p95": 2177.6,
+     "min": 1922.3,
+     "max": 2177.6
+    },
+    "environment.deviceMemory": {
+     "n": 5,
+     "median": 16,
+     "p95": 16,
+     "min": 16,
+     "max": 16
+    },
+    "environment.hardwareConcurrency": {
+     "n": 5,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "eventsApplied": {
+     "n": 5,
+     "median": 100000,
+     "p95": 100000,
+     "min": 100000,
+     "max": 100000
+    },
+    "items": {
+     "n": 5,
+     "median": 10000,
+     "p95": 10000,
+     "min": 10000,
+     "max": 10000
+    },
+    "jsPhases.decryptMs": {
+     "n": 5,
+     "median": 283.8,
+     "p95": 312.4,
+     "min": 243.7,
+     "max": 312.4
+    },
+    "jsPhases.headerMs": {
+     "n": 5,
+     "median": 0.6,
+     "p95": 1,
+     "min": 0.1,
+     "max": 1
+    },
+    "jsPhases.joinMs": {
+     "n": 5,
+     "median": 160.7,
+     "p95": 175.8,
+     "min": 151,
+     "max": 175.8
+    },
+    "jsPhases.openMs": {
+     "n": 5,
+     "median": 14.7,
+     "p95": 17.5,
+     "min": 2,
+     "max": 17.5
+    },
+    "jsPhases.readMs": {
+     "n": 5,
+     "median": 604.9,
+     "p95": 675.6,
+     "min": 565.9,
+     "max": 675.6
+    },
+    "memoryAfterTree.jsHeapUsed": {
+     "n": 5,
+     "median": 42319545,
+     "p95": 88127384,
+     "min": 42303561,
+     "max": 88127384
+    },
+    "memoryAfterTree.wasmMemory": {
+     "n": 5,
+     "median": 173670400,
+     "p95": 173670400,
+     "min": 173670400,
+     "max": 173670400
+    },
+    "phases.copyMs": {
+     "n": 5,
+     "median": 206.7,
+     "p95": 228.8,
+     "min": 196.2,
+     "max": 228.8
+    },
+    "phases.joinApplyMs": {
+     "n": 5,
+     "median": 903.3,
+     "p95": 971.5,
+     "min": 867.1,
+     "max": 971.5
+    },
+    "phases.parseMs": {
+     "n": 5,
+     "median": 4509.5,
+     "p95": 4575.6,
+     "min": 4432.3,
+     "max": 4575.6
+    },
+    "replayMs": {
+     "n": 5,
+     "median": 6853.2,
+     "p95": 7010.7,
+     "min": 6644.7,
+     "max": 7010.7
+    },
+    "storage.quota": {
+     "n": 5,
+     "median": 10988036212,
+     "p95": 10988041126,
+     "min": 10986337669,
+     "max": 10988041126
+    },
+    "storage.usage": {
+     "n": 5,
+     "median": 250617972,
+     "p95": 250622886,
+     "min": 248919429,
+     "max": 250622886
+    },
+    "storage.usageDetails.indexedDB": {
+     "n": 5,
+     "median": 250617972,
+     "p95": 250622886,
+     "min": 248919429,
+     "max": 250622886
+    }
+   }
+  },
+  {
+   "scenario": "replay3-ed25519",
+   "samples": [
+    {
+     "scenario": "replay3-ed25519",
+     "build": "aot",
+     "replayMs": 57290.5,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 52882003,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 1981.1,
+     "phases": {
+      "copyMs": 206.4,
+      "parseMs": 4465.9,
+      "joinApplyMs": 983.1
+     },
+     "jsPhases": {
+      "openMs": 19.2,
+      "readMs": 741.7,
+      "decryptMs": 353.7,
+      "importPublicKeysMs": 2.6,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 50195.5,
+      "joinMs": 164.9
+     },
+     "storage": {
+      "usage": 250611082,
+      "quota": 10988029322,
+      "usageDetails": {
+       "indexedDB": 250611082
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-ed25519",
+     "build": "aot",
+     "replayMs": 54232.9,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 33482380,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2137.9,
+     "phases": {
+      "copyMs": 187.5,
+      "parseMs": 4230.4,
+      "joinApplyMs": 819
+     },
+     "jsPhases": {
+      "openMs": 12.4,
+      "readMs": 643.4,
+      "decryptMs": 294.6,
+      "importPublicKeysMs": 3.7,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 47702.5,
+      "joinMs": 160.8
+     },
+     "storage": {
+      "usage": 250615188,
+      "quota": 10988033428,
+      "usageDetails": {
+       "indexedDB": 250615188
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-ed25519",
+     "build": "aot",
+     "replayMs": 56614.6,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 31424054,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 1979.7,
+     "phases": {
+      "copyMs": 246.5,
+      "parseMs": 4606.4,
+      "joinApplyMs": 851.5
+     },
+     "jsPhases": {
+      "openMs": 13,
+      "readMs": 758.8,
+      "decryptMs": 322,
+      "importPublicKeysMs": 3.2,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 49414.2,
+      "joinMs": 147.5
+     },
+     "storage": {
+      "usage": 250614934,
+      "quota": 10988033174,
+      "usageDetails": {
+       "indexedDB": 250614934
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-ed25519",
+     "build": "aot",
+     "replayMs": 57868.3,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 58778403,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2114.7,
+     "phases": {
+      "copyMs": 206.5,
+      "parseMs": 4747.9,
+      "joinApplyMs": 915.2
+     },
+     "jsPhases": {
+      "openMs": 21,
+      "readMs": 762.5,
+      "decryptMs": 331.5,
+      "importPublicKeysMs": 3.3,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 50526.5,
+      "joinMs": 165.1
+     },
+     "storage": {
+      "usage": 248919429,
+      "quota": 10986337669,
+      "usageDetails": {
+       "indexedDB": 248919429
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-ed25519",
+     "build": "aot",
+     "replayMs": 58720.5,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 48706146,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2446.5,
+     "phases": {
+      "copyMs": 223.3,
+      "parseMs": 4563.9,
+      "joinApplyMs": 1005.9
+     },
+     "jsPhases": {
+      "openMs": 7,
+      "readMs": 796.4,
+      "decryptMs": 350.6,
+      "importPublicKeysMs": 2.6,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 51418.7,
+      "joinMs": 161.8
+     },
+     "storage": {
+      "usage": 248919467,
+      "quota": 10986337707,
+      "usageDetails": {
+       "indexedDB": 248919467
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 5,
+     "median": 2114.7,
+     "p95": 2446.5,
+     "min": 1979.7,
+     "max": 2446.5
+    },
+    "environment.deviceMemory": {
+     "n": 5,
+     "median": 16,
+     "p95": 16,
+     "min": 16,
+     "max": 16
+    },
+    "environment.hardwareConcurrency": {
+     "n": 5,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "eventsApplied": {
+     "n": 5,
+     "median": 100000,
+     "p95": 100000,
+     "min": 100000,
+     "max": 100000
+    },
+    "items": {
+     "n": 5,
+     "median": 10000,
+     "p95": 10000,
+     "min": 10000,
+     "max": 10000
+    },
+    "jsPhases.decryptMs": {
+     "n": 5,
+     "median": 331.5,
+     "p95": 353.7,
+     "min": 294.6,
+     "max": 353.7
+    },
+    "jsPhases.importPublicKeysMs": {
+     "n": 5,
+     "median": 3.2,
+     "p95": 3.7,
+     "min": 2.6,
+     "max": 3.7
+    },
+    "jsPhases.joinMs": {
+     "n": 5,
+     "median": 161.8,
+     "p95": 165.1,
+     "min": 147.5,
+     "max": 165.1
+    },
+    "jsPhases.openMs": {
+     "n": 5,
+     "median": 13,
+     "p95": 21,
+     "min": 7,
+     "max": 21
+    },
+    "jsPhases.readMs": {
+     "n": 5,
+     "median": 758.8,
+     "p95": 796.4,
+     "min": 643.4,
+     "max": 796.4
+    },
+    "jsPhases.signaturesChecked": {
+     "n": 5,
+     "median": 172496,
+     "p95": 172496,
+     "min": 172496,
+     "max": 172496
+    },
+    "jsPhases.signaturesFailed": {
+     "n": 5,
+     "median": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "jsPhases.verifyMs": {
+     "n": 5,
+     "median": 50195.5,
+     "p95": 51418.7,
+     "min": 47702.5,
+     "max": 51418.7
+    },
+    "memoryAfterTree.jsHeapUsed": {
+     "n": 5,
+     "median": 48706146,
+     "p95": 58778403,
+     "min": 31424054,
+     "max": 58778403
+    },
+    "memoryAfterTree.wasmMemory": {
+     "n": 5,
+     "median": 173670400,
+     "p95": 173670400,
+     "min": 173670400,
+     "max": 173670400
+    },
+    "phases.copyMs": {
+     "n": 5,
+     "median": 206.5,
+     "p95": 246.5,
+     "min": 187.5,
+     "max": 246.5
+    },
+    "phases.joinApplyMs": {
+     "n": 5,
+     "median": 915.2,
+     "p95": 1005.9,
+     "min": 819,
+     "max": 1005.9
+    },
+    "phases.parseMs": {
+     "n": 5,
+     "median": 4563.9,
+     "p95": 4747.9,
+     "min": 4230.4,
+     "max": 4747.9
+    },
+    "replayMs": {
+     "n": 5,
+     "median": 57290.5,
+     "p95": 58720.5,
+     "min": 54232.9,
+     "max": 58720.5
+    },
+    "storage.quota": {
+     "n": 5,
+     "median": 10988029322,
+     "p95": 10988033428,
+     "min": 10986337669,
+     "max": 10988033428
+    },
+    "storage.usage": {
+     "n": 5,
+     "median": 250611082,
+     "p95": 250615188,
+     "min": 248919429,
+     "max": 250615188
+    },
+    "storage.usageDetails.indexedDB": {
+     "n": 5,
+     "median": 250611082,
+     "p95": 250615188,
+     "min": 248919429,
+     "max": 250615188
+    }
+   }
+  },
+  {
+   "scenario": "replay3-p256",
+   "samples": [
+    {
+     "scenario": "replay3-p256",
+     "build": "aot",
+     "replayMs": 73571.2,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 54373270,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 1964.9,
+     "phases": {
+      "copyMs": 196.4,
+      "parseMs": 4377.3,
+      "joinApplyMs": 855.7
+     },
+     "jsPhases": {
+      "openMs": 5.7,
+      "readMs": 681.7,
+      "decryptMs": 357.5,
+      "importPublicKeysMs": 4.8,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 66728.5,
+      "joinMs": 154.8
+     },
+     "storage": {
+      "usage": 252922051,
+      "quota": 10990340291,
+      "usageDetails": {
+       "indexedDB": 252922051
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-p256",
+     "build": "aot",
+     "replayMs": 76317,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 54371682,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2135.4,
+     "phases": {
+      "copyMs": 212.5,
+      "parseMs": 4365,
+      "joinApplyMs": 860.1
+     },
+     "jsPhases": {
+      "openMs": 12.2,
+      "readMs": 626.7,
+      "decryptMs": 345.1,
+      "importPublicKeysMs": 3.8,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 69498.4,
+      "joinMs": 154.8
+     },
+     "storage": {
+      "usage": 250614858,
+      "quota": 10988033098,
+      "usageDetails": {
+       "indexedDB": 250614858
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-p256",
+     "build": "aot",
+     "replayMs": 74821.4,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 47527493,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 1868.6,
+     "phases": {
+      "copyMs": 198.6,
+      "parseMs": 4675.1,
+      "joinApplyMs": 829.6
+     },
+     "jsPhases": {
+      "openMs": 3.4,
+      "readMs": 626.7,
+      "decryptMs": 344.1,
+      "importPublicKeysMs": 3.3,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 67803.7,
+      "joinMs": 156.4
+     },
+     "storage": {
+      "usage": 250617972,
+      "quota": 10988036212,
+      "usageDetails": {
+       "indexedDB": 250617972
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-p256",
+     "build": "aot",
+     "replayMs": 74686.5,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 35166063,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 1898.9,
+     "phases": {
+      "copyMs": 189.5,
+      "parseMs": 4539.6,
+      "joinApplyMs": 988.9
+     },
+     "jsPhases": {
+      "openMs": 3,
+      "readMs": 805.1,
+      "decryptMs": 368.8,
+      "importPublicKeysMs": 2.8,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 67417.5,
+      "joinMs": 150.3
+     },
+     "storage": {
+      "usage": 248919372,
+      "quota": 10986337612,
+      "usageDetails": {
+       "indexedDB": 248919372
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-p256",
+     "build": "aot",
+     "replayMs": 79703.5,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 41348847,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 1970.3,
+     "phases": {
+      "copyMs": 210.5,
+      "parseMs": 5035.6,
+      "joinApplyMs": 1061
+     },
+     "jsPhases": {
+      "openMs": 6.8,
+      "readMs": 721.5,
+      "decryptMs": 382.5,
+      "importPublicKeysMs": 3.6,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 71862.5,
+      "joinMs": 170.9
+     },
+     "storage": {
+      "usage": 248919448,
+      "quota": 10986337688,
+      "usageDetails": {
+       "indexedDB": 248919448
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 5,
+     "median": 1964.9,
+     "p95": 2135.4,
+     "min": 1868.6,
+     "max": 2135.4
+    },
+    "environment.deviceMemory": {
+     "n": 5,
+     "median": 16,
+     "p95": 16,
+     "min": 16,
+     "max": 16
+    },
+    "environment.hardwareConcurrency": {
+     "n": 5,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "eventsApplied": {
+     "n": 5,
+     "median": 100000,
+     "p95": 100000,
+     "min": 100000,
+     "max": 100000
+    },
+    "items": {
+     "n": 5,
+     "median": 10000,
+     "p95": 10000,
+     "min": 10000,
+     "max": 10000
+    },
+    "jsPhases.decryptMs": {
+     "n": 5,
+     "median": 357.5,
+     "p95": 382.5,
+     "min": 344.1,
+     "max": 382.5
+    },
+    "jsPhases.importPublicKeysMs": {
+     "n": 5,
+     "median": 3.6,
+     "p95": 4.8,
+     "min": 2.8,
+     "max": 4.8
+    },
+    "jsPhases.joinMs": {
+     "n": 5,
+     "median": 154.8,
+     "p95": 170.9,
+     "min": 150.3,
+     "max": 170.9
+    },
+    "jsPhases.openMs": {
+     "n": 5,
+     "median": 5.7,
+     "p95": 12.2,
+     "min": 3,
+     "max": 12.2
+    },
+    "jsPhases.readMs": {
+     "n": 5,
+     "median": 681.7,
+     "p95": 805.1,
+     "min": 626.7,
+     "max": 805.1
+    },
+    "jsPhases.signaturesChecked": {
+     "n": 5,
+     "median": 172496,
+     "p95": 172496,
+     "min": 172496,
+     "max": 172496
+    },
+    "jsPhases.signaturesFailed": {
+     "n": 5,
+     "median": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "jsPhases.verifyMs": {
+     "n": 5,
+     "median": 67803.7,
+     "p95": 71862.5,
+     "min": 66728.5,
+     "max": 71862.5
+    },
+    "memoryAfterTree.jsHeapUsed": {
+     "n": 5,
+     "median": 47527493,
+     "p95": 54373270,
+     "min": 35166063,
+     "max": 54373270
+    },
+    "memoryAfterTree.wasmMemory": {
+     "n": 5,
+     "median": 173670400,
+     "p95": 173670400,
+     "min": 173670400,
+     "max": 173670400
+    },
+    "phases.copyMs": {
+     "n": 5,
+     "median": 198.6,
+     "p95": 212.5,
+     "min": 189.5,
+     "max": 212.5
+    },
+    "phases.joinApplyMs": {
+     "n": 5,
+     "median": 860.1,
+     "p95": 1061,
+     "min": 829.6,
+     "max": 1061
+    },
+    "phases.parseMs": {
+     "n": 5,
+     "median": 4539.6,
+     "p95": 5035.6,
+     "min": 4365,
+     "max": 5035.6
+    },
+    "replayMs": {
+     "n": 5,
+     "median": 74821.4,
+     "p95": 79703.5,
+     "min": 73571.2,
+     "max": 79703.5
+    },
+    "storage.quota": {
+     "n": 5,
+     "median": 10988033098,
+     "p95": 10990340291,
+     "min": 10986337612,
+     "max": 10990340291
+    },
+    "storage.usage": {
+     "n": 5,
+     "median": 250614858,
+     "p95": 252922051,
+     "min": 248919372,
+     "max": 252922051
+    },
+    "storage.usageDetails.indexedDB": {
+     "n": 5,
+     "median": 250614858,
+     "p95": 252922051,
+     "min": 248919372,
+     "max": 252922051
+    }
+   }
+  },
+  {
+   "scenario": "replay3-unchecked",
+   "samples": [
+    {
+     "scenario": "replay3-unchecked",
+     "build": "aot",
+     "replayMs": 6528.4,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 80276350,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2250.9,
+     "phases": {
+      "copyMs": 198.4,
+      "parseMs": 4252.1,
+      "joinApplyMs": 792.9
+     },
+     "jsPhases": {
+      "openMs": 16.5,
+      "readMs": 667.3,
+      "decryptMs": 300.8,
+      "signaturesChecked": 0,
+      "signaturesFailed": 0,
+      "headerMs": 4.2,
+      "joinMs": 156.7
+     },
+     "storage": {
+      "usage": 250611431,
+      "quota": 10988029671,
+      "usageDetails": {
+       "indexedDB": 250611431
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-unchecked",
+     "build": "aot",
+     "replayMs": 6709.8,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 67699506,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2130,
+     "phases": {
+      "copyMs": 205,
+      "parseMs": 4295.5,
+      "joinApplyMs": 882.1
+     },
+     "jsPhases": {
+      "openMs": 22.7,
+      "readMs": 673.8,
+      "decryptMs": 353.4,
+      "signaturesChecked": 0,
+      "signaturesFailed": 0,
+      "headerMs": 4.7,
+      "joinMs": 163.2
+     },
+     "storage": {
+      "usage": 250614839,
+      "quota": 10988033079,
+      "usageDetails": {
+       "indexedDB": 250614839
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-unchecked",
+     "build": "aot",
+     "replayMs": 6992.6,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 47001106,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2098.3,
+     "phases": {
+      "copyMs": 216.6,
+      "parseMs": 4569.5,
+      "joinApplyMs": 864.1
+     },
+     "jsPhases": {
+      "openMs": 23.4,
+      "readMs": 708.6,
+      "decryptMs": 338.3,
+      "signaturesChecked": 0,
+      "signaturesFailed": 0,
+      "headerMs": 3.8,
+      "joinMs": 161.5
+     },
+     "storage": {
+      "usage": 250625670,
+      "quota": 10988043910,
+      "usageDetails": {
+       "indexedDB": 250625670
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-unchecked",
+     "build": "aot",
+     "replayMs": 6411.1,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 46955498,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2083.4,
+     "phases": {
+      "copyMs": 197.3,
+      "parseMs": 4111.1,
+      "joinApplyMs": 827
+     },
+     "jsPhases": {
+      "openMs": 7.6,
+      "readMs": 639.2,
+      "decryptMs": 333.5,
+      "signaturesChecked": 0,
+      "signaturesFailed": 0,
+      "headerMs": 1.7,
+      "joinMs": 145.2
+     },
+     "storage": {
+      "usage": 248919372,
+      "quota": 10986337612,
+      "usageDetails": {
+       "indexedDB": 248919372
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-unchecked",
+     "build": "aot",
+     "replayMs": 7189.5,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "jsHeapUsed": 47041866,
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2319.6,
+     "phases": {
+      "copyMs": 199.2,
+      "parseMs": 4618.1,
+      "joinApplyMs": 996.2
+     },
+     "jsPhases": {
+      "openMs": 7.7,
+      "readMs": 755.1,
+      "decryptMs": 313.8,
+      "signaturesChecked": 0,
+      "signaturesFailed": 0,
+      "headerMs": 3.4,
+      "joinMs": 157.7
+     },
+     "storage": {
+      "usage": 248919524,
+      "quota": 10986337764,
+      "usageDetails": {
+       "indexedDB": 248919524
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 5,
+     "median": 2130,
+     "p95": 2319.6,
+     "min": 2083.4,
+     "max": 2319.6
+    },
+    "environment.deviceMemory": {
+     "n": 5,
+     "median": 16,
+     "p95": 16,
+     "min": 16,
+     "max": 16
+    },
+    "environment.hardwareConcurrency": {
+     "n": 5,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "eventsApplied": {
+     "n": 5,
+     "median": 100000,
+     "p95": 100000,
+     "min": 100000,
+     "max": 100000
+    },
+    "items": {
+     "n": 5,
+     "median": 10000,
+     "p95": 10000,
+     "min": 10000,
+     "max": 10000
+    },
+    "jsPhases.decryptMs": {
+     "n": 5,
+     "median": 333.5,
+     "p95": 353.4,
+     "min": 300.8,
+     "max": 353.4
+    },
+    "jsPhases.headerMs": {
+     "n": 5,
+     "median": 3.8,
+     "p95": 4.7,
+     "min": 1.7,
+     "max": 4.7
+    },
+    "jsPhases.joinMs": {
+     "n": 5,
+     "median": 157.7,
+     "p95": 163.2,
+     "min": 145.2,
+     "max": 163.2
+    },
+    "jsPhases.openMs": {
+     "n": 5,
+     "median": 16.5,
+     "p95": 23.4,
+     "min": 7.6,
+     "max": 23.4
+    },
+    "jsPhases.readMs": {
+     "n": 5,
+     "median": 673.8,
+     "p95": 755.1,
+     "min": 639.2,
+     "max": 755.1
+    },
+    "jsPhases.signaturesChecked": {
+     "n": 5,
+     "median": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "jsPhases.signaturesFailed": {
+     "n": 5,
+     "median": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "memoryAfterTree.jsHeapUsed": {
+     "n": 5,
+     "median": 47041866,
+     "p95": 80276350,
+     "min": 46955498,
+     "max": 80276350
+    },
+    "memoryAfterTree.wasmMemory": {
+     "n": 5,
+     "median": 173670400,
+     "p95": 173670400,
+     "min": 173670400,
+     "max": 173670400
+    },
+    "phases.copyMs": {
+     "n": 5,
+     "median": 199.2,
+     "p95": 216.6,
+     "min": 197.3,
+     "max": 216.6
+    },
+    "phases.joinApplyMs": {
+     "n": 5,
+     "median": 864.1,
+     "p95": 996.2,
+     "min": 792.9,
+     "max": 996.2
+    },
+    "phases.parseMs": {
+     "n": 5,
+     "median": 4295.5,
+     "p95": 4618.1,
+     "min": 4111.1,
+     "max": 4618.1
+    },
+    "replayMs": {
+     "n": 5,
+     "median": 6709.8,
+     "p95": 7189.5,
+     "min": 6411.1,
+     "max": 7189.5
+    },
+    "storage.quota": {
+     "n": 5,
+     "median": 10988029671,
+     "p95": 10988043910,
+     "min": 10986337612,
+     "max": 10988043910
+    },
+    "storage.usage": {
+     "n": 5,
+     "median": 250611431,
+     "p95": 250625670,
+     "min": 248919372,
+     "max": 250625670
+    },
+    "storage.usageDetails.indexedDB": {
+     "n": 5,
+     "median": 250611431,
+     "p95": 250625670,
+     "min": 248919372,
+     "max": 250625670
+    }
+   }
+  },
+  {
+   "scenario": "sync",
+   "samples": [
+    {
+     "scenario": "sync",
+     "build": "aot",
+     "sync": {
+      "none": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 931045,
+       "paddedBytes": 805120,
+       "crossedBucket": 0,
+       "serializeMs": 92.4,
+       "signMs": 0,
+       "encryptMs": 90.9,
+       "storeMs": 138.2,
+       "blockMs": 26.6,
+       "savedMs": 299.8
+      },
+      "ed25519": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 85.5,
+       "signMs": 275.2,
+       "encryptMs": 102.3,
+       "storeMs": 129.2,
+       "blockMs": 29,
+       "savedMs": 590.7,
+       "receiveVerifyMs": 530.6
+      },
+      "p256": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 102.8,
+       "signMs": 455.4,
+       "encryptMs": 99.6,
+       "storeMs": 136.5,
+       "blockMs": 31,
+       "savedMs": 778.3,
+       "receiveVerifyMs": 681.1
+      }
+     },
+     "syncRounds": 5,
+     "appReadyMs": 2052.6,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 10.5,
+      "readMs": 19.2,
+      "decryptMs": 6.9,
+      "headerMs": 1.2,
+      "joinMs": 1.7,
+      "importPublicKeysMs": 13.3
+     },
+     "storage": {
+      "usage": 252922051,
+      "quota": 10990340291,
+      "usageDetails": {
+       "indexedDB": 252922051
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "sync",
+     "build": "aot",
+     "sync": {
+      "none": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 931045,
+       "paddedBytes": 805120,
+       "crossedBucket": 0,
+       "serializeMs": 92.3,
+       "signMs": 0,
+       "encryptMs": 103.2,
+       "storeMs": 139.1,
+       "blockMs": 27.6,
+       "savedMs": 386.7
+      },
+      "ed25519": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 107.5,
+       "signMs": 292,
+       "encryptMs": 102.9,
+       "storeMs": 138.8,
+       "blockMs": 33.6,
+       "savedMs": 661.6,
+       "receiveVerifyMs": 468.6
+      },
+      "p256": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 91.2,
+       "signMs": 399.2,
+       "encryptMs": 105.1,
+       "storeMs": 125.2,
+       "blockMs": 30,
+       "savedMs": 738.9,
+       "receiveVerifyMs": 691.6
+      }
+     },
+     "syncRounds": 5,
+     "appReadyMs": 2027.8,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 14.5,
+      "readMs": 16.5,
+      "decryptMs": 7.2,
+      "headerMs": 0.9,
+      "joinMs": 1.6,
+      "importPublicKeysMs": 17.6
+     },
+     "storage": {
+      "usage": 252932174,
+      "quota": 10990350414,
+      "usageDetails": {
+       "indexedDB": 252932174
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "sync",
+     "build": "aot",
+     "sync": {
+      "none": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 931045,
+       "paddedBytes": 805120,
+       "crossedBucket": 0,
+       "serializeMs": 125.7,
+       "signMs": 0,
+       "encryptMs": 80.1,
+       "storeMs": 139.5,
+       "blockMs": 29.7,
+       "savedMs": 445.4
+      },
+      "ed25519": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 95.1,
+       "signMs": 259.4,
+       "encryptMs": 93.4,
+       "storeMs": 129.3,
+       "blockMs": 26.2,
+       "savedMs": 604.8,
+       "receiveVerifyMs": 498.8
+      },
+      "p256": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 114.8,
+       "signMs": 398,
+       "encryptMs": 103.3,
+       "storeMs": 127.3,
+       "blockMs": 32.9,
+       "savedMs": 725.4,
+       "receiveVerifyMs": 688.1
+      }
+     },
+     "syncRounds": 5,
+     "appReadyMs": 2108.3,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 18,
+      "readMs": 28.2,
+      "decryptMs": 10.8,
+      "headerMs": 0.6,
+      "joinMs": 2.9,
+      "importPublicKeysMs": 12.1
+     },
+     "storage": {
+      "usage": 252925740,
+      "quota": 10990343980,
+      "usageDetails": {
+       "indexedDB": 252925740
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "sync",
+     "build": "aot",
+     "sync": {
+      "none": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 931045,
+       "paddedBytes": 805120,
+       "crossedBucket": 0,
+       "serializeMs": 120.5,
+       "signMs": 0,
+       "encryptMs": 84.9,
+       "storeMs": 129.2,
+       "blockMs": 27.2,
+       "savedMs": 355.5
+      },
+      "ed25519": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 103.4,
+       "signMs": 244.9,
+       "encryptMs": 86.5,
+       "storeMs": 122.1,
+       "blockMs": 27.3,
+       "savedMs": 575.1,
+       "receiveVerifyMs": 494.7
+      },
+      "p256": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 85.7,
+       "signMs": 380.5,
+       "encryptMs": 87,
+       "storeMs": 116.9,
+       "blockMs": 29.8,
+       "savedMs": 682.9,
+       "receiveVerifyMs": 696.2
+      }
+     },
+     "syncRounds": 5,
+     "appReadyMs": 1930.9,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 3.9,
+      "readMs": 15.9,
+      "decryptMs": 6.6,
+      "headerMs": 0.4,
+      "joinMs": 1.8,
+      "importPublicKeysMs": 13.5
+     },
+     "storage": {
+      "usage": 252928031,
+      "quota": 10990346271,
+      "usageDetails": {
+       "indexedDB": 252928031
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "sync",
+     "build": "aot",
+     "sync": {
+      "none": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 931045,
+       "paddedBytes": 805120,
+       "crossedBucket": 0,
+       "serializeMs": 94.4,
+       "signMs": 0,
+       "encryptMs": 101.4,
+       "storeMs": 136.6,
+       "blockMs": 28.2,
+       "savedMs": 322
+      },
+      "ed25519": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 122.7,
+       "signMs": 331.5,
+       "encryptMs": 103.3,
+       "storeMs": 133.4,
+       "blockMs": 33.2,
+       "savedMs": 693.8,
+       "receiveVerifyMs": 519.2
+      },
+      "p256": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 86.5,
+       "signMs": 388.2,
+       "encryptMs": 109.1,
+       "storeMs": 135.1,
+       "blockMs": 36.4,
+       "savedMs": 718.7,
+       "receiveVerifyMs": 847.4
+      }
+     },
+     "syncRounds": 5,
+     "appReadyMs": 2302.4,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 6,
+      "readMs": 17.6,
+      "decryptMs": 6.9,
+      "headerMs": 0.1,
+      "joinMs": 2.4,
+      "importPublicKeysMs": 11
+     },
+     "storage": {
+      "usage": 253253219,
+      "quota": 10990671459,
+      "usageDetails": {
+       "indexedDB": 253253219
+      }
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+      "deviceMemory": 16,
+      "hardwareConcurrency": 4,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 5,
+     "median": 2052.6,
+     "p95": 2302.4,
+     "min": 1930.9,
+     "max": 2302.4
+    },
+    "environment.deviceMemory": {
+     "n": 5,
+     "median": 16,
+     "p95": 16,
+     "min": 16,
+     "max": 16
+    },
+    "environment.hardwareConcurrency": {
+     "n": 5,
+     "median": 4,
+     "p95": 4,
+     "min": 4,
+     "max": 4
+    },
+    "jsPhases.decryptMs": {
+     "n": 5,
+     "median": 6.9,
+     "p95": 10.8,
+     "min": 6.6,
+     "max": 10.8
+    },
+    "jsPhases.headerMs": {
+     "n": 5,
+     "median": 0.6,
+     "p95": 1.2,
+     "min": 0.1,
+     "max": 1.2
+    },
+    "jsPhases.importPublicKeysMs": {
+     "n": 5,
+     "median": 13.3,
+     "p95": 17.6,
+     "min": 11,
+     "max": 17.6
+    },
+    "jsPhases.joinMs": {
+     "n": 5,
+     "median": 1.8,
+     "p95": 2.9,
+     "min": 1.6,
+     "max": 2.9
+    },
+    "jsPhases.openMs": {
+     "n": 5,
+     "median": 10.5,
+     "p95": 18,
+     "min": 3.9,
+     "max": 18
+    },
+    "jsPhases.readMs": {
+     "n": 5,
+     "median": 17.6,
+     "p95": 28.2,
+     "min": 15.9,
+     "max": 28.2
+    },
+    "storage.quota": {
+     "n": 5,
+     "median": 10990346271,
+     "p95": 10990671459,
+     "min": 10990340291,
+     "max": 10990671459
+    },
+    "storage.usage": {
+     "n": 5,
+     "median": 252928031,
+     "p95": 253253219,
+     "min": 252922051,
+     "max": 253253219
+    },
+    "storage.usageDetails.indexedDB": {
+     "n": 5,
+     "median": 252928031,
+     "p95": 253253219,
+     "min": 252922051,
+     "max": 253253219
+    },
+    "sync.ed25519.blobs": {
+     "n": 5,
+     "median": 725,
+     "p95": 725,
+     "min": 725,
+     "max": 725
+    },
+    "sync.ed25519.blockMs": {
+     "n": 5,
+     "median": 29,
+     "p95": 33.6,
+     "min": 26.2,
+     "max": 33.6
+    },
+    "sync.ed25519.crossedBucket": {
+     "n": 5,
+     "median": 52,
+     "p95": 52,
+     "min": 52,
+     "max": 52
+    },
+    "sync.ed25519.encryptMs": {
+     "n": 5,
+     "median": 102.3,
+     "p95": 103.3,
+     "min": 86.5,
+     "max": 103.3
+    },
+    "sync.ed25519.events": {
+     "n": 5,
+     "median": 1000,
+     "p95": 1000,
+     "min": 1000,
+     "max": 1000
+    },
+    "sync.ed25519.paddedBytes": {
+     "n": 5,
+     "median": 832000,
+     "p95": 832000,
+     "min": 832000,
+     "max": 832000
+    },
+    "sync.ed25519.receiveVerifyMs": {
+     "n": 5,
+     "median": 498.8,
+     "p95": 530.6,
+     "min": 468.6,
+     "max": 530.6
+    },
+    "sync.ed25519.savedMs": {
+     "n": 5,
+     "median": 604.8,
+     "p95": 693.8,
+     "min": 575.1,
+     "max": 693.8
+    },
+    "sync.ed25519.serializeMs": {
+     "n": 5,
+     "median": 103.4,
+     "p95": 122.7,
+     "min": 85.5,
+     "max": 122.7
+    },
+    "sync.ed25519.signMs": {
+     "n": 5,
+     "median": 275.2,
+     "p95": 331.5,
+     "min": 244.9,
+     "max": 331.5
+    },
+    "sync.ed25519.storeMs": {
+     "n": 5,
+     "median": 129.3,
+     "p95": 138.8,
+     "min": 122.1,
+     "max": 138.8
+    },
+    "sync.ed25519.wireBytes": {
+     "n": 5,
+     "median": 957925,
+     "p95": 957925,
+     "min": 957925,
+     "max": 957925
+    },
+    "sync.none.blobs": {
+     "n": 5,
+     "median": 725,
+     "p95": 725,
+     "min": 725,
+     "max": 725
+    },
+    "sync.none.blockMs": {
+     "n": 5,
+     "median": 27.6,
+     "p95": 29.7,
+     "min": 26.6,
+     "max": 29.7
+    },
+    "sync.none.crossedBucket": {
+     "n": 5,
+     "median": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "sync.none.encryptMs": {
+     "n": 5,
+     "median": 90.9,
+     "p95": 103.2,
+     "min": 80.1,
+     "max": 103.2
+    },
+    "sync.none.events": {
+     "n": 5,
+     "median": 1000,
+     "p95": 1000,
+     "min": 1000,
+     "max": 1000
+    },
+    "sync.none.paddedBytes": {
+     "n": 5,
+     "median": 805120,
+     "p95": 805120,
+     "min": 805120,
+     "max": 805120
+    },
+    "sync.none.savedMs": {
+     "n": 5,
+     "median": 355.5,
+     "p95": 445.4,
+     "min": 299.8,
+     "max": 445.4
+    },
+    "sync.none.serializeMs": {
+     "n": 5,
+     "median": 94.4,
+     "p95": 125.7,
+     "min": 92.3,
+     "max": 125.7
+    },
+    "sync.none.signMs": {
+     "n": 5,
+     "median": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "sync.none.storeMs": {
+     "n": 5,
+     "median": 138.2,
+     "p95": 139.5,
+     "min": 129.2,
+     "max": 139.5
+    },
+    "sync.none.wireBytes": {
+     "n": 5,
+     "median": 931045,
+     "p95": 931045,
+     "min": 931045,
+     "max": 931045
+    },
+    "sync.p256.blobs": {
+     "n": 5,
+     "median": 725,
+     "p95": 725,
+     "min": 725,
+     "max": 725
+    },
+    "sync.p256.blockMs": {
+     "n": 5,
+     "median": 31,
+     "p95": 36.4,
+     "min": 29.8,
+     "max": 36.4
+    },
+    "sync.p256.crossedBucket": {
+     "n": 5,
+     "median": 52,
+     "p95": 52,
+     "min": 52,
+     "max": 52
+    },
+    "sync.p256.encryptMs": {
+     "n": 5,
+     "median": 103.3,
+     "p95": 109.1,
+     "min": 87,
+     "max": 109.1
+    },
+    "sync.p256.events": {
+     "n": 5,
+     "median": 1000,
+     "p95": 1000,
+     "min": 1000,
+     "max": 1000
+    },
+    "sync.p256.paddedBytes": {
+     "n": 5,
+     "median": 832000,
+     "p95": 832000,
+     "min": 832000,
+     "max": 832000
+    },
+    "sync.p256.receiveVerifyMs": {
+     "n": 5,
+     "median": 691.6,
+     "p95": 847.4,
+     "min": 681.1,
+     "max": 847.4
+    },
+    "sync.p256.savedMs": {
+     "n": 5,
+     "median": 725.4,
+     "p95": 778.3,
+     "min": 682.9,
+     "max": 778.3
+    },
+    "sync.p256.serializeMs": {
+     "n": 5,
+     "median": 91.2,
+     "p95": 114.8,
+     "min": 85.7,
+     "max": 114.8
+    },
+    "sync.p256.signMs": {
+     "n": 5,
+     "median": 398,
+     "p95": 455.4,
+     "min": 380.5,
+     "max": 455.4
+    },
+    "sync.p256.storeMs": {
+     "n": 5,
+     "median": 127.3,
+     "p95": 136.5,
+     "min": 116.9,
+     "max": 136.5
+    },
+    "sync.p256.wireBytes": {
+     "n": 5,
+     "median": 957925,
+     "p95": 957925,
+     "min": 957925,
+     "max": 957925
+    },
+    "syncRounds": {
+     "n": 5,
+     "median": 5,
+     "p95": 5,
+     "min": 5,
+     "max": 5
+    }
+   }
+  }
+ ]
+}
