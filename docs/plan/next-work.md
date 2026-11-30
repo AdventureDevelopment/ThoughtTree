@@ -8,12 +8,11 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
 1. **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
    section 5), since every installed app there runs on WebKit. Before release 1 fixes the stored formats; a result
    outside the decision rule reopens ADR-091.
-2. **Spike 3: signed events** (owner, 2026-11-28; open decision "Identity and signed events" in `docs/architecture.md`
-   section 9). Reuses the harness of spikes 1 and 2. Measure on the owner's phone and tablet (Chrome,
-   Firefox, Safari): (1) Web Crypto support for Ed25519 and ECDSA P-256 with a non-extractable private key; (2) replay of
-   100,000 events with a signature check per event and per content blob, against spike 1's baseline; (3) signing a sync
-   batch of 1,000 events; (4) the pairing code with a single-use, expiring vouching token for the new device, against the QR size of ADR-087.
-   The agent builds the spike and a desktop run; the device runs need the owner.
+2. **Spike 3 on the devices** (owner, 2026-11-28; waits for the owner's device run): the desktop run is done
+   (`docs/spikes/spike-3-report.md`, 2026-11-30). Run the device runner (report section 5) on the phone and the
+   tablet in Chrome, Firefox and Safari (a borrowed iPhone or iPad); its preview needs a pull request with only
+   `spikes/spike-3/` and `docs/spikes/`. Then the open decision "Identity and signed events" in `docs/architecture.md`
+   section 9 (algorithm, checking on arrival or at each replay, vouching token) and one `Proposed` ADR.
 3. **Rest of the clean-code review** (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done except
    H1, which waits for "Decide where doc comments stay". Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one
    public type per file), H4 (spec conventions as a rule); each sets a convention, so the owner answers its questions
