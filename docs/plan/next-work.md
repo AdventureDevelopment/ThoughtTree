@@ -10,10 +10,11 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    outside the decision rule reopens ADR-091.
 2. **Act on the review** (`docs/reviews/2026-11-30-spike-3-docs.md`): its refactoring order, with the owner's decisions
    of 2026-11-30 in the file (card A (c), card B (a)).
-3. **Spike 3 on the devices** (owner, 2026-11-28; waits for the owner's device run): the desktop run is done
-   (`docs/spikes/spike-3-report.md`, 2026-11-30). Run the device runner (report section 5) on the phone and the
-   tablet in Chrome, Firefox and Safari (a borrowed iPhone or iPad); the device site comes from a second pull request
-   with only `spikes/spike-3/` and `docs/spikes/` (card B of the review). Then the open decision "Identity and signed events" in `docs/architecture.md`
+3. **Spike 3 on the devices** (owner, 2026-11-28; waits for the owner's Safari run): the desktop run (2026-11-30) and
+   the phone and the tablet in Chrome and Firefox (2026-12-02) are done (`docs/spikes/spike-3-report.md`). Run the
+   device runner (report section 5) in Safari on a borrowed iPhone or iPad, together with item 1; the device site
+   comes from pull request #27 (only `spikes/spike-3/` and `docs/spikes/`, card B of the review), which stays open
+   until then. Then the open decision "Identity and signed events" in `docs/architecture.md`
    section 9 (algorithm, checking on arrival or at each replay, vouching token) and one `Proposed` ADR.
 4. **Rest of the clean-code review** (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done except
    H1, which waits for "Decide where doc comments stay". Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one

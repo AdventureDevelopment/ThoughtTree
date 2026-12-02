@@ -2,13 +2,13 @@
 
 Brief: next-work item "Spike 3: signed events" (owner, 2026-11-28), for the open decision "Identity and signed events" in `docs/architecture.md` section 9: measure (1) Web Crypto support for Ed25519 and ECDSA P-256 with a non-extractable private key, (2) replay of 100,000 events with a signature check per event and per content blob against spike 1's baseline, (3) signing a sync batch of 1,000 events, (4) the pairing code with a single-use, expiring vouching token against the QR size of ADR-087. Code: `spikes/spike-3/` (disposable, outside `src/` and the gate). Raw results: `docs/spikes/spike-3/data/results/`.
 
-**Status, 2026-11-30.** Desktop measured by the agent in headless Chromium 158, AOT (the release build), 10 rounds, plus CPU throttling 4x as phone fallback, 5 rounds. The device runs (owner's phone and tablet; Chrome, Firefox, Safari) are not done yet: section 5 has the steps. Nothing here estimates the phone beyond the 4x run. This report recommends; the owner decides.
+**Status, 2026-12-02.** Desktop measured by the agent in headless Chromium 158, AOT (the release build), 10 rounds, plus CPU throttling 4x as phone fallback, 5 rounds (2026-11-30). Phone and tablet measured by the owner through the on-device runner, AOT, 3 rounds each (2026-12-02): the Fairphone 5 (Android 15) in Chrome 158 and Firefox 159, and a Samsung tablet in Chrome 158 and Firefox 160. Chrome reports Android 10 in its reduced user agent, and Firefox on the tablet sent a desktop user agent, so its result file records the operating system as "unknown". Safari (a borrowed iPhone or iPad, section 5) is not measured yet. This report recommends; the owner decides.
 
 ## 1. Results against the four questions
 
-- **(1) Support (desktop Chromium 158):** Ed25519 and ECDSA P-256 both work with a non-extractable private key: export as pkcs8 and jwk is refused (`InvalidAccessError`), a key pair kept in IndexedDB signs after a reload, a changed message is rejected. Public key 32 B (Ed25519) against 65 B (P-256, raw uncompressed, the only raw form Web Crypto exports); signature 64 B for both. Ed25519 is faster: signing 34 against 48 µs, checking 65 against 87 µs (medians of 10 runs; 4x throttled 157 against 236 µs and 270 against 419 µs). Firefox and Safari are unmeasured; Ed25519 arrived in Web Crypto later than P-256 in every engine, so their run decides whether Ed25519 is usable on the owner's devices.
-- **(2) Replay with a check per event and per blob:** 172,496 checks (100,000 events, 72,496 blobs) make the replay 8 to 11 times longer: Ed25519 12.8 s, P-256 16.5 s, against 1.56 s for layout (3) unsigned and 1.34 s for spike 1's format. The checks alone take 11.2 s and 15.0 s, one Web Crypto call each; starting them all at once is barely faster than one after another (section 2, table 1). At 4x throttling: 57 s and 75 s against 6.85 s unsigned. **Checking every signature at each start is not affordable on any device.** The same signed data, checked once on arrival and kept in the local blocks with its signatures, replays in 1.47 s, within the spread of the unsigned replay (−6 %, at 4x −2 %: noise; the blocks are 20 % larger).
-- **(3) Signing a sync batch of 1,000 events (725 blobs):** saving the batch takes 247 ms with Ed25519 and 264 ms with P-256, against 174 ms unsigned (+42 %, +51 %); the signing itself 65 and 88 ms. The receiving device checks the batch's 1,725 signatures in 118 ms (Ed25519) and 153 ms (P-256). At 4x throttling: saved 605 and 725 ms against 356 ms (+70 %, +104 %), checked on arrival in 0.50 and 0.69 s. The batch grows by 3 % on the wire, because 52 of 1,725 envelopes move up a padding bucket.
+- **(1) Support (desktop Chromium 158):** Ed25519 and ECDSA P-256 both work with a non-extractable private key: export as pkcs8 and jwk is refused (`InvalidAccessError`), a key pair kept in IndexedDB signs after a reload, a changed message is rejected. Public key 32 B (Ed25519) against 65 B (P-256, raw uncompressed, the only raw form Web Crypto exports); signature 64 B for both. Ed25519 is faster: signing 34 against 48 µs, checking 65 against 87 µs (medians of 10 runs; 4x throttled 157 against 236 µs and 270 against 419 µs). **On the phone and the tablet**, in Chrome and Firefox, both algorithms pass every step of the capability case, with the same key and signature sizes. In Chrome, Ed25519 checks a signature in 82 to 91 µs against 177 to 200 µs for P-256 and signs in 73 to 74 against 105 to 112 µs. Firefox is slower one by one (checking 162 to 319 µs against 347 to 372 µs, signing 195 to 326 µs against 221 to 308 µs) but gains from starting checks at once (60 to 93 µs against 142 to 178 µs), which Chrome does not. Safari is unmeasured, so whether Ed25519 is usable on every owner device is still open.
+- **(2) Replay with a check per event and per blob:** 172,496 checks (100,000 events, 72,496 blobs) make the replay 8 to 11 times longer: Ed25519 12.8 s, P-256 16.5 s, against 1.56 s for layout (3) unsigned and 1.34 s for spike 1's format. The checks alone take 11.2 s and 15.0 s, one Web Crypto call each; starting them all at once is barely faster than one after another (section 2, table 1). At 4x throttling: 57 s and 75 s against 6.85 s unsigned. On the phone and the tablet, Ed25519 takes 12.6 to 17.8 s (4 to 7 times longer) and P-256 26.8 to 36.7 s (8.5 to 14.5 times), against 2.53 to 3.64 s unsigned; the checks alone take 9.3 to 15.1 s and 23.4 to 33.8 s, less in Firefox than in Chrome. **Checking every signature at each start is not affordable on any device.** The same signed data, checked once on arrival and kept in the local blocks with its signatures, replays in 1.47 s, within the spread of the unsigned replay (−6 %, at 4x −2 %: noise; the blocks are 20 % larger); on the phone and the tablet +1 to +3 %, and +10 % in Firefox on the tablet, whose unsigned rounds spread from 3.5 to 4.3 s. Two rounds of Firefox on the tablet are outliers: one Ed25519 replay of 38.1 s (the other two 15.7 and 16.5 s) and one replay of spike 1's format of 6.7 s (the other two 3.4 and 3.7 s); the medians in section 2 leave them out, the p95 shows them.
+- **(3) Signing a sync batch of 1,000 events (725 blobs):** saving the batch takes 247 ms with Ed25519 and 264 ms with P-256, against 174 ms unsigned (+42 %, +51 %); the signing itself 65 and 88 ms. The receiving device checks the batch's 1,725 signatures in 118 ms (Ed25519) and 153 ms (P-256). At 4x throttling: saved 605 and 725 ms against 356 ms (+70 %, +104 %), checked on arrival in 0.50 and 0.69 s. On the phone and the tablet the receiving device checks the batch in 106 to 185 ms (Ed25519) and 247 to 374 ms (P-256); the signing itself takes 135 to 148 ms and 165 to 211 ms. Saving grows by +32 to +38 % (Ed25519) and +48 to +59 % (P-256) in Chrome and by +21 and +24 % in Firefox on the phone; Firefox on the tablet saved the unsigned batch slower than the signed ones (1.12 s against 1.02 and 1.11 s), so its run shows no cost of signing beyond its own spread. The batch grows by 3 % on the wire, because 52 of 1,725 envelopes move up a padding bucket.
 - **(4) Pairing code with a vouching token:** the largest code of ADR-087 (354 B) fits QR version 15 at level M in base32. A token of 20 B (16 B id, 4 B expiry) keeps version 15; a token that proves itself (id, expiry and the vouching device's signature, 84 to 100 B) needs version 16 to 17 (section 3). With option C of the key handover (no tree key in the code), the self-proving token without a device id fits version 16 in base32 and version 15 in byte mode.
 
 ## 2. Measured (generated)
@@ -22,6 +22,14 @@ Generated by `node spikes/spike-3/harness/summarise.mjs` from the result files. 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | desktop, chromium 158, aot | Ed25519 | yes | 32 B | 64 B | 34 µs | 65 µs | 61 µs |
 | desktop, chromium 158, aot | ECDSA P-256 | yes | 65 B | 64 B | 48 µs | 87 µs | 81 µs |
+| Fairphone 5 (phone, on-device runner, no adb), chrome 158, aot | Ed25519 | yes | 32 B | 64 B | 74 µs | 82 µs | 76 µs |
+| Fairphone 5 (phone, on-device runner, no adb), chrome 158, aot | ECDSA P-256 | yes | 65 B | 64 B | 105 µs | 177 µs | 172 µs |
+| Fairphone 5 (phone, on-device runner, no adb), firefox 159, aot | Ed25519 | yes | 32 B | 64 B | 326 µs | 162 µs | 60 µs |
+| Fairphone 5 (phone, on-device runner, no adb), firefox 159, aot | ECDSA P-256 | yes | 65 B | 64 B | 308 µs | 372 µs | 142 µs |
+| Samsung tablet (tablet, on-device runner, no adb), chrome 158, aot | Ed25519 | yes | 32 B | 64 B | 73 µs | 91 µs | 85 µs |
+| Samsung tablet (tablet, on-device runner, no adb), chrome 158, aot | ECDSA P-256 | yes | 65 B | 64 B | 112 µs | 200 µs | 194 µs |
+| Samsung Tablet (tablet, on-device runner, no adb), firefox 160, aot | Ed25519 | yes | 32 B | 64 B | 195 µs | 319 µs | 93 µs |
+| Samsung Tablet (tablet, on-device runner, no adb), firefox 160, aot | ECDSA P-256 | yes | 65 B | 64 B | 221 µs | 347 µs | 178 µs |
 | desktop, CPU throttled 4x¹, chromium 158, aot | Ed25519 | yes | 32 B | 64 B | 157 µs | 270 µs | 263 µs |
 | desktop, CPU throttled 4x¹, chromium 158, aot | ECDSA P-256 | yes | 65 B | 64 B | 236 µs | 419 µs | 386 µs |
 
@@ -30,6 +38,10 @@ Generated by `node spikes/spike-3/harness/summarise.mjs` from the result files. 
 | Configuration | Runs | Spike 1 format | Layout (3) unsigned | Ed25519, every signature checked | P-256, every signature checked | Signed, not checked (checked on arrival) |
 | --- | --- | --- | --- | --- | --- | --- |
 | desktop, chromium 158, aot | 10 | 1.34 s (1.53 s) | 1.56 s (1.64 s), +16 % | 12.78 s (14.35 s), **+719 %** / +850 % | 16.47 s (17.68 s), **+956 %** / +1125 % | 1.47 s (1.72 s), **-6 %** / +10 % |
+| Fairphone 5 (phone, on-device runner, no adb), chrome 158, aot | 3 | 2.38 s (2.41 s) | 2.53 s (2.56 s), +6 % | 17.76 s (17.82 s), **+603 %** / +645 % | 36.73 s (36.77 s), **+1353 %** / +1441 % | 2.56 s (2.59 s), **+1 %** / +7 % |
+| Fairphone 5 (phone, on-device runner, no adb), firefox 159, aot | 3 | 3.11 s (3.73 s) | 3.15 s (3.16 s), +2 % | 12.60 s (12.63 s), **+299 %** / +306 % | 26.80 s (26.97 s), **+750 %** / +763 % | 3.25 s (3.28 s), **+3 %** / +5 % |
+| Samsung tablet (tablet, on-device runner, no adb), chrome 158, aot | 3 | 2.35 s (2.51 s) | 2.61 s (2.78 s), +11 % | 17.82 s (17.85 s), **+583 %** / +659 % | 36.49 s (36.63 s), **+1299 %** / +1454 % | 2.64 s (2.66 s), **+1 %** / +13 % |
+| Samsung Tablet (tablet, on-device runner, no adb), firefox 160, aot | 3 | 3.73 s (6.74 s) | 3.64 s (4.34 s), -3 % | 16.54 s (38.10 s), **+355 %** / +343 % | 33.38 s (33.86 s), **+817 %** / +794 % | 4.01 s (4.18 s), **+10 %** / +7 % |
 | desktop, CPU throttled 4x¹, chromium 158, aot | 5 | 6.34 s (6.74 s) | 6.85 s (7.01 s), +8 % | 57.29 s (58.72 s), **+736 %** / +803 % | 74.82 s (79.70 s), **+992 %** / +1079 % | 6.71 s (7.19 s), **-2 %** / +6 % |
 
 **Where the replay time goes** (medians; JavaScript: IndexedDB read, AES-GCM decryption, signature checks; .NET: JSON parsing, join and apply).
@@ -41,6 +53,26 @@ Generated by `node spikes/spike-3/harness/summarise.mjs` from the result files. 
 | desktop, chromium 158, aot | replay3-ed25519 | 225 ms | 74 ms | 11.20 s (172,496, 0 failed) | 938 ms | 167 ms |
 | desktop, chromium 158, aot | replay3-p256 | 217 ms | 70 ms | 14.99 s (172,496, 0 failed) | 939 ms | 172 ms |
 | desktop, chromium 158, aot | replay3-unchecked | 180 ms | 64 ms | – | 968 ms | 167 ms |
+| Fairphone 5 (phone, on-device runner, no adb), chrome 158, aot | replay1 | 320 ms | 91 ms | – | 1.70 s | 160 ms |
+| Fairphone 5 (phone, on-device runner, no adb), chrome 158, aot | replay3 | 344 ms | 83 ms | – | 1.73 s | 244 ms |
+| Fairphone 5 (phone, on-device runner, no adb), chrome 158, aot | replay3-ed25519 | 477 ms | 103 ms | 14.79 s (172,496, 0 failed) | 1.92 s | 270 ms |
+| Fairphone 5 (phone, on-device runner, no adb), chrome 158, aot | replay3-p256 | 510 ms | 111 ms | 33.79 s (172,496, 0 failed) | 1.91 s | 272 ms |
+| Fairphone 5 (phone, on-device runner, no adb), chrome 158, aot | replay3-unchecked | 377 ms | 100 ms | – | 1.73 s | 241 ms |
+| Fairphone 5 (phone, on-device runner, no adb), firefox 159, aot | replay1 | 393 ms | 78 ms | – | 2.32 s | 219 ms |
+| Fairphone 5 (phone, on-device runner, no adb), firefox 159, aot | replay3 | 325 ms | 75 ms | – | 2.32 s | 305 ms |
+| Fairphone 5 (phone, on-device runner, no adb), firefox 159, aot | replay3-ed25519 | 513 ms | 107 ms | 9.34 s (172,496, 0 failed) | 2.18 s | 290 ms |
+| Fairphone 5 (phone, on-device runner, no adb), firefox 159, aot | replay3-p256 | 536 ms | 114 ms | 23.42 s (172,496, 0 failed) | 2.25 s | 296 ms |
+| Fairphone 5 (phone, on-device runner, no adb), firefox 159, aot | replay3-unchecked | 410 ms | 99 ms | – | 2.32 s | 298 ms |
+| Samsung tablet (tablet, on-device runner, no adb), chrome 158, aot | replay1 | 319 ms | 76 ms | – | 1.69 s | 176 ms |
+| Samsung tablet (tablet, on-device runner, no adb), chrome 158, aot | replay3 | 401 ms | 86 ms | – | 1.76 s | 251 ms |
+| Samsung tablet (tablet, on-device runner, no adb), chrome 158, aot | replay3-ed25519 | 426 ms | 107 ms | 15.08 s (172,496, 0 failed) | 1.76 s | 259 ms |
+| Samsung tablet (tablet, on-device runner, no adb), chrome 158, aot | replay3-p256 | 447 ms | 107 ms | 33.78 s (172,496, 0 failed) | 1.77 s | 258 ms |
+| Samsung tablet (tablet, on-device runner, no adb), chrome 158, aot | replay3-unchecked | 411 ms | 103 ms | – | 1.76 s | 260 ms |
+| Samsung Tablet (tablet, on-device runner, no adb), firefox 160, aot | replay1 | 767 ms | 98 ms | – | 2.48 s | 271 ms |
+| Samsung Tablet (tablet, on-device runner, no adb), firefox 160, aot | replay3 | 603 ms | 103 ms | – | 2.42 s | 374 ms |
+| Samsung Tablet (tablet, on-device runner, no adb), firefox 160, aot | replay3-ed25519 | 685 ms | 117 ms | 12.15 s (172,496, 0 failed) | 3.09 s | 347 ms |
+| Samsung Tablet (tablet, on-device runner, no adb), firefox 160, aot | replay3-p256 | 662 ms | 104 ms | 29.62 s (172,496, 0 failed) | 2.46 s | 355 ms |
+| Samsung Tablet (tablet, on-device runner, no adb), firefox 160, aot | replay3-unchecked | 745 ms | 152 ms | – | 2.51 s | 384 ms |
 | desktop, CPU throttled 4x¹, chromium 158, aot | replay1 | 565 ms | 260 ms | – | 4.43 s | 631 ms |
 | desktop, CPU throttled 4x¹, chromium 158, aot | replay3 | 605 ms | 284 ms | – | 4.51 s | 903 ms |
 | desktop, CPU throttled 4x¹, chromium 158, aot | replay3-ed25519 | 759 ms | 332 ms | 50.20 s (172,496, 0 failed) | 4.56 s | 915 ms |
@@ -52,9 +84,22 @@ Generated by `node spikes/spike-3/harness/summarise.mjs` from the result files. 
 | Configuration | Unsigned: saved | Ed25519: sign / saved / on arrival | P-256: sign / saved / on arrival | Wire unsigned / signed | Envelopes that move up a bucket |
 | --- | --- | --- | --- | --- | --- |
 | desktop, chromium 158, aot | 174 ms | 65 ms / 247 ms (+42 %) / 118 ms | 88 ms / 264 ms (+51 %) / 153 ms | 931 kB / 958 kB (+3 %) | 52 of 1,725 |
+| Fairphone 5 (phone, on-device runner, no adb), chrome 158, aot | 360 ms | 136 ms / 496 ms (+38 %) / 185 ms | 211 ms / 573 ms (+59 %) / 374 ms | 931 kB / 958 kB (+3 %) | 52 of 1,725 |
+| Fairphone 5 (phone, on-device runner, no adb), firefox 159, aot | 638 ms | 136 ms / 775 ms (+21 %) / 106 ms | 165 ms / 791 ms (+24 %) / 247 ms | 931 kB / 958 kB (+3 %) | 52 of 1,725 |
+| Samsung tablet (tablet, on-device runner, no adb), chrome 158, aot | 434 ms | 135 ms / 572 ms (+32 %) / 171 ms | 206 ms / 644 ms (+48 %) / 362 ms | 931 kB / 958 kB (+3 %) | 52 of 1,725 |
+| Samsung Tablet (tablet, on-device runner, no adb), firefox 160, aot | 1.12 s | 148 ms / 1.02 s (-9 %) / 121 ms | 172 ms / 1.11 s (-1 %) / 285 ms | 931 kB / 958 kB (+3 %) | 52 of 1,725 |
 | desktop, CPU throttled 4x¹, chromium 158, aot | 356 ms | 275 ms / 605 ms (+70 %) / 499 ms | 398 ms / 725 ms (+104 %) / 692 ms | 931 kB / 958 kB (+3 %) | 52 of 1,725 |
 
-Result files: `desktop-chromium-aot.json`, `throttled4x-chromium-aot.json`.
+**Local blocks** (computed by the setup run: ciphertext and nonce, IndexedDB's own overhead not included). A signed block carries 69 bytes per line: device index, line length, signature.
+
+| Layout | Event blocks | Content blocks | Total | Against layout (3) unsigned |
+| --- | --- | --- | --- | --- |
+| Spike 1 format | 53.6 MB | – | 53.6 MB | -7 % |
+| Layout (3) unsigned | 42.6 MB | 14.7 MB | 57.3 MB | +0 % |
+| Layout (3), Ed25519 | 49.3 MB | 19.7 MB | 68.9 MB | +20 % |
+| Layout (3), P-256 | 49.3 MB | 19.7 MB | 68.9 MB | +20 % |
+
+Result files: `desktop-chromium-aot.json`, `phone-fairphone5-chrome-aot.json`, `phone-fairphone5-firefox-aot.json`, `tablet-samsung-chrome-aot.json`, `tablet-samsung-firefox-aot.json`, `throttled4x-chromium-aot.json`.
 <!-- results:end -->
 
 ¹ CPU throttling of desktop Chromium as phone fallback; spike 1 found it off by about a factor of two against the phone. The throttling slows Web Crypto as well: a check takes about 4 times as long (section 2, table 1).
@@ -95,11 +140,11 @@ QR capacities: ISO/IEC 18004, level M, versions 10 to 25, checked against the se
 
 ## 4. What the numbers say
 
-- **Check on arrival, not on replay.** A device that checks each event and blob when it arrives (sync, import, pairing) and keeps the result in its local blocks pays 118 to 153 ms per 1,000 events once (0.5 to 0.7 s at 4x), and nothing at start. The blocks are encrypted with the tree key, as today (ADR-086); whoever can change them can also read the tree, so a check at every start protects against nothing the arrival check misses, apart from a device's own storage being changed. Keeping the signatures in the blocks lets a device pass events on, or check again later (for example after a key is revoked), without the server.
-- **Checking in the background** after the tree is shown would take 11 to 15 s of CPU on the desktop at each start, 50 to 68 s at 4x; it would only move the cost.
-- **Ed25519 against P-256:** Ed25519 is faster (sign 1.4 to 1.5 times, check 1.3 to 1.6 times in these runs) and its public key is half the size (32 B against 65 B, relevant for `device.joined` and for a public key in a second pairing code, option C). P-256 has the longer history in Web Crypto. The device runs, Safari above all, decide whether Ed25519 is available on the owner's devices.
+- **Check on arrival, not on replay.** A device that checks each event and blob when it arrives (sync, import, pairing) and keeps the result in its local blocks pays 118 to 153 ms per 1,000 events once (0.5 to 0.7 s at 4x, 106 to 374 ms on the phone and the tablet), and nothing at start. The blocks are encrypted with the tree key, as today (ADR-086); whoever can change them can also read the tree, so a check at every start protects against nothing the arrival check misses, apart from a device's own storage being changed. Keeping the signatures in the blocks lets a device pass events on, or check again later (for example after a key is revoked), without the server.
+- **Checking in the background** after the tree is shown would take 11 to 15 s of CPU on the desktop at each start, 50 to 68 s at 4x, 9 to 34 s on the phone and the tablet; it would only move the cost.
+- **Ed25519 against P-256:** Ed25519 is faster (on the desktop sign 1.4 to 1.5 times, check 1.3 to 1.6 times; on the phone and the tablet the 172,496 checks of a replay take 2.2 to 2.5 times as long with P-256, in Chrome and Firefox alike) and its public key is half the size (32 B against 65 B, relevant for `device.joined` and for a public key in a second pairing code, option C). P-256 has the longer history in Web Crypto. Both are available in Chrome and Firefox on the owner's phone and tablet; the Safari run decides whether Ed25519 is available on every device.
 - **Where the signature goes:** as 64 bytes in front of the payload it adds 2.5 % stored and 2.9 % on the wire; as a base64 JSON field 6.4 % and 7.2 %. The signed bytes must be exactly the bytes the writer signed, so the payload is kept as received (no re-serialisation); the binary form makes that plain.
-- **Sync batch:** signing adds 65 to 90 ms to saving 1,000 events on the desktop (+42 to +51 %), at 4x 250 to 370 ms (+70 to +104 %); for a single edit it is one call of about 34 to 48 µs on the desktop.
+- **Sync batch:** signing adds 65 to 90 ms to saving 1,000 events on the desktop (+42 to +51 %), at 4x 250 to 370 ms (+70 to +104 %); for a single edit it is one call of about 34 to 48 µs on the desktop. On the phone and the tablet the signing takes 135 to 211 ms per 1,000 events, and one call 73 to 326 µs.
 
 ## 5. Owner runs on the devices
 
