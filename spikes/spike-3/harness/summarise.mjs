@@ -21,8 +21,20 @@ const med = (r, scenario, key) => series(r, scenario)?.summary?.[key]?.median;
 const p95 = (r, scenario, key) => series(r, scenario)?.summary?.[key]?.p95;
 const runs = (r, scenario) => series(r, scenario)?.samples.length ?? 0;
 const unsupported = (r, scenario) => series(r, scenario)?.samples.some(s => s.unsupported);
-const label = (r) => `${r.device.replace(/ \(agent cloud container\)/, '').replace(/desktop Chromium with CPU throttling (\d)x.*/, 'desktop, CPU throttled $1x¹')}, ${r.browser} ${(r.browserVersion ?? '').split('.')[0]}, ${r.build}`;
+const spread = (r, scenario) => {
+  const times = (series(r, scenario)?.samples ?? []).map(s => s.replayMs).filter(v => v != null);
+  return times.length ? `${sec(Math.min(...times))} to ${sec(Math.max(...times))}` : '–';
+};
+const deviceName = (device) => device
+  .replace(/ \(agent cloud container\)/, '')
+  .replace(/desktop Chromium with CPU throttling (\d)x.*/, 'desktop, CPU throttled $1x¹')
+  .replace(/ \((phone|tablet), on-device runner, no adb\)/, '')
+  .replace(/\bTablet\b/, 'tablet');
+const browserName = (browser) => browser.charAt(0).toUpperCase() + browser.slice(1);
+const label = (r) => `${deviceName(r.device)}, ${browserName(r.browser)} ${(r.browserVersion ?? '').split('.')[0]}`;
 const lines = [];
+
+lines.push('Every run used the AOT build (the release build). The phone and tablet rows ran in the device\'s own browser through the on-device runner, without a computer (section 5).', '');
 
 lines.push('**(1) Web Crypto support** (capability case: a key pair generated non-extractable, the private key\'s export refused as pkcs8 and jwk, a key pair kept in IndexedDB signs after a reload and its signature verifies, a changed message is rejected). Time per operation, median over the runs: 1,000 operations one after another, and 1,000 verifications started at once.', '');
 lines.push('| Configuration | Algorithm | Supported | Public key | Signature | Sign, one by one | Verify, one by one | Verify, 1,000 at once |');
@@ -35,7 +47,7 @@ for (const r of results) for (const [name, title] of [['ed25519', 'Ed25519'], ['
   lines.push(`| ${label(r)} | ${title} | ${all ? 'yes' : 'no' + why} | ${first.publicKeyBytes ?? '–'} B | ${first.signatureBytes ?? '–'} B | ${us(med(r, 'capability', `capability.${name}.signUsPerOp`))} | ${us(med(r, 'capability', `capability.${name}.verifyUsPerOp`))} | ${us(med(r, 'capability', `capability.${name}.verifyParallelUsPerOp`))} |`);
 }
 
-lines.push('', '**(2) Replay of 100,000 events** (72,496 content blobs). Median (p95) from start of reading to the tree on screen. Change in bold: against spike 2\'s layout (3) unsigned; after the slash, and in the column of layout (3) unsigned: against spike 1\'s format.', '');
+lines.push('', '**(2) Replay of 100,000 events** (72,496 content blobs). Median (p95) from start of reading to the tree on screen. **Bold:** against spike 2\'s layout (3) unsigned. **After the slash**, and the only percentage in the column "Layout (3) unsigned": against spike 1\'s format.', '');
 lines.push('| Configuration | Runs | Spike 1 format | Layout (3) unsigned | Ed25519, every signature checked | P-256, every signature checked | Signed, not checked (checked on arrival) |');
 lines.push('| --- | --- | --- | --- | --- | --- | --- |');
 for (const r of results) {
@@ -43,6 +55,14 @@ for (const r of results) {
   const cell = (s) => unsupported(r, s) ? 'not supported' : `${sec(med(r, s, 'replayMs'))} (${sec(p95(r, s, 'replayMs'))})`;
   const against = (s) => unsupported(r, s) ? '' : `, **${pct(med(r, s, 'replayMs'), base)}** / ${pct(med(r, s, 'replayMs'), spike1)}`;
   lines.push(`| ${label(r)} | ${runs(r, 'replay3')} | ${cell('replay1')} | ${cell('replay3')}, ${pct(base, spike1)} | ${cell('replay3-ed25519')}${against('replay3-ed25519')} | ${cell('replay3-p256')}${against('replay3-p256')} | ${cell('replay3-unchecked')}${against('replay3-unchecked')} |`);
+}
+
+lines.push('', '**Spread over the rounds** of table 2: fastest to slowest replay.', '');
+lines.push('| Configuration | Runs | Spike 1 format | Layout (3) unsigned | Ed25519, every signature checked | P-256, every signature checked | Signed, not checked (checked on arrival) |');
+lines.push('| --- | --- | --- | --- | --- | --- | --- |');
+for (const r of results) {
+  const cell = (s) => unsupported(r, s) ? 'not supported' : spread(r, s);
+  lines.push(`| ${label(r)} | ${runs(r, 'replay3')} | ${cell('replay1')} | ${cell('replay3')} | ${cell('replay3-ed25519')} | ${cell('replay3-p256')} | ${cell('replay3-unchecked')} |`);
 }
 
 lines.push('', '**Where the replay time goes** (medians; JavaScript: IndexedDB read, AES-GCM decryption, signature checks; .NET: JSON parsing, join and apply).', '');

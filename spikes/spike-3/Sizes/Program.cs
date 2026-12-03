@@ -49,7 +49,10 @@ int Crossed(IEnumerable<Payload> list, int extra) =>
 var report = new StringBuilder();
 var eventLengths = payloads.Select(payload => payload.EventLength).Order().ToList();
 report.AppendLine($"Dataset: {EventCount:N0} events (checksum of spike 1's reference), {blobs.Count:N0} content blobs, layout (3) of spike 2; sync batch: the last {SyncBatch:N0} events with {batch.Count(payload => payload.BlobLength != null)} blobs.");
-report.AppendLine($"Event payloads without text: median {eventLengths[eventLengths.Count / 2]} B, largest {eventLengths[^1]} B; with 64 B more, {Share(eventLengths.Count(length => length + SignatureLength + 1 > 512), eventLengths.Count)} no longer fit the 512 B bucket (unsigned: {Share(eventLengths.Count(length => length + 1 > 512), eventLengths.Count)}).");
+report.AppendLine();
+report.AppendLine("| Event payloads without text | Median | Largest | Beyond the 512 B bucket, unsigned | Beyond it with 64 B more |");
+report.AppendLine("| --- | --- | --- | --- | --- |");
+report.AppendLine($"| {eventLengths.Count:N0} | {eventLengths[eventLengths.Count / 2]} B | {eventLengths[^1]} B | {Share(eventLengths.Count(length => length + 1 > 512), eventLengths.Count)} | {Share(eventLengths.Count(length => length + SignatureLength + 1 > 512), eventLengths.Count)} |");
 report.AppendLine();
 report.AppendLine("| Signature inside the padded payload | Envelopes and blobs stored | Against unsigned | Payloads that move up a bucket | Sync batch on the wire | Against unsigned |");
 report.AppendLine("| --- | --- | --- | --- | --- | --- |");
