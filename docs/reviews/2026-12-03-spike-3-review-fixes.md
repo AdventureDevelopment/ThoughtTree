@@ -1,6 +1,6 @@
 # Docs review of the spike 3 review fixes, 2026-12-03
 
-TL;DR: an independent review of the work item "Act on the review" of `docs/reviews/2026-11-30-spike-3-docs.md` (commits `294d41a..2c3c5f7`). Every finding that the 2026-11-30 review marks done is done, and the report now argues check on arrival against ADR-086 and the threat model draft. What is left is mostly smaller. The row "Identity and signed events" mixes owner decisions and spike status into its open list. Several numbers in the report still come from neither a table nor named cells. The new AGENTS.md rule "write a measurement once" also reads on ADR why lines and section 9 rows, which repeat measurements as a matter of course, and ADR-087's why line, edited in this item, is one of them. 19 findings: 17 touch protected paths (`docs/**`; for R6 and R7 only through the regenerated tables), 2 touch AGENTS.md. 6 are known in kind. 3 need an owner decision (cards at the end).
+TL;DR: an independent review of the work item "Act on the review" of `docs/reviews/2026-11-30-spike-3-docs.md` (commits `294d41a..2c3c5f7`). Every finding that the 2026-11-30 review marks done is done, and the report now argues check on arrival against ADR-086 and the threat model draft. What is left is mostly smaller. The row "Identity and signed events" mixes owner decisions and spike status into its open list. Several numbers in the report still come from neither a table nor named cells. The new AGENTS.md rule "write a measurement once" also reads on ADR why lines and section 9 rows, which repeat measurements as a matter of course, and ADR-087's why line, edited in this item, is one of them. 19 findings: 17 touch protected paths (`docs/**`; for R6 and R7 only through the regenerated tables), 2 touch AGENTS.md. 6 are known in kind. 3 needed an owner decision (cards at the end, decided by the owner on 2026-12-03: A (a), B (c), C (a)).
 
 ## How the review ran
 
@@ -14,9 +14,9 @@ TL;DR: an independent review of the work item "Act on the review" of `docs/revie
 
 ## Refactoring order
 
-1. Card A, then G2: the scope of the two new AGENTS.md sentences. The report fixes below are measured against them.
-2. Card B, then A3, A2, A1 and Q1: the open list of the row "Identity and signed events" and next-work item 2, in one edit.
-3. Card C, then D1: ADR-087's why line and header.
+1. Card A (decided: (a)), then G2: the scope of the two new AGENTS.md sentences. The report fixes below are measured against them.
+2. Card B (decided: (c)), then A3, A2, A1 and Q1: the open list of the row "Identity and signed events" and next-work item 2, in one edit.
+3. Card C (decided: (a)), then D1: ADR-087's why line and header.
 4. R2, R3, R1, R4, R9, R8, then R5: the prose of report sections 1, 3 and 4.
 5. R6, R7: the generator `summarise.mjs`, then regenerate section 2.
 6. R10, R11: the report's status paragraph and section 5.
@@ -105,7 +105,7 @@ TL;DR: an independent review of the work item "Act on the review" of `docs/revie
 **A3 · `docs/architecture.md:1001`; `docs/plan/next-work.md:15`**
 - What: the open list holds "when signatures are checked (on arrival or at each replay, spike 3; checked on arrival, the signatures stay in the envelopes only and a block rebuild trusts them, owner, 2026-11-30, card A …)". The owner decision is not in bold, and it sits in the list of what is open. The row's last sentence keeps "if signatures are checked at each replay, the replay budget", and next-work item 2 still lists "checking on arrival or at each replay" as open.
 - Why: card A (c) of 2026-11-30 decides what a block rebuild trusts on the premise that signatures are checked on arrival. Whether the owner decided the premise as well, the row does not say. In section 9, bold marks owner decisions (2026-11-30-spike-3-docs A1).
-- Fix: depends on card B.
+- Fix: as card B, decided (c) by the owner, 2026-12-03.
 - Effort: S. Protected: yes.
 - Known in kind (2026-11-30-spike-3-docs A1: what is bold and what is not in section 9).
 
@@ -123,7 +123,7 @@ TL;DR: an independent review of the work item "Act on the review" of `docs/revie
 **D1 · `docs/adr/ADR-087-stored-size-limits.md:7, 29`**
 - What: the why line now names two spikes in one parenthesis: "estimated from the spike's layout; version 15 at level M holds 412 bytes … spike 3 report section 3". "The spike's layout" meant spike 1, the only spike the line named before. The header records each earlier change of the ADR with its date (lines 7 to 11), and the owner-approved correction of 2026-12-03 is not among them.
 - Why: the reader of the ADR cannot tell which spike's layout is meant, or that the line was corrected and why. The history sits only in card C of the 2026-11-30 review and in commit `2c3c5f7`.
-- Fix: "estimated from spike 1's layout". For the header, see card C.
+- Fix: "estimated from spike 1's layout". For the header, see card C, decided (a) by the owner, 2026-12-03.
 - Effort: S. Protected: yes.
 
 ## `docs/reviews/2026-11-30-spike-3-docs.md`
@@ -140,7 +140,7 @@ TL;DR: an independent review of the work item "Act on the review" of `docs/revie
 **G1 · `AGENTS.md:132`**
 - What: "Write a measurement once, in its report; elsewhere name the report section and its conclusion, not its numbers." ADR why lines carry measurements as their reason: ADR-086 (11.6 s against 1.2 s), ADR-087 (31.5 % against 137.6 %, 154 % against 310 %; and, from this item, 412 and 375 bytes). So do the rows of section 9 (for example "Local storage engine": 15.9 s, 8.1 s, 7.0 s).
 - Why: read as written, the rule asks to strip the numbers from every ADR why line and section 9 row, which `docs/adr/README.md` ("`why` gives the reason in one line") does not ask for. Read with an unwritten exception, the next agent does not know where the exception ends. The edit of ADR-087 in this same item adds two numbers from a report to a why line.
-- Fix: depends on card A.
+- Fix: as card A, decided (a) by the owner, 2026-12-03.
 - Effort: S. Protected: no (AGENTS.md; the owner reviews it until the reviewer agent exists).
 
 **G2 · `AGENTS.md:132`**
@@ -169,13 +169,16 @@ Neutral: options with consequences and risks, no recommendation.
 - (a) The rule binds every text outside the report, ADR why lines and section 9 rows included. Consequence: one source per number, and nothing drifts when a device run changes a report. Cost: the why lines of ADR-086 and ADR-087 and several section 9 rows are rewritten to name the report section and its conclusion. Each is an edit of an `Accepted` ADR, which the owner approves one by one. Risk: a why line without its numbers no longer shows the size of the reason ("far too slow" instead of "11.6 s against 1.2 s").
 - (b) The rule binds every text except ADR why lines, which may quote the numbers they rest on with the report section. AGENTS.md says so in the same sentence. Consequence: ADRs keep their evidence and the section 9 rows lose their numbers. Cost: the section 9 rows are rewritten when next touched. Risk: an ADR's numbers can drift from a report that a later device run changes, and nothing checks it.
 - (c) The rule binds new text only. ADR why lines and section 9 rows keep the numbers they have, and new numbers in them are allowed when they name the report section. Consequence: no rewrite. Risk: the rule is unclear at its edge, and the next reviewer finds repeats the rule allows.
+- **Decided by the owner, 2026-12-03: (a)**. The rule binds every text outside the report, ADR why lines and the rows of `docs/architecture.md` section 9 included. Each edit of an `Accepted` ADR that follows from it still needs the owner's approval, edit by edit.
 
 **Card B: is "check signatures on arrival" decided (A3)?**
 - (a) Yes: card A (c) of 2026-11-30 decided it, since it rests on it. The row records "**Decided by the owner, 2026-11-30: signatures are checked on arrival, not at replay; they stay in the envelopes only, and a block rebuild trusts them**" outside the open list. The clause "if signatures are checked at each replay, the replay budget" goes, and next-work item 2 no longer lists it. Consequence: the identity ADR takes it as given. Risk: the Safari run, which is still to come, cannot reopen it without a new decision.
 - (b) No: card A (c) holds only if the identity ADR chooses checking on arrival. The row says so: "when signatures are checked (on arrival or at each replay, spike 3); if on arrival, the signatures stay in the envelopes only and a block rebuild trusts them (owner, 2026-11-30, card A …)". Consequence: the identity ADR proposes the timing, and the owner decides it with the ADR. Risk: the measured case for checking at each replay (8 to 14.5 times the replay) stays formally open, although nobody argues for it.
 - (c) Decided in part: check on arrival is decided for own devices (release 1, S2), and with sharing it is open again, because a later key revocation may ask for re-checks. Consequence: release 1 has its rule, and revocation keeps its question. Cost: the row splits the item between the own-device list and the sharing list. Risk: two places in the row to keep in step.
+- **Decided by the owner, 2026-12-03: (c)**. Signatures are checked on arrival on own devices (release 1, S2). With sharing the question is open again, because a key revocation may ask for re-checks.
 
 **Card C: how ADR-087 records the correction of its why line of 2026-12-03 (D1)**
 - (a) A header line: "Why line corrected by the owner 2026-12-03: QR capacity of version 15 (spike 3 report section 3; card C of `docs/reviews/2026-11-30-spike-3-docs.md`)". Consequence: the ADR shows its own history, as it does for the changes of 2026-11-25 and 2026-11-29. Cost: a further edit of an `Accepted` ADR, approved by the owner.
 - (b) No header line. The correction lives in git history and in card C. Consequence: no further ADR edit. Risk: a reader who compares the why line with an older copy, or with the spike 1 report's 363 bytes, finds no note in the ADR.
 - (c) A convention in `docs/adr/README.md`: a factual correction of a why line, approved by the owner, is recorded in the header as "Corrected <date> (what)". Applied to ADR-087 now. Consequence: one form for every later correction. Cost: an edit of `docs/adr/README.md` (protected) and of ADR-087.
+- **Decided by the owner, 2026-12-03: (a)**. ADR-087 gets the header line "Why line corrected by the owner 2026-12-03 …" as worded in (a). The owner approved this edit of the `Accepted` ADR with the decision; it is made in the item "Act on the review".
