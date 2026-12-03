@@ -5,41 +5,38 @@ The queue of work items, first item next. It only orders the work and points to 
 decisions in `docs/architecture.md` section 9. When an item is done, remove it; add new work you find, with its source
 (AGENTS.md section 4).
 
-1. **Rest of the review** (`docs/reviews/2026-12-03-spike-3-review-fixes.md`, G1 and D1; waits for the owner's
-   approval of each edit): the why lines of ADR-086, ADR-087 and ADR-088 keep their numbers with a snapshot mark
-   (card A, changed by the owner to a middle way, 2026-12-03).
-2. **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
+1. **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
    section 5), since every installed app there runs on WebKit. Before release 1 fixes the stored formats; a result
    outside the decision rule reopens ADR-091.
-3. **Spike 3 on the devices** (owner, 2026-11-28; waits for the owner's Safari run): the desktop run (2026-11-30) and
+2. **Spike 3 on the devices** (owner, 2026-11-28; waits for the owner's Safari run): the desktop run (2026-11-30) and
    the phone and the tablet in Chrome and Firefox (2026-12-02) are done (`docs/spikes/spike-3-report.md`). Run the
-   device runner (report section 5) in Safari on a borrowed iPhone or iPad, together with item 2; pull request #27,
+   device runner (report section 5) in Safari on a borrowed iPhone or iPad, together with item 1; pull request #27,
    which publishes the device site (report section 5), stays open until then. Then the open decision "Identity and signed events" (`docs/architecture.md` section 9) and one
    `Proposed` ADR, with the glossary entries of G1 (`docs/reviews/2026-11-30-spike-3-docs.md`).
-4. **Rest of the clean-code review** (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done except
+3. **Rest of the clean-code review** (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done except
    H1, which waits for "Decide where doc comments stay". Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one
    public type per file), H4 (spec conventions as a rule); each sets a convention, so the owner answers its questions
    first.
-5. **Open findings for the next spec and property change** (`docs/reviews/2026-11-26-domain-core.md`, rows marked "Next
+4. **Open findings for the next spec and property change** (`docs/reviews/2026-11-26-domain-core.md`, rows marked "Next
    spec change" and "Next property change"), together with S3 to S7 of `docs/reviews/2026-11-26-clean-code.md` (one
    spec helper, one tree renderer, scenarios in the class of their topic, the snapshot class name, Given/When/Then in
    the INV-11 specs; owner, 2026-11-26). Spec changes need the owner's approval (ADR-035).
-6. **Word PF6 for late events** (owner, 2026-11-28; open decision "Limits of late events and large trees" in
+5. **Word PF6 for late events** (owner, 2026-11-28; open decision "Limits of late events and large trees" in
    `docs/architecture.md` section 9, direction set): reword PF6 (section 10) after what the approach promises, before
    foundation step 2a closes ("Rest of foundation step 2a"). The size hint, the notice with progress and the suggestion of a tree of its own
    are deferred until late batches show up as a problem (owner, 2026-11-29); no sketch or code before then.
-7. **Rest of foundation step 2a**: the payload wrapper and INV-9 to INV-14, INV-13 first (same event id with different
+6. **Rest of foundation step 2a**: the payload wrapper and INV-9 to INV-14, INV-13 first (same event id with different
    content), after ADR-091 (accepted 2026-11-29), which changes what "content" means, and the open decision "Identity
    and signed events" (spike 3), which adds a signature to the wrapper. `docs/architecture.md` section 9 ("Release 1
    scope", decision 7) and the invariant catalogue in section 8. Padding of event payloads and content blobs (ADR-087)
    follows in step 3; its tests carry `ADR-087` and `ADR-092`, and ADR-081 needs a tagged test before release 1 (card B
    of `docs/reviews/2026-11-29-doc-pointer-rules.md`).
-8. **Bring the Domain in line with ADR-091** (found when ADR-091 was accepted, 2026-11-29): new specs first
+7. **Bring the Domain in line with ADR-091** (found when ADR-091 was accepted, 2026-11-29): new specs first
    (`tests/specify`; changing existing ones needs the owner's approval, ADR-035), then `item.lifecycle-changed` and
    `tree.lifecycle-changed` in place of `item.deleted` and `item.restored`, and hiding below an archived ancestor; the
    protected test files and the reference model change with it (owner's approval, ADR-035), the INV-5 check with them; with the events, `Log.Delete`, the step texts, the canonical text (`deleted true`) and `RULES.md` take the archive terms, and the reference model's node names of T4 with them (owner, 2026-11-29, card 1 and T4 of `docs/reviews/2026-11-29-item-10-sweep.md`). Content blobs and
    erasure follow with the payload wrapper ("Rest of foundation step 2a").
-9. **Checks for the repeat findings** (`docs/reviews/2026-11-29-item-10-sweep.md`, "Overlap with earlier reviews";
+8. **Checks for the repeat findings** (`docs/reviews/2026-11-29-item-10-sweep.md`, "Overlap with earlier reviews";
    AGENTS.md section 4, a repeat becomes a check): `NameRules` for names of id-typed values (T3); summaries that keep a renamed term (S4) are
    covered by the summary rule of AGENTS.md section 4b (`docs/reviews/2026-12-03-spike-3-review-fixes.md`). S5 (one tree renderer per
    purpose) is covered by the helper rule of AGENTS.md section 4b (`docs/reviews/2026-11-29-doc-pointer-rules.md`).
@@ -49,14 +46,14 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    From `docs/reviews/2026-12-03-spike-3-review-fixes.md` ("Overlap with earlier reviews"): `ReportNumberRules` for
    numbers in report prose that no table of the report holds (R5), and `RepeatedProseRules` for runs of words that
    the queue repeats from another file under `docs/` (Q1, A2).
-10. **Decide where doc comments stay** (owner, 2026-11-26, after the clean-code review): the owner wants code readable at
+9. **Decide where doc comments stay** (owner, 2026-11-26, after the clean-code review): the owner wants code readable at
    first glance and finds summaries clutter. Open: summaries in spec classes, secure tests and `src/`; what carries the
    ADR and INV links instead (traits, an attribute, `applies_to`); timing open. The clean-code review's H1 (summary
    check) and S2 (spec summaries) depend on it.
-11. **Sketch: archived trees page** (owner, 2026-11-28; ADR-091, "Archive, content and erasure" in
+10. **Sketch: archived trees page** (owner, 2026-11-28; ADR-091, "Archive, content and erasure" in
    `docs/architecture.md` section 9): More › Trees › Archived trees…, with restoring a tree (ADR-064), and where a tree is archived: the tree's ⋯ in D-119 has no Archive yet (found by the independent review, 2026-11-29). Before release 1,
    not needed for the first preview deployment.
-12. **Sketch: restore view** (ADR-091, "Archive, content and erasure" in
+11. **Sketch: restore view** (ADR-091, "Archive, content and erasure" in
    `docs/architecture.md` section 9; found by the independent review, 2026-11-28): the list of archived items
    with Restore and Erase permanently (ADR-064). Before release 1, not needed for the first preview deployment; the question
    before erasing needs no sketch (owner, 2026-11-28).
