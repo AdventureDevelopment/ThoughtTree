@@ -10,6 +10,8 @@ Supersedes ADR-092 and amends ADR-091 (content blobs are padded to buckets of th
 
 Amended by ADR-091 (content blobs are padded); owner decisions 2026-11-27 to 2026-11-29, accepted by the owner 2026-11-29.
 
+Why line corrected by the owner 2026-12-03: QR capacity of version 15 (spike 3 report section 3; card C of `docs/reviews/2026-11-30-spike-3-docs.md`).
+
 - **MUST** pad every event payload of an envelope before encryption to the smallest of the buckets 512 B, 1 KiB, 2 KiB, 4 KiB, 8 KiB and 16 KiB that holds it, and a payload above 16 KiB to a multiple of 16 KiB; encrypted local-only data follows its own rules (event blocks: ADR-086) and is not padded otherwise (snapshots, drafts, search index) (amended by ADR-091: content blobs are padded too, by the next rule)
 - **MUST** pad every content blob (ADR-091) before encryption to the smallest of the buckets 256 B, 512 B, 1 KiB, 2 KiB, 4 KiB, 8 KiB and 16 KiB that holds it, and a blob above 16 KiB to a multiple of 16 KiB
 - **MUST** pad event payloads and content blobs the same way: the plaintext, the marker byte 0x80, then zeros up to the bucket's size; a bucket holds a plaintext when the plaintext and the marker byte fit into it; a reader removes the trailing zeros and the marker byte
