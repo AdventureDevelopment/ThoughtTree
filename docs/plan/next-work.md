@@ -8,13 +8,14 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
 1. **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
    section 5), since every installed app there runs on WebKit. Before release 1 fixes the stored formats; a result
    outside the decision rule reopens ADR-091.
-2. **Act on the review** (`docs/reviews/2026-11-30-spike-3-docs.md`): its refactoring order, with the owner's decisions
-   of 2026-11-30 in the file (card A (c), card B (a)).
+2. **Act on the review** (`docs/reviews/2026-11-30-spike-3-docs.md`; waits for the owner's card C, ADR-087's why
+   line): every other finding is done or placed (2026-12-03).
 3. **Spike 3 on the devices** (owner, 2026-11-28; waits for the owner's Safari run): the desktop run (2026-11-30) and
    the phone and the tablet in Chrome and Firefox (2026-12-02) are done (`docs/spikes/spike-3-report.md`). Run the
    device runner (report section 5) in Safari on a borrowed iPhone or iPad, together with item 1; pull request #27,
    which publishes the device site (report section 5), stays open until then. Then the open decision "Identity and signed events" in `docs/architecture.md`
-   section 9 (algorithm, checking on arrival or at each replay, vouching token) and one `Proposed` ADR.
+   section 9 (algorithm, checking on arrival or at each replay, vouching token) and one `Proposed` ADR, with the
+   glossary entries of G1 (`docs/reviews/2026-11-30-spike-3-docs.md`).
 4. **Rest of the clean-code review** (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done except
    H1, which waits for "Decide where doc comments stay". Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one
    public type per file), H4 (spec conventions as a rule); each sets a convention, so the owner answers its questions
@@ -42,6 +43,9 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    AGENTS.md section 4, a repeat becomes a check): `NameRules` for names of id-typed values (T3), and the proposed
    AGENTS.md rule where no check can catch the kind: summaries that keep a renamed term (S4). S5 (one tree renderer per
    purpose) is covered by the helper rule of AGENTS.md section 4b (`docs/reviews/2026-11-29-doc-pointer-rules.md`).
+   From `docs/reviews/2026-11-30-spike-3-docs.md` ("Overlap with earlier reviews"): `OpenWordingRules` for aging
+   wording in the prose of `docs/architecture.md` and the spike reports (R13, A4), and a spike harness that writes
+   the figures of a report's section 1 (R4, R5; the AGENTS.md rule on numbers in reports holds until then).
 10. **Decide where doc comments stay** (owner, 2026-11-26, after the clean-code review): the owner wants code readable at
    first glance and finds summaries clutter. Open: summaries in spec classes, secure tests and `src/`; what carries the
    ADR and INV links instead (traits, an attribute, `applies_to`); timing open. The clean-code review's H1 (summary
