@@ -35,7 +35,7 @@ for (const r of results) for (const [name, title] of [['ed25519', 'Ed25519'], ['
   lines.push(`| ${label(r)} | ${title} | ${all ? 'yes' : 'no' + why} | ${first.publicKeyBytes ?? '–'} B | ${first.signatureBytes ?? '–'} B | ${us(med(r, 'capability', `capability.${name}.signUsPerOp`))} | ${us(med(r, 'capability', `capability.${name}.verifyUsPerOp`))} | ${us(med(r, 'capability', `capability.${name}.verifyParallelUsPerOp`))} |`);
 }
 
-lines.push('', '**(2) Replay of 100,000 events** (72,496 content blobs). Median (p95) from start of reading to the tree on screen; change against spike 2\'s layout (3) unsigned, and against spike 1\'s format.', '');
+lines.push('', '**(2) Replay of 100,000 events** (72,496 content blobs). Median (p95) from start of reading to the tree on screen. Change in bold: against spike 2\'s layout (3) unsigned; after the slash, and in the column of layout (3) unsigned: against spike 1\'s format.', '');
 lines.push('| Configuration | Runs | Spike 1 format | Layout (3) unsigned | Ed25519, every signature checked | P-256, every signature checked | Signed, not checked (checked on arrival) |');
 lines.push('| --- | --- | --- | --- | --- | --- | --- |');
 for (const r of results) {
@@ -54,7 +54,7 @@ for (const r of results) for (const s of ['replay1', 'replay3', 'replay3-ed25519
   lines.push(`| ${label(r)} | ${s} | ${sec(med(r, s, 'jsPhases.readMs'))} | ${sec(med(r, s, 'jsPhases.decryptMs'))} | ${checks ? `${sec(med(r, s, 'jsPhases.verifyMs'))} (${checks.toLocaleString('en')}, ${med(r, s, 'jsPhases.signaturesFailed')} failed)` : '–'} | ${sec(med(r, s, 'phases.parseMs'))} | ${sec(med(r, s, s === 'replay1' ? 'phases.applyMs' : 'phases.joinApplyMs'))} |`);
 }
 
-lines.push('', '**(3) Signing a sync batch of 1,000 events** (725 content blobs, signed by one device). "Saved": serialise, sign, pad, encrypt and store the envelopes in one transaction (the acknowledgement). "On arrival": the receiving device checks the batch\'s 1,725 signatures. Wire: envelope bytes a sync would send, signature as 64 bytes in front of the payload.', '');
+lines.push('', '**(3) Signing a sync batch of 1,000 events** (725 content blobs, signed by one device). "Saved": serialise, sign, pad, encrypt and store the envelopes in one transaction (until the write counts as saved, ADR-088). "On arrival": the receiving device checks the batch\'s 1,725 signatures. Wire: envelope bytes a sync would send, signature as 64 bytes in front of the payload.', '');
 lines.push('| Configuration | Unsigned: saved | Ed25519: sign / saved / on arrival | P-256: sign / saved / on arrival | Wire unsigned / signed | Envelopes that move up a bucket |');
 lines.push('| --- | --- | --- | --- | --- | --- |');
 for (const r of results) {
