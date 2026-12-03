@@ -43,12 +43,15 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    protected test files and the reference model change with it (owner's approval, ADR-035), the INV-5 check with them; with the events, `Log.Delete`, the step texts, the canonical text (`deleted true`) and `RULES.md` take the archive terms, and the reference model's node names of T4 with them (owner, 2026-11-29, card 1 and T4 of `docs/reviews/2026-11-29-item-10-sweep.md`). Content blobs and
    erasure follow with the payload wrapper ("Rest of foundation step 2a").
 9. **Checks for the repeat findings** (`docs/reviews/2026-11-29-item-10-sweep.md`, "Overlap with earlier reviews";
-   AGENTS.md section 4, a repeat becomes a check): `NameRules` for names of id-typed values (T3), and the proposed
-   AGENTS.md rule where no check can catch the kind: summaries that keep a renamed term (S4). S5 (one tree renderer per
+   AGENTS.md section 4, a repeat becomes a check): `NameRules` for names of id-typed values (T3); summaries that keep a renamed term (S4) are
+   covered by the summary rule of AGENTS.md section 4b (`docs/reviews/2026-12-03-spike-3-review-fixes.md`). S5 (one tree renderer per
    purpose) is covered by the helper rule of AGENTS.md section 4b (`docs/reviews/2026-11-29-doc-pointer-rules.md`).
    From `docs/reviews/2026-11-30-spike-3-docs.md` ("Overlap with earlier reviews"): `OpenWordingRules` for aging
    wording in the prose of `docs/architecture.md` and the spike reports (R13, A4), and a spike harness that writes
    the figures of a report's section 1 (R4, R5; the AGENTS.md rule on numbers in reports holds until then).
+   From `docs/reviews/2026-12-03-spike-3-review-fixes.md` ("Overlap with earlier reviews"): `ReportNumberRules` for
+   numbers in report prose that no table of the report holds (R5), and `RepeatedProseRules` for runs of words that
+   the queue repeats from another file under `docs/` (Q1, A2).
 10. **Decide where doc comments stay** (owner, 2026-11-26, after the clean-code review): the owner wants code readable at
    first glance and finds summaries clutter. Open: summaries in spec classes, secure tests and `src/`; what carries the
    ADR and INV links instead (traits, an attribute, `applies_to`); timing open. The clean-code review's H1 (summary
