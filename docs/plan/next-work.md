@@ -5,8 +5,9 @@ The queue of work items, first item next. It only orders the work and points to 
 decisions in `docs/architecture.md` section 9. When an item is done, remove it; add new work you find, with its source
 (AGENTS.md section 4).
 
-1. **Act on the review** (`docs/reviews/2026-12-03-spike-3-review-fixes.md`): its refactoring order, with the owner's
-   decisions of 2026-12-03 in the file (card A (a), card B (c), card C (a)).
+1. **Rest of the review** (`docs/reviews/2026-12-03-spike-3-review-fixes.md`, G1 and D1; waits for the owner's
+   approval of each edit): the why lines of ADR-086, ADR-087 and ADR-088 name the report section and its conclusion
+   instead of the numbers (card A (a)).
 2. **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
    section 5), since every installed app there runs on WebKit. Before release 1 fixes the stored formats; a result
    outside the decision rule reopens ADR-091.
