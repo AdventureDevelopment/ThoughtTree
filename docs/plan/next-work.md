@@ -13,12 +13,8 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
 3. **Spike 3 on the devices** (owner, 2026-11-28; waits for the owner's Safari run): the desktop run (2026-11-30) and
    the phone and the tablet in Chrome and Firefox (2026-12-02) are done (`docs/spikes/spike-3-report.md`). Run the
    device runner (report section 5) in Safari on a borrowed iPhone or iPad, together with item 2; pull request #27,
-   which publishes the device site (report section 5), stays open until then. Then the open decision "Identity and signed events" in `docs/architecture.md`
-   section 9 (algorithm, checking on arrival or at each replay, vouching token) and one `Proposed` ADR, with the
-   glossary entries of G1 (`docs/reviews/2026-11-30-spike-3-docs.md`). Open question for that ADR (owner,
-   2026-12-03), listed in the row: non-repudiation or deniability (where the signature sits is answered there:
-   inside the encryption). The note on quantum computers for the pairing options (C) and (D) is in the row (owner,
-   2026-12-03).
+   which publishes the device site (report section 5), stays open until then. Then the open decision "Identity and signed events" (`docs/architecture.md` section 9) and one
+   `Proposed` ADR, with the glossary entries of G1 (`docs/reviews/2026-11-30-spike-3-docs.md`).
 4. **Rest of the clean-code review** (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done except
    H1, which waits for "Decide where doc comments stay". Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one
    public type per file), H4 (spec conventions as a rule); each sets a convention, so the owner answers its questions
