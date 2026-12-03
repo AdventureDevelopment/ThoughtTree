@@ -6,8 +6,8 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
 (AGENTS.md section 4).
 
 1. **Rest of the review** (`docs/reviews/2026-12-03-spike-3-review-fixes.md`, G1 and D1; waits for the owner's
-   approval of each edit): the why lines of ADR-086, ADR-087 and ADR-088 name the report section and its conclusion
-   instead of the numbers (card A (a)).
+   approval of each edit): the why lines of ADR-086, ADR-087 and ADR-088 keep their numbers with a snapshot mark
+   (card A, changed by the owner to a middle way, 2026-12-03).
 2. **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
    section 5), since every installed app there runs on WebKit. Before release 1 fixes the stored formats; a result
    outside the decision rule reopens ADR-091.
