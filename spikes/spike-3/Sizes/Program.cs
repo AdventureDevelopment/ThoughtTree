@@ -68,7 +68,7 @@ foreach (var (name, extra) in placements)
 const int Header = 3, TreeAccess = 16 + 32 + 8 + 16 + 32 + 2, UserId = 16 + 1, TreeKey = 32;
 var tokens = new (string Name, int Bytes, string Check)[]
 {
-    ("none (ADR-087 today)", 0, "-"),
+    ("none (as ADR-087)", 0, "-"),
     ("token id 16 + expiry 4, announced in a signed event by the vouching device", 16 + 4, "every device, once the announcing event has arrived"),
     ("token id 16 + expiry 4 + vouching device id 16 + its signature 64", 16 + 4 + 16 + SignatureLength, "every device, from the code's bytes in device.joined"),
     ("token id 16 + expiry 4 + signature 64, the vouching device found by trying each device key of the tree", 16 + 4 + SignatureLength, "every device, from the code's bytes in device.joined"),

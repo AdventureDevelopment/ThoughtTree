@@ -122,16 +122,16 @@ Blocks that carry the signatures grow by 20 % with a 69-byte entry per line (sec
 
 | Key handover | Vouching token | Token bytes | Code bytes | Base32 characters | QR, byte mode, level M | QR, base32 alphanumeric, level M | Who can check single use |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| tree key in the code (today; also option D: a one-time key of 32 B instead) | none (ADR-087 today) | 0 | 354 | 567 | v14 | v15 | - |
+| tree key in the code (today; also option D: a one-time key of 32 B instead) | none (as ADR-087) | 0 | 354 | 567 | v14 | v15 | - |
 | tree key in the code (today; also option D: a one-time key of 32 B instead) | token id 16 + expiry 4, announced in a signed event by the vouching device | 20 | 374 | 599 | v15 | v15 | every device, once the announcing event has arrived |
 | tree key in the code (today; also option D: a one-time key of 32 B instead) | token id 16 + expiry 4 + vouching device id 16 + its signature 64 | 100 | 454 | 727 | v17 | v17 | every device, from the code's bytes in device.joined |
 | tree key in the code (today; also option D: a one-time key of 32 B instead) | token id 16 + expiry 4 + signature 64, the vouching device found by trying each device key of the tree | 84 | 438 | 701 | v16 | v17 | every device, from the code's bytes in device.joined |
-| option C: no key in the code, the answer comes in a second code | none (ADR-087 today) | 0 | 322 | 516 | v13 | v14 | - |
+| option C: no key in the code, the answer comes in a second code | none (as ADR-087) | 0 | 322 | 516 | v13 | v14 | - |
 | option C: no key in the code, the answer comes in a second code | token id 16 + expiry 4, announced in a signed event by the vouching device | 20 | 342 | 548 | v14 | v15 | every device, once the announcing event has arrived |
 | option C: no key in the code, the answer comes in a second code | token id 16 + expiry 4 + vouching device id 16 + its signature 64 | 100 | 422 | 676 | v16 | v17 | every device, from the code's bytes in device.joined |
 | option C: no key in the code, the answer comes in a second code | token id 16 + expiry 4 + signature 64, the vouching device found by trying each device key of the tree | 84 | 406 | 650 | v15 | v16 | every device, from the code's bytes in device.joined |
 
-QR capacities: ISO/IEC 18004, level M, versions 10 to 25, checked against the segno library. Whether a phone reads version 16 or 17 as reliably as version 15 is not measured; ADR-028 asks for "a QR code that phones read reliably".
+QR capacities: ISO/IEC 18004, level M, versions 10 to 25, checked against the segno library. At level M, version 15 holds 412 bytes in byte mode and 600 alphanumeric characters, which carry 375 bytes in base32, so the announced token's code (599 characters) keeps version 15. The 363 bytes "at version 15" in ADR-087's why line are not a capacity: they are a code size from spike 1's table T9 (a 30-character name and a 200-character address), which fits version 15 in both modes. Whether a phone reads version 16 or 17 as reliably as version 15 is not measured; ADR-028 asks for "a QR code that phones read reliably".
 
 **The two kinds of token.**
 - **Announced (20 B):** the vouching device writes a signed event with the token's hash and expiry when it shows the code. The code stays at version 15. A device can tell a vouched join only once that event has arrived; in one-way pairing with the vouching device offline, the new device's `device.joined` waits as unvouched until then.
