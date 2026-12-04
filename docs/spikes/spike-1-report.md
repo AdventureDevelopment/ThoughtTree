@@ -2,7 +2,7 @@
 
 Plan: [spike-1-storage-and-aot.md](spike-1-storage-and-aot.md). Generated tables T0 to T10: [spike-1/tables.md](spike-1/tables.md). Raw results, regeneration commands and the device steps: [spike-1/README.md](spike-1/README.md). Desktop results 2026-11-19, phone and tablet results 2026-11-24 and 25, branch `claude/spike-1`.
 
-**Status and evidence.** This report recommends; the owner decides (section 3).
+**Status and evidence, 2026-11-25.** This report recommends; the owner decides (section 3).
 - **Desktop:** Chromium and Firefox, plus CPU throttling 4x and 6x as phone fallback (¹; full rows in T0).
 - **Phone and tablet (²):** one phone and one tablet, run by the owner with the on-device runner, without a computer:
   - **Phone:** Fairphone 5, Android 15, 8 GB, so above the plan's 4 to 6 GB class; Firefox 159 and Chrome 140.
