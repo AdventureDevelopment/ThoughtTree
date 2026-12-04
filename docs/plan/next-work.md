@@ -5,8 +5,9 @@ The queue of work items, first item next. It only orders the work and points to 
 decisions in `docs/architecture.md` section 9. When an item is done, remove it; add new work you find, with its source
 (AGENTS.md section 4).
 
-1. **Act on the review** (`docs/reviews/2026-12-03-measurement-rule-docs.md`): its refactoring order, with the owner's
-   decisions in the file (card A (b), card B (a), card C (a)).
+1. **Act on the review** (`docs/reviews/2026-12-03-measurement-rule-docs.md`), waiting for the owner: every finding is
+   done except the ADR edits (G1 in the headers of ADR-086, ADR-087 and ADR-088; E1, E2, E3) and A2's second part
+   (the owner's wording "for now" in the row "Snapshots across app updates"); each waits for the owner's approval.
 2. **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
    section 5), since every installed app there runs on WebKit. Before release 1 fixes the stored formats; a result
    outside the decision rule reopens ADR-091.
