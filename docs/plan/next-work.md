@@ -13,8 +13,9 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
 3. **Spike 3 on the devices** (owner, 2026-11-28; waits for the owner's Safari run): the desktop run (2026-11-30) and
    the phone and the tablet in Chrome and Firefox (2026-12-02) are done (`docs/spikes/spike-3-report.md`). Run the
    device runner (report section 5) in Safari on a borrowed iPhone or iPad, together with item 2; pull request #27,
-   which publishes the device site (report section 5), stays open until then. Then the open decision "Identity and signed events" (`docs/architecture.md` section 9) and one
-   `Proposed` ADR, with the glossary entries of G1 (`docs/reviews/2026-11-30-spike-3-docs.md`).
+   which publishes the device site (report section 5), stays open until then. Then settle the open decision "Identity
+   and signed events" (`docs/architecture.md` section 9) in one `Proposed` ADR, with the glossary entries of G1
+   (`docs/reviews/2026-11-30-spike-3-docs.md`).
 4. **Rest of the clean-code review** (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done except
    H1, which waits for "Decide where doc comments stay". Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one
    public type per file), H4 (spec conventions as a rule); each sets a convention, so the owner answers its questions
@@ -39,14 +40,12 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    protected test files and the reference model change with it (owner's approval, ADR-035), the INV-5 check with them; with the events, `Log.Delete`, the step texts, the canonical text (`deleted true`) and `RULES.md` take the archive terms, and the reference model's node names of T4 with them (owner, 2026-11-29, card 1 and T4 of `docs/reviews/2026-11-29-item-10-sweep.md`). Content blobs and
    erasure follow with the payload wrapper ("Rest of foundation step 2a").
 9. **Checks for the repeat findings** (`docs/reviews/2026-11-29-item-10-sweep.md`, "Overlap with earlier reviews";
-   AGENTS.md section 4, a repeat becomes a check): `NameRules` for names of id-typed values (T3); summaries that keep a renamed term (S4) are
-   covered by the summary rule of AGENTS.md section 4b (`docs/reviews/2026-12-03-spike-3-review-fixes.md`). S5 (one tree renderer per
-   purpose) is covered by the helper rule of AGENTS.md section 4b (`docs/reviews/2026-11-29-doc-pointer-rules.md`).
+   AGENTS.md section 4, a repeat becomes a check): `NameRules` for names of id-typed values (T3).
    From `docs/reviews/2026-11-30-spike-3-docs.md` ("Overlap with earlier reviews"): `OpenWordingRules` for aging
-   wording in the prose of `docs/architecture.md` and the spike reports (R13, A4), and a spike harness that writes
-   the figures of a report's section 1 (R4, R5; the AGENTS.md rule on numbers in reports holds until then).
+   wording in the prose of `docs/architecture.md` and the spike reports (R13, A4).
    From `docs/reviews/2026-12-03-spike-3-review-fixes.md` ("Overlap with earlier reviews"): `ReportNumberRules` for
-   numbers in report prose that no table of the report holds (R5), and `RepeatedProseRules` for runs of words that
+   hand-written report prose (R5 there); a harness that writes the figures of a report's section 1 (R4 and R5 of
+   the 2026-11-30 review), if still wanted after `ReportNumberRules`; `RepeatedProseRules` for runs of words that
    the queue repeats from another file under `docs/` (Q1, A2).
 10. **Decide where doc comments stay** (owner, 2026-11-26, after the clean-code review): the owner wants code readable at
    first glance and finds summaries clutter. Open: summaries in spec classes, secure tests and `src/`; what carries the
