@@ -101,6 +101,9 @@
             case "Escape":
                 this.Screen.Cancel();
                 break;
+            case "Backspace":
+                this.Screen.Backspace();
+                break;
             case "Tab" when key.ShiftKey:
                 this.Screen.Outdent();
                 break;

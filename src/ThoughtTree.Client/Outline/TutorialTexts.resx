@@ -14,9 +14,10 @@
   Why: a thought often comes with others. Write them down as they come, and give them a shape as you go.
   Add here starts a new line below the selected one
   Enter starts the next line
-  Indent puts a line under the line above it
+  A space at the start of an empty line puts it under the line above
     Like this line
-  Outdent moves it back out
+  Backspace in an empty line moves it back out
+  A key does not work on your keyboard? Indent and Outdent do the same
   Move up and Move down change the order
   Done ends the writing
 ✨ Ready?

@@ -69,7 +69,7 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    screenshots from the specs for pull requests (ADR-064, D-46), the component rules in `Client.Rules`.
 16. **The rest of the outline screen** (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
    thin): capture 📥 and the inbox (D-4, D-52, ADR-066), Search, Undo and More in the bottom bar (D-52), the row's ⋯ and
-   item menu (D-53, D-58), expand and collapse arrows (D-71), the space and Backspace shortcuts (D-2, D-3), dragging
+   item menu (D-53, D-58), expand and collapse arrows (D-71), dragging
    (D-88, D-89), the tree's name at the top (D-115), the hand setting (D-52); the keyboard path for moving a line once
    the owner decides it (open question 21 in `docs/ux-concept.md`, deferred 2026-12-05).
 17. **Keyboard on the iPhone after Add here** (found in slice 1, 2026-12-05): Safari raises the keyboard only for a

@@ -48,11 +48,40 @@ public sealed class OutlineScreen
         this.edited = this.NewLineAt(this.PlaceForNewLine());
     }
 
+    /// <summary>Takes the typed title; a space typed first in an empty title nests the line instead, where it can be nested (D-2).</summary>
     public void Type(TitleText draft)
     {
-        if (this.edited is { } line)
+        if (this.edited is not { } line)
+        {
+            return;
+        }
+
+        var nests = line.Draft.IsEmpty() && draft == TitleText.Space && this.MovedPlace(line, Place.Indented) is not null;
+        if (nests)
+        {
+            this.Indent();
+        }
+        else
         {
             this.edited = line with { Draft = draft };
+        }
+    }
+
+    /// <summary>Backspace in an empty title moves the line one level up (D-3, D-76); at the top level it removes an empty new line.</summary>
+    public void Backspace()
+    {
+        if (this.edited is not { } line || !line.Draft.IsEmpty())
+        {
+            return;
+        }
+
+        if (this.MovedPlace(line, Place.Outdented) is not null)
+        {
+            this.Outdent();
+        }
+        else if (line is NewLine)
+        {
+            this.edited = null;
         }
     }
 
@@ -77,27 +106,34 @@ public sealed class OutlineScreen
 
     public void Cancel() => this.edited = null;
 
-    public void Indent() => this.MoveEditedLine((place, self) => place.Indented(this.tree.Tree, self));
+    public void Indent() => this.MoveEditedLine(Place.Indented);
 
-    public void Outdent() => this.MoveEditedLine((place, _) => place.Outdented(this.tree.Tree));
+    public void Outdent() => this.MoveEditedLine(Place.Outdented);
 
-    public void MoveUp() => this.MoveEditedLine((place, self) => place.MovedUp(this.tree.Tree, self));
+    public void MoveUp() => this.MoveEditedLine(Place.MovedUp);
 
-    public void MoveDown() => this.MoveEditedLine((place, self) => place.MovedDown(this.tree.Tree, self));
+    public void MoveDown() => this.MoveEditedLine(Place.MovedDown);
 
-    private void MoveEditedLine(Func<Place, ItemId?, Place?> move)
+    private void MoveEditedLine(Place.Move move)
     {
-        switch (this.edited)
+        if (this.edited is not { } line || this.MovedPlace(line, move) is not { } place)
         {
-            case NewLine line when move(line.Place, null) is { } place:
-                this.edited = line with { Place = place, Moves = line.Moves + 1 };
+            return;
+        }
+
+        switch (line)
+        {
+            case NewLine newLine:
+                this.edited = newLine with { Place = place, Moves = line.Moves + 1 };
                 break;
-            case ExistingLine line when move(Place.Of(this.tree.Tree, line.Item), line.Item) is { } place:
-                this.tree.Move(line.Item, place);
-                this.edited = line with { Moves = line.Moves + 1 };
+            case ExistingLine existing:
+                this.tree.Move(existing.Item, place);
+                this.edited = existing with { Moves = line.Moves + 1 };
                 break;
         }
     }
+
+    private Place? MovedPlace(EditedLine line, Place.Move move) => move(this.tree.Tree, line.PlaceIn(this.tree.Tree), line.Item);
 
     /// <summary>Saves the edited line (D-94) unless it is a new line left empty (D-100); returns the item it was.</summary>
     private ItemId? EndEditing()
@@ -178,10 +214,18 @@ public sealed class OutlineScreen
         public int Moves { get; init; }
 
         public RowKey Key => new($"{this.Item.Value}/{this.Moves}");
+
+        public abstract Place PlaceIn(Tree tree);
     }
 
     /// <summary>A line not saved yet; its item id is chosen when it opens (D-100).</summary>
-    private sealed record NewLine(ItemId Item, Place Place, TitleText Draft) : EditedLine(Item, Draft);
+    private sealed record NewLine(ItemId Item, Place Place, TitleText Draft) : EditedLine(Item, Draft)
+    {
+        public override Place PlaceIn(Tree tree) => this.Place;
+    }
 
-    private sealed record ExistingLine(ItemId Item, TitleText Original, TitleText Draft) : EditedLine(Item, Draft);
+    private sealed record ExistingLine(ItemId Item, TitleText Original, TitleText Draft) : EditedLine(Item, Draft)
+    {
+        public override Place PlaceIn(Tree tree) => Place.Of(tree, this.Item);
+    }
 }

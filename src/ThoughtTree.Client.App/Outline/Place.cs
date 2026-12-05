@@ -5,6 +5,9 @@ namespace ThoughtTree.Client.App.Outline;
 /// <summary>Where a line stands: under a parent, after a sibling (ADR-004).</summary>
 internal sealed record Place(ItemId? Parent, ItemId? After)
 {
+    /// <summary>The place a line moves to, or null where it cannot move; the moving item is left out of its siblings.</summary>
+    public delegate Place? Move(Tree tree, Place place, ItemId movingItem);
+
     public static Place Of(Tree tree, ItemId item)
     {
         var parent = tree.Find(item)!.Parent;
@@ -13,36 +16,36 @@ internal sealed record Place(ItemId? Parent, ItemId? After)
         return new Place(parent, index > 0 ? siblings[index - 1] : null);
     }
 
-    public Place? Indented(Tree tree, ItemId? self) =>
-        this.After is { } above ? new Place(above, LastOf(Siblings(tree, above, self))) : null;
+    public static Place? Indented(Tree tree, Place place, ItemId movingItem) =>
+        place.After is { } above ? new Place(above, LastOf(Siblings(tree, above, movingItem))) : null;
 
-    public Place? Outdented(Tree tree) =>
-        this.Parent is { } parent ? new Place(tree.Find(parent)!.Parent, parent) : null;
+    public static Place? Outdented(Tree tree, Place place, ItemId movingItem) =>
+        place.Parent is { } parent ? new Place(tree.Find(parent)!.Parent, parent) : null;
 
-    public Place? MovedUp(Tree tree, ItemId? self)
+    public static Place? MovedUp(Tree tree, Place place, ItemId movingItem)
     {
-        if (this.After is not { } above)
+        if (place.After is not { } above)
         {
             return null;
         }
 
-        var siblings = Siblings(tree, this.Parent, self);
+        var siblings = Siblings(tree, place.Parent, movingItem);
         var index = siblings.IndexOf(above);
-        return this with { After = index > 0 ? siblings[index - 1] : null };
+        return place with { After = index > 0 ? siblings[index - 1] : null };
     }
 
-    public Place? MovedDown(Tree tree, ItemId? self)
+    public static Place? MovedDown(Tree tree, Place place, ItemId movingItem)
     {
-        var siblings = Siblings(tree, this.Parent, self);
-        var index = this.After is { } above ? siblings.IndexOf(above) + 1 : 0;
-        return index < siblings.Count ? this with { After = siblings[index] } : null;
+        var siblings = Siblings(tree, place.Parent, movingItem);
+        var index = place.After is { } above ? siblings.IndexOf(above) + 1 : 0;
+        return index < siblings.Count ? place with { After = siblings[index] } : null;
     }
 
     private static IReadOnlyList<ItemId> Children(Tree tree, ItemId? parent) =>
         parent is { } parentId ? tree.ChildrenOf(parentId) : tree.TopLevelOrder;
 
-    private static List<ItemId> Siblings(Tree tree, ItemId? parent, ItemId? self) =>
-        Children(tree, parent).Where(sibling => sibling != self).ToList();
+    private static List<ItemId> Siblings(Tree tree, ItemId? parent, ItemId movingItem) =>
+        Children(tree, parent).Where(sibling => sibling != movingItem).ToList();
 
     private static ItemId? LastOf(List<ItemId> siblings) => siblings.Count > 0 ? siblings[^1] : null;
 }
