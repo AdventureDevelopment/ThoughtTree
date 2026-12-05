@@ -115,9 +115,11 @@ public sealed record Tree
 
     private sealed class ItemCollection(ImmutableDictionary<ItemId, Item> items) : IReadOnlyCollection<Item>
     {
-        public int Count => items.Count;
+        private readonly ImmutableDictionary<ItemId, Item> items = items;
 
-        public IEnumerator<Item> GetEnumerator() => items.Values.GetEnumerator();
+        public int Count => this.items.Count;
+
+        public IEnumerator<Item> GetEnumerator() => this.items.Values.GetEnumerator();
 
         IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
     }

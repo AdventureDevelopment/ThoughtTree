@@ -76,6 +76,7 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 - What: `ids.NewId().ToString()` four times; the primary-constructor parameters `time` and `ids` are used without `this.` next to fields that use it (`this.device`, `this.projector`); the device id is drawn anew at every start.
 - Fix: a private `NextId()` returning the text; the primary-constructor question is card C; the device id is slice 2's to store (ADR-013), nothing now.
 - Effort: S. Protected: no. Owner decision: card C (for the convention only; decided: (b)).
+- Done: 2026-12-05, `TreeInMemory.NextId()`; per card C (b) its constructor assigns `readonly` fields, `PrimaryConstructorRules` checks every class in `src/` (one more, `Tree.ItemCollection`, changed with it), and AGENTS.md section 4b states the rule.
 
 **A10 · `OutlineScreen.cs:71, 88-90`**
 - What: `Cancel` drops the draft, but moves of an existing line were already written as `ItemMoved` events (one action each); Escape after "move up, move up" restores the title and keeps the moves. A new line's moves are dropped with it.
