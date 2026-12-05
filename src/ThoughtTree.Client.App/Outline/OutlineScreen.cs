@@ -21,6 +21,12 @@ public sealed class OutlineScreen
 
     public IReadOnlyList<OutlineRow> Rows => this.RowsUnder(null);
 
+    /// <summary>The row that holds the keyboard focus: the edited line's field, else the selected line (ADR-033, ADR-041).</summary>
+    public RowKey? FocusedRow => this.edited?.Key ?? (this.selected is { } item ? KeyOf(item) : null);
+
+    /// <summary>The one row of the outline that the Tab key reaches: the focused row, else the first line (ADR-033).</summary>
+    public RowKey? TabStop => this.FocusedRow ?? (this.VisibleOrder() is [var first, ..] ? KeyOf(first) : null);
+
     public void Tap(RowKey row)
     {
         if (this.IsEdited(row))
@@ -32,14 +38,35 @@ public sealed class OutlineScreen
         var item = ItemOf(row);
         if (this.selected == item)
         {
-            var title = TitleText.From(this.tree.Tree.Get(item).Title);
-            this.edited = new ExistingLine(item, title, title, []);
+            this.Open();
         }
         else
         {
             this.selected = item;
         }
     }
+
+    /// <summary>Opens the title of the selected line for editing, as a second tap does (D-91).</summary>
+    public void Open()
+    {
+        if (this.edited is null && this.selected is { } item)
+        {
+            var title = TitleText.From(this.tree.Tree.Get(item).Title);
+            this.edited = new ExistingLine(item, title, title, []);
+        }
+    }
+
+    public void SelectBelow() => this.SelectInOrder(order => At(order, this.selected is { } item ? order.IndexOf(item) + 1 : 0));
+
+    public void SelectAbove() => this.SelectInOrder(order => At(order, this.selected is { } item ? order.IndexOf(item) - 1 : order.Count - 1));
+
+    public void SelectFirst() => this.SelectInOrder(order => At(order, 0));
+
+    public void SelectLast() => this.SelectInOrder(order => At(order, order.Count - 1));
+
+    public void SelectParent() => this.SelectInOrder(_ => this.selected is { } item ? this.tree.Tree.ParentOf(item) : null);
+
+    public void SelectFirstChild() => this.SelectInOrder(_ => this.selected is { } item && this.tree.Tree.ChildrenOf(item) is [var first, ..] ? first : null);
 
     public void AddHere()
     {
@@ -124,6 +151,8 @@ public sealed class OutlineScreen
 
     private static RowKey KeyOf(ItemId item) => new(item.Value);
 
+    private static ItemId? At(List<ItemId> order, int index) => index >= 0 && index < order.Count ? order[index] : null;
+
     private static ItemId ItemOf(RowKey row) => new(row.Value);
 
     private void MoveEditedLine(Place.Move move)
@@ -169,6 +198,17 @@ public sealed class OutlineScreen
                 return null;
         }
     }
+
+    /// <summary>Moves the selection while browsing; a line being edited keeps the keys for its field.</summary>
+    private void SelectInOrder(Func<List<ItemId>, ItemId?> choose)
+    {
+        if (this.edited is null && choose(this.VisibleOrder()) is { } item)
+        {
+            this.selected = item;
+        }
+    }
+
+    private List<ItemId> VisibleOrder() => this.tree.Tree.VisibleOutline().Select(entry => entry.Item.Id).ToList();
 
     private bool IsEdited(RowKey row) => this.edited is { } line && line.Key == row;
 

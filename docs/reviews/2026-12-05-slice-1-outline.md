@@ -115,12 +115,14 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 - What: the selected and the edited row carry `aria-current="true"`; the method is called `Current`.
 - Why: in WAI-ARIA `aria-current` marks the current item of a set such as the current page, not a selection; screen readers would announce "current" for the selected row. Which pattern fits the outline (tree, list with selection, buttons) is a UX decision for every later screen.
 - Fix: per card B; rename `Current` after the attribute it computes. Effort: S to M. Protected: no. Owner decision: card B (decided: (a)).
+- Done: 2026-12-05, per card B (a): the outline is a `tree`, each line a `treeitem` with `aria-level`, `aria-selected`, `aria-expanded` (with children) and `aria-labelledby` its title, nested lines in a `group`; one tab stop (`OutlineScreen.TabStop`, the focused line or else the first); ↑ ↓ ← → Home End select, Enter opens the title (D-91); `Current` is gone. No UX decision names the arrow keys yet; the specs cite ADR-033.
 
 **U6 · `OutlinePage.razor:43-49`; `OutlineScreen.cs:52, 71`**
 - What: when editing ends (✓, Escape, or Enter then Escape on the empty line), the input disappears and the focus falls to the page body; a keyboard user starts again from the top. `OnAfterRenderAsync` focuses the field after every render while editing and ignores `firstRender`.
 - Why: ADR-033 (keyboard only, WCAG 2.4.3 focus order); ADR-041 puts navigation state, focus included, into the application layer.
 - Fix: a focus target in `OutlineScreen` (the edited field, or the selected row after editing ends), consumed once by the page after render.
 - Effort: M. Protected: no (a new UI spec is an addition).
+- Done: 2026-12-05, `OutlineScreen.FocusedRow` (the edited field, else the selected line); the page moves the focus once when it changes, after render; new specs in `KeyboardNavigationSpecs` and `KeyboardNavigationScreenSpecs`.
 
 ## Specifications (`tests/specify`), all protected
 

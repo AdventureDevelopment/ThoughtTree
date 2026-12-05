@@ -62,14 +62,22 @@ button {
     text-align: start;
 }
 
-.row-title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.row:not(.editing) {
     cursor: pointer;
 }
 
-.row-title:focus-visible,
+.row-title {
+    min-height: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.line:focus-visible {
+    outline: none;
+}
+
+.line:focus-visible > .row,
 .row-input:focus-visible,
 .tool:focus-visible,
 .bar-action:focus-visible {
