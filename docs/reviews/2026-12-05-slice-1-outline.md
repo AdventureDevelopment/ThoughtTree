@@ -185,6 +185,10 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 - A1: known in part (2026-11-26-domain-core.md, design/L7). Proposed check: a `TypeDependencyRules` case that no type in `ThoughtTree.Client.App` calls a constructor of a type deriving from `TreeEvent`, so events are built only in the Domain.
 - `OutlineScreen.RowsUnder` recurses once per tree level, like `Tree.VisibleOutline`: known (2026-11-26-domain-core.md, design/L12); not repeated as a finding.
 
+## Decisions after the review
+
+- Owner, 2026-12-05 (asked by the worker on item 1): Backspace in the erased title of an existing item at the top level does nothing, as built; D-3's removal of the empty line applies to new empty lines only (D-100 keeps the item).
+
 ## Decision cards for the owner
 
 Neutral: options with consequences and risks, no recommendation.
