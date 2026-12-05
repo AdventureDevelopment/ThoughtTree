@@ -17,11 +17,25 @@ internal sealed class TreeInMemory(TimeProvider time, IIdGenerator ids)
     public void Create(ItemId item, Place place, Title title) =>
         this.Write((eventId, clock, action) => new ItemCreated(eventId, this.device, clock, action, item, place.Parent, place.After, title));
 
+    public void CreateAll(TutorialTree tutorial) => this.CreateUnder(null, tutorial.Lessons);
+
     public void Rename(ItemId item, Title title) =>
         this.Write((eventId, clock, action) => new ItemTitleChanged(eventId, this.device, clock, action, item, title));
 
     public void Move(ItemId item, Place place) =>
         this.Write((eventId, clock, action) => new ItemMoved(eventId, this.device, clock, action, item, place.Parent, place.After));
+
+    private void CreateUnder(ItemId? parent, IReadOnlyList<TutorialItem> items)
+    {
+        ItemId? above = null;
+        foreach (var tutorialItem in items)
+        {
+            var item = this.NewItemId();
+            this.Create(item, new Place(parent, above), new Title(tutorialItem.Title.Text));
+            this.CreateUnder(item, tutorialItem.Children);
+            above = item;
+        }
+    }
 
     private void Write(Func<EventId, EventClock, ActionId, TreeEvent> makeEvent)
     {

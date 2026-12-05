@@ -2,12 +2,19 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-/// <summary>The outline screen of one tree held in memory: selection, editing in place and the actions on lines (ADR-041, D-91, D-93 to D-95).</summary>
-public sealed class OutlineScreen(TimeProvider time, IIdGenerator ids)
+/// <summary>The outline screen of one tree held in memory, starting with the tutorial: selection, editing in place and the actions on lines (ADR-041, D-91, D-93 to D-95).</summary>
+public sealed class OutlineScreen
 {
-    private readonly TreeInMemory tree = new(time, ids);
+    private readonly TreeInMemory tree;
     private ItemId? selected;
     private EditedLine? edited;
+
+    /// <summary>Starts with the tutorial's items, written as ordinary events (D-69).</summary>
+    public OutlineScreen(TimeProvider time, IIdGenerator ids, TutorialTree tutorial)
+    {
+        this.tree = new TreeInMemory(time, ids);
+        this.tree.CreateAll(tutorial);
+    }
 
     public ScreenMode Mode => this.edited is null ? ScreenMode.Browsing : ScreenMode.Editing;
 

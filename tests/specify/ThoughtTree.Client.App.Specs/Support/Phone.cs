@@ -8,7 +8,17 @@ public sealed class Phone
 {
     private const string LevelIndent = "  ";
 
-    private readonly OutlineScreen screen = new(new StoppedClock(), new CountingIds());
+    private readonly OutlineScreen screen;
+
+    public Phone()
+        : this(TutorialTree.Empty)
+    {
+    }
+
+    private Phone(TutorialTree tutorial)
+    {
+        this.screen = new OutlineScreen(new StoppedClock(), new CountingIds(), tutorial);
+    }
 
     /// <summary>The visible lines as an indented list; the line being edited ends in a caret "|".</summary>
     public string Outline
@@ -21,6 +31,13 @@ public sealed class Phone
         }
     }
 
+    /// <summary>Starts the app for the first time with a tutorial of the given lines, nested by their leading pairs of spaces.</summary>
+    public static Phone FirstStart(params string[] tutorialLines)
+    {
+        var index = 0;
+        return new Phone(new TutorialTree(ItemsAt(0, tutorialLines, ref index)));
+    }
+
     public string? Selected => AllRows(this.screen.Rows).SingleOrDefault(row => row.State == RowState.Selected)?.Title.Text;
 
     /// <summary>Types the lines at the end of the tree, nesting each by its leading pairs of spaces.</summary>
@@ -30,7 +47,7 @@ public sealed class Phone
         this.screen.AddHere();
         for (var index = 0; index < lines.Length; index++)
         {
-            var wanted = (lines[index].Length - lines[index].TrimStart().Length) / LevelIndent.Length;
+            var wanted = LevelOf(lines[index]);
             for (; level < wanted; level++)
             {
                 this.screen.Indent();
@@ -100,6 +117,20 @@ public sealed class Phone
         action();
         return this;
     }
+
+    private static List<TutorialItem> ItemsAt(int level, string[] lines, ref int index)
+    {
+        var items = new List<TutorialItem>();
+        while (index < lines.Length && LevelOf(lines[index]) == level)
+        {
+            var title = new TitleText(lines[index++].Trim());
+            items.Add(new TutorialItem(title, ItemsAt(level + 1, lines, ref index)));
+        }
+
+        return items;
+    }
+
+    private static int LevelOf(string line) => (line.Length - line.TrimStart().Length) / LevelIndent.Length;
 
     private static void Print(IReadOnlyList<OutlineRow> rows, int depth, StringBuilder lines)
     {
