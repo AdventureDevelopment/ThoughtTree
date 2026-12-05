@@ -949,7 +949,7 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-061](adr/ADR-061-shipped-fonts.md) | System font first, shipped fonts under the SIL Open Font License | `src/ThoughtTree.Client*/**`, `**/*.csproj`, `**/package.json` |
 | [ADR-062](adr/ADR-062-views-on-items.md) | Views belong to items | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
 | [ADR-063](adr/ADR-063-terms.md) | Terms: item, note, branch, node | `docs/**`, `src/**`, `tests/**` |
-| [ADR-064](adr/ADR-064-ui-follows-ux-concept.md) | UI work follows the UX concept | `src/ThoughtTree.Client*/**`, `tests/specify/**` |
+| [ADR-064](adr/ADR-064-ui-follows-ux-concept.md) | UI work follows the UX concept (amended by ADR-093) | `src/ThoughtTree.Client*/**`, `tests/specify/**` |
 | [ADR-065](adr/ADR-065-focus.md) | "Focus" instead of "Zoom" | `docs/**`, `src/ThoughtTree.Client*/**`, `tests/**` |
 | [ADR-066](adr/ADR-066-inbox.md) | The inbox is a marked item, always last | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
 | [ADR-067](adr/ADR-067-one-action-one-undo-step.md) | One action, one undo step | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Contracts/**` |
@@ -978,7 +978,7 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-090](adr/ADR-090-release-1-own-device-formats.md) | Release 1 fixes the formats own devices need; sharing's come with sharing (Proposed; amends ADR-074, ADR-011) | `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**` |
 | [ADR-091](adr/ADR-091-archive-content-erasure.md) | Archive is everyday, erase is final; content lives apart from structure (amends ADR-004, ADR-005, ADR-006, ADR-011, ADR-015, ADR-016, ADR-018, ADR-019, ADR-023, ADR-024, ADR-059, ADR-062, ADR-063, ADR-066, ADR-073, ADR-074, ADR-077, ADR-078, ADR-080, ADR-082, ADR-084, ADR-085, ADR-086, ADR-087) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**`, `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Server*/**` |
 | [ADR-092](adr/ADR-092-content-blob-buckets.md) | A first bucket of 256 B for content blobs (superseded by ADR-087, folded into it; amends ADR-087, ADR-091) | `src/ThoughtTree.Contracts/**`, `src/ThoughtTree.Client*/**` |
-| [ADR-093](adr/ADR-093-preview-link-before-spec-screenshots.md) | The preview link stands in for screenshots until the UI specifications make them (Proposed; amends ADR-064) | `src/ThoughtTree.Client*/**`, `tests/specify/**`, `.github/pull_request_template.md` |
+| [ADR-093](adr/ADR-093-preview-link-before-spec-screenshots.md) | The preview link stands in for screenshots until the UI specifications make them (amends ADR-064) | `src/ThoughtTree.Client*/**`, `tests/specify/**`, `.github/pull_request_template.md` |
 
 **Open decisions**
 

@@ -64,7 +64,7 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
 14. **Rest of the UI specification harness** (found in slice 1, 2026-12-05; `docs/architecture.md` section 8): the axe
    scan after every step (Deque.AxeCore.Playwright, MPL-2.0, allowed in tests by ADR-050), the keyboard-only rerun,
    WebKit and Firefox in the push gate, the spec host's hooks to load a state and control time (needed from slice 2),
-   screenshots from the specs for pull requests (ADR-064, D-46), the component rules in `Client.Rules`.
+   screenshots from the specs for pull requests (ADR-064, D-46; until then the preview link stands in, ADR-093), the component rules in `Client.Rules`.
 15. **The rest of the outline screen** (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
    thin): capture 📥 and the inbox (D-4, D-52, ADR-066), Search, Undo and More in the bottom bar (D-52), the row's ⋯ and
    item menu (D-53, D-58), expand and collapse arrows (D-71), dragging
