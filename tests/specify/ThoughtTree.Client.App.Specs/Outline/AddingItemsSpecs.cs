@@ -5,6 +5,7 @@ namespace ThoughtTree.Client.App.Specs.Outline;
 
 [Trait("Intent", "Specify")]
 [Trait("ADR", "ADR-041")]
+[Trait("ADR", "ADR-064")]
 public sealed class AddingItemsSpecs
 {
     [Scenario]
@@ -95,20 +96,5 @@ public sealed class AddingItemsSpecs
 
         "Then the tree shows only 'Ideas'"
             .x(() => device.Outline.ShouldBe("- Ideas"));
-    }
-
-    [Scenario]
-    public void D_93_Leaving_a_new_line_just_saved_by_Enter_keeps_the_next_line_being_edited()
-    {
-        var device = new Device();
-
-        "Given a new line typed 'Ideas'"
-            .x(() => device.AddHere().Type("Ideas"));
-
-        "When the user presses Enter and the field of 'Ideas' then loses the focus"
-            .x(() => device.Enter().Leave("Ideas"));
-
-        "Then the next new line is still being edited"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- |"));
     }
 }

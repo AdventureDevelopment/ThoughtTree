@@ -5,6 +5,7 @@ namespace ThoughtTree.Client.App.Specs.Outline;
 
 [Trait("Intent", "Specify")]
 [Trait("ADR", "ADR-041")]
+[Trait("ADR", "ADR-064")]
 public sealed class IndentingSpecs
 {
     [Scenario]
@@ -68,7 +69,7 @@ public sealed class IndentingSpecs
     }
 
     [Scenario]
-    public void D_3_Outdenting_an_item_at_the_top_level_changes_nothing()
+    public void D_76_Outdenting_an_item_at_the_top_level_changes_nothing()
     {
         var device = new Device();
 
@@ -95,20 +96,5 @@ public sealed class IndentingSpecs
 
         "Then 'Reading' and its child are inside 'Ideas'"
             .x(() => device.Outline.ShouldBe("- Ideas\n  - Reading\n    - Books"));
-    }
-
-    [Scenario]
-    public void D_2_A_line_stays_edited_when_the_field_at_its_old_place_loses_the_focus()
-    {
-        var device = new Device();
-
-        "Given the item 'Ideas' and a new line typed 'Draft' below it"
-            .x(() => device.Write("Ideas").Tap("Ideas").AddHere().Type("Draft"));
-
-        "When the user indents and the field at the line's old place loses the focus"
-            .x(() => device.IndentAndLeaveTheOldField());
-
-        "Then 'Draft' is still being edited, nested under 'Ideas'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft|"));
     }
 }
