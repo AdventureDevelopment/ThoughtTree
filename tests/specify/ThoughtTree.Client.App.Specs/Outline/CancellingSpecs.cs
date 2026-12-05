@@ -12,45 +12,45 @@ public sealed class CancellingSpecs
     [Scenario]
     public void D_94_Escape_after_moving_an_item_brings_it_back_to_its_place_with_its_title()
     {
-        var phone = new Phone();
+        var device = new Device();
 
         "Given 'Ideas' with the child 'Draft', then 'Reading' and 'Travel', with 'Travel' being edited"
-            .x(() => phone.Write("Ideas", "  Draft", "Reading", "Travel").Tap("Travel").Tap("Travel"));
+            .x(() => device.Write("Ideas", "  Draft", "Reading", "Travel").Edit("Travel"));
 
         "When the user moves it up, indents it, types 'Trips' and presses Escape"
-            .x(() => phone.MoveUp().Indent().Type("Trips").Cancel());
+            .x(() => device.MoveUp().Indent().Type("Trips").Cancel());
 
         "Then 'Travel' stands last at the top level again, with its title"
-            .x(() => phone.Outline.ShouldBe("- Ideas\n  - Draft\n- Reading\n- Travel"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n- Reading\n- Travel"));
     }
 
     [Scenario]
     public void D_3_D_94_Escape_after_Backspace_moved_an_erased_item_out_brings_it_back()
     {
-        var phone = new Phone();
+        var device = new Device();
 
         "Given 'Ideas' with the child 'Draft', with 'Draft' being edited and its title erased"
-            .x(() => phone.Write("Ideas", "  Draft").Tap("Draft").Tap("Draft").Type(""));
+            .x(() => device.Write("Ideas", "  Draft").Edit("Draft").Type(""));
 
         "When the user presses Backspace and then Escape"
-            .x(() => phone.Backspace().Cancel());
+            .x(() => device.Backspace().Cancel());
 
         "Then 'Draft' is nested under 'Ideas' again, with its title"
-            .x(() => phone.Outline.ShouldBe("- Ideas\n  - Draft"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft"));
     }
 
     [Scenario]
     public void D_94_Escape_on_a_moved_new_line_leaves_the_tree_as_it_was()
     {
-        var phone = new Phone();
+        var device = new Device();
 
         "Given the items 'Ideas' and 'Reading', and a new line being edited below 'Reading'"
-            .x(() => phone.Write("Ideas", "Reading").Tap("Reading").AddHere());
+            .x(() => device.Write("Ideas", "Reading").Tap("Reading").AddHere());
 
         "When the user moves it up, types 'Travel' and presses Escape"
-            .x(() => phone.MoveUp().Type("Travel").Cancel());
+            .x(() => device.MoveUp().Type("Travel").Cancel());
 
         "Then the tree is as it was"
-            .x(() => phone.Outline.ShouldBe("- Ideas\n- Reading"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- Reading"));
     }
 }
