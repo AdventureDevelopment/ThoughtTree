@@ -5,7 +5,8 @@ TL;DR: an independent review of commits `260afaf..91a81a5`: the owner's note on 
 ## Status of the findings (2026-12-05)
 
 - Done: G1, G2 (AGENTS.md sections 2 and 4b point to `docs/adr/README.md`), F1 and R1 (`docs/adr/README.md`, cards A and B), F2 in `docs/adr/README.md` (header line rewording, example ADR-086), N1, N2, N3 (row "Identity and signed events"; N2 with the joint statement's date and a press report, the agencies' own text not found), N4 (next-work item on spike 3), the proposed AGENTS.md rule of N1 (section 4, owner notes); the proposed checks `AdrHeaderRules` and `MarkedNumberRules` are queued (`docs/plan/next-work.md`, "Checks for the repeat findings").
-- Waiting for the owner's approval of the ADR edits: E1 (ADR-088 why line and header) and F2's part in ADR-087 (the merge sentence).
+- E1 done 2026-12-05 (ADR-088 why line and header line, approved by the owner). F2's part in ADR-087 rejected by the owner 2026-12-05: the merge sentence stays as history.
+- Note added with the owner's approval 2026-12-05: the joint statement concerns AI advances against cryptography, not quantum computing (per press reports).
 
 ## How the review ran
 
