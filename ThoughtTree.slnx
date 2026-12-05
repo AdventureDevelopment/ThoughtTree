@@ -19,6 +19,7 @@
   </Folder>
   <Folder Name="/tests/specify/">
     <Project Path="tests/specify/ThoughtTree.Client.App.Specs/ThoughtTree.Client.App.Specs.csproj" />
+    <Project Path="tests/specify/ThoughtTree.Client.Specs/ThoughtTree.Client.Specs.csproj" />
     <Project Path="tests/specify/ThoughtTree.Domain.Specs/ThoughtTree.Domain.Specs.csproj" />
   </Folder>
 </Solution>

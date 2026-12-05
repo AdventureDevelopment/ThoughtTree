@@ -8,6 +8,9 @@ export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 
 dotnet restore ThoughtTree.slnx --locked-mode
 dotnet build ThoughtTree.slnx --no-restore --configuration Release -warnaserror
+if [ -z "${PLAYWRIGHT_BROWSERS_PATH:-}" ]; then
+  for script in tests/*/*/bin/Release/*/playwright.ps1; do pwsh "$script" install chromium; done
+fi
 dotnet format ThoughtTree.slnx --verify-no-changes --no-restore
 for intent in Specify Secure Confirm; do
   echo "== Tests: $intent"

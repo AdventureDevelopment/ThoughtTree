@@ -96,4 +96,19 @@ public sealed class IndentingSpecs
         "Then 'Reading' and its child are inside 'Ideas'"
             .x(() => phone.Outline.ShouldBe("- Ideas\n  - Reading\n    - Books"));
     }
+
+    [Scenario]
+    public void D_2_A_line_stays_edited_when_the_field_at_its_old_place_loses_the_focus()
+    {
+        var phone = new Phone();
+
+        "Given the item 'Ideas' and a new line typed 'Draft' below it"
+            .x(() => phone.Write("Ideas").Tap("Ideas").AddHere().Type("Draft"));
+
+        "When the user indents and the field at the line's old place loses the focus"
+            .x(() => phone.IndentAndLeaveTheOldField());
+
+        "Then 'Draft' is still being edited, nested under 'Ideas'"
+            .x(() => phone.Outline.ShouldBe("- Ideas\n  - Draft|"));
+    }
 }

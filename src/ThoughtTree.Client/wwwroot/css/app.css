@@ -1,4 +1,136 @@
-/* Placeholder shell styles. Design tokens arrive with the component base (foundation step 4, ADR-064). */
+/* Layout of the outline screen (D-42, D-52, D-54); values come from tokens.css (ADR-064). */
 #blazor-error-ui {
     display: none;
+}
+
+html,
+body {
+    margin: 0;
+    background: var(--surface);
+    color: var(--text);
+    font: var(--text-size) / 1.4 var(--font);
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.screen {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+}
+
+.outline {
+    flex: 1;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--surface-content);
+}
+
+.branch {
+    margin: 0;
+    padding: 0;
+    padding-inline-start: var(--indent-step);
+    list-style: none;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    min-height: var(--row-height);
+    border-block-end: var(--line-width) solid var(--line);
+}
+
+.row.selected,
+.row.editing {
+    background: var(--selection);
+}
+
+.row-title,
+.row-input {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--row-height);
+    padding-inline: var(--space);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+}
+
+.row-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.row-title:focus-visible,
+.row-input:focus-visible,
+.tool:focus-visible,
+.bar-action:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--focus-width));
+}
+
+.untitled {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.bottom-bar,
+.editing-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-small);
+    padding: var(--space-small);
+    padding-block-end: max(var(--space-small), env(safe-area-inset-bottom));
+    border-block-start: var(--line-width) solid var(--line);
+    background: var(--surface);
+}
+
+.bottom-bar {
+    justify-content: flex-end;
+}
+
+.bar-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+    padding-inline: var(--space);
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+.bar-symbol {
+    font-size: var(--text-size-symbol);
+}
+
+.bar-label {
+    font-size: var(--text-size-small);
+}
+
+.tool {
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--text-size-symbol);
+    cursor: pointer;
+}
+
+.toolbar-gap {
+    flex: 1;
 }

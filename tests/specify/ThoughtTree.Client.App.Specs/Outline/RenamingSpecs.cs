@@ -80,4 +80,34 @@ public sealed class RenamingSpecs
         "Then the item stays with its child, untitled"
             .x(() => phone.Outline.ShouldBe("- (untitled)\n  - Draft"));
     }
+
+    [Scenario]
+    public void D_93_Leaving_the_previous_line_after_Enter_keeps_the_new_line_being_edited()
+    {
+        var phone = new Phone();
+
+        "Given the items 'Ideas' and 'Reading', with 'Ideas' being edited"
+            .x(() => phone.Write("Ideas", "Reading").Tap("Ideas").Tap("Ideas"));
+
+        "When the user presses Enter and the field of 'Ideas' then loses the focus"
+            .x(() => phone.Enter().Leave("Ideas"));
+
+        "Then the new line below 'Ideas' is still being edited"
+            .x(() => phone.Outline.ShouldBe("- Ideas\n- |\n- Reading"));
+    }
+
+    [Scenario]
+    public void D_94_Leaving_the_field_of_the_edited_line_saves_it()
+    {
+        var phone = new Phone();
+
+        "Given the item 'Ideas' being edited"
+            .x(() => phone.Write("Ideas").Tap("Ideas").Tap("Ideas"));
+
+        "When the user types 'Thoughts' and the field loses the focus"
+            .x(() => phone.Type("Thoughts").Leave("Thoughts"));
+
+        "Then the item is called 'Thoughts'"
+            .x(() => phone.Outline.ShouldBe("- Thoughts"));
+    }
 }

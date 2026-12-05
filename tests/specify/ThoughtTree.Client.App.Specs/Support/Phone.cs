@@ -58,6 +58,21 @@ public sealed class Phone
         return this;
     }
 
+    public Phone Leave(string title)
+    {
+        this.screen.Leave(AllRows(this.screen.Rows).Single(row => row.Title.Text == title).Key);
+        return this;
+    }
+
+    /// <summary>Indents the edited line, then lets the field at the line's old place lose the focus, as the browser does when it replaces that field.</summary>
+    public Phone IndentAndLeaveTheOldField()
+    {
+        var oldField = AllRows(this.screen.Rows).Single(row => row.State == RowState.Editing).Key;
+        this.screen.Indent();
+        this.screen.Leave(oldField);
+        return this;
+    }
+
     public Phone AddHere() => this.Do(this.screen.AddHere);
 
     public Phone Type(string text)

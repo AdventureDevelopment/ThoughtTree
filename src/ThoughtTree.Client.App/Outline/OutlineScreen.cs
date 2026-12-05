@@ -38,7 +38,7 @@ public sealed class OutlineScreen(TimeProvider time, IIdGenerator ids)
     public void AddHere()
     {
         this.EndEditing();
-        this.edited = new NewLine(this.PlaceForNewLine(), default);
+        this.edited = this.NewLineAt(this.PlaceForNewLine());
     }
 
     public void Type(TitleText draft)
@@ -55,7 +55,16 @@ public sealed class OutlineScreen(TimeProvider time, IIdGenerator ids)
     {
         if (this.EndEditing() is { } item)
         {
-            this.edited = new NewLine(new Place(this.tree.Tree.Find(item)!.Parent, item), default);
+            this.edited = this.NewLineAt(new Place(this.tree.Tree.Find(item)!.Parent, item));
+        }
+    }
+
+    /// <summary>Saves the line when its field loses the focus (D-94); a line no longer edited is left alone.</summary>
+    public void Leave(RowKey row)
+    {
+        if (this.IsEdited(row))
+        {
+            this.EndEditing();
         }
     }
 
@@ -74,10 +83,11 @@ public sealed class OutlineScreen(TimeProvider time, IIdGenerator ids)
         switch (this.edited)
         {
             case NewLine line when move(line.Place, null) is { } place:
-                this.edited = line with { Place = place };
+                this.edited = line with { Place = place, Moves = line.Moves + 1 };
                 break;
-            case ExistingLine { Item: var item } when move(Place.Of(this.tree.Tree, item), item) is { } place:
-                this.tree.Move(item, place);
+            case ExistingLine line when move(Place.Of(this.tree.Tree, line.Item), line.Item) is { } place:
+                this.tree.Move(line.Item, place);
+                this.edited = line with { Moves = line.Moves + 1 };
                 break;
         }
     }
@@ -90,8 +100,9 @@ public sealed class OutlineScreen(TimeProvider time, IIdGenerator ids)
         switch (line)
         {
             case NewLine { Draft: var draft } newLine when !draft.IsEmpty():
-                this.selected = this.tree.Create(newLine.Place, new Title(draft.Text));
-                return this.selected;
+                this.tree.Create(newLine.Item, newLine.Place, new Title(draft.Text));
+                this.selected = newLine.Item;
+                return newLine.Item;
             case ExistingLine existing:
                 if (existing.Draft != existing.Original)
                 {
@@ -104,8 +115,9 @@ public sealed class OutlineScreen(TimeProvider time, IIdGenerator ids)
         }
     }
 
-    private bool IsEdited(RowKey row) =>
-        row == RowKey.NewLine ? this.edited is NewLine : this.edited is ExistingLine line && line.Item.Value == row.Value;
+    private bool IsEdited(RowKey row) => this.edited is { } line && line.Key == row;
+
+    private NewLine NewLineAt(Place place) => new(this.tree.NewItemId(), place, default);
 
     private Place PlaceForNewLine()
     {
@@ -135,28 +147,34 @@ public sealed class OutlineScreen(TimeProvider time, IIdGenerator ids)
 
     private OutlineRow RowOf(Item item)
     {
-        var key = new RowKey(item.Id.Value);
         var children = this.RowsUnder(item.Id);
-        if (this.IsEdited(key))
+        if (this.edited is ExistingLine line && line.Item == item.Id)
         {
-            return new OutlineRow(key, this.Draft, RowState.Editing, children);
+            return new OutlineRow(line.Key, line.Draft, RowState.Editing, children);
         }
 
         var state = this.selected == item.Id ? RowState.Selected : RowState.Plain;
-        return new OutlineRow(key, new TitleText(item.Title.Text), state, children);
+        return new OutlineRow(new RowKey(item.Id.Value), new TitleText(item.Title.Text), state, children);
     }
 
     private void AddNewLineIfPlacedAt(List<OutlineRow> rows, Place place)
     {
         if (this.edited is NewLine line && line.Place == place)
         {
-            rows.Add(new OutlineRow(RowKey.NewLine, line.Draft, RowState.Editing, []));
+            rows.Add(new OutlineRow(line.Key, line.Draft, RowState.Editing, []));
         }
     }
 
-    private abstract record EditedLine(TitleText Draft);
+    /// <summary>The line being edited; its row key changes with every move, so the field it leaves behind cannot end the editing.</summary>
+    private abstract record EditedLine(ItemId Item, TitleText Draft)
+    {
+        public int Moves { get; init; }
 
-    private sealed record NewLine(Place Place, TitleText Draft) : EditedLine(Draft);
+        public RowKey Key => new($"{this.Item.Value}/{this.Moves}");
+    }
 
-    private sealed record ExistingLine(ItemId Item, TitleText Original, TitleText Draft) : EditedLine(Draft);
+    /// <summary>A line not saved yet; its item id is chosen when it opens (D-100).</summary>
+    private sealed record NewLine(ItemId Item, Place Place, TitleText Draft) : EditedLine(Item, Draft);
+
+    private sealed record ExistingLine(ItemId Item, TitleText Original, TitleText Draft) : EditedLine(Item, Draft);
 }

@@ -1,0 +1,112 @@
+@page "/"
+@using Microsoft.Extensions.Localization
+@using ThoughtTree.Client.App.Outline
+@inject OutlineScreen Screen
+@inject IStringLocalizer<OutlineTexts> Texts
+
+<PageTitle>ThoughtTree</PageTitle>
+
+<div class="screen">
+    <ul class="outline" aria-label="@this.Texts["Outline"]">
+        @foreach (var row in this.Screen.Rows)
+        {
+            @this.Line(row)
+        }
+    </ul>
+
+    @switch (this.Screen.Mode)
+    {
+        case ScreenMode.Browsing:
+            <nav class="bottom-bar">
+                <button type="button" class="bar-action" @onmousedown:preventDefault @onclick="this.Screen.AddHere">
+                    <span class="bar-symbol" aria-hidden="true">＋</span>
+                    <span class="bar-label">@this.Texts["AddHere"]</span>
+                </button>
+            </nav>
+            break;
+        case ScreenMode.Editing:
+            <div class="editing-toolbar" role="toolbar" aria-label="@this.Texts["EditingToolbar"]">
+                @this.Tool("Outdent", "⇤", this.Screen.Outdent)
+                @this.Tool("Indent", "⇥", this.Screen.Indent)
+                @this.Tool("MoveUp", "↑", this.Screen.MoveUp)
+                @this.Tool("MoveDown", "↓", this.Screen.MoveDown)
+                <span class="toolbar-gap"></span>
+                @this.Tool("Done", "✓", this.Screen.Done)
+            </div>
+            break;
+    }
+</div>
+
+@code {
+    private ElementReference titleInput;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (this.Screen.Mode == ScreenMode.Editing)
+        {
+            await this.titleInput.FocusAsync();
+        }
+    }
+
+    private RenderFragment Line(OutlineRow row) =>
+        @<li @key="row.Key" class="line" data-testid="@TestIds.Item">
+            <div class="@RowClass(row.State)" aria-current="@Current(row.State)">
+                @switch (row.State)
+                {
+                    case RowState.Plain:
+                    case RowState.Selected:
+                        <button type="button" class="row-title" data-testid="@TestIds.ItemTitle" dir="auto"
+                                @onmousedown:preventDefault @onclick="() => this.Screen.Tap(row.Key)">
+                            @if (row.Title.IsEmpty())
+                            {
+                                <span class="untitled">@this.Texts["Untitled"]</span>
+                            }
+                            else
+                            {
+                                @row.Title.Text
+                            }
+                        </button>
+                        break;
+                    case RowState.Editing:
+                        <input class="row-input" data-testid="@TestIds.ItemTitle" data-keeps-tab dir="auto" aria-label="@this.Texts["Title"]"
+                               value="@row.Title.Text" @ref="this.titleInput"
+                               @oninput="typed => this.Screen.Type(new TitleText(typed.Value?.ToString() ?? string.Empty))"
+                               @onkeydown="this.OnTitleKey" @onblur="() => this.Screen.Leave(row.Key)" />
+                        break;
+                }
+            </div>
+            @if (row.Children.Count > 0)
+            {
+                <ul class="branch">
+                    @foreach (var child in row.Children)
+                    {
+                        @this.Line(child)
+                    }
+                </ul>
+            }
+        </li>;
+
+    private RenderFragment Tool(string text, string symbol, Action action) =>
+        @<button type="button" class="tool" aria-label="@this.Texts[text]" @onmousedown:preventDefault @onclick="action">
+            <span aria-hidden="true">@symbol</span>
+        </button>;
+
+    private void OnTitleKey(KeyboardEventArgs key)
+    {
+        switch (key.Key)
+        {
+            case "Enter":
+                this.Screen.Enter();
+                break;
+            case "Escape":
+                this.Screen.Cancel();
+                break;
+            case "Tab" when key.ShiftKey:
+                this.Screen.Outdent();
+                break;
+            case "Tab":
+                this.Screen.Indent();
+                break;
+        }
+    }
+}

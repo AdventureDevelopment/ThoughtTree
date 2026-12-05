@@ -12,12 +12,10 @@ internal sealed class TreeInMemory(TimeProvider time, IIdGenerator ids)
 
     public Tree Tree => this.projector.Tree;
 
-    public ItemId Create(Place place, Title title)
-    {
-        var item = new ItemId(ids.NewId().ToString());
+    public ItemId NewItemId() => new(ids.NewId().ToString());
+
+    public void Create(ItemId item, Place place, Title title) =>
         this.Write((eventId, clock, action) => new ItemCreated(eventId, this.device, clock, action, item, place.Parent, place.After, title));
-        return item;
-    }
 
     public void Rename(ItemId item, Title title) =>
         this.Write((eventId, clock, action) => new ItemTitleChanged(eventId, this.device, clock, action, item, title));
