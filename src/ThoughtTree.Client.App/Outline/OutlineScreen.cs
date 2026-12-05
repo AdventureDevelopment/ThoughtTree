@@ -18,8 +18,6 @@ public sealed class OutlineScreen
 
     public ScreenMode Mode => this.edited is null ? ScreenMode.Browsing : ScreenMode.Editing;
 
-    public TitleText Draft => this.edited?.Draft ?? default;
-
     public IReadOnlyList<OutlineRow> Rows => this.RowsUnder(null);
 
     public void Tap(RowKey row)
@@ -29,11 +27,11 @@ public sealed class OutlineScreen
             return;
         }
 
-        this.EndEditing();
-        var item = new ItemId(row.Value);
+        this.SaveEditedLine();
+        var item = ItemOf(row);
         if (this.selected == item)
         {
-            var title = new TitleText(this.tree.Tree.Find(item)!.Title.Text);
+            var title = TitleText.From(this.tree.Tree.Find(item)!.Title);
             this.edited = new ExistingLine(item, title, title);
         }
         else
@@ -44,7 +42,7 @@ public sealed class OutlineScreen
 
     public void AddHere()
     {
-        this.EndEditing();
+        this.SaveEditedLine();
         this.edited = this.NewLineAt(this.PlaceForNewLine());
     }
 
@@ -85,13 +83,13 @@ public sealed class OutlineScreen
         }
     }
 
-    public void Done() => this.EndEditing();
+    public void Done() => this.SaveEditedLine();
 
     public void Enter()
     {
-        if (this.EndEditing() is { } item)
+        if (this.SaveEditedLine() is { } saved)
         {
-            this.edited = this.NewLineAt(new Place(this.tree.Tree.Find(item)!.Parent, item));
+            this.edited = this.NewLineAt(new Place(this.tree.Tree.Find(saved)!.Parent, saved));
         }
     }
 
@@ -100,7 +98,7 @@ public sealed class OutlineScreen
     {
         if (this.IsEdited(row))
         {
-            this.EndEditing();
+            this.SaveEditedLine();
         }
     }
 
@@ -135,21 +133,21 @@ public sealed class OutlineScreen
 
     private Place? MovedPlace(EditedLine line, Place.Move move) => move(this.tree.Tree, line.PlaceIn(this.tree.Tree), line.Item);
 
-    /// <summary>Saves the edited line (D-94) unless it is a new line left empty (D-100); returns the item it was.</summary>
-    private ItemId? EndEditing()
+    /// <summary>Ends the editing and saves the line (D-94), unless it is a new line left empty (D-100).</summary>
+    private ItemId? SaveEditedLine()
     {
         var line = this.edited;
         this.edited = null;
         switch (line)
         {
-            case NewLine { Draft: var draft } newLine when !draft.IsEmpty():
-                this.tree.Create(newLine.Item, newLine.Place, new Title(draft.Text));
+            case NewLine newLine when !newLine.Draft.IsEmpty():
+                this.tree.Create(newLine.Item, newLine.Place, newLine.Draft.ToTitle());
                 this.selected = newLine.Item;
                 return newLine.Item;
             case ExistingLine existing:
                 if (existing.Draft != existing.Original)
                 {
-                    this.tree.Rename(existing.Item, new Title(existing.Draft.Text));
+                    this.tree.Rename(existing.Item, existing.Draft.ToTitle());
                 }
 
                 return existing.Item;
@@ -160,7 +158,11 @@ public sealed class OutlineScreen
 
     private bool IsEdited(RowKey row) => this.edited is { } line && line.Key == row;
 
-    private NewLine NewLineAt(Place place) => new(this.tree.NewItemId(), place, default);
+    private static RowKey KeyOf(ItemId item) => new(item.Value);
+
+    private static ItemId ItemOf(RowKey row) => new(row.Value);
+
+    private NewLine NewLineAt(Place place) => new(this.tree.NewItemId(), place, TitleText.Empty);
 
     private Place PlaceForNewLine()
     {
@@ -197,7 +199,7 @@ public sealed class OutlineScreen
         }
 
         var state = this.selected == item.Id ? RowState.Selected : RowState.Plain;
-        return new OutlineRow(new RowKey(item.Id.Value), new TitleText(item.Title.Text), state, children);
+        return new OutlineRow(KeyOf(item.Id), TitleText.From(item.Title), state, children);
     }
 
     private void AddNewLineIfPlacedAt(List<OutlineRow> rows, Place place)
@@ -213,7 +215,7 @@ public sealed class OutlineScreen
     {
         public int Moves { get; init; }
 
-        public RowKey Key => new($"{this.Item.Value}/{this.Moves}");
+        public RowKey Key => new($"{KeyOf(this.Item)}/{this.Moves}");
 
         public abstract Place PlaceIn(Tree tree);
     }

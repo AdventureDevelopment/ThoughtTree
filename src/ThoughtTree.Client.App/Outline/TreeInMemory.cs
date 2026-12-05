@@ -31,7 +31,7 @@ internal sealed class TreeInMemory(TimeProvider time, IIdGenerator ids)
         foreach (var tutorialItem in items)
         {
             var item = this.NewItemId();
-            this.Create(item, new Place(parent, above), new Title(tutorialItem.Title.Text));
+            this.Create(item, new Place(parent, above), tutorialItem.Title.ToTitle());
             this.CreateUnder(item, tutorialItem.Children);
             above = item;
         }
