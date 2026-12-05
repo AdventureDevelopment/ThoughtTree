@@ -1,6 +1,6 @@
 # Clean-code review of slice 1 (outline in memory), 2026-12-05
 
-TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline` (application layer, Blazor client, `Client.App.Specs`, the UI spec harness `Client.Specs`, CI and docs). The slice is small, its specs read as the UX decisions they name, and the inner loop is green. The largest finding is architectural: the command logic (where indent, outdent and move put an item, and how events are stamped) sits in Client.App, where ADR-027 and architecture.md section 5 put it in the Domain (A1). The rest is mostly hidden couplings, repeated conversions and spec shape. 25 findings: 10 in the application layer, 6 in the client UI, 7 in specs, 2 in the harness. 8 touch a protected path (all `tests/specify`), U2 in part. 4 repeat a kind from earlier reviews and are marked "known". 3 need an owner decision first (cards A to C at the end).
+TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline` (application layer, Blazor client, `Client.App.Specs`, the UI spec harness `Client.Specs`, CI and docs). The slice is small, its specs read as the UX decisions they name, and the inner loop is green. The largest finding is architectural: the command logic (where indent, outdent and move put an item, and how events are stamped) sits in Client.App, where ADR-027 and architecture.md section 5 put it in the Domain (A1). The rest is mostly hidden couplings, repeated conversions and spec shape. 25 findings: 10 in the application layer, 6 in the client UI, 7 in specs, 2 in the harness. 8 touch a protected path (all `tests/specify`), U2 in part. 4 repeat a kind from earlier reviews and are marked "known". 3 needed an owner decision (cards at the end, decided by the owner on 2026-12-05: A (b), B (a), C (b)): Escape also reverts the moves of the current edit through undo events (ADR-059); the outline follows the ARIA tree pattern; a class's primary-constructor parameters only assign `readonly` fields, checked by a Roslyn rule.
 
 ## How the review ran
 
@@ -13,11 +13,11 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 ## Refactoring order (value against risk)
 
 1. A6, A7, A5, A2: remove the dead `Draft` property, name what `EndEditing` returns, one pair of title conversions and one pair of row-key conversions (src only, guarded by the specs, S each).
-2. A1 with A3, A4, A8: move the command logic (`Place` and event stamping) into the Domain behind Domain specs; `Find(...)!`, the "children of a maybe-top-level parent" copies and the `self` lambdas disappear with it (src plus new Domain specs, M). Card A decides whether moves of an existing line are written at once before this step fixes the shape.
+2. A1 with A3, A4, A8: move the command logic (`Place` and event stamping) into the Domain behind Domain specs; `Find(...)!`, the "children of a maybe-top-level parent" copies and the `self` lambdas disappear with it (src plus new Domain specs, M). Card A (decided: (b)): moves of an existing line stay written at once, and Escape reverts them through undo events.
 3. U1, U4, U3, U2: one code file for the outline page, a named way to keep the field focused, the toolbar symbols in one catalogue, typed text keys with a resource-parity check (Client and a new rule, S to M).
-4. U6: give focus back to the row when editing ends (Client.App state plus Client, M); card B before or with it.
+4. U6: give focus back to the row when editing ends (Client.App state plus Client, M); card B (decided: (a)) with it.
 5. H1, H2: one browser-install script, one error filter in the UI spec phone (S).
-6. S1 to S7: spec texts, topics and helpers (protected, M), best together with item 6 of `docs/plan/next-work.md` ("Open findings for the next spec and property change").
+6. S1 to S7: spec texts, topics and helpers (protected, M), best together with item 7 of `docs/plan/next-work.md` ("Open findings for the next spec and property change").
 
 ## Application layer (`src/ThoughtTree.Client.App`)
 
@@ -67,12 +67,12 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 **A9 · `TreeInMemory.cs:7-15, 30`**
 - What: `ids.NewId().ToString()` four times; the primary-constructor parameters `time` and `ids` are used without `this.` next to fields that use it (`this.device`, `this.projector`); the device id is drawn anew at every start.
 - Fix: a private `NextId()` returning the text; the primary-constructor question is card C; the device id is slice 2's to store (ADR-013), nothing now.
-- Effort: S. Protected: no. Owner decision: card C (for the convention only).
+- Effort: S. Protected: no. Owner decision: card C (for the convention only; decided: (b)).
 
 **A10 · `OutlineScreen.cs:71, 88-90`**
 - What: `Cancel` drops the draft, but moves of an existing line were already written as `ItemMoved` events (one action each); Escape after "move up, move up" restores the title and keeps the moves. A new line's moves are dropped with it.
-- Why: D-94 says Escape "cancels the edit and brings back the previous title"; whether the moves are part of "the edit" is not decided, and the code answers differently for new and existing lines.
-- Fix: per card A. Effort: S to M. Protected: no (a new spec for the chosen behaviour is an addition). Owner decision: card A.
+- Why: D-94 says Escape "cancels the edit and brings back the previous title"; whether the moves are part of "the edit" was not decided (card A), and the code answers differently for new and existing lines.
+- Fix: per card A. Effort: S to M. Protected: no (a new spec for the chosen behaviour is an addition). Owner decision: card A (decided: (b)).
 
 ## Client UI (`src/ThoughtTree.Client`)
 
@@ -101,7 +101,7 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 **U5 · `OutlinePage.razor:53`, `OutlinePage.razor.cs:15-19`**
 - What: the selected and the edited row carry `aria-current="true"`; the method is called `Current`.
 - Why: in WAI-ARIA `aria-current` marks the current item of a set such as the current page, not a selection; screen readers would announce "current" for the selected row. Which pattern fits the outline (tree, list with selection, buttons) is a UX decision for every later screen.
-- Fix: per card B; rename `Current` after the attribute it computes. Effort: S to M. Protected: no. Owner decision: card B.
+- Fix: per card B; rename `Current` after the attribute it computes. Effort: S to M. Protected: no. Owner decision: card B (decided: (a)).
 
 **U6 · `OutlinePage.razor:43-49`; `OutlineScreen.cs:52, 71`**
 - What: when editing ends (✓, Escape, or Enter then Escape on the empty line), the input disappears and the focus falls to the page body; a keyboard user starts again from the top. `OnAfterRenderAsync` focuses the field after every render while editing and ignores `firstRender`.
@@ -163,7 +163,7 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 ## Overlap with earlier reviews
 
 - S2: known (2026-11-26-clean-code.md, S5). Proposed check: none can tell a topic; one short rule for AGENTS.md section 4a: "Put a scenario in the class named after what its When step does."
-- S3: known (2026-11-26-clean-code.md, S7; 2026-11-26-domain-core.md, test-strength/L13). Proposed check: extend the proposed `SpecConventionRules` (2026-11-26-clean-code.md, H4, waiting for the owner in item 5 of `docs/plan/next-work.md`) so a step text starts with Given, When, Then or And, and no step after the first Then contains "when"; S1 is not checkable and needs no new rule beyond 4a.
+- S3: known (2026-11-26-clean-code.md, S7; 2026-11-26-domain-core.md, test-strength/L13). Proposed check: extend the proposed `SpecConventionRules` (2026-11-26-clean-code.md, H4, waiting for the owner in item 6 of `docs/plan/next-work.md`) so a step text starts with Given, When, Then or And, and no step after the first Then contains "when"; S1 is not checkable and needs no new rule beyond 4a.
 - S6: known (2026-11-26-clean-code.md, S4; 2026-11-29-item-10-sweep.md, S5). Proposed rule for AGENTS.md section 4a: "A test text format has one renderer, in `tests/support`; a second project reuses it."
 - A1: known in part (2026-11-26-domain-core.md, design/L7). Proposed check: a `TypeDependencyRules` case that no type in `ThoughtTree.Client.App` calls a constructor of a type deriving from `TreeEvent`, so events are built only in the Domain.
 - `OutlineScreen.RowsUnder` recurses once per tree level, like `Tree.VisibleOutline`: known (2026-11-26-domain-core.md, design/L12); not repeated as a finding.
@@ -176,13 +176,16 @@ Neutral: options with consequences and risks, no recommendation.
 - (a) Keep: moves of an existing line are written at once, Escape restores only the title (D-94 read as "the text edit"). No change. Each move is its own quick-undo step (ADR-067), so three moves take three undos; a new line's moves are still dropped by Escape, so the two kinds of line behave differently.
 - (b) Escape also reverts the moves of this editing session, by writing undo events that name them (ADR-059). Escape means "forget everything since the field opened" for both kinds of line. Cost: the screen tracks the session's events; the log keeps the moves and their reverts.
 - (c) Keep the moves of an existing line in the screen state until editing ends, as for a new line, and write them then with the title under one action id. Escape drops them without events; one undo step for the whole edit (ADR-067). Risk: until the editing ends the tree's projection differs from what the screen shows, which other views (ADR-041, several views) and later sync would not see.
+- **Decided by the owner, 2026-12-05: (b)**. Escape also reverts the moves of the current edit, by writing undo events that name them (ADR-059); the log keeps the moves and their reverts.
 
 **Card B: how the outline exposes the selected row to screen readers (U5)**
 - (a) ARIA tree pattern: `role="tree"`, `treeitem` with `aria-level`, `aria-selected` and `aria-expanded` (with D-71's arrows). Matches what the outline is; assistive technologies announce level and selection. Cost: the pattern expects arrow-key navigation and one tab stop for the tree, a keyboard design of its own (open question 21 touches it).
 - (b) List of buttons as built, with `aria-pressed` on the selected row's button. Small change; the tap-to-select model maps to a toggle. Risk: "pressed" is announced, not "selected"; levels are announced only through the nested lists.
 - (c) List of buttons as built, no ARIA state; the selection is named by a visually hidden text from the resources ("selected"). Works in every screen reader. Risk: extra text per row to keep in two languages; no machine-readable state for the component rules to check.
+- **Decided by the owner, 2026-12-05: (a)**. The outline follows the ARIA tree pattern: `tree` and `treeitem` with `aria-level`, `aria-selected` and `aria-expanded`, arrow-key navigation and one tab stop for the tree.
 
 **Card C: primary-constructor parameters in classes (A9)**
 - (a) Allow them as built (`OutlineScreen`, `TreeInMemory`): parameters are captured and used without `this.`. Shorter classes. Risk: AGENTS.md section 4b's "every instance member through `this.`" no longer tells a reader where state lives, and no build rule covers the captured parameters.
 - (b) Classes take constructor parameters only to assign `readonly` fields, which are then read through `this.`; records keep their positional parameters. One way to read state. Cost: a few lines per class; an architecture rule (Roslyn syntax over `src/`) that a class's primary-constructor parameter is used only in field initialisers.
 - (c) Allow captured parameters only in classes with no other fields. Keeps short classes short. Risk: a class switches style when its first field is added, and the rule is harder to state and to check.
+- **Decided by the owner, 2026-12-05: (b)**. A class's primary-constructor parameters only assign `readonly` fields, which are read through `this.`; records are exempt; a Roslyn rule checks it.
