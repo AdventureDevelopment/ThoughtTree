@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using ThoughtTree.Domain.Clock;
 
 namespace ThoughtTree.Domain.Outline;
 
@@ -16,6 +17,9 @@ public sealed record Projector
     public static Projector Empty { get; } = new(DefaultCheckpointInterval);
 
     public Tree Tree { get; private init; } = Tree.Empty;
+
+    /// <summary>The clock of the latest event in the agreed order, which the next event of this device follows (ADR-014).</summary>
+    public EventClock? HighestClock => this.AppliedInAgreedOrder.IsEmpty ? null : this.AppliedInAgreedOrder[^1].Clock;
 
     private int CheckpointInterval { get; init; }
 

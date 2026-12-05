@@ -49,12 +49,18 @@ public sealed record Tree
     public IReadOnlyCollection<Item> AllItems => new ItemCollection(this.Items);
 
     /// <summary>Archived items included.</summary>
-    public IReadOnlyList<ItemId> TopLevelOrder => this.SiblingsFrom(this.FirstOf(null));
+    public IReadOnlyList<ItemId> TopLevelOrder => this.ChildrenOf(null);
 
     /// <summary>Archived items included.</summary>
-    public IReadOnlyList<ItemId> ChildrenOf(ItemId id) => this.SiblingsFrom(this.FirstOf(id));
+    /// <summary>Archived items included; the top level for no parent.</summary>
+    public IReadOnlyList<ItemId> ChildrenOf(ItemId? parent) => this.SiblingsFrom(this.FirstOf(parent));
 
     public Item? Find(ItemId id) => this.Items.GetValueOrDefault(id);
+
+    /// <summary>The item with this id, for an id the caller knows to be in the tree.</summary>
+    public Item Get(ItemId id) => this.Items.TryGetValue(id, out var item) ? item : throw new KeyNotFoundException($"The tree has no item {id}.");
+
+    public ItemId? ParentOf(ItemId id) => this.Get(id).Parent;
 
     /// <summary>Items not archived and without an archived ancestor, in outline order.</summary>
     public IReadOnlyList<(Depth Depth, Item Item)> VisibleOutline()

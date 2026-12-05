@@ -5,6 +5,9 @@ namespace ThoughtTree.Domain.Outline;
 /// <summary>An immutable fact about a tree (ADR-002).</summary>
 public abstract record TreeEvent(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId)
 {
+    /// <summary>The event this one reverts, on events written by undo (ADR-059).</summary>
+    public EventId? Reverts { get; init; }
+
     public sealed override string ToString() => $"{this.GetType().Name} {this.EventId}";
 }
 
