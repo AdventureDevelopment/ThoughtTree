@@ -89,23 +89,27 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 - What: the page's code is split: `RowClass` and `Current` in the code-behind, `OnAfterRenderAsync`, `Line`, `Tool`, `OnTitleKey` and the `typed.Value?.ToString() ?? string.Empty` conversion in the `@code` block and the markup.
 - Fix: keep the markup and render fragments in the `.razor`, every method in `.razor.cs`; name the conversion (`OnTyped(ChangeEventArgs)`).
 - Effort: S. Protected: no.
+- Done: 2026-12-05, the `.razor` holds the markup and the render fragments `Line` and `Tool`; every method, the injected services and `OnTyped(ChangeEventArgs)` are in `OutlinePage.razor.cs`.
 
 **U2 · `OutlinePage.razor:10, 23, 28-34, 62, 71`, `tests/specify/ThoughtTree.Client.Specs/Support/Texts.cs:12`, `Outline/OutlineScreenSpecs.cs`**
 - What: text keys are bare strings (`this.Texts["AddHere"]`, `this.Tool("Outdent", …)`, `phone.TapControlAsync("AddHere")`); a typo shows the key as the label at run time; nothing checks that `OutlineTexts.de.resx` has every key of `OutlineTexts.resx`. No test carries `ADR-032` or `ADR-033` yet.
 - Why: ADR-032 requires every text in English and German; the specs check only the English names.
 - Fix: constants on `OutlineTexts` (`public const string AddHere = nameof(AddHere);`) used by the page and the spec helper, and a rule test tagged `ADR-032` that every key exists in each `.resx` of the client with a non-empty value.
 - Effort: M. Protected: no for the page and the new rule; yes for the spec calls (S5).
+- Done in part: 2026-12-05, constants on `OutlineTexts` used by the page; `ResourceTextRules` (tagged `ADR-032`) checks that every key of each `.resx` under `src/` is in each language file, not empty, and the other way round. The spec calls in `tests/specify` keep their strings until the owner decides S5.
 
 **U3 · `OutlinePage.razor:22, 29-34`**
 - What: the symbols `＋` (fullwidth plus), `⇤`, `⇥`, `↑`, `↓`, `✓` are literals in the markup.
 - Why: they are part of the UX vocabulary (D-75, D-95) and will recur in the capture sheet (D-75); the fullwidth plus makes the eye stop.
 - Fix: one `Symbols` catalogue next to `TestIds`, named after the action.
 - Effort: S. Protected: no.
+- Done: 2026-12-05, `Symbols` next to `TestIds`, named after the action.
 
 **U4 · `OutlinePage.razor:21, 59, 90`**
 - What: `@onmousedown:preventDefault` on every button, so a tap does not take the focus from the title field (which would end the editing through `Leave`); the reason is nowhere in code.
 - Fix: one named render fragment or a small `ToolButton` component that carries it, so the name says "keeps the field focused".
 - Effort: S. Protected: no.
+- Done: 2026-12-05, `FocusKeepingButton` carries `@onmousedown:preventDefault` for the bottom bar, the toolbar and the rows.
 
 **U5 · `OutlinePage.razor:53`, `OutlinePage.razor.cs:15-19`**
 - What: the selected and the edited row carry `aria-current="true"`; the method is called `Current`.
