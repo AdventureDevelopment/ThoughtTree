@@ -26,43 +26,51 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 - Why: ADR-027 rule 1 and ADR-053 put "the command logic that decides which events a user action writes" into ThoughtTree.Domain; architecture.md section 5 (Command Handler row) says Client.App only calls it. In Client.App the logic escapes the Domain's mutation tests (Stryker runs on Domain only), the properties and the later simulation, and slice 2 would build storage on top of it.
 - Fix: Domain functions such as `OutlineCommands.Indent(tree, item)` returning the target place, and a Domain stamp (device, clock from the log's highest clock, event id, action id) that builds the events; `TreeInMemory` keeps only the projector and calls them; new Domain specs first. The new line not yet in the tree keeps its place in the screen state, computed by the same Domain function with no item.
 - Effort: M. Protected: no (new specs only). Known in part (2026-11-26-domain-core.md, design/L7: no API gives the highest clock in the local log).
+- Done: 2026-12-05, `OutlineCommands` in the Domain places an item for every move, Add here and Enter, and builds the events from a `Stamp` stamped after `Projector.HighestClock`; `TreeInMemory` only writes and projects; new Domain specs in `OutlineCommandSpecs`. The proposed check is `EventConstructionRules` (the application layer calls no constructor of a Domain event).
 
 **A2 · `src/ThoughtTree.Client.App/Outline/OutlineScreen.cs:26, 157, 173`**
 - What: `Tap` turns a row key into an item with `new ItemId(row.Value)`; that only works because `RowOf` builds a plain row's key as `new RowKey(item.Id.Value)`, while an edited line's key is `"{item}/{moves}"`.
 - Why: two lines 130 apart must agree on a format no type states; a change to either breaks tapping without a compile error.
 - Fix: one private pair `KeyOf(ItemId)` and `ItemOf(RowKey)` next to each other (or `RowKey.Of(ItemId)` with the edited-line key built from it).
 - Effort: S. Protected: no.
+- Done: 2026-12-05, one private pair `KeyOf` and `ItemOf` in `OutlineScreen`; the edited line's key builds on `KeyOf`.
 
 **A3 · `OutlineScreen.cs:29, 58, 131, 141`, `Place.cs:10, 20`**
 - What: six `this.tree.Tree.Find(item)!` with the null-forgiving operator.
 - Why: the eye stops at each `!` and has to prove the item exists; a stale selection would throw a `NullReferenceException` far from the cause.
 - Fix: a Domain `Tree.ParentOf(ItemId)` and `Tree.Get(ItemId)` that throw a named exception on an unknown id; most uses go away with A1.
 - Effort: S. Protected: no.
+- Done: 2026-12-05, `Tree.Get` and `Tree.ParentOf` throw `KeyNotFoundException` on an unknown id; no `Find(...)!` is left in `src/`.
 
 **A4 · `Place.cs:41-47`, `OutlineScreen.cs:125-131, 139`**
 - What: "children of a parent, or the top level when the parent is null" is written three times, and "last of a list or null" twice (`LastOf`, `topLevel[^1]`).
 - Fix: `Tree.ChildrenOf(ItemId? parent)` in the Domain (it already reads `FirstOf(null)` for the top level), `LastOrDefault()` for the rest.
 - Effort: S. Protected: no.
+- Done: 2026-12-05, `Tree.ChildrenOf(ItemId? parent)` gives the top level for no parent; one `LastOf` in `OutlineCommands`.
 
 **A5 · `OutlineScreen.cs:14, 29, 103, 109, 120, 157`, `TitleText.cs:6-8`**
 - What: `new TitleText(x.Title.Text)` and `new Title(draft.Text)` are written out at four places; `default` stands for the empty title at two, which is why `TitleText` copes with a null `Text` in `IsEmpty` and `ToString`.
 - Fix: `internal static TitleText From(Title)` and `internal Title ToTitle()` on `TitleText`, and `TitleText.Empty`.
 - Effort: S. Protected: no.
+- Done: 2026-12-05, `TitleText.From`, `ToTitle` and `TitleText.Empty`; `Text` is never null.
 
 **A6 · `OutlineScreen.cs:14`**
 - What: the public `Draft` property has no caller in `src/` or `tests/`.
 - Fix: delete it. Effort: S. Protected: no.
+- Done: 2026-12-05, deleted.
 
 **A7 · `OutlineScreen.cs:54-60, 95-116`**
 - What: `EndEditing()` ends the editing and returns the item it saved; `Enter` reads `if (this.EndEditing() is { } item)`, and only the summary says what the returned id is. The first case mixes a property pattern and a declaration (`NewLine { Draft: var draft } newLine when !draft.IsEmpty()`).
 - Fix: name it after its result (`SaveEditedLine()` returning the saved item, or `ItemId? saved = this.EndEditing()` at the call), and `case NewLine line when !line.Draft.IsEmpty()`.
 - Effort: S. Protected: no.
+- Done: 2026-12-05, `SaveEditedLine()`, called as `if (this.SaveEditedLine() is { } saved)`; the first case reads `case NewLine newLine when !newLine.Draft.IsEmpty()`.
 
 **A8 · `OutlineScreen.cs:73-93`, `Place.cs:16-39`**
 - What: `MoveEditedLine(Func<Place, ItemId?, Place?> move)` passes `null` as `self` for a line not yet in the tree; `Outdented` takes no `self`, so its lambda reads `(place, _)`. A new line's move changes only screen state, an existing line's move writes an event at once (card A).
 - Why: "self" does not say "the item to leave out of the siblings"; four lambdas wrap calls that differ only in name.
 - Fix: one signature for the four moves (`Place? Indented(Tree tree, ItemId? movingItem)` and the same for `Outdented`), so the calls become method groups; with A1 the function moves to the Domain.
 - Effort: S. Protected: no.
+- Done: 2026-12-05, one signature `Place.Move(Tree, Place, ItemId movingItem)`; the four moves are method groups of `OutlineCommands`, for a new line with its item id not yet in the tree.
 
 **A9 · `TreeInMemory.cs:7-15, 30`**
 - What: `ids.NewId().ToString()` four times; the primary-constructor parameters `time` and `ids` are used without `this.` next to fields that use it (`this.device`, `this.projector`); the device id is drawn anew at every start.
@@ -73,6 +81,7 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 - What: `Cancel` drops the draft, but moves of an existing line were already written as `ItemMoved` events (one action each); Escape after "move up, move up" restores the title and keeps the moves. A new line's moves are dropped with it.
 - Why: D-94 says Escape "cancels the edit and brings back the previous title"; whether the moves are part of "the edit" was not decided (card A), and the code answers differently for new and existing lines.
 - Fix: per card A. Effort: S to M. Protected: no (a new spec for the chosen behaviour is an addition). Owner decision: card A (decided: (b)).
+- Done: 2026-12-05, per card A (b): `Cancel` writes one `ItemMoved` per move of the edit, newest first, under one action, each naming its move in `Reverts` (`OutlineCommands.MoveBack`); new spec class `CancellingSpecs`.
 
 ## Client UI (`src/ThoughtTree.Client`)
 

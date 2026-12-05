@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
@@ -31,8 +32,8 @@ public sealed class OutlineScreen
         var item = ItemOf(row);
         if (this.selected == item)
         {
-            var title = TitleText.From(this.tree.Tree.Find(item)!.Title);
-            this.edited = new ExistingLine(item, title, title);
+            var title = TitleText.From(this.tree.Tree.Get(item).Title);
+            this.edited = new ExistingLine(item, title, title, []);
         }
         else
         {
@@ -43,7 +44,7 @@ public sealed class OutlineScreen
     public void AddHere()
     {
         this.SaveEditedLine();
-        this.edited = this.NewLineAt(this.PlaceForNewLine());
+        this.edited = this.NewLineAt(OutlineCommands.AddHere(this.tree.Tree, this.selected));
     }
 
     /// <summary>Takes the typed title; a space typed first in an empty title nests the line instead, where it can be nested (D-2).</summary>
@@ -54,7 +55,7 @@ public sealed class OutlineScreen
             return;
         }
 
-        var nests = line.Draft.IsEmpty() && draft == TitleText.Space && this.MovedPlace(line, Place.Indented) is not null;
+        var nests = line.Draft.IsEmpty() && draft == TitleText.Space && this.PlaceAfter(line, OutlineCommands.Indented) is not null;
         if (nests)
         {
             this.Indent();
@@ -73,7 +74,7 @@ public sealed class OutlineScreen
             return;
         }
 
-        if (this.MovedPlace(line, Place.Outdented) is not null)
+        if (this.PlaceAfter(line, OutlineCommands.Outdented) is not null)
         {
             this.Outdent();
         }
@@ -89,7 +90,7 @@ public sealed class OutlineScreen
     {
         if (this.SaveEditedLine() is { } saved)
         {
-            this.edited = this.NewLineAt(new Place(this.tree.Tree.Find(saved)!.Parent, saved));
+            this.edited = this.NewLineAt(OutlineCommands.Below(this.tree.Tree, saved));
         }
     }
 
@@ -102,19 +103,32 @@ public sealed class OutlineScreen
         }
     }
 
-    public void Cancel() => this.edited = null;
+    /// <summary>Forgets the edit: the title comes back, and moves of an existing line are reverted by undo events (D-94, ADR-059).</summary>
+    public void Cancel()
+    {
+        if (this.edited is ExistingLine { MadeMoves.IsEmpty: false } line)
+        {
+            this.tree.MoveBack(line.MadeMoves);
+        }
 
-    public void Indent() => this.MoveEditedLine(Place.Indented);
+        this.edited = null;
+    }
 
-    public void Outdent() => this.MoveEditedLine(Place.Outdented);
+    public void Indent() => this.MoveEditedLine(OutlineCommands.Indented);
 
-    public void MoveUp() => this.MoveEditedLine(Place.MovedUp);
+    public void Outdent() => this.MoveEditedLine(OutlineCommands.Outdented);
 
-    public void MoveDown() => this.MoveEditedLine(Place.MovedDown);
+    public void MoveUp() => this.MoveEditedLine(OutlineCommands.MovedUp);
+
+    public void MoveDown() => this.MoveEditedLine(OutlineCommands.MovedDown);
+
+    private static RowKey KeyOf(ItemId item) => new(item.Value);
+
+    private static ItemId ItemOf(RowKey row) => new(row.Value);
 
     private void MoveEditedLine(Place.Move move)
     {
-        if (this.edited is not { } line || this.MovedPlace(line, move) is not { } place)
+        if (this.edited is not { } line || this.PlaceAfter(line, move) is not { } place)
         {
             return;
         }
@@ -125,13 +139,13 @@ public sealed class OutlineScreen
                 this.edited = newLine with { Place = place, Moves = line.Moves + 1 };
                 break;
             case ExistingLine existing:
-                this.tree.Move(existing.Item, place);
-                this.edited = existing with { Moves = line.Moves + 1 };
+                var before = existing.PlaceIn(this.tree.Tree);
+                this.edited = existing.After(new MadeMove(this.tree.Move(existing.Item, place), before));
                 break;
         }
     }
 
-    private Place? MovedPlace(EditedLine line, Place.Move move) => move(this.tree.Tree, line.PlaceIn(this.tree.Tree), line.Item);
+    private Place? PlaceAfter(EditedLine line, Place.Move move) => move(this.tree.Tree, line.PlaceIn(this.tree.Tree), line.Item);
 
     /// <summary>Ends the editing and saves the line (D-94), unless it is a new line left empty (D-100).</summary>
     private ItemId? SaveEditedLine()
@@ -158,32 +172,16 @@ public sealed class OutlineScreen
 
     private bool IsEdited(RowKey row) => this.edited is { } line && line.Key == row;
 
-    private static RowKey KeyOf(ItemId item) => new(item.Value);
-
-    private static ItemId ItemOf(RowKey row) => new(row.Value);
-
     private NewLine NewLineAt(Place place) => new(this.tree.NewItemId(), place, TitleText.Empty);
-
-    private Place PlaceForNewLine()
-    {
-        var current = this.tree.Tree;
-        if (this.selected is not { } item)
-        {
-            var topLevel = current.TopLevelOrder;
-            return new Place(null, topLevel.Count > 0 ? topLevel[^1] : null);
-        }
-
-        return current.ChildrenOf(item).Count > 0 ? new Place(item, null) : new Place(current.Find(item)!.Parent, item);
-    }
 
     private List<OutlineRow> RowsUnder(ItemId? parent)
     {
         var current = this.tree.Tree;
         var rows = new List<OutlineRow>();
         this.AddNewLineIfPlacedAt(rows, new Place(parent, null));
-        foreach (var child in parent is { } parentId ? current.ChildrenOf(parentId) : current.TopLevelOrder)
+        foreach (var child in current.ChildrenOf(parent))
         {
-            rows.Add(this.RowOf(current.Find(child)!));
+            rows.Add(this.RowOf(current.Get(child)));
             this.AddNewLineIfPlacedAt(rows, new Place(parent, child));
         }
 
@@ -220,14 +218,17 @@ public sealed class OutlineScreen
         public abstract Place PlaceIn(Tree tree);
     }
 
-    /// <summary>A line not saved yet; its item id is chosen when it opens (D-100).</summary>
+    /// <summary>A line not saved yet; its item id is chosen when it opens (D-100), and its moves stay on the screen.</summary>
     private sealed record NewLine(ItemId Item, Place Place, TitleText Draft) : EditedLine(Item, Draft)
     {
         public override Place PlaceIn(Tree tree) => this.Place;
     }
 
-    private sealed record ExistingLine(ItemId Item, TitleText Original, TitleText Draft) : EditedLine(Item, Draft)
+    /// <summary>An item being edited; its moves are written at once and kept, so Escape can revert them.</summary>
+    private sealed record ExistingLine(ItemId Item, TitleText Original, TitleText Draft, ImmutableList<MadeMove> MadeMoves) : EditedLine(Item, Draft)
     {
         public override Place PlaceIn(Tree tree) => Place.Of(tree, this.Item);
+
+        public ExistingLine After(MadeMove made) => this with { MadeMoves = this.MadeMoves.Add(made), Moves = this.Moves + 1 };
     }
 }
