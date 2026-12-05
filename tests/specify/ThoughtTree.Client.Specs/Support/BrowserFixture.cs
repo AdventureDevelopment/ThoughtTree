@@ -2,7 +2,7 @@ using Microsoft.Playwright;
 
 namespace ThoughtTree.Client.Specs.Support;
 
-/// <summary>One site host and one headless Chromium per test run, shared by every UI specification (architecture.md section 8).</summary>
+/// <summary>One static site host and one headless Chromium per test run, shared by every UI specification (architecture.md section 8).</summary>
 public sealed class BrowserFixture : IAsyncLifetime
 {
     private StaticSiteHost? host;
@@ -16,14 +16,13 @@ public sealed class BrowserFixture : IAsyncLifetime
         this.browser = await this.playwright.Chromium.LaunchAsync();
     }
 
-    public async Task<Phone> OpenPhoneAsync() => await this.OpenPhoneAsync("en-US");
+    public Uri Address => this.host!.Address;
 
-    /// <summary>Opens the app on a phone whose device language is the given locale, for example "de-DE".</summary>
-    public async Task<Phone> OpenPhoneAsync(string locale)
+    /// <summary>A new browser context that emulates the named Playwright device with the given locale, for example "de-DE".</summary>
+    public async Task<IBrowserContext> NewContextAsync(string device, string locale)
     {
-        var options = new BrowserNewContextOptions(this.playwright!.Devices["Pixel 7"]) { Locale = locale };
-        var context = await this.browser!.NewContextAsync(options);
-        return await Phone.OpenAsync(context, this.host!.Address);
+        var options = new BrowserNewContextOptions(this.playwright!.Devices[device]) { Locale = locale };
+        return await this.browser!.NewContextAsync(options);
     }
 
     public async Task DisposeAsync()

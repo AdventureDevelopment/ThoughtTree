@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Resources;
 using ThoughtTree.Client.Outline;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
 
@@ -20,7 +21,10 @@ public static class Texts
     public static string TutorialFollowedBy(string lines)
     {
         var tutorial = Tutorial.GetString("Tree", English)!.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries)
-            .Select(line => line[..(line.Length - line.TrimStart().Length)] + "- " + line.Trim());
-        return string.Join('\n', tutorial) + "\n" + lines;
+            .Select(line => new OutlineTextLine(LevelOf(line), line.Trim(), false));
+        return OutlineText.Of(tutorial) + "\n" + lines;
     }
+
+    /// <summary>The level of a line nested by leading pairs of spaces.</summary>
+    public static int LevelOf(string line) => (line.Length - line.TrimStart().Length) / LevelIndent.Length;
 }

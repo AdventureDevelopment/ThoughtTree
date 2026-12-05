@@ -1,5 +1,5 @@
-using System.Text;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Support;
 
@@ -21,15 +21,7 @@ public sealed class Device
     }
 
     /// <summary>The visible lines as an indented list; the line being edited ends in a caret "|".</summary>
-    public string Outline
-    {
-        get
-        {
-            var lines = new StringBuilder();
-            Print(this.screen.Rows, 0, lines);
-            return lines.ToString().TrimEnd('\n');
-        }
-    }
+    public string Outline => OutlineText.Of(Lines(this.screen.Rows, 0));
 
     /// <summary>Starts the app for the first time with a tutorial of the given lines, nested by their leading pairs of spaces.</summary>
     public static Device FirstStart(params string[] tutorialLines)
@@ -164,15 +156,8 @@ public sealed class Device
 
     private static int LevelOf(string line) => (line.Length - line.TrimStart().Length) / LevelIndent.Length;
 
-    private static void Print(IReadOnlyList<OutlineRow> rows, int depth, StringBuilder lines)
-    {
-        foreach (var row in rows)
-        {
-            var title = row.State == RowState.Editing ? row.Title.Text + "|" : row.Title.IsEmpty() ? "(untitled)" : row.Title.Text;
-            lines.Append(string.Concat(Enumerable.Repeat(LevelIndent, depth))).Append("- ").Append(title).Append('\n');
-            Print(row.Children, depth + 1, lines);
-        }
-    }
+    private static IEnumerable<OutlineTextLine> Lines(IReadOnlyList<OutlineRow> rows, int depth) =>
+        rows.SelectMany(row => Lines(row.Children, depth + 1).Prepend(new OutlineTextLine(depth, row.Title.Text, row.State == RowState.Editing)));
 
     private static IEnumerable<OutlineRow> AllRows(IReadOnlyList<OutlineRow> rows) =>
         rows.SelectMany(row => AllRows(row.Children).Prepend(row));

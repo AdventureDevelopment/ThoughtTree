@@ -21,3 +21,4 @@ tests/secure/ThoughtTree.Architecture.Rules/
 tests/secure/ThoughtTree.Domain.Properties/Support/
 .claude/commands/
 tests/specify/ThoughtTree.Client.Specs/Support/StaticSiteHost.cs
+tests/specify/ThoughtTree.Client.Specs/Support/BrowserFixture.cs

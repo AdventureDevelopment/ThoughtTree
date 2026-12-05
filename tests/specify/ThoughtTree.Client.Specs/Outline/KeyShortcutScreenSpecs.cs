@@ -1,4 +1,5 @@
 using LambdaTale;
+using ThoughtTree.Client.Outline;
 using ThoughtTree.Client.Specs.Support;
 
 namespace ThoughtTree.Client.Specs.Outline;
@@ -17,10 +18,8 @@ public sealed class KeyShortcutScreenSpecs(BrowserFixture browser)
         "Given the app open on a phone with the tutorial, the item 'Ideas' and a new line below it"
             .x(async () =>
             {
-                phone = await browser.OpenPhoneAsync();
-                await phone.TapControlAsync("AddHere");
-                await phone.TypeAsync("Ideas");
-                await phone.PressAsync("Enter");
+                phone = await Phone.OpenAsync(browser);
+                await phone.TypeLinesAsync("Ideas", "");
             })
             .Teardown(async () => await phone.CloseAsync());
 
@@ -39,11 +38,9 @@ public sealed class KeyShortcutScreenSpecs(BrowserFixture browser)
         "Given the app open on a phone with the tutorial, the item 'Ideas' and a new line nested under it"
             .x(async () =>
             {
-                phone = await browser.OpenPhoneAsync();
-                await phone.TapControlAsync("AddHere");
-                await phone.TypeAsync("Ideas");
-                await phone.PressAsync("Enter");
-                await phone.TapControlAsync("Indent");
+                phone = await Phone.OpenAsync(browser);
+                await phone.TypeLinesAsync("Ideas", "");
+                await phone.TapControlAsync(OutlineTexts.Indent);
                 await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n  - |"));
             })
             .Teardown(async () => await phone.CloseAsync());
@@ -63,10 +60,8 @@ public sealed class KeyShortcutScreenSpecs(BrowserFixture browser)
         "Given the app open on a phone with the tutorial, the item 'Ideas' and a new line below it"
             .x(async () =>
             {
-                phone = await browser.OpenPhoneAsync();
-                await phone.TapControlAsync("AddHere");
-                await phone.TypeAsync("Ideas");
-                await phone.PressAsync("Enter");
+                phone = await Phone.OpenAsync(browser);
+                await phone.TypeLinesAsync("Ideas", "");
             })
             .Teardown(async () => await phone.CloseAsync());
 
@@ -77,7 +72,7 @@ public sealed class KeyShortcutScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas"));
-                await phone.ShouldOfferAsync("AddHere");
+                await phone.ShouldOfferAsync(OutlineTexts.AddHere);
             });
     }
 }

@@ -17,12 +17,8 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
         "Given the app open on a phone with the tutorial and the items 'Ideas' and 'Reading', with 'Ideas' selected"
             .x(async () =>
             {
-                phone = await browser.OpenPhoneAsync();
-                await phone.TapControlAsync("AddHere");
-                await phone.TypeAsync("Ideas");
-                await phone.PressAsync("Enter");
-                await phone.TypeAsync("Reading");
-                await phone.TapControlAsync("Done");
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "Reading");
                 await phone.TapAsync("Ideas");
                 await phone.ShouldSelectAndFocusAsync("Ideas");
             })
@@ -43,10 +39,8 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
         "Given the app open on a phone with the tutorial and the item 'Ideas' being edited"
             .x(async () =>
             {
-                phone = await browser.OpenPhoneAsync();
-                await phone.TapControlAsync("AddHere");
-                await phone.TypeAsync("Ideas");
-                await phone.TapControlAsync("Done");
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
                 await phone.TapAsync("Ideas");
                 await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas|"));
             })

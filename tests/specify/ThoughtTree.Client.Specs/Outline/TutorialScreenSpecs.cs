@@ -15,7 +15,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         "When the app starts for the first time on a phone set to English"
-            .x(async () => phone = await browser.OpenPhoneAsync("en-US"))
+            .x(async () => phone = await Phone.OpenAsync(browser, "en-US"))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the outline starts with the tutorial's welcome in English"
@@ -28,7 +28,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         "When the app starts for the first time on a phone set to German"
-            .x(async () => phone = await browser.OpenPhoneAsync("de-DE"))
+            .x(async () => phone = await Phone.OpenAsync(browser, "de-DE"))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the outline starts with the tutorial's welcome in German"
