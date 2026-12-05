@@ -12,7 +12,8 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    screen or visibly new part not yet sketched) and ask the owner for any part without one. UI specs in `Client.Specs`;
    preview through a pull request.
 2. **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7.
-3. **Slice 3: encrypt local data** (owner, 2026-12-05): step 4 of decision 7.
+3. **Slice 3: encrypt local data** (owner, 2026-12-05): steps 3 and 4 of decision 7; needs the payload wrapper of
+   step 2a (item 9, "Rest of foundation step 2a") and the padding of step 3 named there.
 4. **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
    section 5), since every installed app there runs on WebKit. Before release 1 fixes the stored formats; a result
    outside the decision rule reopens ADR-091.
