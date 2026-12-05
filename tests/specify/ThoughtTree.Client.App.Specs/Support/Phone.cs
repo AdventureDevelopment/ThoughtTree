@@ -104,6 +104,8 @@ public sealed class Phone
 
     public Phone Cancel() => this.Do(this.screen.Cancel);
 
+    public Phone Backspace() => this.Do(this.screen.Backspace);
+
     public Phone Indent() => this.Do(this.screen.Indent);
 
     public Phone Outdent() => this.Do(this.screen.Outdent);
