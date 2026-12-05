@@ -74,3 +74,7 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    the owner decides it (open question 21 in `docs/ux-concept.md`, deferred 2026-12-05).
 17. **Keyboard on the iPhone after Add here** (found in slice 1, 2026-12-05): Safari raises the keyboard only for a
    focus set inside the tap, and the client sets it after rendering; check on the borrowed device with items 4 and 5.
+18. **The rest of the tutorial** (found with the tutorial as first data, 2026-12-05; D-143, ADR-074): lessons 2 and 4
+   to 8 come with their features, the Welcome's line that thoughts stay on the device and are protected (D-134) with
+   slices 2 and 3, the link to "My thoughts" in lesson 9 (D-145) with a second tree; the owner's wording of lessons 1,
+   3 and 9 in pull request #29.

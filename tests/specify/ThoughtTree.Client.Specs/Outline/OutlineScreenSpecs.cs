@@ -10,11 +10,11 @@ namespace ThoughtTree.Client.Specs.Outline;
 public sealed class OutlineScreenSpecs(BrowserFixture browser)
 {
     [Scenario]
-    public void D_95_D_93_Adding_here_on_an_empty_tree_opens_a_line_and_Enter_starts_the_next()
+    public void D_95_D_93_Adding_here_after_the_tutorial_opens_a_line_and_Enter_starts_the_next()
     {
         Phone phone = default!;
 
-        "Given the app open on a phone with an empty tree"
+        "Given the app open on a phone with the tutorial"
             .x(async () => phone = await browser.OpenPhoneAsync())
             .Teardown(async () => await phone.CloseAsync());
 
@@ -27,14 +27,14 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
                 await phone.TypeAsync("Reading");
             });
 
-        "Then 'Ideas' is an item and 'Reading' is being typed below it"
-            .x(async () => await phone.ShouldShowAsync("- Ideas\n- Reading|"));
+        "Then 'Ideas' is an item after the tutorial and 'Reading' is being typed below it"
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Reading|")));
 
         "And when the user taps Done, the tree shows both items"
             .x(async () =>
             {
                 await phone.TapControlAsync("Done");
-                await phone.ShouldShowAsync("- Ideas\n- Reading");
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Reading"));
                 await phone.ShouldOfferAsync("AddHere");
             });
     }
@@ -44,7 +44,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
     {
         Phone phone = default!;
 
-        "Given the item 'Ideas' and a new line typed 'Draft' below it"
+        "Given the app open on a phone with the tutorial, the item 'Ideas' and a new line typed 'Draft' below it"
             .x(async () =>
             {
                 phone = await browser.OpenPhoneAsync();
@@ -59,13 +59,13 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.PressAsync("Tab"));
 
         "Then 'Draft' is nested under 'Ideas'"
-            .x(async () => await phone.ShouldShowAsync("- Ideas\n  - Draft|"));
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n  - Draft|")));
 
         "And when the user presses Shift+Tab, 'Draft' is back at the top level"
             .x(async () =>
             {
                 await phone.PressAsync("Shift+Tab");
-                await phone.ShouldShowAsync("- Ideas\n- Draft|");
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Draft|"));
             });
     }
 
@@ -74,7 +74,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
     {
         Phone phone = default!;
 
-        "Given the items 'Ideas' and 'Reading'"
+        "Given the app open on a phone with the tutorial and the items 'Ideas' and 'Reading'"
             .x(async () =>
             {
                 phone = await browser.OpenPhoneAsync();
@@ -95,13 +95,13 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             });
 
         "Then the title of 'Ideas' is being edited"
-            .x(async () => await phone.ShouldShowAsync("- Ideas and plans|\n- Reading"));
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas and plans|\n- Reading")));
 
         "And when the user presses Escape, the item is called 'Ideas' again"
             .x(async () =>
             {
                 await phone.PressAsync("Escape");
-                await phone.ShouldShowAsync("- Ideas\n- Reading");
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Reading"));
             });
     }
 
@@ -110,7 +110,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
     {
         Phone phone = default!;
 
-        "Given the items 'Ideas', 'Reading' and 'Travel', with 'Travel' being typed"
+        "Given the app open on a phone with the tutorial and the items 'Ideas', 'Reading' and 'Travel', with 'Travel' being typed"
             .x(async () =>
             {
                 phone = await browser.OpenPhoneAsync();
@@ -131,14 +131,14 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             });
 
         "Then 'Travel' is nested under 'Ideas' and still being typed"
-            .x(async () => await phone.ShouldShowAsync("- Ideas\n  - Travel|\n- Reading"));
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n  - Travel|\n- Reading")));
 
         "And when the user taps Outdent and Move down, 'Travel' is last again"
             .x(async () =>
             {
                 await phone.TapControlAsync("Outdent");
                 await phone.TapControlAsync("MoveDown");
-                await phone.ShouldShowAsync("- Ideas\n- Reading\n- Travel|");
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Reading\n- Travel|"));
             });
     }
 }
