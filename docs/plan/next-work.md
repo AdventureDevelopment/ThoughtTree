@@ -5,12 +5,9 @@ The queue of work items, first item next. It only orders the work and points to 
 decisions in `docs/architecture.md` section 9. When an item is done, remove it; add new work you find, with its source
 (AGENTS.md section 4).
 
-1. **Slice 1: outline in memory** (owner, 2026-12-05; `docs/architecture.md` section 9, "Release 1 scope", decision 7):
-   the client shows one tree built on the Domain (projection of events in memory, lost on reload), with adding,
-   renaming, indenting, outdenting and moving items, following the UX decisions in `docs/ux-concept.md` and the
-   sketches in `docs/ux/sketches`. First check that every part shown has a sketch (ADR-064 needs one only for a new
-   screen or visibly new part not yet sketched) and ask the owner for any part without one. UI specs in `Client.Specs`;
-   preview through a pull request.
+1. **Keyboard path for moving a line up and down** (found in slice 1, 2026-12-05; ADR-033, D-54): while a title is
+   edited, Tab and Shift+Tab indent and outdent, so a keyboard user cannot reach the toolbar's move up and move down;
+   no UX decision names a shortcut. Owner decision first, then a spec in `Client.Specs`.
 2. **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7.
 3. **Slice 3: encrypt local data** (owner, 2026-12-05): step 4 of decision 7.
 4. **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
@@ -67,3 +64,13 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    `docs/architecture.md` section 9; found by the independent review, 2026-11-28): the list of archived items
    with Restore and Erase permanently (ADR-064). Before release 1, not needed for the first preview deployment; the question
    before erasing needs no sketch (owner, 2026-11-28).
+15. **Rest of the UI specification harness** (found in slice 1, 2026-12-05; `docs/architecture.md` section 8): the axe
+   scan after every step (Deque.AxeCore.Playwright, MPL-2.0, allowed in tests by ADR-050), the keyboard-only rerun,
+   WebKit and Firefox in the push gate, the spec host's hooks to load a state and control time (needed from slice 2),
+   screenshots from the specs for pull requests (ADR-064, D-46), the component rules in `Client.Rules`.
+16. **The rest of the outline screen** (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
+   thin): capture 📥 and the inbox (D-4, D-52, ADR-066), Search, Undo and More in the bottom bar (D-52), the row's ⋯ and
+   item menu (D-53, D-58), expand and collapse arrows (D-71), the space and Backspace shortcuts (D-2, D-3), dragging
+   (D-88, D-89), the tree's name at the top (D-115), the hand setting (D-52).
+17. **Keyboard on the iPhone after Add here** (found in slice 1, 2026-12-05): Safari raises the keyboard only for a
+   focus set inside the tap, and the client sets it after rendering; check on the borrowed device with items 4 and 5.
