@@ -97,7 +97,7 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 - Why: ADR-032 requires every text in English and German; the specs check only the English names.
 - Fix: constants on `OutlineTexts` (`public const string AddHere = nameof(AddHere);`) used by the page and the spec helper, and a rule test tagged `ADR-032` that every key exists in each `.resx` of the client with a non-empty value.
 - Effort: M. Protected: no for the page and the new rule; yes for the spec calls (S5).
-- Done in part: 2026-12-05, constants on `OutlineTexts` used by the page; `ResourceTextRules` (tagged `ADR-032`) checks that every key of each `.resx` under `src/` is in each language file, not empty, and the other way round. The spec calls in `tests/specify` keep their strings until the owner decides S5.
+- Done: 2026-12-05, constants on `OutlineTexts` used by the page; `ResourceTextRules` (tagged `ADR-032`) checks that every key of each `.resx` under `src/` is in each language file, not empty, and the other way round. The spec calls use the constants since S5 (2026-12-05).
 
 **U3 · `OutlinePage.razor:22, 29-34`**
 - What: the symbols `＋` (fullwidth plus), `⇤`, `⇥`, `↑`, `↓`, `✓` are literals in the markup.
@@ -132,37 +132,44 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 - Why: AGENTS.md section 4a: steps state what happens; a reader of the text does not know the edit was ended before the Then.
 - Fix: "When the user indents and is done", or move `.Done()` into its own "And" step.
 - Effort: S. Protected: yes.
+- Done: 2026-12-05 (owner's approval, card 1 (a)), every When step that ends the edit says "and is done".
 
 **S2 · `RenamingSpecs.cs:11, 85`, `AddingItemsSpecs.cs:101`, `IndentingSpecs.cs:101`**
 - What: `RenamingSpecs` holds the select-then-edit scenario (D-91) and an Enter scenario (D-93) that renames nothing; `AddingItemsSpecs:101` and `RenamingSpecs:85` specify the same rule (the field left behind by Enter does not end the next line) from two starts in two classes; `IndentingSpecs:101` is about leaving the field, not indenting.
 - Fix: a `SelectingSpecs` (or `EditingSpecs`) class for D-91 and the leave-the-field rules; keep both Enter starts together.
 - Effort: S. Protected: yes. Known in kind (2026-11-26-clean-code.md, S5: scenarios in the class of their topic).
+- Done: 2026-12-05, `EditingSpecs` holds D-91 (select, then edit), the leave-the-field rules (D-94) and both Enter starts (D-93); `RenamingSpecs` keeps the renames.
 
 **S3 · `RenamingSpecs.cs:28-32`; `Client.Specs/Outline/OutlineScreenSpecs.cs:33-39, 64-69, 100-105, 136-142`**
 - What: scenarios go on after their Then with "And when the user …", one step holding both the action and the check.
 - Why: AGENTS.md section 4a: one behaviour per scenario, steps read Given, When, Then.
 - Fix: split each into two scenarios, or for the UI specs, where a browser start is costly, keep one scenario per user path but give the second action its own When and Then steps.
 - Effort: S. Protected: yes. Known in kind (2026-11-26-clean-code.md, S7; 2026-11-26-domain-core.md, test-strength/L13: steps that do not read Given, When, Then).
+- Done: 2026-12-05, D-91 in `Client.App.Specs` is two scenarios; the four UI scenarios give the second action its own When and Then steps.
 
 **S4 · `IndentingSpecs.cs:71, 101`; `Client.App.Specs` class traits**
 - What: `D_3_Outdenting_an_item_at_the_top_level_changes_nothing` cites D-3, which says Backspace at the top level removes the empty line; `D_2_A_line_stays_edited_when_the_field_at_its_old_place_loses_the_focus` cites D-2 for a rule of D-94 (leaving saves). The `Client.App.Specs` classes carry `ADR-041` but not `ADR-064`, although they specify UI behaviour by D-n.
 - Fix: name the decision the scenario secures (D-94 for the second; for the first, the decision that outdent at the top level does nothing, or an open question if none states it); add `ADR-064` where the class specifies UX decisions.
 - Effort: S. Protected: yes.
+- Done: 2026-12-05, `D_76_Outdenting_an_item_at_the_top_level_changes_nothing` (D-76 places outdent; D-3's removal applies to new empty lines only, owner 2026-12-05) and `D_94_A_line_stays_edited_…`; every `Client.App.Specs` class carries `ADR-064`.
 
 **S5 · `Client.App.Specs` (`.Tap(x).Tap(x)` 14 times), `Client.Specs/Outline/OutlineScreenSpecs.cs:47-55, 77-87, 113-123`**
 - What: "being edited" is spelled as two taps in 14 Given steps; the UI specs build their trees with the same four to six `TapControlAsync`/`TypeAsync`/`PressAsync` calls each time.
 - Fix: `Phone.Edit("Ideas")` in `Client.App.Specs/Support`; `Phone.WriteAsync("Ideas", "Reading")` in `Client.Specs/Support`, as the application-layer `Phone.Write` does.
 - Effort: S. Protected: yes.
+- Done: 2026-12-05, `Device.Edit` for a line being edited; `Phone.WriteAsync` and `Phone.TypeLinesAsync` build the UI specs' trees; the UI specs name text keys through `OutlineTexts` (U2).
 
 **S6 · `Client.App.Specs/Support/Phone.cs:104-112`, `Client.Specs/Support/Phone.cs:9-19`**
 - What: the outline text format (`- `, two spaces per level, `|` for the edited line) is rendered twice, in C# and in JavaScript, and the two differ for an untitled item (`(untitled)` against the shown text `Untitled`).
 - Fix: let the browser script return rows (depth, text, edited) and format them with one C# renderer in `tests/support`, used by both projects.
 - Effort: M. Protected: yes. Known in kind (2026-11-26-clean-code.md, S4; 2026-11-29-item-10-sweep.md, S5: two renderers of one text format).
+- Done: 2026-12-05, `OutlineText` in `tests/support/ThoughtTree.Testing` renders the outline text for `Device`, the UI `Phone` (the browser script returns depth, title and edited) and `Texts.TutorialFollowedBy`; an untitled line reads "(untitled)" in both.
 
 **S7 · `Client.App.Specs/Support/Phone.cs:7`, `Client.Specs/Support/Phone.cs:7`**
 - What: two helpers named `Phone`: one drives `OutlineScreen` with no form factor, the other a phone-sized browser.
 - Fix: `Device` for the application-layer helper (the glossary term, and the type AGENTS.md section 4a uses); `Phone` stays for the browser.
 - Effort: S. Protected: yes.
+- Done: 2026-12-05, the application-layer helper is `Device`; `Phone` stays for the browser.
 
 ## Harness
 
@@ -170,12 +177,13 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 - What: the browser-install loop is written twice, with `--with-deps` only in CI; `BrowserFixture.cs` is as reusable as `StaticSiteHost.cs` but only the latter is in `eng/reusable-setup.txt`.
 - Fix: one `eng/install-browsers.sh` called by both (flag by parameter), listed in `eng/reusable-setup.txt` together with `BrowserFixture.cs` once it no longer names `Phone`.
 - Effort: S. Protected: no.
-- Done in part: 2026-12-05, `eng/install-browsers.sh` (arguments go to `playwright install`, `--with-deps` in CI) is called by `checks.yml` and `eng/branch-check.sh` and listed in `eng/reusable-setup.txt`. `BrowserFixture.cs` still names `Phone` and is protected; it is listed once S7 is decided.
+- Done: 2026-12-05, `eng/install-browsers.sh` (arguments go to `playwright install`, `--with-deps` in CI) is called by `checks.yml` and `eng/branch-check.sh` and listed in `eng/reusable-setup.txt`. `BrowserFixture.cs` no longer names `Phone` (it gives a browser context and the site address) and is listed since S7 (2026-12-05).
 
 **H2 · `tests/specify/ThoughtTree.Client.Specs/Support/Phone.cs:21, 79-93`**
 - What: two filters for one concern: failed responses are recorded except under `/_framework/dotnet-browser-tools/`, and console errors are recorded except those starting "Failed to load resource" (which hides every failed load, not only the debug tools).
 - Fix: drop the console text filter and keep the URL filter, or name both after what they let through.
 - Effort: S. Protected: yes.
+- Done: 2026-12-05, one filter, by URL: failed responses and console errors from `/_framework/dotnet-browser-tools/` are let through (`IsFromToolsOfDebugBuilds`), every other console error is recorded.
 
 ## Overlap with earlier reviews
 
@@ -187,6 +195,7 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 
 ## Decisions after the review
 
+- Owner, 2026-12-05: the protected findings S1 to S7, H2 and the spec part of U2 are approved as proposed (worker's card 1 (a), ADR-035); with them the two rules for AGENTS.md section 4a that "Overlap with earlier reviews" proposes for S2 and S6.
 - Owner, 2026-12-05 (asked by the worker on item 1): Backspace in the erased title of an existing item at the top level does nothing, as built; D-3's removal of the empty line applies to new empty lines only (D-100 keeps the item).
 
 ## Decision cards for the owner

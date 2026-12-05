@@ -121,6 +121,8 @@ public class Device { /* AddItem, Archive, Undo, Tree, Log */ }
 - One behaviour per scenario; the title states it. Steps read Given, When, Then, with "And" for more of the same kind.
 - Assert outcomes the user or the log shows, not how the code gets there; no mocks of Domain internals.
 - No UI test ids in Domain or application specs; they belong only to UI tests: UI specs under `Client.Specs`, component rules under `Client.Rules` and end-to-end tests [architecture.md section 8].
+- Put a scenario in the class named after what its When step does (review 2026-12-05, S2).
+- A test text format has one renderer, in `tests/support`; a second project reuses it (review 2026-12-05, S6).
 - Add specs freely; never edit or delete an existing spec without the owner's approval [ADR-035, ADR-054].
 - Time, ids and randomness come from the fakes [ADR-034]; a spec is deterministic.
 
