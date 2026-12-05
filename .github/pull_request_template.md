@@ -28,7 +28,7 @@
 - [ ] Terms used as defined in the Terms section of `docs/ux-concept.md`
 - [ ] Design tokens only: no raw colours or sizes in components
 - [ ] Sketch linked (stored in `docs/ux/sketches/`, linked from its UX decision, e.g. D-46, D-47)
-- [ ] Screenshots attached from the UI specifications: phone and tablet, light and dark
+- [ ] Screenshots attached from the UI specifications: phone and tablet, light and dark; until the specifications make them, the preview link stands in (ADR-093)
 - [ ] Link to this pull request's preview address (Azure Static Web Apps, ADR-047)
 - [ ] Keyboard paths covered; accessible names, roles and live-region announcements checked by specs and component rules
 
