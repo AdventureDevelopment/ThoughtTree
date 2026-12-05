@@ -1,0 +1,2199 @@
+{
+ "spike": 3,
+ "device": "Samsung Tablet (tablet, on-device runner, no adb)",
+ "browser": "firefox",
+ "browserVersion": "160.0",
+ "build": "aot",
+ "throttle": 1,
+ "gitCommit": "48aa2b25c6b2c67e875eb13b73726293cd5a65f3",
+ "os": "unknown",
+ "machine": {
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "deviceMemory": null,
+  "hardwareConcurrency": 8,
+  "privateModeLikely": false,
+  "kind": "tablet"
+ },
+ "runProtocol": "on-device runner: warm page loads (normal reload), one warm-up round, then rounds with the seven scenarios in seeded order; no CPU throttling",
+ "setup": {
+  "scenario": "setup",
+  "build": "aot",
+  "generatorChecksumOk": true,
+  "support": {
+   "ed25519": {
+    "supported": true,
+    "signatureBytes": 64,
+    "publicKeyBytes": 32
+   },
+   "p256": {
+    "supported": true,
+    "signatureBytes": 64,
+    "publicKeyBytes": 65
+   }
+  },
+  "events": 100000,
+  "blobs": 72496,
+  "devices": 3,
+  "sizes": {
+   "L1": {
+    "blocks": 100,
+    "lines": 100000,
+    "plainBytes": 52716016,
+    "storedBytes": 53578480
+   },
+   "L3e": {
+    "blocks": 100,
+    "lines": 100000,
+    "plainBytes": 42114118,
+    "storedBytes": 42601200
+   },
+   "L3c": {
+    "blocks": 100,
+    "lines": 72496,
+    "plainBytes": 13936714,
+    "storedBytes": 14732016
+   },
+   "Ee": {
+    "blocks": 100,
+    "lines": 100000,
+    "plainBytes": 49014518,
+    "storedBytes": 49253104
+   },
+   "Ec": {
+    "blocks": 100,
+    "lines": 72496,
+    "plainBytes": 18939338,
+    "storedBytes": 19679984
+   },
+   "Pe": {
+    "blocks": 100,
+    "lines": 100000,
+    "plainBytes": 49014518,
+    "storedBytes": 49253104
+   },
+   "Pc": {
+    "blocks": 100,
+    "lines": 72496,
+    "plainBytes": 18939338,
+    "storedBytes": 19679984
+   }
+  },
+  "appReadyMs": 5033,
+  "phases": {
+   "generateMs": 2500,
+   "setupSerializeMs": 7605
+  },
+  "jsPhases": {
+   "openMs": 92,
+   "setupKeysMs": 53,
+   "setupSigned.ed25519": 172496,
+   "setupSigned.p256": 172496,
+   "setupSignMs": 32841,
+   "setupEncryptMs": 501,
+   "setupWriteMs": 8142
+  },
+  "storage": {
+   "usage": 251299560,
+   "quota": 25900875776,
+   "usageDetails": null
+  },
+  "environment": {
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+   "deviceMemory": null,
+   "hardwareConcurrency": 8,
+   "serviceWorkerAvailable": true
+  },
+  "dotnetVersion": ".NET 11.0.0"
+ },
+ "series": [
+  {
+   "scenario": "capability",
+   "samples": [
+    {
+     "scenario": "capability",
+     "build": "aot",
+     "capability": {
+      "ed25519": {
+       "generateMs": 5,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 32,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 195,
+       "verifyUsPerOp": 168,
+       "verifyParallelUsPerOp": 80,
+       "allVerified": true,
+       "supported": true
+      },
+      "p256": {
+       "generateMs": 3,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 65,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 221,
+       "verifyUsPerOp": 334,
+       "verifyParallelUsPerOp": 174,
+       "allVerified": true,
+       "supported": true
+      }
+     },
+     "appReadyMs": 2020,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 9
+     },
+     "storage": {
+      "usage": 250978304,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "capability",
+     "build": "aot",
+     "capability": {
+      "ed25519": {
+       "generateMs": 10,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 32,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 586,
+       "verifyUsPerOp": 352,
+       "verifyParallelUsPerOp": 118,
+       "allVerified": true,
+       "supported": true
+      },
+      "p256": {
+       "generateMs": 6,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 65,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 470,
+       "verifyUsPerOp": 848,
+       "verifyParallelUsPerOp": 343,
+       "allVerified": true,
+       "supported": true
+      }
+     },
+     "appReadyMs": 5820,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 34
+     },
+     "storage": {
+      "usage": 250978304,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "capability",
+     "build": "aot",
+     "capability": {
+      "ed25519": {
+       "generateMs": 5,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 32,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 194,
+       "verifyUsPerOp": 319,
+       "verifyParallelUsPerOp": 93,
+       "allVerified": true,
+       "supported": true
+      },
+      "p256": {
+       "generateMs": 3,
+       "privateExtractable": false,
+       "publicExtractable": true,
+       "privateExportRefused": {
+        "pkcs8": "InvalidAccessError",
+        "jwk": "InvalidAccessError"
+       },
+       "publicKeyBytes": 65,
+       "storedPairs": 3,
+       "storedKeyExtractable": false,
+       "signatureBytes": 64,
+       "storedKeySignsAfterReload": true,
+       "tamperedRejected": true,
+       "signUsPerOp": 204,
+       "verifyUsPerOp": 347,
+       "verifyParallelUsPerOp": 178,
+       "allVerified": true,
+       "supported": true
+      }
+     },
+     "appReadyMs": 2190,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 3
+     },
+     "storage": {
+      "usage": 251015168,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 3,
+     "median": 2190,
+     "p95": 5820,
+     "min": 2020,
+     "max": 5820
+    },
+    "capability.ed25519.generateMs": {
+     "n": 3,
+     "median": 5,
+     "p95": 10,
+     "min": 5,
+     "max": 10
+    },
+    "capability.ed25519.publicKeyBytes": {
+     "n": 3,
+     "median": 32,
+     "p95": 32,
+     "min": 32,
+     "max": 32
+    },
+    "capability.ed25519.signUsPerOp": {
+     "n": 3,
+     "median": 195,
+     "p95": 586,
+     "min": 194,
+     "max": 586
+    },
+    "capability.ed25519.signatureBytes": {
+     "n": 3,
+     "median": 64,
+     "p95": 64,
+     "min": 64,
+     "max": 64
+    },
+    "capability.ed25519.storedPairs": {
+     "n": 3,
+     "median": 3,
+     "p95": 3,
+     "min": 3,
+     "max": 3
+    },
+    "capability.ed25519.verifyParallelUsPerOp": {
+     "n": 3,
+     "median": 93,
+     "p95": 118,
+     "min": 80,
+     "max": 118
+    },
+    "capability.ed25519.verifyUsPerOp": {
+     "n": 3,
+     "median": 319,
+     "p95": 352,
+     "min": 168,
+     "max": 352
+    },
+    "capability.p256.generateMs": {
+     "n": 3,
+     "median": 3,
+     "p95": 6,
+     "min": 3,
+     "max": 6
+    },
+    "capability.p256.publicKeyBytes": {
+     "n": 3,
+     "median": 65,
+     "p95": 65,
+     "min": 65,
+     "max": 65
+    },
+    "capability.p256.signUsPerOp": {
+     "n": 3,
+     "median": 221,
+     "p95": 470,
+     "min": 204,
+     "max": 470
+    },
+    "capability.p256.signatureBytes": {
+     "n": 3,
+     "median": 64,
+     "p95": 64,
+     "min": 64,
+     "max": 64
+    },
+    "capability.p256.storedPairs": {
+     "n": 3,
+     "median": 3,
+     "p95": 3,
+     "min": 3,
+     "max": 3
+    },
+    "capability.p256.verifyParallelUsPerOp": {
+     "n": 3,
+     "median": 178,
+     "p95": 343,
+     "min": 174,
+     "max": 343
+    },
+    "capability.p256.verifyUsPerOp": {
+     "n": 3,
+     "median": 347,
+     "p95": 848,
+     "min": 334,
+     "max": 848
+    },
+    "environment.hardwareConcurrency": {
+     "n": 3,
+     "median": 8,
+     "p95": 8,
+     "min": 8,
+     "max": 8
+    },
+    "jsPhases.openMs": {
+     "n": 3,
+     "median": 9,
+     "p95": 34,
+     "min": 3,
+     "max": 34
+    },
+    "storage.quota": {
+     "n": 3,
+     "median": 25900875776,
+     "p95": 25900875776,
+     "min": 25900875776,
+     "max": 25900875776
+    },
+    "storage.usage": {
+     "n": 3,
+     "median": 250978304,
+     "p95": 251015168,
+     "min": 250978304,
+     "max": 251015168
+    }
+   }
+  },
+  {
+   "scenario": "replay1",
+   "samples": [
+    {
+     "scenario": "replay1",
+     "build": "aot",
+     "replayMs": 6742,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2337,
+     "phases": {
+      "copyMs": 52,
+      "parseMs": 3998,
+      "applyMs": 456
+     },
+     "jsPhases": {
+      "openMs": 30,
+      "readMs": 1472,
+      "decryptMs": 218,
+      "headerMs": 1,
+      "joinMs": 85
+     },
+     "storage": {
+      "usage": 250970112,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay1",
+     "build": "aot",
+     "replayMs": 3361,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 4176,
+     "phases": {
+      "copyMs": 31,
+      "parseMs": 2284,
+      "applyMs": 259
+     },
+     "jsPhases": {
+      "openMs": 5,
+      "readMs": 619,
+      "decryptMs": 98,
+      "headerMs": 0,
+      "joinMs": 29
+     },
+     "storage": {
+      "usage": 250980352,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay1",
+     "build": "aot",
+     "replayMs": 3733,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2662,
+     "phases": {
+      "copyMs": 35,
+      "parseMs": 2484,
+      "applyMs": 271
+     },
+     "jsPhases": {
+      "openMs": 5,
+      "readMs": 767,
+      "decryptMs": 84,
+      "headerMs": 0,
+      "joinMs": 34
+     },
+     "storage": {
+      "usage": 251000832,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 3,
+     "median": 2662,
+     "p95": 4176,
+     "min": 2337,
+     "max": 4176
+    },
+    "environment.hardwareConcurrency": {
+     "n": 3,
+     "median": 8,
+     "p95": 8,
+     "min": 8,
+     "max": 8
+    },
+    "eventsApplied": {
+     "n": 3,
+     "median": 100000,
+     "p95": 100000,
+     "min": 100000,
+     "max": 100000
+    },
+    "items": {
+     "n": 3,
+     "median": 10000,
+     "p95": 10000,
+     "min": 10000,
+     "max": 10000
+    },
+    "jsPhases.decryptMs": {
+     "n": 3,
+     "median": 98,
+     "p95": 218,
+     "min": 84,
+     "max": 218
+    },
+    "jsPhases.headerMs": {
+     "n": 3,
+     "median": 0,
+     "p95": 1,
+     "min": 0,
+     "max": 1
+    },
+    "jsPhases.joinMs": {
+     "n": 3,
+     "median": 34,
+     "p95": 85,
+     "min": 29,
+     "max": 85
+    },
+    "jsPhases.openMs": {
+     "n": 3,
+     "median": 5,
+     "p95": 30,
+     "min": 5,
+     "max": 30
+    },
+    "jsPhases.readMs": {
+     "n": 3,
+     "median": 767,
+     "p95": 1472,
+     "min": 619,
+     "max": 1472
+    },
+    "memoryAfterTree.wasmMemory": {
+     "n": 3,
+     "median": 173670400,
+     "p95": 173670400,
+     "min": 173670400,
+     "max": 173670400
+    },
+    "phases.applyMs": {
+     "n": 3,
+     "median": 271,
+     "p95": 456,
+     "min": 259,
+     "max": 456
+    },
+    "phases.copyMs": {
+     "n": 3,
+     "median": 35,
+     "p95": 52,
+     "min": 31,
+     "max": 52
+    },
+    "phases.parseMs": {
+     "n": 3,
+     "median": 2484,
+     "p95": 3998,
+     "min": 2284,
+     "max": 3998
+    },
+    "replayMs": {
+     "n": 3,
+     "median": 3733,
+     "p95": 6742,
+     "min": 3361,
+     "max": 6742
+    },
+    "storage.quota": {
+     "n": 3,
+     "median": 25900875776,
+     "p95": 25900875776,
+     "min": 25900875776,
+     "max": 25900875776
+    },
+    "storage.usage": {
+     "n": 3,
+     "median": 250980352,
+     "p95": 251000832,
+     "min": 250970112,
+     "max": 251000832
+    }
+   }
+  },
+  {
+   "scenario": "replay3",
+   "samples": [
+    {
+     "scenario": "replay3",
+     "build": "aot",
+     "replayMs": 4343,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2033,
+     "phases": {
+      "copyMs": 60,
+      "parseMs": 2822,
+      "joinApplyMs": 421
+     },
+     "jsPhases": {
+      "openMs": 5,
+      "readMs": 749,
+      "decryptMs": 115,
+      "headerMs": 1,
+      "joinMs": 47
+     },
+     "storage": {
+      "usage": 250968064,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3",
+     "build": "aot",
+     "replayMs": 3486,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 1598,
+     "phases": {
+      "copyMs": 52,
+      "parseMs": 2364,
+      "joinApplyMs": 374
+     },
+     "jsPhases": {
+      "openMs": 4,
+      "readMs": 540,
+      "decryptMs": 77,
+      "headerMs": 1,
+      "joinMs": 35
+     },
+     "storage": {
+      "usage": 251002880,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3",
+     "build": "aot",
+     "replayMs": 3639,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2226,
+     "phases": {
+      "copyMs": 51,
+      "parseMs": 2425,
+      "joinApplyMs": 364
+     },
+     "jsPhases": {
+      "openMs": 4,
+      "readMs": 603,
+      "decryptMs": 103,
+      "headerMs": 0,
+      "joinMs": 39
+     },
+     "storage": {
+      "usage": 251004928,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 3,
+     "median": 2033,
+     "p95": 2226,
+     "min": 1598,
+     "max": 2226
+    },
+    "environment.hardwareConcurrency": {
+     "n": 3,
+     "median": 8,
+     "p95": 8,
+     "min": 8,
+     "max": 8
+    },
+    "eventsApplied": {
+     "n": 3,
+     "median": 100000,
+     "p95": 100000,
+     "min": 100000,
+     "max": 100000
+    },
+    "items": {
+     "n": 3,
+     "median": 10000,
+     "p95": 10000,
+     "min": 10000,
+     "max": 10000
+    },
+    "jsPhases.decryptMs": {
+     "n": 3,
+     "median": 103,
+     "p95": 115,
+     "min": 77,
+     "max": 115
+    },
+    "jsPhases.headerMs": {
+     "n": 3,
+     "median": 1,
+     "p95": 1,
+     "min": 0,
+     "max": 1
+    },
+    "jsPhases.joinMs": {
+     "n": 3,
+     "median": 39,
+     "p95": 47,
+     "min": 35,
+     "max": 47
+    },
+    "jsPhases.openMs": {
+     "n": 3,
+     "median": 4,
+     "p95": 5,
+     "min": 4,
+     "max": 5
+    },
+    "jsPhases.readMs": {
+     "n": 3,
+     "median": 603,
+     "p95": 749,
+     "min": 540,
+     "max": 749
+    },
+    "memoryAfterTree.wasmMemory": {
+     "n": 3,
+     "median": 173670400,
+     "p95": 173670400,
+     "min": 173670400,
+     "max": 173670400
+    },
+    "phases.copyMs": {
+     "n": 3,
+     "median": 52,
+     "p95": 60,
+     "min": 51,
+     "max": 60
+    },
+    "phases.joinApplyMs": {
+     "n": 3,
+     "median": 374,
+     "p95": 421,
+     "min": 364,
+     "max": 421
+    },
+    "phases.parseMs": {
+     "n": 3,
+     "median": 2425,
+     "p95": 2822,
+     "min": 2364,
+     "max": 2822
+    },
+    "replayMs": {
+     "n": 3,
+     "median": 3639,
+     "p95": 4343,
+     "min": 3486,
+     "max": 4343
+    },
+    "storage.quota": {
+     "n": 3,
+     "median": 25900875776,
+     "p95": 25900875776,
+     "min": 25900875776,
+     "max": 25900875776
+    },
+    "storage.usage": {
+     "n": 3,
+     "median": 251002880,
+     "p95": 251004928,
+     "min": 250968064,
+     "max": 251004928
+    }
+   }
+  },
+  {
+   "scenario": "replay3-ed25519",
+   "samples": [
+    {
+     "scenario": "replay3-ed25519",
+     "build": "aot",
+     "replayMs": 15699,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2916,
+     "phases": {
+      "copyMs": 69,
+      "parseMs": 2439,
+      "joinApplyMs": 347
+     },
+     "jsPhases": {
+      "openMs": 4,
+      "readMs": 666,
+      "decryptMs": 117,
+      "importPublicKeysMs": 3,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 11958,
+      "joinMs": 53
+     },
+     "storage": {
+      "usage": 250959872,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-ed25519",
+     "build": "aot",
+     "replayMs": 38097,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2768,
+     "phases": {
+      "copyMs": 375,
+      "parseMs": 3811,
+      "joinApplyMs": 769
+     },
+     "jsPhases": {
+      "openMs": 8,
+      "readMs": 2754,
+      "decryptMs": 699,
+      "importPublicKeysMs": 9,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 27822,
+      "joinMs": 359
+     },
+     "storage": {
+      "usage": 250976256,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-ed25519",
+     "build": "aot",
+     "replayMs": 16540,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 1864,
+     "phases": {
+      "copyMs": 58,
+      "parseMs": 3093,
+      "joinApplyMs": 337
+     },
+     "jsPhases": {
+      "openMs": 4,
+      "readMs": 685,
+      "decryptMs": 111,
+      "importPublicKeysMs": 5,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 12153,
+      "joinMs": 50
+     },
+     "storage": {
+      "usage": 250990592,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 3,
+     "median": 2768,
+     "p95": 2916,
+     "min": 1864,
+     "max": 2916
+    },
+    "environment.hardwareConcurrency": {
+     "n": 3,
+     "median": 8,
+     "p95": 8,
+     "min": 8,
+     "max": 8
+    },
+    "eventsApplied": {
+     "n": 3,
+     "median": 100000,
+     "p95": 100000,
+     "min": 100000,
+     "max": 100000
+    },
+    "items": {
+     "n": 3,
+     "median": 10000,
+     "p95": 10000,
+     "min": 10000,
+     "max": 10000
+    },
+    "jsPhases.decryptMs": {
+     "n": 3,
+     "median": 117,
+     "p95": 699,
+     "min": 111,
+     "max": 699
+    },
+    "jsPhases.importPublicKeysMs": {
+     "n": 3,
+     "median": 5,
+     "p95": 9,
+     "min": 3,
+     "max": 9
+    },
+    "jsPhases.joinMs": {
+     "n": 3,
+     "median": 53,
+     "p95": 359,
+     "min": 50,
+     "max": 359
+    },
+    "jsPhases.openMs": {
+     "n": 3,
+     "median": 4,
+     "p95": 8,
+     "min": 4,
+     "max": 8
+    },
+    "jsPhases.readMs": {
+     "n": 3,
+     "median": 685,
+     "p95": 2754,
+     "min": 666,
+     "max": 2754
+    },
+    "jsPhases.signaturesChecked": {
+     "n": 3,
+     "median": 172496,
+     "p95": 172496,
+     "min": 172496,
+     "max": 172496
+    },
+    "jsPhases.signaturesFailed": {
+     "n": 3,
+     "median": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "jsPhases.verifyMs": {
+     "n": 3,
+     "median": 12153,
+     "p95": 27822,
+     "min": 11958,
+     "max": 27822
+    },
+    "memoryAfterTree.wasmMemory": {
+     "n": 3,
+     "median": 173670400,
+     "p95": 173670400,
+     "min": 173670400,
+     "max": 173670400
+    },
+    "phases.copyMs": {
+     "n": 3,
+     "median": 69,
+     "p95": 375,
+     "min": 58,
+     "max": 375
+    },
+    "phases.joinApplyMs": {
+     "n": 3,
+     "median": 347,
+     "p95": 769,
+     "min": 337,
+     "max": 769
+    },
+    "phases.parseMs": {
+     "n": 3,
+     "median": 3093,
+     "p95": 3811,
+     "min": 2439,
+     "max": 3811
+    },
+    "replayMs": {
+     "n": 3,
+     "median": 16540,
+     "p95": 38097,
+     "min": 15699,
+     "max": 38097
+    },
+    "storage.quota": {
+     "n": 3,
+     "median": 25900875776,
+     "p95": 25900875776,
+     "min": 25900875776,
+     "max": 25900875776
+    },
+    "storage.usage": {
+     "n": 3,
+     "median": 250976256,
+     "p95": 250990592,
+     "min": 250959872,
+     "max": 250990592
+    }
+   }
+  },
+  {
+   "scenario": "replay3-p256",
+   "samples": [
+    {
+     "scenario": "replay3-p256",
+     "build": "aot",
+     "replayMs": 33862,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 1749,
+     "phases": {
+      "copyMs": 84,
+      "parseMs": 2500,
+      "joinApplyMs": 340
+     },
+     "jsPhases": {
+      "openMs": 3,
+      "readMs": 662,
+      "decryptMs": 167,
+      "importPublicKeysMs": 4,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 29978,
+      "joinMs": 43
+     },
+     "storage": {
+      "usage": 250963968,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-p256",
+     "build": "aot",
+     "replayMs": 33376,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 1621,
+     "phases": {
+      "copyMs": 53,
+      "parseMs": 2462,
+      "joinApplyMs": 375
+     },
+     "jsPhases": {
+      "openMs": 5,
+      "readMs": 697,
+      "decryptMs": 104,
+      "importPublicKeysMs": 3,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 29580,
+      "joinMs": 53
+     },
+     "storage": {
+      "usage": 250988544,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-p256",
+     "build": "aot",
+     "replayMs": 33332,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 1766,
+     "phases": {
+      "copyMs": 62,
+      "parseMs": 2443,
+      "joinApplyMs": 355
+     },
+     "jsPhases": {
+      "openMs": 6,
+      "readMs": 647,
+      "decryptMs": 88,
+      "importPublicKeysMs": 4,
+      "signaturesChecked": 172496,
+      "signaturesFailed": 0,
+      "verifyMs": 29616,
+      "joinMs": 55
+     },
+     "storage": {
+      "usage": 251002880,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 3,
+     "median": 1749,
+     "p95": 1766,
+     "min": 1621,
+     "max": 1766
+    },
+    "environment.hardwareConcurrency": {
+     "n": 3,
+     "median": 8,
+     "p95": 8,
+     "min": 8,
+     "max": 8
+    },
+    "eventsApplied": {
+     "n": 3,
+     "median": 100000,
+     "p95": 100000,
+     "min": 100000,
+     "max": 100000
+    },
+    "items": {
+     "n": 3,
+     "median": 10000,
+     "p95": 10000,
+     "min": 10000,
+     "max": 10000
+    },
+    "jsPhases.decryptMs": {
+     "n": 3,
+     "median": 104,
+     "p95": 167,
+     "min": 88,
+     "max": 167
+    },
+    "jsPhases.importPublicKeysMs": {
+     "n": 3,
+     "median": 4,
+     "p95": 4,
+     "min": 3,
+     "max": 4
+    },
+    "jsPhases.joinMs": {
+     "n": 3,
+     "median": 53,
+     "p95": 55,
+     "min": 43,
+     "max": 55
+    },
+    "jsPhases.openMs": {
+     "n": 3,
+     "median": 5,
+     "p95": 6,
+     "min": 3,
+     "max": 6
+    },
+    "jsPhases.readMs": {
+     "n": 3,
+     "median": 662,
+     "p95": 697,
+     "min": 647,
+     "max": 697
+    },
+    "jsPhases.signaturesChecked": {
+     "n": 3,
+     "median": 172496,
+     "p95": 172496,
+     "min": 172496,
+     "max": 172496
+    },
+    "jsPhases.signaturesFailed": {
+     "n": 3,
+     "median": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "jsPhases.verifyMs": {
+     "n": 3,
+     "median": 29616,
+     "p95": 29978,
+     "min": 29580,
+     "max": 29978
+    },
+    "memoryAfterTree.wasmMemory": {
+     "n": 3,
+     "median": 173670400,
+     "p95": 173670400,
+     "min": 173670400,
+     "max": 173670400
+    },
+    "phases.copyMs": {
+     "n": 3,
+     "median": 62,
+     "p95": 84,
+     "min": 53,
+     "max": 84
+    },
+    "phases.joinApplyMs": {
+     "n": 3,
+     "median": 355,
+     "p95": 375,
+     "min": 340,
+     "max": 375
+    },
+    "phases.parseMs": {
+     "n": 3,
+     "median": 2462,
+     "p95": 2500,
+     "min": 2443,
+     "max": 2500
+    },
+    "replayMs": {
+     "n": 3,
+     "median": 33376,
+     "p95": 33862,
+     "min": 33332,
+     "max": 33862
+    },
+    "storage.quota": {
+     "n": 3,
+     "median": 25900875776,
+     "p95": 25900875776,
+     "min": 25900875776,
+     "max": 25900875776
+    },
+    "storage.usage": {
+     "n": 3,
+     "median": 250988544,
+     "p95": 251002880,
+     "min": 250963968,
+     "max": 251002880
+    }
+   }
+  },
+  {
+   "scenario": "replay3-unchecked",
+   "samples": [
+    {
+     "scenario": "replay3-unchecked",
+     "build": "aot",
+     "replayMs": 4011,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2564,
+     "phases": {
+      "copyMs": 73,
+      "parseMs": 2507,
+      "joinApplyMs": 384
+     },
+     "jsPhases": {
+      "openMs": 4,
+      "readMs": 745,
+      "decryptMs": 158,
+      "signaturesChecked": 0,
+      "signaturesFailed": 0,
+      "headerMs": 2,
+      "joinMs": 76
+     },
+     "storage": {
+      "usage": 250966016,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-unchecked",
+     "build": "aot",
+     "replayMs": 3534,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2711,
+     "phases": {
+      "copyMs": 46,
+      "parseMs": 2335,
+      "joinApplyMs": 342
+     },
+     "jsPhases": {
+      "openMs": 5,
+      "readMs": 622,
+      "decryptMs": 120,
+      "signaturesChecked": 0,
+      "signaturesFailed": 0,
+      "headerMs": 2,
+      "joinMs": 31
+     },
+     "storage": {
+      "usage": 250984448,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "replay3-unchecked",
+     "build": "aot",
+     "replayMs": 4183,
+     "items": 10000,
+     "eventsApplied": 100000,
+     "memoryAfterTree": {
+      "wasmMemory": 173670400
+     },
+     "checksumOk": true,
+     "appReadyMs": 2533,
+     "phases": {
+      "copyMs": 51,
+      "parseMs": 2735,
+      "joinApplyMs": 394
+     },
+     "jsPhases": {
+      "openMs": 2,
+      "readMs": 768,
+      "decryptMs": 152,
+      "signaturesChecked": 0,
+      "signaturesFailed": 0,
+      "headerMs": 2,
+      "joinMs": 33
+     },
+     "storage": {
+      "usage": 250996736,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 3,
+     "median": 2564,
+     "p95": 2711,
+     "min": 2533,
+     "max": 2711
+    },
+    "environment.hardwareConcurrency": {
+     "n": 3,
+     "median": 8,
+     "p95": 8,
+     "min": 8,
+     "max": 8
+    },
+    "eventsApplied": {
+     "n": 3,
+     "median": 100000,
+     "p95": 100000,
+     "min": 100000,
+     "max": 100000
+    },
+    "items": {
+     "n": 3,
+     "median": 10000,
+     "p95": 10000,
+     "min": 10000,
+     "max": 10000
+    },
+    "jsPhases.decryptMs": {
+     "n": 3,
+     "median": 152,
+     "p95": 158,
+     "min": 120,
+     "max": 158
+    },
+    "jsPhases.headerMs": {
+     "n": 3,
+     "median": 2,
+     "p95": 2,
+     "min": 2,
+     "max": 2
+    },
+    "jsPhases.joinMs": {
+     "n": 3,
+     "median": 33,
+     "p95": 76,
+     "min": 31,
+     "max": 76
+    },
+    "jsPhases.openMs": {
+     "n": 3,
+     "median": 4,
+     "p95": 5,
+     "min": 2,
+     "max": 5
+    },
+    "jsPhases.readMs": {
+     "n": 3,
+     "median": 745,
+     "p95": 768,
+     "min": 622,
+     "max": 768
+    },
+    "jsPhases.signaturesChecked": {
+     "n": 3,
+     "median": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "jsPhases.signaturesFailed": {
+     "n": 3,
+     "median": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "memoryAfterTree.wasmMemory": {
+     "n": 3,
+     "median": 173670400,
+     "p95": 173670400,
+     "min": 173670400,
+     "max": 173670400
+    },
+    "phases.copyMs": {
+     "n": 3,
+     "median": 51,
+     "p95": 73,
+     "min": 46,
+     "max": 73
+    },
+    "phases.joinApplyMs": {
+     "n": 3,
+     "median": 384,
+     "p95": 394,
+     "min": 342,
+     "max": 394
+    },
+    "phases.parseMs": {
+     "n": 3,
+     "median": 2507,
+     "p95": 2735,
+     "min": 2335,
+     "max": 2735
+    },
+    "replayMs": {
+     "n": 3,
+     "median": 4011,
+     "p95": 4183,
+     "min": 3534,
+     "max": 4183
+    },
+    "storage.quota": {
+     "n": 3,
+     "median": 25900875776,
+     "p95": 25900875776,
+     "min": 25900875776,
+     "max": 25900875776
+    },
+    "storage.usage": {
+     "n": 3,
+     "median": 250984448,
+     "p95": 250996736,
+     "min": 250966016,
+     "max": 250996736
+    }
+   }
+  },
+  {
+   "scenario": "sync",
+   "samples": [
+    {
+     "scenario": "sync",
+     "build": "aot",
+     "sync": {
+      "none": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 931045,
+       "paddedBytes": 805120,
+       "crossedBucket": 0,
+       "serializeMs": 83,
+       "signMs": 0,
+       "encryptMs": 81,
+       "storeMs": 1279,
+       "blockMs": 17,
+       "savedMs": 1400
+      },
+      "ed25519": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 82,
+       "signMs": 199,
+       "encryptMs": 85,
+       "storeMs": 982,
+       "blockMs": 13,
+       "savedMs": 1428,
+       "receiveVerifyMs": 132
+      },
+      "p256": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 71,
+       "signMs": 197,
+       "encryptMs": 75,
+       "storeMs": 1072,
+       "blockMs": 12,
+       "savedMs": 1420,
+       "receiveVerifyMs": 307
+      }
+     },
+     "syncRounds": 5,
+     "appReadyMs": 7294,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 80,
+      "readMs": 79,
+      "decryptMs": 34,
+      "headerMs": 1,
+      "joinMs": 3,
+      "importPublicKeysMs": 17
+     },
+     "storage": {
+      "usage": 255436800,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "sync",
+     "build": "aot",
+     "sync": {
+      "none": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 931045,
+       "paddedBytes": 805120,
+       "crossedBucket": 0,
+       "serializeMs": 54,
+       "signMs": 0,
+       "encryptMs": 66,
+       "storeMs": 1003,
+       "blockMs": 9,
+       "savedMs": 1121
+      },
+      "ed25519": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 55,
+       "signMs": 145,
+       "encryptMs": 66,
+       "storeMs": 759,
+       "blockMs": 9,
+       "savedMs": 1015,
+       "receiveVerifyMs": 119
+      },
+      "p256": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 54,
+       "signMs": 159,
+       "encryptMs": 65,
+       "storeMs": 834,
+       "blockMs": 10,
+       "savedMs": 1115,
+       "receiveVerifyMs": 285
+      }
+     },
+     "syncRounds": 5,
+     "appReadyMs": 1703,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 4,
+      "readMs": 24,
+      "decryptMs": 1,
+      "headerMs": 0,
+      "joinMs": 1,
+      "importPublicKeysMs": 20
+     },
+     "storage": {
+      "usage": 255447040,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    },
+    {
+     "scenario": "sync",
+     "build": "aot",
+     "sync": {
+      "none": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 931045,
+       "paddedBytes": 805120,
+       "crossedBucket": 0,
+       "serializeMs": 57,
+       "signMs": 0,
+       "encryptMs": 73,
+       "storeMs": 840,
+       "blockMs": 9,
+       "savedMs": 951
+      },
+      "ed25519": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 61,
+       "signMs": 148,
+       "encryptMs": 70,
+       "storeMs": 746,
+       "blockMs": 9,
+       "savedMs": 1025,
+       "receiveVerifyMs": 121
+      },
+      "p256": {
+       "events": 1000,
+       "blobs": 725,
+       "wireBytes": 957925,
+       "paddedBytes": 832000,
+       "crossedBucket": 52,
+       "receiveVerified": true,
+       "serializeMs": 57,
+       "signMs": 172,
+       "encryptMs": 68,
+       "storeMs": 749,
+       "blockMs": 10,
+       "savedMs": 1051,
+       "receiveVerifyMs": 283
+      }
+     },
+     "syncRounds": 5,
+     "appReadyMs": 1735,
+     "phases": {},
+     "jsPhases": {
+      "openMs": 5,
+      "readMs": 24,
+      "decryptMs": 1,
+      "headerMs": 0,
+      "joinMs": 1,
+      "importPublicKeysMs": 8
+     },
+     "storage": {
+      "usage": 255457280,
+      "quota": 25900875776,
+      "usageDetails": null
+     },
+     "environment": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+      "deviceMemory": null,
+      "hardwareConcurrency": 8,
+      "serviceWorkerAvailable": true
+     },
+     "dotnetVersion": ".NET 11.0.0"
+    }
+   ],
+   "summary": {
+    "appReadyMs": {
+     "n": 3,
+     "median": 1735,
+     "p95": 7294,
+     "min": 1703,
+     "max": 7294
+    },
+    "environment.hardwareConcurrency": {
+     "n": 3,
+     "median": 8,
+     "p95": 8,
+     "min": 8,
+     "max": 8
+    },
+    "jsPhases.decryptMs": {
+     "n": 3,
+     "median": 1,
+     "p95": 34,
+     "min": 1,
+     "max": 34
+    },
+    "jsPhases.headerMs": {
+     "n": 3,
+     "median": 0,
+     "p95": 1,
+     "min": 0,
+     "max": 1
+    },
+    "jsPhases.importPublicKeysMs": {
+     "n": 3,
+     "median": 17,
+     "p95": 20,
+     "min": 8,
+     "max": 20
+    },
+    "jsPhases.joinMs": {
+     "n": 3,
+     "median": 1,
+     "p95": 3,
+     "min": 1,
+     "max": 3
+    },
+    "jsPhases.openMs": {
+     "n": 3,
+     "median": 5,
+     "p95": 80,
+     "min": 4,
+     "max": 80
+    },
+    "jsPhases.readMs": {
+     "n": 3,
+     "median": 24,
+     "p95": 79,
+     "min": 24,
+     "max": 79
+    },
+    "storage.quota": {
+     "n": 3,
+     "median": 25900875776,
+     "p95": 25900875776,
+     "min": 25900875776,
+     "max": 25900875776
+    },
+    "storage.usage": {
+     "n": 3,
+     "median": 255447040,
+     "p95": 255457280,
+     "min": 255436800,
+     "max": 255457280
+    },
+    "sync.ed25519.blobs": {
+     "n": 3,
+     "median": 725,
+     "p95": 725,
+     "min": 725,
+     "max": 725
+    },
+    "sync.ed25519.blockMs": {
+     "n": 3,
+     "median": 9,
+     "p95": 13,
+     "min": 9,
+     "max": 13
+    },
+    "sync.ed25519.crossedBucket": {
+     "n": 3,
+     "median": 52,
+     "p95": 52,
+     "min": 52,
+     "max": 52
+    },
+    "sync.ed25519.encryptMs": {
+     "n": 3,
+     "median": 70,
+     "p95": 85,
+     "min": 66,
+     "max": 85
+    },
+    "sync.ed25519.events": {
+     "n": 3,
+     "median": 1000,
+     "p95": 1000,
+     "min": 1000,
+     "max": 1000
+    },
+    "sync.ed25519.paddedBytes": {
+     "n": 3,
+     "median": 832000,
+     "p95": 832000,
+     "min": 832000,
+     "max": 832000
+    },
+    "sync.ed25519.receiveVerifyMs": {
+     "n": 3,
+     "median": 121,
+     "p95": 132,
+     "min": 119,
+     "max": 132
+    },
+    "sync.ed25519.savedMs": {
+     "n": 3,
+     "median": 1025,
+     "p95": 1428,
+     "min": 1015,
+     "max": 1428
+    },
+    "sync.ed25519.serializeMs": {
+     "n": 3,
+     "median": 61,
+     "p95": 82,
+     "min": 55,
+     "max": 82
+    },
+    "sync.ed25519.signMs": {
+     "n": 3,
+     "median": 148,
+     "p95": 199,
+     "min": 145,
+     "max": 199
+    },
+    "sync.ed25519.storeMs": {
+     "n": 3,
+     "median": 759,
+     "p95": 982,
+     "min": 746,
+     "max": 982
+    },
+    "sync.ed25519.wireBytes": {
+     "n": 3,
+     "median": 957925,
+     "p95": 957925,
+     "min": 957925,
+     "max": 957925
+    },
+    "sync.none.blobs": {
+     "n": 3,
+     "median": 725,
+     "p95": 725,
+     "min": 725,
+     "max": 725
+    },
+    "sync.none.blockMs": {
+     "n": 3,
+     "median": 9,
+     "p95": 17,
+     "min": 9,
+     "max": 17
+    },
+    "sync.none.crossedBucket": {
+     "n": 3,
+     "median": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "sync.none.encryptMs": {
+     "n": 3,
+     "median": 73,
+     "p95": 81,
+     "min": 66,
+     "max": 81
+    },
+    "sync.none.events": {
+     "n": 3,
+     "median": 1000,
+     "p95": 1000,
+     "min": 1000,
+     "max": 1000
+    },
+    "sync.none.paddedBytes": {
+     "n": 3,
+     "median": 805120,
+     "p95": 805120,
+     "min": 805120,
+     "max": 805120
+    },
+    "sync.none.savedMs": {
+     "n": 3,
+     "median": 1121,
+     "p95": 1400,
+     "min": 951,
+     "max": 1400
+    },
+    "sync.none.serializeMs": {
+     "n": 3,
+     "median": 57,
+     "p95": 83,
+     "min": 54,
+     "max": 83
+    },
+    "sync.none.signMs": {
+     "n": 3,
+     "median": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "sync.none.storeMs": {
+     "n": 3,
+     "median": 1003,
+     "p95": 1279,
+     "min": 840,
+     "max": 1279
+    },
+    "sync.none.wireBytes": {
+     "n": 3,
+     "median": 931045,
+     "p95": 931045,
+     "min": 931045,
+     "max": 931045
+    },
+    "sync.p256.blobs": {
+     "n": 3,
+     "median": 725,
+     "p95": 725,
+     "min": 725,
+     "max": 725
+    },
+    "sync.p256.blockMs": {
+     "n": 3,
+     "median": 10,
+     "p95": 12,
+     "min": 10,
+     "max": 12
+    },
+    "sync.p256.crossedBucket": {
+     "n": 3,
+     "median": 52,
+     "p95": 52,
+     "min": 52,
+     "max": 52
+    },
+    "sync.p256.encryptMs": {
+     "n": 3,
+     "median": 68,
+     "p95": 75,
+     "min": 65,
+     "max": 75
+    },
+    "sync.p256.events": {
+     "n": 3,
+     "median": 1000,
+     "p95": 1000,
+     "min": 1000,
+     "max": 1000
+    },
+    "sync.p256.paddedBytes": {
+     "n": 3,
+     "median": 832000,
+     "p95": 832000,
+     "min": 832000,
+     "max": 832000
+    },
+    "sync.p256.receiveVerifyMs": {
+     "n": 3,
+     "median": 285,
+     "p95": 307,
+     "min": 283,
+     "max": 307
+    },
+    "sync.p256.savedMs": {
+     "n": 3,
+     "median": 1115,
+     "p95": 1420,
+     "min": 1051,
+     "max": 1420
+    },
+    "sync.p256.serializeMs": {
+     "n": 3,
+     "median": 57,
+     "p95": 71,
+     "min": 54,
+     "max": 71
+    },
+    "sync.p256.signMs": {
+     "n": 3,
+     "median": 172,
+     "p95": 197,
+     "min": 159,
+     "max": 197
+    },
+    "sync.p256.storeMs": {
+     "n": 3,
+     "median": 834,
+     "p95": 1072,
+     "min": 749,
+     "max": 1072
+    },
+    "sync.p256.wireBytes": {
+     "n": 3,
+     "median": 957925,
+     "p95": 957925,
+     "min": 957925,
+     "max": 957925
+    },
+    "syncRounds": {
+     "n": 3,
+     "median": 5,
+     "p95": 5,
+     "min": 5,
+     "max": 5
+    }
+   }
+  }
+ ]
+}

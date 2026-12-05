@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- AOT by default: the owner chose AOT for release 1 (architecture.md, "Blazor AOT compilation and spike"). -->
+    <SpikeBuild Condition="'$(SpikeBuild)' == ''">aot</SpikeBuild>
+    <RunAOTCompilation Condition="'$(SpikeBuild)' == 'aot'">true</RunAOTCompilation>
+    <PublishTrimmed>true</PublishTrimmed>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="SpikeBuild" Value="$(SpikeBuild)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Reuses spike 1 (events, random source, dataset generator) and spike 2 (content blobs, projection) unchanged. -->
+    <ProjectReference Include="../../spike-1/SpikeCore/SpikeCore.csproj" />
+    <Compile Include="../../spike-1/DatasetGenerator/EventLogBuilder.cs" Link="Generator/EventLogBuilder.cs" />
+    <Compile Include="../../spike-1/DatasetGenerator/TextSource.cs" Link="Generator/TextSource.cs" />
+    <Compile Include="../../spike-2/Spike2App/ContentModel.cs" Link="Spike2/ContentModel.cs" />
+    <Compile Include="../../spike-2/Spike2App/ContentProjection.cs" Link="Spike2/ContentProjection.cs" />
+  </ItemGroup>
+
+</Project>
