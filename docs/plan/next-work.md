@@ -23,7 +23,7 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    which publishes the device site (report section 5), stays open until then. Then settle the open decision "Identity
    and signed events" (`docs/architecture.md` section 9), with the open check of the owner's note of 2026-12-04 there
    (Web Crypto offering ML-KEM or ML-DSA), in one `Proposed` ADR, with the glossary entries of G1
-   (`docs/reviews/2026-11-30-spike-3-docs.md`).
+   and the condition of card A (`docs/reviews/2026-11-30-spike-3-docs.md`).
 6. **Rest of the clean-code review** (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done except
    H1, which waits for "Decide where doc comments stay". Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one
    public type per file), H4 (spec conventions as a rule); each sets a convention, so the owner answers its questions
