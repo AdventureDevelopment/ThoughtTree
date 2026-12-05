@@ -6,7 +6,8 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
 (AGENTS.md section 4).
 
 1. **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7.
-2. **Slice 3: encrypt local data** (owner, 2026-12-05): step 4 of decision 7.
+2. **Slice 3: encrypt local data** (owner, 2026-12-05): steps 3 and 4 of decision 7; needs the payload wrapper of
+   step 2a (item 8, "Rest of foundation step 2a") and the padding of step 3 named there.
 3. **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
    section 5), since every installed app there runs on WebKit. Before release 1 fixes the stored formats; a result
    outside the decision rule reopens ADR-091.
@@ -16,7 +17,7 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
    which publishes the device site (report section 5), stays open until then. Then settle the open decision "Identity
    and signed events" (`docs/architecture.md` section 9), with the open check of the owner's note of 2026-12-04 there
    (Web Crypto offering ML-KEM or ML-DSA), in one `Proposed` ADR, with the glossary entries of G1
-   (`docs/reviews/2026-11-30-spike-3-docs.md`).
+   and the condition of card A (`docs/reviews/2026-11-30-spike-3-docs.md`).
 5. **Rest of the clean-code review** (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done except
    H1, which waits for "Decide where doc comments stay". Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one
    public type per file), H4 (spec conventions as a rule, with the extension that `docs/reviews/2026-12-05-slice-1-outline.md` proposes for S3); each sets a convention, so the owner answers its questions
