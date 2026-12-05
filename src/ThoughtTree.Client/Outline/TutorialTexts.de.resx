@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Tree" xml:space="preserve"><value>👋 Willkommen
+  ThoughtTree fängt einen Gedanken ein, sobald er kommt
+  Dann kann er zu etwas mit Struktur wachsen: einem Projekt, einem Thema, einer Idee, einer Vision
+  Dieser Baum erklärt sich selbst. Probier alles darin aus.
+  Tippe eine Zeile einmal an, um sie auszuwählen, und noch einmal, um sie zu ändern
+  In dieser frühen Version wird noch nichts gespeichert. Wenn du die Seite neu lädst, beginnt alles wieder hier.
+✍️ Gedanken beim Schreiben formen
+  Warum: Ein Gedanke kommt oft mit anderen. Schreib sie auf, wie sie kommen, und gib ihnen dabei eine Form.
+  Hier hinzufügen beginnt eine neue Zeile unter der ausgewählten
+  Enter beginnt die nächste Zeile
+  Einrücken stellt eine Zeile unter die Zeile darüber
+    So wie diese Zeile
+  Ausrücken holt sie wieder heraus
+  Nach oben und Nach unten ändern die Reihenfolge
+  Fertig beendet das Schreiben
+✨ Bereit?
+  Deine eigenen Gedanken warten darauf, festgehalten zu werden: Wähle eine Zeile und tippe auf Hier hinzufügen
+  Noch nicht? Lass dir Zeit. Dieses Tutorial bleibt, solange du willst.</value></data>
+</root>

@@ -7,7 +7,7 @@
 <PageTitle>ThoughtTree</PageTitle>
 
 <div class="screen">
-    <ul class="outline" aria-label="@this.Texts["Outline"]">
+    <ul class="outline" data-testid="@TestIds.Outline" aria-label="@this.Texts["Outline"]">
         @foreach (var row in this.Screen.Rows)
         {
             @this.Line(row)

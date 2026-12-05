@@ -39,7 +39,7 @@ public sealed class Phone
     {
         var phone = new Phone(context, await context.NewPageAsync());
         await phone.page.GotoAsync(address.ToString());
-        await phone.Control("AddHere").WaitForAsync();
+        await phone.page.GetByTestId(TestIds.Outline).WaitForAsync();
         return phone;
     }
 
@@ -64,6 +64,9 @@ public sealed class Phone
             (await this.page.EvaluateAsync<string>(OutlineScript)).ShouldBe(expected);
         }
     }
+
+    public async Task FirstItemShouldBeAsync(string title) =>
+        await Assertions.Expect(this.page.GetByTestId(TestIds.ItemTitle).First).ToHaveTextAsync(title);
 
     public async Task ShouldOfferAsync(string textKey) => await Assertions.Expect(this.Control(textKey)).ToBeVisibleAsync();
 

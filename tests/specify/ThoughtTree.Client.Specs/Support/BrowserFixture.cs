@@ -16,9 +16,12 @@ public sealed class BrowserFixture : IAsyncLifetime
         this.browser = await this.playwright.Chromium.LaunchAsync();
     }
 
-    public async Task<Phone> OpenPhoneAsync()
+    public async Task<Phone> OpenPhoneAsync() => await this.OpenPhoneAsync("en-US");
+
+    /// <summary>Opens the app on a phone whose device language is the given locale, for example "de-DE".</summary>
+    public async Task<Phone> OpenPhoneAsync(string locale)
     {
-        var options = new BrowserNewContextOptions(this.playwright!.Devices["Pixel 7"]) { Locale = "en-US" };
+        var options = new BrowserNewContextOptions(this.playwright!.Devices["Pixel 7"]) { Locale = locale };
         var context = await this.browser!.NewContextAsync(options);
         return await Phone.OpenAsync(context, this.host!.Address);
     }
