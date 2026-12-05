@@ -40,7 +40,7 @@ jobs:
         run: dotnet build ThoughtTree.slnx --no-restore --configuration Release -warnaserror
 
       - name: Install Chromium for the UI specifications, the version each Playwright test project expects
-        run: for script in tests/*/*/bin/Release/*/playwright.ps1; do pwsh "$script" install --with-deps chromium; done
+        run: eng/install-browsers.sh --with-deps
 
       - name: Check formatting
         run: dotnet format ThoughtTree.slnx --verify-no-changes --no-restore

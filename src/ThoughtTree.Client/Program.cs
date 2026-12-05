@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components.Web;
-using Microsoft.Extensions.Localization;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using Microsoft.Extensions.Localization;
 using ThoughtTree.Client;
 using ThoughtTree.Client.Adapters;
 using ThoughtTree.Client.App;

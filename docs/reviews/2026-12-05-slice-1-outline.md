@@ -170,6 +170,7 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 - What: the browser-install loop is written twice, with `--with-deps` only in CI; `BrowserFixture.cs` is as reusable as `StaticSiteHost.cs` but only the latter is in `eng/reusable-setup.txt`.
 - Fix: one `eng/install-browsers.sh` called by both (flag by parameter), listed in `eng/reusable-setup.txt` together with `BrowserFixture.cs` once it no longer names `Phone`.
 - Effort: S. Protected: no.
+- Done in part: 2026-12-05, `eng/install-browsers.sh` (arguments go to `playwright install`, `--with-deps` in CI) is called by `checks.yml` and `eng/branch-check.sh` and listed in `eng/reusable-setup.txt`. `BrowserFixture.cs` still names `Phone` and is protected; it is listed once S7 is decided.
 
 **H2 · `tests/specify/ThoughtTree.Client.Specs/Support/Phone.cs:21, 79-93`**
 - What: two filters for one concern: failed responses are recorded except under `/_framework/dotnet-browser-tools/`, and console errors are recorded except those starting "Failed to load resource" (which hides every failed load, not only the debug tools).

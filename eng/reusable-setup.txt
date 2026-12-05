@@ -12,6 +12,7 @@ src/BannedSymbols.Concurrency.txt
 src/BannedSymbols.Domain.txt
 src/ThoughtTree.Domain/stryker-config.json
 eng/branch-check.sh
+eng/install-browsers.sh
 eng/open-wording.txt
 eng/deploy/
 infra/
