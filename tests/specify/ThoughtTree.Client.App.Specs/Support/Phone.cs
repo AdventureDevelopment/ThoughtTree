@@ -40,6 +40,12 @@ public sealed class Phone
 
     public string? Selected => AllRows(this.screen.Rows).SingleOrDefault(row => row.State == RowState.Selected)?.Title.Text;
 
+    /// <summary>The title of the line that holds the keyboard focus, or that is typed in the focused field.</summary>
+    public string? Focused => this.TitleOf(this.screen.FocusedRow);
+
+    /// <summary>The title of the line the Tab key reaches in the outline.</summary>
+    public string? TabStop => this.TitleOf(this.screen.TabStop);
+
     /// <summary>Types the lines at the end of the tree, nesting each by its leading pairs of spaces.</summary>
     public Phone Write(params string[] lines)
     {
@@ -106,6 +112,20 @@ public sealed class Phone
 
     public Phone Backspace() => this.Do(this.screen.Backspace);
 
+    public Phone Down() => this.Do(this.screen.SelectBelow);
+
+    public Phone Up() => this.Do(this.screen.SelectAbove);
+
+    public Phone Left() => this.Do(this.screen.SelectParent);
+
+    public Phone Right() => this.Do(this.screen.SelectFirstChild);
+
+    public Phone Home() => this.Do(this.screen.SelectFirst);
+
+    public Phone End() => this.Do(this.screen.SelectLast);
+
+    public Phone Open() => this.Do(this.screen.Open);
+
     public Phone Indent() => this.Do(this.screen.Indent);
 
     public Phone Outdent() => this.Do(this.screen.Outdent);
@@ -113,6 +133,8 @@ public sealed class Phone
     public Phone MoveUp() => this.Do(this.screen.MoveUp);
 
     public Phone MoveDown() => this.Do(this.screen.MoveDown);
+
+    private string? TitleOf(RowKey? row) => AllRows(this.screen.Rows).SingleOrDefault(candidate => candidate.Key == row)?.Title.Text;
 
     private Phone Do(Action action)
     {

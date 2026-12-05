@@ -68,6 +68,10 @@ public sealed class Phone
     public async Task FirstItemShouldBeAsync(string title) =>
         await Assertions.Expect(this.page.GetByTestId(TestIds.ItemTitle).First).ToHaveTextAsync(title);
 
+    /// <summary>Checks that the line with this title is the selected item of the outline's tree and holds the keyboard focus.</summary>
+    public async Task ShouldSelectAndFocusAsync(string title) =>
+        await Assertions.Expect(this.page.GetByRole(AriaRole.Tree).GetByRole(AriaRole.Treeitem, new() { Name = title, Exact = true, Selected = true })).ToBeFocusedAsync();
+
     public async Task ShouldOfferAsync(string textKey) => await Assertions.Expect(this.Control(textKey)).ToBeVisibleAsync();
 
     public async Task CloseAsync()
