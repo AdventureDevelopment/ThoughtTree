@@ -214,7 +214,8 @@ button {
     font-variant-numeric: tabular-nums;
 }
 
-.more-button {
+.bottom-bar > .more-button {
+    padding-inline: 0;
     border-radius: var(--radius);
 }
 
