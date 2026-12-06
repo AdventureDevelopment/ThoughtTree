@@ -52,4 +52,17 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
                 await phone.TreeNameShouldBeAsync("Tutorial");
             });
     }
+
+    [Scenario]
+    public void D_145_D_199_The_Ready_lesson_says_that_the_first_line_names_the_tree()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to English"
+            .x(async () => phone = await Phone.OpenAsync(browser, "en-US"))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the lesson 'Ready?' says how the first line names the tree"
+            .x(async () => await phone.ShouldShowItemAsync("The name at the top comes from the first line: rename \"Tutorial\" or put your own thought first to name your tree"));
+    }
 }
