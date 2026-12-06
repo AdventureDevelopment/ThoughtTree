@@ -97,6 +97,8 @@ public sealed partial class OutlineLine
 
     private Task OnLineKey(KeyboardEventArgs pressed) => this.Act(() => this.Browse(PressedKeys.Browsing(pressed)));
 
+    private Task OnLineKeyUp(KeyboardEventArgs released) => this.Act(() => this.Release(PressedKeys.Browsing(released)));
+
     private Task OnTitleKey(KeyboardEventArgs pressed) => this.Act(() => this.Edit(PressedKeys.Editing(pressed)));
 
     private Task Act(Action action) => this.OnAction.InvokeAsync(action);
@@ -124,10 +126,18 @@ public sealed partial class OutlineLine
                 this.Screen.SelectLast();
                 break;
             case BrowsingKey.Enter:
-                this.Screen.Open();
+                this.Screen.PressEnterOnLine();
                 break;
             case BrowsingKey.Other:
                 break;
+        }
+    }
+
+    private void Release(BrowsingKey key)
+    {
+        if (key is BrowsingKey.Enter)
+        {
+            this.Screen.ReleaseEnter();
         }
     }
 

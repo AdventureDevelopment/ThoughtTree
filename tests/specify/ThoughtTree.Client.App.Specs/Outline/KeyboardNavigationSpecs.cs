@@ -102,6 +102,40 @@ public sealed class KeyboardNavigationSpecs
     }
 
     [Scenario]
+    public void D_91_Enter_pressed_and_released_on_the_selected_line_edits_its_title()
+    {
+        var device = new Device();
+
+        "Given the items 'Ideas' and 'Reading', with 'Reading' selected"
+            .x(() => device.Write("Ideas", "Reading").Tap("Ideas").Tap("Reading"));
+
+        "When the user presses Enter on the selected line and lets it go"
+            .x(() => device.PressEnterOnLine().ReleaseEnter());
+
+        "Then the title of 'Reading' is being edited and no new line was added"
+            .x(() => device.Outline.ShouldBe("- Ideas\n- Reading|"));
+    }
+
+    [Scenario]
+    public void D_91_Letting_go_of_an_Enter_pressed_elsewhere_leaves_the_selected_line_closed()
+    {
+        var device = new Device();
+
+        "Given the items 'Ideas' and 'Reading', with 'Reading' selected"
+            .x(() => device.Write("Ideas", "Reading").Tap("Ideas").Tap("Reading"));
+
+        "When the user lets go of an Enter that was pressed outside the line"
+            .x(() => device.ReleaseEnter());
+
+        "Then no title is being edited and 'Reading' stays selected"
+            .x(() =>
+            {
+                device.Outline.ShouldBe("- Ideas\n- Reading");
+                device.Selected.ShouldBe("Reading");
+            });
+    }
+
+    [Scenario]
     public void D_94_When_editing_ends_the_focus_returns_to_the_line()
     {
         var device = new Device();

@@ -1,6 +1,6 @@
 <li class="line" role="treeitem" data-testid="@TestIds.Item"
     aria-level="@this.Level" aria-selected="@this.AriaSelected" aria-expanded="@this.AriaExpanded" aria-labelledby="@this.TitleId"
-    tabindex="@this.TabIndex" @ref="this.lineElement" @onkeydown="this.OnLineKey" @onkeydown:stopPropagation>
+    tabindex="@this.TabIndex" @ref="this.lineElement" @onkeydown="this.OnLineKey" @onkeydown:stopPropagation @onkeyup="this.OnLineKeyUp" @onkeyup:stopPropagation>
     @switch (this.Node.State)
     {
         case NodeState.Plain:

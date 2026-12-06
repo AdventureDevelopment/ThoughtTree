@@ -117,6 +117,10 @@ public sealed partial class Device
 
     public Device Open() => this.Do(this.screen.Open);
 
+    public Device PressEnterOnLine() => this.Do(this.screen.PressEnterOnLine);
+
+    public Device ReleaseEnter() => this.Do(this.screen.ReleaseEnter);
+
     public Device TabFromTitleField() => this.Do(this.screen.TabFromTitleField);
 
     public Device ShiftTabFromTitleField() => this.Do(this.screen.ShiftTabFromTitleField);

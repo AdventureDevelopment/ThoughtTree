@@ -8,6 +8,7 @@ public sealed class OutlineScreen
     private readonly TreeInMemory tree;
     private ItemId? selected;
     private EditedLine? edited;
+    private ItemId? enterPressedOn;
     private FieldExit nextFieldExit = FieldExit.EndsEditing;
     private ImmutableHashSet<ItemId> collapsed = [];
 
@@ -58,6 +59,18 @@ public sealed class OutlineScreen
         {
             var title = TitleText.From(this.tree.Tree.Get(item).Title);
             this.edited = new ExistingLine(item, title, title, []);
+        }
+    }
+
+    public void PressEnterOnLine() => this.enterPressedOn = this.edited is null ? this.selected : null;
+
+    public void ReleaseEnter()
+    {
+        var pressedOn = this.enterPressedOn;
+        this.enterPressedOn = null;
+        if (pressedOn is not null && pressedOn == this.selected)
+        {
+            this.Open();
         }
     }
 

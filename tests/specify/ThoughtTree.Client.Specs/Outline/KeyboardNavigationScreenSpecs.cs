@@ -49,6 +49,33 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_91_Enter_on_a_selected_line_opens_its_title_for_editing_with_the_caret_at_the_end()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial and the items 'Ideas' and 'Reading', with 'Ideas' selected"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "Reading");
+                await phone.TapAsync("Ideas");
+                await phone.WaitUntilSelectedAsync("Ideas");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Enter and types ' later'"
+            .x(async () =>
+            {
+                await phone.PressAsync("Enter");
+                await phone.ShouldFocusTitleFieldAsync("Ideas");
+                await phone.TypeAsync(" later");
+            });
+
+        "Then 'Ideas later' is being edited and no new line was added"
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas later|\n- Reading")));
+    }
+
+    [Scenario]
     public void D_91_A_line_selected_by_keyboard_shows_only_its_tint_and_no_border()
     {
         Phone phone = default!;
