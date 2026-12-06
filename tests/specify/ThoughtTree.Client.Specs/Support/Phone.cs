@@ -16,11 +16,54 @@ public sealed class Phone
                 depth++;
             }
             const title = [...item.querySelectorAll('[data-testid="item-title"]')].find(found => found.closest('[data-testid="item"]') === item);
-            const isEdited = title.tagName === 'INPUT';
+            const isEdited = title.tagName === 'TEXTAREA';
             const text = isEdited ? title.value : title.querySelector('.untitled') ? '' : title.textContent.trim();
             return { depth, title: text, isEdited };
         })
         """;
+
+    private const string EditedLineScript = """
+        () => {
+            const field = document.querySelector('textarea[data-testid="item-title"]');
+            const line = field.closest('[data-testid="item-line"]');
+            const outline = document.querySelector('[data-testid="outline"]');
+            const probe = document.createElement('span');
+            probe.style.color = 'var(--accent)';
+            document.body.append(probe);
+            const accent = getComputedStyle(probe).color;
+            probe.remove();
+            const fieldStyle = getComputedStyle(field);
+            return {
+                lineBackground: getComputedStyle(line).backgroundColor,
+                outlineBackground: getComputedStyle(outline).backgroundColor,
+                fieldBackground: fieldStyle.backgroundColor,
+                fieldBorder: fieldStyle.borderTopStyle,
+                fieldOutline: fieldStyle.outlineStyle,
+                caret: fieldStyle.caretColor,
+                accent,
+            };
+        }
+        """;
+
+    private const string LinesOfTitleScript = """
+        title => {
+            const found = [...document.querySelectorAll('[data-testid="item-title"]')]
+                .find(element => (element.tagName === 'TEXTAREA' ? element.value : element.textContent).trim() === title);
+            const style = getComputedStyle(found);
+            const textHeight = found.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+            return Math.round(textHeight / parseFloat(style.lineHeight));
+        }
+        """;
+
+    private const string TitlesWithLineBreakScript = """
+        () => [...document.querySelectorAll('[data-testid="item-title"]')]
+            .map(element => element.tagName === 'TEXTAREA' ? element.value : element.textContent.trim())
+            .filter(title => /[\r\n]/.test(title))
+        """;
+
+    private const string TransparentColour = "rgba(0, 0, 0, 0)";
+
+    private const string NoStyle = "none";
 
     private const int LookUntilShown = 100;
 
@@ -110,17 +153,24 @@ public sealed class Phone
     public async Task PressAsync(string key) => await this.page.Keyboard.PressAsync(key);
 
     /// <summary>Waits until the outline shows the expected lines; the line being edited ends in a caret "|".</summary>
-    public async Task ShouldShowAsync(string expected)
-    {
-        var shown = await this.ShownOutlineAsync();
-        for (var look = 1; look < LookUntilShown && shown != expected; look++)
-        {
-            await this.page.WaitForTimeoutAsync((float)PauseBetweenLooks.TotalMilliseconds);
-            shown = await this.ShownOutlineAsync();
-        }
+    public async Task ShouldShowAsync(string expected) =>
+        (await this.LookUntilAsync(this.ShownOutlineAsync, expected)).ShouldBe(expected);
 
-        shown.ShouldBe(expected);
+    public async Task EditedLineShouldBeTintedWithTheAccentCaretAsync()
+    {
+        var line = await this.page.EvaluateAsync<JsonElement>(EditedLineScript);
+        line.GetProperty("lineBackground").GetString().ShouldNotBe(line.GetProperty("outlineBackground").GetString());
+        line.GetProperty("fieldBackground").GetString().ShouldBe(TransparentColour);
+        line.GetProperty("fieldBorder").GetString().ShouldBe(NoStyle);
+        line.GetProperty("fieldOutline").GetString().ShouldBe(NoStyle);
+        line.GetProperty("caret").GetString().ShouldBe(line.GetProperty("accent").GetString());
     }
+
+    public async Task TitleShouldTakeLinesAsync(string title, int lines) =>
+        (await this.LookUntilAsync(() => this.page.EvaluateAsync<int>(LinesOfTitleScript, title), lines)).ShouldBe(lines);
+
+    public async Task TitlesShouldHaveNoLineBreakAsync() =>
+        (await this.page.EvaluateAsync<string[]>(TitlesWithLineBreakScript)).ShouldBeEmpty();
 
     public async Task FirstItemShouldBeAsync(string title) =>
         await Assertions.Expect(this.page.GetByTestId(TestIds.ItemTitle).First).ToHaveTextAsync(title);
@@ -144,6 +194,18 @@ public sealed class Phone
     {
         await this.context.CloseAsync();
         this.errors.ShouldBeEmpty();
+    }
+
+    private async Task<T> LookUntilAsync<T>(Func<Task<T>> look, T wanted)
+    {
+        var seen = await look();
+        for (var looks = 1; looks < LookUntilShown && !EqualityComparer<T>.Default.Equals(seen, wanted); looks++)
+        {
+            await this.page.WaitForTimeoutAsync((float)PauseBetweenLooks.TotalMilliseconds);
+            seen = await look();
+        }
+
+        return seen;
     }
 
     private ILocator Control(string textKey) =>

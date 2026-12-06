@@ -8,7 +8,7 @@ body {
     margin: 0;
     background: var(--surface);
     color: var(--text);
-    font: var(--text-size) / 1.4 var(--font);
+    font: var(--text-size) / var(--line-height) var(--font);
 }
 
 button {
@@ -50,16 +50,16 @@ button {
 }
 
 .row-title,
-.row-input {
+.title-field {
     flex: 1;
     min-width: 0;
-    min-height: var(--row-height);
+}
+
+.row-title,
+.row-input,
+.title-field::after {
     padding-inline: var(--space);
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    text-align: start;
+    overflow-wrap: anywhere;
 }
 
 .row:not(.editing) {
@@ -67,10 +67,44 @@ button {
 }
 
 .row-title {
-    min-height: 0;
+    margin-block: var(--space-small);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--title-lines);
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+}
+
+.title-field {
+    display: grid;
+    padding-block: var(--space-small);
+}
+
+.title-field::after {
+    content: attr(data-draft) " ";
+    overflow: hidden;
+    visibility: hidden;
+    white-space: pre-wrap;
+}
+
+.row-input,
+.title-field::after {
+    grid-area: 1 / 1;
+    max-height: calc(var(--title-lines) * 1lh);
+    box-sizing: content-box;
+    margin: 0;
+    padding-block: 0;
+    border: 0;
+    font: inherit;
+    text-align: start;
+}
+
+.row-input {
+    resize: none;
+    overflow-y: auto;
+    background: transparent;
+    color: inherit;
+    caret-color: var(--accent);
+    outline: none;
 }
 
 .line:focus-visible {
@@ -78,7 +112,6 @@ button {
 }
 
 .line:focus-visible > .row,
-.row-input:focus-visible,
 .tool:focus-visible,
 .bar-action:focus-visible {
     outline: var(--focus-width) solid var(--accent);
