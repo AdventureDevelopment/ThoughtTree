@@ -5,6 +5,7 @@
     --text: #2a2520;
     --text-muted: #6d645a;
     --divider: #e9e1d4;
+    --divider-strong: #908578;
     --accent: #9a5e28;
     --on-accent: #ffffff;
     --accent-text: #84511f;
@@ -37,6 +38,7 @@
         --text: #ece5da;
         --text-muted: #a89e90;
         --divider: #363029;
+        --divider-strong: #7a7166;
         --accent: #e3a35f;
         --on-accent: #2a160d;
         --accent-text: #ecb985;

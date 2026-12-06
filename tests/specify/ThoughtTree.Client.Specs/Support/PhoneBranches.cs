@@ -61,6 +61,15 @@ public sealed partial class Phone
         await Assertions.Expect(this.page.GetByTestId(TestIds.More)).ToHaveAttributeAsync(AriaExpanded, "false");
     }
 
+    public async Task ShouldShowMoreInTheBarsColourWithAStrongBorderAsync()
+    {
+        var look = await this.MoreMenuLookAsync();
+        look.Background.ShouldBe(look.BarBackground);
+        look.Border.ShouldBe(look.StrongDivider);
+    }
+
+    public async Task ShouldShowMoreFloatingAboveTheBarAsync() => (await this.MoreMenuLookAsync()).Gap.ShouldBeGreaterThan(SubPixel);
+
     public async Task ShouldFocusMoreAsync() => await Assertions.Expect(this.page.GetByTestId(TestIds.More)).ToBeFocusedAsync();
 
     private ILocator Line(string title) =>
@@ -68,10 +77,26 @@ public sealed partial class Phone
 
     private ILocator OwnNode(string title) => this.Line(title).GetByTestId(TestIds.Node).First;
 
+    private async Task<MoreMenuLook> MoreMenuLookAsync() =>
+        await this.page.EvaluateAsync<MoreMenuLook>(OutlinePageScripts.MoreMenuLook, new { menu = TestIds.MoreMenu, bar = TestIds.BottomBar });
+
     private ILocator Mark(string title) => this.OwnNode(title).GetByTestId(TestIds.BranchMark);
 
     private ILocator MenuEntry(string textKey) =>
         this.page.GetByRole(AriaRole.Menu).GetByRole(AriaRole.Menuitem, new() { Name = Texts.Of(textKey), Exact = true });
+
+    private sealed record MoreMenuLook
+    {
+        public string Border { get; init; } = "";
+
+        public string StrongDivider { get; init; } = "";
+
+        public string Background { get; init; } = "";
+
+        public string BarBackground { get; init; } = "";
+
+        public double Gap { get; init; }
+    }
 
     private sealed record MarkColours
     {

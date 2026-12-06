@@ -209,10 +209,11 @@ button {
     display: flex;
     flex-direction: column;
     min-width: calc(4 * var(--touch-target));
+    margin-block-end: var(--space-small);
     padding-block: var(--space-small);
-    border: var(--divider-width) solid var(--divider);
+    border: var(--divider-width) solid var(--divider-strong);
     border-radius: var(--radius);
-    background: var(--surface-content);
+    background: var(--surface);
 }
 
 .more-entry {

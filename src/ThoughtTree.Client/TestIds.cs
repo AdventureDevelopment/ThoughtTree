@@ -23,4 +23,6 @@ public static class TestIds
     public const string More = "more";
 
     public const string MoreMenu = "more-menu";
+
+    public const string BottomBar = "bottom-bar";
 }

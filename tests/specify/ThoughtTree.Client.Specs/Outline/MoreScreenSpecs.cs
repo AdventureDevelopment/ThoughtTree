@@ -110,4 +110,36 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
         "Then More is closed"
             .x(async () => await phone.ShouldShowMoreClosedAsync());
     }
+
+    [Scenario]
+    public void D_201_More_opens_in_the_bottom_bar_s_colour_with_a_strong_border()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps More"
+            .x(async () => await phone.TapMoreAsync());
+
+        "Then its menu has the bottom bar's colour and a border in the strong divider colour"
+            .x(async () => await phone.ShouldShowMoreInTheBarsColourWithAStrongBorderAsync());
+    }
+
+    [Scenario]
+    public void D_201_More_opens_floating_above_the_bottom_bar_with_a_gap()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps More"
+            .x(async () => await phone.TapMoreAsync());
+
+        "Then its menu floats above the bottom bar with a gap between them"
+            .x(async () => await phone.ShouldShowMoreFloatingAboveTheBarAsync());
+    }
 }

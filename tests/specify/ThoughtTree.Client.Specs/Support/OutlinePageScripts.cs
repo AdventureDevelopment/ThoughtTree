@@ -110,6 +110,21 @@ internal static class OutlinePageScripts
 
     public const string HoldsFocus = "element => element === document.activeElement";
 
+    public const string MoreMenuLook = """
+        ({ menu, bar }) => {
+            const menuElement = document.querySelector(`[data-testid="${menu}"]`);
+            const barElement = document.querySelector(`[data-testid="${bar}"]`);
+            const menuStyle = getComputedStyle(menuElement);
+            return {
+                border: menuStyle.borderTopColor,
+                strongDivider: window.outlinePage.colourOf('var(--divider-strong)'),
+                background: menuStyle.backgroundColor,
+                barBackground: getComputedStyle(barElement).backgroundColor,
+                gap: barElement.getBoundingClientRect().top - menuElement.getBoundingClientRect().bottom,
+            };
+        }
+        """;
+
     public const string MarkColours = """
         mark => ({ fill: getComputedStyle(mark).fill, muted: window.outlinePage.colourOf('var(--text-muted)') })
         """;

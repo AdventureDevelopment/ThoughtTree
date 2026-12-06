@@ -16,7 +16,7 @@
     @switch (this.Screen.Mode)
     {
         case ScreenMode.Browsing:
-            <nav class="bottom-bar">
+            <nav class="bottom-bar" data-testid="@TestIds.BottomBar">
                 <button type="button" class="bar-action more-button" data-testid="@TestIds.More" aria-haspopup="menu" aria-expanded="@this.AriaMoreExpanded"
                         @ref="this.moreButton" @onclick="this.Screen.OpenMore">
                     <span class="bar-symbol" aria-hidden="true">@Symbols.More</span>
