@@ -3,12 +3,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Deployment;
 
-/// <summary>
-/// ADR-046 (production only after a manual approval; no credentials an agent could see or leak): the deployment
-/// identities cannot change their own sign-in. Identities and federated credentials live in their own resource
-/// group, created only by the owner-run bootstrap; the pipeline identities get only a narrow custom role on their
-/// site's group, with no right to write role assignments, role definitions, identities or federated credentials.
-/// </summary>
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-046")]
 public sealed partial class DeploymentIdentityRules

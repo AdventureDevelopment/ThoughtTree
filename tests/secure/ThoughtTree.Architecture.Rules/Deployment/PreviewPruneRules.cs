@@ -3,13 +3,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Deployment;
 
-/// <summary>
-/// ADR-046, owner decision 2026-11-24: previews of closed pull requests are deleted with
-/// `az staticwebapp environment delete`, whose only tolerated failure is the known polling error (AuthorizationFailed
-/// for 'Microsoft.Web/locations/staticSitesOperationStatuses/read' at subscription scope, observed for pr13 after
-/// Azure had accepted the DELETE); every delete is checked on the environment list. No REST call replaces it: the
-/// az rest ban of InfrastructureRules stays as it is. preview_prune_tests.py runs preview.sh against a stub az.
-/// </summary>
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-046")]
 public sealed partial class PreviewPruneRules

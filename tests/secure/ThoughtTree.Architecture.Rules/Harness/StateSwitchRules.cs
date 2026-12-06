@@ -5,10 +5,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Harness;
 
-/// <summary>
-/// A switch that branches on the named values of an enum declared in src/ has no catch-all arm, so a new value fails the
-/// build where it is not handled (AGENTS.md section 4b, src/.editorconfig).
-/// </summary>
 [Trait("Intent", "Secure")]
 public sealed class StateSwitchRules
 {

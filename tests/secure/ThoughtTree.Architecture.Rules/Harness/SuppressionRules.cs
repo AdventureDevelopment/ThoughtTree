@@ -3,10 +3,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Harness;
 
-/// <summary>
-/// ADR-042: analyzer and architecture rules are suppressed only in the files listed in
-/// eng/approved-suppressions.txt. Severity changes and MSBuild switches count as suppressions too.
-/// </summary>
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-042")]
 public sealed partial class SuppressionRules

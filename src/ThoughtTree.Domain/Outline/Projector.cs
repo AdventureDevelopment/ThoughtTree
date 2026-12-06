@@ -3,7 +3,6 @@ using ThoughtTree.Domain.Clock;
 
 namespace ThoughtTree.Domain.Outline;
 
-/// <summary>Applies events one at a time, in any arrival order, as an immutable value that can be kept (ADR-002, INV-6, INV-7).</summary>
 public sealed record Projector
 {
     private const int DefaultCheckpointInterval = 1000;
@@ -18,7 +17,6 @@ public sealed record Projector
 
     public Tree Tree { get; private init; } = Tree.Empty;
 
-    /// <summary>The clock of the latest event in the agreed order, which the next event of this device follows (ADR-014).</summary>
     public EventClock? HighestClock => this.AppliedInAgreedOrder.IsEmpty ? null : this.AppliedInAgreedOrder[^1].Clock;
 
     private int CheckpointInterval { get; init; }
@@ -46,7 +44,6 @@ public sealed record Projector
         return this.Rebuilt(withEvent, position);
     }
 
-    /// <summary>Rebuilds once, from the earliest new event, however many of the events arrive late.</summary>
     public Projector AddRange(IEnumerable<TreeEvent> events)
     {
         var newEvents = events.DistinctBy(treeEvent => treeEvent.EventId).Where(treeEvent => !this.Ids.Contains(treeEvent.EventId)).Order(EventKey.AgreedOrder).ToList();

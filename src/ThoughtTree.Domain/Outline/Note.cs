@@ -1,6 +1,5 @@
 namespace ThoughtTree.Domain.Outline;
 
-/// <summary>An item's note, in Unicode NFC with every line break stored as a line feed (ADR-029, INV-11).</summary>
 public readonly record struct Note
 {
     private readonly string? value;

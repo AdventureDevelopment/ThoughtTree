@@ -6,11 +6,6 @@ using static ThoughtTree.Architecture.Rules.Support.SourceProjects;
 
 namespace ThoughtTree.Architecture.Rules.Dependencies;
 
-/// <summary>
-/// ADR-039 per namespace. Domain, Client.App and Server.Core are also covered by the banned API analyzer
-/// (src/BannedSymbols.Concurrency.txt); Client and Server share hosting and logic in one project,
-/// so only their hosting namespaces may use threads, timers and delays without TimeProvider.
-/// </summary>
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-039")]
 public sealed class ConcurrencyRules

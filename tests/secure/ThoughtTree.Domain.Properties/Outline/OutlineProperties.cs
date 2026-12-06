@@ -7,7 +7,6 @@ using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Domain.Properties.Outline;
 
-/// <summary>Properties of the projection over generated multi-device histories.</summary>
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-002")]
 [Trait("ADR", "ADR-004")]

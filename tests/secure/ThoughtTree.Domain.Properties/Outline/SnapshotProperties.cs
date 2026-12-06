@@ -6,7 +6,6 @@ using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Domain.Properties.Outline;
 
-/// <summary>INV-6 (a kept projector plus the rest equals a full replay) and INV-7 (incremental equals full) over generated histories.</summary>
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-002")]
 public sealed class SnapshotProperties

@@ -4,7 +4,6 @@ using ThoughtTree.Domain.Properties.Support;
 
 namespace ThoughtTree.Domain.Properties.Clock;
 
-/// <summary>INV-8 over generated device histories: wall time jumping back and forth, and clocks received from other devices.</summary>
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-014")]
 public sealed class ClockProperties

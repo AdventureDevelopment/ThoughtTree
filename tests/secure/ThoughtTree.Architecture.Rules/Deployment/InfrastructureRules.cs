@@ -3,11 +3,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Deployment;
 
-/// <summary>
-/// ADR-046: environments only from the Bicep templates in infra/, sign-in to Azure only through OpenID Connect,
-/// no stored deployment secrets, production only after a manual approval, test and production identical apart
-/// from parameters, no telemetry service. Static checks of infra/, .github/workflows and eng/deploy.
-/// </summary>
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-046")]
 public sealed partial class InfrastructureRules
@@ -283,8 +278,6 @@ public sealed partial class InfrastructureRules
         UsesLine().Matches(text).Select(match => match.Groups[1].Value)
             .Where(action => !action.StartsWith("./", StringComparison.Ordinal) && !PinnedRef().IsMatch(action));
 
-    /// <summary>Lines of a template that use environmentName for anything but its declaration, the resource name
-    /// and the environment tag.</summary>
     internal static IEnumerable<string> EnvironmentNameUses(string bicep) =>
         bicep.Split('\n')
             .Where(line => line.Contains("environmentName", StringComparison.Ordinal))
