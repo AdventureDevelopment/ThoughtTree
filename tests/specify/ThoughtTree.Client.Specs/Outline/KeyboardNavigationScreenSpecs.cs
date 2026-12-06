@@ -68,4 +68,31 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
         "Then 'Ideas' is selected and holds the focus"
             .x(async () => await phone.ShouldSelectAndFocusAsync("Ideas"));
     }
+
+    [Scenario]
+    public void D_196_D_94_Shift_Tab_from_the_title_field_saves_the_line_and_gives_the_focus_to_it()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial and the item 'Ideas' being edited as 'Ideas and plans'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.TapAsync("Ideas");
+                await phone.TypeAsync(" and plans");
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas and plans|"));
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Shift+Tab"
+            .x(async () => await phone.PressAsync("Shift+Tab"));
+
+        "Then the item is called 'Ideas and plans', is selected and holds the focus"
+            .x(async () =>
+            {
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas and plans"));
+                await phone.ShouldSelectAndFocusAsync("Ideas and plans");
+            });
+    }
 }

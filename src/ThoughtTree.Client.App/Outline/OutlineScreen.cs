@@ -8,6 +8,7 @@ public sealed class OutlineScreen
     private readonly TreeInMemory tree;
     private ItemId? selected;
     private EditedLine? edited;
+    private FieldExit nextFieldExit = FieldExit.EndsEditing;
 
     public OutlineScreen(TimeProvider time, IIdGenerator ids, TutorialTree tutorial)
     {
@@ -117,9 +118,15 @@ public sealed class OutlineScreen
         }
     }
 
+    public void TabFromTitleField() => this.nextFieldExit = FieldExit.KeepsEditing;
+
+    public void ShiftTabFromTitleField() => this.nextFieldExit = FieldExit.EndsEditing;
+
     public void Leave(RowKey row)
     {
-        if (this.IsEdited(row))
+        var exit = this.nextFieldExit;
+        this.nextFieldExit = FieldExit.EndsEditing;
+        if (exit == FieldExit.EndsEditing && this.IsEdited(row))
         {
             this.SaveEditedLine();
         }

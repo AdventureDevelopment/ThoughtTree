@@ -8,7 +8,7 @@ public static class PressedKeys
 
     public static EditingKey Editing(KeyboardEventArgs pressed) => Named(pressed.Key, EditingKey.Other) switch
     {
-        EditingKey.Tab when pressed.ShiftKey => EditingKey.Other,
+        EditingKey.Tab when pressed.ShiftKey => EditingKey.ShiftTab,
         var key => key,
     };
 

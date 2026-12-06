@@ -13,7 +13,6 @@ public sealed partial class OutlineLine
     private ElementReference lineElement;
     private ElementReference titleInput;
     private bool holdsFocus;
-    private bool tabsToToolbar;
 
     [Parameter]
     [EditorRequired]
@@ -79,7 +78,7 @@ public sealed partial class OutlineLine
 
     private Task Tap() => this.Act(() => this.Screen.Tap(this.Row.Key));
 
-    private Task Leave() => this.Act(this.LeaveUnlessTabbedToToolbar);
+    private Task Leave() => this.Act(() => this.Screen.Leave(this.Row.Key));
 
     private Task OnTyped(ChangeEventArgs typed) => this.Act(() => this.Screen.Type(new TitleText(typed.Value?.ToString() ?? "")));
 
@@ -88,17 +87,6 @@ public sealed partial class OutlineLine
     private Task OnTitleKey(KeyboardEventArgs pressed) => this.Act(() => this.Edit(PressedKeys.Editing(pressed)));
 
     private Task Act(Action action) => this.OnAction.InvokeAsync(action);
-
-    private void LeaveUnlessTabbedToToolbar()
-    {
-        if (this.tabsToToolbar)
-        {
-            this.tabsToToolbar = false;
-            return;
-        }
-
-        this.Screen.Leave(this.Row.Key);
-    }
 
     private void Browse(BrowsingKey key)
     {
@@ -144,7 +132,10 @@ public sealed partial class OutlineLine
                 this.Screen.Backspace();
                 break;
             case EditingKey.Tab:
-                this.tabsToToolbar = true;
+                this.Screen.TabFromTitleField();
+                break;
+            case EditingKey.ShiftTab:
+                this.Screen.ShiftTabFromTitleField();
                 break;
             case EditingKey.Other:
                 break;

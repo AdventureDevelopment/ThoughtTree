@@ -118,6 +118,10 @@ public sealed class Device
 
     public Device Open() => this.Do(this.screen.Open);
 
+    public Device TabFromTitleField() => this.Do(this.screen.TabFromTitleField);
+
+    public Device ShiftTabFromTitleField() => this.Do(this.screen.ShiftTabFromTitleField);
+
     public Device Indent() => this.Do(this.screen.Indent);
 
     public Device Outdent() => this.Do(this.screen.Outdent);

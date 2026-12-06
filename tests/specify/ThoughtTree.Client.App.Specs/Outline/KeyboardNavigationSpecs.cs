@@ -143,4 +143,58 @@ public sealed class KeyboardNavigationSpecs
                 device.TabStop.ShouldBe("Ready");
             });
     }
+
+    [Scenario]
+    public void D_196_After_Tab_the_title_field_loses_the_focus_and_the_line_stays_edited()
+    {
+        var device = new Device();
+
+        "Given the item 'Ideas' being edited"
+            .x(() => device.Write("Ideas").Edit("Ideas"));
+
+        "When the user presses Tab and the title field loses the focus to the editing toolbar"
+            .x(() => device.TabFromTitleField().Leave("Ideas"));
+
+        "Then 'Ideas' is still being edited"
+            .x(() => device.Outline.ShouldBe("- Ideas|"));
+    }
+
+    [Scenario]
+    public void D_196_D_94_Leaving_the_title_field_again_after_Tab_saves_the_line()
+    {
+        var device = new Device();
+
+        "Given the item 'Ideas' being edited as 'Thoughts', after Tab moved the focus to the editing toolbar"
+            .x(() => device.Write("Ideas").Edit("Ideas").Type("Thoughts").TabFromTitleField().Leave("Thoughts"));
+
+        "When the title field loses the focus again"
+            .x(() => device.Leave("Thoughts"));
+
+        "Then the item is called 'Thoughts' and holds the focus"
+            .x(() =>
+            {
+                device.Outline.ShouldBe("- Thoughts");
+                device.Focused.ShouldBe("Thoughts");
+            });
+    }
+
+    [Scenario]
+    public void D_196_D_94_Shift_Tab_from_the_title_field_saves_the_line_and_gives_the_focus_to_it()
+    {
+        var device = new Device();
+
+        "Given the item 'Ideas' being edited as 'Thoughts'"
+            .x(() => device.Write("Ideas").Edit("Ideas").Type("Thoughts"));
+
+        "When the user presses Shift+Tab and the title field loses the focus"
+            .x(() => device.ShiftTabFromTitleField().Leave("Thoughts"));
+
+        "Then the item is called 'Thoughts', is selected and holds the focus"
+            .x(() =>
+            {
+                device.Outline.ShouldBe("- Thoughts");
+                device.Selected.ShouldBe("Thoughts");
+                device.Focused.ShouldBe("Thoughts");
+            });
+    }
 }

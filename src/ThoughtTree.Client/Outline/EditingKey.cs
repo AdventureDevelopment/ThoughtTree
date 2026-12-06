@@ -7,4 +7,5 @@ public enum EditingKey
     Escape,
     Backspace,
     Tab,
+    ShiftTab,
 }
