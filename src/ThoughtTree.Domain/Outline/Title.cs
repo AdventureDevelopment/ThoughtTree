@@ -10,6 +10,8 @@ public readonly record struct Title
         this.value = NormalisedText.ForTitle(value);
     }
 
+    public static Title Empty { get; } = new("");
+
     public string Text => this.value ?? "";
 
     public bool Equals(Title other) => string.Equals(this.Text, other.Text, StringComparison.Ordinal);
