@@ -28,7 +28,7 @@ internal static class Repository
     private static bool IsBuildOutput(string path)
     {
         var parts = Relative(path).Split('/');
-        return parts.Contains("bin") || parts.Contains("obj") || parts.Contains("TestResults") || parts.Contains("node_modules");
+        return parts.Contains("bin") || parts.Contains("obj") || parts.Contains("TestResults") || parts.Contains("node_modules") || parts.Contains("StrykerOutput");
     }
 
     private static string FindRoot()
