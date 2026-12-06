@@ -11,6 +11,8 @@ namespace ThoughtTree.Client.Specs.Outline;
 [Collection(SharedBrowser.Name)]
 public sealed class MoreScreenSpecs(BrowserFixture browser)
 {
+    private const string MutedText = "--text-muted";
+
     [Scenario]
     public void D_201_D_79_Collapse_all_in_More_leaves_only_the_top_level_lines_and_Expand_all_shows_every_line()
     {
@@ -229,5 +231,25 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
 
         "Then each entry shows a mark of the same size as the mark of 'Ideas'"
             .x(async () => await phone.ShouldShowMoreEntriesWithMarksLikeTheLineAsync("Ideas"));
+    }
+
+    [Scenario]
+    public void D_200_D_201_On_a_phone_in_light_mode_the_icon_of_More_takes_the_muted_text_colour_at_3_to_1_against_the_bar() =>
+        this.IconOfMoreIsMuted(Look.PhoneLight);
+
+    [Scenario]
+    public void D_200_D_201_On_a_phone_in_dark_mode_the_icon_of_More_takes_the_muted_text_colour_at_3_to_1_against_the_bar() =>
+        this.IconOfMoreIsMuted(Look.PhoneDark);
+
+    private void IconOfMoreIsMuted(Look look)
+    {
+        Phone phone = default!;
+
+        $"When the app starts in the look '{look.Name}'"
+            .x(async () => phone = await Phone.OpenAsync(browser, look))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the icon of More is drawn in the muted text colour, at least 3 to 1 against the bar"
+            .x(async () => await phone.IconOfMoreShouldBeDrawnInAsync(MutedText));
     }
 }

@@ -217,8 +217,9 @@ internal static class OutlinePageScripts
         """;
 
     public const string IconColoursOfBar = """
-        ({ bar, symbolId, colourToken }) => {
+        ({ bar, part, symbolId, colourToken }) => {
             const shown = document.querySelector(`[data-testid="${bar}"]`);
+            const drawn = document.querySelector(`[data-testid="${part}"]`);
             const channels = colour => colour.match(/[\d.]+/g).slice(0, 3).map(Number);
             const probe = document.createElement('div');
             probe.style.color = `var(${colourToken})`;
@@ -228,7 +229,7 @@ internal static class OutlinePageScripts
             return {
                 token,
                 bar: channels(getComputedStyle(shown).backgroundColor),
-                icons: [...shown.querySelectorAll(`svg[data-testid="${symbolId}"]`)].map(symbol => channels(getComputedStyle(symbol).stroke)),
+                icons: [...drawn.querySelectorAll(`svg[data-testid="${symbolId}"]`)].map(symbol => channels(getComputedStyle(symbol).stroke)),
             };
         }
         """;
