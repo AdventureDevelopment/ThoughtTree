@@ -109,4 +109,8 @@ internal static class OutlinePageScripts
         """;
 
     public const string HoldsFocus = "element => element === document.activeElement";
+
+    public const string MarkColours = """
+        mark => ({ fill: getComputedStyle(mark).fill, muted: window.outlinePage.colourOf('var(--text-muted)') })
+        """;
 }

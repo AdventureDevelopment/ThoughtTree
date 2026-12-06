@@ -17,6 +17,8 @@
     --title-lines: 2;
     --text-size-small: 0.75rem;
     --text-size-symbol: 1.25rem;
+    --mark-size: 1.25rem;
+    --mark-stroke: 1.5;
     --node-height: 2.75rem;
     --touch-target: 2.75rem;
     --indent-step: 1.25rem;

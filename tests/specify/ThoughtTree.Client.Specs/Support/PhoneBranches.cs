@@ -24,6 +24,23 @@ public sealed partial class Phone
         await Assertions.Expect(this.OwnNode(title).GetByTestId(TestIds.BranchArrow)).ToHaveCountAsync(0);
     }
 
+    public async Task ShouldShowMarksOfOneSizeAsync(params string[] titles)
+    {
+        var boxes = new List<LocatorBoundingBoxResult>();
+        foreach (var title in titles)
+        {
+            boxes.Add(await this.Mark(title).BoundingBoxAsync() ?? throw new InvalidOperationException($"The line '{title}' shows no mark."));
+        }
+
+        boxes.ShouldAllBe(box => Math.Abs(box.Width - boxes[0].Width) <= SubPixel && Math.Abs(box.Height - boxes[0].Height) <= SubPixel);
+    }
+
+    public async Task ShouldDrawMarkInMutedTextAsync(string title)
+    {
+        var colours = await this.Mark(title).EvaluateAsync<MarkColours>(OutlinePageScripts.MarkColours);
+        colours.Fill.ShouldBe(colours.Muted);
+    }
+
     public async Task ShouldShowInsideCountAsync(string title, string count) =>
         await Assertions.Expect(this.OwnNode(title).GetByTestId(TestIds.InsideCount)).ToHaveTextAsync(count);
 
@@ -51,6 +68,15 @@ public sealed partial class Phone
 
     private ILocator OwnNode(string title) => this.Line(title).GetByTestId(TestIds.Node).First;
 
+    private ILocator Mark(string title) => this.OwnNode(title).GetByTestId(TestIds.BranchMark);
+
     private ILocator MenuEntry(string textKey) =>
         this.page.GetByRole(AriaRole.Menu).GetByRole(AriaRole.Menuitem, new() { Name = Texts.Of(textKey), Exact = true });
+
+    private sealed record MarkColours
+    {
+        public string Fill { get; init; } = "";
+
+        public string Muted { get; init; } = "";
+    }
 }

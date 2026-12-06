@@ -161,15 +161,28 @@ button {
     border-radius: var(--radius);
     background: transparent;
     color: var(--accent-text);
-    font: inherit;
-    font-size: var(--text-size-symbol);
-    font-weight: var(--font-weight-strong);
     cursor: pointer;
 }
 
 .branch-dot {
     color: var(--text-muted);
-    font-size: var(--text-size-small);
+}
+
+.branch-mark {
+    width: var(--mark-size);
+    height: var(--mark-size);
+    fill: currentColor;
+}
+
+.closed-triangle,
+.open-triangle {
+    stroke: currentColor;
+    stroke-width: var(--mark-stroke);
+    stroke-linejoin: round;
+}
+
+.open-triangle {
+    fill: none;
 }
 
 .inside-count {

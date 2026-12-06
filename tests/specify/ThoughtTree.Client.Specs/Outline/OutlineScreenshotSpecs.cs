@@ -130,4 +130,44 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("outline-collapsed-more"));
     }
+
+    [Scenario]
+    public void D_46_D_201_Open_closed_and_childless_lines_are_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
+    {
+        EveryLook screens = default!;
+        const string tryEverything = "This tree explains itself. Try everything in it.";
+
+        "Given the app open on phone and tablet, in light and dark, with the tutorial"
+            .x(async () => screens = await EveryLook.OpenAsync(browser))
+            .Teardown(async () => await screens.CloseAsync());
+
+        "When the user taps the arrow of the Welcome's line 'This tree explains itself'"
+            .x(async () => await screens.DoAsync(phone => phone.TapArrowOfAsync(tryEverything)));
+
+        "Then that line is closed with '+2', next to open lines and lines without children"
+            .x(async () => await screens.DoAsync(phone => phone.ShouldShowInsideCountAsync(tryEverything, "+2")));
+
+        "And each screen is saved as a screenshot"
+            .x(async () => await screens.SaveScreenshotsAsync("outline-marks"));
+    }
+
+    [Scenario]
+    public void D_46_D_201_Open_closed_and_childless_lines_are_saved_as_screenshots_on_a_German_phone_in_light_and_dark()
+    {
+        EveryLook screens = default!;
+        const string tryEverything = "Dieser Baum erklärt sich selbst. Probier alles darin aus.";
+
+        "Given the app open on a phone set to German, in light and dark, with the tutorial"
+            .x(async () => screens = await EveryLook.OpenAsync(browser, Look.GermanPhone))
+            .Teardown(async () => await screens.CloseAsync());
+
+        "When the user taps the arrow of the Welcome's line 'Dieser Baum erklärt sich selbst'"
+            .x(async () => await screens.DoAsync(phone => phone.TapArrowOfAsync(tryEverything)));
+
+        "Then that line is closed with '+2', next to open lines and lines without children"
+            .x(async () => await screens.DoAsync(phone => phone.ShouldShowInsideCountAsync(tryEverything, "+2")));
+
+        "And each screen is saved as a screenshot"
+            .x(async () => await screens.SaveScreenshotsAsync("outline-marks"));
+    }
 }

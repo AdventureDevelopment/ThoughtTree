@@ -19,6 +19,4 @@ public static class Symbols
     public const string Expanded = "▾";
 
     public const string Collapsed = "▸";
-
-    public const string NoChildren = "●";
 }

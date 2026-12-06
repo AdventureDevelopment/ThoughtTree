@@ -59,6 +59,42 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_201_Open_closed_and_childless_lines_show_marks_of_one_size()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' and its child 'Draft', and 'Notes' and its child 'Page'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "  Draft", "Notes", "  Page");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps the arrow of 'Notes'"
+            .x(async () => await phone.TapArrowOfAsync("Notes"));
+
+        "Then the open 'Ideas', the closed 'Notes' and the childless 'Draft' show marks of the same size"
+            .x(async () => await phone.ShouldShowMarksOfOneSizeAsync("Ideas", "Notes", "Draft"));
+    }
+
+    [Scenario]
+    public void D_201_The_dot_of_a_line_without_children_is_drawn_in_the_muted_text_colour()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user adds the line 'Ideas'"
+            .x(async () => await phone.WriteAsync("Ideas"));
+
+        "Then the dot of 'Ideas' is drawn in the muted text colour"
+            .x(async () => await phone.ShouldDrawMarkInMutedTextAsync("Ideas"));
+    }
+
+    [Scenario]
     public void D_201_ADR_033_Left_collapses_the_selected_line_and_Right_expands_it_again()
     {
         Phone phone = default!;

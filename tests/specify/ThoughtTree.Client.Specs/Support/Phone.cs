@@ -42,7 +42,7 @@ public sealed partial class Phone
         await OpenAsync(browser, await browser.NewContextAsync("Pixel 7", locale));
 
     public static async Task<Phone> OpenAsync(BrowserFixture browser, Look look) =>
-        await OpenAsync(browser, await browser.NewContextAsync(look.Device, "en-US", look.ColorScheme));
+        await OpenAsync(browser, await browser.NewContextAsync(look.Device, look.Locale, look.ColorScheme));
 
     public async Task SaveScreenshotAsync(string state, Look look) =>
         await this.page.ScreenshotAsync(new()

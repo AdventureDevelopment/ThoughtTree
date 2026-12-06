@@ -16,6 +16,8 @@ public static class TestIds
 
     public const string BranchDot = "branch-dot";
 
+    public const string BranchMark = "branch-mark";
+
     public const string InsideCount = "inside-count";
 
     public const string More = "more";
