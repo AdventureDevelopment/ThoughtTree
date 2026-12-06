@@ -159,17 +159,14 @@ button {
 
 .bottom-bar,
 .editing-toolbar {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     align-items: center;
-    gap: var(--space-small);
     padding: var(--space-small);
     padding-block-end: max(var(--space-small), env(safe-area-inset-bottom));
     border-block-start: var(--line-width) solid var(--line);
     background: var(--surface);
-}
-
-.bottom-bar {
-    justify-content: flex-end;
 }
 
 .bar-action {
@@ -195,7 +192,7 @@ button {
 }
 
 .tool {
-    min-width: var(--touch-target);
+    min-width: 0;
     min-height: var(--touch-target);
     border: 0;
     border-radius: var(--radius);
@@ -204,8 +201,4 @@ button {
     font: inherit;
     font-size: var(--text-size-symbol);
     cursor: pointer;
-}
-
-.toolbar-gap {
-    flex: 1;
 }

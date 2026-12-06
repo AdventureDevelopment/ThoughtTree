@@ -16,7 +16,10 @@
     @switch (this.Screen.Mode)
     {
         case ScreenMode.Browsing:
-            <nav class="bottom-bar">
+            <nav class="bottom-bar" data-testid="@TestIds.BottomBar">
+                <ReservedSlot For="ReservedFor.More" />
+                <ReservedSlot For="ReservedFor.Undo" />
+                <ReservedSlot For="ReservedFor.Search" />
                 <FocusKeepingButton class="bar-action" OnClick="this.Screen.AddHere">
                     <span class="bar-symbol" aria-hidden="true">@Symbols.AddHere</span>
                     <span class="bar-label">@this.Texts[OutlineTexts.AddHere]</span>
@@ -24,12 +27,16 @@
             </nav>
             break;
         case ScreenMode.Editing:
-            <div class="editing-toolbar" role="toolbar" aria-label="@this.Texts[OutlineTexts.EditingToolbar]">
+            <div class="editing-toolbar" role="toolbar" data-testid="@TestIds.EditingToolbar" aria-label="@this.Texts[OutlineTexts.EditingToolbar]">
+                <ReservedSlot For="ReservedFor.TextUndo" />
+                <ReservedSlot For="ReservedFor.TextRedo" />
                 <ToolButton Text="@OutlineTexts.Outdent" Symbol="@Symbols.Outdent" OnClick="this.Screen.Outdent" />
                 <ToolButton Text="@OutlineTexts.Indent" Symbol="@Symbols.Indent" OnClick="this.Screen.Indent" />
                 <ToolButton Text="@OutlineTexts.MoveUp" Symbol="@Symbols.MoveUp" OnClick="this.Screen.MoveUp" />
                 <ToolButton Text="@OutlineTexts.MoveDown" Symbol="@Symbols.MoveDown" OnClick="this.Screen.MoveDown" />
-                <span class="toolbar-gap"></span>
+                <ReservedSlot For="ReservedFor.Note" />
+                <ReservedSlot For="ReservedFor.Tag" />
+                <span class="toolbar-gap" aria-hidden="true"></span>
                 <ToolButton Text="@OutlineTexts.Done" Symbol="@Symbols.Done" OnClick="this.Screen.Done" />
             </div>
             break;

@@ -6,7 +6,7 @@ using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
 
-public sealed class Phone
+public sealed partial class Phone
 {
     private const string ShownLinesScript = """
         () => [...document.querySelectorAll('[data-testid="item"]')].map(item => {
