@@ -72,6 +72,7 @@ h1{font-size:20px;margin:0 0 4px}
 .ph.p4 .pop.bar-plain{border-color:var(--divider);border-bottom-color:var(--surface)}
 .ph.p4 .pop.bar-strong{border-color:var(--divider-strong);border-bottom-color:var(--surface)}
 .ph.p4 .pop .mi{border-bottom-color:var(--divider)}
+.ph .pop.bar-floating{background:var(--surface);box-shadow:none;border-color:var(--divider-strong)}
 </style>
 
 <h1>Expand and collapse (D-71)</h1>
@@ -79,8 +80,8 @@ h1{font-size:20px;margin:0 0 4px}
 
 <div class="row" id="row"></div>
 
-<h1 style="margin-top:32px">Marks: variants for the owner's feedback (2026-12-06)</h1>
-<p class="lead">Feedback on the preview: ▸ / ▾ and ● look like different sizes; the dot is loud; the arrows are small and hard to tell apart. In all three variants the marks are drawn as SVG in one box of the same size (18 px inside the 44 px button), not as font glyphs, so they look the same on Android, iOS and Windows. Same tutorial lines in each: Welcome open, two collapsed lines with "+n", leaf lines, one selected line. Left light, right dark.</p>
+<h1 style="margin-top:32px">Marks (D-201, owner, 2026-12-06)</h1>
+<p class="lead">From the owner's feedback on the preview (marks of different sizes, a loud dot, small arrows hard to tell apart): the marks are drawn as SVG in one box of the same size inside the 44 px button, not as font glyphs. Tutorial lines: Welcome open, two lines collapsed with "+n", lines without children, one selected line. Left light, right dark. This replaces the glyphs in the first frame above.</p>
 <div id="marks"></div>
 
 
@@ -114,19 +115,13 @@ const svg={
  triClosed:`<svg viewBox="0 0 18 18" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6 3.5l7 5.5-7 5.5z"/></svg>`,
  triOpen:`<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3.5 6h11L9 13z"/></svg>`,
  dash:`<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 9h5"/></svg>`,
- dot:`<svg viewBox="0 0 18 18" fill="currentColor"><circle cx="9" cy="9" r="2"/></svg>`,
+ dot:`<svg viewBox="0 0 18 18" fill="currentColor"><circle cx="9" cy="9" r="2.5"/></svg>`,
  none:`<svg viewBox="0 0 18 18"></svg>`};
 const tut=[[0,"open","1 👋 Welcome"],[1,"leaf","ThoughtTree catches a thought the moment it comes"],[1,"leaf","Tap a line once to select it",0,true],[1,"leaf","In this early version nothing is saved yet. Reloading starts again here."],[0,"open","3 ✍️ Shape thoughts while writing"],[1,"closed","A space at the start of an empty line puts it under the line above",1],[1,"closed","Try it: put these in order",2],[0,"closed","9 ✨ Ready?",2]];
 const markVariants=[
- ["A","Chevrons, closed in accent, open muted, leaf without a mark",
-  {open:["mk-muted",svg.chevOpen(2)],closed:["mk-accent",svg.chevClosed(2)],leaf:["mk-muted",svg.none]},
-  "<b>Tells apart by:</b> direction and colour: › in the accent colour means there is more hidden; ⌄ in muted text means everything is shown. <b>Leaf:</b> no mark, the 44 px column stays, so titles stay aligned. <b>Consequences:</b> the quietest outline; an open parent looks almost like text, so the accent only marks what is hidden. <b>Risks:</b> a leaf looks like nothing to tap, which is right, but an empty column may read as a missing icon; muted ⌄ is a less obvious button (it stays a 44 px button with its name for screen readers); the Welcome line \"Tap ▸ … ▾\" shows glyphs that no longer match exactly."],
- ["B","Triangles, closed filled, open outlined, leaf a short muted dash",
-  {open:["mk-accent",svg.triOpen],closed:["mk-accent",svg.triClosed],leaf:["mk-muted",svg.dash]},
-  "<b>Tells apart by:</b> direction and fill: ▶ filled means closed (something inside), ▽ outlined means open; both in the accent colour, as D-71 says. <b>Leaf:</b> a short dash in muted text, same box. <b>Consequences:</b> closest to the built ▸ / ▾ and to the Welcome line; filled versus hollow is clear even at a glance or for colour-blind users. <b>Risks:</b> filled triangles stay the heaviest mark in the row, so the outline is less calm than A or C; the dash can read as a minus (\"remove\") or a list bullet."],
- ["C","Chevrons in accent, closed heavier, leaf a small muted dot",
-  {open:["mk-accent",svg.chevOpen(1.5)],closed:["mk-accent",svg.chevClosed(2.5)],leaf:["mk-muted",svg.dot]},
-  "<b>Tells apart by:</b> direction and weight: › bold when closed, ⌄ thin when open, both in the accent colour. <b>Leaf:</b> a small dot (4 px) in muted text, centred in the same box. <b>Consequences:</b> keeps D-71's picture (arrow and dot) and the accent on every arrow, but the dot is a third of the old ● and muted, so it no longer competes with the title. <b>Risks:</b> the weight difference is subtle on small or low-resolution screens, so the turn still does most of the work; the accent on every parent is busier than A."]];
+["D-201","Chosen: triangles, closed filled, open outlined, leaf a small muted dot",
+  {open:["mk-accent",svg.triOpen],closed:["mk-accent",svg.triClosed],leaf:["mk-muted",svg.dot]},
+  "<b>Owner's choice, 2026-12-06 (D-201).</b> Closed ▶ filled and open ▽ outlined, both in the accent colour; a line without children shows a small round dot (5 px) in muted text, like a bullet list but light. All three are drawn in one box of the same size, so they look alike on every platform."]];
 const markFrame=(theme,m)=>`<div class="ph short ${theme}"><div class="top">Tutorial</div><div class="list">`+tut.map(([d,k,t,n,sel])=>
 `<div class="n${sel?" sel":""}" style="--d:${d}"><span class="tw ${m[k][0]}" role="${k==="leaf"?"presentation":"button"}">${m[k][1]}</span><span class="t">${t}${k==="closed"?`<span class="kids">+${n}</span>`:""}</span></div>`).join("")+`</div></div>`;
 document.getElementById("marks").innerHTML=markVariants.map(([id,h,m,c])=>`<div class="var"><h2>${id} · ${h}</h2>`+
@@ -139,9 +134,11 @@ const popVariants=[
  ["raised","P2 · Strong edge and a soft shadow","<b>Change:</b> the same border as P1 plus a soft shadow in a new token --shadow-raised. <b>Contrast of the edge:</b> as P1, 3.55:1 light, 3.39:1 dark; the shadow adds depth but does not count towards 1.4.11. <b>Consequences:</b> the popover floats above the outline, the usual look of a menu; two new tokens, reusable for the item menu (D-58). <b>Risks:</b> the shadow is nearly invisible in dark, where the edge does the work; the first shadow in the app, so a new kind of mark in a flat look (D-31)."],
  ["bar-plain","P4a · Bottom bar's surface, as built border","<b>Change:</b> the popover takes the bottom bar's surface (--surface) and opens flush out of the bar, without a gap and with square bottom corners, so it reads as part of the bar; the border stays --divider. <b>Contrast against the outline:</b> surface 1.09:1 light, 1.08:1 dark; edge 1.28:1 light, 1.25:1 dark. <b>Fails 1.4.11:</b> the two surfaces are nearly the same tone, so on its own it is no clearer than the built popover; it needs P1's border (P4b)."],
  ["bar-strong","P4b · Bottom bar's surface and strong edge","<b>Change:</b> as P4a, with P1's border in --divider-strong. <b>Contrast against the outline:</b> surface 1.09:1 light, 1.08:1 dark; edge 3.55:1 light, 3.39:1 dark. <b>Passes</b> through the edge. <b>Consequences:</b> one new token, as P1; the menu reads as the bar opening upwards. <b>Risks:</b> the strong edge stops at the bar, where the bar's own top divider stays light, so the join looks uneven unless the bar's divider is strengthened too (more of the screen gets a stronger line)."],
+ ["bar-floating","P5 · Bottom bar's surface and strong edge, floating (German labels)","<b>Change:</b> P4b's look, the bar's --surface and the --divider-strong border, with rounded corners all round, placed like P1: floating above ⋯ Mehr with a small gap to the bar. <b>Contrast against the outline:</b> surface 1.09:1 light, 1.08:1 dark; edge 3.55:1 light, 3.39:1 dark (3.27:1 and 3.65:1 against the bar). <b>Passes</b> through the edge. <b>Consequences:</b> one new token, as P1; the menu takes the bar's tone without joining it, so no uneven join. <b>Risks:</b> the bar's tone is so close to the outline's that the edge alone sets it apart, as in P1; the menu reads as a piece of the bar only by colour."],
  ["shaded","P3 · Shade behind, strong edge","<b>Change:</b> while More is open, a shade dims the outline and the bar (new token --shade: 50 % text colour light, 60 % black dark); the popover keeps the --divider-strong edge. <b>Contrast:</b> light: the popover's surface against the shaded outline 3.09:1. Dark: the surface against the shade only 1.2:1, so the edge carries 1.4.11 there (4.05:1 against the shade, 3.39:1 against the popover). <b>Consequences:</b> the strongest separation and a clear sign that a tap outside closes it. <b>Risks:</b> the loudest of the three: the whole screen darkens for a two-entry menu, which works against principle 5 and stay-in-the-flow (principle 3); it looks like a dialog, not a small menu."]];
-const popFrame=(theme,kind)=>frame(theme+(kind.startsWith("bar")?" p4":"")).replace('<span class="more">','<span class="more open">').replace(/<\/div><\/div>$/,"")+
-(kind==="shaded"?'<div class="shade"></div>':"")+`<div class="pop ${kind}" role="menu">${entries}</div></div></div>`;
+const german=html=>html.replace("Collapse all","Alle zuklappen").replace("Expand all","Alle aufklappen").replace("<small>More</small>","<small>Mehr</small>").replace("<small>Add here</small>","<small>Hier hinzufügen</small>");
+const popFrame=(theme,kind)=>(kind==="bar-floating"?german:(html=>html))(frame(theme+(kind==="bar-plain"||kind==="bar-strong"?" p4":"")).replace('<span class="more">','<span class="more open">').replace(/<\/div><\/div>$/,"")+
+(kind==="shaded"?'<div class="shade"></div>':"")+`<div class="pop ${kind}" role="menu">${entries}</div></div></div>`);
 document.getElementById("pops").innerHTML=popVariants.map(([k,h,c])=>`<div class="var"><h2>${h}</h2><div class="frames">${popFrame("light",k)}${popFrame("dark",k)}</div><p class="cons">${c}</p></div>`).join("");
 </script>
 </body>
