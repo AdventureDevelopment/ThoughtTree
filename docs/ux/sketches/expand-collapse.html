@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThoughtTree expand and collapse</title>
+</head>
+<body>
+<!-- Variant sketch for D-71 (arrows, dot, "+n" badge), in the tokens of the built outline (tokens.css). Where this sketch and docs/ux-concept.md differ, the concept wins. -->
+<style>
+/* Layout: two phone frames side by side (wrapping when narrow), Paper theme with the built app's tokens; light and dark follow the system */
+:root{--bg:#efece6;--fg:#2a2520;--muted:#6d645a;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--surface:#f7f3ec;--surface-content:#fffdf8;--text:#2a2520;--text-muted:#6d645a;--divider:#e9e1d4;--accent:#9a5e28;--accent-text:#84511f;--selection:#f3e7d5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171512;--fg:#ece5da;--muted:#a89e90;
+--surface:#1c1915;--surface-content:#23201b;--text:#ece5da;--text-muted:#a89e90;--divider:#363029;--accent:#e3a35f;--accent-text:#ecb985;--selection:#3b2e1e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171512;--fg:#ece5da;--muted:#a89e90;
+--surface:#1c1915;--surface-content:#23201b;--text:#ece5da;--text-muted:#a89e90;--divider:#363029;--accent:#e3a35f;--accent-text:#ecb985;--selection:#3b2e1e;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--font);padding-block:20px;padding-inline:16px}
+h1{font-size:20px;margin:0 0 4px}
+.lead{margin:0 0 18px;color:var(--muted);max-width:65ch}
+.row{display:flex;flex-wrap:wrap;gap:24px}
+.col{flex:1 1 280px;max-width:360px;min-width:0}
+.col h2{font-size:15px;margin:0 0 8px}
+.col p{font-size:13px;color:var(--muted);margin:8px 0 0}
+.ph{height:520px;border-radius:20px;overflow:hidden;background:var(--surface);color:var(--text);border:1px solid var(--divider);display:flex;flex-direction:column;font-size:16px}
+.top{padding:0 12px;line-height:44px;border-bottom:1px solid var(--divider);font-size:12px;font-weight:600}
+.list{flex:1;background:var(--surface-content);overflow:hidden}
+.n{display:flex;align-items:center;min-height:44px;border-bottom:1px solid var(--divider);padding-inline-start:calc(var(--d,0)*20px)}
+.n.sel{background:var(--selection)}
+.tw{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:8px;font:inherit}
+.tw.has{color:var(--accent-text);font-size:20px;font-weight:700}
+.tw.leaf{color:var(--text-muted);font-size:12px}
+.a .tw.closed{background:var(--selection)}
+.a .n.sel .tw.closed{background:var(--surface-content)}
+.t{flex:1;min-width:0;padding-block:4px;padding-inline-end:12px}
+.kids{font-size:12px;font-variant-numeric:tabular-nums;margin-inline-start:6px;white-space:nowrap}
+.a .kids{color:var(--accent-text);background:var(--selection);border-radius:9px;padding:0 7px}
+.a .n.sel .kids{background:var(--surface-content)}
+.b .kids{color:var(--text-muted)}
+.bar{display:flex;justify-content:flex-end;padding:4px;border-top:1px solid var(--divider)}
+.bar span{display:flex;flex-direction:column;align-items:center;min-width:44px;padding-inline:12px;color:var(--text-muted)}
+.bar small{font-size:12px}
+</style>
+
+<h1>Expand and collapse (D-71)</h1>
+<p class="lead">Items with children show a large arrow in the accent colour: ▾ open, ▸ closed. The arrow is a button of the touch-target size (44 px). Items without children show a smaller dot ●. A collapsed item shows "+n" after its title: the number of items directly inside. Same rows, divider and selection tint as the built outline. The two variants differ only in how the closed state stands out.</p>
+
+<div class="row" id="row"></div>
+
+<script>
+const lines=[[0,"open","👋 Welcome to ThoughtTree"],[1,"leaf","Tap a line once to select it, tap again to edit it"],[1,"closed","The arrow ▸ means there is more inside",2],[1,"leaf","⋯ on a selected line opens its actions"],[0,"open","📥 Capture and sort"],[1,"leaf","Tap 📥 to capture a thought"],[1,"closed","Sort them when it suits you",3,true],[0,"closed","📚 Reading",5],[0,"leaf","What makes a gift personal"]];
+const glyph={open:"▾",closed:"▸",leaf:"●"};
+const frame=v=>`<div class="ph ${v}"><div class="top">Tutorial</div><div class="list">`+lines.map(([d,k,t,n,sel])=>
+`<div class="n${sel?" sel":""}" style="--d:${d}"><span class="tw ${k==="leaf"?"leaf":"has"} ${k}">${glyph[k]}</span><span class="t">${t}${k==="closed"?`<span class="kids">+${n}</span>`:""}</span></div>`).join("")+
+`</div><div class="bar"><span>＋<small>Add here</small></span></div></div>`;
+const variants=[["a","A · Closed arrow and badge on a tint","As in the owner's prototype 2 (v2-1-tree.png): the ▸ of a closed item sits on a rounded tint the size of the button, and \"+n\" is a small chip in the accent text colour on the same tint. On a selected line, both tints switch to the content colour so they stay visible."],
+["b","B · Plain arrow, quiet count","Only the glyph changes: ▸ without a tint behind it, and \"+n\" in muted text without a chip. Calmer, but a closed item stands out less from an open one."]];
+document.getElementById("row").innerHTML=variants.map(([v,h,p])=>`<div class="col"><h2>${h}</h2>${frame(v)}<p>${p}</p></div>`).join("");
+</script>
+</body>
+</html>

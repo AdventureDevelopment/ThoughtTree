@@ -10,6 +10,9 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
+- **Expand and collapse** (owner, 2026-12-06: "I want expand/collapse first", before "Buttons for a selected line"):
+  arrows ▸ / ▾, the dot and the "+n" badge (D-71), Add here on a collapsed item (D-95), collapsed state as device state
+  (ADR-013). Waits for the owner's choice of variant in the sketch `docs/ux/sketches/expand-collapse.html` (ADR-064).
 - **Bottom bar** (owner, 2026-12-06): reserved slots, the empty space at the end and the spacing of the editing
   toolbar (D-52, D-54).
 - **Buttons for a selected line** (owner, 2026-12-06; card for the owner): outdent, indent, move up and move down also
