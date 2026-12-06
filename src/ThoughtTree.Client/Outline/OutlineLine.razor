@@ -30,7 +30,7 @@
     }
     @if (this.HasChildren)
     {
-        <ul class="branch" role="group">
+        <ul class="@this.BranchClass" role="group">
             @foreach (var child in this.Row.Children)
             {
                 <OutlineLine @key="child.Key" Row="child" Level="this.ChildLevel" OnAction="this.OnAction" />

@@ -27,7 +27,7 @@ public sealed class Device
     public static Device FirstStart(params string[] tutorialLines)
     {
         var index = 0;
-        return new Device(new TutorialTree(ItemsAt(0, tutorialLines, ref index)));
+        return new Device(new TutorialTree(new TreeName("Tutorial"), ItemsAt(0, tutorialLines, ref index)));
     }
 
     public string? Selected => AllRows(this.screen.Rows).SingleOrDefault(row => row.State == RowState.Selected)?.Title.Text;

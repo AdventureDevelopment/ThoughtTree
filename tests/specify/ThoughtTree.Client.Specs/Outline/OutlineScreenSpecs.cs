@@ -236,4 +236,27 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
                 await phone.TitlesShouldHaveNoLineBreakAsync();
             });
     }
+
+    [Scenario]
+    public void D_52_D_33_A_selected_nested_line_is_tinted_with_its_divider_across_the_full_width()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial, the item 'Ideas' with the child 'Draft' and the item 'Reading'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "  Draft", "Reading");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps 'Draft'"
+            .x(async () => await phone.TapAsync("Draft"));
+
+        "Then 'Draft' is selected"
+            .x(async () => await phone.ShouldSelectAndFocusAsync("Draft"));
+
+        "And its line, divider and tint span the full width of the outline"
+            .x(async () => await phone.LineShouldSpanTheOutlineTintedAsync("Draft"));
+    }
 }

@@ -15,7 +15,10 @@ public sealed class OutlineScreen
     {
         this.tree = new TreeInMemory(time, ids);
         this.tree.CreateAll(tutorial);
+        this.TreeName = tutorial.Name;
     }
+
+    public TreeName TreeName { get; }
 
     public ScreenMode Mode => this.edited is null ? ScreenMode.Browsing : ScreenMode.Editing;
 
