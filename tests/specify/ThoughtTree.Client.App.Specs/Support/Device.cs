@@ -3,7 +3,7 @@ using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Support;
 
-public sealed class Device
+public sealed partial class Device
 {
     private readonly OutlineScreen screen;
 
@@ -107,9 +107,9 @@ public sealed class Device
 
     public Device Up() => this.Do(this.screen.SelectAbove);
 
-    public Device Left() => this.Do(this.screen.SelectParent);
+    public Device Left() => this.Do(this.screen.CollapseOrSelectParent);
 
-    public Device Right() => this.Do(this.screen.SelectFirstChild);
+    public Device Right() => this.Do(this.screen.ExpandOrSelectFirstChild);
 
     public Device Home() => this.Do(this.screen.SelectFirst);
 

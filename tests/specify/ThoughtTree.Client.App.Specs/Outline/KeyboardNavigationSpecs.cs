@@ -216,4 +216,57 @@ public sealed class KeyboardNavigationSpecs
                 device.Focused.ShouldBe("Thoughts");
             });
     }
+
+    [Scenario]
+    public void ADR_033_Left_on_a_selected_expanded_item_collapses_it()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the child 'Draft', and 'Ideas' selected"
+            .x(() => device.Write("Ideas", "  Draft").Tap("Ideas"));
+
+        "When the user goes left"
+            .x(() => device.Left());
+
+        "Then 'Ideas' is collapsed and stays selected"
+            .x(() =>
+            {
+                device.Outline.ShouldBe("- Ideas");
+                device.Selected.ShouldBe("Ideas");
+            });
+    }
+
+    [Scenario]
+    public void ADR_033_Right_on_a_selected_collapsed_item_expands_it()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the child 'Draft', collapsed and selected"
+            .x(() => device.Write("Ideas", "  Draft").Tap("Ideas").ToggleArrowOf("Ideas"));
+
+        "When the user goes right"
+            .x(() => device.Right());
+
+        "Then 'Ideas' is expanded and stays selected"
+            .x(() =>
+            {
+                device.Outline.ShouldBe("- Ideas\n  - Draft");
+                device.Selected.ShouldBe("Ideas");
+            });
+    }
+
+    [Scenario]
+    public void ADR_033_Down_skips_the_children_of_a_collapsed_item()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the child 'Draft', collapsed and selected, and 'Reading' below"
+            .x(() => device.Write("Ideas", "  Draft", "Reading").Tap("Ideas").ToggleArrowOf("Ideas"));
+
+        "When the user goes down"
+            .x(() => device.Down());
+
+        "Then 'Reading' is selected"
+            .x(() => device.Selected.ShouldBe("Reading"));
+    }
 }

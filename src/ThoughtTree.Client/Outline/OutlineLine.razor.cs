@@ -44,7 +44,12 @@ public sealed partial class OutlineLine
 
     private int TabIndex => this.Node.Key == this.Screen.TabStop ? 0 : -1;
 
-    private string? AriaExpanded => this.HasChildren ? AriaTrue : null;
+    private string? AriaExpanded => this.Node.Branch switch
+    {
+        NodeBranch.None => null,
+        NodeBranch.Expanded => AriaTrue,
+        NodeBranch.Collapsed => AriaFalse,
+    };
 
     private string AriaSelected => this.Node.State switch
     {
@@ -99,10 +104,10 @@ public sealed partial class OutlineLine
                 this.Screen.SelectAbove();
                 break;
             case BrowsingKey.ArrowRight:
-                this.Screen.SelectFirstChild();
+                this.Screen.ExpandOrSelectFirstChild();
                 break;
             case BrowsingKey.ArrowLeft:
-                this.Screen.SelectParent();
+                this.Screen.CollapseOrSelectParent();
                 break;
             case BrowsingKey.Home:
                 this.Screen.SelectFirst();

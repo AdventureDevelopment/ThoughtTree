@@ -12,7 +12,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 - **Expand and collapse** (owner, 2026-12-06: "I want expand/collapse first", before "Buttons for a selected line"):
   arrows ▸ / ▾, the dot and the "+n" badge (D-71), Add here on a collapsed item (D-95), collapsed state as device state
-  (ADR-013). Waits for the owner's choice of variant in the sketch `docs/ux/sketches/expand-collapse.html` (ADR-064).
+  (ADR-013). Waits for the owner's choice of variant in the sketch `docs/ux/sketches/expand-collapse.html` (ADR-064);
+  the device state and the keyboard path (← collapses, → expands) are built.
+- **Collapse all and Expand all** (D-79, D-122, D-192; found with "Expand and collapse", 2026-12-06): in ⋯ More, which
+  the bottom bar does not have yet; comes with More.
 - **Bottom bar** (owner, 2026-12-06): reserved slots, the empty space at the end and the spacing of the editing
   toolbar (D-52, D-54).
 - **Buttons for a selected line** (owner, 2026-12-06; card for the owner): outdent, indent, move up and move down also
@@ -23,7 +26,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   the specs the pull request changes first; on top of the second, a frame around the element under test (by test id).
 - **Announcements for indent, outdent and move** (owner, 2026-12-06): live-region announcements when a line is
   indented, outdented or moved.
-- **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7.
+- **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
 - **New lessons in an existing tutorial** (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
   release 1 fixes the stored formats; then the specs and the events.
