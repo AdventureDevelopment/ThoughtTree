@@ -23,6 +23,10 @@ public readonly record struct TitleText
 
     public override string ToString() => this.Text;
 
+    internal bool HasLineBreak() => this != this.WithoutLineBreaks();
+
+    internal TitleText WithoutLineBreaks() => new(this.Text.ReplaceLineEndings(""));
+
     internal static TitleText From(Title title) => new(title.Text);
 
     internal Title ToTitle() => new(this.Text);

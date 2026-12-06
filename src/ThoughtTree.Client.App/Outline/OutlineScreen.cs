@@ -74,7 +74,7 @@ public sealed class OutlineScreen
         this.edited = this.NewLineAt(OutlineCommands.AddHere(this.tree.Tree, this.selected));
     }
 
-    /// <summary>Takes the typed title; a space typed first in an empty title nests the line instead, where it can be nested (D-2).</summary>
+    /// <summary>Takes the typed title; a space typed first in an empty title nests the line instead, where it can be nested (D-2), and a typed line break acts as Enter (D-93).</summary>
     public void Type(TitleText draft)
     {
         if (this.edited is not { } line)
@@ -83,7 +83,12 @@ public sealed class OutlineScreen
         }
 
         var nests = line.Draft.IsEmpty() && draft == TitleText.Space && this.PlaceAfter(line, OutlineCommands.Indented) is not null;
-        if (nests)
+        if (draft.HasLineBreak())
+        {
+            this.edited = line with { Draft = draft.WithoutLineBreaks() };
+            this.Enter();
+        }
+        else if (nests)
         {
             this.Indent();
         }
