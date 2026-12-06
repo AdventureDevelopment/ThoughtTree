@@ -49,6 +49,70 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void ADR_033_Arrow_up_selects_the_line_above_and_moves_the_focus_to_it()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial and the items 'Ideas' and 'Reading', with 'Reading' selected"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "Reading");
+                await phone.WaitUntilSelectedAsync("Reading");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses the up arrow"
+            .x(async () => await phone.PressAsync("ArrowUp"));
+
+        "Then 'Ideas' is the selected item of the tree and holds the focus"
+            .x(async () => await phone.ShouldSelectAndFocusAsync("Ideas"));
+    }
+
+    [Scenario]
+    public void ADR_033_Arrow_right_on_an_open_line_selects_its_first_child()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial and the item 'Ideas' with the child 'Draft', with 'Ideas' selected"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "  Draft");
+                await phone.TapAsync("Ideas");
+                await phone.WaitUntilSelectedAsync("Ideas");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses the right arrow"
+            .x(async () => await phone.PressAsync("ArrowRight"));
+
+        "Then 'Draft' is the selected item of the tree and holds the focus"
+            .x(async () => await phone.ShouldSelectAndFocusAsync("Draft"));
+    }
+
+    [Scenario]
+    public void ADR_033_Arrow_left_on_a_line_without_children_selects_its_parent()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial and the item 'Ideas' with the child 'Draft', with 'Draft' selected"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "  Draft");
+                await phone.WaitUntilSelectedAsync("Draft");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses the left arrow"
+            .x(async () => await phone.PressAsync("ArrowLeft"));
+
+        "Then 'Ideas' is the selected item of the tree and holds the focus"
+            .x(async () => await phone.ShouldSelectAndFocusAsync("Ideas"));
+    }
+
+    [Scenario]
     public void D_91_Enter_on_a_selected_line_opens_its_title_for_editing_with_the_caret_at_the_end()
     {
         Phone phone = default!;
