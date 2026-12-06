@@ -19,7 +19,7 @@ public sealed class Device
         this.screen = new OutlineScreen(new StoppedClock(), new CountingIds(), tutorial);
     }
 
-    public string Outline => OutlineText.Of(Lines(this.screen.Rows, 0));
+    public string Outline => OutlineText.Of(Lines(this.screen.Nodes, 0));
 
     public static Device FirstStart(params string[] tutorialLines)
     {
@@ -27,9 +27,9 @@ public sealed class Device
         return new Device(new TutorialTree(ItemsAt(0, tutorialLines, ref index)));
     }
 
-    public string? Selected => AllRows(this.screen.Rows).SingleOrDefault(row => row.State == RowState.Selected)?.Title.Text;
+    public string? Selected => AllNodes(this.screen.Nodes).SingleOrDefault(node => node.State == NodeState.Selected)?.Title.Text;
 
-    public string? Focused => this.TitleOf(this.screen.FocusedRow);
+    public string? Focused => this.TitleOf(this.screen.FocusedNode);
 
     public string TreeName => this.screen.TreeName.Text;
 
@@ -65,19 +65,19 @@ public sealed class Device
 
     public Device Tap(string title)
     {
-        this.screen.Tap(AllRows(this.screen.Rows).Single(row => row.Title.Text == title).Key);
+        this.screen.Tap(AllNodes(this.screen.Nodes).Single(node => node.Title.Text == title).Key);
         return this;
     }
 
     public Device Leave(string title)
     {
-        this.screen.Leave(AllRows(this.screen.Rows).Single(row => row.Title.Text == title).Key);
+        this.screen.Leave(AllNodes(this.screen.Nodes).Single(node => node.Title.Text == title).Key);
         return this;
     }
 
     public Device IndentAndLeaveTheOldField()
     {
-        var oldField = AllRows(this.screen.Rows).Single(row => row.State == RowState.Editing).Key;
+        var oldField = AllNodes(this.screen.Nodes).Single(node => node.State == NodeState.Editing).Key;
         this.screen.Indent();
         this.screen.Leave(oldField);
         return this;
@@ -132,7 +132,7 @@ public sealed class Device
 
     public Device MoveDown() => this.Do(this.screen.MoveDown);
 
-    private string? TitleOf(RowKey? row) => AllRows(this.screen.Rows).SingleOrDefault(candidate => candidate.Key == row)?.Title.Text;
+    private string? TitleOf(NodeKey? node) => AllNodes(this.screen.Nodes).SingleOrDefault(candidate => candidate.Key == node)?.Title.Text;
 
     private Device Do(Action action)
     {
@@ -154,9 +154,9 @@ public sealed class Device
 
     private static int LevelOf(string line) => (line.Length - line.TrimStart().Length) / LevelIndent.Length;
 
-    private static IEnumerable<OutlineTextLine> Lines(IReadOnlyList<OutlineRow> rows, int depth) =>
-        rows.SelectMany(row => Lines(row.Children, depth + 1).Prepend(new OutlineTextLine(depth, row.Title.Text, row.State == RowState.Editing)));
+    private static IEnumerable<OutlineTextLine> Lines(IReadOnlyList<OutlineNode> nodes, int depth) =>
+        nodes.SelectMany(node => Lines(node.Children, depth + 1).Prepend(new OutlineTextLine(depth, node.Title.Text, node.State == NodeState.Editing)));
 
-    private static IEnumerable<OutlineRow> AllRows(IReadOnlyList<OutlineRow> rows) =>
-        rows.SelectMany(row => AllRows(row.Children).Prepend(row));
+    private static IEnumerable<OutlineNode> AllNodes(IReadOnlyList<OutlineNode> nodes) =>
+        nodes.SelectMany(node => AllNodes(node.Children).Prepend(node));
 }

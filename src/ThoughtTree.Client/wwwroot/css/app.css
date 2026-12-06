@@ -66,24 +66,24 @@ button {
     --indent: var(--indent-of-odd-level);
 }
 
-.row {
+.node {
     display: flex;
     align-items: center;
-    min-height: var(--row-height);
+    min-height: var(--node-height);
     padding-inline-start: var(--indent);
     border-block-end: var(--line-width) solid var(--line);
 }
 
-.row.selected,
-.row.editing {
+.node.selected,
+.node.editing {
     background: var(--selection);
 }
 
-.row-title,
-.row-input {
+.node-title,
+.node-input {
     flex: 1;
     min-width: 0;
-    min-height: var(--row-height);
+    min-height: var(--node-height);
     padding-inline: var(--space);
     border: 0;
     background: transparent;
@@ -92,11 +92,11 @@ button {
     text-align: start;
 }
 
-.row:not(.editing) {
+.node:not(.editing) {
     cursor: pointer;
 }
 
-.row-title {
+.node-title {
     min-height: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -107,8 +107,8 @@ button {
     outline: none;
 }
 
-.line:focus-visible > .row,
-.row-input:focus-visible,
+.line:focus-visible > .node,
+.node-input:focus-visible,
 .tool:focus-visible,
 .bar-action:focus-visible {
     outline: var(--focus-width) solid var(--accent);

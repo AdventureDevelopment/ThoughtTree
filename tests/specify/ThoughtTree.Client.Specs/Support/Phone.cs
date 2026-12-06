@@ -27,7 +27,7 @@ public sealed class Phone
             if (!found) {
                 return null;
             }
-            const line = found.closest(`[data-testid="${ids.line}"]`);
+            const line = found.closest(`[data-testid="${ids.node}"]`);
             const outline = document.querySelector(`[data-testid="${ids.outline}"]`);
             const lineBox = line.getBoundingClientRect();
             return {
@@ -163,7 +163,7 @@ public sealed class Phone
 
     public async Task LineShouldSpanTheOutlineTintedAsync(string title)
     {
-        var ids = new { title = TestIds.ItemTitle, line = TestIds.ItemLine, outline = TestIds.Outline };
+        var ids = new { title = TestIds.ItemTitle, node = TestIds.Node, outline = TestIds.Outline };
         var line = await this.page.EvaluateAsync<LineBox?>(LineOfTitleScript, new { ids, title })
             ?? throw new InvalidOperationException($"No line has the title '{title}'.");
         line.Start.ShouldBe(0, SubPixel);

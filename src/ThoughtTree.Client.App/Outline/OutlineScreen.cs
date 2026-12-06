@@ -20,21 +20,21 @@ public sealed class OutlineScreen
 
     public ScreenMode Mode => this.edited is null ? ScreenMode.Browsing : ScreenMode.Editing;
 
-    public IReadOnlyList<OutlineRow> Rows => this.RowsUnder(null);
+    public IReadOnlyList<OutlineNode> Nodes => this.NodesUnder(null);
 
-    public RowKey? FocusedRow => this.edited?.Key ?? (this.selected is { } item ? KeyOf(item) : null);
+    public NodeKey? FocusedNode => this.edited?.Key ?? (this.selected is { } item ? KeyOf(item) : null);
 
-    public RowKey? TabStop => this.FocusedRow ?? (this.VisibleOrder() is [var first, ..] ? KeyOf(first) : null);
+    public NodeKey? TabStop => this.FocusedNode ?? (this.VisibleOrder() is [var first, ..] ? KeyOf(first) : null);
 
-    public void Tap(RowKey row)
+    public void Tap(NodeKey node)
     {
-        if (this.IsEdited(row))
+        if (this.IsEdited(node))
         {
             return;
         }
 
         this.SaveEditedLine();
-        var item = ItemOf(row);
+        var item = ItemOf(node);
         if (this.selected == item)
         {
             this.Open();
@@ -121,11 +121,11 @@ public sealed class OutlineScreen
 
     public void ShiftTabFromTitleField() => this.nextFieldExit = FieldExit.EndsEditing;
 
-    public void Leave(RowKey row)
+    public void Leave(NodeKey node)
     {
         var exit = this.nextFieldExit;
         this.nextFieldExit = FieldExit.EndsEditing;
-        if (exit == FieldExit.EndsEditing && this.IsEdited(row))
+        if (exit == FieldExit.EndsEditing && this.IsEdited(node))
         {
             this.SaveEditedLine();
         }
@@ -149,11 +149,11 @@ public sealed class OutlineScreen
 
     public void MoveDown() => this.MoveEditedLine(OutlineCommands.MovedDown);
 
-    private static RowKey KeyOf(ItemId item) => new(item.Value);
+    private static NodeKey KeyOf(ItemId item) => new(item.Value);
 
     private static ItemId? At(List<ItemId> order, int index) => index >= 0 && index < order.Count ? order[index] : null;
 
-    private static ItemId ItemOf(RowKey row) => new(row.Value);
+    private static ItemId ItemOf(NodeKey node) => new(node.Value);
 
     private void MoveEditedLine(Place.Move move)
     {
@@ -208,41 +208,41 @@ public sealed class OutlineScreen
 
     private List<ItemId> VisibleOrder() => this.tree.Tree.VisibleOutline().Select(entry => entry.Item.Id).ToList();
 
-    private bool IsEdited(RowKey row) => this.edited is { } line && line.Key == row;
+    private bool IsEdited(NodeKey node) => this.edited is { } line && line.Key == node;
 
     private NewLine NewLineAt(Place place) => new(this.tree.NewItemId(), place, TitleText.Empty);
 
-    private List<OutlineRow> RowsUnder(ItemId? parent)
+    private List<OutlineNode> NodesUnder(ItemId? parent)
     {
         var current = this.tree.Tree;
-        var rows = new List<OutlineRow>();
-        this.AddNewLineIfPlacedAt(rows, new Place(parent, null));
+        var nodes = new List<OutlineNode>();
+        this.AddNewLineIfPlacedAt(nodes, new Place(parent, null));
         foreach (var child in current.ChildrenOf(parent))
         {
-            rows.Add(this.RowOf(current.Get(child)));
-            this.AddNewLineIfPlacedAt(rows, new Place(parent, child));
+            nodes.Add(this.NodeOf(current.Get(child)));
+            this.AddNewLineIfPlacedAt(nodes, new Place(parent, child));
         }
 
-        return rows;
+        return nodes;
     }
 
-    private OutlineRow RowOf(Item item)
+    private OutlineNode NodeOf(Item item)
     {
-        var children = this.RowsUnder(item.Id);
+        var children = this.NodesUnder(item.Id);
         if (this.edited is ExistingLine line && line.Item == item.Id)
         {
-            return new OutlineRow(line.Key, line.Draft, RowState.Editing, children);
+            return new OutlineNode(line.Key, line.Draft, NodeState.Editing, children);
         }
 
-        var state = this.selected == item.Id ? RowState.Selected : RowState.Plain;
-        return new OutlineRow(KeyOf(item.Id), TitleText.From(item.Title), state, children);
+        var state = this.selected == item.Id ? NodeState.Selected : NodeState.Plain;
+        return new OutlineNode(KeyOf(item.Id), TitleText.From(item.Title), state, children);
     }
 
-    private void AddNewLineIfPlacedAt(List<OutlineRow> rows, Place place)
+    private void AddNewLineIfPlacedAt(List<OutlineNode> nodes, Place place)
     {
         if (this.edited is NewLine line && line.Place == place)
         {
-            rows.Add(new OutlineRow(line.Key, line.Draft, RowState.Editing, []));
+            nodes.Add(new OutlineNode(line.Key, line.Draft, NodeState.Editing, []));
         }
     }
 
@@ -250,7 +250,7 @@ public sealed class OutlineScreen
     {
         public int Moves { get; init; }
 
-        public RowKey Key => new($"{KeyOf(this.Item)}/{this.Moves}");
+        public NodeKey Key => new($"{KeyOf(this.Item)}/{this.Moves}");
 
         public abstract Place PlaceIn(Tree tree);
     }

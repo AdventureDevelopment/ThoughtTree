@@ -27,7 +27,7 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_46_D_91_A_selected_row_is_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
+    public void D_46_D_91_A_selected_line_is_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
     {
         EveryLook screens = default!;
 
@@ -50,7 +50,7 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_46_D_54_A_row_being_edited_with_the_editing_toolbar_is_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
+    public void D_46_D_54_A_line_being_edited_with_the_editing_toolbar_is_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
     {
         EveryLook screens = default!;
 
