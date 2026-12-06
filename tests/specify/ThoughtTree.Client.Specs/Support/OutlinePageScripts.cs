@@ -1,0 +1,112 @@
+namespace ThoughtTree.Client.Specs.Support;
+
+internal static class OutlinePageScripts
+{
+    public const string Helpers = """
+        window.outlinePage = {
+            titleOf: element => element.tagName === 'TEXTAREA' ? element.value : element.querySelector('.untitled') ? '' : element.textContent.trim(),
+            titleElementOf: (ids, title) => [...document.querySelectorAll(`[data-testid="${ids.title}"]`)]
+                .find(element => window.outlinePage.titleOf(element) === title) ?? null,
+            nodeOfTitle: (ids, title) => window.outlinePage.titleElementOf(ids, title)?.closest(`[data-testid="${ids.node}"]`) ?? null,
+            colourOf: value => {
+                const probe = document.createElement('span');
+                probe.style.color = value;
+                document.body.append(probe);
+                const colour = getComputedStyle(probe).color;
+                probe.remove();
+                return colour;
+            },
+        };
+        """;
+
+    public const string ShownLines = """
+        ids => [...document.querySelectorAll(`[data-testid="${ids.item}"]`)].map(item => {
+            const itemOf = element => element.closest(`[data-testid="${ids.item}"]`);
+            let depth = 0;
+            for (let outer = itemOf(item.parentElement); outer; outer = itemOf(outer.parentElement)) {
+                depth++;
+            }
+            const title = [...item.querySelectorAll(`[data-testid="${ids.title}"]`)].find(found => itemOf(found) === item);
+            return { depth, title: window.outlinePage.titleOf(title), isEdited: title.tagName === 'TEXTAREA' };
+        })
+        """;
+
+    public const string EditedLine = """
+        ids => {
+            const field = document.querySelector(`textarea[data-testid="${ids.title}"]`);
+            const fieldStyle = getComputedStyle(field);
+            return {
+                lineBackground: getComputedStyle(field.closest(`[data-testid="${ids.node}"]`)).backgroundColor,
+                outlineBackground: getComputedStyle(document.querySelector(`[data-testid="${ids.outline}"]`)).backgroundColor,
+                fieldBackground: fieldStyle.backgroundColor,
+                fieldBorder: fieldStyle.borderTopStyle,
+                fieldOutline: fieldStyle.outlineStyle,
+                caret: fieldStyle.caretColor,
+                accent: window.outlinePage.colourOf('var(--accent)'),
+            };
+        }
+        """;
+
+    public const string LineOfTitle = """
+        ({ ids, title }) => {
+            const line = window.outlinePage.nodeOfTitle(ids, title);
+            if (!line) {
+                return null;
+            }
+            const outline = document.querySelector(`[data-testid="${ids.outline}"]`);
+            const lineBox = line.getBoundingClientRect();
+            return {
+                start: lineBox.left - outline.getBoundingClientRect().left,
+                width: lineBox.width,
+                outlineWidth: outline.clientWidth,
+                lineBackground: getComputedStyle(line).backgroundColor,
+                outlineBackground: getComputedStyle(outline).backgroundColor,
+                divider: getComputedStyle(line).borderBottomStyle,
+            };
+        }
+        """;
+
+    public const string MarkedAsSelected = """
+        ids => {
+            const titleOfNode = node => window.outlinePage.titleOf(node.querySelector(`[data-testid="${ids.title}"]`));
+            return {
+                selected: [...document.querySelectorAll(`[data-testid="${ids.item}"][aria-selected="true"]`)]
+                    .map(item => titleOfNode(item.querySelector(`[data-testid="${ids.node}"]`))),
+                tinted: [...document.querySelectorAll(`[data-testid="${ids.node}"]`)]
+                    .filter(node => getComputedStyle(node).backgroundColor !== ids.transparent)
+                    .map(titleOfNode),
+            };
+        }
+        """;
+
+    public const string MarksOfLine = """
+        ({ ids, title }) => {
+            const line = window.outlinePage.nodeOfTitle(ids, title);
+            if (!line) {
+                return null;
+            }
+            const style = getComputedStyle(line);
+            return [style.outlineStyle, style.borderTopStyle, style.borderInlineStartStyle, style.borderInlineEndStyle];
+        }
+        """;
+
+    public const string LinesOfTitle = """
+        ({ ids, title }) => {
+            const found = window.outlinePage.titleElementOf(ids, title);
+            if (!found) {
+                return null;
+            }
+            const style = getComputedStyle(found);
+            const textHeight = found.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+            return Math.round(textHeight / parseFloat(style.lineHeight));
+        }
+        """;
+
+    public const string TitlesWithLineBreak = """
+        ids => [...document.querySelectorAll(`[data-testid="${ids.title}"]`)]
+            .map(window.outlinePage.titleOf)
+            .filter(title => /[\r\n]/.test(title))
+        """;
+
+    public const string HoldsFocus = "element => element === document.activeElement";
+}

@@ -1,6 +1,6 @@
 namespace ThoughtTree.Client.App.Outline;
 
-public enum RowState
+public enum NodeState
 {
     Plain,
     Selected,

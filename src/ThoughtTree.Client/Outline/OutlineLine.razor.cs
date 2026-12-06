@@ -13,11 +13,10 @@ public sealed partial class OutlineLine
     private ElementReference lineElement;
     private ElementReference titleInput;
     private bool holdsFocus;
-    private bool tabsToToolbar;
 
     [Parameter]
     [EditorRequired]
-    public OutlineRow Row { get; set; } = default!;
+    public OutlineNode Node { get; set; } = default!;
 
     [Parameter]
     [EditorRequired]
@@ -35,34 +34,34 @@ public sealed partial class OutlineLine
 
     private int ChildLevel => this.Level + 1;
 
-    private string BranchClass => int.IsEvenInteger(this.ChildLevel) ? "branch even" : "branch odd";
+    private string BranchClass => int.IsEvenInteger(this.ChildLevel) ? "branch at-even-level" : "branch at-odd-level";
 
-    private bool HasChildren => this.Row.Children.Count > 0;
+    private bool HasChildren => this.Node.Children.Count > 0;
 
-    private bool IsUntitled => this.Row.Title.IsEmpty();
+    private bool IsUntitled => this.Node.Title.IsEmpty();
 
-    private string TitleId => $"title-{this.Row.Key}";
+    private string TitleId => $"title-{this.Node.Key}";
 
-    private int TabIndex => this.Row.Key == this.Screen.TabStop ? 0 : -1;
+    private int TabIndex => this.Node.Key == this.Screen.TabStop ? 0 : -1;
 
     private string? AriaExpanded => this.HasChildren ? AriaTrue : null;
 
-    private string AriaSelected => this.Row.State switch
+    private string AriaSelected => this.Node.State switch
     {
-        RowState.Plain => AriaFalse,
-        RowState.Selected or RowState.Editing => AriaTrue,
+        NodeState.Plain => AriaFalse,
+        NodeState.Selected or NodeState.Editing => AriaTrue,
     };
 
-    private string RowClass => this.Row.State switch
+    private string NodeClass => this.Node.State switch
     {
-        RowState.Plain => "row",
-        RowState.Selected => "row selected",
-        RowState.Editing => "row editing",
+        NodeState.Plain => "node",
+        NodeState.Selected => "node selected",
+        NodeState.Editing => "node editing",
     };
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        var isTarget = this.Screen.FocusedRow == this.Row.Key;
+        var isTarget = this.Screen.FocusedNode == this.Node.Key;
         var gainsFocus = isTarget && !this.holdsFocus;
         this.holdsFocus = isTarget;
         if (gainsFocus)
@@ -71,15 +70,15 @@ public sealed partial class OutlineLine
         }
     }
 
-    private ElementReference FocusedElement() => this.Row.State switch
+    private ElementReference FocusedElement() => this.Node.State switch
     {
-        RowState.Editing => this.titleInput,
-        RowState.Plain or RowState.Selected => this.lineElement,
+        NodeState.Editing => this.titleInput,
+        NodeState.Plain or NodeState.Selected => this.lineElement,
     };
 
-    private Task Tap() => this.Act(() => this.Screen.Tap(this.Row.Key));
+    private Task Tap() => this.Act(() => this.Screen.Tap(this.Node.Key));
 
-    private Task Leave() => this.Act(this.LeaveUnlessTabbedToToolbar);
+    private Task Leave() => this.Act(() => this.Screen.Leave(this.Node.Key));
 
     private Task OnTyped(ChangeEventArgs typed) => this.Act(() => this.Screen.Type(new TitleText(typed.Value?.ToString() ?? "")));
 
@@ -88,17 +87,6 @@ public sealed partial class OutlineLine
     private Task OnTitleKey(KeyboardEventArgs pressed) => this.Act(() => this.Edit(PressedKeys.Editing(pressed)));
 
     private Task Act(Action action) => this.OnAction.InvokeAsync(action);
-
-    private void LeaveUnlessTabbedToToolbar()
-    {
-        if (this.tabsToToolbar)
-        {
-            this.tabsToToolbar = false;
-            return;
-        }
-
-        this.Screen.Leave(this.Row.Key);
-    }
 
     private void Browse(BrowsingKey key)
     {
@@ -141,7 +129,10 @@ public sealed partial class OutlineLine
                 this.Screen.Backspace();
                 break;
             case EditingKey.Tab:
-                this.tabsToToolbar = true;
+                this.Screen.TabFromTitleField();
+                break;
+            case EditingKey.ShiftTab:
+                this.Screen.ShiftTabFromTitleField();
                 break;
             case EditingKey.Other:
                 break;

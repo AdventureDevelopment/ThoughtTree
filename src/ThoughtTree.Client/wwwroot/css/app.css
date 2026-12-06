@@ -1,4 +1,3 @@
-/* Layout of the outline screen (D-33, D-42, D-52, D-54, D-115); values come from tokens.css (ADR-064). */
 #blazor-error-ui {
     display: none;
 }
@@ -23,7 +22,7 @@ button {
 
 .top-bar {
     padding-inline: var(--space);
-    border-block-end: var(--line-width) solid var(--line);
+    border-block-end: var(--divider-width) solid var(--divider);
     background: var(--surface);
 }
 
@@ -38,10 +37,6 @@ button {
     white-space: nowrap;
 }
 
-.tree-name:focus {
-    outline: none;
-}
-
 .outline {
     flex: 1;
     overflow-y: auto;
@@ -49,9 +44,9 @@ button {
     padding: 0;
     list-style: none;
     background: var(--surface-content);
-    --indent: 0px;
-    --indent-of-odd: 0px;
-    --indent-of-even: 0px;
+    --indent: var(--indent-none);
+    --indent-of-odd-level: var(--indent-none);
+    --indent-of-even-level: var(--indent-none);
 }
 
 .branch {
@@ -60,47 +55,48 @@ button {
     list-style: none;
 }
 
-.branch.even {
-    --indent-of-even: calc(var(--indent-of-odd) + var(--indent-step));
-    --indent: var(--indent-of-even);
+/* A custom property cannot refer to itself, so each level adds one step to the indent of the level above it. */
+.branch.at-even-level {
+    --indent-of-even-level: calc(var(--indent-of-odd-level) + var(--indent-step));
+    --indent: var(--indent-of-even-level);
 }
 
-.branch.odd {
-    --indent-of-odd: calc(var(--indent-of-even) + var(--indent-step));
-    --indent: var(--indent-of-odd);
+.branch.at-odd-level {
+    --indent-of-odd-level: calc(var(--indent-of-even-level) + var(--indent-step));
+    --indent: var(--indent-of-odd-level);
 }
 
-.row {
+.node {
     display: flex;
     align-items: center;
-    min-height: var(--row-height);
+    min-height: var(--node-height);
     padding-inline-start: var(--indent);
-    border-block-end: var(--line-width) solid var(--line);
+    border-block-end: var(--divider-width) solid var(--divider);
 }
 
-.row.selected,
-.row.editing {
+.node.selected,
+.node.editing {
     background: var(--selection);
 }
 
-.row-title,
-.title-field {
-    flex: 1;
-    min-width: 0;
-}
-
-.row-title,
-.row-input,
-.title-field::after {
-    padding-inline: var(--space);
-    overflow-wrap: anywhere;
-}
-
-.row:not(.editing) {
+.node:not(.editing) {
     cursor: pointer;
 }
 
-.row-title {
+.node-title,
+.title-input,
+.title-field::after {
+    box-sizing: content-box;
+    padding-inline: var(--space);
+    border: 0;
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.node-title {
+    flex: 1;
+    min-width: 0;
     margin-block: var(--space-small);
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -109,30 +105,27 @@ button {
 }
 
 .title-field {
+    flex: 1;
+    min-width: 0;
+    margin-block: var(--space-small);
     display: grid;
-    padding-block: var(--space-small);
 }
 
+/* A textarea does not grow with its text, so a hidden copy of the draft sizes the grid cell both share. */
 .title-field::after {
     content: attr(data-draft) " ";
+    grid-area: 1 / 1;
+    max-height: calc(var(--title-lines) * 1lh);
     overflow: hidden;
     visibility: hidden;
     white-space: pre-wrap;
 }
 
-.row-input,
-.title-field::after {
+.title-input {
     grid-area: 1 / 1;
     max-height: calc(var(--title-lines) * 1lh);
-    box-sizing: content-box;
     margin: 0;
     padding-block: 0;
-    border: 0;
-    font: inherit;
-    text-align: start;
-}
-
-.row-input {
     resize: none;
     overflow-y: auto;
     background: transparent;
@@ -145,7 +138,7 @@ button {
     outline: none;
 }
 
-.line:focus-visible > .row:not(.selected),
+.line:focus-visible > .node:not(.selected),
 .tool:focus-visible,
 .bar-action:focus-visible {
     outline: var(--focus-width) solid var(--accent);
@@ -164,7 +157,7 @@ button {
     gap: var(--space-small);
     padding: var(--space-small);
     padding-block-end: max(var(--space-small), env(safe-area-inset-bottom));
-    border-block-start: var(--line-width) solid var(--line);
+    border-block-start: var(--divider-width) solid var(--divider);
     background: var(--surface);
 }
 

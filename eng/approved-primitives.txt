@@ -4,3 +4,4 @@
 # Format: the member as PrimitiveRules names it, then "#" and the reason. Changes need the owner's review (CODEOWNERS).
 
 ThoughtTree.Domain.Outline.Tree.ToOutline:result            # test-only rendering; moves out of the Domain with the next spec change
+ThoughtTree.Client.App.Outline.TutorialTree.Parse(outline)  # the tutorial's resource text, one line per item; parsed once into items
