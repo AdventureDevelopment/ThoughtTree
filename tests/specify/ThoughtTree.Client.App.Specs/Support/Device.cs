@@ -10,7 +10,7 @@ public sealed class Device
     private readonly OutlineScreen screen;
 
     public Device()
-        : this(TutorialTree.Empty)
+        : this(new TutorialTree(new TreeName("Tutorial"), []))
     {
     }
 

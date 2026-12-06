@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ThoughtTree.Client.Outline;
@@ -9,12 +8,13 @@ namespace ThoughtTree.Client.Specs.Support;
 public sealed class Phone
 {
     private const string ShownLinesScript = """
-        () => [...document.querySelectorAll('[data-testid="item"]')].map(item => {
+        ids => [...document.querySelectorAll(`[data-testid="${ids.item}"]`)].map(item => {
+            const itemOf = element => element.closest(`[data-testid="${ids.item}"]`);
             let depth = 0;
-            for (let outer = item.parentElement.closest('[data-testid="item"]'); outer; outer = outer.parentElement.closest('[data-testid="item"]')) {
+            for (let outer = itemOf(item.parentElement); outer; outer = itemOf(outer.parentElement)) {
                 depth++;
             }
-            const title = [...item.querySelectorAll('[data-testid="item-title"]')].find(found => found.closest('[data-testid="item"]') === item);
+            const title = [...item.querySelectorAll(`[data-testid="${ids.title}"]`)].find(found => itemOf(found) === item);
             const isEdited = title.tagName === 'INPUT';
             const text = isEdited ? title.value : title.querySelector('.untitled') ? '' : title.textContent.trim();
             return { depth, title: text, isEdited };
@@ -22,10 +22,13 @@ public sealed class Phone
         """;
 
     private const string LineOfTitleScript = """
-        title => {
-            const found = [...document.querySelectorAll('[data-testid="item-title"]')].find(element => element.textContent.trim() === title);
-            const line = found.closest('[data-testid="item-line"]');
-            const outline = document.querySelector('[data-testid="outline"]');
+        ({ ids, title }) => {
+            const found = [...document.querySelectorAll(`[data-testid="${ids.title}"]`)].find(element => element.textContent.trim() === title);
+            if (!found) {
+                return null;
+            }
+            const line = found.closest(`[data-testid="${ids.line}"]`);
+            const outline = document.querySelector(`[data-testid="${ids.outline}"]`);
             const lineBox = line.getBoundingClientRect();
             return {
                 start: lineBox.left - outline.getBoundingClientRect().left,
@@ -37,6 +40,14 @@ public sealed class Phone
             };
         }
         """;
+
+    private const double SubPixel = 0.5;
+
+    private const string SolidDivider = "solid";
+
+    private const string HoldsFocusScript = "element => element === document.activeElement";
+
+    private const int TabsUntilFocused = 20;
 
     private const int LookUntilShown = 100;
 
@@ -83,6 +94,21 @@ public sealed class Phone
         await this.page.GetByTestId(TestIds.ItemTitle).Filter(new() { HasTextRegex = new Regex($"^{Regex.Escape(title)}$") }).TapAsync();
 
     public async Task TapControlAsync(string textKey) => await this.Control(textKey).TapAsync();
+
+    public async Task TabToControlAsync(string textKey)
+    {
+        var control = this.Control(textKey);
+        for (var press = 0; press < TabsUntilFocused; press++)
+        {
+            await this.PressAsync("Tab");
+            if (await control.EvaluateAsync<bool>(HoldsFocusScript))
+            {
+                return;
+            }
+        }
+
+        throw new InvalidOperationException($"Tab did not reach the control '{Texts.Of(textKey)}' in {TabsUntilFocused} presses.");
+    }
 
     public async Task WriteAsync(params string[] lines)
     {
@@ -137,11 +163,13 @@ public sealed class Phone
 
     public async Task LineShouldSpanTheOutlineTintedAsync(string title)
     {
-        var line = await this.page.EvaluateAsync<JsonElement>(LineOfTitleScript, title);
-        line.GetProperty("start").GetDouble().ShouldBe(0, 0.5);
-        line.GetProperty("width").GetDouble().ShouldBe(line.GetProperty("outlineWidth").GetDouble(), 0.5);
-        line.GetProperty("divider").GetString().ShouldBe("solid");
-        line.GetProperty("lineBackground").GetString().ShouldNotBe(line.GetProperty("outlineBackground").GetString());
+        var ids = new { title = TestIds.ItemTitle, line = TestIds.ItemLine, outline = TestIds.Outline };
+        var line = await this.page.EvaluateAsync<LineBox?>(LineOfTitleScript, new { ids, title })
+            ?? throw new InvalidOperationException($"No line has the title '{title}'.");
+        line.Start.ShouldBe(0, SubPixel);
+        line.Width.ShouldBe(line.OutlineWidth, SubPixel);
+        line.Divider.ShouldBe(SolidDivider);
+        line.LineBackground.ShouldNotBe(line.OutlineBackground);
     }
 
     public async Task FirstItemShouldBeAsync(string title) =>
@@ -175,9 +203,8 @@ public sealed class Phone
 
     private async Task<string> ShownOutlineAsync()
     {
-        var lines = await this.page.EvaluateAsync<JsonElement>(ShownLinesScript);
-        return OutlineText.Of(lines.EnumerateArray().Select(line => new OutlineTextLine(
-            line.GetProperty("depth").GetInt32(), line.GetProperty("title").GetString()!, line.GetProperty("isEdited").GetBoolean())));
+        var lines = await this.page.EvaluateAsync<ShownLine[]>(ShownLinesScript, new { item = TestIds.Item, title = TestIds.ItemTitle });
+        return OutlineText.Of(lines.Select(line => new OutlineTextLine(line.Depth, line.Title, line.IsEdited)));
     }
 
     private static bool IsFromToolsOfDebugBuilds(string url) => url.Contains(ToolsOfDebugBuilds, StringComparison.Ordinal);
@@ -196,5 +223,29 @@ public sealed class Phone
         {
             this.errors.Add(message.Text);
         }
+    }
+
+    private sealed record ShownLine
+    {
+        public int Depth { get; init; }
+
+        public string Title { get; init; } = "";
+
+        public bool IsEdited { get; init; }
+    }
+
+    private sealed record LineBox
+    {
+        public double Start { get; init; }
+
+        public double Width { get; init; }
+
+        public double OutlineWidth { get; init; }
+
+        public string LineBackground { get; init; } = "";
+
+        public string OutlineBackground { get; init; } = "";
+
+        public string Divider { get; init; } = "";
     }
 }
