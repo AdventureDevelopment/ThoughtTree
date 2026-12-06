@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ThoughtTree.Client.Outline;
@@ -5,8 +6,12 @@ using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
 
-public sealed class Phone
+public sealed partial class Phone
 {
+    public const string English = "en-US";
+
+    public const string German = "de-DE";
+
     private const string TransparentColour = "rgba(0, 0, 0, 0)";
 
     private const string NoStyle = "none";
@@ -27,22 +32,24 @@ public sealed class Phone
 
     private readonly IBrowserContext context;
     private readonly IPage page;
+    private readonly CultureInfo language;
     private readonly List<string> errors = [];
 
-    private Phone(IBrowserContext context, IPage page)
+    private Phone(IBrowserContext context, IPage page, CultureInfo language)
     {
         this.context = context;
         this.page = page;
+        this.language = language;
         page.Console += (_, message) => this.RecordConsoleError(message);
         page.PageError += (_, error) => this.errors.Add(error);
         page.Response += (_, response) => this.RecordFailure(response);
     }
 
-    public static async Task<Phone> OpenAsync(BrowserFixture browser, string locale = "en-US") =>
-        await OpenAsync(browser, await browser.NewContextAsync("Pixel 7", locale));
+    public static async Task<Phone> OpenAsync(BrowserFixture browser, string locale = English) =>
+        await OpenAsync(browser, await browser.NewContextAsync("Pixel 7", locale), locale);
 
     public static async Task<Phone> OpenAsync(BrowserFixture browser, Look look) =>
-        await OpenAsync(browser, await browser.NewContextAsync(look.Device, "en-US", look.ColorScheme));
+        await OpenAsync(browser, await browser.NewContextAsync(look.Device, look.Locale, look.ColorScheme), look.Locale);
 
     public async Task SaveScreenshotAsync(string state, Look look) =>
         await this.page.ScreenshotAsync(new()
@@ -79,7 +86,7 @@ public sealed class Phone
             }
         }
 
-        throw new InvalidOperationException($"Tab did not reach the control '{Texts.Of(textKey)}' in {TabsUntilFocused} presses.");
+        throw new InvalidOperationException($"Tab did not reach the control '{Texts.In(this.language, textKey)}' in {TabsUntilFocused} presses.");
     }
 
     public async Task WriteAsync(params string[] lines)
@@ -180,7 +187,7 @@ public sealed class Phone
 
     public async Task ShouldFocusTitleFieldAsync(string title)
     {
-        var field = this.page.GetByRole(AriaRole.Textbox, new() { Name = Texts.Of(OutlineTexts.Title), Exact = true });
+        var field = this.page.GetByRole(AriaRole.Textbox, new() { Name = Texts.In(this.language, OutlineTexts.Title), Exact = true });
         await Assertions.Expect(field).ToBeFocusedAsync();
         await Assertions.Expect(field).ToHaveValueAsync(title);
     }
@@ -193,10 +200,10 @@ public sealed class Phone
         this.errors.ShouldBeEmpty();
     }
 
-    private static async Task<Phone> OpenAsync(BrowserFixture browser, IBrowserContext context)
+    private static async Task<Phone> OpenAsync(BrowserFixture browser, IBrowserContext context, string locale)
     {
         await context.AddInitScriptAsync(OutlinePageScripts.Helpers);
-        var phone = new Phone(context, await context.NewPageAsync());
+        var phone = new Phone(context, await context.NewPageAsync(), CultureInfo.GetCultureInfo(locale));
         await phone.page.GotoAsync(browser.Address.ToString());
         await phone.page.GetByTestId(TestIds.Outline).WaitForAsync();
         return phone;
@@ -224,7 +231,7 @@ public sealed class Phone
     }
 
     private ILocator Control(string textKey) =>
-        this.page.GetByRole(AriaRole.Button, new() { Name = Texts.Of(textKey), Exact = true });
+        this.page.GetByRole(AriaRole.Button, new() { Name = Texts.In(this.language, textKey), Exact = true });
 
     private async Task<string> ShownOutlineAsync()
     {
