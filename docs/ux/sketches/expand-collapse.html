@@ -58,6 +58,15 @@ h1{font-size:20px;margin:0 0 4px}
 .cmp{display:flex;gap:16px;align-items:center;margin:8px 0;font-size:13px;color:var(--muted)}
 .cmp span{display:flex;align-items:center;gap:6px}
 .cmp svg{width:18px;height:18px}
+/* Popover variants (owner feedback 2026-12-06): proposed tokens --divider-strong, --shadow-raised, --shade */
+.ph.light{--divider-strong:#908578;--shadow-raised:0 4px 16px #2a25202e;--shade:#2a252080}
+.ph.dark{--divider-strong:#7a7166;--shadow-raised:0 4px 16px #00000080;--shade:#00000099}
+.ph .pop.built{box-shadow:none;border-color:var(--divider)}
+.ph .pop.edge{box-shadow:none;border-color:var(--divider-strong)}
+.ph .pop.raised{box-shadow:var(--shadow-raised);border-color:var(--divider-strong)}
+.ph .pop.shaded{box-shadow:none;border-color:var(--divider-strong);z-index:2}
+.ph .shade{position:absolute;inset:0;background:var(--shade);z-index:1}
+.ph .bar .more.open{position:relative;z-index:2}
 </style>
 
 <h1>Expand and collapse (D-71)</h1>
@@ -74,6 +83,11 @@ h1{font-size:20px;margin:0 0 4px}
 <p class="lead">More opens from the bottom bar, at the far edge (D-52). It holds only these two entries until the others come with their items; Collapse all and Expand all act on the current view and are device state (ADR-013). More opens as a popover above its button, like the item menu at its row (D-58, D-201).</p>
 
 <div class="row" id="more"></div>
+
+<h1 style="margin-top:32px">⋯ More: variants for the popover's surface (owner feedback 2026-12-06)</h1>
+<p class="lead">Feedback: the popover looks too much like the outline behind it. The built popover has the outline's own surface and a divider-coloured border, whose contrast against the outline is 1.28:1 light and 1.25:1 dark, below the 3:1 that WCAG 1.4.11 asks for the boundary of a component. Each variant states its ratio. Left light, right dark.</p>
+<div id="pops"></div>
+
 
 <script>
 const lines=[[0,"open","👋 Welcome to ThoughtTree"],[1,"leaf","Tap a line once to select it, tap again to edit it"],[1,"closed","The arrow ▸ means there is more inside",2],[1,"leaf","⋯ on a selected line opens its actions"],[0,"open","📥 Capture and sort"],[1,"leaf","Tap 📥 to capture a thought"],[1,"closed","Sort them when it suits you",3,true],[0,"closed","📚 Reading",5],[0,"leaf","What makes a gift personal"]];
@@ -113,6 +127,15 @@ const markFrame=(theme,m)=>`<div class="ph short ${theme}"><div class="top">Tuto
 document.getElementById("marks").innerHTML=markVariants.map(([id,h,m,c])=>`<div class="var"><h2>${id} · ${h}</h2>`+
 `<div class="cmp"><span class="${m.closed[0]}">${m.closed[1]} closed</span><span class="${m.open[0]}">${m.open[1]} open</span><span class="${m.leaf[0]}">${m.leaf[1]} leaf</span></div>`+
 `<div class="frames">${markFrame("light",m)}${markFrame("dark",m)}</div><p class="cons">${c}</p></div>`).join("");
+
+const popVariants=[
+ ["built","Built (for comparison)","Edge: --divider, 1.28:1 light, 1.25:1 dark. Fails 1.4.11."],
+ ["edge","P1 · Strong edge, flat","<b>Change:</b> a 1 px border in a new token --divider-strong (light #908578, dark #7a7166), no shadow. <b>Contrast of the edge:</b> 3.55:1 light against the outline (3.27:1 against the bar), 3.39:1 dark (3.65:1 against the bar). <b>Consequences:</b> flat and plain like the rest of the app; one new token. <b>Risks:</b> the edge is the only cue, so the popover still reads as part of the page, just outlined; a thin line can look like a table frame."],
+ ["raised","P2 · Strong edge and a soft shadow","<b>Change:</b> the same border as P1 plus a soft shadow in a new token --shadow-raised. <b>Contrast of the edge:</b> as P1, 3.55:1 light, 3.39:1 dark; the shadow adds depth but does not count towards 1.4.11. <b>Consequences:</b> the popover floats above the outline, the usual look of a menu; two new tokens, reusable for the item menu (D-58). <b>Risks:</b> the shadow is nearly invisible in dark, where the edge does the work; the first shadow in the app, so a new kind of mark in a flat look (D-31)."],
+ ["shaded","P3 · Shade behind, strong edge","<b>Change:</b> while More is open, a shade dims the outline and the bar (new token --shade: 50 % text colour light, 60 % black dark); the popover keeps the --divider-strong edge. <b>Contrast:</b> light: the popover's surface against the shaded outline 3.09:1. Dark: the surface against the shade only 1.2:1, so the edge carries 1.4.11 there (4.05:1 against the shade, 3.39:1 against the popover). <b>Consequences:</b> the strongest separation and a clear sign that a tap outside closes it. <b>Risks:</b> the loudest of the three: the whole screen darkens for a two-entry menu, which works against principle 5 and stay-in-the-flow (principle 3); it looks like a dialog, not a small menu."]];
+const popFrame=(theme,kind)=>frame(theme).replace('<span class="more">','<span class="more open">').replace(/<\/div><\/div>$/,"")+
+(kind==="shaded"?'<div class="shade"></div>':"")+`<div class="pop ${kind}" role="menu">${entries}</div></div></div>`;
+document.getElementById("pops").innerHTML=popVariants.map(([k,h,c])=>`<div class="var"><h2>${h}</h2><div class="frames">${popFrame("light",k)}${popFrame("dark",k)}</div><p class="cons">${c}</p></div>`).join("");
 </script>
 </body>
 </html>
