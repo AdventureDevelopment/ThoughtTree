@@ -54,6 +54,21 @@ public sealed class AddingItemsSpecs
     }
 
     [Scenario]
+    public void D_93_A_line_break_typed_into_a_title_ends_the_editing_without_the_break_and_starts_a_new_line_below()
+    {
+        var device = new Device();
+
+        "Given the items 'Ideas' and 'Reading', with 'Ideas' being edited"
+            .x(() => device.Write("Ideas", "Reading").Edit("Ideas"));
+
+        "When the user types a line break in the middle of 'Ideas'"
+            .x(() => device.Type("Ide\nas"));
+
+        "Then 'Ideas' keeps its title without the break and an empty new line is being edited below it"
+            .x(() => device.Outline.ShouldBe("- Ideas\n- |\n- Reading"));
+    }
+
+    [Scenario]
     public void D_93_Enter_ends_the_editing_and_starts_a_new_line_below_at_the_same_level()
     {
         var device = new Device();
@@ -66,6 +81,25 @@ public sealed class AddingItemsSpecs
 
         "Then an empty new line is being edited below 'Draft' at its level"
             .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n  - |"));
+    }
+
+    [Scenario]
+    public void D_91_D_93_Enter_after_editing_a_line_leaves_no_other_line_selected_than_the_new_one()
+    {
+        var device = new Device();
+
+        "Given the items 'Ideas' and 'Reading', with 'Ideas' being edited"
+            .x(() => device.Write("Ideas", "Reading").Edit("Ideas"));
+
+        "When the user presses Enter"
+            .x(() => device.Enter());
+
+        "Then the empty new line below 'Ideas' is being edited and no other line is selected"
+            .x(() =>
+            {
+                device.Outline.ShouldBe("- Ideas\n- |\n- Reading");
+                device.Selected.ShouldBeNull();
+            });
     }
 
     [Scenario]

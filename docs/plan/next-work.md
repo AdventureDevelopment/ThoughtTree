@@ -20,8 +20,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   the specs the pull request changes first; on top of the second, a frame around the element under test (by test id).
 - **Announcements for indent, outdent and move** (owner, 2026-12-06): live-region announcements when a line is
   indented, outdented or moved.
-- **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; may start after
-  "Editing state", pull request #39 (owner, 2026-12-06).
+- **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7.
 - **New lessons in an existing tutorial** (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
   release 1 fixes the stored formats; then the specs and the events.
@@ -101,3 +100,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   is a second tree.
 - **Focus after Done on the last written line** (found writing the D-52 spec, 2026-12-06): after Done, a tap on the
   line just written selects it, but the focus check of the specs fails; check on the preview and fix with a spec.
+- **Pasting several lines into a title** (found with the editing state, 2026-12-06): a line break in a title acts as
+  Enter (D-93), so a pasted text of several lines becomes one title without its breaks and a new empty line below it;
+  decide whether a paste makes one item per line.

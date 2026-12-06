@@ -80,7 +80,12 @@ public sealed class OutlineScreen
         }
 
         var nests = line.Draft.IsEmpty() && draft == TitleText.Space && this.PlaceAfter(line, OutlineCommands.Indented) is not null;
-        if (nests)
+        if (draft.HasLineBreak())
+        {
+            this.edited = line with { Draft = draft.WithoutLineBreaks() };
+            this.Enter();
+        }
+        else if (nests)
         {
             this.Indent();
         }
@@ -202,6 +207,8 @@ public sealed class OutlineScreen
 
     private List<ItemId> VisibleOrder() => this.tree.Tree.VisibleOutline().Select(entry => entry.Item.Id).ToList();
 
+    private bool ShowsSelected(ItemId item) => this.edited is null && this.selected == item;
+
     private bool IsEdited(RowKey row) => this.edited is { } line && line.Key == row;
 
     private NewLine NewLineAt(Place place) => new(this.tree.NewItemId(), place, TitleText.Empty);
@@ -228,7 +235,7 @@ public sealed class OutlineScreen
             return new OutlineRow(line.Key, line.Draft, RowState.Editing, children);
         }
 
-        var state = this.selected == item.Id ? RowState.Selected : RowState.Plain;
+        var state = this.ShowsSelected(item.Id) ? RowState.Selected : RowState.Plain;
         return new OutlineRow(KeyOf(item.Id), TitleText.From(item.Title), state, children);
     }
 
