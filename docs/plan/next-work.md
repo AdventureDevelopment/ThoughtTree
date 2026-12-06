@@ -10,9 +10,6 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
-- **Screenshots from the UI specs into pull requests** (owner, 2026-12-06; ADR-064, ADR-093, D-46).
-- **Editing state** (owner, 2026-12-06): the edited line as a tinted row with the caret, titles up to two lines also
-  while editing; the owner judges it in the preview, then it becomes a D-n.
 - **Bottom bar** (owner, 2026-12-06): reserved slots, the empty space at the end and the spacing of the editing
   toolbar (D-52, D-54).
 - **Buttons for a selected line** (owner, 2026-12-06; card for the owner): outdent, indent, move up and move down also
@@ -23,8 +20,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   the specs the pull request changes first; on top of the second, a frame around the element under test (by test id).
 - **Announcements for indent, outdent and move** (owner, 2026-12-06): live-region announcements when a line is
   indented, outdented or moved.
-- **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; may start after
-  "Editing state" (owner, 2026-12-06).
+- **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7.
 - **New lessons in an existing tutorial** (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
   release 1 fixes the stored formats; then the specs and the events.
@@ -82,7 +78,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Rest of the UI specification harness** (found in slice 1, 2026-12-05; `docs/architecture.md` section 8): the axe
   scan after every step (Deque.AxeCore.Playwright, MPL-2.0, allowed in tests by ADR-050), the keyboard-only rerun,
   WebKit and Firefox in the push gate, the spec host's hooks to load a state and control time (needed from slice 2),
-  the component rules in `Client.Rules`; the screenshots for pull requests are "Screenshots from the UI specs into pull requests".
+  the component rules in `Client.Rules`.
 - **The rest of the outline screen** (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
   thin): capture 📥 and the inbox (D-4, D-52, ADR-066), Search, Undo and More in the bottom bar (D-52), the row's ⋯ and
   item menu (D-53, D-58), expand and collapse arrows (D-71), dragging
@@ -104,3 +100,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   is a second tree.
 - **Focus after Done on the last written line** (found writing the D-52 spec, 2026-12-06): after Done, a tap on the
   line just written selects it, but the focus check of the specs fails; check on the preview and fix with a spec.
+- **Pasting several lines into a title** (found with the editing state, 2026-12-06): a line break in a title acts as
+  Enter (D-93), so a pasted text of several lines becomes one title without its breaks and a new empty line below it;
+  decide whether a paste makes one item per line.
