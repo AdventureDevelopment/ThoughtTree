@@ -20,7 +20,7 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
             .Teardown(async () => await screens.CloseAsync());
 
         "Then each outline starts with the tutorial's welcome"
-            .x(async () => await screens.DoAsync(phone => phone.FirstItemShouldBeAsync(Texts.TutorialWelcome)));
+            .x(async () => await screens.DoAsync(phone => phone.FirstItemShouldBeAsync(Texts.TutorialFirstLine)));
 
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("outline-tutorial"));

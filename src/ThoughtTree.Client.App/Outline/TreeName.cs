@@ -1,3 +1,18 @@
 namespace ThoughtTree.Client.App.Outline;
 
-public readonly record struct TreeName(string Text);
+public readonly record struct TreeName
+{
+    private readonly string? text;
+
+    public TreeName(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        this.text = text;
+    }
+
+    public static TreeName Empty { get; } = new("");
+
+    public string Text => this.text ?? "";
+
+    public override string ToString() => this.Text;
+}

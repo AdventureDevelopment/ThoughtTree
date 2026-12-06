@@ -16,3 +16,6 @@ tests/secure/ThoughtTree.Domain.Properties/Support/Deterministic.cs :: // The fi
 # Attribute arguments must be constants, so no method name can say why the samples are split.
 tests/secure/ThoughtTree.Architecture.Rules/Deployment/InfrastructureRules.cs :: // Pieces joined, so that the repository scans do not find these samples in this file.
 tests/secure/ThoughtTree.Architecture.Rules/Harness/SuppressionRules.cs :: // Pieces joined, so that the repository scans do not find these samples in this file.
+
+# Behaviour of CSS.
+src/ThoughtTree.Client/wwwroot/css/app.css :: /* A custom property cannot refer to itself, so each level adds one step to the indent of the level above it. */

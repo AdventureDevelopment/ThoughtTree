@@ -10,6 +10,22 @@ namespace ThoughtTree.Client.Specs.Outline;
 public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
 {
     [Scenario]
+    public void ADR_033_After_the_start_the_first_Tab_gives_the_focus_to_the_first_line_of_the_tree()
+    {
+        Phone phone = default!;
+
+        "Given the app just started on a phone with the tutorial"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Tab"
+            .x(async () => await phone.PressAsync("Tab"));
+
+        "Then the first line of the tree holds the focus"
+            .x(async () => await phone.ShouldFocusLineAsync(Texts.TutorialFirstLine));
+    }
+
+    [Scenario]
     public void ADR_033_Arrow_down_selects_the_next_line_of_the_tree_and_moves_the_focus_to_it()
     {
         Phone phone = default!;

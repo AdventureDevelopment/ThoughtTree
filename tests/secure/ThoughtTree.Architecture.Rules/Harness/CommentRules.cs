@@ -43,6 +43,18 @@ public sealed partial class CommentRules
     }
 
     [Theory]
+    [InlineData("a.css", "/* " + "a comment */ .a { }", 1)]
+    [InlineData("a.js", "let a = 1; // " + "a comment", 1)]
+    [InlineData("a.js", "let url = 'https:" + "//example.org';", 0)]
+    [InlineData("a.html", "<!-- " + "a comment --><p></p>", 1)]
+    [InlineData("A.razor", "@* " + "a comment *@<p></p>", 1)]
+    [InlineData("A.razor", "<a href=\"https:" + "//example.org\"></a>", 0)]
+    public void Inline_comments_are_found_in_styles_scripts_and_markup(string file, string code, int expected)
+    {
+        CommentsIn(file, code).Count().ShouldBe(expected);
+    }
+
+    [Theory]
     [InlineData(ReferenceModel, "// R5", true)]
     [InlineData(ReferenceModel, "// R18, R19: the sort is stable", true)]
     [InlineData(ReferenceModel, "// explains the code", false)]
@@ -54,12 +66,23 @@ public sealed partial class CommentRules
 
     private static IEnumerable<Comment> AllComments() =>
         Repository.Files("src", "*.cs").Concat(Repository.Files("tests", "*.cs"))
+            .Concat(MarkupPatterns.Keys.SelectMany(extension => Repository.Files("src", "*" + extension)))
             .SelectMany(file => CommentsIn(Repository.Relative(file), File.ReadAllText(file)));
 
     private static IEnumerable<Comment> CommentsIn(string file, string code) =>
-        CSharpSyntaxTree.ParseText(code).GetRoot().DescendantTrivia()
-            .Where(trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia))
-            .Select(trivia => new Comment(file, trivia.ToString().Trim()));
+        MarkupPatterns.TryGetValue(Path.GetExtension(file), out var pattern)
+            ? pattern.Matches(code).Select(match => new Comment(file, match.Value.Trim()))
+            : CSharpSyntaxTree.ParseText(code).GetRoot().DescendantTrivia()
+                .Where(trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia))
+                .Select(trivia => new Comment(file, trivia.ToString().Trim()));
+
+    private static Dictionary<string, Regex> MarkupPatterns { get; } = new()
+    {
+        [".css"] = BlockComment(),
+        [".js"] = ScriptComment(),
+        [".html"] = MarkupComment(),
+        [".razor"] = RazorComment(),
+    };
 
     private static IEnumerable<Comment> Approved() =>
         Repository.ListedLines(ApprovedList)
@@ -71,6 +94,18 @@ public sealed partial class CommentRules
 
     [GeneratedRegex(@"^// R\d+(, R\d+)*(:|$)")]
     private static partial Regex RuleMarker();
+
+    [GeneratedRegex(@"/\*[\s\S]*?\*/")]
+    private static partial Regex BlockComment();
+
+    [GeneratedRegex(@"/\*[\s\S]*?\*/|(?<![:'""\w])//[^\r\n]*")]
+    private static partial Regex ScriptComment();
+
+    [GeneratedRegex(@"<!--[\s\S]*?-->")]
+    private static partial Regex MarkupComment();
+
+    [GeneratedRegex(@"@\*[\s\S]*?\*@")]
+    private static partial Regex RazorComment();
 
     private sealed record Comment(string File, string Text);
 }

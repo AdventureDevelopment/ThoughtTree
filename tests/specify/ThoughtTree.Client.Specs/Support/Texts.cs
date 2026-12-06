@@ -22,7 +22,7 @@ public static class Texts
         return OutlineText.Of(tutorial) + "\n" + lines;
     }
 
-    public static string TutorialWelcome => TutorialLines()[0].Trim();
+    public static string TutorialFirstLine => TutorialLines()[0].Trim();
 
     private static string[] TutorialLines() =>
         Tutorial.GetString("Tree", English)!.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);

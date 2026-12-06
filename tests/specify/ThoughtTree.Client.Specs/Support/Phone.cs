@@ -150,6 +150,9 @@ public sealed class Phone
     public async Task ShouldSelectAndFocusAsync(string title) =>
         await Assertions.Expect(this.page.GetByRole(AriaRole.Tree).GetByRole(AriaRole.Treeitem, new() { Name = title, Exact = true, Selected = true })).ToBeFocusedAsync();
 
+    public async Task ShouldFocusLineAsync(string title) =>
+        await Assertions.Expect(this.page.GetByRole(AriaRole.Tree).GetByRole(AriaRole.Treeitem, new() { Name = title, Exact = true })).ToBeFocusedAsync();
+
     public async Task ShouldFocusControlAsync(string textKey) => await Assertions.Expect(this.Control(textKey)).ToBeFocusedAsync();
 
     public async Task ShouldFocusTitleFieldAsync(string title)
