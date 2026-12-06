@@ -232,7 +232,7 @@ button {
     border: 0;
     border-radius: var(--radius);
     background: transparent;
-    color: var(--text);
+    color: var(--text-muted);
     font: inherit;
     cursor: pointer;
 }
