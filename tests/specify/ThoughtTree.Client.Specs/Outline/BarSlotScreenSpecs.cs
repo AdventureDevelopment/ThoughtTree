@@ -336,6 +336,48 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
     public void D_200_On_a_360_pixel_phone_in_German_with_text_at_130_percent_the_plus_of_Add_here_is_an_icon_of_its_token_size() =>
         this.PlusOfAddHereIsAnIcon(Phone.NarrowPhone, 130);
 
+    [Scenario]
+    public void D_200_On_a_360_pixel_phone_in_English_every_bar_icon_has_one_size_and_line_weight() =>
+        this.EveryBarIconHasOneSizeAndLineWeight(Phone.NarrowPhone, Phone.English);
+
+    [Scenario]
+    public void D_200_On_a_360_pixel_phone_in_German_every_bar_icon_has_one_size_and_line_weight() =>
+        this.EveryBarIconHasOneSizeAndLineWeight(Phone.NarrowPhone, Phone.German);
+
+    [Scenario]
+    public void D_200_On_a_412_pixel_phone_in_English_every_bar_icon_has_one_size_and_line_weight() =>
+        this.EveryBarIconHasOneSizeAndLineWeight(Phone.WidePhone, Phone.English);
+
+    [Scenario]
+    public void D_200_On_a_412_pixel_phone_in_German_every_bar_icon_has_one_size_and_line_weight() =>
+        this.EveryBarIconHasOneSizeAndLineWeight(Phone.WidePhone, Phone.German);
+
+    [Scenario]
+    public void D_200_On_a_tablet_in_English_every_bar_icon_has_one_size_and_line_weight() =>
+        this.EveryBarIconHasOneSizeAndLineWeight(Look.TabletInLandscape, Phone.English);
+
+    [Scenario]
+    public void D_200_On_a_tablet_in_German_every_bar_icon_has_one_size_and_line_weight() =>
+        this.EveryBarIconHasOneSizeAndLineWeight(Look.TabletInLandscape, Phone.German);
+
+    private void EveryBarIconHasOneSizeAndLineWeight(string device, string locale)
+    {
+        Phone phone = default!;
+
+        $"Given the app open on the device '{device}' set to '{locale}'"
+            .x(async () => phone = await Phone.OpenOnAsync(browser, device, locale))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the plus of Add here is an icon of the large symbol size and the icon line weight"
+            .x(async () => await phone.EveryBarIconShouldHaveTheTokenSizeAndLineWeightOnOneMiddleAsync(TestIds.BottomBar));
+
+        "When the user taps Add here"
+            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
+
+        "Then every button of the editing toolbar shows an icon of the same size and line weight, centred on one line"
+            .x(async () => await phone.EveryBarIconShouldHaveTheTokenSizeAndLineWeightOnOneMiddleAsync(TestIds.EditingToolbar));
+    }
+
     private void LabelOfAddHereStaysOnOneLine(string device, int textSizePercent)
     {
         Phone phone = default!;

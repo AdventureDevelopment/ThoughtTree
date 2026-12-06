@@ -27,6 +27,9 @@ public sealed partial class Phone
     public static async Task<Phone> OpenInLandscapeAsync(BrowserFixture browser, string locale = English) =>
         await OpenAsync(browser, await browser.NewContextAsync(NarrowPhoneInLandscape, locale), locale);
 
+    public static async Task<Phone> OpenOnAsync(BrowserFixture browser, string device, string locale) =>
+        await OpenAsync(browser, await browser.NewContextAsync(device, locale), locale);
+
     public static async Task<Phone> OpenTabletAsync(BrowserFixture browser, string locale = English) =>
         await OpenAsync(browser, await browser.NewContextAsync(Look.TabletInLandscape, locale), locale);
 
@@ -70,6 +73,16 @@ public sealed partial class Phone
         symbol.GetProperty("isInside").GetBoolean().ShouldBeTrue();
     }
 
+    public async Task EveryBarIconShouldHaveTheTokenSizeAndLineWeightOnOneMiddleAsync(string bar)
+    {
+        var icons = await this.page.EvaluateAsync<BarIcon[]>(OutlinePageScripts.IconsOfBar, new { bar, symbolId = TestIds.BarSymbol });
+        icons.ShouldNotBeEmpty();
+        icons.ShouldAllBe(icon => icon.IsIcon);
+        icons.ShouldAllBe(icon => Math.Abs(icon.Width - icon.TokenSize) < SubPixel && Math.Abs(icon.Height - icon.TokenSize) < SubPixel);
+        icons.ShouldAllBe(icon => Math.Abs(icon.Stroke - icon.TokenStroke) < SubPixel && icon.Stroke >= ThinnestIconLine);
+        icons.ShouldAllBe(icon => Math.Abs(icon.Middle - icons[0].Middle) < SubPixel);
+    }
+
     public async Task AddHereLabelShouldStayOnOneLineAndWholeAsync()
     {
         var label = await this.page.EvaluateAsync<JsonElement>(
@@ -91,4 +104,21 @@ public sealed partial class Phone
 
     private async Task<List<JsonElement>> SlotsOfAsync(string bar) =>
         [.. (await this.page.EvaluateAsync<JsonElement>(OutlinePageScripts.SlotsOfBar, bar)).EnumerateArray()];
+
+    private sealed record BarIcon
+    {
+        public bool IsIcon { get; init; }
+
+        public double Width { get; init; }
+
+        public double Height { get; init; }
+
+        public double Stroke { get; init; }
+
+        public double Middle { get; init; }
+
+        public double TokenSize { get; init; }
+
+        public double TokenStroke { get; init; }
+    }
 }

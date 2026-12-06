@@ -164,6 +164,26 @@ internal static class OutlinePageScripts
         }
         """;
 
+    public const string IconsOfBar = """
+        ({ bar, symbolId }) => [...document.querySelectorAll(`[data-testid="${bar}"] button`)].map(button => {
+            const symbol = button.querySelector(`svg[data-testid="${symbolId}"]`);
+            if (!symbol) {
+                return { isIcon: false, width: 0, height: 0, stroke: 0, middle: 0, tokenSize: 0, tokenStroke: 0 };
+            }
+            const box = symbol.getBoundingClientRect();
+            const scale = box.width / symbol.viewBox.baseVal.width;
+            return {
+                isIcon: true,
+                width: box.width,
+                height: box.height,
+                stroke: parseFloat(getComputedStyle(symbol).strokeWidth) * scale,
+                middle: box.top + box.height / 2,
+                tokenSize: window.outlinePage.pixelsOf('var(--text-size-symbol-large)'),
+                tokenStroke: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--icon-stroke-width')) * scale,
+            };
+        })
+        """;
+
     public const string LabelInItsBar = """
         ({ labelId, bars }) => {
             const label = document.querySelector(`[data-testid="${labelId}"]`);
