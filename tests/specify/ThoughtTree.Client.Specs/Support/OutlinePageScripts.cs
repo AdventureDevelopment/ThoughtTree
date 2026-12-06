@@ -113,6 +113,7 @@ internal static class OutlinePageScripts
     public const string MoreMenuLook = """
         ({ menu, bar }) => {
             const menuElement = document.querySelector(`[data-testid="${menu}"]`);
+            menuElement.getAnimations().forEach(animation => animation.finish());
             const barElement = document.querySelector(`[data-testid="${bar}"]`);
             const menuStyle = getComputedStyle(menuElement);
             return {
@@ -122,6 +123,27 @@ internal static class OutlinePageScripts
                 barBackground: getComputedStyle(barElement).backgroundColor,
                 gap: barElement.getBoundingClientRect().top - menuElement.getBoundingClientRect().bottom,
             };
+        }
+        """;
+
+    public const string MoreButtonLook = """
+        button => ({ background: getComputedStyle(button).backgroundColor, selection: window.outlinePage.colourOf('var(--selection)') })
+        """;
+
+    public const string AnimationName = "element => getComputedStyle(element).animationName";
+
+    public const string MenuEntryBoxes = """
+        menu => {
+            const probe = document.createElement('div');
+            probe.style.height = 'var(--touch-target)';
+            document.body.append(probe);
+            const touchTarget = probe.getBoundingClientRect().height;
+            probe.remove();
+            return [...menu.querySelectorAll('[role="menuitem"]')].map(entry => {
+                const box = entry.getBoundingClientRect();
+                const label = entry.lastElementChild.getBoundingClientRect();
+                return { height: box.height, touchTarget, labelStart: label.left - box.left, labelEnd: box.right - label.right };
+            });
         }
         """;
 

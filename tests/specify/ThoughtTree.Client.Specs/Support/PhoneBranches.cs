@@ -70,6 +70,30 @@ public sealed partial class Phone
 
     public async Task ShouldShowMoreFloatingAboveTheBarAsync() => (await this.MoreMenuLookAsync()).Gap.ShouldBeGreaterThan(SubPixel);
 
+    public async Task PreferReducedMotionAsync() => await this.page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+
+    public async Task ShouldShowMorePressedAsync()
+    {
+        var more = this.page.GetByTestId(TestIds.More);
+        await Assertions.Expect(more).ToHaveAttributeAsync(AriaExpanded, "true");
+        var look = await more.EvaluateAsync<MoreButtonLook>(OutlinePageScripts.MoreButtonLook);
+        look.Background.ShouldBe(look.Selection);
+    }
+
+    public async Task ShouldOpenMoreWithMotionAsync() =>
+        (await this.page.GetByTestId(TestIds.MoreMenu).EvaluateAsync<string>(OutlinePageScripts.AnimationName)).ShouldNotBe(NoStyle);
+
+    public async Task ShouldOpenMoreWithoutMotionAsync() =>
+        (await this.page.GetByTestId(TestIds.MoreMenu).EvaluateAsync<string>(OutlinePageScripts.AnimationName)).ShouldBe(NoStyle);
+
+    public async Task ShouldShowMoreEntriesOneTouchTargetHighWithLabelsAtTheStartAsync()
+    {
+        var entries = await this.page.GetByTestId(TestIds.MoreMenu).EvaluateAsync<MenuEntryBox[]>(OutlinePageScripts.MenuEntryBoxes);
+        entries.ShouldNotBeEmpty();
+        entries.ShouldAllBe(entry => entry.Height >= entry.TouchTarget - SubPixel && entry.LabelStart < entry.LabelEnd);
+        entries.ShouldAllBe(entry => Math.Abs(entry.LabelStart - entries[0].LabelStart) <= SubPixel);
+    }
+
     public async Task ShouldFocusMoreAsync() => await Assertions.Expect(this.page.GetByTestId(TestIds.More)).ToBeFocusedAsync();
 
     private ILocator Line(string title) =>
@@ -96,6 +120,24 @@ public sealed partial class Phone
         public string BarBackground { get; init; } = "";
 
         public double Gap { get; init; }
+    }
+
+    private sealed record MoreButtonLook
+    {
+        public string Background { get; init; } = "";
+
+        public string Selection { get; init; } = "";
+    }
+
+    private sealed record MenuEntryBox
+    {
+        public double Height { get; init; }
+
+        public double TouchTarget { get; init; }
+
+        public double LabelStart { get; init; }
+
+        public double LabelEnd { get; init; }
     }
 
     private sealed record MarkColours

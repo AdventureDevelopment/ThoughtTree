@@ -20,6 +20,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   the specs the pull request changes first; on top of the second, a frame around the element under test (by test id).
 - **Announcements for indent, outdent and move** (owner, 2026-12-06): live-region announcements when a line is
   indented, outdented or moved.
+- **Check the More popover outdoors** (owner, 2026-12-06): look at the More popover (P5, D-201) in bright daylight;
+  if its edge is too weak, fall back to variant P2, a soft shadow in addition to the border (D-201, "Not chosen").
 - **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
 - **New lessons in an existing tutorial** (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before

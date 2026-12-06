@@ -142,4 +142,72 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
         "Then its menu floats above the bottom bar with a gap between them"
             .x(async () => await phone.ShouldShowMoreFloatingAboveTheBarAsync());
     }
+
+    [Scenario]
+    public void D_201_More_shows_itself_pressed_while_its_menu_is_open()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps More"
+            .x(async () => await phone.TapMoreAsync());
+
+        "Then More shows the selection tint and is announced as expanded"
+            .x(async () => await phone.ShouldShowMorePressedAsync());
+    }
+
+    [Scenario]
+    public void D_201_More_opens_its_menu_with_a_short_fade()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps More"
+            .x(async () => await phone.TapMoreAsync());
+
+        "Then its menu opens with a short fade"
+            .x(async () => await phone.ShouldOpenMoreWithMotionAsync());
+    }
+
+    [Scenario]
+    public void D_201_More_opens_its_menu_without_motion_when_the_device_asks_for_reduced_motion()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone that asks for reduced motion"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.PreferReducedMotionAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps More"
+            .x(async () => await phone.TapMoreAsync());
+
+        "Then its menu opens without any motion"
+            .x(async () => await phone.ShouldOpenMoreWithoutMotionAsync());
+    }
+
+    [Scenario]
+    public void D_201_ADR_033_Each_entry_in_More_is_at_least_one_touch_target_high_with_its_label_at_the_start()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps More"
+            .x(async () => await phone.TapMoreAsync());
+
+        "Then each entry is at least one touch target high and the labels line up at the start"
+            .x(async () => await phone.ShouldShowMoreEntriesOneTouchTargetHighWithLabelsAtTheStartAsync());
+    }
 }

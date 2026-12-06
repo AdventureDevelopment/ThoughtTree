@@ -6,6 +6,8 @@
     --text-muted: #6d645a;
     --divider: #e9e1d4;
     --divider-strong: #908578;
+    --popover-surface: var(--surface);
+    --popover-border: var(--divider-strong);
     --accent: #9a5e28;
     --on-accent: #ffffff;
     --accent-text: #84511f;
@@ -29,6 +31,7 @@
     --radius: 0.5rem;
     --divider-width: 1px;
     --focus-width: 2px;
+    --motion-short: 150ms;
 }
 
 @media (prefers-color-scheme: dark) {

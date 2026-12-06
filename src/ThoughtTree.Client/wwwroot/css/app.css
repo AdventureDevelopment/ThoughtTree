@@ -195,6 +195,12 @@ button {
 
 .more-button {
     margin-inline-end: auto;
+    border-radius: var(--radius);
+}
+
+.more-button[aria-expanded="true"] {
+    background: var(--selection);
+    color: var(--accent-text);
 }
 
 .more-backdrop {
@@ -211,9 +217,23 @@ button {
     min-width: calc(4 * var(--touch-target));
     margin-block-end: var(--space-small);
     padding-block: var(--space-small);
-    border: var(--divider-width) solid var(--divider-strong);
+    border: var(--divider-width) solid var(--popover-border);
     border-radius: var(--radius);
-    background: var(--surface);
+    background: var(--popover-surface);
+    animation: popover-opens var(--motion-short) ease-out;
+}
+
+@keyframes popover-opens {
+    from {
+        opacity: 0;
+        transform: translateY(var(--space-small));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .more-menu {
+        animation: none;
+    }
 }
 
 .more-entry {
