@@ -27,7 +27,8 @@
     --mark-fill-opacity: 0.75;
     --node-height: 2.75rem;
     --touch-target: 2.75rem;
-    --indent-step: 1.25rem;
+    --mark-column: 1.5rem;
+    --indent-step: calc(var(--mark-column) + var(--space-small));
     --indent-none: 0rem;
     --space-small: 0.25rem;
     --space: 0.75rem;

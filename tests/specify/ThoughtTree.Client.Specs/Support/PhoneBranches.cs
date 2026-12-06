@@ -7,6 +7,7 @@ namespace ThoughtTree.Client.Specs.Support;
 public sealed partial class Phone
 {
     private const string AriaExpanded = "aria-expanded";
+    private const double MinimumTapArea = 24;
 
     public async Task TapArrowOfAsync(string title) => await this.OwnNode(title).GetByTestId(TestIds.BranchArrow).TapAsync();
 
@@ -34,6 +35,21 @@ public sealed partial class Phone
         }
 
         boxes.ShouldAllBe(box => Math.Abs(box.Width - boxes[0].Width) <= SubPixel && Math.Abs(box.Height - boxes[0].Height) <= SubPixel);
+    }
+
+    public async Task ShouldShowMarkColumnOfItsTokenWidthAsync(string title)
+    {
+        var column = await this.MarkColumnAsync(title);
+        column.Width.ShouldBe(column.Column, SubPixel);
+    }
+
+    public async Task ShouldOfferArrowTapAreaOverTheFullRowAsync(string title)
+    {
+        await Assertions.Expect(this.OwnNode(title).GetByTestId(TestIds.BranchArrow)).ToBeVisibleAsync();
+        var column = await this.MarkColumnAsync(title);
+        column.Width.ShouldBeGreaterThanOrEqualTo(MinimumTapArea);
+        column.Height.ShouldBeGreaterThanOrEqualTo(MinimumTapArea);
+        column.Height.ShouldBe(column.RowHeight, SubPixel);
     }
 
     public async Task ShouldDrawMarkInTheLeafColourAsync(string title)
@@ -118,6 +134,9 @@ public sealed partial class Phone
     private async Task<MoreMenuLook> MoreMenuLookAsync() =>
         await this.page.EvaluateAsync<MoreMenuLook>(OutlinePageScripts.MoreMenuLook, new { menu = TestIds.MoreMenu, bar = TestIds.BottomBar });
 
+    private async Task<MarkColumn> MarkColumnAsync(string title) =>
+        await this.OwnNode(title).EvaluateAsync<MarkColumn>(OutlinePageScripts.MarkColumn);
+
     private ILocator Mark(string title) => this.OwnNode(title).GetByTestId(TestIds.BranchMark);
 
     private ILocator MenuEntry(string textKey) =>
@@ -152,6 +171,17 @@ public sealed partial class Phone
         public double LabelStart { get; init; }
 
         public double LabelEnd { get; init; }
+    }
+
+    private sealed record MarkColumn
+    {
+        public double Column { get; init; }
+
+        public double Width { get; init; }
+
+        public double Height { get; init; }
+
+        public double RowHeight { get; init; }
     }
 
     private sealed record MarkColours

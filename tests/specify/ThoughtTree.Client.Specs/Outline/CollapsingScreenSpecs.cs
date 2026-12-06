@@ -79,6 +79,47 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_201_The_marks_of_open_closed_and_childless_lines_take_a_column_of_the_mark_column_width()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' and its child 'Draft', and 'Notes' and its child 'Page'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "  Draft", "Notes", "  Page");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps the arrow of 'Notes'"
+            .x(async () => await phone.TapArrowOfAsync("Notes"));
+
+        "Then the marks of the open 'Ideas', the closed 'Notes' and the childless 'Draft' each take a column of the mark column width"
+            .x(async () =>
+            {
+                await phone.ShouldShowMarkColumnOfItsTokenWidthAsync("Ideas");
+                await phone.ShouldShowMarkColumnOfItsTokenWidthAsync("Notes");
+                await phone.ShouldShowMarkColumnOfItsTokenWidthAsync("Draft");
+            });
+    }
+
+    [Scenario]
+    public void D_201_ADR_033_The_arrow_can_be_tapped_over_the_full_height_of_its_row_and_at_least_24_pixels_wide()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user adds a line with a title over two lines and the child 'Draft'"
+            .x(async () => await phone.WriteAsync(ExampleTitles.FourLinesLong, "  Draft"));
+
+        "Then the arrow of that line can be tapped over the full height of its row and at least 24 pixels wide"
+            .x(async () => await phone.ShouldOfferArrowTapAreaOverTheFullRowAsync(ExampleTitles.FourLinesLong));
+    }
+
+    [Scenario]
     public void D_201_The_dot_of_a_line_without_children_is_drawn_in_the_leaf_mark_colour()
     {
         Phone phone = default!;

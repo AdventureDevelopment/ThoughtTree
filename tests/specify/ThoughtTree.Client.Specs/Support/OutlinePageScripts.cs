@@ -147,6 +147,18 @@ internal static class OutlinePageScripts
         }
         """;
 
+    public const string MarkColumn = """
+        node => {
+            const probe = document.createElement('div');
+            probe.style.width = 'var(--mark-column)';
+            document.body.append(probe);
+            const column = probe.getBoundingClientRect().width;
+            probe.remove();
+            const mark = node.firstElementChild.getBoundingClientRect();
+            return { column, width: mark.width, height: mark.height, rowHeight: node.clientHeight };
+        }
+        """;
+
     public const string MarkColours = """
         mark => ({ fill: getComputedStyle(mark).fill, leaf: window.outlinePage.colourOf('var(--mark-leaf)') })
         """;

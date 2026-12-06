@@ -87,7 +87,8 @@ button {
 .title-input,
 .title-field::after {
     box-sizing: content-box;
-    padding-inline: var(--space);
+    padding-inline-start: var(--space-small);
+    padding-inline-end: var(--space);
     border: 0;
     font: inherit;
     text-align: start;
@@ -148,11 +149,11 @@ button {
 .branch-arrow,
 .branch-dot {
     flex: none;
+    align-self: stretch;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: var(--touch-target);
-    height: var(--touch-target);
+    width: var(--mark-column);
 }
 
 .branch-arrow {
