@@ -79,13 +79,16 @@ public sealed class OutlineScreen
             return;
         }
 
-        var nests = line.Draft.IsEmpty() && draft == TitleText.Space && this.PlaceAfter(line, OutlineCommands.Indented) is not null;
-        if (draft.HasLineBreak())
+        var withoutLineBreaks = draft.WithoutLineBreaks();
+        if (withoutLineBreaks != draft)
         {
-            this.edited = line with { Draft = draft.WithoutLineBreaks() };
+            this.edited = line with { Draft = withoutLineBreaks };
             this.Enter();
+            return;
         }
-        else if (nests)
+
+        var nests = line.Draft.IsEmpty() && draft == TitleText.Space && this.PlaceAfter(line, OutlineCommands.Indented) is not null;
+        if (nests)
         {
             this.Indent();
         }
@@ -130,7 +133,12 @@ public sealed class OutlineScreen
     {
         var exit = this.nextFieldExit;
         this.nextFieldExit = FieldExit.EndsEditing;
-        if (exit == FieldExit.EndsEditing && this.IsEdited(node))
+        var endsEditing = exit switch
+        {
+            FieldExit.EndsEditing => this.IsEdited(node),
+            FieldExit.KeepsEditing => false,
+        };
+        if (endsEditing)
         {
             this.SaveEditedLine();
         }
