@@ -19,8 +19,8 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
             .x(async () => screens = await EveryLook.OpenAsync(browser))
             .Teardown(async () => await screens.CloseAsync());
 
-        "Then each outline starts with the tutorial's welcome"
-            .x(async () => await screens.DoAsync(phone => phone.FirstItemShouldBeAsync(Texts.TutorialFirstLine)));
+        "Then each outline starts with the tutorial's top-level item"
+            .x(async () => await screens.DoAsync(phone => phone.ShouldShowFirstItemAsync(Texts.TutorialFirstLine)));
 
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("outline-tutorial"));
@@ -63,11 +63,7 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
             .Teardown(async () => await screens.CloseAsync());
 
         "When the user taps 'Ideas' twice"
-            .x(async () => await screens.DoAsync(async phone =>
-            {
-                await phone.TapAsync("Ideas");
-                await phone.TapAsync("Ideas");
-            }));
+            .x(async () => await screens.DoAsync(phone => phone.EditAsync("Ideas")));
 
         "Then the title of 'Ideas' is being edited and the editing toolbar offers Done"
             .x(async () => await screens.DoAsync(async phone =>
@@ -94,11 +90,7 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
             .Teardown(async () => await screens.CloseAsync());
 
         "When the user taps the long title twice"
-            .x(async () => await screens.DoAsync(async phone =>
-            {
-                await phone.TapAsync(ExampleTitles.FourLinesLong);
-                await phone.TapAsync(ExampleTitles.FourLinesLong);
-            }));
+            .x(async () => await screens.DoAsync(phone => phone.EditAsync(ExampleTitles.FourLinesLong)));
 
         "Then the long title is being edited"
             .x(async () => await screens.DoAsync(phone => phone.ShouldShowAsync(Texts.TutorialFollowedBy($"- {ExampleTitles.FourLinesLong}|\n- Reading"))));

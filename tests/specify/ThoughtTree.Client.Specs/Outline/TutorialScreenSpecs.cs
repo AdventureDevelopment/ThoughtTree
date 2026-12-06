@@ -48,8 +48,8 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
         "Then the first item of the tree is 'Tutorial' and the top of the outline names the open tree 'Tutorial'"
             .x(async () =>
             {
-                await phone.FirstItemShouldBeAsync("Tutorial");
-                await phone.TreeNameShouldBeAsync("Tutorial");
+                await phone.ShouldShowFirstItemAsync("Tutorial");
+                await phone.ShouldNameTheTreeAsync("Tutorial");
             });
     }
 

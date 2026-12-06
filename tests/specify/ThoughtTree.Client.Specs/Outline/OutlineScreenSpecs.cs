@@ -115,20 +115,16 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps 'Ideas' twice"
-            .x(async () =>
-            {
-                await phone.TapAsync("Ideas");
-                await phone.TapAsync("Ideas");
-            });
+            .x(async () => await phone.EditAsync("Ideas"));
 
         "Then the title of 'Ideas' is being edited"
             .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas|\n- Reading")));
 
         "And its line is tinted, with the caret in the accent colour and no box around the title"
-            .x(async () => await phone.EditedLineShouldBeTintedWithTheAccentCaretAsync());
+            .x(async () => await phone.ShouldTintTheEditedLineWithTheAccentCaretAsync());
 
         "And its title takes one line"
-            .x(async () => await phone.TitleShouldTakeLinesAsync("Ideas", 1));
+            .x(async () => await phone.ShouldShowTitleOnLinesAsync("Ideas", 1));
     }
 
     [Scenario]
@@ -145,7 +141,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then its title takes two lines"
-            .x(async () => await phone.TitleShouldTakeLinesAsync(ExampleTitles.FourLinesLong, 2));
+            .x(async () => await phone.ShouldShowTitleOnLinesAsync(ExampleTitles.FourLinesLong, 2));
 
         "When the user taps it twice"
             .x(async () =>
@@ -158,7 +154,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy($"- {ExampleTitles.FourLinesLong}|\n- Reading")));
 
         "And it still takes two lines"
-            .x(async () => await phone.TitleShouldTakeLinesAsync(ExampleTitles.FourLinesLong, 2));
+            .x(async () => await phone.ShouldShowTitleOnLinesAsync(ExampleTitles.FourLinesLong, 2));
     }
 
     [Scenario]
@@ -177,7 +173,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.ShouldShowAsync(Texts.TutorialFollowedBy($"- {ExampleTitles.FourLinesLong}\n- Reading|"));
-                await phone.TitlesShouldHaveNoLineBreakAsync();
+                await phone.ShouldShowNoTitleWithLineBreakAsync();
             });
     }
 
@@ -191,8 +187,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas", "Reading");
-                await phone.TapAsync("Ideas");
-                await phone.TapAsync("Ideas");
+                await phone.EditAsync("Ideas");
             })
             .Teardown(async () => await phone.CloseAsync());
 
@@ -230,6 +225,6 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.ShouldSelectAndFocusAsync("Draft"));
 
         "And its line, divider and tint span the full width of the outline"
-            .x(async () => await phone.LineShouldSpanTheOutlineTintedAsync("Draft"));
+            .x(async () => await phone.ShouldTintLineAcrossTheOutlineAsync("Draft"));
     }
 }

@@ -37,7 +37,7 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas", "Reading");
                 await phone.TapAsync("Ideas");
-                await phone.ShouldSelectAndFocusAsync("Ideas");
+                await phone.WaitUntilSelectedAsync("Ideas");
             })
             .Teardown(async () => await phone.CloseAsync());
 
@@ -59,7 +59,7 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas", "Reading");
                 await phone.TapAsync("Ideas");
-                await phone.ShouldSelectAndFocusAsync("Ideas");
+                await phone.WaitUntilSelectedAsync("Ideas");
             })
             .Teardown(async () => await phone.CloseAsync());
 
@@ -67,7 +67,7 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.PressAsync("ArrowDown"));
 
         "Then the line of 'Reading' shows only its tint, with no border around it"
-            .x(async () => await phone.SelectedLineShouldShowOnlyItsTintAsync("Reading"));
+            .x(async () => await phone.ShouldMarkSelectedLineOnlyByItsTintAsync("Reading"));
     }
 
     [Scenario]
@@ -104,7 +104,7 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
                 await phone.WriteAsync("Ideas");
                 await phone.TapAsync("Ideas");
                 await phone.TypeAsync(" and plans");
-                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas and plans|"));
+                await phone.WaitUntilShownAsync(Texts.TutorialFollowedBy("- Ideas and plans|"));
             })
             .Teardown(async () => await phone.CloseAsync());
 
