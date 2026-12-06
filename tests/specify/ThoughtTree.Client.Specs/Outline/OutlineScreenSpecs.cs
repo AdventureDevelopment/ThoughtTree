@@ -37,7 +37,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_2_D_3_Tab_indents_the_line_and_Shift_Tab_outdents_it()
+    public void D_196_Tab_from_the_title_field_reaches_the_editing_toolbar_and_Shift_Tab_comes_back()
     {
         Phone phone = default!;
 
@@ -52,14 +52,44 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
         "When the user presses Tab"
             .x(async () => await phone.PressAsync("Tab"));
 
-        "Then 'Draft' is nested under 'Ideas'"
-            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n  - Draft|")));
+        "Then Outdent of the editing toolbar holds the focus and 'Draft' is still being typed"
+            .x(async () =>
+            {
+                await phone.ShouldFocusControlAsync(OutlineTexts.Outdent);
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Draft|"));
+            });
 
         "When the user presses Shift+Tab"
             .x(async () => await phone.PressAsync("Shift+Tab"));
 
-        "Then 'Draft' is back at the top level"
-            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Draft|")));
+        "Then the title field of 'Draft' holds the focus again"
+            .x(async () => await phone.ShouldFocusTitleFieldAsync("Draft"));
+    }
+
+    [Scenario]
+    public void D_196_Move_up_of_the_editing_toolbar_moves_the_line_by_keyboard()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial, the item 'Ideas' and a new line typed 'Draft' below it"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.TypeLinesAsync("Ideas", "Draft");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Tab three times and then Enter"
+            .x(async () =>
+            {
+                await phone.PressAsync("Tab");
+                await phone.PressAsync("Tab");
+                await phone.PressAsync("Tab");
+                await phone.PressAsync("Enter");
+            });
+
+        "Then 'Draft' is above 'Ideas' and still being typed"
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Draft|\n- Ideas")));
     }
 
     [Scenario]
