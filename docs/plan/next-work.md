@@ -15,8 +15,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Buttons for a selected line** (owner, 2026-12-06; card for the owner): outdent, indent, move up and move down also
   while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
   bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
-- **Screenshots that show what a pull request tests** (owner, 2026-12-06; card for the owner; extends ADR-094,
-  Proposed). Options: caption each screenshot with its scenario name and D-n; take them at a scenario's Then step,
+- **Screenshots that show what a pull request tests** (owner, 2026-12-06; card for the owner; extends ADR-094).
+  Options: caption each screenshot with its scenario name and D-n; take them at a scenario's Then step,
   the specs the pull request changes first; on top of the second, a frame around the element under test (by test id).
 - **Announcements for indent, outdent and move** (owner, 2026-12-06): live-region announcements when a line is
   indented, outdented or moved.
@@ -78,7 +78,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Rest of the UI specification harness** (found in slice 1, 2026-12-05; `docs/architecture.md` section 8): the axe
   scan after every step (Deque.AxeCore.Playwright, MPL-2.0, allowed in tests by ADR-050), the keyboard-only rerun,
   WebKit and Firefox in the push gate, the spec host's hooks to load a state and control time (needed from slice 2),
-  the component rules in `Client.Rules`.
+  the component rules in `Client.Rules`; the screenshots for pull requests are on the preview (ADR-094).
 - **The rest of the outline screen** (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
   thin): capture 📥 and the inbox (D-4, D-52, ADR-066), Search, Undo and More in the bottom bar (D-52), the row's ⋯ and
   item menu (D-53, D-58), expand and collapse arrows (D-71), dragging
