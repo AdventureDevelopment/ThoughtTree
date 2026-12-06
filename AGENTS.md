@@ -186,7 +186,7 @@ Run from the repository root; every command was run when it was written down. Do
 | Push gate | `eng/branch-check.sh`, then the protected-data diffs in `.github/workflows/push-gate.yml`; its other parts are not in place yet (listed in that file) |
 | Mutation tests (changed Domain code) | `dotnet tool restore`, then in `src/ThoughtTree.Domain`: `dotnet stryker --since:origin/main` (changed code; config in `stryker-config.json` there, fails below 80 %), or `dotnet stryker` for all Domain code (about 2 minutes) |
 | Complexity checks (PF6: replay, wide parent, projector, sync batch at 1,000, 10,000 and 100,000 events) | `dotnet test tests/secure/ThoughtTree.Domain.Budgets` (about 40 seconds; only growth against a reference is checked) |
-| UI specifications (headless Chromium; about 10 seconds) | `dotnet test tests/specify/ThoughtTree.Client.Specs`; the browser comes from `PLAYWRIGHT_BROWSERS_PATH` where preinstalled, otherwise `pwsh tests/specify/ThoughtTree.Client.Specs/bin/<Configuration>/net11.0/playwright.ps1 install chromium` after the build |
+| UI specifications (headless Chromium; about 40 seconds) | `dotnet test tests/specify/ThoughtTree.Client.Specs`; the browser comes from `PLAYWRIGHT_BROWSERS_PATH` where preinstalled, otherwise `pwsh tests/specify/ThoughtTree.Client.Specs/bin/<Configuration>/net11.0/playwright.ps1 install chromium` after the build. The pull request screenshots of ADR-064 land in `tests/specify/ThoughtTree.Client.Specs/bin/<Configuration>/net11.0/screenshots/`; CI uploads them as the artifact `ui-screenshots`, linked in the run summary |
 
 ## 7. When unsure
 
