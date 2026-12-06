@@ -6,6 +6,9 @@
 #
 #   preview.sh prune                       remove the previews of closed pull requests
 #   preview.sh deploy <number> <folder>    prune, then upload <folder> as preview pr<number>
+#   preview.sh index <folder>              write the index of open previews (eng/deploy/preview_index.py) into
+#                                          <folder> and upload it to the site's own main address (production
+#                                          environment, which takes no preview slot)
 #
 # The Free plan allows 3 staging environments per site (learn.microsoft.com/azure/static-web-apps/plans).
 # When all are taken by open pull requests, deploy fails with a message that names them; it never waits for a
@@ -102,8 +105,16 @@ case "${1:-}" in
     fi
     eng/deploy/upload-site.sh "$group" "$site" "$folder" "pr$number"
     ;;
+  index)
+    folder="${2:?index folder}"
+    environments=$(mktemp)
+    az staticwebapp environment list --name "$site" --resource-group "$group" \
+      --query "[].{name: name, hostname: hostname || properties.hostname}" --output json > "$environments"
+    python3 -I eng/deploy/preview_index.py build --environments "$environments" --dest "$folder"
+    eng/deploy/upload-site.sh "$group" "$site" "$folder" production
+    ;;
   *)
-    echo "usage: preview.sh prune | deploy <number> <folder>" >&2
+    echo "usage: preview.sh prune | deploy <number> <folder> | index <folder>" >&2
     exit 2
     ;;
 esac
