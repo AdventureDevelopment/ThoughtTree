@@ -13,7 +13,7 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
     private const double SmallestTouchTarget = 24;
 
     [Scenario]
-    public void D_198_D_52_The_bottom_bar_keeps_four_equal_slots_with_Add_here_nearest_the_thumb()
+    public void D_200_D_52_The_bottom_bar_keeps_four_equal_slots_with_Add_here_nearest_the_thumb()
     {
         Phone phone = default!;
 
@@ -31,7 +31,7 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_198_D_54_The_editing_toolbar_keeps_ten_equal_slots_in_the_order_of_D_54()
+    public void D_200_D_54_The_editing_toolbar_keeps_ten_equal_slots_in_the_order_of_D_54()
     {
         Phone phone = default!;
 
@@ -58,7 +58,7 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_198_On_a_narrow_phone_every_button_of_the_editing_toolbar_is_still_a_touch_target()
+    public void D_200_On_a_narrow_phone_every_button_of_the_editing_toolbar_is_still_a_touch_target()
     {
         Phone phone = default!;
 
