@@ -4,7 +4,7 @@ TL;DR: an independent review of the production code that #33 (`e8535f5`: Tab mov
 
 ## How the review ran
 
-- One reviewer agent that did not build the code read AGENTS.md, `docs/adr/README.md` and the Accepted ADRs whose `applies_to` matches the changed files. Read in full: ADR-009, 032, 033, 035, 041, 045, 054, 063 and 064. Read for their rules: ADR-010, 027, 034, 039 and 042. It also read the UX decisions the changes name (D-33, D-52, D-69, D-115, D-196), open question 21, and queue items 23 to 25 of `docs/plan/next-work.md`.
+- One reviewer agent that did not build the code read AGENTS.md, `docs/adr/README.md` and the Accepted ADRs whose `applies_to` matches the changed files. Read in full: ADR-009, 032, 033, 035, 041, 045, 054, 063 and 064. Read for their rules: ADR-010, 027, 034, 039 and 042. It also read the UX decisions the changes name (D-33, D-52, D-69, D-115, D-196), open question 21, and the queue items on the tutorial, the keyboard UX and the tree list in `docs/plan/next-work.md`.
 - Scope (owner, 2026-12-06): the `src/` diffs of `e8535f5^..e8535f5` and `8e868e4^..8e868e4`, plus the names and rules of the specs and spec helpers those commits changed. Harness, workflow and docs changes were read as context only. Summaries (`///`) are left out, because #38 removes them.
 - Findings were formed first. The earlier files in `docs/reviews/` were read afterwards, and repeats are marked "known (file, finding id)".
 - The inner loop ran on `main` at `8e868e4`. `dotnet test tests/specify/ThoughtTree.Client.App.Specs`: 131 passed. `dotnet test tests/specify/ThoughtTree.Client.Specs`: 59 passed in headless Chromium. `dotnet test tests/secure/ThoughtTree.Architecture.Rules`: 366 passed.
@@ -16,7 +16,7 @@ TL;DR: an independent review of the production code that #33 (`e8535f5`: Tab mov
 1. U3, U4, U6, A1: name the parity indentation, settle the heading-focus rule, typed tutorial text keys, a default-safe `TreeName` (src only, S each).
 2. U1 with U2: move "Tab leaves the field but keeps the line edited" into `OutlineScreen` behind Client.App specs, and state what Shift+Tab from the field does in a UI spec (M).
 3. U5: extend `CommentRules` to the CSS, JavaScript, HTML and Razor files under `src/` (S).
-4. S1, S2, S4, A2: spec placement, a named way to tab to a control, test ids passed into the browser script, `TutorialTree.Empty` into the spec helper (protected, S each). Best done together with item 7 of `docs/plan/next-work.md` ("Open findings for the next spec and property change").
+4. S1, S2, S4, A2: spec placement, a named way to tab to a control, test ids passed into the browser script, `TutorialTree.Empty` into the spec helper (protected, S each). Best done together with the item of `docs/plan/next-work.md` ("Open findings for the next spec and property change").
 5. After the cards: A3 (card A), S3 (card B), T1 (card C).
 
 ## Client UI (`src/ThoughtTree.Client`)
@@ -26,7 +26,7 @@ TL;DR: an independent review of the production code that #33 (`e8535f5`: Tab mov
 - Why: two handlers depend on the browser's event order (keydown, then blur), and nothing in either handler says so. The name claims a destination ("to toolbar") that the code does not know: the flag only means "the next blur came from Tab". Whether a blur ends the editing is a UI decision, and ADR-041 rule 1 puts UI state and UI decisions into Client.App. There they would be covered by fast Client.App specs; here only a browser spec covers them.
 - Fix: `OutlineScreen` owns it. For example, `Screen.TabOutOfField()` records a state such as `FieldExit { EndsEditing, KeepsEditing }` that the next `Screen.Leave(row)` consumes. Add Client.App specs: "after Tab, leaving the field keeps the line edited" and "leaving the field again after that saves it". The component then forwards `EditingKey.Tab` and the blur, and holds no flag.
 - Effort: M. Protected: no (new specs are additions). Known in kind (2026-12-05-slice-1-outline.md, U6: focus state belongs in Client.App under ADR-041).
-- Done: 2026-12-06, `OutlineScreen.TabFromTitleField` and `ShiftTabFromTitleField` record a `FieldExit` (`EndsEditing`, `KeepsEditing`) that the next `Leave` consumes; `OutlineLine` forwards the keys and the blur and holds no flag. New Client.App specs in `KeyboardNavigationSpecs`: after Tab the line stays edited; leaving the field again saves it. The proposed check is in `ComponentRules` with `eng/approved-component-fields.txt` (lists `holdsFocus`).
+- Done: 2026-12-06, `OutlineScreen.TabFromTitleField` and `ShiftTabFromTitleField` record a `FieldExit` (`EndsEditing`, `KeepsEditing`) that the next `Leave` consumes; `OutlineLine` forwards the keys and the blur and holds no flag. New Client.App specs in `KeyboardNavigationSpecs`: after Tab the line stays edited; leaving the field again saves it. The proposed check is in `ComponentRules` with `eng/approved-component-fields.txt` (lists `holdsFocus`); it scans every `.razor.cs` under `src/`, not only `src/ThoughtTree.Client`.
 
 **U2 · `src/ThoughtTree.Client/Outline/PressedKeys.cs:11`, `EditingKey.cs:9`**
 - What: `EditingKey.Tab when pressed.ShiftKey => EditingKey.Other` turns Shift+Tab into "no key". So Shift+Tab from the title field falls through to the blur and ends the editing: the probe showed the line saved, selected and focused. No spec states this. D-196 specifies only Shift+Tab from the toolbar back to the field.
@@ -81,10 +81,10 @@ TL;DR: an independent review of the production code that #33 (`e8535f5`: Tab mov
 
 **A3 · `src/ThoughtTree.Client.App/Outline/OutlineScreen.cs:18, 21`, `src/ThoughtTree.Client/Outline/TutorialTexts.resx`, `TutorialTexts.de.resx`**
 - What: the tree name comes from a resource text ("Tutorial"), is copied into `OutlineScreen` once and never changes. ADR-009 (rule 5) and the glossary ("Tree Name") take the tree name from the title of the first visible top-level item, with no event of its own. The tutorial's first top-level item is "1 👋 Welcome".
-- Why: D-115 shows "Tutorial ▾" as an example, so the decision and the rule pull in different directions. If the code keeps a stored name, the next screens (tree list, queue item 24; More › Trees) are built on a name that the Domain does not know, cannot sync and cannot export.
+- Why: D-115 shows "Tutorial ▾" as an example, so the decision and the rule pull in different directions. If the code keeps a stored name, the next screens (tree list, queue item "Tree list from the name at the top"; More › Trees) are built on a name that the Domain does not know, cannot sync and cannot export.
 - Fix: per card A.
 - Effort: S to M, by option. Protected: no for code; yes for the tutorial outline or the glossary, by option. Owner decision: card A.
-- Done: 2026-12-06, per card A (a): `Tree.Name` in the Domain is the title of the first visible top-level item (ADR-009, new `TreeNameSpecs`); `OutlineScreen.TreeName` is computed from it; `TutorialTree` holds no name. The tutorial's lessons sit under the top-level item "Tutorial" (EN and DE), recorded as D-199. Checked against D-197 and the features that exist: lesson 3's "Why:" line removed (D-197, answer 3); lessons 2 and 4 to 8, ▸, "Title ## note" and @@ stay out until their features exist (answer 1); the rest matches.
+- Done: 2026-12-06, per card A (a): `Tree.Name` in the Domain is the title of the first visible top-level item (ADR-009, new `TreeNameSpecs`); `OutlineScreen.TreeName` is computed from it; `TutorialTree` holds no name. The tutorial's lessons sit under the top-level item "Tutorial" (EN and DE), recorded as D-199. Checked against D-197 and the features that exist: lesson 3's "Why:" line removed (D-197, answer 3); lessons 2 and 4 to 8, ▸, "Title ## note" and @@ stay out until their features exist (answer 1); the rest matches. Specs on `main` changed with it: `TutorialScreenSpecs` checks the welcome by title and the first item "Tutorial" with the name at the top; a Domain spec states an empty name for a tree without visible items, which `docs/architecture.md` section 5 shows as "Untitled" (new queue item).
 
 ## Specifications and spec helpers (`tests/specify/ThoughtTree.Client.Specs`), all protected
 
@@ -123,7 +123,7 @@ TL;DR: an independent review of the production code that #33 (`e8535f5`: Tab mov
 - Why: the test id catalogue is to be named after the glossary (ADR-033, ADR-063). A reader cannot tell whether line and row are two things.
 - Fix: per card C.
 - Effort: S to M, by option. Protected: no for code; yes for the glossary, by option. Owner decision: card C.
-- Done: 2026-12-06, per card C (a): the test id is `node` (`TestIds.Node`), not `item-node`, because "Node" is a glossary concept of its own, like `outline` and `tree-name`; `OutlineNode`, `NodeKey`, `NodeState`, `FocusKeepingNode`, the CSS classes `node`, `node-title`, `node-input` and the token `--node-height` follow. The component `OutlineLine` and the `li` class `line` stay: they render the item, and "line" is the UX word.
+- Done: 2026-12-06, per card C (a): the test id is `node` (`TestIds.Node`), not `item-node`, because "Node" is a glossary concept of its own, like `outline` and `tree-name`; `OutlineNode`, `NodeKey`, `NodeState`, `FocusKeepingNode`, the CSS classes `node`, `node-title`, `node-input` and the token `--node-height` follow. The component `OutlineLine` and the `li` class `line` stay: they render the item, and "line" is the UX word. The two screenshot scenarios on `main` say "line" instead of "row" in their names (`D_46_D_91_A_selected_line_...`, `D_46_D_54_A_line_being_edited_...`).
 
 ## Overlap with earlier reviews
 

@@ -102,5 +102,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Tree list from the name at the top** (D-115, D-117, D-199; found with the top bar, 2026-12-06): the name shows without
   "▾" while the device holds one tree; tapping it opens the list of the device's trees with "＋ New tree" once there
   is a second tree.
-- **Focus after Done on the last written line** (found writing the D-52 spec, 2026-12-06): after Done, a tap on the
+- **"Untitled" for a tree without visible items** (found with D-199, 2026-12-06; `docs/architecture.md` section 5,
+  "Tree name"): the top bar shows an empty name when no top-level item is visible; show "Untitled" with a spec once
+  archiving lets a spec reach that state.
+- **Focus after Done on the last written line** (found writing the full-width spec, now D-198, 2026-12-06): after Done, a tap on the
   line just written selects it, but the focus check of the specs fails; check on the preview and fix with a spec.
