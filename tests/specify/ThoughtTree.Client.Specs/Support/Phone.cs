@@ -196,7 +196,7 @@ public sealed class Phone
                 await this.PressAsync("Enter");
             }
 
-            var wanted = Texts.LevelOf(lines[index]);
+            var wanted = OutlineText.DepthOf(lines[index]);
             for (; level < wanted; level++)
             {
                 await this.TapControlAsync(OutlineTexts.Indent);

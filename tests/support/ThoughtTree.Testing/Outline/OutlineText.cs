@@ -8,6 +8,8 @@ public static class OutlineText
 
     public static string Of(IEnumerable<OutlineTextLine> lines) => string.Join('\n', lines.Select(Line));
 
+    public static int DepthOf(string indentedLine) => (indentedLine.Length - indentedLine.TrimStart().Length) / LevelIndent.Length;
+
     private static string Line(OutlineTextLine line)
     {
         var title = line.IsEdited ? line.Title + "|" : line.Title.Length == 0 ? "(untitled)" : line.Title;

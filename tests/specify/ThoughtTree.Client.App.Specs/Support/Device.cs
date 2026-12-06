@@ -5,8 +5,6 @@ namespace ThoughtTree.Client.App.Specs.Support;
 
 public sealed class Device
 {
-    private const string LevelIndent = "  ";
-
     private readonly OutlineScreen screen;
 
     public Device()
@@ -23,8 +21,7 @@ public sealed class Device
 
     public static Device FirstStart(params string[] tutorialLines)
     {
-        var index = 0;
-        return new Device(new TutorialTree(ItemsAt(0, tutorialLines, ref index)));
+        return new Device(TutorialTree.Parse(string.Join('\n', tutorialLines)));
     }
 
     public string? Selected => AllNodes(this.screen.Nodes).SingleOrDefault(node => node.State == NodeState.Selected)?.Title.Text;
@@ -41,7 +38,7 @@ public sealed class Device
         this.screen.AddHere();
         for (var index = 0; index < lines.Length; index++)
         {
-            var wanted = LevelOf(lines[index]);
+            var wanted = OutlineText.DepthOf(lines[index]);
             for (; level < wanted; level++)
             {
                 this.screen.Indent();
@@ -139,20 +136,6 @@ public sealed class Device
         action();
         return this;
     }
-
-    private static List<TutorialItem> ItemsAt(int level, string[] lines, ref int index)
-    {
-        var items = new List<TutorialItem>();
-        while (index < lines.Length && LevelOf(lines[index]) == level)
-        {
-            var title = new TitleText(lines[index++].Trim());
-            items.Add(new TutorialItem(title, ItemsAt(level + 1, lines, ref index)));
-        }
-
-        return items;
-    }
-
-    private static int LevelOf(string line) => (line.Length - line.TrimStart().Length) / LevelIndent.Length;
 
     private static IEnumerable<OutlineTextLine> Lines(IReadOnlyList<OutlineNode> nodes, int depth) =>
         nodes.SelectMany(node => Lines(node.Children, depth + 1).Prepend(new OutlineTextLine(depth, node.Title.Text, node.State == NodeState.Editing)));
