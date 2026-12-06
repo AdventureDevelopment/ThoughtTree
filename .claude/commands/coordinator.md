@@ -19,11 +19,11 @@ report and any decision cards to the coordinator with send_message (the parent s
 
 Read worker reports from their messages; check workers with get_session and the newest result events only. Put each
 decision card to me with AskUserQuestion, one at a time, and send my answer back. If a worker is stuck (a permission
-prompt, a missing tool), tell me instead of retrying. Archive a worker when its item is done. When the item finishes a
-pull request, open it with `.github/pull_request_template.md` when its worker is done. After a pull request that
-changes production code (`src/**`) is merged, ask me whether it gets one independent clean-code review; changes to the
-harness, CI, workflows or docs do not count, a pull request that changes only `docs/` gets none, and spike code gets
-none (owner, 2026-12-06). If I say yes, run /clean-code-review on the pull requests I pick and wait for its report.
+prompt, a missing tool), tell me instead of retrying. Archive a worker when its item is done. When a worker's item is done, open its
+pull request with `.github/pull_request_template.md`. After a pull request that
+changes production code (`src/**`) is merged, ask me whether it gets one independent clean-code review; changes outside
+`src/**` (harness, CI, workflows, docs, spikes) do not count, so a pull request without production code gets none
+(owner, 2026-12-06). If I say yes, run /clean-code-review on the pull requests I pick and wait for its report.
 Put its decision cards to me one at a time the same way. Then
 start one worker that records my decisions in the review file (each card marked with the decision and date) and, if
 the review leaves work, adds one item "Act on the review" with the file and the decisions to docs/plan/next-work.md;

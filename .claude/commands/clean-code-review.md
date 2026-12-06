@@ -3,14 +3,14 @@ description: Start one independent clean-code review of the merged pull requests
 ---
 
 Start one reviewer session (create_session) on this repository and branch, same permission mode as yours, never plan
-mode. One reviewer at a time; do no review work yourself. Scope: $ARGUMENTS if given (a commit range), otherwise the
+mode. One reviewer at a time; do no review work yourself. Scope: the
 production code (`src/**`) of the merged pull requests the owner picked, with the specifications and tests that changed
 with it (owner, 2026-12-06); changes to the harness, CI, workflows, docs and spikes in those pull requests are context,
-not scope. Send the reviewer this brief, with the
+not scope. $ARGUMENTS names those pull requests (or a commit range). Send the reviewer this brief, with the
 scope filled in:
 
 - Read AGENTS.md, `docs/adr/README.md` and every `Accepted` ADR whose `applies_to` matches a file in the scope.
-- Review the code, specifications and tests changed in the scope; read the whole branch as context.
+- Review the code, specifications and tests changed in the scope; read those pull requests' whole diffs and `main` as context.
 - Yardstick: the goal of AGENTS.md section 4b, code readable at first glance; report every place where the eye stops
   and wonders, even when no rule names it.
 - Emphasis: clean code (naming, size and responsibility, duplication, dead code, terms of the glossary, ADR-063); names
