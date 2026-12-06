@@ -4,7 +4,7 @@
     --surface-content: #fffdf8;
     --text: #2a2520;
     --text-muted: #6d645a;
-    --line: #e9e1d4;
+    --divider: #e9e1d4;
     --accent: #9a5e28;
     --on-accent: #ffffff;
     --accent-text: #84511f;
@@ -24,7 +24,7 @@
     --space-small: 0.25rem;
     --space: 0.75rem;
     --radius: 0.5rem;
-    --line-width: 1px;
+    --divider-width: 1px;
     --focus-width: 2px;
 }
 
@@ -34,7 +34,7 @@
         --surface-content: #23201b;
         --text: #ece5da;
         --text-muted: #a89e90;
-        --line: #363029;
+        --divider: #363029;
         --accent: #e3a35f;
         --on-accent: #2a160d;
         --accent-text: #ecb985;

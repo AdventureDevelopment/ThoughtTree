@@ -22,7 +22,7 @@ button {
 
 .top-bar {
     padding-inline: var(--space);
-    border-block-end: var(--line-width) solid var(--line);
+    border-block-end: var(--divider-width) solid var(--divider);
     background: var(--surface);
 }
 
@@ -71,7 +71,7 @@ button {
     align-items: center;
     min-height: var(--node-height);
     padding-inline-start: var(--indent);
-    border-block-end: var(--line-width) solid var(--line);
+    border-block-end: var(--divider-width) solid var(--divider);
 }
 
 .node.selected,
@@ -79,24 +79,24 @@ button {
     background: var(--selection);
 }
 
-.node-title,
-.title-field {
-    flex: 1;
-    min-width: 0;
-}
-
-.node-title,
-.node-input,
-.title-field::after {
-    padding-inline: var(--space);
-    overflow-wrap: anywhere;
-}
-
 .node:not(.editing) {
     cursor: pointer;
 }
 
+.node-title,
+.title-input,
+.title-field::after {
+    box-sizing: content-box;
+    padding-inline: var(--space);
+    border: 0;
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
 .node-title {
+    flex: 1;
+    min-width: 0;
     margin-block: var(--space-small);
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -105,30 +105,27 @@ button {
 }
 
 .title-field {
+    flex: 1;
+    min-width: 0;
+    margin-block: var(--space-small);
     display: grid;
-    padding-block: var(--space-small);
 }
 
+/* A textarea does not grow with its text, so a hidden copy of the draft sizes the grid cell both share. */
 .title-field::after {
     content: attr(data-draft) " ";
+    grid-area: 1 / 1;
+    max-height: calc(var(--title-lines) * 1lh);
     overflow: hidden;
     visibility: hidden;
     white-space: pre-wrap;
 }
 
-.node-input,
-.title-field::after {
+.title-input {
     grid-area: 1 / 1;
     max-height: calc(var(--title-lines) * 1lh);
-    box-sizing: content-box;
     margin: 0;
     padding-block: 0;
-    border: 0;
-    font: inherit;
-    text-align: start;
-}
-
-.node-input {
     resize: none;
     overflow-y: auto;
     background: transparent;
@@ -160,7 +157,7 @@ button {
     gap: var(--space-small);
     padding: var(--space-small);
     padding-block-end: max(var(--space-small), env(safe-area-inset-bottom));
-    border-block-start: var(--line-width) solid var(--line);
+    border-block-start: var(--divider-width) solid var(--divider);
     background: var(--surface);
 }
 

@@ -19,3 +19,4 @@ tests/secure/ThoughtTree.Architecture.Rules/Harness/SuppressionRules.cs :: // Pi
 
 # Behaviour of CSS.
 src/ThoughtTree.Client/wwwroot/css/app.css :: /* A custom property cannot refer to itself, so each level adds one step to the indent of the level above it. */
+src/ThoughtTree.Client/wwwroot/css/app.css :: /* A textarea does not grow with its text, so a hidden copy of the draft sizes the grid cell both share. */
