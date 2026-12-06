@@ -17,8 +17,7 @@ public sealed partial class ComponentRules
     public void Component_code_behind_holds_no_state_of_its_own()
     {
         var approved = Repository.ListedLines(ApprovedFields).ToHashSet();
-        var offenders = Repository.Files("src", "*.razor.cs")
-            .SelectMany(file => MutableFieldsIn(Repository.Relative(file), File.ReadAllText(file)))
+        var offenders = AllMutableComponentFields()
             .Where(field => !approved.Contains(field))
             .ToList();
 
@@ -28,12 +27,14 @@ public sealed partial class ComponentRules
     [Fact]
     public void Every_approved_component_field_still_exists()
     {
-        var existing = Repository.Files("src", "*.razor.cs")
-            .SelectMany(file => MutableFieldsIn(Repository.Relative(file), File.ReadAllText(file)))
+        var existing = AllMutableComponentFields()
             .ToHashSet();
 
         Repository.ListedLines(ApprovedFields).Where(field => !existing.Contains(field)).ShouldBeEmpty($"remove stale lines from {ApprovedFields}");
     }
+
+    private static IEnumerable<string> AllMutableComponentFields() =>
+        Repository.Files("src", "*.razor.cs").SelectMany(file => MutableFieldsIn(Repository.Relative(file), File.ReadAllText(file)));
 
     [Theory]
     [InlineData("class A { private bool open; }", 1)]

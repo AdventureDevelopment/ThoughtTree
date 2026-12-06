@@ -66,17 +66,17 @@ public sealed partial class CommentRules
 
     private static IEnumerable<Comment> AllComments() =>
         Repository.Files("src", "*.cs").Concat(Repository.Files("tests", "*.cs"))
-            .Concat(MarkupPatterns.Keys.SelectMany(extension => Repository.Files("src", "*" + extension)))
+            .Concat(CommentPatternByExtension.Keys.SelectMany(extension => Repository.Files("src", "*" + extension)))
             .SelectMany(file => CommentsIn(Repository.Relative(file), File.ReadAllText(file)));
 
     private static IEnumerable<Comment> CommentsIn(string file, string code) =>
-        MarkupPatterns.TryGetValue(Path.GetExtension(file), out var pattern)
+        CommentPatternByExtension.TryGetValue(Path.GetExtension(file), out var pattern)
             ? pattern.Matches(code).Select(match => new Comment(file, match.Value.Trim()))
             : CSharpSyntaxTree.ParseText(code).GetRoot().DescendantTrivia()
                 .Where(trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia))
                 .Select(trivia => new Comment(file, trivia.ToString().Trim()));
 
-    private static Dictionary<string, Regex> MarkupPatterns { get; } = new()
+    private static Dictionary<string, Regex> CommentPatternByExtension { get; } = new()
     {
         [".css"] = BlockComment(),
         [".js"] = ScriptComment(),
