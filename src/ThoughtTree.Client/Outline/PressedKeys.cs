@@ -6,11 +6,12 @@ public static class PressedKeys
 {
     public static BrowsingKey Browsing(KeyboardEventArgs pressed) => Named(pressed.Key, BrowsingKey.Other);
 
-    public static EditingKey Editing(KeyboardEventArgs pressed) => Named(pressed.Key, EditingKey.Other) switch
+    public static EditingKey Editing(KeyboardEventArgs pressed)
     {
-        EditingKey.Tab when pressed.ShiftKey => EditingKey.ShiftTab,
-        var key => key,
-    };
+        var key = Named(pressed.Key, EditingKey.Other);
+        var isShiftTab = key is EditingKey.Tab && pressed.ShiftKey;
+        return isShiftTab ? EditingKey.ShiftTab : key;
+    }
 
     private static TKey Named<TKey>(string browserKey, TKey other)
         where TKey : struct, Enum =>
