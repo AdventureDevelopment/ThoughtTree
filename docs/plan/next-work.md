@@ -38,7 +38,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   (Web Crypto offering ML-KEM or ML-DSA), in one `Proposed` ADR, with the glossary entries of G1
   and the condition of card A (`docs/reviews/2026-11-30-spike-3-docs.md`).
 - **Rest of the clean-code review** (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done. Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one
-  public type per file), H4 (spec conventions as a rule, with the extension that `docs/reviews/2026-12-05-slice-1-outline.md` proposes for S3); each sets a convention, so the owner answers its questions
+  public type per file), H4 (spec conventions as a rule, with the extensions that `docs/reviews/2026-12-05-slice-1-outline.md` proposes for S3 and `docs/reviews/2026-12-06-editing-state-and-top-bar-fixes.md` for S4); each sets a convention, so the owner answers its questions
   first.
 - **Open findings for the next spec and property change** (`docs/reviews/2026-11-26-domain-core.md`, rows marked "Next
   spec change" and "Next property change"), together with S3 to S7 of `docs/reviews/2026-11-26-clean-code.md` (one
@@ -61,6 +61,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   erasure follow with the payload wrapper ("Rest of foundation step 2a").
 - **Checks for the repeat findings** (`docs/reviews/2026-11-29-item-10-sweep.md`, "Overlap with earlier reviews";
   AGENTS.md section 4, a repeat becomes a check): `NameRules` for names of id-typed values (T3).
+  From `docs/reviews/2026-12-06-editing-state-and-top-bar-fixes.md` ("Overlap with earlier reviews", S3): `CloneRules`
+  for runs of two or more statements that repeat in three or more step lambdas of one test project.
   From `docs/reviews/2026-11-30-spike-3-docs.md` ("Overlap with earlier reviews"): `OpenWordingRules` for aging
   wording in the prose of `docs/architecture.md` and the spike reports (R13, A4).
   From `docs/reviews/2026-12-03-spike-3-review-fixes.md` ("Overlap with earlier reviews"): `ReportNumberRules` for
@@ -88,7 +90,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Keyboard on the iPhone after Add here** (found in slice 1, 2026-12-05): Safari raises the keyboard only for a
   focus set inside the tap, and the client sets it after rendering; check on the borrowed device with "Spike 2 on Safari" and "Spike 3 on the devices".
 - **The rest of the tutorial** (found with the tutorial as first data, 2026-12-05; D-143, D-197, ADR-074): lessons 2
-  and 4 to 8 come with their features, in the outline of D-197; lesson 3 loses its why line (D-197, answer 3); the
+  and 4 to 8 come with their features, in the outline of D-197 under the top-level item "Tutorial" (D-199); the
   Welcome's line that thoughts stay on the device and are protected (D-134) with slices 2 and 3, the link to "My
   thoughts" in lesson 9 (D-145) with a second tree; the owner's wording of lessons 1, 3 and 9 in pull request #29.
 - **UX review of keyboards on phones** (owner, 2026-12-06, pull request #33; D-196): ↑, ↓, Home and End
@@ -96,10 +98,13 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   title field (found on an Android phone, 2026-12-06): Android hides the on-screen keyboard when the focus leaves the
   field, so a second Tab needs a physical keyboard; phone users tap the toolbar, TalkBack users swipe. Weigh the Tab
   path for keyboard users on tablets and desktops and for accessibility.
-- **Tree list from the name at the top** (D-115, D-117; found with the top bar, 2026-12-06): the name shows without
+- **Tree list from the name at the top** (D-115, D-117, D-199; found with the top bar, 2026-12-06): the name shows without
   "▾" while the device holds one tree; tapping it opens the list of the device's trees with "＋ New tree" once there
   is a second tree.
-- **Focus after Done on the last written line** (found writing the D-52 spec, 2026-12-06): after Done, a tap on the
+- **"Untitled" for a tree without visible items** (found with D-199, 2026-12-06; `docs/architecture.md` section 5,
+  "Tree name"): the top bar shows an empty name when no top-level item is visible; show "Untitled" with a spec once
+  archiving lets a spec reach that state.
+- **Focus after Done on the last written line** (found writing the full-width spec, now D-198, 2026-12-06): after Done, a tap on the
   line just written selects it, but the focus check of the specs fails; check on the preview and fix with a spec.
 - **Pasting several lines into a title** (found with the editing state, 2026-12-06): a line break in a title acts as
   Enter (D-93), so a pasted text of several lines becomes one title without its breaks and a new empty line below it;

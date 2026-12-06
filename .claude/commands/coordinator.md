@@ -19,13 +19,15 @@ report and any decision cards to the coordinator with send_message (the parent s
 
 Read worker reports from their messages; check workers with get_session and the newest result events only. Put each
 decision card to me with AskUserQuestion, one at a time, and send my answer back. If a worker is stuck (a permission
-prompt, a missing tool), tell me instead of retrying. Archive a worker when its item is done. When the item finishes a
-slice (a pull request or a vertical slice), open the slice's pull request with `.github/pull_request_template.md`
-when its worker is done, then run /clean-code-review once for that slice and wait for its report; a
-slice or item that changes only `docs/` gets no review (owner, 2026-12-05); a slice that changes `spikes/` and `docs/`
-gets a review of its `docs/` changes only, not of the spike code (owner, 2026-11-29). Put its decision cards to me one at a time the same way. Then
-start one worker that records my decisions in the review file (each card marked with the decision and date) and, if
-the review leaves work, adds one item "Act on the review" with the file and the decisions to docs/plan/next-work.md;
-same rules as any worker. Then tell me in a few short lines what was done, what the review found and what is next, and
+prompt, a missing tool), tell me instead of retrying. Archive a worker when its item is done. When a worker's item is done, open its
+pull request with `.github/pull_request_template.md`. After a pull request that
+changes production code (`src/**`) is merged, ask me whether it gets one independent clean-code review; changes outside
+`src/**` (harness, CI, workflows, docs, spikes) do not count, so a pull request without production code gets none
+(owner, 2026-12-06). If I say yes, run /clean-code-review on the pull requests I pick and wait for its report.
+Put its decision cards to me one at a time the same way. Then
+start one worker on the review's branch that carries out the review there: it records my decisions in the review file
+(each card marked with the decision and date), follows the refactoring order and the decisions, and marks each finding
+as done or says why not; same rules as any worker. The review's pull request holds all of it; add no item "Act on the
+review" to docs/plan/next-work.md (owner, 2026-12-06). Then tell me in a few short lines what was done, what the review found and what is next, and
 ask before starting the next item. Short lists, no wide tables (I read
 on a phone). Open no other pull request unless I ask.

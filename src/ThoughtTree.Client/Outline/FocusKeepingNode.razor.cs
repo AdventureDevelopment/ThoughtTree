@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace ThoughtTree.Client.Outline;
 
-public sealed partial class FocusKeepingRow
+public sealed partial class FocusKeepingNode
 {
     [Parameter]
     public EventCallback OnClick { get; set; }

@@ -1,4 +1,5 @@
 using LambdaTale;
+using ThoughtTree.Client.Outline;
 using ThoughtTree.Client.Specs.Support;
 
 namespace ThoughtTree.Client.Specs.Outline;
@@ -10,6 +11,22 @@ namespace ThoughtTree.Client.Specs.Outline;
 public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
 {
     [Scenario]
+    public void ADR_033_After_the_start_the_first_Tab_gives_the_focus_to_the_first_line_of_the_tree()
+    {
+        Phone phone = default!;
+
+        "Given the app just started on a phone with the tutorial"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Tab"
+            .x(async () => await phone.PressAsync("Tab"));
+
+        "Then the first line of the tree holds the focus"
+            .x(async () => await phone.ShouldFocusLineAsync(Texts.TutorialFirstLine));
+    }
+
+    [Scenario]
     public void ADR_033_Arrow_down_selects_the_next_line_of_the_tree_and_moves_the_focus_to_it()
     {
         Phone phone = default!;
@@ -20,7 +37,7 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas", "Reading");
                 await phone.TapAsync("Ideas");
-                await phone.ShouldSelectAndFocusAsync("Ideas");
+                await phone.WaitUntilSelectedAsync("Ideas");
             })
             .Teardown(async () => await phone.CloseAsync());
 
@@ -42,7 +59,7 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas", "Reading");
                 await phone.TapAsync("Ideas");
-                await phone.ShouldSelectAndFocusAsync("Ideas");
+                await phone.WaitUntilSelectedAsync("Ideas");
             })
             .Teardown(async () => await phone.CloseAsync());
 
@@ -50,7 +67,7 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.PressAsync("ArrowDown"));
 
         "Then the line of 'Reading' shows only its tint, with no border around it"
-            .x(async () => await phone.SelectedLineShouldShowOnlyItsTintAsync("Reading"));
+            .x(async () => await phone.ShouldMarkSelectedLineOnlyByItsTintAsync("Reading"));
     }
 
     [Scenario]
@@ -73,5 +90,86 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
 
         "Then 'Ideas' is selected and holds the focus"
             .x(async () => await phone.ShouldSelectAndFocusAsync("Ideas"));
+    }
+
+    [Scenario]
+    public void D_196_D_94_Shift_Tab_from_the_title_field_saves_the_line_and_gives_the_focus_to_it()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial and the item 'Ideas' being edited as 'Ideas and plans'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.TapAsync("Ideas");
+                await phone.TypeAsync(" and plans");
+                await phone.WaitUntilShownAsync(Texts.TutorialFollowedBy("- Ideas and plans|"));
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Shift+Tab"
+            .x(async () => await phone.PressAsync("Shift+Tab"));
+
+        "Then the item is called 'Ideas and plans', is selected and holds the focus"
+            .x(async () =>
+            {
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas and plans"));
+                await phone.ShouldSelectAndFocusAsync("Ideas and plans");
+            });
+    }
+
+    [Scenario]
+    public void D_196_Tab_from_the_title_field_reaches_the_editing_toolbar_and_Shift_Tab_comes_back()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial, the item 'Ideas' and a new line typed 'Draft' below it"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.TypeLinesAsync("Ideas", "Draft");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Tab"
+            .x(async () => await phone.PressAsync("Tab"));
+
+        "Then Outdent of the editing toolbar holds the focus and 'Draft' is still being typed"
+            .x(async () =>
+            {
+                await phone.ShouldFocusControlAsync(OutlineTexts.Outdent);
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Draft|"));
+            });
+
+        "When the user presses Shift+Tab"
+            .x(async () => await phone.PressAsync("Shift+Tab"));
+
+        "Then the title field of 'Draft' holds the focus again"
+            .x(async () => await phone.ShouldFocusTitleFieldAsync("Draft"));
+    }
+
+    [Scenario]
+    public void D_196_Move_up_of_the_editing_toolbar_moves_the_line_by_keyboard()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial, the item 'Ideas' and a new line typed 'Draft' below it"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.TypeLinesAsync("Ideas", "Draft");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user tabs to Move up and presses Enter"
+            .x(async () =>
+            {
+                await phone.TabToControlAsync(OutlineTexts.MoveUp);
+                await phone.PressAsync("Enter");
+            });
+
+        "Then 'Draft' is above 'Ideas' and still being typed"
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Draft|\n- Ideas")));
     }
 }

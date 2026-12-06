@@ -1,4 +1,7 @@
 using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Harness;
@@ -6,6 +9,42 @@ namespace ThoughtTree.Architecture.Rules.Harness;
 [Trait("Intent", "Secure")]
 public sealed partial class ComponentRules
 {
+    private const string ApprovedFields = "eng/approved-component-fields.txt";
+
+    private const string ElementReference = nameof(ElementReference);
+
+    [Fact]
+    public void Component_code_behind_holds_no_state_of_its_own()
+    {
+        var approved = Repository.ListedLines(ApprovedFields).ToHashSet();
+        var offenders = AllMutableComponentFields()
+            .Where(field => !approved.Contains(field))
+            .ToList();
+
+        offenders.ShouldBeEmpty($"keep UI state in the application layer (ADR-041), or list the field in {ApprovedFields}");
+    }
+
+    [Fact]
+    public void Every_approved_component_field_still_exists()
+    {
+        var existing = AllMutableComponentFields()
+            .ToHashSet();
+
+        Repository.ListedLines(ApprovedFields).Where(field => !existing.Contains(field)).ShouldBeEmpty($"remove stale lines from {ApprovedFields}");
+    }
+
+    private static IEnumerable<string> AllMutableComponentFields() =>
+        Repository.Files("src", "*.razor.cs").SelectMany(file => MutableFieldsIn(Repository.Relative(file), File.ReadAllText(file)));
+
+    [Theory]
+    [InlineData("class A { private bool open; }", 1)]
+    [InlineData("class A { private ElementReference field; }", 0)]
+    [InlineData("class A { private readonly int size; private const string Name = \"a\"; }", 0)]
+    public void Mutable_fields_other_than_element_references_are_found(string code, int expected)
+    {
+        MutableFieldsIn("A.razor.cs", code).Count().ShouldBe(expected);
+    }
+
     [Fact]
     public void Every_component_markup_holds_only_the_design()
     {
@@ -41,6 +80,13 @@ public sealed partial class ComponentRules
     {
         OffendersIn("A.razor", markup).ShouldBeEmpty();
     }
+
+    private static IEnumerable<string> MutableFieldsIn(string file, string code) =>
+        CSharpSyntaxTree.ParseText(code).GetRoot().DescendantNodes().OfType<FieldDeclarationSyntax>()
+            .Where(field => !field.Modifiers.Any(SyntaxKind.ReadOnlyKeyword) && !field.Modifiers.Any(SyntaxKind.ConstKeyword))
+            .Where(field => field.Declaration.Type.ToString() != ElementReference)
+            .SelectMany(field => field.Declaration.Variables)
+            .Select(variable => $"{file} :: {variable.Identifier.Text}");
 
     private static IEnumerable<string> OffendersIn(string file, string markup) =>
         CodeBlock().Matches(markup).Select(match => $"{file}: {match.Value.Trim()} block")

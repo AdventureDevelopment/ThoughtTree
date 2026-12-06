@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ThoughtTree.Client.Outline;
@@ -8,108 +7,23 @@ namespace ThoughtTree.Client.Specs.Support;
 
 public sealed partial class Phone
 {
-    private const string ShownLinesScript = """
-        () => [...document.querySelectorAll('[data-testid="item"]')].map(item => {
-            let depth = 0;
-            for (let outer = item.parentElement.closest('[data-testid="item"]'); outer; outer = outer.parentElement.closest('[data-testid="item"]')) {
-                depth++;
-            }
-            const title = [...item.querySelectorAll('[data-testid="item-title"]')].find(found => found.closest('[data-testid="item"]') === item);
-            const isEdited = title.tagName === 'TEXTAREA';
-            const text = isEdited ? title.value : title.querySelector('.untitled') ? '' : title.textContent.trim();
-            return { depth, title: text, isEdited };
-        })
-        """;
-
-    private const string EditedLineScript = """
-        () => {
-            const field = document.querySelector('textarea[data-testid="item-title"]');
-            const line = field.closest('[data-testid="item-line"]');
-            const outline = document.querySelector('[data-testid="outline"]');
-            const probe = document.createElement('span');
-            probe.style.color = 'var(--accent)';
-            document.body.append(probe);
-            const accent = getComputedStyle(probe).color;
-            probe.remove();
-            const fieldStyle = getComputedStyle(field);
-            return {
-                lineBackground: getComputedStyle(line).backgroundColor,
-                outlineBackground: getComputedStyle(outline).backgroundColor,
-                fieldBackground: fieldStyle.backgroundColor,
-                fieldBorder: fieldStyle.borderTopStyle,
-                fieldOutline: fieldStyle.outlineStyle,
-                caret: fieldStyle.caretColor,
-                accent,
-            };
-        }
-        """;
-
-    private const string LineOfTitleScript = """
-        title => {
-            const found = [...document.querySelectorAll('[data-testid="item-title"]')].find(element => element.textContent.trim() === title);
-            const line = found.closest('[data-testid="item-line"]');
-            const outline = document.querySelector('[data-testid="outline"]');
-            const lineBox = line.getBoundingClientRect();
-            return {
-                start: lineBox.left - outline.getBoundingClientRect().left,
-                width: lineBox.width,
-                outlineWidth: outline.clientWidth,
-                lineBackground: getComputedStyle(line).backgroundColor,
-                outlineBackground: getComputedStyle(outline).backgroundColor,
-                divider: getComputedStyle(line).borderBottomStyle,
-            };
-        }
-        """;
-
-    private const string MarkedAsSelectedScript = """
-        () => {
-            const untinted = 'rgba(0, 0, 0, 0)';
-            const titleOf = line => {
-                const title = line.querySelector('[data-testid="item-title"]');
-                return title.tagName === 'TEXTAREA' ? title.value : title.textContent.trim();
-            };
-            const lines = [...document.querySelectorAll('[data-testid="item-line"]')];
-            return {
-                selected: [...document.querySelectorAll('[data-testid="item"][aria-selected="true"]')]
-                    .map(item => titleOf(item.querySelector('[data-testid="item-line"]'))),
-                tinted: lines.filter(line => getComputedStyle(line).backgroundColor !== untinted).map(titleOf),
-            };
-        }
-        """;
-
-    private const string MarksOfLineScript = """
-        title => {
-            const found = [...document.querySelectorAll('[data-testid="item-title"]')].find(element => element.textContent.trim() === title);
-            const style = getComputedStyle(found.closest('[data-testid="item-line"]'));
-            return [style.outlineStyle, style.borderTopStyle, style.borderInlineStartStyle, style.borderInlineEndStyle];
-        }
-        """;
-
-    private const string LinesOfTitleScript = """
-        title => {
-            const found = [...document.querySelectorAll('[data-testid="item-title"]')]
-                .find(element => (element.tagName === 'TEXTAREA' ? element.value : element.textContent).trim() === title);
-            const style = getComputedStyle(found);
-            const textHeight = found.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-            return Math.round(textHeight / parseFloat(style.lineHeight));
-        }
-        """;
-
-    private const string TitlesWithLineBreakScript = """
-        () => [...document.querySelectorAll('[data-testid="item-title"]')]
-            .map(element => element.tagName === 'TEXTAREA' ? element.value : element.textContent.trim())
-            .filter(title => /[\r\n]/.test(title))
-        """;
-
     private const string TransparentColour = "rgba(0, 0, 0, 0)";
 
     private const string NoStyle = "none";
 
+    private const double SubPixel = 0.5;
+
+    private const string SolidDivider = "solid";
+
+    private const int TabsUntilFocused = 20;
+
     private const int LookUntilShown = 100;
+
+    private const string ToolsOfDebugBuilds = "/_framework/dotnet-browser-tools/";
 
     private static readonly TimeSpan PauseBetweenLooks = TimeSpan.FromMilliseconds(50);
 
-    private const string ToolsOfDebugBuilds = "/_framework/dotnet-browser-tools/";
+    private static readonly object PageIds = new { item = TestIds.Item, title = TestIds.ItemTitle, node = TestIds.Node, outline = TestIds.Outline, transparent = TransparentColour };
 
     private readonly IBrowserContext context;
     private readonly IPage page;
@@ -138,18 +52,35 @@ public sealed partial class Phone
             Caret = ScreenshotCaret.Hide,
         });
 
-    private static async Task<Phone> OpenAsync(BrowserFixture browser, IBrowserContext context)
+    public async Task TapAsync(string title) =>
+        await this.TitleLocator(title).TapAsync();
+
+    public async Task EditAsync(string title)
     {
-        var phone = new Phone(context, await context.NewPageAsync());
-        await phone.page.GotoAsync(browser.Address.ToString());
-        await phone.page.GetByTestId(TestIds.Outline).WaitForAsync();
-        return phone;
+        await this.TapAsync(title);
+        await this.TapAsync(title);
     }
 
-    public async Task TapAsync(string title) =>
-        await this.page.GetByTestId(TestIds.ItemTitle).Filter(new() { HasTextRegex = new Regex($"^{Regex.Escape(title)}$") }).TapAsync();
+    public async Task WaitUntilSelectedAsync(string title) => await this.ShouldSelectAndFocusAsync(title);
+
+    public async Task WaitUntilShownAsync(string outline) => await this.ShouldShowAsync(outline);
 
     public async Task TapControlAsync(string textKey) => await this.Control(textKey).TapAsync();
+
+    public async Task TabToControlAsync(string textKey)
+    {
+        var control = this.Control(textKey);
+        for (var press = 0; press < TabsUntilFocused; press++)
+        {
+            await this.PressAsync("Tab");
+            if (await control.EvaluateAsync<bool>(OutlinePageScripts.HoldsFocus))
+            {
+                return;
+            }
+        }
+
+        throw new InvalidOperationException($"Tab did not reach the control '{Texts.Of(textKey)}' in {TabsUntilFocused} presses.");
+    }
 
     public async Task WriteAsync(params string[] lines)
     {
@@ -168,7 +99,7 @@ public sealed partial class Phone
                 await this.PressAsync("Enter");
             }
 
-            var wanted = Texts.LevelOf(lines[index]);
+            var wanted = OutlineText.DepthOf(lines[index]);
             for (; level < wanted; level++)
             {
                 await this.TapControlAsync(OutlineTexts.Indent);
@@ -190,51 +121,60 @@ public sealed partial class Phone
     public async Task ShouldShowAsync(string expected) =>
         (await this.LookUntilAsync(this.ShownOutlineAsync, expected)).ShouldBe(expected);
 
-    public async Task EditedLineShouldBeTintedWithTheAccentCaretAsync()
+    public async Task ShouldTintTheEditedLineWithTheAccentCaretAsync()
     {
-        var line = await this.page.EvaluateAsync<JsonElement>(EditedLineScript);
-        line.GetProperty("lineBackground").GetString().ShouldNotBe(line.GetProperty("outlineBackground").GetString());
-        line.GetProperty("fieldBackground").GetString().ShouldBe(TransparentColour);
-        line.GetProperty("fieldBorder").GetString().ShouldBe(NoStyle);
-        line.GetProperty("fieldOutline").GetString().ShouldBe(NoStyle);
-        line.GetProperty("caret").GetString().ShouldBe(line.GetProperty("accent").GetString());
+        var line = await this.page.EvaluateAsync<EditedLine>(OutlinePageScripts.EditedLine, PageIds);
+        line.LineBackground.ShouldNotBe(line.OutlineBackground);
+        line.FieldBackground.ShouldBe(TransparentColour);
+        line.FieldBorder.ShouldBe(NoStyle);
+        line.FieldOutline.ShouldBe(NoStyle);
+        line.Caret.ShouldBe(line.Accent);
     }
 
-    public async Task TitleShouldTakeLinesAsync(string title, int lines) =>
-        (await this.LookUntilAsync(() => this.page.EvaluateAsync<int>(LinesOfTitleScript, title), lines)).ShouldBe(lines);
+    public async Task ShouldShowTitleOnLinesAsync(string title, int lines) =>
+        (await this.LookUntilAsync(() => this.page.EvaluateAsync<int?>(OutlinePageScripts.LinesOfTitle, new { ids = PageIds, title }), lines)).ShouldBe(lines);
 
-    public async Task TitlesShouldHaveNoLineBreakAsync() =>
-        (await this.page.EvaluateAsync<string[]>(TitlesWithLineBreakScript)).ShouldBeEmpty();
+    public async Task ShouldShowNoTitleWithLineBreakAsync() =>
+        (await this.page.EvaluateAsync<string[]>(OutlinePageScripts.TitlesWithLineBreak, PageIds)).ShouldBeEmpty();
 
     public async Task ShouldMarkOnlyAsSelectedAsync(string title)
     {
-        var onlyThisLine = $"selected: {title}; tinted: {title}";
-        (await this.LookUntilAsync(this.MarkedAsSelectedAsync, onlyThisLine)).ShouldBe(onlyThisLine);
+        var onlyThisLine = new SelectionMarks(title, title);
+        (await this.LookUntilAsync(this.SelectionMarksAsync, onlyThisLine)).ShouldBe(onlyThisLine);
     }
 
-    public async Task SelectedLineShouldShowOnlyItsTintAsync(string title)
+    public async Task ShouldMarkSelectedLineOnlyByItsTintAsync(string title)
     {
-        (await this.page.EvaluateAsync<string[]>(MarksOfLineScript, title)).ShouldAllBe(mark => mark == NoStyle);
+        var marks = await this.page.EvaluateAsync<string[]?>(OutlinePageScripts.MarksOfLine, new { ids = PageIds, title })
+            ?? throw new InvalidOperationException($"No line has the title '{title}'.");
+        marks.ShouldAllBe(mark => mark == NoStyle);
         await this.ShouldMarkOnlyAsSelectedAsync(title);
     }
 
-    public async Task TreeNameShouldBeAsync(string name) =>
+    public async Task ShouldNameTheTreeAsync(string name) =>
         await Assertions.Expect(this.page.GetByTestId(TestIds.TreeName)).ToHaveTextAsync(name);
 
-    public async Task LineShouldSpanTheOutlineTintedAsync(string title)
+    public async Task ShouldTintLineAcrossTheOutlineAsync(string title)
     {
-        var line = await this.page.EvaluateAsync<JsonElement>(LineOfTitleScript, title);
-        line.GetProperty("start").GetDouble().ShouldBe(0, 0.5);
-        line.GetProperty("width").GetDouble().ShouldBe(line.GetProperty("outlineWidth").GetDouble(), 0.5);
-        line.GetProperty("divider").GetString().ShouldBe("solid");
-        line.GetProperty("lineBackground").GetString().ShouldNotBe(line.GetProperty("outlineBackground").GetString());
+        var line = await this.page.EvaluateAsync<LineBox?>(OutlinePageScripts.LineOfTitle, new { ids = PageIds, title })
+            ?? throw new InvalidOperationException($"No line has the title '{title}'.");
+        line.Start.ShouldBe(0, SubPixel);
+        line.Width.ShouldBe(line.OutlineWidth, SubPixel);
+        line.Divider.ShouldBe(SolidDivider);
+        line.LineBackground.ShouldNotBe(line.OutlineBackground);
     }
 
-    public async Task FirstItemShouldBeAsync(string title) =>
+    public async Task ShouldShowItemAsync(string title) =>
+        await Assertions.Expect(this.TitleLocator(title)).ToBeVisibleAsync();
+
+    public async Task ShouldShowFirstItemAsync(string title) =>
         await Assertions.Expect(this.page.GetByTestId(TestIds.ItemTitle).First).ToHaveTextAsync(title);
 
     public async Task ShouldSelectAndFocusAsync(string title) =>
         await Assertions.Expect(this.page.GetByRole(AriaRole.Tree).GetByRole(AriaRole.Treeitem, new() { Name = title, Exact = true, Selected = true })).ToBeFocusedAsync();
+
+    public async Task ShouldFocusLineAsync(string title) =>
+        await Assertions.Expect(this.page.GetByRole(AriaRole.Tree).GetByRole(AriaRole.Treeitem, new() { Name = title, Exact = true })).ToBeFocusedAsync();
 
     public async Task ShouldFocusControlAsync(string textKey) => await Assertions.Expect(this.Control(textKey)).ToBeFocusedAsync();
 
@@ -253,11 +193,22 @@ public sealed partial class Phone
         this.errors.ShouldBeEmpty();
     }
 
-    private async Task<string> MarkedAsSelectedAsync()
+    private static async Task<Phone> OpenAsync(BrowserFixture browser, IBrowserContext context)
     {
-        var marked = await this.page.EvaluateAsync<JsonElement>(MarkedAsSelectedScript);
-        string TitlesOf(string mark) => string.Join(", ", marked.GetProperty(mark).EnumerateArray().Select(title => title.GetString()));
-        return $"selected: {TitlesOf("selected")}; tinted: {TitlesOf("tinted")}";
+        await context.AddInitScriptAsync(OutlinePageScripts.Helpers);
+        var phone = new Phone(context, await context.NewPageAsync());
+        await phone.page.GotoAsync(browser.Address.ToString());
+        await phone.page.GetByTestId(TestIds.Outline).WaitForAsync();
+        return phone;
+    }
+
+    private ILocator TitleLocator(string title) =>
+        this.page.GetByTestId(TestIds.ItemTitle).Filter(new() { HasTextRegex = new Regex($"^{Regex.Escape(title)}$") });
+
+    private async Task<SelectionMarks> SelectionMarksAsync()
+    {
+        var marked = await this.page.EvaluateAsync<MarkedLines>(OutlinePageScripts.MarkedAsSelected, PageIds);
+        return new SelectionMarks(string.Join(", ", marked.Selected), string.Join(", ", marked.Tinted));
     }
 
     private async Task<T> LookUntilAsync<T>(Func<Task<T>> look, T wanted)
@@ -277,9 +228,8 @@ public sealed partial class Phone
 
     private async Task<string> ShownOutlineAsync()
     {
-        var lines = await this.page.EvaluateAsync<JsonElement>(ShownLinesScript);
-        return OutlineText.Of(lines.EnumerateArray().Select(line => new OutlineTextLine(
-            line.GetProperty("depth").GetInt32(), line.GetProperty("title").GetString()!, line.GetProperty("isEdited").GetBoolean())));
+        var lines = await this.page.EvaluateAsync<ShownLine[]>(OutlinePageScripts.ShownLines, PageIds);
+        return OutlineText.Of(lines.Select(line => new OutlineTextLine(line.Depth, line.Title, line.IsEdited)));
     }
 
     private static bool IsFromToolsOfDebugBuilds(string url) => url.Contains(ToolsOfDebugBuilds, StringComparison.Ordinal);
@@ -298,5 +248,55 @@ public sealed partial class Phone
         {
             this.errors.Add(message.Text);
         }
+    }
+
+    private sealed record ShownLine
+    {
+        public int Depth { get; init; }
+
+        public string Title { get; init; } = "";
+
+        public bool IsEdited { get; init; }
+    }
+
+    private sealed record LineBox
+    {
+        public double Start { get; init; }
+
+        public double Width { get; init; }
+
+        public double OutlineWidth { get; init; }
+
+        public string LineBackground { get; init; } = "";
+
+        public string OutlineBackground { get; init; } = "";
+
+        public string Divider { get; init; } = "";
+    }
+
+    private sealed record EditedLine
+    {
+        public string LineBackground { get; init; } = "";
+
+        public string OutlineBackground { get; init; } = "";
+
+        public string FieldBackground { get; init; } = "";
+
+        public string FieldBorder { get; init; } = "";
+
+        public string FieldOutline { get; init; } = "";
+
+        public string Caret { get; init; } = "";
+
+        public string Accent { get; init; } = "";
+    }
+
+    private sealed record SelectionMarks(string Selected, string Tinted);
+
+    private sealed record MarkedLines
+    {
+        public string[] Selected { get; init; } = [];
+
+        public string[] Tinted { get; init; } = [];
     }
 }

@@ -10,6 +10,8 @@ public readonly record struct Note
         this.value = NormalisedText.ForNote(value);
     }
 
+    public static Note Empty { get; } = new("");
+
     public string Text => this.value ?? "";
 
     public bool Equals(Note other) => string.Equals(this.Text, other.Text, StringComparison.Ordinal);

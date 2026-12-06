@@ -4,6 +4,7 @@ using ThoughtTree.Client.App.Specs.Support;
 namespace ThoughtTree.Client.App.Specs.Outline;
 
 [Trait("Intent", "Specify")]
+[Trait("ADR", "ADR-009")]
 [Trait("ADR", "ADR-041")]
 [Trait("ADR", "ADR-064")]
 public sealed class TutorialSpecs
@@ -48,5 +49,32 @@ public sealed class TutorialSpecs
 
         "Then 'Travel' is the last item of the tree"
             .x(() => device.Outline.ShouldBe("- Welcome\n- Ready\n- Travel"));
+    }
+
+    [Scenario]
+    public void D_115_The_name_at_the_top_is_the_title_of_the_tutorial_s_top_level_item()
+    {
+        Device device = default!;
+
+        "When the app starts for the first time with a tutorial whose top-level item 'Tutorial' holds the lesson 'Welcome'"
+            .x(() => device = Device.FirstStart("Tutorial", "  Welcome"));
+
+        "Then the name at the top is 'Tutorial'"
+            .x(() => device.TreeName.ShouldBe("Tutorial"));
+    }
+
+    [Scenario]
+    public void D_115_Renaming_the_first_top_level_item_renames_the_tree_at_the_top()
+    {
+        Device device = default!;
+
+        "Given a first start with the tutorial's top-level item 'Tutorial'"
+            .x(() => device = Device.FirstStart("Tutorial", "  Welcome"));
+
+        "When the user opens 'Tutorial' for editing, types 'Learning' and is done"
+            .x(() => device.Edit("Tutorial").Type("Learning").Done());
+
+        "Then the name at the top is 'Learning'"
+            .x(() => device.TreeName.ShouldBe("Learning"));
     }
 }

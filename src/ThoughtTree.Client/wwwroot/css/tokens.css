@@ -1,11 +1,10 @@
-/* Design tokens of the Paper theme (ux-concept.md, topic 4, D-33, D-42); components use only these (ADR-064). */
 :root {
     color-scheme: light dark;
     --surface: #f7f3ec;
     --surface-content: #fffdf8;
     --text: #2a2520;
     --text-muted: #6d645a;
-    --line: #e9e1d4;
+    --divider: #e9e1d4;
     --accent: #9a5e28;
     --on-accent: #ffffff;
     --accent-text: #84511f;
@@ -18,13 +17,14 @@
     --title-lines: 2;
     --text-size-small: 0.75rem;
     --text-size-symbol: 1.25rem;
-    --row-height: 2.75rem;
+    --node-height: 2.75rem;
     --touch-target: 2.75rem;
     --indent-step: 1.25rem;
+    --indent-none: 0rem;
     --space-small: 0.25rem;
     --space: 0.75rem;
     --radius: 0.5rem;
-    --line-width: 1px;
+    --divider-width: 1px;
     --focus-width: 2px;
 }
 
@@ -34,7 +34,7 @@
         --surface-content: #23201b;
         --text: #ece5da;
         --text-muted: #a89e90;
-        --line: #363029;
+        --divider: #363029;
         --accent: #e3a35f;
         --on-accent: #2a160d;
         --accent-text: #ecb985;

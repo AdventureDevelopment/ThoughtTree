@@ -37,62 +37,6 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_196_Tab_from_the_title_field_reaches_the_editing_toolbar_and_Shift_Tab_comes_back()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a phone with the tutorial, the item 'Ideas' and a new line typed 'Draft' below it"
-            .x(async () =>
-            {
-                phone = await Phone.OpenAsync(browser);
-                await phone.TypeLinesAsync("Ideas", "Draft");
-            })
-            .Teardown(async () => await phone.CloseAsync());
-
-        "When the user presses Tab"
-            .x(async () => await phone.PressAsync("Tab"));
-
-        "Then Outdent of the editing toolbar holds the focus and 'Draft' is still being typed"
-            .x(async () =>
-            {
-                await phone.ShouldFocusControlAsync(OutlineTexts.Outdent);
-                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Draft|"));
-            });
-
-        "When the user presses Shift+Tab"
-            .x(async () => await phone.PressAsync("Shift+Tab"));
-
-        "Then the title field of 'Draft' holds the focus again"
-            .x(async () => await phone.ShouldFocusTitleFieldAsync("Draft"));
-    }
-
-    [Scenario]
-    public void D_196_Move_up_of_the_editing_toolbar_moves_the_line_by_keyboard()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a phone with the tutorial, the item 'Ideas' and a new line typed 'Draft' below it"
-            .x(async () =>
-            {
-                phone = await Phone.OpenAsync(browser);
-                await phone.TypeLinesAsync("Ideas", "Draft");
-            })
-            .Teardown(async () => await phone.CloseAsync());
-
-        "When the user presses Tab three times and then Enter"
-            .x(async () =>
-            {
-                await phone.PressAsync("Tab");
-                await phone.PressAsync("Tab");
-                await phone.PressAsync("Tab");
-                await phone.PressAsync("Enter");
-            });
-
-        "Then 'Draft' is above 'Ideas' and still being typed"
-            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Draft|\n- Ideas")));
-    }
-
-    [Scenario]
     public void D_91_D_94_A_second_tap_opens_the_title_and_Escape_brings_back_the_previous_title()
     {
         Phone phone = default!;
@@ -171,20 +115,16 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps 'Ideas' twice"
-            .x(async () =>
-            {
-                await phone.TapAsync("Ideas");
-                await phone.TapAsync("Ideas");
-            });
+            .x(async () => await phone.EditAsync("Ideas"));
 
         "Then the title of 'Ideas' is being edited"
             .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas|\n- Reading")));
 
         "And its line is tinted, with the caret in the accent colour and no box around the title"
-            .x(async () => await phone.EditedLineShouldBeTintedWithTheAccentCaretAsync());
+            .x(async () => await phone.ShouldTintTheEditedLineWithTheAccentCaretAsync());
 
         "And its title takes one line"
-            .x(async () => await phone.TitleShouldTakeLinesAsync("Ideas", 1));
+            .x(async () => await phone.ShouldShowTitleOnLinesAsync("Ideas", 1));
     }
 
     [Scenario]
@@ -201,7 +141,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then its title takes two lines"
-            .x(async () => await phone.TitleShouldTakeLinesAsync(ExampleTitles.FourLinesLong, 2));
+            .x(async () => await phone.ShouldShowTitleOnLinesAsync(ExampleTitles.FourLinesLong, 2));
 
         "When the user taps it twice"
             .x(async () =>
@@ -214,7 +154,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy($"- {ExampleTitles.FourLinesLong}|\n- Reading")));
 
         "And it still takes two lines"
-            .x(async () => await phone.TitleShouldTakeLinesAsync(ExampleTitles.FourLinesLong, 2));
+            .x(async () => await phone.ShouldShowTitleOnLinesAsync(ExampleTitles.FourLinesLong, 2));
     }
 
     [Scenario]
@@ -233,7 +173,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.ShouldShowAsync(Texts.TutorialFollowedBy($"- {ExampleTitles.FourLinesLong}\n- Reading|"));
-                await phone.TitlesShouldHaveNoLineBreakAsync();
+                await phone.ShouldShowNoTitleWithLineBreakAsync();
             });
     }
 
@@ -247,8 +187,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas", "Reading");
-                await phone.TapAsync("Ideas");
-                await phone.TapAsync("Ideas");
+                await phone.EditAsync("Ideas");
             })
             .Teardown(async () => await phone.CloseAsync());
 
@@ -267,7 +206,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_52_D_33_A_selected_nested_line_is_tinted_with_its_divider_across_the_full_width()
+    public void D_198_A_selected_nested_line_is_tinted_with_its_divider_across_the_full_width()
     {
         Phone phone = default!;
 
@@ -286,6 +225,6 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.ShouldSelectAndFocusAsync("Draft"));
 
         "And its line, divider and tint span the full width of the outline"
-            .x(async () => await phone.LineShouldSpanTheOutlineTintedAsync("Draft"));
+            .x(async () => await phone.ShouldTintLineAcrossTheOutlineAsync("Draft"));
     }
 }

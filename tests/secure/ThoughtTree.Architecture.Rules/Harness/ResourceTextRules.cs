@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using ThoughtTree.Architecture.Rules.Support;
 
@@ -5,8 +6,27 @@ namespace ThoughtTree.Architecture.Rules.Harness;
 
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-032")]
-public sealed class ResourceTextRules
+public sealed partial class ResourceTextRules
 {
+    [Fact]
+    public void Every_text_is_looked_up_by_a_named_key()
+    {
+        var offenders = Repository.Files("src", "*.cs").Concat(Repository.Files("src", "*.razor"))
+            .SelectMany(file => LiteralKeyLookups(Repository.Relative(file), File.ReadAllText(file)))
+            .ToList();
+
+        offenders.ShouldBeEmpty("name the key as a constant of its texts class (AGENTS.md section 4b)");
+    }
+
+    [Theory]
+    [InlineData("var tree = texts[\"Tree\"].Value;", 1)]
+    [InlineData("<p>@this.Texts[ \"Save\" ]</p>", 1)]
+    [InlineData("var label = this.Texts[ButtonTexts.Save];", 0)]
+    public void A_text_looked_up_by_a_string_literal_is_found(string code, int expected)
+    {
+        LiteralKeyLookups("A.cs", code).Count().ShouldBe(expected);
+    }
+
     [Fact]
     public void Every_resource_file_has_a_language_file_with_the_same_keys_and_no_empty_text()
     {
@@ -60,4 +80,10 @@ public sealed class ResourceTextRules
         var dot = name.LastIndexOf('.');
         return dot < 0 ? null : name[(dot + 1)..];
     }
+
+    private static IEnumerable<string> LiteralKeyLookups(string file, string code) =>
+        LiteralKeyLookup().Matches(code).Select(match => $"{file}: {match.Value}");
+
+    [GeneratedRegex(@"\b[Tt]exts\[\s*""[^""]*""\s*\]")]
+    private static partial Regex LiteralKeyLookup();
 }

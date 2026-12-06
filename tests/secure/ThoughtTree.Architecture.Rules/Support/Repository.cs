@@ -2,6 +2,8 @@ namespace ThoughtTree.Architecture.Rules.Support;
 
 internal static class Repository
 {
+    private static readonly string[] BuildOutputFolders = ["bin", "obj", "TestResults", "node_modules", "StrykerOutput"];
+
     public static string Root { get; } = FindRoot();
 
     public static string PathOf(params string[] parts) => Path.Combine([Root, .. parts]);
@@ -28,7 +30,7 @@ internal static class Repository
     private static bool IsBuildOutput(string path)
     {
         var parts = Relative(path).Split('/');
-        return parts.Contains("bin") || parts.Contains("obj") || parts.Contains("TestResults") || parts.Contains("node_modules");
+        return parts.Intersect(BuildOutputFolders).Any();
     }
 
     private static string FindRoot()

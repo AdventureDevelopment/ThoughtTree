@@ -5,12 +5,10 @@ namespace ThoughtTree.Client.App.Specs.Support;
 
 public sealed class Device
 {
-    private const string LevelIndent = "  ";
-
     private readonly OutlineScreen screen;
 
     public Device()
-        : this(TutorialTree.Empty)
+        : this(new TutorialTree([]))
     {
     }
 
@@ -19,17 +17,18 @@ public sealed class Device
         this.screen = new OutlineScreen(new StoppedClock(), new CountingIds(), tutorial);
     }
 
-    public string Outline => OutlineText.Of(Lines(this.screen.Rows, 0));
+    public string Outline => OutlineText.Of(Lines(this.screen.Nodes, 0));
 
     public static Device FirstStart(params string[] tutorialLines)
     {
-        var index = 0;
-        return new Device(new TutorialTree(new TreeName("Tutorial"), ItemsAt(0, tutorialLines, ref index)));
+        return new Device(TutorialTree.Parse(string.Join('\n', tutorialLines)));
     }
 
-    public string? Selected => AllRows(this.screen.Rows).SingleOrDefault(row => row.State == RowState.Selected)?.Title.Text;
+    public string? Selected => AllNodes(this.screen.Nodes).SingleOrDefault(node => node.State == NodeState.Selected)?.Title.Text;
 
-    public string? Focused => this.TitleOf(this.screen.FocusedRow);
+    public string? Focused => this.TitleOf(this.screen.FocusedNode);
+
+    public string TreeName => this.screen.TreeName.Text;
 
     public string? TabStop => this.TitleOf(this.screen.TabStop);
 
@@ -39,7 +38,7 @@ public sealed class Device
         this.screen.AddHere();
         for (var index = 0; index < lines.Length; index++)
         {
-            var wanted = LevelOf(lines[index]);
+            var wanted = OutlineText.DepthOf(lines[index]);
             for (; level < wanted; level++)
             {
                 this.screen.Indent();
@@ -63,19 +62,19 @@ public sealed class Device
 
     public Device Tap(string title)
     {
-        this.screen.Tap(AllRows(this.screen.Rows).Single(row => row.Title.Text == title).Key);
+        this.screen.Tap(AllNodes(this.screen.Nodes).Single(node => node.Title.Text == title).Key);
         return this;
     }
 
     public Device Leave(string title)
     {
-        this.screen.Leave(AllRows(this.screen.Rows).Single(row => row.Title.Text == title).Key);
+        this.screen.Leave(AllNodes(this.screen.Nodes).Single(node => node.Title.Text == title).Key);
         return this;
     }
 
     public Device IndentAndLeaveTheOldField()
     {
-        var oldField = AllRows(this.screen.Rows).Single(row => row.State == RowState.Editing).Key;
+        var oldField = AllNodes(this.screen.Nodes).Single(node => node.State == NodeState.Editing).Key;
         this.screen.Indent();
         this.screen.Leave(oldField);
         return this;
@@ -118,6 +117,10 @@ public sealed class Device
 
     public Device Open() => this.Do(this.screen.Open);
 
+    public Device TabFromTitleField() => this.Do(this.screen.TabFromTitleField);
+
+    public Device ShiftTabFromTitleField() => this.Do(this.screen.ShiftTabFromTitleField);
+
     public Device Indent() => this.Do(this.screen.Indent);
 
     public Device Outdent() => this.Do(this.screen.Outdent);
@@ -126,7 +129,7 @@ public sealed class Device
 
     public Device MoveDown() => this.Do(this.screen.MoveDown);
 
-    private string? TitleOf(RowKey? row) => AllRows(this.screen.Rows).SingleOrDefault(candidate => candidate.Key == row)?.Title.Text;
+    private string? TitleOf(NodeKey? node) => AllNodes(this.screen.Nodes).SingleOrDefault(candidate => candidate.Key == node)?.Title.Text;
 
     private Device Do(Action action)
     {
@@ -134,23 +137,9 @@ public sealed class Device
         return this;
     }
 
-    private static List<TutorialItem> ItemsAt(int level, string[] lines, ref int index)
-    {
-        var items = new List<TutorialItem>();
-        while (index < lines.Length && LevelOf(lines[index]) == level)
-        {
-            var title = new TitleText(lines[index++].Trim());
-            items.Add(new TutorialItem(title, ItemsAt(level + 1, lines, ref index)));
-        }
+    private static IEnumerable<OutlineTextLine> Lines(IReadOnlyList<OutlineNode> nodes, int depth) =>
+        nodes.SelectMany(node => Lines(node.Children, depth + 1).Prepend(new OutlineTextLine(depth, node.Title.Text, node.State == NodeState.Editing)));
 
-        return items;
-    }
-
-    private static int LevelOf(string line) => (line.Length - line.TrimStart().Length) / LevelIndent.Length;
-
-    private static IEnumerable<OutlineTextLine> Lines(IReadOnlyList<OutlineRow> rows, int depth) =>
-        rows.SelectMany(row => Lines(row.Children, depth + 1).Prepend(new OutlineTextLine(depth, row.Title.Text, row.State == RowState.Editing)));
-
-    private static IEnumerable<OutlineRow> AllRows(IReadOnlyList<OutlineRow> rows) =>
-        rows.SelectMany(row => AllRows(row.Children).Prepend(row));
+    private static IEnumerable<OutlineNode> AllNodes(IReadOnlyList<OutlineNode> nodes) =>
+        nodes.SelectMany(node => AllNodes(node.Children).Prepend(node));
 }

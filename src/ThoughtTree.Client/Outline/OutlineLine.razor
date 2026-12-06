@@ -1,28 +1,28 @@
 <li class="line" role="treeitem" data-testid="@TestIds.Item"
     aria-level="@this.Level" aria-selected="@this.AriaSelected" aria-expanded="@this.AriaExpanded" aria-labelledby="@this.TitleId"
     tabindex="@this.TabIndex" @ref="this.lineElement" @onkeydown="this.OnLineKey" @onkeydown:stopPropagation>
-    @switch (this.Row.State)
+    @switch (this.Node.State)
     {
-        case RowState.Plain:
-        case RowState.Selected:
-            <FocusKeepingRow class="@this.RowClass" data-testid="@TestIds.ItemLine" OnClick="this.Tap">
-                <span class="row-title" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto">
+        case NodeState.Plain:
+        case NodeState.Selected:
+            <FocusKeepingNode class="@this.NodeClass" data-testid="@TestIds.Node" OnClick="this.Tap">
+                <span class="node-title" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto">
                     @if (this.IsUntitled)
                     {
                         <span class="untitled">@this.Texts[OutlineTexts.Untitled]</span>
                     }
                     else
                     {
-                        @this.Row.Title.Text
+                        @this.Node.Title.Text
                     }
                 </span>
-            </FocusKeepingRow>
+            </FocusKeepingNode>
             break;
-        case RowState.Editing:
-            <div class="@this.RowClass" data-testid="@TestIds.ItemLine">
-                <div class="title-field" data-draft="@this.Row.Title.Text">
-                    <textarea class="row-input" rows="1" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
-                              value="@this.Row.Title.Text" @ref="this.titleInput"
+        case NodeState.Editing:
+            <div class="@this.NodeClass" data-testid="@TestIds.Node">
+                <div class="title-field" data-draft="@this.Node.Title.Text">
+                    <textarea class="title-input" rows="1" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
+                              value="@this.Node.Title.Text" @ref="this.titleInput"
                               @oninput="this.OnTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation @onblur="this.Leave"></textarea>
                 </div>
             </div>
@@ -31,9 +31,9 @@
     @if (this.HasChildren)
     {
         <ul class="@this.BranchClass" role="group">
-            @foreach (var child in this.Row.Children)
+            @foreach (var child in this.Node.Children)
             {
-                <OutlineLine @key="child.Key" Row="child" Level="this.ChildLevel" OnAction="this.OnAction" />
+                <OutlineLine @key="child.Key" Node="child" Level="this.ChildLevel" OnAction="this.OnAction" />
             }
         </ul>
     }
