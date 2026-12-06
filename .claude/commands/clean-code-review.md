@@ -28,4 +28,6 @@ scope filled in:
 - Send the coordinator (the parent session) a report of at most 15 lines with send_message: the file, the number of
   findings, the first steps of the refactoring order, and each decision card in full. Then end.
 
-Check the reviewer with get_session and its newest result events only. When the report arrives, archive the reviewer.
+Check the reviewer with get_session and its newest result events only. When the report arrives, archive the reviewer. The
+review's branch and pull request also carry out the review (owner, 2026-12-06): once the owner has decided the cards,
+the coordinator starts one worker that acts on the review in the same branch.

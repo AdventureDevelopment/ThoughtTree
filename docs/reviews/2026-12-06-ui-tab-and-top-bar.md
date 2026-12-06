@@ -1,6 +1,6 @@
 # Clean-code review of the Tab focus and the top bar (PRs #33 and #37), 2026-12-06
 
-TL;DR: an independent review of the production code that #33 (`e8535f5`: Tab moves the focus, D-196, `keep-keys.js` removed) and #37 (`8e868e4`: top bar with the tree's name, full-width lines, D-115, D-52, D-33) changed, plus the names and rules of the specs and spec helpers they changed. Both changes are small, and the inner loop is green. Two places make the eye stop hardest. First, a private flag in `OutlineLine` decides at the Tab keydown that the next blur keeps the line edited (U1). That is UI state in a component, which ADR-041 puts in Client.App. Second, the indentation alternates CSS custom properties by branch parity with no name that says why (U3). The tree name is a fixed resource text, while ADR-009 and the glossary derive it from the first top-level item (card A). 14 findings: 6 in the client UI, 3 in the application layer, 4 in specs and spec helpers, 1 on terms. 5 touch a protected path. 5 repeat a kind from earlier reviews and are marked "known". 3 needed an owner decision, decided 2026-12-06 (cards at the end).
+TL;DR: an independent review of the production code that #33 (`e8535f5`: Tab moves the focus, D-196, `keep-keys.js` removed) and #37 (`8e868e4`: top bar with the tree's name, full-width lines, D-115, D-52, D-33) changed, plus the names and rules of the specs and spec helpers they changed. Both changes are small, and the inner loop is green. Two places make the eye stop hardest. First, a private flag in `OutlineLine` decides at the Tab keydown that the next blur keeps the line edited (U1). That is UI state in a component, which ADR-041 puts in Client.App. Second, the indentation alternates CSS custom properties by branch parity with no name that says why (U3). The tree name is a fixed resource text, while ADR-009 and the glossary derive it from the first top-level item (card A). 14 findings: 6 in the client UI, 3 in the application layer, 4 in specs and spec helpers, 1 on terms. 5 touch a protected path. 5 repeat a kind from earlier reviews and are marked "known". 3 needed an owner decision, decided 2026-12-06 (cards at the end). Carried out 2026-12-06 in the same pull request (#40): all 14 findings done; four of the five known kinds got their proposed check or rule (U1, U6, A1, S3), S1's check was not added (see S1).
 
 ## How the review ran
 
@@ -26,36 +26,42 @@ TL;DR: an independent review of the production code that #33 (`e8535f5`: Tab mov
 - Why: two handlers depend on the browser's event order (keydown, then blur), and nothing in either handler says so. The name claims a destination ("to toolbar") that the code does not know: the flag only means "the next blur came from Tab". Whether a blur ends the editing is a UI decision, and ADR-041 rule 1 puts UI state and UI decisions into Client.App. There they would be covered by fast Client.App specs; here only a browser spec covers them.
 - Fix: `OutlineScreen` owns it. For example, `Screen.TabOutOfField()` records a state such as `FieldExit { EndsEditing, KeepsEditing }` that the next `Screen.Leave(row)` consumes. Add Client.App specs: "after Tab, leaving the field keeps the line edited" and "leaving the field again after that saves it". The component then forwards `EditingKey.Tab` and the blur, and holds no flag.
 - Effort: M. Protected: no (new specs are additions). Known in kind (2026-12-05-slice-1-outline.md, U6: focus state belongs in Client.App under ADR-041).
+- Done: 2026-12-06, `OutlineScreen.TabFromTitleField` and `ShiftTabFromTitleField` record a `FieldExit` (`EndsEditing`, `KeepsEditing`) that the next `Leave` consumes; `OutlineLine` forwards the keys and the blur and holds no flag. New Client.App specs in `KeyboardNavigationSpecs`: after Tab the line stays edited; leaving the field again saves it. The proposed check is in `ComponentRules` with `eng/approved-component-fields.txt` (lists `holdsFocus`).
 
 **U2 · `src/ThoughtTree.Client/Outline/PressedKeys.cs:11`, `EditingKey.cs:9`**
 - What: `EditingKey.Tab when pressed.ShiftKey => EditingKey.Other` turns Shift+Tab into "no key". So Shift+Tab from the title field falls through to the blur and ends the editing: the probe showed the line saved, selected and focused. No spec states this. D-196 specifies only Shift+Tab from the toolbar back to the field.
 - Why: a reader of `Editing` sees Shift+Tab deliberately ignored and has to work out that "ignored" means "leaves like a tap elsewhere". `EditingKey.Tab` now silently means "Tab without Shift".
 - Fix: keep a named value (`EditingKey.ShiftTab`) whose `case` calls the screen method that says the outcome, or, with U1, leaves through the same `Leave` on purpose. Add a UI spec: "Shift+Tab from the title field saves the line and gives the focus to it" (or whatever the owner reads D-196 to want there).
 - Effort: S. Protected: no (a new spec is an addition).
+- Done: 2026-12-06, `EditingKey.ShiftTab` calls `OutlineScreen.ShiftTabFromTitleField`, so the blur ends the editing on purpose. New specs: Client.App and UI "Shift+Tab from the title field saves the line and gives the focus to it" (D-196, D-94).
 
 **U3 · `src/ThoughtTree.Client/Outline/OutlineLine.razor.cs:38`, `src/ThoughtTree.Client/wwwroot/css/app.css:52-70, 77`**
 - What: `BranchClass` gives a branch's list the class `branch even` or `branch odd` by the parity of its children's level. `app.css` then has three custom properties (`--indent`, `--indent-of-odd`, `--indent-of-even`), and each parity adds one step to the indent of the other parity.
 - Why: this is the slowest read of the two changes. The trick exists because a CSS custom property cannot refer to itself (`--indent: calc(var(--indent) + step)` is a cycle) and the CSP (ADR-045) blocks inline styles. Neither "even" nor "odd" says that, and the classes read like zebra striping. The `0px` start values are the only literal sizes in the outline rules (ADR-064 asks for tokens).
 - Fix: name the classes and properties after what they carry, for example `branch at-even-level` and `--indent-of-even-level`. Add one approved CSS comment naming the CSS rule outside our code ("a custom property cannot refer to itself, so each level adds to the other parity's indent"). Optionally add a `--indent-none` token for the start values.
 - Effort: S. Protected: no (only if the comment is listed in `eng/approved-comments.txt` once U5's check covers CSS: yes).
+- Done: 2026-12-06, classes `branch at-even-level` and `at-odd-level`, properties `--indent-of-even-level` and `--indent-of-odd-level`, one approved CSS comment naming the CSS rule, start values from the new token `--indent-none`.
 
 **U4 · `src/ThoughtTree.Client/wwwroot/css/app.css:41-43`, `src/ThoughtTree.Client/Root.razor:4`**
 - What: `.tree-name:focus { outline: none; }` styles focus on a heading that has no `tabindex`. The reason sits in another file: `FocusOnNavigate Selector="h1"` in `Root.razor` focuses the first `h1` after each navigation. Before #37 the app had no `h1`, so this focus move is new with the top bar.
 - Why: a reader of the CSS sees a rule for an element that cannot take focus. A reader of `Root.razor` does not know that the start focus now lands on the tree's name rather than on the tree's tab stop (ADR-033, ADR-041 focus state).
 - Fix: decide what the start focus is. Either remove `FocusOnNavigate` (one page, no navigation; the focus starts on the page), or point its selector at the element that should take the focus and let the CSS rule name that element. In both cases a focus spec states the start focus.
 - Effort: S. Protected: no (a new spec is an addition).
+- Done: 2026-12-06, `FocusOnNavigate` and `.tree-name:focus` removed; the page starts with no focused element. New UI spec in `KeyboardNavigationScreenSpecs`: after the start the first Tab gives the focus to the first line of the tree (ADR-033).
 
 **U5 · `src/ThoughtTree.Client/wwwroot/css/app.css:1`**
 - What: the CSS header comment lists ids (D-33, D-42, D-52, D-54, D-115, ADR-064), and #37 added two of them. `CommentRules` scans only `*.cs` files (`tests/secure/ThoughtTree.Architecture.Rules/Harness/CommentRules.cs:57`), so CSS, JavaScript, HTML and Razor comments are unchecked.
 - Why: AGENTS.md section 4b allows ids in summaries, traits and commit messages, never in inline comments. A list of decisions in a comment goes stale with the next decision.
 - Fix: remove the ids, or the whole comment. Extend `CommentRules` to `*.css`, `*.js`, `*.html` and `*.razor` under `src/`, with the same approved list.
 - Effort: S. Protected: no for the rule; yes for any comment added to `eng/approved-comments.txt`.
+- Done: 2026-12-06, the id lists in the headers of `app.css` and `tokens.css` removed; `CommentRules` scans `*.css`, `*.js`, `*.html` and `*.razor` under `src/` with the same approved list.
 
 **U6 · `src/ThoughtTree.Client/Outline/TutorialTexts.cs:12, 14`**
 - What: the resource keys `"Tree"` and `"TreeName"` are bare strings at the indexer. `OutlineTexts` names its keys as constants.
 - Why: a typo shows the key as the text at run time. `ResourceTextRules` checks that the `.resx` files match each other, but not that the code's keys exist.
 - Fix: `public const string TreeName = nameof(TreeName);` on `TutorialTexts`. Rename the `Tree` key to `Lessons`, after `TutorialTree.Lessons`, which also avoids a clash with the method `Tree`.
 - Effort: S. Protected: no. Known (2026-12-05-slice-1-outline.md, U2).
+- Done: 2026-12-06, with card A: the one key is the constant `TutorialTexts.Outline` (the outline now starts with the top-level item, so neither `Tree` nor `Lessons` fits); the key `TreeName` is gone. The proposed check is in `ResourceTextRules` (no string literal as a text key).
 
 ## Application layer (`src/ThoughtTree.Client.App`)
 
@@ -64,18 +70,21 @@ TL;DR: an independent review of the production code that #33 (`e8535f5`: Tab mov
 - Why: two single-value text types in one folder are built in two ways. The difference makes a reader look for a reason that does not exist.
 - Fix: give `TreeName` the shape of `TitleText` (null guard, `Text => this.text ?? ""`, `Empty`).
 - Effort: S. Protected: no. Known in kind (2026-12-05-slice-1-outline.md, A5: `TitleText` coped with `null` until it got this shape).
+- Done: 2026-12-06, `TreeName` has the shape of `TitleText` (null guard, `Text => this.text ?? ""`, `Empty`). The proposed rule is in AGENTS.md section 4b.
 
 **A2 · `src/ThoughtTree.Client.App/Outline/TutorialTree.cs:6`**
 - What: `TutorialTree.Empty` is used only by `tests/specify/ThoughtTree.Client.App.Specs/Support/Device.cs:14`. #37 gave it an empty tree name, so a screen built from it would show an empty top bar.
 - Why: production code that exists for a test helper. A reader of `src/` looks for a caller that is not there.
 - Fix: move it to `Device` (`new TutorialTree(new TreeName("Tutorial"), [])`), as `FirstStart` already builds its own tree.
 - Effort: S. Protected: yes (`tests/specify/**`).
+- Done: 2026-12-06, `TutorialTree.Empty` removed; the Client.App `Device` builds its own empty tutorial.
 
 **A3 · `src/ThoughtTree.Client.App/Outline/OutlineScreen.cs:18, 21`, `src/ThoughtTree.Client/Outline/TutorialTexts.resx`, `TutorialTexts.de.resx`**
 - What: the tree name comes from a resource text ("Tutorial"), is copied into `OutlineScreen` once and never changes. ADR-009 (rule 5) and the glossary ("Tree Name") take the tree name from the title of the first visible top-level item, with no event of its own. The tutorial's first top-level item is "1 👋 Welcome".
 - Why: D-115 shows "Tutorial ▾" as an example, so the decision and the rule pull in different directions. If the code keeps a stored name, the next screens (tree list, queue item 24; More › Trees) are built on a name that the Domain does not know, cannot sync and cannot export.
 - Fix: per card A.
 - Effort: S to M, by option. Protected: no for code; yes for the tutorial outline or the glossary, by option. Owner decision: card A.
+- Done: 2026-12-06, per card A (a): `Tree.Name` in the Domain is the title of the first visible top-level item (ADR-009, new `TreeNameSpecs`); `OutlineScreen.TreeName` is computed from it; `TutorialTree` holds no name. The tutorial's lessons sit under the top-level item "Tutorial" (EN and DE), recorded as D-199. Checked against D-197 and the features that exist: lesson 3's "Why:" line removed (D-197, answer 3); lessons 2 and 4 to 8, ▸, "Title ## note" and @@ stay out until their features exist (answer 1); the rest matches.
 
 ## Specifications and spec helpers (`tests/specify/ThoughtTree.Client.Specs`), all protected
 
@@ -84,24 +93,28 @@ TL;DR: an independent review of the production code that #33 (`e8535f5`: Tab mov
 - Why: `dotnet test --filter "ADR=ADR-033"` misses the keyboard path for moving that D-196 introduces. AGENTS.md section 4a puts a scenario in the class named after what its When step does.
 - Fix: move both to `KeyboardNavigationScreenSpecs`.
 - Effort: S. Protected: yes. Known (2026-11-26-clean-code.md, S5; 2026-12-05-slice-1-outline.md, S2).
+- Done: 2026-12-06, both D-196 scenarios moved to `KeyboardNavigationScreenSpecs`. The proposed check (a scenario calling `PressAsync` sits in a class tagged ADR-033) is not added: `KeyShortcutScreenSpecs` and the Escape scenario of `OutlineScreenSpecs` press keys for shortcuts, not navigation, so the check would misplace them; the rule of AGENTS.md section 4a stays the guard.
 
 **S2 · `Outline/OutlineScreenSpecs.cs:82-89`**
 - What: "When the user presses Tab three times and then Enter" reaches Move up only because Outdent and Indent come first in the toolbar. The intent "use Move up" is left for the reader to count out.
 - Why: a reordered toolbar (D-54 marks its contents as an assumption) breaks the spec with a misleading failure ("Draft" not moved), and the step text hides the intent.
 - Fix: add `Phone.TabToControlAsync(OutlineTexts.MoveUp)`, which presses Tab until that control holds the focus and fails after a bound. The step then reads "When the user tabs to Move up and presses Enter".
 - Effort: S. Protected: yes.
+- Done: 2026-12-06, `Phone.TabToControlAsync` presses Tab until the control holds the focus and fails after 20 presses; the step reads "When the user tabs to Move up and presses Enter".
 
 **S3 · `Outline/OutlineScreenSpecs.cs:161`**
 - What: `D_52_D_33_A_selected_nested_line_is_tinted_with_its_divider_across_the_full_width` cites D-52, which places the capture button and the bottom bar, and D-33, the Paper theme. No UX decision states that the dividers and the selection tint run edge to edge. The PR names "the reference sketches".
 - Why: ADR-064 asks a UI spec to name the decision it secures. A reader who follows D-52 finds nothing about lines.
 - Fix: per card B.
 - Effort: S. Protected: yes (spec name; `docs/ux-concept.md` for a new decision). Known in kind (2026-12-05-slice-1-outline.md, S4: a scenario cited a decision that does not state its rule). Owner decision: card B.
+- Done: 2026-12-06, per card B (a): D-198 records the full-width divider and tint with the bottom bar and Paper theme sketches; the spec is `D_198_A_selected_nested_line_is_tinted_with_its_divider_across_the_full_width`. The proposed check is in `TestPlacementRules` (every `D-n` in a test name has a row), the proposed rule in AGENTS.md section 4a.
 
 **S4 · `Support/Phone.cs:25-40, 145-151`**
 - What: `LineOfTitleScript` writes the test ids `item-title`, `item-line` and `outline` as literals inside the JavaScript, next to the `TestIds` constants. The result is read through `JsonElement.GetProperty("start")` and four more string names that must match the script. The tolerance `0.5` appears twice. `ShownLinesScript` above it (from slice 1) has the same test-id literals.
 - Why: a renamed test id compiles and then fails as a JavaScript `null` error, not as "no line found". The property names are a second contract with no type.
 - Fix: pass the test ids into the script as an argument object built from `TestIds`. Read the result into a private record (`LineBox(double Start, double Width, double OutlineWidth, …)`) with `EvaluateAsync<LineBox>`. Name the tolerance (`SubPixel`). Fail with a message when no title matches.
 - Effort: S. Protected: yes.
+- Done: 2026-12-06, both scripts take the test ids from `TestIds` as an argument and return typed records (`ShownLine`, `LineBox`); the tolerance is `SubPixel`; a missing title fails with a message.
 
 ## Terms
 
@@ -110,6 +123,7 @@ TL;DR: an independent review of the production code that #33 (`e8535f5`: Tab mov
 - Why: the test id catalogue is to be named after the glossary (ADR-033, ADR-063). A reader cannot tell whether line and row are two things.
 - Fix: per card C.
 - Effort: S to M, by option. Protected: no for code; yes for the glossary, by option. Owner decision: card C.
+- Done: 2026-12-06, per card C (a): the test id is `node` (`TestIds.Node`), not `item-node`, because "Node" is a glossary concept of its own, like `outline` and `tree-name`; `OutlineNode`, `NodeKey`, `NodeState`, `FocusKeepingNode`, the CSS classes `node`, `node-title`, `node-input` and the token `--node-height` follow. The component `OutlineLine` and the `li` class `line` stay: they render the item, and "line" is the UX word.
 
 ## Overlap with earlier reviews
 

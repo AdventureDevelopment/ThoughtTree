@@ -25,8 +25,9 @@ changes production code (`src/**`) is merged, ask me whether it gets one indepen
 `src/**` (harness, CI, workflows, docs, spikes) do not count, so a pull request without production code gets none
 (owner, 2026-12-06). If I say yes, run /clean-code-review on the pull requests I pick and wait for its report.
 Put its decision cards to me one at a time the same way. Then
-start one worker that records my decisions in the review file (each card marked with the decision and date) and, if
-the review leaves work, adds one item "Act on the review" with the file and the decisions to docs/plan/next-work.md;
-same rules as any worker. Then tell me in a few short lines what was done, what the review found and what is next, and
+start one worker on the review's branch that carries out the review there: it records my decisions in the review file
+(each card marked with the decision and date), follows the refactoring order and the decisions, and marks each finding
+as done or says why not; same rules as any worker. The review's pull request holds all of it; add no item "Act on the
+review" to docs/plan/next-work.md (owner, 2026-12-06). Then tell me in a few short lines what was done, what the review found and what is next, and
 ask before starting the next item. Short lists, no wide tables (I read
 on a phone). Open no other pull request unless I ask.

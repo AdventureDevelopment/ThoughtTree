@@ -10,14 +10,6 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
-- **Act on the review of the Tab focus and the top bar** (`docs/reviews/2026-12-06-ui-tab-and-top-bar.md`; owner,
-  2026-12-06): follow its refactoring order, with the owner's decisions on its cards: the name at the top is computed
-  from the tree, and the tutorial gets a top-level item "Tutorial" that holds the lessons (card A, ADR-009); a new UX
-  decision for the full-width divider and tint, with the sketch linked and the spec renamed after it (card B); "node"
-  for an item's line, in the test id (the act job proposes `item-node` or `node`), the row types and the CSS
-  (card C, ADR-063). Check that the tutorial's items
-  are current, against D-197's outline and the features that exist now (card A). The protected findings, the new
-  D-n and the spec renames need the owner's review (ADR-035).
 - **Screenshots from the UI specs into pull requests** (owner, 2026-12-06; ADR-064, ADR-093, D-46).
 - **Editing state** (owner, 2026-12-06): the edited line as a tinted row with the caret, titles up to two lines also
   while editing; the owner judges it in the preview, then it becomes a D-n.
@@ -99,7 +91,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Keyboard on the iPhone after Add here** (found in slice 1, 2026-12-05): Safari raises the keyboard only for a
   focus set inside the tap, and the client sets it after rendering; check on the borrowed device with "Spike 2 on Safari" and "Spike 3 on the devices".
 - **The rest of the tutorial** (found with the tutorial as first data, 2026-12-05; D-143, D-197, ADR-074): lessons 2
-  and 4 to 8 come with their features, in the outline of D-197; lesson 3 loses its why line (D-197, answer 3); the
+  and 4 to 8 come with their features, in the outline of D-197 under the top-level item "Tutorial" (D-199); the
   Welcome's line that thoughts stay on the device and are protected (D-134) with slices 2 and 3, the link to "My
   thoughts" in lesson 9 (D-145) with a second tree; the owner's wording of lessons 1, 3 and 9 in pull request #29.
 - **UX review of keyboards on phones** (owner, 2026-12-06, pull request #33; D-196): ↑, ↓, Home and End
@@ -107,7 +99,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   title field (found on an Android phone, 2026-12-06): Android hides the on-screen keyboard when the focus leaves the
   field, so a second Tab needs a physical keyboard; phone users tap the toolbar, TalkBack users swipe. Weigh the Tab
   path for keyboard users on tablets and desktops and for accessibility.
-- **Tree list from the name at the top** (D-115, D-117; found with the top bar, 2026-12-06): the name shows without
+- **Tree list from the name at the top** (D-115, D-117, D-199; found with the top bar, 2026-12-06): the name shows without
   "▾" while the device holds one tree; tapping it opens the list of the device's trees with "＋ New tree" once there
   is a second tree.
 - **Focus after Done on the last written line** (found writing the D-52 spec, 2026-12-06): after Done, a tap on the
