@@ -42,12 +42,33 @@ h1{font-size:20px;margin:0 0 4px}
 .mi{display:flex;align-items:center;gap:12px;min-height:44px;padding-inline:16px;border-bottom:1px solid var(--divider)}
 .mi:last-child{border-bottom:0}
 .mi i{font-style:normal;width:20px;text-align:center;color:var(--text-muted)}
+/* Marks variants (owner feedback 2026-12-06): every mark is an inline SVG in one box of --mark-size, so open, closed and leaf share one optical size on every platform */
+.ph.light{--surface:#f7f3ec;--surface-content:#fffdf8;--text:#2a2520;--text-muted:#6d645a;--divider:#e9e1d4;--accent:#9a5e28;--accent-text:#84511f;--selection:#f3e7d5;color-scheme:light}
+.ph.dark{--surface:#1c1915;--surface-content:#23201b;--text:#ece5da;--text-muted:#a89e90;--divider:#363029;--accent:#e3a35f;--accent-text:#ecb985;--selection:#3b2e1e;color-scheme:dark}
+.ph.short{height:auto}
+.tw svg{width:var(--mark-size,1.125rem);height:var(--mark-size,1.125rem);display:block;overflow:visible}
+.mk-accent{color:var(--accent-text)}
+.mk-muted{color:var(--text-muted)}
+.frames{display:flex;flex-wrap:wrap;gap:12px}
+.frames .ph{flex:1 1 300px;max-width:360px;min-width:0}
+.var{margin-bottom:28px}
+.var h2{font-size:16px;margin:0 0 4px}
+.var .cons{font-size:13px;color:var(--muted);margin:8px 0 0;max-width:72ch}
+.var .cons b{color:var(--fg)}
+.cmp{display:flex;gap:16px;align-items:center;margin:8px 0;font-size:13px;color:var(--muted)}
+.cmp span{display:flex;align-items:center;gap:6px}
+.cmp svg{width:18px;height:18px}
 </style>
 
 <h1>Expand and collapse (D-71)</h1>
 <p class="lead">Items with children show a large arrow in the accent colour: ▾ open, ▸ closed. The arrow is a button of the touch-target size (44 px). Items without children show a smaller dot ●. A collapsed item shows "+n" after its title: the number of items directly inside. Same rows, divider and selection tint as the built outline; only the glyph shows whether an item is open or closed (D-201).</p>
 
 <div class="row" id="row"></div>
+
+<h1 style="margin-top:32px">Marks: variants for the owner's feedback (2026-12-06)</h1>
+<p class="lead">Feedback on the preview: ▸ / ▾ and ● look like different sizes; the dot is loud; the arrows are small and hard to tell apart. In all three variants the marks are drawn as SVG in one box of the same size (18 px inside the 44 px button), not as font glyphs, so they look the same on Android, iOS and Windows. Same tutorial lines in each: Welcome open, two collapsed lines with "+n", leaf lines, one selected line. Left light, right dark.</p>
+<div id="marks"></div>
+
 
 <h1 style="margin-top:32px">⋯ More with Collapse all and Expand all (D-79, D-122, D-192)</h1>
 <p class="lead">More opens from the bottom bar, at the far edge (D-52). It holds only these two entries until the others come with their items; Collapse all and Expand all act on the current view and are device state (ADR-013). More opens as a popover above its button, like the item menu at its row (D-58, D-201).</p>
@@ -67,6 +88,31 @@ const moreFrame=(kind)=>frame("b").replace('<span class="more">','<span class="m
 const moreVariants=[["pop","More open","A small menu opens above the button. The outline stays visible around it; Escape or a tap outside closes it, and the focus goes back to More."]];
 document.getElementById("more").innerHTML=moreVariants.map(([k,h,p])=>`<div class="col"><h2>${h}</h2>${moreFrame(k)}<p>${p}</p></div>`).join("");
 document.getElementById("row").innerHTML=variants.map(([v,h,p])=>`<div class="col"><h2>${h}</h2>${frame(v)}<p>${p}</p></div>`).join("");
+
+const svg={
+ chevClosed:w=>`<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l5 5-5 5"/></svg>`,
+ chevOpen:w=>`<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l5 5 5-5"/></svg>`,
+ triClosed:`<svg viewBox="0 0 18 18" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6 3.5l7 5.5-7 5.5z"/></svg>`,
+ triOpen:`<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3.5 6h11L9 13z"/></svg>`,
+ dash:`<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 9h5"/></svg>`,
+ dot:`<svg viewBox="0 0 18 18" fill="currentColor"><circle cx="9" cy="9" r="2"/></svg>`,
+ none:`<svg viewBox="0 0 18 18"></svg>`};
+const tut=[[0,"open","1 👋 Welcome"],[1,"leaf","ThoughtTree catches a thought the moment it comes"],[1,"leaf","Tap a line once to select it",0,true],[1,"leaf","Tap ▸ to open a line and ▾ to close it"],[0,"open","3 ✍️ Shape thoughts while writing"],[1,"closed","A space at the start of an empty line puts it under the line above",1],[1,"closed","Try it: put these in order",2],[0,"closed","9 ✨ Ready?",2]];
+const markVariants=[
+ ["A","Chevrons, closed in accent, open muted, leaf without a mark",
+  {open:["mk-muted",svg.chevOpen(2)],closed:["mk-accent",svg.chevClosed(2)],leaf:["mk-muted",svg.none]},
+  "<b>Tells apart by:</b> direction and colour: › in the accent colour means there is more hidden; ⌄ in muted text means everything is shown. <b>Leaf:</b> no mark, the 44 px column stays, so titles stay aligned. <b>Consequences:</b> the quietest outline; an open parent looks almost like text, so the accent only marks what is hidden. <b>Risks:</b> a leaf looks like nothing to tap, which is right, but an empty column may read as a missing icon; muted ⌄ is a less obvious button (it stays a 44 px button with its name for screen readers); the Welcome line \"Tap ▸ … ▾\" shows glyphs that no longer match exactly."],
+ ["B","Triangles, closed filled, open outlined, leaf a short muted dash",
+  {open:["mk-accent",svg.triOpen],closed:["mk-accent",svg.triClosed],leaf:["mk-muted",svg.dash]},
+  "<b>Tells apart by:</b> direction and fill: ▶ filled means closed (something inside), ▽ outlined means open; both in the accent colour, as D-71 says. <b>Leaf:</b> a short dash in muted text, same box. <b>Consequences:</b> closest to the built ▸ / ▾ and to the Welcome line; filled versus hollow is clear even at a glance or for colour-blind users. <b>Risks:</b> filled triangles stay the heaviest mark in the row, so the outline is less calm than A or C; the dash can read as a minus (\"remove\") or a list bullet."],
+ ["C","Chevrons in accent, closed heavier, leaf a small muted dot",
+  {open:["mk-accent",svg.chevOpen(1.5)],closed:["mk-accent",svg.chevClosed(2.5)],leaf:["mk-muted",svg.dot]},
+  "<b>Tells apart by:</b> direction and weight: › bold when closed, ⌄ thin when open, both in the accent colour. <b>Leaf:</b> a small dot (4 px) in muted text, centred in the same box. <b>Consequences:</b> keeps D-71's picture (arrow and dot) and the accent on every arrow, but the dot is a third of the old ● and muted, so it no longer competes with the title. <b>Risks:</b> the weight difference is subtle on small or low-resolution screens, so the turn still does most of the work; the accent on every parent is busier than A."]];
+const markFrame=(theme,m)=>`<div class="ph short ${theme}"><div class="top">Tutorial</div><div class="list">`+tut.map(([d,k,t,n,sel])=>
+`<div class="n${sel?" sel":""}" style="--d:${d}"><span class="tw ${m[k][0]}" role="${k==="leaf"?"presentation":"button"}">${m[k][1]}</span><span class="t">${t}${k==="closed"?`<span class="kids">+${n}</span>`:""}</span></div>`).join("")+`</div></div>`;
+document.getElementById("marks").innerHTML=markVariants.map(([id,h,m,c])=>`<div class="var"><h2>${id} · ${h}</h2>`+
+`<div class="cmp"><span class="${m.closed[0]}">${m.closed[1]} closed</span><span class="${m.open[0]}">${m.open[1]} open</span><span class="${m.leaf[0]}">${m.leaf[1]} leaf</span></div>`+
+`<div class="frames">${markFrame("light",m)}${markFrame("dark",m)}</div><p class="cons">${c}</p></div>`).join("");
 </script>
 </body>
 </html>
