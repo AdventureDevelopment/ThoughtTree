@@ -34,4 +34,17 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
         "Then the outline starts with the tutorial's welcome in German"
             .x(async () => await phone.FirstItemShouldBeAsync("1 👋 Willkommen"));
     }
+
+    [Scenario]
+    public void D_115_D_69_A_first_start_names_the_open_tree_Tutorial_at_the_top()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to English"
+            .x(async () => phone = await Phone.OpenAsync(browser, "en-US"))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the top of the outline names the open tree 'Tutorial'"
+            .x(async () => await phone.TreeNameShouldBeAsync("Tutorial"));
+    }
 }

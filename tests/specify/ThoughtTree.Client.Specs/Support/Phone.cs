@@ -22,6 +22,23 @@ public sealed class Phone
         })
         """;
 
+    private const string LineOfTitleScript = """
+        title => {
+            const found = [...document.querySelectorAll('[data-testid="item-title"]')].find(element => element.textContent.trim() === title);
+            const line = found.closest('[data-testid="item-line"]');
+            const outline = document.querySelector('[data-testid="outline"]');
+            const lineBox = line.getBoundingClientRect();
+            return {
+                start: lineBox.left - outline.getBoundingClientRect().left,
+                width: lineBox.width,
+                outlineWidth: outline.clientWidth,
+                lineBackground: getComputedStyle(line).backgroundColor,
+                outlineBackground: getComputedStyle(outline).backgroundColor,
+                divider: getComputedStyle(line).borderBottomStyle,
+            };
+        }
+        """;
+
     private const int LookUntilShown = 100;
 
     private static readonly TimeSpan PauseBetweenLooks = TimeSpan.FromMilliseconds(50);
@@ -120,6 +137,18 @@ public sealed class Phone
         }
 
         shown.ShouldBe(expected);
+    }
+
+    public async Task TreeNameShouldBeAsync(string name) =>
+        await Assertions.Expect(this.page.GetByTestId(TestIds.TreeName)).ToHaveTextAsync(name);
+
+    public async Task LineShouldSpanTheOutlineTintedAsync(string title)
+    {
+        var line = await this.page.EvaluateAsync<JsonElement>(LineOfTitleScript, title);
+        line.GetProperty("start").GetDouble().ShouldBe(0, 0.5);
+        line.GetProperty("width").GetDouble().ShouldBe(line.GetProperty("outlineWidth").GetDouble(), 0.5);
+        line.GetProperty("divider").GetString().ShouldBe("solid");
+        line.GetProperty("lineBackground").GetString().ShouldNotBe(line.GetProperty("outlineBackground").GetString());
     }
 
     public async Task FirstItemShouldBeAsync(string title) =>
