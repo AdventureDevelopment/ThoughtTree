@@ -6,9 +6,9 @@
 <title>ThoughtTree expand and collapse</title>
 </head>
 <body>
-<!-- Variant sketch for D-71 (arrows, dot, "+n" badge) and for ⋯ More with Collapse all and Expand all (D-79, D-122, D-192; owner, 2026-12-06), in the tokens of the built outline (tokens.css). Where this sketch and docs/ux-concept.md differ, the concept wins. -->
+<!-- Reference sketch, chosen variants only (UX decision D-47): D-201, for D-71 (arrows, dot, "+n" badge) and for ⋯ More with Collapse all and Expand all (D-79, D-122, D-192; owner, 2026-12-06), in the tokens of the built outline (tokens.css). Where this sketch and docs/ux-concept.md differ, the concept wins. -->
 <style>
-/* Layout: two phone frames side by side (wrapping when narrow), Paper theme with the built app's tokens; light and dark follow the system */
+/* Layout: two phone frames side by side: the outline, and More open (wrapping when narrow), Paper theme with the built app's tokens; light and dark follow the system */
 :root{--bg:#efece6;--fg:#2a2520;--muted:#6d645a;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 --surface:#f7f3ec;--surface-content:#fffdf8;--text:#2a2520;--text-muted:#6d645a;--divider:#e9e1d4;--accent:#9a5e28;--accent-text:#84511f;--selection:#f3e7d5}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171512;--fg:#ece5da;--muted:#a89e90;
@@ -30,13 +30,8 @@ h1{font-size:20px;margin:0 0 4px}
 .tw{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:8px;font:inherit}
 .tw.has{color:var(--accent-text);font-size:20px;font-weight:700}
 .tw.leaf{color:var(--text-muted);font-size:12px}
-.a .tw.closed{background:var(--selection)}
-.a .n.sel .tw.closed{background:var(--surface-content)}
 .t{flex:1;min-width:0;padding-block:4px;padding-inline-end:12px}
-.kids{font-size:12px;font-variant-numeric:tabular-nums;margin-inline-start:6px;white-space:nowrap}
-.a .kids{color:var(--accent-text);background:var(--selection);border-radius:9px;padding:0 7px}
-.a .n.sel .kids{background:var(--surface-content)}
-.b .kids{color:var(--text-muted)}
+.kids{color:var(--text-muted);font-size:12px;font-variant-numeric:tabular-nums;margin-inline-start:6px;white-space:nowrap}
 .bar{display:flex;justify-content:flex-end;padding:4px;border-top:1px solid var(--divider);background:var(--surface)}
 .bar span{display:flex;flex-direction:column;align-items:center;min-width:44px;padding-inline:12px;color:var(--text-muted)}
 .bar small{font-size:12px}
@@ -44,21 +39,18 @@ h1{font-size:20px;margin:0 0 4px}
 .bar .more.open{color:var(--accent-text)}
 .ph{position:relative}
 .pop{position:absolute;inset-inline-start:8px;bottom:62px;min-width:200px;background:var(--surface-content);border:1px solid var(--divider);border-radius:12px;box-shadow:0 4px 16px #0003;padding:4px 0}
-.sheet{position:absolute;inset-inline:0;bottom:0;background:var(--surface-content);border-radius:16px 16px 0 0;box-shadow:0 -4px 16px #0003;padding:8px 0 12px}
-.sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--divider);margin:0 auto 8px}
-.shade{position:absolute;inset:0;background:#0002}
 .mi{display:flex;align-items:center;gap:12px;min-height:44px;padding-inline:16px;border-bottom:1px solid var(--divider)}
 .mi:last-child{border-bottom:0}
 .mi i{font-style:normal;width:20px;text-align:center;color:var(--text-muted)}
 </style>
 
 <h1>Expand and collapse (D-71)</h1>
-<p class="lead">Items with children show a large arrow in the accent colour: ▾ open, ▸ closed. The arrow is a button of the touch-target size (44 px). Items without children show a smaller dot ●. A collapsed item shows "+n" after its title: the number of items directly inside. Same rows, divider and selection tint as the built outline. The two variants differ only in how the closed state stands out.</p>
+<p class="lead">Items with children show a large arrow in the accent colour: ▾ open, ▸ closed. The arrow is a button of the touch-target size (44 px). Items without children show a smaller dot ●. A collapsed item shows "+n" after its title: the number of items directly inside. Same rows, divider and selection tint as the built outline; only the glyph shows whether an item is open or closed (D-201).</p>
 
 <div class="row" id="row"></div>
 
 <h1 style="margin-top:32px">⋯ More with Collapse all and Expand all (D-79, D-122, D-192)</h1>
-<p class="lead">More opens from the bottom bar, at the far edge (D-52). It holds only these two entries until the others come with their items; Collapse all and Expand all act on the current view and are device state (ADR-013). The two variants differ in how More opens.</p>
+<p class="lead">More opens from the bottom bar, at the far edge (D-52). It holds only these two entries until the others come with their items; Collapse all and Expand all act on the current view and are device state (ADR-013). More opens as a popover above its button, like the item menu at its row (D-58, D-201).</p>
 
 <div class="row" id="more"></div>
 
@@ -68,13 +60,11 @@ const glyph={open:"▾",closed:"▸",leaf:"●"};
 const frame=v=>`<div class="ph ${v}"><div class="top">Tutorial</div><div class="list">`+lines.map(([d,k,t,n,sel])=>
 `<div class="n${sel?" sel":""}" style="--d:${d}"><span class="tw ${k==="leaf"?"leaf":"has"} ${k}">${glyph[k]}</span><span class="t">${t}${k==="closed"?`<span class="kids">+${n}</span>`:""}</span></div>`).join("")+
 `</div><div class="bar"><span class="more">⋯<small>More</small></span><span>＋<small>Add here</small></span></div></div>`;
-const variants=[["a","A · Closed arrow and badge on a tint","As in the owner's prototype 2 (v2-1-tree.png): the ▸ of a closed item sits on a rounded tint the size of the button, and \"+n\" is a small chip in the accent text colour on the same tint. On a selected line, both tints switch to the content colour so they stay visible."],
-["b","B · Plain arrow, quiet count","Only the glyph changes: ▸ without a tint behind it, and \"+n\" in muted text without a chip. Calmer, but a closed item stands out less from an open one."]];
+const variants=[["b","Outline with collapsed items","Only the glyph changes: ▸ without a tint behind it, and \"+n\" in muted text without a chip."]];
 const entries=`<div class="mi"><i>▸</i>Collapse all</div><div class="mi"><i>▾</i>Expand all</div>`;
-const moreFrame=(kind)=>frame("a").replace('<span class="more">','<span class="more open">').replace(/<\/div><\/div>$/,"")+
-(kind==="pop"?`<div class="pop" role="menu">${entries}</div>`:`<div class="shade"></div><div class="sheet" role="menu"><div class="grab"></div>${entries}</div>`)+`</div></div>`;
-const moreVariants=[["pop","M1 · Popover above ⋯ More","A small menu opens above the button, like the item menu opens at its row (D-58). The outline stays visible and usable around it; Escape or a tap outside closes it."],
-["sheet","M2 · Bottom sheet","A sheet slides up over the bottom of the screen with the entries at thumb height, over a light shade. Room for the longer list of D-122 later; covers more of the outline."]];
+const moreFrame=(kind)=>frame("b").replace('<span class="more">','<span class="more open">').replace(/<\/div><\/div>$/,"")+
+`<div class="pop" role="menu">${entries}</div>`+`</div></div>`;
+const moreVariants=[["pop","More open","A small menu opens above the button. The outline stays visible around it; Escape or a tap outside closes it, and the focus goes back to More."]];
 document.getElementById("more").innerHTML=moreVariants.map(([k,h,p])=>`<div class="col"><h2>${h}</h2>${moreFrame(k)}<p>${p}</p></div>`).join("");
 document.getElementById("row").innerHTML=variants.map(([v,h,p])=>`<div class="col"><h2>${h}</h2>${frame(v)}<p>${p}</p></div>`).join("");
 </script>

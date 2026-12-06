@@ -10,12 +10,6 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
-- **Expand and collapse** (owner, 2026-12-06: "I want expand/collapse first", before "Buttons for a selected line"):
-  arrows ▸ / ▾, the dot and the "+n" badge (D-71), Add here on a collapsed item (D-95), collapsed state as device state
-  (ADR-013). **Owner decision 2026-12-06: this item builds ⋯ More in the bottom bar with only Collapse all and Expand
-  all (D-79, D-122, D-192); the other entries come with their items.** Waits for the owner's choice of variants in the
-  sketch `docs/ux/sketches/expand-collapse.html` (ADR-064); the device state, the keyboard path (← collapses, →
-  expands), Collapse all and Expand all are built in Client.App.
 - **Bottom bar** (owner, 2026-12-06): reserved slots, the empty space at the end and the spacing of the editing
   toolbar (D-52, D-54).
 - **Buttons for a selected line** (owner, 2026-12-06; card for the owner): outdent, indent, move up and move down also
@@ -88,8 +82,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   WebKit and Firefox in the push gate, the spec host's hooks to load a state and control time (needed from slice 2),
   the component rules in `Client.Rules`; the screenshots for pull requests are on the preview (ADR-094).
 - **The rest of the outline screen** (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
-  thin): capture 📥 and the inbox (D-4, D-52, ADR-066), Search, Undo and More in the bottom bar (D-52), the row's ⋯ and
-  item menu (D-53, D-58), expand and collapse arrows (D-71), dragging
+  thin): capture 📥 and the inbox (D-4, D-52, ADR-066), Search and Undo in the bottom bar and the rest of More (D-52, D-122), the row's ⋯ and
+  item menu (D-53, D-58), dragging
   (D-88, D-89), the hand setting (D-52); the keyboard path for moving a line once
   the owner decides it (open question 21 in `docs/ux-concept.md`, deferred 2026-12-05).
 - **Keyboard on the iPhone after Add here** (found in slice 1, 2026-12-05): Safari raises the keyboard only for a
