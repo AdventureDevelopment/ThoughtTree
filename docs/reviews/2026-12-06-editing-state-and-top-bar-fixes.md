@@ -145,7 +145,7 @@ TL;DR: an independent review of `4a5c004..4559504` on `review-ui-33-37`: #39 (ed
 
 Neutral: options with consequences and risks, no recommendation.
 
-**Card A: `Empty` on a string wrapper that no code calls (A3, D1)**
+**Card A: `Empty` on a string wrapper that no code calls (A3, D1)**: decided (a), owner, 2026-12-06.
 - (a) Keep the rule of AGENTS.md section 4b as it stands: every value type that wraps a string has `Empty`, also without a caller. `TreeName.Empty` stays, `Title` gets `Empty` (D1). Consequence: all wrappers have one shape, and a check can enforce it (proposed with D1). Risk: members with no caller in `src/`, against the rule "name what needs it", and the reader keeps looking for the caller.
 - (b) Narrow the rule: a string wrapper guards `null` and returns `""` for its default value; it gets `Empty` only when a caller needs it. `TreeName.Empty` goes; `Title.Empty` comes with D1, which uses it. Consequence: no member without a caller. Risk: the shape differs between wrappers, and a check can enforce only the null guard and the default.
 - (c) Drop `TreeName` and let `OutlineScreen.TreeName` return `TitleText`, because the tree name is the title of an item (ADR-009, glossary "Tree Name"). Consequence: one wrapper less and no duplicate shape. Risk: the type no longer tells a tree name from a title. The glossary keeps them as two terms, and a later tree list (D-115) passes names where a title would also compile.
