@@ -11,6 +11,8 @@ public sealed partial class Phone
 
     public const string NarrowPhone = "Galaxy S8";
 
+    public const string SmallestPhone = "iPhone SE";
+
     private const double ThinnestIconLine = 2;
 
     private const string NarrowPhoneInLandscape = "Galaxy S8 landscape";
@@ -33,11 +35,11 @@ public sealed partial class Phone
     public static async Task<Phone> OpenTabletAsync(BrowserFixture browser, string locale = English) =>
         await OpenAsync(browser, await browser.NewContextAsync(Look.TabletInLandscape, locale), locale);
 
-    public static async Task<Phone> OpenWithLargerTextAsync(BrowserFixture browser, string device, int textSizePercent)
+    public static async Task<Phone> OpenWithTextSizeAsync(BrowserFixture browser, string device, string locale, int textSizePercent)
     {
-        var context = await browser.NewContextAsync(device, German);
+        var context = await browser.NewContextAsync(device, locale);
         await context.AddInitScriptAsync(OutlinePageScripts.RootTextSizeOf(textSizePercent));
-        return await OpenAsync(browser, context, German);
+        return await OpenAsync(browser, context, locale);
     }
 
     public async Task BarShouldBeAtMostAsync(string bar, double pixels) =>
@@ -51,11 +53,18 @@ public sealed partial class Phone
         widths.ShouldAllBe(width => Math.Abs(width - widths[0]) < SameWidth);
     }
 
-    public async Task EndButtonShouldSitWholeAtTheRightEdgeAsync(string bar)
+    public async Task EndButtonShouldSitWholeAtTheThumbsEndAsync(string bar)
     {
         var endButton = await this.page.EvaluateAsync<JsonElement>(OutlinePageScripts.EndButtonOfBar, bar);
         endButton.GetProperty("gap").GetDouble().ShouldBe(0, SubPixel);
         endButton.GetProperty("isWhole").GetBoolean().ShouldBeTrue();
+    }
+
+    public async Task BarShouldFitWithoutScrollingAsync(string bar)
+    {
+        var overflow = await this.page.EvaluateAsync<JsonElement>(OutlinePageScripts.SidewaysOverflow, bar);
+        overflow.GetProperty("page").GetDouble().ShouldBe(0, SubPixel);
+        overflow.GetProperty("bar").GetDouble().ShouldBe(0, SubPixel);
     }
 
     public async Task AddHereSymbolShouldBeAtLeastAsync(double pixels)

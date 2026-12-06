@@ -142,10 +142,23 @@ internal static class OutlinePageScripts
             const shown = document.querySelector(`[data-testid="${bar}"]`);
             const endButton = shown.lastElementChild;
             const button = endButton.getBoundingClientRect();
-            const inner = shown.getBoundingClientRect().right - parseFloat(getComputedStyle(shown).paddingInlineEnd);
+            const box = shown.getBoundingClientRect();
+            const style = getComputedStyle(shown);
+            const paddingEnd = parseFloat(style.paddingInlineEnd);
             return {
-                gap: inner - button.right,
+                gap: style.direction === 'rtl' ? button.left - (box.left + paddingEnd) : box.right - paddingEnd - button.right,
                 isWhole: [...endButton.children].every(part => window.outlinePage.isInside(part.getBoundingClientRect(), button)),
+            };
+        }
+        """;
+
+    public const string SidewaysOverflow = """
+        bar => {
+            const shown = document.querySelector(`[data-testid="${bar}"]`);
+            const root = document.documentElement;
+            return {
+                page: Math.max(0, root.scrollWidth - root.clientWidth),
+                bar: Math.max(0, shown.scrollWidth - shown.clientWidth),
             };
         }
         """;
