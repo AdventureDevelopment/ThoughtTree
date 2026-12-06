@@ -102,7 +102,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_52_D_33_A_selected_nested_line_is_tinted_with_its_divider_across_the_full_width()
+    public void D_198_A_selected_nested_line_is_tinted_with_its_divider_across_the_full_width()
     {
         Phone phone = default!;
 
