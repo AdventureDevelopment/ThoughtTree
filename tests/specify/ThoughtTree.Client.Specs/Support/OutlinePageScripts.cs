@@ -16,6 +16,8 @@ internal static class OutlinePageScripts
                 probe.remove();
                 return colour;
             },
+            isInside: (part, whole) => part.top >= whole.top - 0.5 && part.bottom <= whole.bottom + 0.5
+                && part.left >= whole.left - 0.5 && part.right <= whole.right + 0.5,
         };
         """;
 
@@ -125,6 +127,29 @@ internal static class OutlinePageScripts
                 height: box.height,
             };
         })
+        """;
+
+    public const string EndButtonOfBar = """
+        bar => {
+            const shown = document.querySelector(`[data-testid="${bar}"]`);
+            const endButton = shown.lastElementChild;
+            const button = endButton.getBoundingClientRect();
+            const inner = shown.getBoundingClientRect().right - parseFloat(getComputedStyle(shown).paddingInlineEnd);
+            return {
+                gap: inner - button.right,
+                isWhole: [...endButton.children].every(part => window.outlinePage.isInside(part.getBoundingClientRect(), button)),
+            };
+        }
+        """;
+
+    public const string SymbolInItsButton = """
+        symbolId => {
+            const symbol = document.querySelector(`[data-testid="${symbolId}"]`);
+            return {
+                size: parseFloat(getComputedStyle(symbol).fontSize),
+                isInside: window.outlinePage.isInside(symbol.getBoundingClientRect(), symbol.closest('button').getBoundingClientRect()),
+            };
+        }
         """;
 
     public const string HoldsFocus = "element => element === document.activeElement";

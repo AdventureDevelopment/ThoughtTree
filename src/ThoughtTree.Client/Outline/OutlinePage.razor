@@ -21,7 +21,7 @@
                 <ReservedSlot For="ReservedFor.Undo" />
                 <ReservedSlot For="ReservedFor.Search" />
                 <FocusKeepingButton class="bar-action" OnClick="this.Screen.AddHere">
-                    <span class="bar-symbol" aria-hidden="true">@Symbols.AddHere</span>
+                    <span class="bar-symbol" data-testid="@TestIds.BarSymbol" aria-hidden="true">@Symbols.AddHere</span>
                     <span class="bar-label">@this.Texts[OutlineTexts.AddHere]</span>
                 </FocusKeepingButton>
             </nav>

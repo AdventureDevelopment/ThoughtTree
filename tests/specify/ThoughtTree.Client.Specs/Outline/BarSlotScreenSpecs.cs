@@ -16,8 +16,10 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
 
     private const double CompactTouchTargetWithDivider = 37;
 
+    private const double LargeSymbol = 24;
+
     [Scenario]
-    public void D_200_D_52_The_bottom_bar_keeps_four_equal_slots_with_Add_here_nearest_the_thumb()
+    public void D_200_D_52_The_bottom_bar_keeps_three_equal_slots_then_Add_here_nearest_the_thumb()
     {
         Phone phone = default!;
 
@@ -25,8 +27,8 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .x(async () => phone = await Phone.OpenAsync(browser))
             .Teardown(async () => await phone.CloseAsync());
 
-        "Then the bottom bar shows four equal slots: free for More, Undo and Search, then Add here"
-            .x(async () => await phone.BarShouldShowEqualSlotsAsync(
+        "Then the bottom bar shows three equal slots, free for More, Undo and Search, then Add here on its own"
+            .x(async () => await phone.BarShouldShowEqualSlotsThenEndButtonAsync(
                 TestIds.BottomBar,
                 Phone.FreeFor(ReservedFor.More),
                 Phone.FreeFor(ReservedFor.Undo),
@@ -35,7 +37,7 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_200_D_54_The_editing_toolbar_keeps_ten_equal_slots_in_the_order_of_D_54()
+    public void D_200_D_54_The_editing_toolbar_keeps_nine_equal_slots_then_Done_in_the_order_of_D_54()
     {
         Phone phone = default!;
 
@@ -46,8 +48,8 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
         "When the user taps Add here"
             .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
 
-        "Then the editing toolbar shows ten equal slots: free for text undo and redo, outdent, indent, move up, move down, free for note and tag, an empty slot and Done"
-            .x(async () => await phone.BarShouldShowEqualSlotsAsync(
+        "Then the editing toolbar shows nine equal slots, free for text undo and redo, outdent, indent, move up, move down, free for note and tag and an empty slot, then Done on its own"
+            .x(async () => await phone.BarShouldShowEqualSlotsThenEndButtonAsync(
                 TestIds.EditingToolbar,
                 Phone.FreeFor(ReservedFor.TextUndo),
                 Phone.FreeFor(ReservedFor.TextRedo),
@@ -168,5 +170,145 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
 
         "And its buttons are still at least 24 by 24 pixels"
             .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.EditingToolbar, SmallestTouchTarget));
+    }
+
+    [Scenario]
+    public void D_200_On_a_narrow_phone_Add_here_and_Done_stay_at_the_right_edge()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone 360 pixels wide"
+            .x(async () => phone = await Phone.OpenNarrowAsync(browser, Phone.English))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then Add here sits whole at the right edge of the bottom bar"
+            .x(async () => await phone.EndButtonShouldSitWholeAtTheRightEdgeAsync(TestIds.BottomBar));
+
+        "When the user taps Add here"
+            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
+
+        "Then Done sits whole at the right edge of the editing toolbar"
+            .x(async () => await phone.EndButtonShouldSitWholeAtTheRightEdgeAsync(TestIds.EditingToolbar));
+    }
+
+    [Scenario]
+    public void D_200_On_a_narrow_phone_in_German_Add_here_and_Done_stay_at_the_right_edge()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone 360 pixels wide set to German"
+            .x(async () => phone = await Phone.OpenNarrowAsync(browser, Phone.German))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then Add here sits whole at the right edge of the bottom bar"
+            .x(async () => await phone.EndButtonShouldSitWholeAtTheRightEdgeAsync(TestIds.BottomBar));
+
+        "When the user taps Add here"
+            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
+
+        "Then Done sits whole at the right edge of the editing toolbar"
+            .x(async () => await phone.EndButtonShouldSitWholeAtTheRightEdgeAsync(TestIds.EditingToolbar));
+    }
+
+    [Scenario]
+    public void D_200_On_a_phone_in_landscape_Add_here_and_Done_stay_at_the_right_edge()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone in landscape"
+            .x(async () => phone = await Phone.OpenInLandscapeAsync(browser, Phone.English))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then Add here sits whole at the right edge of the bottom bar"
+            .x(async () => await phone.EndButtonShouldSitWholeAtTheRightEdgeAsync(TestIds.BottomBar));
+
+        "When the user taps Add here"
+            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
+
+        "Then Done sits whole at the right edge of the editing toolbar"
+            .x(async () => await phone.EndButtonShouldSitWholeAtTheRightEdgeAsync(TestIds.EditingToolbar));
+    }
+
+    [Scenario]
+    public void D_200_On_a_phone_in_landscape_in_German_Add_here_and_Done_stay_at_the_right_edge()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone in landscape set to German"
+            .x(async () => phone = await Phone.OpenInLandscapeAsync(browser, Phone.German))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then Add here sits whole at the right edge of the bottom bar"
+            .x(async () => await phone.EndButtonShouldSitWholeAtTheRightEdgeAsync(TestIds.BottomBar));
+
+        "When the user taps Add here"
+            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
+
+        "Then Done sits whole at the right edge of the editing toolbar"
+            .x(async () => await phone.EndButtonShouldSitWholeAtTheRightEdgeAsync(TestIds.EditingToolbar));
+    }
+
+    [Scenario]
+    public void D_200_On_a_tablet_Add_here_and_Done_stay_at_the_right_edge()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a tablet"
+            .x(async () => phone = await Phone.OpenTabletAsync(browser, Phone.English))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then Add here sits whole at the right edge of the bottom bar"
+            .x(async () => await phone.EndButtonShouldSitWholeAtTheRightEdgeAsync(TestIds.BottomBar));
+
+        "When the user taps Add here"
+            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
+
+        "Then Done sits whole at the right edge of the editing toolbar"
+            .x(async () => await phone.EndButtonShouldSitWholeAtTheRightEdgeAsync(TestIds.EditingToolbar));
+    }
+
+    [Scenario]
+    public void D_200_On_a_tablet_in_German_Add_here_and_Done_stay_at_the_right_edge()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a tablet set to German"
+            .x(async () => phone = await Phone.OpenTabletAsync(browser, Phone.German))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then Add here sits whole at the right edge of the bottom bar"
+            .x(async () => await phone.EndButtonShouldSitWholeAtTheRightEdgeAsync(TestIds.BottomBar));
+
+        "When the user taps Add here"
+            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
+
+        "Then Done sits whole at the right edge of the editing toolbar"
+            .x(async () => await phone.EndButtonShouldSitWholeAtTheRightEdgeAsync(TestIds.EditingToolbar));
+    }
+
+    [Scenario]
+    public void D_200_On_a_narrow_phone_in_German_the_plus_of_Add_here_stays_large()
+    {
+        Phone phone = default!;
+
+        "When the app starts on a phone 360 pixels wide set to German"
+            .x(async () => phone = await Phone.OpenNarrowAsync(browser, Phone.German))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the plus of Add here is at least 24 pixels and fully inside its button"
+            .x(async () => await phone.AddHereSymbolShouldBeAtLeastAsync(LargeSymbol));
+    }
+
+    [Scenario]
+    public void D_200_On_a_phone_in_landscape_in_German_the_plus_of_Add_here_stays_large()
+    {
+        Phone phone = default!;
+
+        "When the app starts on a phone in landscape set to German"
+            .x(async () => phone = await Phone.OpenInLandscapeAsync(browser, Phone.German))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the plus of Add here is at least 24 pixels and fully inside its button"
+            .x(async () => await phone.AddHereSymbolShouldBeAtLeastAsync(LargeSymbol));
     }
 }
