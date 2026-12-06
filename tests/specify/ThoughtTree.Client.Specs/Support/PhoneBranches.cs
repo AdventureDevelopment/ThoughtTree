@@ -74,6 +74,19 @@ public sealed partial class Phone
     public async Task ShouldShowInsideCountAsync(string title, string count) =>
         await Assertions.Expect(this.OwnNode(title).GetByTestId(TestIds.InsideCount)).ToHaveTextAsync(count);
 
+    public async Task ShouldShowInsideCountRightAfterTheTitleAsync(string title)
+    {
+        var place = await this.InsideCountPlaceAsync(title);
+        place.CountStart.ShouldBe(place.TitleEnd, SubPixel);
+        place.CountEnd.ShouldBeLessThan(place.RowEnd - SubPixel);
+    }
+
+    public async Task ShouldShowInsideCountAtTheEndOfTheRowAsync(string title)
+    {
+        var place = await this.InsideCountPlaceAsync(title);
+        place.CountEnd.ShouldBe(place.RowEnd, SubPixel);
+    }
+
     public async Task ShouldShowNoInsideCountAsync(string title) =>
         await Assertions.Expect(this.OwnNode(title).GetByTestId(TestIds.InsideCount)).ToHaveCountAsync(0);
 
@@ -134,6 +147,9 @@ public sealed partial class Phone
     private async Task<MoreMenuLook> MoreMenuLookAsync() =>
         await this.page.EvaluateAsync<MoreMenuLook>(OutlinePageScripts.MoreMenuLook, new { menu = TestIds.MoreMenu, bar = TestIds.BottomBar });
 
+    private async Task<InsideCountPlace> InsideCountPlaceAsync(string title) =>
+        await this.page.EvaluateAsync<InsideCountPlace>(OutlinePageScripts.InsideCountPlace, new { ids = PageIds, count = TestIds.InsideCount, title });
+
     private async Task<MarkColumn> MarkColumnAsync(string title) =>
         await this.OwnNode(title).EvaluateAsync<MarkColumn>(OutlinePageScripts.MarkColumn);
 
@@ -171,6 +187,17 @@ public sealed partial class Phone
         public double LabelStart { get; init; }
 
         public double LabelEnd { get; init; }
+    }
+
+    private sealed record InsideCountPlace
+    {
+        public double TitleEnd { get; init; }
+
+        public double CountStart { get; init; }
+
+        public double CountEnd { get; init; }
+
+        public double RowEnd { get; init; }
     }
 
     private sealed record MarkColumn

@@ -147,6 +147,15 @@ internal static class OutlinePageScripts
         }
         """;
 
+    public const string InsideCountPlace = """
+        ({ ids, count, title }) => {
+            const node = window.outlinePage.nodeOfTitle(ids, title);
+            const titleBox = window.outlinePage.titleElementOf(ids, title).getBoundingClientRect();
+            const countBox = node.querySelector(`[data-testid="${count}"]`).getBoundingClientRect();
+            return { titleEnd: titleBox.right, countStart: countBox.left, countEnd: countBox.right, rowEnd: node.getBoundingClientRect().right };
+        }
+        """;
+
     public const string MarkColumn = """
         node => {
             const probe = document.createElement('div');
