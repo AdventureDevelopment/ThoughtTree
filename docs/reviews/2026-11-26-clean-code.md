@@ -215,6 +215,7 @@ TL;DR: an independent review of everything the branch adds over `main` in `src/`
 - What: `GenerateDocumentationFile` is off, so malformed doc comments (T11) pass the build; the rule "every public type has a one-sentence summary" (AGENTS.md section 4b) has no check, and four spec classes lack one (S2).
 - Fix: turn on `GenerateDocumentationFile` with `CS1591` (missing member docs) off, so `CS1570`/`CS1587` fail the build; add a `SummaryRules` architecture test that every public type in `src/` and every test class has a `<summary>`.
 - Effort: M. Protected: no; list the new rule in `eng/reusable-setup.txt`.
+- **Decided by the owner, 2026-12-06:** no summaries anywhere; names and traits say it, ADR ids stand only in traits, `INV-n` and `D-n` in test and scenario names. In place of the summary check, an architecture rule fails on `///` (`docs/plan/next-work.md`, "Remove all summaries").
 
 **H2 · `tests/secure/ThoughtTree.Architecture.Rules/Harness/PrimitiveRules.cs:130-166`**
 - What: the rule does not look inside generic arguments or tuples, so `Tree.VisibleOutline()` returns `IReadOnlyList<(int Depth, Item Item)>` with a bare `int` unnoticed; it ignores `bool` (`Item.Deleted`).
@@ -241,7 +242,7 @@ TL;DR: an independent review of everything the branch adds over `main` in `src/`
 
 - Done now: S8, S9, S10, S11, S12, T11 and C4 (`Title.Text`, `Note.Text`).
 - With the next spec change (`docs/plan/next-work.md`, "Open findings for the next spec and property change"): S3, S4, S5, S6, S7.
-- S2 waits for the decision on doc comments (`docs/plan/next-work.md`, "Decide where doc comments stay").
+- S2 waits for the decision on doc comments; decided by the owner on 2026-12-06 (H1): the summaries go, with `docs/plan/next-work.md`, "Remove all summaries".
 - T5: the repeated property is deleted and the one above it renamed `INV_1_any_shuffle_gives_the_same_tree_and_the_same_reports`, since the canonical text holds every report.
 - T9: option (c), a new ADR; ADR-089 accepted by the owner, `PrintingRules` carries its trait.
 
