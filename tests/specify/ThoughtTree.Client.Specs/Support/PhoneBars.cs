@@ -11,25 +11,6 @@ public sealed partial class Phone
 
     private const double SameWidth = 0.5;
 
-    private const string SlotsScript = """
-        bar => [...document.querySelector(`[data-testid="${bar}"]`).children].map(slot => {
-            const shownText = [...slot.childNodes]
-                .filter(part => part.nodeType === Node.TEXT_NODE || (part.nodeType === Node.ELEMENT_NODE && part.getAttribute('aria-hidden') !== 'true'))
-                .map(part => part.textContent)
-                .join('')
-                .trim();
-            const box = slot.getBoundingClientRect();
-            return {
-                name: slot.dataset.reservedFor ? `free for ${slot.dataset.reservedFor}`
-                    : slot.tagName === 'BUTTON' ? (slot.getAttribute('aria-label') ?? shownText)
-                    : 'empty',
-                isButton: slot.tagName === 'BUTTON',
-                width: box.width,
-                height: box.height,
-            };
-        })
-        """;
-
     public static string FreeFor(ReservedFor action) => $"free for {action}";
 
     public static string Holding(string textKey) => Texts.Of(textKey);
@@ -53,5 +34,5 @@ public sealed partial class Phone
     }
 
     private async Task<List<JsonElement>> SlotsOfAsync(string bar) =>
-        [.. (await this.page.EvaluateAsync<JsonElement>(SlotsScript, bar)).EnumerateArray()];
+        [.. (await this.page.EvaluateAsync<JsonElement>(OutlinePageScripts.SlotsOfBar, bar)).EnumerateArray()];
 }
