@@ -102,6 +102,115 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_54_D_91_The_edited_line_is_a_tinted_row_with_the_caret_in_the_accent_colour_and_no_box_around_the_title()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial and the items 'Ideas' and 'Reading'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "Reading");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps 'Ideas' twice"
+            .x(async () =>
+            {
+                await phone.TapAsync("Ideas");
+                await phone.TapAsync("Ideas");
+            });
+
+        "Then the title of 'Ideas' is being edited"
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas|\n- Reading")));
+
+        "And its line is tinted, with the caret in the accent colour and no box around the title"
+            .x(async () => await phone.EditedLineShouldBeTintedWithTheAccentCaretAsync());
+
+        "And its title takes one line"
+            .x(async () => await phone.TitleShouldTakeLinesAsync("Ideas", 1));
+    }
+
+    [Scenario]
+    public void D_54_A_long_title_shows_two_lines_at_most_also_while_it_is_edited()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial, an item with a title of four lines' length and the item 'Reading'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync(ExampleTitles.FourLinesLong, "Reading");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then its title takes two lines"
+            .x(async () => await phone.TitleShouldTakeLinesAsync(ExampleTitles.FourLinesLong, 2));
+
+        "When the user taps it twice"
+            .x(async () =>
+            {
+                await phone.TapAsync(ExampleTitles.FourLinesLong);
+                await phone.TapAsync(ExampleTitles.FourLinesLong);
+            });
+
+        "Then its whole title is being edited"
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy($"- {ExampleTitles.FourLinesLong}|\n- Reading")));
+
+        "And it still takes two lines"
+            .x(async () => await phone.TitleShouldTakeLinesAsync(ExampleTitles.FourLinesLong, 2));
+    }
+
+    [Scenario]
+    public void D_93_Enter_at_the_end_of_a_long_title_starts_the_next_line_and_adds_no_line_break()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps Add here, types a title of four lines' length, presses Enter and types 'Reading'"
+            .x(async () => await phone.TypeLinesAsync(ExampleTitles.FourLinesLong, "Reading"));
+
+        "Then the long title is an item of its own and 'Reading' is being typed below it, both without a line break"
+            .x(async () =>
+            {
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy($"- {ExampleTitles.FourLinesLong}\n- Reading|"));
+                await phone.TitlesShouldHaveNoLineBreakAsync();
+            });
+    }
+
+    [Scenario]
+    public void D_91_D_93_Enter_after_editing_a_line_leaves_only_the_new_line_marked_as_selected()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial and the items 'Ideas' and 'Reading', with 'Ideas' being edited"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "Reading");
+                await phone.TapAsync("Ideas");
+                await phone.TapAsync("Ideas");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Enter and types 'Draft'"
+            .x(async () =>
+            {
+                await phone.PressAsync("Enter");
+                await phone.TypeAsync("Draft");
+            });
+
+        "Then 'Draft' is being edited below 'Ideas'"
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Draft|\n- Reading")));
+
+        "And only the line of 'Draft' is marked and tinted as selected"
+            .x(async () => await phone.ShouldMarkOnlyAsSelectedAsync("Draft"));
+    }
+
+    [Scenario]
     public void D_198_A_selected_nested_line_is_tinted_with_its_divider_across_the_full_width()
     {
         Phone phone = default!;

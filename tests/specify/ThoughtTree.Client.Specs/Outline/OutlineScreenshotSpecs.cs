@@ -79,4 +79,31 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("outline-editing"));
     }
+
+    [Scenario]
+    public void D_46_D_54_A_long_title_being_edited_on_two_lines_is_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
+    {
+        EveryLook screens = default!;
+
+        "Given the app open on phone and tablet, in light and dark, with an item of a long title and the item 'Reading' after the tutorial"
+            .x(async () =>
+            {
+                screens = await EveryLook.OpenAsync(browser);
+                await screens.DoAsync(phone => phone.WriteAsync(ExampleTitles.FourLinesLong, "Reading"));
+            })
+            .Teardown(async () => await screens.CloseAsync());
+
+        "When the user taps the long title twice"
+            .x(async () => await screens.DoAsync(async phone =>
+            {
+                await phone.TapAsync(ExampleTitles.FourLinesLong);
+                await phone.TapAsync(ExampleTitles.FourLinesLong);
+            }));
+
+        "Then the long title is being edited"
+            .x(async () => await screens.DoAsync(phone => phone.ShouldShowAsync(Texts.TutorialFollowedBy($"- {ExampleTitles.FourLinesLong}|\n- Reading"))));
+
+        "And each screen is saved as a screenshot"
+            .x(async () => await screens.SaveScreenshotsAsync("outline-editing-long-title"));
+    }
 }

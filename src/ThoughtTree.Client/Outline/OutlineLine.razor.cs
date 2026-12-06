@@ -122,9 +122,6 @@ public sealed partial class OutlineLine
     {
         switch (key)
         {
-            case EditingKey.Enter:
-                this.Screen.Enter();
-                break;
             case EditingKey.Escape:
                 this.Screen.Cancel();
                 break;
