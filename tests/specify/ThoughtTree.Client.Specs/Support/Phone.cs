@@ -42,9 +42,24 @@ public sealed class Phone
     }
 
     /// <summary>Opens the app on a phone whose device language is the given locale, for example "de-DE".</summary>
-    public static async Task<Phone> OpenAsync(BrowserFixture browser, string locale = "en-US")
+    public static async Task<Phone> OpenAsync(BrowserFixture browser, string locale = "en-US") =>
+        await OpenAsync(browser, await browser.NewContextAsync("Pixel 7", locale));
+
+    /// <summary>Opens the app in English on the device and colour scheme of the look; a tablet is driven like a phone.</summary>
+    public static async Task<Phone> OpenAsync(BrowserFixture browser, Look look) =>
+        await OpenAsync(browser, await browser.NewContextAsync(look.Device, "en-US", look.ColorScheme));
+
+    /// <summary>Saves what the screen shows as a PNG under <see cref="Screenshots.Directory"/>; nothing compares it.</summary>
+    public async Task SaveScreenshotAsync(string state, Look look) =>
+        await this.page.ScreenshotAsync(new()
+        {
+            Path = Screenshots.PathOf(state, look),
+            Animations = ScreenshotAnimations.Disabled,
+            Caret = ScreenshotCaret.Hide,
+        });
+
+    private static async Task<Phone> OpenAsync(BrowserFixture browser, IBrowserContext context)
     {
-        var context = await browser.NewContextAsync("Pixel 7", locale);
         var phone = new Phone(context, await context.NewPageAsync());
         await phone.page.GotoAsync(browser.Address.ToString());
         await phone.page.GetByTestId(TestIds.Outline).WaitForAsync();

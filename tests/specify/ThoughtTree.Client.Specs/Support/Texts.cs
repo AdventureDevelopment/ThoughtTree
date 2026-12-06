@@ -20,10 +20,15 @@ public static class Texts
     /// <summary>The English tutorial as the outline shows it on a first start, followed by the given lines.</summary>
     public static string TutorialFollowedBy(string lines)
     {
-        var tutorial = Tutorial.GetString("Tree", English)!.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries)
-            .Select(line => new OutlineTextLine(LevelOf(line), line.Trim(), false));
+        var tutorial = TutorialLines().Select(line => new OutlineTextLine(LevelOf(line), line.Trim(), false));
         return OutlineText.Of(tutorial) + "\n" + lines;
     }
+
+    /// <summary>The title of the tutorial's first lesson, the first item on a first start.</summary>
+    public static string TutorialWelcome => TutorialLines()[0].Trim();
+
+    private static string[] TutorialLines() =>
+        Tutorial.GetString("Tree", English)!.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
 
     /// <summary>The level of a line nested by leading pairs of spaces.</summary>
     public static int LevelOf(string line) => (line.Length - line.TrimStart().Length) / LevelIndent.Length;

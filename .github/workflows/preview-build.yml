@@ -4,6 +4,10 @@
 # that artifact as data and deploys it to the separate preview site. Pull requests from forks are not built
 # here and get no preview (the push gate still checks them).
 #
+# The app's preview also carries the screenshots of the UI specifications at /screenshots/index.html (ADR-094):
+# the specs tagged ADR-094 run here, and eng/deploy/add-screenshots.sh adds their images and one
+# page without script or inline style. A failing spec leaves the preview without them; the push gate checks the specs.
+#
 # Spike previews: a pull request that changes only one spike (spikes/<name>/, plus docs/spikes/) and holds an
 # executable spikes/<name>/preview-site.sh publishes the site that script builds instead of the app, so a spike can
 # be tried on the owner's phone and tablet. The script runs here, without credentials, like any pull request code;
@@ -65,6 +69,21 @@ jobs:
       - name: Publish the client app (policy hash filled in, ADR-045)
         if: steps.source.outputs.spike == ''
         run: eng/deploy/publish-client.sh "$RUNNER_TEMP/site"
+
+      - name: Save the screenshots of the UI specifications (ADR-064, ADR-094; the push gate checks the specs)
+        if: steps.source.outputs.spike == ''
+        continue-on-error: true
+        run: |
+          dotnet build ThoughtTree.slnx --configuration Release
+          eng/install-browsers.sh --with-deps
+          dotnet test ThoughtTree.slnx --no-build --configuration Release --filter "ADR=ADR-094"
+
+      - name: Add the screenshots to the preview site, at /screenshots/index.html
+        if: steps.source.outputs.spike == ''
+        run: |
+          for folder in tests/specify/*/bin/Release/*/screenshots; do
+            eng/deploy/add-screenshots.sh "$folder" "$RUNNER_TEMP/site/wwwroot"
+          done
 
       - name: Publish the spike's site (its own preview-site.sh, no credentials)
         if: steps.source.outputs.spike != ''
