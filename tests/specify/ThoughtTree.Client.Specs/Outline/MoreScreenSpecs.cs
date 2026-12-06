@@ -1,0 +1,113 @@
+using LambdaTale;
+using ThoughtTree.Client.Outline;
+using ThoughtTree.Client.Specs.Support;
+
+namespace ThoughtTree.Client.Specs.Outline;
+
+[Trait("Intent", "Specify")]
+[Trait("ADR", "ADR-013")]
+[Trait("ADR", "ADR-033")]
+[Trait("ADR", "ADR-064")]
+[Collection(SharedBrowser.Name)]
+public sealed class MoreScreenSpecs(BrowserFixture browser)
+{
+    [Scenario]
+    public void D_201_D_79_Collapse_all_in_More_leaves_only_the_top_level_lines_and_Expand_all_shows_every_line()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' and its child 'Draft' after the tutorial"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "  Draft");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps More and chooses Collapse all"
+            .x(async () =>
+            {
+                await phone.TapMoreAsync();
+                await phone.ChooseInMoreAsync(OutlineTexts.CollapseAll);
+            });
+
+        "Then only the top-level lines show, More is closed, and 'Ideas' shows '+1'"
+            .x(async () =>
+            {
+                await phone.ShouldShowAsync($"- {Texts.TutorialFirstLine}\n- Ideas");
+                await phone.ShouldShowMoreClosedAsync();
+                await phone.ShouldShowInsideCountAsync("Ideas", "+1");
+            });
+
+        "When the user taps More and chooses Expand all"
+            .x(async () =>
+            {
+                await phone.TapMoreAsync();
+                await phone.ChooseInMoreAsync(OutlineTexts.ExpandAll);
+            });
+
+        "Then every line shows again"
+            .x(async () =>
+            {
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n  - Draft"));
+                await phone.ShouldShowNoInsideCountAsync("Ideas");
+            });
+    }
+
+    [Scenario]
+    public void D_201_ADR_033_More_opens_by_keyboard_the_arrow_keys_move_between_its_entries_and_Escape_closes_it()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user tabs to More and presses Enter"
+            .x(async () =>
+            {
+                await phone.TabToControlAsync(OutlineTexts.More);
+                await phone.PressAsync("Enter");
+            });
+
+        "Then Collapse all has the focus"
+            .x(async () => await phone.ShouldFocusMenuEntryAsync(OutlineTexts.CollapseAll));
+
+        "When the user presses the down arrow key"
+            .x(async () => await phone.PressAsync("ArrowDown"));
+
+        "Then Expand all has the focus"
+            .x(async () => await phone.ShouldFocusMenuEntryAsync(OutlineTexts.ExpandAll));
+
+        "When the user presses Escape"
+            .x(async () => await phone.PressAsync("Escape"));
+
+        "Then More is closed and has the focus again"
+            .x(async () =>
+            {
+                await phone.ShouldShowMoreClosedAsync();
+                await phone.ShouldFocusMoreAsync();
+            });
+    }
+
+    [Scenario]
+    public void D_201_A_tap_outside_More_closes_it()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with More open"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.TapMoreAsync();
+                await phone.ShouldFocusMenuEntryAsync(OutlineTexts.CollapseAll);
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps outside More, on the first line of the tutorial"
+            .x(async () => await phone.TapThroughAsync(Texts.TutorialFirstLine));
+
+        "Then More is closed"
+            .x(async () => await phone.ShouldShowMoreClosedAsync());
+    }
+}

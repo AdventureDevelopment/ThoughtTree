@@ -1,1 +1,1 @@
-<button type="button" @attributes="this.Attributes" @onmousedown:preventDefault @onclick="this.OnClick">@this.ChildContent</button>
+<button type="button" @attributes="this.Attributes" @onmousedown:preventDefault @onclick="this.OnClick" @onclick:stopPropagation>@this.ChildContent</button>

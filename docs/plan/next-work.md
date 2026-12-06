@@ -20,7 +20,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   the specs the pull request changes first; on top of the second, a frame around the element under test (by test id).
 - **Announcements for indent, outdent and move** (owner, 2026-12-06): live-region announcements when a line is
   indented, outdented or moved.
-- **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7.
+- **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
 - **New lessons in an existing tutorial** (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
   release 1 fixes the stored formats; then the specs and the events.
@@ -82,8 +82,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   WebKit and Firefox in the push gate, the spec host's hooks to load a state and control time (needed from slice 2),
   the component rules in `Client.Rules`; the screenshots for pull requests are on the preview (ADR-094).
 - **The rest of the outline screen** (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
-  thin): capture 📥 and the inbox (D-4, D-52, ADR-066), Search, Undo and More in the bottom bar (D-52), the row's ⋯ and
-  item menu (D-53, D-58), expand and collapse arrows (D-71), dragging
+  thin): capture 📥 and the inbox (D-4, D-52, ADR-066), Search and Undo in the bottom bar and the rest of More (D-52, D-122), the row's ⋯ and
+  item menu (D-53, D-58), dragging
   (D-88, D-89), the hand setting (D-52); the keyboard path for moving a line once
   the owner decides it (open question 21 in `docs/ux-concept.md`, deferred 2026-12-05).
 - **Keyboard on the iPhone after Add here** (found in slice 1, 2026-12-05): Safari raises the keyboard only for a

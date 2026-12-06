@@ -11,4 +11,14 @@ public static class TestIds
     public const string Node = "node";
 
     public const string ItemTitle = "item-title";
+
+    public const string BranchArrow = "branch-arrow";
+
+    public const string BranchDot = "branch-dot";
+
+    public const string InsideCount = "inside-count";
+
+    public const string More = "more";
+
+    public const string MoreMenu = "more-menu";
 }

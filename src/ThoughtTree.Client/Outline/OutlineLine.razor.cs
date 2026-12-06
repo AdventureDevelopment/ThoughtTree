@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
@@ -9,6 +10,7 @@ public sealed partial class OutlineLine
 {
     private const string AriaTrue = "true";
     private const string AriaFalse = "false";
+    private const string InsideCountSign = "+";
 
     private ElementReference lineElement;
     private ElementReference titleInput;
@@ -38,13 +40,22 @@ public sealed partial class OutlineLine
 
     private bool HasChildren => this.Node.Children.Count > 0;
 
+    private bool IsCollapsed => this.Node.Branch is NodeBranch.Collapsed;
+
+    private string InsideCount => InsideCountSign + this.Node.Inside.Value.ToString(CultureInfo.InvariantCulture);
+
     private bool IsUntitled => this.Node.Title.IsEmpty();
 
     private string TitleId => $"title-{this.Node.Key}";
 
     private int TabIndex => this.Node.Key == this.Screen.TabStop ? 0 : -1;
 
-    private string? AriaExpanded => this.HasChildren ? AriaTrue : null;
+    private string? AriaExpanded => this.Node.Branch switch
+    {
+        NodeBranch.None => null,
+        NodeBranch.Expanded => AriaTrue,
+        NodeBranch.Collapsed => AriaFalse,
+    };
 
     private string AriaSelected => this.Node.State switch
     {
@@ -78,6 +89,8 @@ public sealed partial class OutlineLine
 
     private Task Tap() => this.Act(() => this.Screen.Tap(this.Node.Key));
 
+    private Task Toggle() => this.Act(() => this.Screen.Toggle(this.Node.Key));
+
     private Task Leave() => this.Act(() => this.Screen.Leave(this.Node.Key));
 
     private Task OnTyped(ChangeEventArgs typed) => this.Act(() => this.Screen.Type(new TitleText(typed.Value?.ToString() ?? "")));
@@ -99,10 +112,10 @@ public sealed partial class OutlineLine
                 this.Screen.SelectAbove();
                 break;
             case BrowsingKey.ArrowRight:
-                this.Screen.SelectFirstChild();
+                this.Screen.ExpandOrSelectFirstChild();
                 break;
             case BrowsingKey.ArrowLeft:
-                this.Screen.SelectParent();
+                this.Screen.CollapseOrSelectParent();
                 break;
             case BrowsingKey.Home:
                 this.Screen.SelectFirst();

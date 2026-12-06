@@ -14,4 +14,9 @@
   <data name="MoveUp" xml:space="preserve"><value>Nach oben</value></data>
   <data name="MoveDown" xml:space="preserve"><value>Nach unten</value></data>
   <data name="Done" xml:space="preserve"><value>Fertig</value></data>
+  <data name="Expand" xml:space="preserve"><value>Aufklappen</value></data>
+  <data name="Collapse" xml:space="preserve"><value>Zuklappen</value></data>
+  <data name="More" xml:space="preserve"><value>Mehr</value></data>
+  <data name="CollapseAll" xml:space="preserve"><value>Alle zuklappen</value></data>
+  <data name="ExpandAll" xml:space="preserve"><value>Alle aufklappen</value></data>
 </root>

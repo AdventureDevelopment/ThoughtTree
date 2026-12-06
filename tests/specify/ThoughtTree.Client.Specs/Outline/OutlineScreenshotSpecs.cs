@@ -98,4 +98,36 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("outline-editing-long-title"));
     }
+
+    [Scenario]
+    public void D_46_D_71_D_201_Collapsed_lines_and_More_open_are_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
+    {
+        EveryLook screens = default!;
+
+        "Given the app open on phone and tablet, in light and dark, with 'Ideas' and its children 'Draft' and 'Sketch' after the tutorial"
+            .x(async () =>
+            {
+                screens = await EveryLook.OpenAsync(browser);
+                await screens.DoAsync(phone => phone.WriteAsync("Ideas", "  Draft", "  Sketch"));
+            })
+            .Teardown(async () => await screens.CloseAsync());
+
+        "When the user chooses Collapse all in More and then taps More again"
+            .x(async () => await screens.DoAsync(async phone =>
+            {
+                await phone.TapMoreAsync();
+                await phone.ChooseInMoreAsync(OutlineTexts.CollapseAll);
+                await phone.TapMoreAsync();
+            }));
+
+        "Then 'Ideas' shows '+2' and More offers Collapse all with the focus"
+            .x(async () => await screens.DoAsync(async phone =>
+            {
+                await phone.ShouldShowInsideCountAsync("Ideas", "+2");
+                await phone.ShouldFocusMenuEntryAsync(OutlineTexts.CollapseAll);
+            }));
+
+        "And each screen is saved as a screenshot"
+            .x(async () => await screens.SaveScreenshotsAsync("outline-collapsed-more"));
+    }
 }
