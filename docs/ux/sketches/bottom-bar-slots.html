@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bottom bar slots</title>
+</head>
+<body>
+<!-- Variant sketch for the work item "Bottom bar" (owner, 2026-12-06). Decisions D-52, D-54, D-200 (variants A1, B1, C2 chosen; refined by the owner on 2026-12-06: Add here and ✓ stand apart at the right edge, bar height and the ＋ size by token). Where this sketch and docs/ux-concept.md differ, the concept wins. -->
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: three groups of phone frames (wrapping), Paper theme; each frame is 360 px wide, a common small phone */
+:root{--bg:#efece6;--fg:#2a2520;--muted:#6d645a;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--t-bg:#f7f3ec;--t-card:#fffdf8;--t-text:#2a2520;--t-muted:#6d645a;--t-line:#e9e1d4;--t-accent:#9a5e28;--t-sel:#f3e7d5;--kb:#d9d3c9;--mark:#c0392b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171512;--fg:#ece5da;--muted:#a89e90;
+--t-bg:#1c1915;--t-card:#23201b;--t-text:#ece5da;--t-muted:#a89e90;--t-line:#363029;--t-accent:#e3a35f;--t-sel:#3b2e1e;--kb:#2e2a25;--mark:#ff7b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171512;--fg:#ece5da;--muted:#a89e90;
+--t-bg:#1c1915;--t-card:#23201b;--t-text:#ece5da;--t-muted:#a89e90;--t-line:#363029;--t-accent:#e3a35f;--t-sel:#3b2e1e;--kb:#2e2a25;--mark:#ff7b6b;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--font);padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:20px;margin:0 0 4px;text-wrap:balance}
+h2{font-size:17px;margin:28px 0 4px}
+.lead{margin:0 0 12px;color:var(--muted);max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:24px}
+.col{flex:0 1 360px;min-width:0}
+.col h3{font-size:15px;margin:0 0 8px}
+.col p{font-size:13px;color:var(--muted);margin:8px 0 0}
+.ph{position:relative;width:100%;max-width:360px;height:300px;border-radius:20px;overflow:hidden;background:var(--t-bg);color:var(--t-text);border:1px solid var(--t-line);display:flex;flex-direction:column;font-size:15px}
+.ph.tall{height:420px}
+.list{flex:1;background:var(--t-card);overflow:hidden}
+.n{padding:10px 14px;border-bottom:1px solid var(--t-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel{background:var(--t-sel)}
+.room{height:150px;display:flex;align-items:center;justify-content:center;color:var(--t-muted);font-size:12px;border:1px dashed var(--t-line);margin:8px}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;height:60px;border-top:1px solid var(--t-line);background:var(--t-bg)}
+.bar.now{display:flex;justify-content:flex-end;padding-inline:4px}
+.b{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:19px;color:var(--t-muted);min-width:44px;padding-inline:12px}
+.b small{font-size:11px}
+.b.off{opacity:.35}
+.slot{height:44px;margin:0 6px;border:1px dashed var(--t-line);border-radius:8px}
+.tb{display:flex;align-items:center;height:52px;padding-inline:4px;border-top:1px solid var(--t-line);background:var(--t-bg)}
+.tb span{min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:var(--t-text);font-size:19px}
+.tb.now{gap:4px}
+.tb.now .sp{flex:1}
+.tb.even{justify-content:space-between}
+.tb.ten{display:grid;grid-template-columns:repeat(10,1fr);padding-inline:0}
+.tb.ten span{min-width:0}
+.tb .empty{border:1px dashed var(--t-line);height:36px;margin:0 2px}
+.tb .gap{border:0}
+.kb{height:110px;background:var(--kb);display:flex;align-items:center;justify-content:center;color:var(--t-muted);font-size:13px}
+.note{color:var(--mark)}
+</style>
+
+<h1>Bottom bar: slots, the end of the outline, toolbar spacing</h1>
+<p class="lead">Three questions for the work item "Bottom bar" (owner, 2026-12-06). Each group shows the options and, last, how it looks now. Dashed boxes mark reserved places; they are drawn only in this sketch, not in the app. Frames are 360 px wide; a button is 44 px (the touch target).</p>
+
+<h2>A · Reserved slots in the bottom bar (D-52)</h2>
+<p class="lead">D-52 orders four actions by reach: ⋯ More, ↩ Undo, 🔍 Search, ＋ Add here (nearest). Only Add here exists so far.</p>
+<div class="row">
+<div class="col"><h3>A1 · Four slots, three left empty</h3>
+<div class="ph"><div class="list"><div class="n">Ideas</div><div class="n sel">Reading</div><div class="n">Travel</div></div>
+<div class="bar"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="b"><span>＋</span><small>Add here</small></div></div></div>
+<p>Add here sits in its final place and width; the bar looks the same when the others arrive, they only fill the empty places.</p></div>
+
+<div class="col"><h3>A2 · Four slots, the coming actions shown faded</h3>
+<div class="ph"><div class="list"><div class="n">Ideas</div><div class="n sel">Reading</div><div class="n">Travel</div></div>
+<div class="bar"><div class="b off"><span>⋯</span><small>More</small></div><div class="b off"><span>↩</span><small>Undo</small></div><div class="b off"><span>🔍</span><small>Search</small></div><div class="b"><span>＋</span><small>Add here</small></div></div></div>
+<p>Shows the final bar at once; three buttons do nothing yet, which a tester may tap and report.</p></div>
+
+<div class="col"><h3>A3 · Now</h3>
+<div class="ph"><div class="list"><div class="n">Ideas</div><div class="n sel">Reading</div><div class="n">Travel</div></div>
+<div class="bar now"><div class="b"><span>＋</span><small>Add here</small></div></div></div>
+<p>Add here at the end, narrower than a quarter; it shifts a little when the other three arrive.</p></div>
+</div>
+
+<h2>B · Slots and spacing of the editing toolbar (D-54, D-75)</h2>
+<p class="lead">D-54 orders: ↩ ↪ (text undo, redo), ⇤ ⇥, ↑ ↓, ##, @@, then ✓ at the thumb's end. Built so far: ⇤ ⇥ ↑ ↓ and ✓. <span class="note">All ten at 44 px need 440 px; a 360 px phone has 36 px per button (D-54's list is marked as an assumption).</span></p>
+<div class="row">
+<div class="col"><h3>B1 · Ten slots in D-54's order, coming ones left empty</h3>
+<div class="ph"><div class="list"><div class="n">Ideas</div><div class="n sel">Reading|</div></div>
+<div class="tb ten"><span class="empty"></span><span class="empty"></span><span>⇤</span><span>⇥</span><span>↑</span><span>↓</span><span class="empty"></span><span class="empty"></span><span class="gap"></span><span>✓</span></div>
+<div class="kb">keyboard</div></div>
+<p>Buttons never move when the others arrive; each button is 36 px wide on this phone, below the 44 px touch target.</p></div>
+
+<div class="col"><h3>B2 · The built buttons spread over the width</h3>
+<div class="ph"><div class="list"><div class="n">Ideas</div><div class="n sel">Reading|</div></div>
+<div class="tb even"><span>⇤</span><span>⇥</span><span>↑</span><span>↓</span><span>✓</span></div>
+<div class="kb">keyboard</div></div>
+<p>No empty space, wide gaps for the thumb; the buttons move closer together when ↩ ↪ ## @@ arrive.</p></div>
+
+<div class="col"><h3>B3 · Now</h3>
+<div class="ph"><div class="list"><div class="n">Ideas</div><div class="n sel">Reading|</div></div>
+<div class="tb now"><span>⇤</span><span>⇥</span><span>↑</span><span>↓</span><span class="sp"></span><span>✓</span></div>
+<div class="kb">keyboard</div></div>
+<p>Buttons close together at the start, an empty stretch, ✓ at the thumb's end (as in the D-54 sketch).</p></div>
+</div>
+
+<h2>C · Empty space at the end of the outline</h2>
+<p class="lead">If "the empty space at the end" means the stretch inside the editing toolbar, group B answers it. If it means the end of the outline:</p>
+<div class="row">
+<div class="col"><h3>C1 · Room after the last line</h3>
+<div class="ph tall"><div class="list"><div class="n">Ideas</div><div class="n">Reading</div><div class="n sel">Travel</div><div class="room">empty room, for example half a screen</div></div>
+<div class="bar"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="b"><span>＋</span><small>Add here</small></div></div></div>
+<p>The last line can be scrolled up to the middle, away from the bar, the keyboard and the coming 📥 button; a tap in the room does nothing.</p></div>
+
+<div class="col"><h3>C2 · Now</h3>
+<div class="ph tall"><div class="list"><div class="n">Ideas</div><div class="n">Reading</div><div class="n sel">Travel</div></div>
+<div class="bar"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="b"><span>＋</span><small>Add here</small></div></div></div>
+<p>In a long tree the last line rests on the bar; with the keyboard up it is the line nearest the toolbar.</p></div>
+</div>
+</body>
+</html>

@@ -10,8 +10,6 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
-- **Bottom bar** (owner, 2026-12-06): reserved slots, the empty space at the end and the spacing of the editing
-  toolbar (D-52, D-54).
 - **Buttons for a selected line** (owner, 2026-12-06; card for the owner): outdent, indent, move up and move down also
   while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
   bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
@@ -20,6 +18,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   the specs the pull request changes first; on top of the second, a frame around the element under test (by test id).
 - **Announcements for indent, outdent and move** (owner, 2026-12-06): live-region announcements when a line is
   indented, outdented or moved.
+- **The full editing toolbar on small phones** (owner, 2026-12-06; D-200, card for the owner): D-54's nine slots
+  left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
+  before ↩ ↪ `##` `@@` fill their slots.
 - **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7.
 - **New lessons in an existing tutorial** (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before

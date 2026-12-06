@@ -12,8 +12,10 @@ public static class Texts
     private static readonly ResourceManager Outline = new(typeof(OutlineTexts));
     private static readonly ResourceManager Tutorial = new(typeof(TutorialTexts));
 
-    public static string Of(string key) =>
-        Outline.GetString(key, English) ?? throw new KeyNotFoundException(key);
+    public static string Of(string key) => In(English, key);
+
+    public static string In(CultureInfo language, string key) =>
+        Outline.GetString(key, language) ?? throw new KeyNotFoundException(key);
 
     public static string TutorialFollowedBy(string lines) => OutlineText.Of(LinesOf(TutorialTree().TopLevelItems, 0)) + "\n" + lines;
 

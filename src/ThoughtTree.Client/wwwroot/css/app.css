@@ -1,3 +1,19 @@
+:root {
+    --bar-height: var(--touch-target);
+}
+
+@media (orientation: landscape) and (max-height: 30rem) {
+    :root {
+        --bar-height: var(--touch-target-compact);
+    }
+}
+
+@media (pointer: fine) and (min-width: 48rem) {
+    :root {
+        --bar-height: var(--touch-target-compact);
+    }
+}
+
 #blazor-error-ui {
     display: none;
 }
@@ -153,34 +169,43 @@ button {
 .bottom-bar,
 .editing-toolbar {
     display: flex;
-    align-items: center;
-    gap: var(--space-small);
-    padding: var(--space-small);
-    padding-block-end: max(var(--space-small), env(safe-area-inset-bottom));
+    padding-inline: var(--space-small);
+    padding-block: 0 env(safe-area-inset-bottom);
     border-block-start: var(--divider-width) solid var(--divider);
     background: var(--surface);
 }
 
-.bottom-bar {
-    justify-content: flex-end;
+.bottom-bar > *,
+.editing-toolbar > * {
+    flex: 1 1 0;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: var(--bar-height);
+}
+
+.bottom-bar > :last-child,
+.editing-toolbar > :last-child {
+    flex: none;
+    min-inline-size: var(--touch-target);
 }
 
 .bar-action {
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-width: var(--touch-target);
-    min-height: var(--touch-target);
+    justify-content: center;
+    padding-block: 0;
     padding-inline: var(--space);
     border: 0;
     background: transparent;
     color: var(--text-muted);
     font: inherit;
+    line-height: var(--line-height-compact);
     cursor: pointer;
 }
 
 .bar-symbol {
-    font-size: var(--text-size-symbol);
+    font-size: var(--text-size-symbol-large);
 }
 
 .bar-label {
@@ -188,8 +213,7 @@ button {
 }
 
 .tool {
-    min-width: var(--touch-target);
-    min-height: var(--touch-target);
+    padding: 0;
     border: 0;
     border-radius: var(--radius);
     background: transparent;
@@ -197,8 +221,4 @@ button {
     font: inherit;
     font-size: var(--text-size-symbol);
     cursor: pointer;
-}
-
-.toolbar-gap {
-    flex: 1;
 }
