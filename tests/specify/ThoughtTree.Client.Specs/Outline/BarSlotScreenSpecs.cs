@@ -18,6 +18,8 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
 
     private const double LargeSymbol = 24;
 
+    private const string MutedText = "--text-muted";
+
     [Scenario]
     public void D_200_D_52_The_bottom_bar_keeps_three_equal_slots_then_Add_here_nearest_the_thumb()
     {
@@ -401,6 +403,32 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
 
         "And every button of the editing toolbar is at least 24 by 24 pixels"
             .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.EditingToolbar, SmallestTouchTarget));
+    }
+
+    [Scenario]
+    public void D_200_On_a_phone_in_light_mode_the_toolbar_icons_take_the_muted_text_colour_at_3_to_1_against_the_bar() =>
+        this.ToolbarIconsAreMuted(Look.PhoneLight);
+
+    [Scenario]
+    public void D_200_On_a_phone_in_dark_mode_the_toolbar_icons_take_the_muted_text_colour_at_3_to_1_against_the_bar() =>
+        this.ToolbarIconsAreMuted(Look.PhoneDark);
+
+    private void ToolbarIconsAreMuted(Look look)
+    {
+        Phone phone = default!;
+
+        $"Given the app open in the look '{look.Name}'"
+            .x(async () => phone = await Phone.OpenAsync(browser, look))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps Add here"
+            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
+
+        "Then every icon of the editing toolbar, Done included, is drawn in the muted text colour, at least 3 to 1 against the bar"
+            .x(async () => await phone.EveryBarIconShouldBeDrawnInAsync(TestIds.EditingToolbar, MutedText));
+
+        "And every icon of the editing toolbar keeps the size and line weight of the plus of Add here"
+            .x(async () => await phone.EveryBarIconShouldHaveTheTokenSizeAndLineWeightOnOneMiddleAsync(TestIds.EditingToolbar));
     }
 
     private void EveryBarIconHasOneSizeAndLineWeight(string device, string locale)

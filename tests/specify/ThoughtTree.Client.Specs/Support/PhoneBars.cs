@@ -19,6 +19,8 @@ public sealed partial class Phone
 
     private const double SameWidth = 0.5;
 
+    private const double NonTextContrast = 3;
+
     public static string FreeFor(ReservedFor action) => $"free for {action}";
 
     public static string Holding(string textKey) => Texts.Of(textKey);
@@ -92,6 +94,16 @@ public sealed partial class Phone
         icons.ShouldAllBe(icon => Math.Abs(icon.Middle - icons[0].Middle) < SubPixel);
     }
 
+    public async Task EveryBarIconShouldBeDrawnInAsync(string bar, string colourToken)
+    {
+        var colours = await this.page.EvaluateAsync<IconColours>(
+            OutlinePageScripts.IconColoursOfBar,
+            new { bar, symbolId = TestIds.BarSymbol, colourToken });
+        colours.Icons.ShouldNotBeEmpty();
+        colours.Icons.ShouldAllBe(icon => icon.SequenceEqual(colours.Token));
+        Contrast.Between(colours.Token, colours.Bar).ShouldBeGreaterThanOrEqualTo(NonTextContrast);
+    }
+
     public async Task AddHereLabelShouldStayOnOneLineAndWholeAsync()
     {
         var label = await this.page.EvaluateAsync<JsonElement>(
@@ -129,5 +141,14 @@ public sealed partial class Phone
         public double TokenSize { get; init; }
 
         public double TokenStroke { get; init; }
+    }
+
+    private sealed record IconColours
+    {
+        public double[] Token { get; init; } = [];
+
+        public double[] Bar { get; init; } = [];
+
+        public double[][] Icons { get; init; } = [];
     }
 }

@@ -197,6 +197,23 @@ internal static class OutlinePageScripts
         })
         """;
 
+    public const string IconColoursOfBar = """
+        ({ bar, symbolId, colourToken }) => {
+            const shown = document.querySelector(`[data-testid="${bar}"]`);
+            const channels = colour => colour.match(/[\d.]+/g).slice(0, 3).map(Number);
+            const probe = document.createElement('div');
+            probe.style.color = `var(${colourToken})`;
+            document.body.append(probe);
+            const token = channels(getComputedStyle(probe).color);
+            probe.remove();
+            return {
+                token,
+                bar: channels(getComputedStyle(shown).backgroundColor),
+                icons: [...shown.querySelectorAll(`svg[data-testid="${symbolId}"]`)].map(symbol => channels(getComputedStyle(symbol).stroke)),
+            };
+        }
+        """;
+
     public const string LabelInItsBar = """
         ({ labelId, bars }) => {
             const label = document.querySelector(`[data-testid="${labelId}"]`);
