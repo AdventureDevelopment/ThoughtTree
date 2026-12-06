@@ -197,6 +197,25 @@ internal static class OutlinePageScripts
         })
         """;
 
+    public const string StemOfText = """
+        textId => {
+            const style = getComputedStyle(document.querySelector(`[data-testid="${textId}"]`));
+            const magnified = 320;
+            const canvas = document.createElement('canvas');
+            canvas.width = magnified;
+            canvas.height = magnified;
+            const drawing = canvas.getContext('2d');
+            drawing.font = `${style.fontWeight} ${magnified}px ${style.fontFamily}`;
+            drawing.fillText('l', magnified / 4, magnified * 0.9);
+            const row = drawing.getImageData(0, magnified / 2, magnified, 1).data;
+            let ink = 0;
+            for (let pixel = 3; pixel < row.length; pixel += 4) {
+                ink += row[pixel] / 255;
+            }
+            return ink / magnified * parseFloat(style.fontSize);
+        }
+        """;
+
     public const string IconColoursOfBar = """
         ({ bar, symbolId, colourToken }) => {
             const shown = document.querySelector(`[data-testid="${bar}"]`);

@@ -13,7 +13,7 @@ public sealed partial class Phone
 
     public const string SmallestPhone = "iPhone SE";
 
-    private const double ThinnestIconLine = 2;
+    private const double QuarterPixel = 0.25;
 
     private const string NarrowPhoneInLandscape = "Galaxy S8 landscape";
 
@@ -80,7 +80,7 @@ public sealed partial class Phone
     {
         var symbol = await this.AddHereSymbolAsync();
         symbol.GetProperty("size").GetDouble().ShouldBeGreaterThanOrEqualTo(symbol.GetProperty("tokenSize").GetDouble() - SubPixel);
-        symbol.GetProperty("stroke").GetDouble().ShouldBeGreaterThanOrEqualTo(ThinnestIconLine);
+        symbol.GetProperty("stroke").GetDouble().ShouldBe(await this.StemOfTitleTextAsync(), QuarterPixel);
         symbol.GetProperty("isInside").GetBoolean().ShouldBeTrue();
     }
 
@@ -90,7 +90,8 @@ public sealed partial class Phone
         icons.ShouldNotBeEmpty();
         icons.ShouldAllBe(icon => icon.IsIcon);
         icons.ShouldAllBe(icon => Math.Abs(icon.Width - icon.TokenSize) < SubPixel && Math.Abs(icon.Height - icon.TokenSize) < SubPixel);
-        icons.ShouldAllBe(icon => Math.Abs(icon.Stroke - icon.TokenStroke) < SubPixel && icon.Stroke >= ThinnestIconLine);
+        var stem = await this.StemOfTitleTextAsync();
+        icons.ShouldAllBe(icon => Math.Abs(icon.Stroke - icon.TokenStroke) < SubPixel && Math.Abs(icon.Stroke - stem) <= QuarterPixel);
         icons.ShouldAllBe(icon => Math.Abs(icon.Middle - icons[0].Middle) < SubPixel);
     }
 
@@ -119,6 +120,9 @@ public sealed partial class Phone
         buttons.ShouldNotBeEmpty();
         buttons.ShouldAllBe(button => button.GetProperty("width").GetDouble() >= pixels && button.GetProperty("height").GetDouble() >= pixels);
     }
+
+    private async Task<double> StemOfTitleTextAsync() =>
+        await this.page.EvaluateAsync<double>(OutlinePageScripts.StemOfText, TestIds.ItemTitle);
 
     private async Task<JsonElement> AddHereSymbolAsync() =>
         await this.page.EvaluateAsync<JsonElement>(OutlinePageScripts.SymbolInItsButton, TestIds.BarSymbol);

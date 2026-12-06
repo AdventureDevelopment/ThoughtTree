@@ -439,13 +439,13 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .x(async () => phone = await Phone.OpenOnAsync(browser, device, locale))
             .Teardown(async () => await phone.CloseAsync());
 
-        "Then the plus of Add here is an icon of the large symbol size and the icon line weight"
+        "Then the plus of Add here is an icon of the large symbol size, its lines as thick as the stem of the title text"
             .x(async () => await phone.EveryBarIconShouldHaveTheTokenSizeAndLineWeightOnOneMiddleAsync(TestIds.BottomBar));
 
         "When the user taps Add here"
             .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
 
-        "Then every button of the editing toolbar shows an icon of the same size and line weight, centred on one line"
+        "Then every button of the editing toolbar shows an icon of the same size, its lines as thick as the stem of the title text, centred on one line"
             .x(async () => await phone.EveryBarIconShouldHaveTheTokenSizeAndLineWeightOnOneMiddleAsync(TestIds.EditingToolbar));
     }
 
@@ -469,7 +469,7 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .x(async () => phone = await Phone.OpenWithTextSizeAsync(browser, device, Phone.German, textSizePercent))
             .Teardown(async () => await phone.CloseAsync());
 
-        "Then the plus of Add here is drawn as an icon at least as large as the large symbol size, with lines at least 2 pixels thick, inside its button"
+        "Then the plus of Add here is drawn as an icon at least as large as the large symbol size, with lines as thick as the stem of the title text, inside its button"
             .x(async () => await phone.AddHereSymbolShouldBeAnIconOfItsTokenSizeAsync());
     }
 }
