@@ -84,6 +84,25 @@ public sealed class AddingItemsSpecs
     }
 
     [Scenario]
+    public void D_91_D_93_Enter_after_editing_a_line_leaves_no_other_line_selected_than_the_new_one()
+    {
+        var device = new Device();
+
+        "Given the items 'Ideas' and 'Reading', with 'Ideas' being edited"
+            .x(() => device.Write("Ideas", "Reading").Edit("Ideas"));
+
+        "When the user presses Enter"
+            .x(() => device.Enter());
+
+        "Then the empty new line below 'Ideas' is being edited and no other line is selected"
+            .x(() =>
+            {
+                device.Outline.ShouldBe("- Ideas\n- |\n- Reading");
+                device.Selected.ShouldBeNull();
+            });
+    }
+
+    [Scenario]
     public void D_100_An_empty_new_line_is_not_saved_and_disappears()
     {
         var device = new Device();

@@ -61,6 +61,30 @@ public sealed class Phone
         }
         """;
 
+    private const string MarkedAsSelectedScript = """
+        () => {
+            const untinted = 'rgba(0, 0, 0, 0)';
+            const titleOf = line => {
+                const title = line.querySelector('[data-testid="item-title"]');
+                return title.tagName === 'TEXTAREA' ? title.value : title.textContent.trim();
+            };
+            const lines = [...document.querySelectorAll('[data-testid="item-line"]')];
+            return {
+                selected: [...document.querySelectorAll('[data-testid="item"][aria-selected="true"]')]
+                    .map(item => titleOf(item.querySelector('[data-testid="item-line"]'))),
+                tinted: lines.filter(line => getComputedStyle(line).backgroundColor !== untinted).map(titleOf),
+            };
+        }
+        """;
+
+    private const string MarksOfLineScript = """
+        title => {
+            const found = [...document.querySelectorAll('[data-testid="item-title"]')].find(element => element.textContent.trim() === title);
+            const style = getComputedStyle(found.closest('[data-testid="item-line"]'));
+            return [style.outlineStyle, style.borderTopStyle, style.borderInlineStartStyle, style.borderInlineEndStyle];
+        }
+        """;
+
     private const string LinesOfTitleScript = """
         title => {
             const found = [...document.querySelectorAll('[data-testid="item-title"]')]
@@ -182,6 +206,18 @@ public sealed class Phone
     public async Task TitlesShouldHaveNoLineBreakAsync() =>
         (await this.page.EvaluateAsync<string[]>(TitlesWithLineBreakScript)).ShouldBeEmpty();
 
+    public async Task ShouldMarkOnlyAsSelectedAsync(string title)
+    {
+        var onlyThisLine = $"selected: {title}; tinted: {title}";
+        (await this.LookUntilAsync(this.MarkedAsSelectedAsync, onlyThisLine)).ShouldBe(onlyThisLine);
+    }
+
+    public async Task SelectedLineShouldShowOnlyItsTintAsync(string title)
+    {
+        (await this.page.EvaluateAsync<string[]>(MarksOfLineScript, title)).ShouldAllBe(mark => mark == NoStyle);
+        await this.ShouldMarkOnlyAsSelectedAsync(title);
+    }
+
     public async Task TreeNameShouldBeAsync(string name) =>
         await Assertions.Expect(this.page.GetByTestId(TestIds.TreeName)).ToHaveTextAsync(name);
 
@@ -215,6 +251,13 @@ public sealed class Phone
     {
         await this.context.CloseAsync();
         this.errors.ShouldBeEmpty();
+    }
+
+    private async Task<string> MarkedAsSelectedAsync()
+    {
+        var marked = await this.page.EvaluateAsync<JsonElement>(MarkedAsSelectedScript);
+        string TitlesOf(string mark) => string.Join(", ", marked.GetProperty(mark).EnumerateArray().Select(title => title.GetString()));
+        return $"selected: {TitlesOf("selected")}; tinted: {TitlesOf("tinted")}";
     }
 
     private async Task<T> LookUntilAsync<T>(Func<Task<T>> look, T wanted)
