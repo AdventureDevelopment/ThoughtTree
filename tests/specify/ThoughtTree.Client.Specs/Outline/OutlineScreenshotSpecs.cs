@@ -1,0 +1,81 @@
+using LambdaTale;
+using ThoughtTree.Client.Outline;
+using ThoughtTree.Client.Specs.Support;
+
+namespace ThoughtTree.Client.Specs.Outline;
+
+[Trait("Intent", "Specify")]
+[Trait("ADR", "ADR-064")]
+[Collection(SharedBrowser.Name)]
+public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
+{
+    [Scenario]
+    public void D_46_D_69_The_outline_with_the_tutorial_is_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
+    {
+        EveryLook screens = default!;
+
+        "When the app starts for the first time on phone and tablet, in light and dark"
+            .x(async () => screens = await EveryLook.OpenAsync(browser))
+            .Teardown(async () => await screens.CloseAsync());
+
+        "Then each outline starts with the tutorial's welcome"
+            .x(async () => await screens.DoAsync(phone => phone.FirstItemShouldBeAsync("👋 Welcome")));
+
+        "And each screen is saved as a screenshot"
+            .x(async () => await screens.SaveScreenshotsAsync("outline-tutorial"));
+    }
+
+    [Scenario]
+    public void D_46_D_91_A_selected_row_is_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
+    {
+        EveryLook screens = default!;
+
+        "Given the app open on phone and tablet, in light and dark, with the items 'Ideas' and 'Reading' after the tutorial"
+            .x(async () =>
+            {
+                screens = await EveryLook.OpenAsync(browser);
+                await screens.DoAsync(phone => phone.WriteAsync("Ideas", "Reading"));
+            })
+            .Teardown(async () => await screens.CloseAsync());
+
+        "When the user taps 'Ideas'"
+            .x(async () => await screens.DoAsync(phone => phone.TapAsync("Ideas")));
+
+        "Then 'Ideas' is selected"
+            .x(async () => await screens.DoAsync(phone => phone.ShouldSelectAndFocusAsync("Ideas")));
+
+        "And each screen is saved as a screenshot"
+            .x(async () => await screens.SaveScreenshotsAsync("outline-selected"));
+    }
+
+    [Scenario]
+    public void D_46_D_54_A_row_being_edited_with_the_editing_toolbar_is_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
+    {
+        EveryLook screens = default!;
+
+        "Given the app open on phone and tablet, in light and dark, with the items 'Ideas' and 'Reading' after the tutorial"
+            .x(async () =>
+            {
+                screens = await EveryLook.OpenAsync(browser);
+                await screens.DoAsync(phone => phone.WriteAsync("Ideas", "Reading"));
+            })
+            .Teardown(async () => await screens.CloseAsync());
+
+        "When the user taps 'Ideas' twice"
+            .x(async () => await screens.DoAsync(async phone =>
+            {
+                await phone.TapAsync("Ideas");
+                await phone.TapAsync("Ideas");
+            }));
+
+        "Then the title of 'Ideas' is being edited and the editing toolbar offers Done"
+            .x(async () => await screens.DoAsync(async phone =>
+            {
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas|\n- Reading"));
+                await phone.ShouldOfferAsync(OutlineTexts.Done);
+            }));
+
+        "And each screen is saved as a screenshot"
+            .x(async () => await screens.SaveScreenshotsAsync("outline-editing"));
+    }
+}
