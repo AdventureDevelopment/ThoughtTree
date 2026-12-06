@@ -18,6 +18,12 @@ public sealed partial class Phone
     public static async Task<Phone> OpenNarrowAsync(BrowserFixture browser) =>
         await OpenAsync(browser, await browser.NewContextAsync(NarrowPhone, "en-US"));
 
+    public static async Task<Phone> OpenTabletAsync(BrowserFixture browser) =>
+        await OpenAsync(browser, await browser.NewContextAsync(Look.TabletInLandscape, "en-US"));
+
+    public async Task BarShouldBeAtMostAsync(string bar, double pixels) =>
+        (await this.page.GetByTestId(bar).BoundingBoxAsync())!.Height.ShouldBeLessThanOrEqualTo((float)(pixels + SubPixel));
+
     public async Task BarShouldShowEqualSlotsAsync(string bar, params string[] slots)
     {
         var shown = await this.SlotsOfAsync(bar);
