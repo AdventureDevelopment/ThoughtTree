@@ -145,7 +145,7 @@ button {
     outline: none;
 }
 
-.line:focus-visible > .row,
+.line:focus-visible > .row:not(.selected),
 .tool:focus-visible,
 .bar-action:focus-visible {
     outline: var(--focus-width) solid var(--accent);

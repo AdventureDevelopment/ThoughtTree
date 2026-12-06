@@ -32,6 +32,28 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_91_A_line_selected_by_keyboard_shows_only_its_tint_and_no_border()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial and the items 'Ideas' and 'Reading', with 'Ideas' selected"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "Reading");
+                await phone.TapAsync("Ideas");
+                await phone.ShouldSelectAndFocusAsync("Ideas");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses the down arrow"
+            .x(async () => await phone.PressAsync("ArrowDown"));
+
+        "Then the line of 'Reading' shows only its tint, with no border around it"
+            .x(async () => await phone.SelectedLineShouldShowOnlyItsTintAsync("Reading"));
+    }
+
+    [Scenario]
     public void D_94_ADR_033_Escape_gives_the_focus_back_to_the_line_that_was_edited()
     {
         Phone phone = default!;
