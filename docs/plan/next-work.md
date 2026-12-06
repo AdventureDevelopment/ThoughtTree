@@ -6,7 +6,9 @@ decisions in `docs/architecture.md` section 9. When an item is done, remove it; 
 (AGENTS.md section 4).
 
 The UI slice comes first (owner, 2026-12-05/06): one pull request per item from `main`, at most two writing jobs at a time,
-read-only jobs at any time (owner, 2026-12-06).
+read-only jobs at any time (owner, 2026-12-06). The three preview slots of the Free plan limit the work in progress:
+at most three open pull requests with a preview; a job starts only when a slot is free by the time it pushes; merging
+frees a slot, starting does not (owner, 2026-12-06).
 
 1. **Tutorial review** (owner, 2026-12-06): a card with a proposed outline of the tutorial: the order of D-143, the why
    of D-138, the prototype, a structure that shows what it teaches, and how hidden lessons appear.

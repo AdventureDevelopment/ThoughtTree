@@ -6,7 +6,10 @@ You are the coordinator for this repository and branch. Keep your own context sm
 test output yourself.
 
 Read docs/plan/next-work.md and take its first item. Start one worker session for it (create_session) on this repository
-and branch, same permission mode as yours, never plan mode. One worker at a time. Tell the worker: read AGENTS.md and the
+and branch, same permission mode as yours, never plan mode. One worker at a time. Before starting a worker that
+will push a pull request, count the open pull requests with a preview: at most three (the Free plan's preview slots;
+owner, 2026-12-06); start it only if a slot is free by the time it pushes, since merging frees a slot, starting does
+not. Tell the worker: read AGENTS.md and the
 files the item names; work spec first with the refactoring step; commit and push; remove the item from
 docs/plan/next-work.md and add anything new it found; if it needs a decision from me (stored, irreversible, ADR, spec or
 reference model change), push the safe work done so far, keep the item in docs/plan/next-work.md marked as waiting for
