@@ -1,10 +1,10 @@
 # ADR-094: The screenshots of the UI specifications are shown on the pull request's preview
 
-id: ADR-094 · status: Proposed · kind: constraint
+id: ADR-094 · status: Accepted · kind: constraint
 
 applies_to: `tests/specify/**`, `.github/workflows/preview-build.yml`, `.github/pull_request_template.md`, `eng/deploy/**`
 
-Amends ADR-064 (screenshots attached to every pull request that changes UI) and ADR-093 (the preview link stands in for them); owner decision 2026-12-06 (option B of the coordinator's card on the branch `ui-spec-screenshots`).
+Amends ADR-064 (screenshots attached to every pull request that changes UI) and ADR-093 (the preview link stands in for them); owner decision 2026-12-06 (option B of the coordinator's card on the branch `ui-spec-screenshots`), accepted by the owner 2026-12-06.
 
 - **MUST** generate the screenshots of ADR-064 (phone and tablet, light and dark) from the UI specifications, in the screen states the owner names (2026-12-06: the outline with the tutorial, a selected row, a row being edited with the editing toolbar)
 - **MUST** put them onto the pull request's preview site at `/screenshots/index.html`, one page that shows all of them; for ADR-064, "screenshots attached" means the link to that page in the pull request
