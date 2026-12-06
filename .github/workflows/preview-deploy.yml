@@ -9,6 +9,9 @@
 # Removal runs when preview-closed.yml (no credentials) finishes for a closed pull request, and nightly or by hand
 # as a fallback. It takes no input from the triggering run: it asks the GitHub API for the state of every preview's
 # pull request, so a run started by any workflow named preview-closed can only remove previews of closed ones.
+# After each deploy and prune, the main address of the preview site gets an index of the open previews
+# (eng/deploy/preview_index.py): numbers, headings and test sections come from the GitHub API and are shown as
+# escaped plain text, with no link taken from them.
 name: preview-deploy
 
 on:
@@ -121,3 +124,48 @@ jobs:
             exit 0
           fi
           eng/deploy/preview.sh prune
+
+  index:
+    name: Rebuild the index of open previews at the preview site's main address
+    needs: [deploy, prune]
+    # One fixed group for every run, so index uploads never overlap; a newer pending run replaces an older one,
+    # and each run reads the current previews.
+    concurrency:
+      group: preview-index
+      cancel-in-progress: false
+    if: >-
+      always() &&
+      (needs.deploy.result == 'success' || needs.prune.result == 'success') &&
+      (github.event_name != 'workflow_run' ||
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: preview
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    env:
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the deploy tools, locked and pinned, before any sign-in (eng/deploy/install-tools.sh)
+        run: eng/deploy/install-tools.sh
+
+      - name: Sign in to Azure through OpenID Connect (ADR-046)
+        run: eng/deploy/azure-sign-in.sh
+
+      - name: Upload the index (eng/deploy/preview_index.py) to the site's production environment
+        run: |
+          if ! az staticwebapp show --name stapp-thoughttree-preview --resource-group rg-thoughttree-preview --output none 2>/dev/null; then
+            echo "::notice::The preview site does not exist yet; no index."
+            exit 0
+          fi
+          eng/deploy/preview.sh index "$RUNNER_TEMP/index"

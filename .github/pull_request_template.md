@@ -2,6 +2,10 @@
 
 <!-- A one-line TL;DR first, then a short paragraph: the intent and why. Do not list the changes; the diff and the commit messages show them. Link ADR ids (e.g. ADR-064) or the issue. -->
 
+## How to test the preview
+
+<!-- Short steps the owner follows on a phone in this pull request's preview: what to open, what to do, what to see. The index of previews on the preview site's main address shows this section as plain text. Write "No preview" if there is nothing to try. -->
+
 ## Kind of change
 
 - [ ] Feature

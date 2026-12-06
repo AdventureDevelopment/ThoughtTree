@@ -1,0 +1,9 @@
+{
+  "pageHeading": "ThoughtTree previews",
+  "testHeading": "How to test the preview",
+  "screenshotsPath": "/screenshots/index.html",
+  "screenshotsLink": "Screenshots",
+  "noInstructions": "No test instructions",
+  "noAddress": "Address not known",
+  "noPreviews": "No open pull request has a preview."
+}

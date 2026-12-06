@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text.RegularExpressions;
 using ThoughtTree.Architecture.Rules.Support;
 
@@ -22,28 +21,7 @@ public sealed partial class PreviewPruneRules
     [Fact]
     public async Task Prune_behaves_as_decided_against_a_stub_az()
     {
-        var start = new ProcessStartInfo("python3")
-        {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            WorkingDirectory = Repository.Root,
-        };
-        foreach (var argument in new[] { "-I", Repository.PathOf("tests", "secure", "ThoughtTree.Architecture.Rules", "Deployment", "preview_prune_tests.py"), Repository.Root })
-        {
-            start.ArgumentList.Add(argument);
-        }
-
-        using var process = Process.Start(start) ?? throw new InvalidOperationException("python3 did not start");
-        var output = process.StandardOutput.ReadToEndAsync();
-        var error = process.StandardError.ReadToEndAsync();
-        await process.WaitForExitAsync().ConfigureAwait(true);
-        var log = await error.ConfigureAwait(true) + await output.ConfigureAwait(true);
-
-        process.ExitCode.ShouldBe(0, log);
-        log.ShouldContain("\nOK");
-        var ran = TestsRan().Match(log);
-        ran.Success.ShouldBeTrue(log);
-        int.Parse(ran.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture).ShouldBeGreaterThanOrEqualTo(11, "tests of preview.sh prune were removed");
+        await PythonTests.ShouldPass("tests/secure/ThoughtTree.Architecture.Rules/Deployment/preview_prune_tests.py", 11, "tests of preview.sh prune were removed").ConfigureAwait(true);
     }
 
     [Fact]
@@ -83,7 +61,4 @@ public sealed partial class PreviewPruneRules
 
     [GeneratedRegex(@"\baz\s+rest\b", RegexOptions.CultureInvariant)]
     private static partial Regex RestCall();
-
-    [GeneratedRegex(@"Ran (\d+) tests?", RegexOptions.CultureInvariant)]
-    private static partial Regex TestsRan();
 }
