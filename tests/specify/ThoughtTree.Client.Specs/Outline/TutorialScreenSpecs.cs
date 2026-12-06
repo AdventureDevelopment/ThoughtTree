@@ -19,7 +19,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the outline starts with the tutorial's welcome in English"
-            .x(async () => await phone.FirstItemShouldBeAsync("👋 Welcome"));
+            .x(async () => await phone.FirstItemShouldBeAsync("1 👋 Welcome"));
     }
 
     [Scenario]
@@ -32,6 +32,6 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the outline starts with the tutorial's welcome in German"
-            .x(async () => await phone.FirstItemShouldBeAsync("👋 Willkommen"));
+            .x(async () => await phone.FirstItemShouldBeAsync("1 👋 Willkommen"));
     }
 }
