@@ -67,6 +67,11 @@ h1{font-size:20px;margin:0 0 4px}
 .ph .pop.shaded{box-shadow:none;border-color:var(--divider-strong);z-index:2}
 .ph .shade{position:absolute;inset:0;background:var(--shade);z-index:1}
 .ph .bar .more.open{position:relative;z-index:2}
+.ph.p4 .bar{position:relative}
+.ph.p4 .pop{bottom:100%;margin-bottom:-1px;background:var(--surface);box-shadow:none;border-end-start-radius:0;border-end-end-radius:0}
+.ph.p4 .pop.bar-plain{border-color:var(--divider);border-bottom-color:var(--surface)}
+.ph.p4 .pop.bar-strong{border-color:var(--divider-strong);border-bottom-color:var(--surface)}
+.ph.p4 .pop .mi{border-bottom-color:var(--divider)}
 </style>
 
 <h1>Expand and collapse (D-71)</h1>
@@ -132,8 +137,10 @@ const popVariants=[
  ["built","Built (for comparison)","Edge: --divider, 1.28:1 light, 1.25:1 dark. Fails 1.4.11."],
  ["edge","P1 · Strong edge, flat","<b>Change:</b> a 1 px border in a new token --divider-strong (light #908578, dark #7a7166), no shadow. <b>Contrast of the edge:</b> 3.55:1 light against the outline (3.27:1 against the bar), 3.39:1 dark (3.65:1 against the bar). <b>Consequences:</b> flat and plain like the rest of the app; one new token. <b>Risks:</b> the edge is the only cue, so the popover still reads as part of the page, just outlined; a thin line can look like a table frame."],
  ["raised","P2 · Strong edge and a soft shadow","<b>Change:</b> the same border as P1 plus a soft shadow in a new token --shadow-raised. <b>Contrast of the edge:</b> as P1, 3.55:1 light, 3.39:1 dark; the shadow adds depth but does not count towards 1.4.11. <b>Consequences:</b> the popover floats above the outline, the usual look of a menu; two new tokens, reusable for the item menu (D-58). <b>Risks:</b> the shadow is nearly invisible in dark, where the edge does the work; the first shadow in the app, so a new kind of mark in a flat look (D-31)."],
+ ["bar-plain","P4a · Bottom bar's surface, as built border","<b>Change:</b> the popover takes the bottom bar's surface (--surface) and opens flush out of the bar, without a gap and with square bottom corners, so it reads as part of the bar; the border stays --divider. <b>Contrast against the outline:</b> surface 1.09:1 light, 1.08:1 dark; edge 1.28:1 light, 1.25:1 dark. <b>Fails 1.4.11:</b> the two surfaces are nearly the same tone, so on its own it is no clearer than the built popover; it needs P1's border (P4b)."],
+ ["bar-strong","P4b · Bottom bar's surface and strong edge","<b>Change:</b> as P4a, with P1's border in --divider-strong. <b>Contrast against the outline:</b> surface 1.09:1 light, 1.08:1 dark; edge 3.55:1 light, 3.39:1 dark. <b>Passes</b> through the edge. <b>Consequences:</b> one new token, as P1; the menu reads as the bar opening upwards. <b>Risks:</b> the strong edge stops at the bar, where the bar's own top divider stays light, so the join looks uneven unless the bar's divider is strengthened too (more of the screen gets a stronger line)."],
  ["shaded","P3 · Shade behind, strong edge","<b>Change:</b> while More is open, a shade dims the outline and the bar (new token --shade: 50 % text colour light, 60 % black dark); the popover keeps the --divider-strong edge. <b>Contrast:</b> light: the popover's surface against the shaded outline 3.09:1. Dark: the surface against the shade only 1.2:1, so the edge carries 1.4.11 there (4.05:1 against the shade, 3.39:1 against the popover). <b>Consequences:</b> the strongest separation and a clear sign that a tap outside closes it. <b>Risks:</b> the loudest of the three: the whole screen darkens for a two-entry menu, which works against principle 5 and stay-in-the-flow (principle 3); it looks like a dialog, not a small menu."]];
-const popFrame=(theme,kind)=>frame(theme).replace('<span class="more">','<span class="more open">').replace(/<\/div><\/div>$/,"")+
+const popFrame=(theme,kind)=>frame(theme+(kind.startsWith("bar")?" p4":"")).replace('<span class="more">','<span class="more open">').replace(/<\/div><\/div>$/,"")+
 (kind==="shaded"?'<div class="shade"></div>':"")+`<div class="pop ${kind}" role="menu">${entries}</div></div></div>`;
 document.getElementById("pops").innerHTML=popVariants.map(([k,h,c])=>`<div class="var"><h2>${h}</h2><div class="frames">${popFrame("light",k)}${popFrame("dark",k)}</div><p class="cons">${c}</p></div>`).join("");
 </script>
