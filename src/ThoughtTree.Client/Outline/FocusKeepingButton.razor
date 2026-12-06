@@ -1,12 +1,1 @@
 <button type="button" @attributes="this.Attributes" @onmousedown:preventDefault @onclick="this.OnClick">@this.ChildContent</button>
-
-@code {
-    [Parameter]
-    public EventCallback OnClick { get; set; }
-
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
-
-    [Parameter(CaptureUnmatchedValues = true)]
-    public IReadOnlyDictionary<string, object>? Attributes { get; set; }
-}
