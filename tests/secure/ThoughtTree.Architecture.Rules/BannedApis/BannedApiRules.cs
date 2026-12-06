@@ -3,13 +3,6 @@ using static ThoughtTree.Architecture.Rules.BannedApis.BannedApiAnalyzerRunner;
 
 namespace ThoughtTree.Architecture.Rules.BannedApis;
 
-/// <summary>
-/// Proves that every entry of the banned API files fires as a compile error, and that the allowed
-/// alternatives do not (ADR-034, ADR-039, ADR-027). Every new entry needs a snippet in <see cref="Snippets"/>.
-/// The analyzer reports uses of a symbol (calls, member access, creation), not a bare declaration of a
-/// variable or parameter of a banned type; for Domain the architecture rule
-/// Domain_types_depend_on_nothing_outside_domain also covers declarations.
-/// </summary>
 [Trait("Intent", "Secure")]
 public sealed class BannedApiRules
 {
@@ -17,7 +10,6 @@ public sealed class BannedApiRules
     private const string Concurrency = "BannedSymbols.Concurrency.txt";
     private const string Domain = "BannedSymbols.Domain.txt";
 
-    /// <summary>Snippets for time and randomness (ADR-034).</summary>
     private static readonly Dictionary<string, string> TimeAndRandomnessSnippets = new()
     {
         ["P:System.DateTime.Now"] = "_ = DateTime.Now;",
@@ -37,7 +29,6 @@ public sealed class BannedApiRules
         ["T:System.Security.Cryptography.RandomNumberGenerator"] = "_ = System.Security.Cryptography.RandomNumberGenerator.GetInt32(10);",
     };
 
-    /// <summary>Snippets for threads, timers and delays without a TimeProvider (ADR-039).</summary>
     private static readonly Dictionary<string, string> ConcurrencySnippets = new()
     {
         ["T:System.Threading.Thread"] = "_ = Thread.CurrentThread;",
@@ -65,7 +56,6 @@ public sealed class BannedApiRules
         ["M:System.Threading.CancellationTokenSource.#ctor(System.Int32)"] = "using var source = new CancellationTokenSource(1);",
     };
 
-    /// <summary>Snippets for I/O, browser and async APIs the Domain must not use (ADR-027).</summary>
     private static readonly Dictionary<string, string> DomainSnippets = new()
     {
         ["N:System.IO"] = "using var stream = new System.IO.MemoryStream();",
@@ -81,7 +71,6 @@ public sealed class BannedApiRules
         ["T:System.Collections.Generic.IAsyncEnumerable`1"] = "static void Use(IAsyncEnumerable<int> items) => _ = items.GetAsyncEnumerator(); Use(null!);",
     };
 
-    /// <summary>One snippet per banned symbol: code that uses exactly that symbol.</summary>
     private static readonly Dictionary<string, string> Snippets =
         new([.. TimeAndRandomnessSnippets, .. ConcurrencySnippets, .. DomainSnippets]);
 

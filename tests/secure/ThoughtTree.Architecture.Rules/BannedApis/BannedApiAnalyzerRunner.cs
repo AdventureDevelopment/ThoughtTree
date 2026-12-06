@@ -7,10 +7,6 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace ThoughtTree.Architecture.Rules.BannedApis;
 
-/// <summary>
-/// Compiles a code snippet in memory and runs the real banned API analyzer (the package the build uses,
-/// copied next to the tests) with the given banned symbol files.
-/// </summary>
 internal static class BannedApiAnalyzerRunner
 {
     public const string BannedApiDiagnosticId = "RS0030";
@@ -73,7 +69,6 @@ internal static class BannedApiAnalyzerRunner
     }
 }
 
-/// <summary>A banned symbol file for the analyzer, read from disk or given as text.</summary>
 internal sealed class BannedSymbolFile(string path, string text) : AdditionalText
 {
     public override string Path { get; } = path;

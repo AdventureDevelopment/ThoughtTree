@@ -3,10 +3,6 @@ using static ThoughtTree.Architecture.Rules.Support.SourceProjects;
 
 namespace ThoughtTree.Architecture.Rules.Dependencies;
 
-/// <summary>
-/// Project-level rules. An unused project reference leaves no trace in the compiled assembly,
-/// so these rules read the project files; the type-level rules are in <see cref="TypeDependencyRules"/>.
-/// </summary>
 [Trait("Intent", "Secure")]
 public sealed class ProjectReferenceRules
 {

@@ -4,7 +4,6 @@ namespace ThoughtTree.Domain.Specs.Outline;
 
 internal static class TreeText
 {
-    /// <summary>The whole tree, archived items included: depth, id, parent, lifecycle, title, note, then anomalies.</summary>
     public static string Full(Tree tree)
     {
         var lines = new List<string>();

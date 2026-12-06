@@ -6,12 +6,6 @@ using Xunit.Abstractions;
 
 namespace ThoughtTree.Architecture.Rules.Harness;
 
-/// <summary>
-/// The verify lines of docs/adr (docs/adr/README.md, Conventions). Static lines (grep, sha256sum) run here
-/// against a clean copy of the working tree. For <c>dotnet test --filter "ADR=ADR-0xx"</c> lines this class
-/// only reports which ones match no test yet; it does not fail for them while the code they verify does not
-/// exist (foundation stage 1). The report goes to the test output and to verify-report.md next to the test assembly.
-/// </summary>
 [Trait("Intent", "Secure")]
 public sealed class VerifyLineRules(ITestOutputHelper output)
 {
@@ -101,10 +95,6 @@ public sealed class VerifyLineRules(ITestOutputHelper output)
 
     private static string Ids(IEnumerable<VerifyLine> lines) => string.Join(", ", lines.Select(verifyLine => verifyLine.Adr));
 
-    /// <summary>
-    /// A copy of the tracked and untracked, not ignored files, so that build output (bin/, obj/) cannot
-    /// produce matches; created once per test run in the temp folder.
-    /// </summary>
     private static class CleanCopy
     {
         private static readonly Lazy<string> Directory = new(Create);

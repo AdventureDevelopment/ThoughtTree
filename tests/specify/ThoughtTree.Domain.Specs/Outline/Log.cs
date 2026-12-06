@@ -3,7 +3,6 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Domain.Specs.Outline;
 
-/// <summary>Writes events with counted ids and clocks (ADR-034).</summary>
 internal sealed class Log(string device = "a0000000-0000-0000-0000-000000000001")
 {
     private int count;

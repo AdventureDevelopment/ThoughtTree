@@ -11,7 +11,6 @@ using Microsoft.Extensions.Hosting;
 
 namespace ThoughtTree.Client.Specs.Support;
 
-/// <summary>Serves the referenced WebAssembly site on a free local port with the headers of its staticwebapp.config.json, the import map hash filled in as the publish step fills it (ADR-045).</summary>
 public sealed partial class StaticSiteHost : IAsyncDisposable
 {
     private const string ImportMapHashPlaceholder = "{importmap-hash}";

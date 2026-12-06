@@ -3,14 +3,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Deployment;
 
-/// <summary>
-/// ADR-045: the hosted app is served with a strict Content Security Policy and Referrer-Policy: no-referrer, sent
-/// as HTTP headers from the Azure Static Web Apps configuration file. Every source is the app's own origin;
-/// scripts allow only 'wasm-unsafe-eval' (Blazor WebAssembly) and the hash of the build's inline import map,
-/// filled in at publish time (eng/deploy/publish-client.sh). The deployed headers are checked after each
-/// upload by eng/deploy/check-headers.sh. Headers come only from globalHeaders: no route may set or override one,
-/// and no second spelling of a header may exist, so the policy read here is the policy served.
-/// </summary>
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-045")]
 public sealed class SecurityHeaderRules

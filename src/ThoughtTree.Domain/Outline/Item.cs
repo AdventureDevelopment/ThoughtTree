@@ -1,6 +1,5 @@
 namespace ThoughtTree.Domain.Outline;
 
-/// <summary>One item of the tree, archived items included (ADR-005).</summary>
 public sealed record Item
 {
     internal Item(ItemId id, Title title, Note note)

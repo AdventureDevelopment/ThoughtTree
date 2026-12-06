@@ -4,7 +4,6 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Domain.Specs.Outline;
 
-/// <summary>A missing title or note leaves the item as it is (ADR-016).</summary>
 [Trait("Intent", "Specify")]
 [Trait("ADR", "ADR-016")]
 public sealed class MissingTextSpecs

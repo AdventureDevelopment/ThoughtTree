@@ -4,13 +4,6 @@ using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Domain.Budgets.Outline;
 
-/// <summary>
-/// PF6: ten times more events grow the time at most twice as much as ten times more entries grow it for a linear reference:
-/// an immutable dictionary filled through its builder, the way a projection run fills the tree, that also allocates per
-/// entry as much memory as the workload allocates per event at 1,000 events and keeps as much of it alive. Both cross the
-/// point where garbage collection starts together, and the reference runs alternately with each workload, so the
-/// machine's speed, its caches and the collector cancel out (architecture.md section 8).
-/// </summary>
 [Trait("Intent", "Secure")]
 public sealed class ReplayBudgets
 {
@@ -150,7 +143,6 @@ public sealed class ReplayBudgets
 
     private sealed record Timing(double Workload, double Reference);
 
-    /// <summary>What one run of a workload allocates and keeps alive per event, measured once at the smallest size.</summary>
     private sealed record Footprint(long AllocatedBytesPerEvent, long RetainedBytesPerEvent)
     {
         public static Footprint Of(Func<object> workload, int size)
@@ -166,7 +158,6 @@ public sealed class ReplayBudgets
         }
     }
 
-    /// <summary>The reference's unit of allocation: a small object linked to the one before, like a node of a persistent collection.</summary>
     private sealed class Cell(Cell? next)
     {
         public const long Bytes = 24;

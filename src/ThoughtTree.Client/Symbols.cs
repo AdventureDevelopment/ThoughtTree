@@ -1,6 +1,5 @@
 namespace ThoughtTree.Client;
 
-/// <summary>The symbols of the UX vocabulary, named after the action they stand for (D-75, D-95).</summary>
 public static class Symbols
 {
     public const string AddHere = "＋";

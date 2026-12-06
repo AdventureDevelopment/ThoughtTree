@@ -5,10 +5,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Harness;
 
-/// <summary>
-/// A class's primary-constructor parameters only assign readonly fields, which are then read through this.; records keep
-/// their positional parameters (AGENTS.md section 4b, owner decision 2026-12-05).
-/// </summary>
 [Trait("Intent", "Secure")]
 public sealed class PrimaryConstructorRules
 {

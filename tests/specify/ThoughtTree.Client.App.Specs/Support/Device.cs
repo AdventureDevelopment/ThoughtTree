@@ -3,7 +3,6 @@ using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Support;
 
-/// <summary>A device with the outline screen, driven the way the user drives it; rows are named by their titles.</summary>
 public sealed class Device
 {
     private const string LevelIndent = "  ";
@@ -20,10 +19,8 @@ public sealed class Device
         this.screen = new OutlineScreen(new StoppedClock(), new CountingIds(), tutorial);
     }
 
-    /// <summary>The visible lines as an indented list; the line being edited ends in a caret "|".</summary>
     public string Outline => OutlineText.Of(Lines(this.screen.Rows, 0));
 
-    /// <summary>Starts the app for the first time with a tutorial of the given lines, nested by their leading pairs of spaces.</summary>
     public static Device FirstStart(params string[] tutorialLines)
     {
         var index = 0;
@@ -32,13 +29,10 @@ public sealed class Device
 
     public string? Selected => AllRows(this.screen.Rows).SingleOrDefault(row => row.State == RowState.Selected)?.Title.Text;
 
-    /// <summary>The title of the line that holds the keyboard focus, or that is typed in the focused field.</summary>
     public string? Focused => this.TitleOf(this.screen.FocusedRow);
 
-    /// <summary>The title of the line the Tab key reaches in the outline.</summary>
     public string? TabStop => this.TitleOf(this.screen.TabStop);
 
-    /// <summary>Types the lines at the end of the tree, nesting each by its leading pairs of spaces.</summary>
     public Device Write(params string[] lines)
     {
         var level = 0;
@@ -79,7 +73,6 @@ public sealed class Device
         return this;
     }
 
-    /// <summary>Indents the edited line, then lets the field at the line's old place lose the focus, as the browser does when it replaces that field.</summary>
     public Device IndentAndLeaveTheOldField()
     {
         var oldField = AllRows(this.screen.Rows).Single(row => row.State == RowState.Editing).Key;
@@ -88,7 +81,6 @@ public sealed class Device
         return this;
     }
 
-    /// <summary>Selects the line with this title unless it is selected, and opens its title for editing (D-91).</summary>
     public Device Edit(string title)
     {
         this.Tap(title);

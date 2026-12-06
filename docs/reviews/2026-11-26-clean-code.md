@@ -110,6 +110,7 @@ TL;DR: an independent review of everything the branch adds over `main` in `src/`
 **S2 · `Outline/OutlineSpecs.cs:12`, `Outline/SnapshotSpecs.cs:8`, `Outline/TreeVersionSpecs.cs:8`, `Clock/ClockEdgeSpecs.cs:9`**
 - What: public spec classes without a `/// <summary>`, which AGENTS.md section 4b asks for on every public type; the other spec classes have one.
 - Fix: add a one-sentence summary with the ADR id. Effort: S. Protected: yes. See H1 for a check.
+- **Done 2026-12-06**: by the owner's decision on H1, the summaries are removed instead of added; the four classes carry their ADR ids in traits (`1b60752`).
 
 **S3 · `Outline/Log.cs:7`, `Outline/AnomalySpecs.cs:13-19`, `Outline/MissingTextSpecs.cs:12, 25-27, 46`, `Outline/UnappliedEventSpecs.cs:143, 160, 172`, `Clock/EventOrderSpecs.cs:14-15, 101-102`, `Outline/SnapshotSpecs.cs:44, 108, 131`, `Outline/TreeVersionSpecs.cs:29, 54`**
 - What: device ids are string literals in seven files (`"a0000000-…01"` four times, `"b0000000-…02"` five times); four classes build events by hand because `Log` cannot set an event id, leave out a title or note, or write an unknown event type; `FutureEvent` is declared here and again in `HistoryGen`.
@@ -216,6 +217,7 @@ TL;DR: an independent review of everything the branch adds over `main` in `src/`
 - Fix: turn on `GenerateDocumentationFile` with `CS1591` (missing member docs) off, so `CS1570`/`CS1587` fail the build; add a `SummaryRules` architecture test that every public type in `src/` and every test class has a `<summary>`.
 - Effort: M. Protected: no; list the new rule in `eng/reusable-setup.txt`.
 - **Decided by the owner, 2026-12-06:** no summaries anywhere; names and traits say it, ADR ids stand only in traits, `INV-n` and `D-n` in test and scenario names. In place of the summary check, an architecture rule fails on `///` (`docs/plan/next-work.md`, "Remove all summaries").
+- **Done 2026-12-06**: `DocCommentRules` in the architecture rules fails the branch check on a doc comment in `src/` or `tests/`; every summary is removed, and AGENTS.md section 4b holds the new rule (`1b60752`).
 
 **H2 · `tests/secure/ThoughtTree.Architecture.Rules/Harness/PrimitiveRules.cs:130-166`**
 - What: the rule does not look inside generic arguments or tuples, so `Tree.VisibleOutline()` returns `IReadOnlyList<(int Depth, Item Item)>` with a bare `int` unnoticed; it ignores `bool` (`Item.Deleted`).
@@ -242,7 +244,7 @@ TL;DR: an independent review of everything the branch adds over `main` in `src/`
 
 - Done now: S8, S9, S10, S11, S12, T11 and C4 (`Title.Text`, `Note.Text`).
 - With the next spec change (`docs/plan/next-work.md`, "Open findings for the next spec and property change"): S3, S4, S5, S6, S7.
-- S2 waits for the decision on doc comments; decided by the owner on 2026-12-06 (H1): the summaries go, with `docs/plan/next-work.md`, "Remove all summaries".
+- S2 waits for the decision on doc comments; decided by the owner on 2026-12-06 (H1): the summaries go; done 2026-12-06 (`1b60752`).
 - T5: the repeated property is deleted and the one above it renamed `INV_1_any_shuffle_gives_the_same_tree_and_the_same_reports`, since the canonical text holds every report.
 - T9: option (c), a new ADR; ADR-089 accepted by the owner, `PrintingRules` carries its trait.
 

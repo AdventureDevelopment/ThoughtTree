@@ -2,12 +2,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Deployment;
 
-/// <summary>
-/// ADR-046 (promotion to production is a manual approval step; test and production identical apart from
-/// parameters): production receives exactly the site that the test environment received. deploy-test publishes
-/// once and keeps the site as an artifact; deploy-production builds nothing, takes a deploy-test run id, checks
-/// that run and the SHA-256 of its artifact, and uploads those files.
-/// </summary>
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-046")]
 public sealed class PromotionRules

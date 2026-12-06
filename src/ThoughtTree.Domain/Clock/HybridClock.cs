@@ -1,6 +1,5 @@
 namespace ThoughtTree.Domain.Clock;
 
-/// <summary>Stamps the clock of a new event (ADR-014, INV-8).</summary>
 public static class HybridClock
 {
     public static EventClock Next(DateTimeOffset now, EventClock? highestInLog)

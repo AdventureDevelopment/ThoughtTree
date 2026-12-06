@@ -5,12 +5,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Deployment;
 
-/// <summary>
-/// ADR-046 and ADR-050: the tools that run next to the deployment credential are exactly the ones recorded in the
-/// repository. The Static Web Apps CLI comes from eng/deploy/package-lock.json (exact version, sha512 integrity,
-/// no install scripts); its deploy client is pinned by SHA-256; both are installed before the Azure sign-in;
-/// the upload runs after the Azure CLI has signed out and gets the token only through the environment.
-/// </summary>
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-046")]
 [Trait("ADR", "ADR-050")]
@@ -250,7 +244,6 @@ public sealed partial class DeployToolRules
         }
     }
 
-    /// <summary>The file without comment lines, so that a comment can neither break nor satisfy a rule.</summary>
     private static string Code(string path) =>
         string.Join('\n', File.ReadAllLines(path).Where(line => !line.TrimStart().StartsWith('#')));
 

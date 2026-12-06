@@ -2,7 +2,6 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-/// <summary>The text of a title as the screen shows it or the user types it.</summary>
 public readonly record struct TitleText
 {
     private readonly string? text;

@@ -4,7 +4,6 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Domain.Specs.Outline;
 
-/// <summary>Events the projection cannot carry out as written, and their reports (ADR-004, ADR-016, ADR-023).</summary>
 [Trait("Intent", "Specify")]
 [Trait("ADR", "ADR-004")]
 [Trait("ADR", "ADR-016")]

@@ -3,7 +3,6 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Domain.Specs.Outline;
 
-/// <summary>Titles and notes are stored in one normalised form (ADR-029, INV-11).</summary>
 [Trait("Intent", "Specify")]
 [Trait("ADR", "ADR-029")]
 public sealed class TextNormalisationSpecs

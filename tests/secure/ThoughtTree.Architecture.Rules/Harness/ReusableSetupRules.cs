@@ -3,7 +3,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Harness;
 
-/// <summary>The reusable setup listed in eng/reusable-setup.txt stays free of the project's domain terms (AGENTS.md section 4).</summary>
 [Trait("Intent", "Secure")]
 public sealed class ReusableSetupRules
 {

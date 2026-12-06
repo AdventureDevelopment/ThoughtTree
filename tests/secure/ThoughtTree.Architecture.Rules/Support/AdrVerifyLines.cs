@@ -2,22 +2,16 @@ using System.Text.RegularExpressions;
 
 namespace ThoughtTree.Architecture.Rules.Support;
 
-/// <summary>One command line of an ADR's verify block (docs/adr/README.md, Format).</summary>
 internal sealed partial record VerifyLine(string Adr, string Command, string Comment)
 {
-    /// <summary>The ADR named in <c>dotnet test --filter "ADR=ADR-0xx"</c>, or null for other commands.</summary>
     public string? FilterAdr => FilterPattern().Match(this.Command) is { Success: true } match ? match.Groups[1].Value : null;
 
-    /// <summary>The loop the line waits for (after deployment, release, server), wherever "when:" appears in the comment.</summary>
     public string? When => WhenPattern().Match(this.Comment) is { Success: true } match ? match.Groups[1].Value : null;
 
-    /// <summary>True when the comment starts with "when:", the form docs/adr/README.md uses.</summary>
     public bool HasCanonicalWhen => CanonicalWhenPattern().IsMatch(this.Comment);
 
-    /// <summary>A check that only reads files: grep, negated grep or sha256sum.</summary>
     public bool IsStatic => StaticPattern().IsMatch(this.Command);
 
-    /// <summary>The value after "expect", if the comment names one.</summary>
     public string? Expected => ExpectPattern().Match(this.Comment) is { Success: true } match ? match.Groups[1].Value : null;
 
     public override string ToString() => $"{this.Adr}: {this.Command}";
@@ -38,7 +32,6 @@ internal sealed partial record VerifyLine(string Adr, string Command, string Com
     private static partial Regex ExpectPattern();
 }
 
-/// <summary>Reads the verify blocks of all ADRs.</summary>
 internal static class AdrVerifyLines
 {
     public static IReadOnlyList<VerifyLine> All { get; } = Load();
@@ -72,7 +65,6 @@ internal static class AdrVerifyLines
         return lines;
     }
 
-    /// <summary>Splits "command   # comment" at the first '#' after whitespace that is outside quotes.</summary>
     internal static (string Command, string Comment) SplitComment(string line)
     {
         char? quote = null;
