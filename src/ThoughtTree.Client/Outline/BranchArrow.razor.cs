@@ -24,13 +24,13 @@ public sealed partial class BranchArrow
 
     private string MarkClass => this.Branch switch
     {
-        NodeBranch.Collapsed => "branch-mark closed-triangle",
-        NodeBranch.None or NodeBranch.Expanded => "branch-mark open-triangle",
+        NodeBranch.Collapsed => BranchMarks.ClosedClass,
+        NodeBranch.None or NodeBranch.Expanded => BranchMarks.OpenClass,
     };
 
     private string MarkPath => this.Branch switch
     {
-        NodeBranch.Collapsed => "M6 3.5l7 5.5-7 5.5z",
-        NodeBranch.None or NodeBranch.Expanded => "M3.5 6h11L9 13z",
+        NodeBranch.Collapsed => BranchMarks.ClosedPath,
+        NodeBranch.None or NodeBranch.Expanded => BranchMarks.OpenPath,
     };
 }

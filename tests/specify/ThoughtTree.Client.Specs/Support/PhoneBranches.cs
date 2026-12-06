@@ -1,4 +1,5 @@
 using Microsoft.Playwright;
+using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
@@ -35,10 +36,23 @@ public sealed partial class Phone
         boxes.ShouldAllBe(box => Math.Abs(box.Width - boxes[0].Width) <= SubPixel && Math.Abs(box.Height - boxes[0].Height) <= SubPixel);
     }
 
-    public async Task ShouldDrawMarkInMutedTextAsync(string title)
+    public async Task ShouldDrawMarkInTheLeafColourAsync(string title)
     {
         var colours = await this.Mark(title).EvaluateAsync<MarkColours>(OutlinePageScripts.MarkColours);
-        colours.Fill.ShouldBe(colours.Muted);
+        colours.Fill.ShouldBe(colours.Leaf);
+    }
+
+    public async Task ShouldShowMoreEntriesWithMarksLikeTheLineAsync(string title)
+    {
+        var lineMark = await this.Mark(title).BoundingBoxAsync() ?? throw new InvalidOperationException($"The line '{title}' shows no mark.");
+        var entryMarks = this.page.GetByTestId(TestIds.MoreMenu).GetByTestId(TestIds.BranchMark);
+        await Assertions.Expect(entryMarks).ToHaveCountAsync(OutlineScreen.MoreEntries.Count);
+        foreach (var entryMark in await entryMarks.AllAsync())
+        {
+            var box = await entryMark.BoundingBoxAsync() ?? throw new InvalidOperationException("A More entry shows no mark.");
+            box.Width.ShouldBe(lineMark.Width, SubPixel);
+            box.Height.ShouldBe(lineMark.Height, SubPixel);
+        }
     }
 
     public async Task ShouldShowInsideCountAsync(string title, string count) =>
@@ -144,6 +158,6 @@ public sealed partial class Phone
     {
         public string Fill { get; init; } = "";
 
-        public string Muted { get; init; } = "";
+        public string Leaf { get; init; } = "";
     }
 }

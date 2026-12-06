@@ -15,8 +15,4 @@ public static class Symbols
     public const string Done = "✓";
 
     public const string More = "⋯";
-
-    public const string Expanded = "▾";
-
-    public const string Collapsed = "▸";
 }

@@ -6,6 +6,8 @@
     --text-muted: #6d645a;
     --divider: #e9e1d4;
     --divider-strong: #908578;
+    --mark-branch: #b07a48;
+    --mark-leaf: #9a8f80;
     --popover-surface: var(--surface);
     --popover-border: var(--divider-strong);
     --accent: #9a5e28;
@@ -20,8 +22,9 @@
     --title-lines: 2;
     --text-size-small: 0.75rem;
     --text-size-symbol: 1.25rem;
-    --mark-size: 1.25rem;
-    --mark-stroke: 1.5;
+    --mark-size: 0.875rem;
+    --mark-stroke: 1;
+    --mark-fill-opacity: 0.75;
     --node-height: 2.75rem;
     --touch-target: 2.75rem;
     --indent-step: 1.25rem;
@@ -42,6 +45,8 @@
         --text-muted: #a89e90;
         --divider: #363029;
         --divider-strong: #7a7166;
+        --mark-branch: #bf8d60;
+        --mark-leaf: #7d7468;
         --accent: #e3a35f;
         --on-accent: #2a160d;
         --accent-text: #ecb985;

@@ -210,4 +210,24 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
         "Then each entry is at least one touch target high and the labels line up at the start"
             .x(async () => await phone.ShouldShowMoreEntriesOneTouchTargetHighWithLabelsAtTheStartAsync());
     }
+
+    [Scenario]
+    public void D_201_More_shows_the_closed_and_open_marks_of_the_outline_before_Collapse_all_and_Expand_all()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the line 'Ideas'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps More"
+            .x(async () => await phone.TapMoreAsync());
+
+        "Then each entry shows a mark of the same size as the mark of 'Ideas'"
+            .x(async () => await phone.ShouldShowMoreEntriesWithMarksLikeTheLineAsync("Ideas"));
+    }
 }

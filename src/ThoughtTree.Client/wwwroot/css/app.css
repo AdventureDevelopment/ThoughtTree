@@ -160,12 +160,11 @@ button {
     border: 0;
     border-radius: var(--radius);
     background: transparent;
-    color: var(--accent-text);
     cursor: pointer;
 }
 
 .branch-dot {
-    color: var(--text-muted);
+    color: var(--mark-leaf);
 }
 
 .branch-mark {
@@ -176,9 +175,14 @@ button {
 
 .closed-triangle,
 .open-triangle {
+    color: var(--mark-branch);
     stroke: currentColor;
     stroke-width: var(--mark-stroke);
     stroke-linejoin: round;
+}
+
+.closed-triangle {
+    fill-opacity: var(--mark-fill-opacity);
 }
 
 .open-triangle {
@@ -258,11 +262,6 @@ button {
 .more-entry:focus-visible {
     outline: var(--focus-width) solid var(--accent);
     outline-offset: calc(-1 * var(--focus-width));
-}
-
-.more-entry-symbol {
-    color: var(--text-muted);
-    font-size: var(--text-size-small);
 }
 
 .untitled {

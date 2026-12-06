@@ -27,10 +27,16 @@ public sealed partial class MoreMenuEntry
         MoreEntry.ExpandAll => OutlineTexts.ExpandAll,
     };
 
-    private string Symbol => this.Entry switch
+    private string MarkClass => this.Entry switch
     {
-        MoreEntry.CollapseAll => Symbols.Collapsed,
-        MoreEntry.ExpandAll => Symbols.Expanded,
+        MoreEntry.CollapseAll => BranchMarks.ClosedClass,
+        MoreEntry.ExpandAll => BranchMarks.OpenClass,
+    };
+
+    private string MarkPath => this.Entry switch
+    {
+        MoreEntry.CollapseAll => BranchMarks.ClosedPath,
+        MoreEntry.ExpandAll => BranchMarks.OpenPath,
     };
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

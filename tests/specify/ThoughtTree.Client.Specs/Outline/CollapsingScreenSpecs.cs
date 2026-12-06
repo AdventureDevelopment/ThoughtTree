@@ -79,7 +79,7 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_201_The_dot_of_a_line_without_children_is_drawn_in_the_muted_text_colour()
+    public void D_201_The_dot_of_a_line_without_children_is_drawn_in_the_leaf_mark_colour()
     {
         Phone phone = default!;
 
@@ -90,8 +90,8 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
         "When the user adds the line 'Ideas'"
             .x(async () => await phone.WriteAsync("Ideas"));
 
-        "Then the dot of 'Ideas' is drawn in the muted text colour"
-            .x(async () => await phone.ShouldDrawMarkInMutedTextAsync("Ideas"));
+        "Then the dot of 'Ideas' is drawn in the light colour for lines without children"
+            .x(async () => await phone.ShouldDrawMarkInTheLeafColourAsync("Ideas"));
     }
 
     [Scenario]

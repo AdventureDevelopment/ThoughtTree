@@ -148,6 +148,6 @@ internal static class OutlinePageScripts
         """;
 
     public const string MarkColours = """
-        mark => ({ fill: getComputedStyle(mark).fill, muted: window.outlinePage.colourOf('var(--text-muted)') })
+        mark => ({ fill: getComputedStyle(mark).fill, leaf: window.outlinePage.colourOf('var(--mark-leaf)') })
         """;
 }
