@@ -47,4 +47,19 @@ public sealed class ExpandingSpecs
                 device.BranchOf("Draft").ShouldBe(NodeBranch.Collapsed);
             });
     }
+
+    [Scenario]
+    public void D_79_Expand_all_expands_every_collapsed_item_in_the_view()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the child 'Draft' that has the child 'Notes', all collapsed"
+            .x(() => device.Write("Ideas", "  Draft", "    Notes").CollapseAll());
+
+        "When the user chooses Expand all"
+            .x(() => device.ExpandAll());
+
+        "Then every item shows"
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n    - Notes"));
+    }
 }

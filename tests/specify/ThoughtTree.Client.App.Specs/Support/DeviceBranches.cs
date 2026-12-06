@@ -10,6 +10,10 @@ public sealed partial class Device
         return this;
     }
 
+    public Device CollapseAll() => this.Do(this.screen.CollapseAll);
+
+    public Device ExpandAll() => this.Do(this.screen.ExpandAll);
+
     public NodeBranch BranchOf(string title) => this.NodeTitled(title).Branch;
 
     public int ItemsInside(string title) => this.NodeTitled(title).Inside.Value;

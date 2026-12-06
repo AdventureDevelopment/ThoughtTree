@@ -102,6 +102,24 @@ public sealed class OutlineScreen
         }
     }
 
+    public void CollapseAll()
+    {
+        this.SaveEditedLine();
+        foreach (var item in this.tree.Tree.VisibleOutline().Select(entry => entry.Item.Id))
+        {
+            if (this.BranchOf(item) is NodeBranch.Expanded)
+            {
+                this.Collapse(item);
+            }
+        }
+    }
+
+    public void ExpandAll()
+    {
+        this.SaveEditedLine();
+        this.collapsed = [];
+    }
+
     public void AddHere()
     {
         this.SaveEditedLine();

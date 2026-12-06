@@ -76,4 +76,39 @@ public sealed class CollapsingSpecs
         "Then 'Reading list' is saved and 'Ideas' is collapsed"
             .x(() => device.Outline.ShouldBe("- Ideas\n- Reading list"));
     }
+
+    [Scenario]
+    public void D_79_Collapse_all_collapses_every_item_with_children_in_the_view()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the child 'Draft' that has the child 'Notes', and 'Reading' with the child 'Article'"
+            .x(() => device.Write("Ideas", "  Draft", "    Notes", "Reading", "  Article"));
+
+        "When the user chooses Collapse all"
+            .x(() => device.CollapseAll());
+
+        "Then only the top-level items show, each collapsed"
+            .x(() =>
+            {
+                device.Outline.ShouldBe("- Ideas\n- Reading");
+                device.BranchOf("Ideas").ShouldBe(NodeBranch.Collapsed);
+                device.BranchOf("Reading").ShouldBe(NodeBranch.Collapsed);
+            });
+    }
+
+    [Scenario]
+    public void Collapse_all_selects_the_top_level_item_around_the_selected_line()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the child 'Draft' that has the child 'Notes', and 'Notes' selected"
+            .x(() => device.Write("Ideas", "  Draft", "    Notes").Tap("Notes"));
+
+        "When the user chooses Collapse all"
+            .x(() => device.CollapseAll());
+
+        "Then 'Ideas' is selected"
+            .x(() => device.Selected.ShouldBe("Ideas"));
+    }
 }
