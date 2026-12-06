@@ -197,4 +197,23 @@ public sealed class KeyboardNavigationSpecs
                 device.Focused.ShouldBe("Thoughts");
             });
     }
+
+    [Scenario]
+    public void D_196_D_94_Shift_Tab_after_a_Tab_that_did_not_leave_the_title_field_still_saves_the_line()
+    {
+        var device = new Device();
+
+        "Given the item 'Ideas' being edited as 'Thoughts', after a Tab that did not move the focus out of the title field"
+            .x(() => device.Write("Ideas").Edit("Ideas").Type("Thoughts").TabFromTitleField());
+
+        "When the user presses Shift+Tab and the title field loses the focus"
+            .x(() => device.ShiftTabFromTitleField().Leave("Thoughts"));
+
+        "Then the item is called 'Thoughts' and holds the focus"
+            .x(() =>
+            {
+                device.Outline.ShouldBe("- Thoughts");
+                device.Focused.ShouldBe("Thoughts");
+            });
+    }
 }
