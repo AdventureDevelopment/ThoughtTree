@@ -9,6 +9,8 @@ public sealed partial class Phone
 
     private const string NarrowPhone = "Galaxy S8";
 
+    private const string NarrowPhoneInLandscape = "Galaxy S8 landscape";
+
     private const double SameWidth = 0.5;
 
     public static string FreeFor(ReservedFor action) => $"free for {action}";
@@ -17,6 +19,9 @@ public sealed partial class Phone
 
     public static async Task<Phone> OpenNarrowAsync(BrowserFixture browser) =>
         await OpenAsync(browser, await browser.NewContextAsync(NarrowPhone, "en-US"));
+
+    public static async Task<Phone> OpenInLandscapeAsync(BrowserFixture browser) =>
+        await OpenAsync(browser, await browser.NewContextAsync(NarrowPhoneInLandscape, "en-US"));
 
     public static async Task<Phone> OpenTabletAsync(BrowserFixture browser) =>
         await OpenAsync(browser, await browser.NewContextAsync(Look.TabletInLandscape, "en-US"));

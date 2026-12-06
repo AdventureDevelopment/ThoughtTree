@@ -14,6 +14,8 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
 
     private const double TouchTargetWithDivider = 45;
 
+    private const double CompactTouchTargetWithDivider = 37;
+
     [Scenario]
     public void D_200_D_52_The_bottom_bar_keeps_four_equal_slots_with_Add_here_nearest_the_thumb()
     {
@@ -131,5 +133,40 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
 
         "Then the editing toolbar is no higher than one touch target of 44 pixels and its divider line"
             .x(async () => await tablet.BarShouldBeAtMostAsync(TestIds.EditingToolbar, TouchTargetWithDivider));
+    }
+
+    [Scenario]
+    public void D_200_On_a_phone_in_landscape_the_bottom_bar_is_one_compact_touch_target_high()
+    {
+        Phone phone = default!;
+
+        "When the app starts on a phone in landscape"
+            .x(async () => phone = await Phone.OpenInLandscapeAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the bottom bar is no higher than one compact touch target of 36 pixels and its divider line"
+            .x(async () => await phone.BarShouldBeAtMostAsync(TestIds.BottomBar, CompactTouchTargetWithDivider));
+
+        "And its buttons are still at least 24 by 24 pixels"
+            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.BottomBar, SmallestTouchTarget));
+    }
+
+    [Scenario]
+    public void D_200_On_a_phone_in_landscape_the_editing_toolbar_is_one_compact_touch_target_high()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone in landscape"
+            .x(async () => phone = await Phone.OpenInLandscapeAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps Add here"
+            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
+
+        "Then the editing toolbar is no higher than one compact touch target of 36 pixels and its divider line"
+            .x(async () => await phone.BarShouldBeAtMostAsync(TestIds.EditingToolbar, CompactTouchTargetWithDivider));
+
+        "And its buttons are still at least 24 by 24 pixels"
+            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.EditingToolbar, SmallestTouchTarget));
     }
 }

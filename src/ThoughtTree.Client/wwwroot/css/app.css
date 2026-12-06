@@ -1,3 +1,19 @@
+:root {
+    --bar-height: var(--touch-target);
+}
+
+@media (orientation: landscape) and (max-height: 30rem) {
+    :root {
+        --bar-height: var(--touch-target-compact);
+    }
+}
+
+@media (pointer: fine) and (min-width: 48rem) {
+    :root {
+        --bar-height: var(--touch-target-compact);
+    }
+}
+
 #blazor-error-ui {
     display: none;
 }
@@ -155,7 +171,7 @@ button {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-    align-items: center;
+    grid-template-rows: var(--bar-height);
     padding-inline: var(--space-small);
     padding-block: 0 env(safe-area-inset-bottom);
     border-block-start: var(--divider-width) solid var(--divider);
@@ -168,7 +184,7 @@ button {
     align-items: center;
     justify-content: center;
     min-width: var(--touch-target);
-    min-height: var(--touch-target);
+    padding-block: 0;
     padding-inline: var(--space);
     border: 0;
     background: transparent;
@@ -188,7 +204,6 @@ button {
 
 .tool {
     min-width: 0;
-    min-height: var(--touch-target);
     border: 0;
     border-radius: var(--radius);
     background: transparent;
