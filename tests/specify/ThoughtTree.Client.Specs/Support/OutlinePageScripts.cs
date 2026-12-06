@@ -156,6 +156,15 @@ internal static class OutlinePageScripts
         }
         """;
 
+    public const string ChildMarkUnderParentTitle = """
+        ({ ids, mark, parent, child }) => {
+            const title = window.outlinePage.titleElementOf(ids, parent);
+            const textStart = title.getBoundingClientRect().left + parseFloat(getComputedStyle(title).paddingInlineStart);
+            const childMark = window.outlinePage.nodeOfTitle(ids, child).querySelector(`[data-testid="${mark}"]`).getBoundingClientRect();
+            return { textStart, markStart: childMark.left };
+        }
+        """;
+
     public const string MarkColumn = """
         node => {
             const probe = document.createElement('div');

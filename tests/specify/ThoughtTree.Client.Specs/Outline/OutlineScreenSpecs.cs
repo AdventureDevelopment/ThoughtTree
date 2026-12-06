@@ -227,4 +227,30 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
         "And its line, divider and tint span the full width of the outline"
             .x(async () => await phone.ShouldTintLineAcrossTheOutlineAsync("Draft"));
     }
+
+    [Scenario]
+    public void D_201_A_child_s_mark_starts_under_the_first_character_of_its_parent_s_title()
+    {
+        EveryLook screens = default!;
+
+        "When the app starts for the first time on phone and tablet, in light and dark"
+            .x(async () => screens = await EveryLook.OpenAsync(browser, Look.ForPullRequests))
+            .Teardown(async () => await screens.CloseAsync());
+
+        "Then the mark of the Welcome's first line starts under the first character of the Welcome's title"
+            .x(async () => await screens.DoAsync(phone => phone.ShouldStartChildMarkUnderParentTitleAsync("1 👋 Welcome", "ThoughtTree catches a thought the moment it comes")));
+    }
+
+    [Scenario]
+    public void D_201_A_child_s_mark_starts_under_the_first_character_of_its_parent_s_title_in_German()
+    {
+        EveryLook screens = default!;
+
+        "When the app starts for the first time in German on phone and tablet, in light and dark"
+            .x(async () => screens = await EveryLook.OpenAsync(browser, Look.InGerman))
+            .Teardown(async () => await screens.CloseAsync());
+
+        "Then the mark of the Welcome's first line starts under the first character of the Welcome's title"
+            .x(async () => await screens.DoAsync(phone => phone.ShouldStartChildMarkUnderParentTitleAsync("1 👋 Willkommen", "ThoughtTree fängt einen Gedanken ein, sobald er kommt")));
+    }
 }

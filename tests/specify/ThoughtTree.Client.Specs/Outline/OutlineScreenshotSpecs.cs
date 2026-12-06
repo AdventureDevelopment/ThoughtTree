@@ -152,13 +152,13 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_46_D_201_Open_closed_and_childless_lines_are_saved_as_screenshots_on_a_German_phone_in_light_and_dark()
+    public void D_46_D_201_Open_closed_and_childless_lines_are_saved_as_screenshots_in_German_on_phone_and_tablet_in_light_and_dark()
     {
         EveryLook screens = default!;
         const string tryEverything = "Dieser Baum erklärt sich selbst. Probier alles darin aus.";
 
-        "Given the app open on a phone set to German, in light and dark, with the tutorial"
-            .x(async () => screens = await EveryLook.OpenAsync(browser, Look.GermanPhone))
+        "Given the app open in German on phone and tablet, in light and dark, with the tutorial"
+            .x(async () => screens = await EveryLook.OpenAsync(browser, Look.InGerman))
             .Teardown(async () => await screens.CloseAsync());
 
         "When the user taps the arrow of the Welcome's line 'Dieser Baum erklärt sich selbst'"

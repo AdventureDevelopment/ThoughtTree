@@ -28,7 +28,10 @@
     --node-height: 2.75rem;
     --touch-target: 2.75rem;
     --mark-column: 1.5rem;
-    --indent-step: calc(var(--mark-column) + var(--space-small));
+    --mark-gap: 0.25rem;
+    --indent-step: calc((var(--mark-column) + var(--mark-size)) / 2 + var(--mark-gap));
+    --node-padding-block: 0.25rem;
+    --node-padding-end: 0.75rem;
     --indent-none: 0rem;
     --space-small: 0.25rem;
     --space: 0.75rem;

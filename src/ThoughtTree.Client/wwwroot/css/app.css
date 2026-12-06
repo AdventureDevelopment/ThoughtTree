@@ -87,8 +87,8 @@ button {
 .title-input,
 .title-field::after {
     box-sizing: content-box;
-    padding-inline-start: var(--space-small);
-    padding-inline-end: var(--space);
+    padding-inline-start: var(--mark-gap);
+    padding-inline-end: var(--node-padding-end);
     border: 0;
     font: inherit;
     text-align: start;
@@ -98,7 +98,7 @@ button {
 .node-title {
     flex: 0 1 auto;
     min-width: 0;
-    margin-block: var(--space-small);
+    margin-block: var(--node-padding-block);
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: var(--title-lines);
@@ -108,7 +108,7 @@ button {
 .title-field {
     flex: 1;
     min-width: 0;
-    margin-block: var(--space-small);
+    margin-block: var(--node-padding-block);
     display: grid;
 }
 
@@ -192,7 +192,7 @@ button {
 
 .inside-count {
     flex: none;
-    padding-inline-end: var(--space);
+    padding-inline-end: var(--node-padding-end);
     color: var(--text-muted);
     font-size: var(--text-size-small);
     font-variant-numeric: tabular-nums;

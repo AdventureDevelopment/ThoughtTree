@@ -52,6 +52,12 @@ public sealed partial class Phone
         column.Height.ShouldBe(column.RowHeight, SubPixel);
     }
 
+    public async Task ShouldStartChildMarkUnderParentTitleAsync(string parent, string child)
+    {
+        var place = await this.page.EvaluateAsync<ChildMarkPlace>(OutlinePageScripts.ChildMarkUnderParentTitle, new { ids = PageIds, mark = TestIds.BranchMark, parent, child });
+        place.MarkStart.ShouldBe(place.TextStart, 1);
+    }
+
     public async Task ShouldDrawMarkInTheLeafColourAsync(string title)
     {
         var colours = await this.Mark(title).EvaluateAsync<MarkColours>(OutlinePageScripts.MarkColours);
@@ -198,6 +204,13 @@ public sealed partial class Phone
         public double CountEnd { get; init; }
 
         public double RowEnd { get; init; }
+    }
+
+    private sealed record ChildMarkPlace
+    {
+        public double TextStart { get; init; }
+
+        public double MarkStart { get; init; }
     }
 
     private sealed record MarkColumn

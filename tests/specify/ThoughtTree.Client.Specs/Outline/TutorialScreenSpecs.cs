@@ -89,6 +89,6 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the lesson 'Shape thoughts while writing' says that tapping the arrow opens and closes a line"
-            .x(async () => await phone.ShouldShowItemAsync("Tippe auf ▸, um eine Zeile zu öffnen, und auf ▾, um sie zu schließen"));
+            .x(async () => await phone.ShouldShowItemAsync("Tippe auf ▶︎, um eine Zeile zu öffnen, und auf ▽︎, um sie zu schließen"));
     }
 }

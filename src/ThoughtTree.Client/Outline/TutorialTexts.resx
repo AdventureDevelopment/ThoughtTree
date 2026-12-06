@@ -20,7 +20,7 @@
         And this one, one deeper
     Backspace in an empty line moves it back out
     No space or Backspace? Indent and Outdent do the same
-    Tap ▸ to open a line and ▾ to close it
+    Tap ▶︎ to open a line and ▽︎ to close it
     With the keyboard, ← closes an open line and → opens it
     Move up and Move down change the order
       Try it: put these in order
