@@ -11,7 +11,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 2026-12-06).
 
 - **Bottom bar** (owner, 2026-12-06): reserved slots, the empty space at the end and the spacing of the editing
-  toolbar (D-52, D-54).
+  toolbar (D-52, D-54). Waits for the owner's choice in the variant sketch `docs/ux/sketches/bottom-bar-slots.html`
+  (groups A, B, C; card for the owner, 2026-12-06); then specs and code. Found with it: D-54's full editing toolbar
+  needs 440 px at the touch target, more than a 360 px phone has (sketch, group B).
 - **Buttons for a selected line** (owner, 2026-12-06; card for the owner): outdent, indent, move up and move down also
   while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
   bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
