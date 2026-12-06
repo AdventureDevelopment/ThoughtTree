@@ -40,7 +40,7 @@ Read this first. Rules carry their ADR id in brackets; the ADR has the detail an
 - Never add a dependency with a paid, copyleft or unknown licence without human approval [ADR-050].
 - Never store deployment secrets; Azure sign-in is OpenID Connect only; infrastructure comes only from the Bicep templates in `infra/` [ADR-046].
 - Never skip, disable, delete or weaken a test or assertion to get green, and never delete gate tests without human approval [ADR-035].
-- Never change or delete `tests/specify/**`, the reference model (`tests/secure/ThoughtTree.Domain.Model`) or the invariant catalogue without human approval [ADR-035].
+- Never change or delete a spec in `tests/specify/**` that is on `main`, the reference model (`tests/secure/ThoughtTree.Domain.Model`) or the invariant catalogue without human approval [ADR-035]. Inside an unmerged pull request, workers may change or delete specs that this pull request adds; the independent reviewer reviews their final state in the pull request (section 4; owner, 2026-12-06).
 - Never change or delete stored data in `tests/data/formats` or `tests/data/regression-seeds`; both are append-only [ADR-035].
 - Never accept new or changed `*.verified.*` snapshots automatically [ADR-035].
 - Never push directly to `main`; every change goes through a pull request [ADR-035, ADR-046].
@@ -123,7 +123,7 @@ public class Device { /* AddItem, Archive, Undo, Tree, Log */ }
 - No UI test ids in Domain or application specs; they belong only to UI tests: UI specs under `Client.Specs`, component rules under `Client.Rules` and end-to-end tests [architecture.md section 8].
 - Put a scenario in the class named after what its When step does (review 2026-12-05, S2).
 - A test text format has one renderer, in `tests/support`; a second project reuses it (review 2026-12-05, S6).
-- Add specs freely; never edit or delete an existing spec without the owner's approval [ADR-035, ADR-054].
+- Add specs freely; never edit or delete an existing spec (one on `main`) without the owner's approval [ADR-035, ADR-054]. Specs that the same unmerged pull request adds may change until it merges (section 3).
 - Time, ids and randomness come from the fakes [ADR-034]; a spec is deterministic.
 
 ## 4b. Code style
