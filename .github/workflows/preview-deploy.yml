@@ -6,11 +6,14 @@
 # GitHub API, never from the artifact or from text in the event. Previews go to their own site
 # (stapp-thoughttree-preview); the preview identity has no access to the test or production site
 # (infra/README.md). Fork pull requests are not deployed.
+# Removal runs when preview-closed.yml (no credentials) finishes for a closed pull request, and nightly or by hand
+# as a fallback. It takes no input from the triggering run: it asks the GitHub API for the state of every preview's
+# pull request, so a run started by any workflow named preview-closed can only remove previews of closed ones.
 name: preview-deploy
 
 on:
   workflow_run:
-    workflows: [preview-build]
+    workflows: [preview-build, preview-closed]
     types: [completed]
   schedule:
     - cron: "41 2 * * *"
@@ -31,6 +34,7 @@ jobs:
     name: Deploy the preview of a pull request
     if: >-
       github.event_name == 'workflow_run' &&
+      github.event.workflow_run.name == 'preview-build' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.head_repository.full_name == github.repository
@@ -84,7 +88,11 @@ jobs:
 
   prune:
     name: Remove the previews of closed pull requests
-    if: github.event_name != 'workflow_run'
+    if: >-
+      github.event_name != 'workflow_run' || (
+      github.event.workflow_run.name == 'preview-closed' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: preview
