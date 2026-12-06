@@ -5,7 +5,9 @@
 # checked for size, paths and digest by eng/deploy/site_artifact.py. The pull request number comes from the
 # GitHub API, never from the artifact or from text in the event. Previews go to their own site
 # (stapp-thoughttree-preview); the preview identity has no access to the test or production site
-# (infra/README.md). Fork pull requests are not deployed.
+# (infra/README.md). Fork pull requests are not deployed. After each deploy and prune, the main address of the
+# preview site gets an index of the open previews (eng/deploy/preview_index.py): numbers, headings and test
+# sections come from the GitHub API and are shown as escaped plain text, with no link taken from them.
 name: preview-deploy
 
 on:
@@ -82,11 +84,19 @@ jobs:
           PULL_REQUEST: ${{ steps.target.outputs.pull_request }}
         run: eng/deploy/preview.sh deploy "$PULL_REQUEST" "$RUNNER_TEMP/site"
 
+      - name: Sign in to Azure again (the upload signed out)
+        if: steps.target.outputs.skip == 'false'
+        run: eng/deploy/azure-sign-in.sh
+
+      - name: Rebuild the index of previews at the preview site's main address
+        if: steps.target.outputs.skip == 'false'
+        run: eng/deploy/preview.sh index "$RUNNER_TEMP/index"
+
   prune:
     name: Remove the previews of closed pull requests
     if: github.event_name != 'workflow_run'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     environment: preview
     permissions:
       contents: read
@@ -103,13 +113,17 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install the deploy tools, locked and pinned, before any sign-in (eng/deploy/install-tools.sh)
+        run: eng/deploy/install-tools.sh
+
       - name: Sign in to Azure through OpenID Connect (ADR-046)
         run: eng/deploy/azure-sign-in.sh
 
-      - name: Remove previews whose pull request is closed
+      - name: Remove previews whose pull request is closed, then rebuild the index at the main address
         run: |
           if ! az staticwebapp show --name stapp-thoughttree-preview --resource-group rg-thoughttree-preview --output none 2>/dev/null; then
             echo "::notice::The preview site does not exist yet; nothing to remove."
             exit 0
           fi
           eng/deploy/preview.sh prune
+          eng/deploy/preview.sh index "$RUNNER_TEMP/index"
