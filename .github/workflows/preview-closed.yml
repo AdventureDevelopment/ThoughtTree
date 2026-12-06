@@ -1,0 +1,23 @@
+# Signals that a pull request was closed, WITHOUT any credential: this workflow runs the pull request's own copy of
+# this file, so it gets no permissions and only finishes. Its completed run starts preview-deploy.yml, which runs from
+# main, through workflow_run; the prune there takes no input from this run and asks the GitHub API which pull
+# requests are closed, so a closed pull request frees its preview slot at once instead of at night.
+name: preview-closed
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  signal:
+    name: Signal the closed pull request (no credentials)
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Finish, so that preview-deploy removes the previews of closed pull requests
+        run: echo "Pull request closed; preview-deploy removes its preview."

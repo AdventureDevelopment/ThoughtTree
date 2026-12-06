@@ -342,7 +342,7 @@ docs/        architecture, ADRs
 **Delivery pipeline**
 
 - GitHub Actions builds and tests every push to `main`
-- Every pull request from this repository (not from forks) is deployed to its own preview address (Azure Static Web Apps): built without any credential, deployed from `main` to a separate preview site; at most three previews at a time on the Free plan; removed after the pull request closes (at the next preview deployment or within a day); the preview site's main address lists the open previews with their pull request's number, title, preview link, screenshots link and the description's section "How to test the preview", shown as plain text (`eng/deploy/preview_index.py`)
+- Every pull request from this repository (not from forks) is deployed to its own preview address (Azure Static Web Apps): built without any credential, deployed from `main` to a separate preview site; at most three previews at a time on the Free plan; removed when the pull request closes (`preview-closed.yml` starts the removal from `main`; the next preview deployment and a nightly run are the fallback); the preview site's main address lists the open previews with their pull request's number, title, preview link, screenshots link and the description's section "How to test the preview", shown as plain text (`eng/deploy/preview_index.py`)
 - A successful build on `main` deploys automatically to test
 - Test, production and the pull request previews are created only from Bicep templates in the repository (ADR-046)
 - GitHub Actions signs in to Azure through OpenID Connect federation; no deployment secrets are stored, and agents never see deployment credentials
