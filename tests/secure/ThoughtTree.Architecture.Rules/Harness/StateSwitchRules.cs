@@ -23,6 +23,34 @@ public sealed class StateSwitchRules
         offenders.ShouldBeEmpty("name every value instead of `_` or `default` (AGENTS.md section 4b)");
     }
 
+    [Fact]
+    public void No_source_enum_value_is_compared_with_an_equality_operator()
+    {
+        var files = Repository.Files("src", "*.cs").Select(file => (Path: Repository.Relative(file), Code: File.ReadAllText(file))).ToList();
+        var enums = files.SelectMany(file => EnumNamesIn(file.Code)).ToHashSet(StringComparer.Ordinal);
+
+        var offenders = files.SelectMany(file => EqualityComparisonsIn(file.Path, file.Code, enums)).ToList();
+
+        offenders.ShouldBeEmpty("branch on a state with a switch expression that names every value (AGENTS.md section 4b)");
+    }
+
+    [Theory]
+    [InlineData("var red = colour == Colour.Red;")]
+    [InlineData("var notGreen = Colour.Green != colour;")]
+    public void An_equality_comparison_with_a_named_value_is_found(string code)
+    {
+        EqualityComparisonsIn("A.cs", EnumDeclaration + code, SourceEnums).ShouldNotBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("var red = colour switch { Colour.Red => true, Colour.Green => false };")]
+    [InlineData("var same = count == other.Count;")]
+    [InlineData("var empty = text == string.Empty;")]
+    public void A_switch_or_a_comparison_of_other_things_passes(string code)
+    {
+        EqualityComparisonsIn("A.cs", EnumDeclaration + code, SourceEnums).ShouldBeEmpty();
+    }
+
     [Theory]
     [InlineData("var light = colour switch { Colour.Red => 1, _ => 0 };")]
     [InlineData("var light = colour switch { Colour.Red or Colour.Green => 1, _ => 0 };")]
@@ -60,6 +88,15 @@ public sealed class StateSwitchRules
         return expressionArms.Concat(statementLabels)
             .Select(node => $"{file}:{node.GetLocation().GetLineSpan().StartLinePosition.Line + 1}");
     }
+
+    private static IEnumerable<string> EqualityComparisonsIn(string file, string code, IReadOnlySet<string> enums) =>
+        Parse(code).DescendantNodes().OfType<BinaryExpressionSyntax>()
+            .Where(comparison => comparison.IsKind(SyntaxKind.EqualsExpression) || comparison.IsKind(SyntaxKind.NotEqualsExpression))
+            .Where(comparison => IsAValueOf(comparison.Left, enums) || IsAValueOf(comparison.Right, enums))
+            .Select(comparison => $"{file}:{comparison.GetLocation().GetLineSpan().StartLinePosition.Line + 1}");
+
+    private static bool IsAValueOf(ExpressionSyntax operand, IReadOnlySet<string> enums) =>
+        operand is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: var typeName } } && enums.Contains(typeName);
 
     private static bool NamesAValueOf(SyntaxNode node, IReadOnlySet<string> enums) =>
         node.DescendantNodesAndSelf().OfType<MemberAccessExpressionSyntax>()
