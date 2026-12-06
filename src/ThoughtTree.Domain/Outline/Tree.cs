@@ -47,6 +47,8 @@ public sealed record Tree
 
     public IReadOnlyList<ItemId> TopLevelOrder => this.ChildrenOf(null);
 
+    public Title Name => this.TopLevelOrder.Select(id => this.Items[id]).FirstOrDefault(IsLive)?.Title ?? new Title("");
+
     public IReadOnlyList<ItemId> ChildrenOf(ItemId? parent) => this.SiblingsFrom(this.FirstOf(parent));
 
     public Item? Find(ItemId id) => this.Items.GetValueOrDefault(id);

@@ -5,13 +5,15 @@ namespace ThoughtTree.Client.Outline;
 
 public sealed class TutorialTexts
 {
+    public const string Outline = nameof(Outline);
+
     private const string LevelIndent = "  ";
 
     public static TutorialTree Tree(IStringLocalizer<TutorialTexts> texts)
     {
-        var lines = texts["Tree"].Value.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        var lines = texts[Outline].Value.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
         var index = 0;
-        return new TutorialTree(new TreeName(texts["TreeName"].Value), ItemsAt(0, lines, ref index));
+        return new TutorialTree(ItemsAt(0, lines, ref index));
     }
 
     private static List<TutorialItem> ItemsAt(int level, string[] lines, ref int index)

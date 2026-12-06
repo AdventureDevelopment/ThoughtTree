@@ -4,30 +4,29 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="TreeName" xml:space="preserve"><value>Tutorial</value></data>
-  <data name="Tree" xml:space="preserve"><value>1 👋 Welcome
-  ThoughtTree catches a thought the moment it comes
-    Then it can grow into something with structure: a project, a topic, an idea, a vision
-  This tree explains itself. Try everything in it.
-    Tap a line once to select it
-      Tap it again to change it
-    The arrow keys walk the tree: up and down, right into a line, left back out
-  In this early version nothing is saved yet. Reloading starts again here.
-3 ✍️ Shape thoughts while writing
-  Why: a thought often comes with others. Write them as they come, shape them as you go.
-  Enter starts the next line
-  A space at the start of an empty line puts it under the line above
-    Like this line
-      And this one, one deeper
-  Backspace in an empty line moves it back out
-  No space or Backspace? Indent and Outdent do the same
-  Move up and Move down change the order
-    Try it: put these in order
-      2 Second
-      1 First
-  Add here starts a new line below the selected one
-  Done ends the writing
-9 ✨ Ready?
-  Your own thoughts are waiting: select a line and tap Add here
-  Not yet? Take your time. This tutorial stays as long as you like.</value></data>
+  <data name="Outline" xml:space="preserve"><value>Tutorial
+  1 👋 Welcome
+    ThoughtTree catches a thought the moment it comes
+      Then it can grow into something with structure: a project, a topic, an idea, a vision
+    This tree explains itself. Try everything in it.
+      Tap a line once to select it
+        Tap it again to change it
+      The arrow keys walk the tree: up and down, right into a line, left back out
+    In this early version nothing is saved yet. Reloading starts again here.
+  3 ✍️ Shape thoughts while writing
+    Enter starts the next line
+    A space at the start of an empty line puts it under the line above
+      Like this line
+        And this one, one deeper
+    Backspace in an empty line moves it back out
+    No space or Backspace? Indent and Outdent do the same
+    Move up and Move down change the order
+      Try it: put these in order
+        2 Second
+        1 First
+    Add here starts a new line below the selected one
+    Done ends the writing
+  9 ✨ Ready?
+    Your own thoughts are waiting: select a line and tap Add here
+    Not yet? Take your time. This tutorial stays as long as you like.</value></data>
 </root>

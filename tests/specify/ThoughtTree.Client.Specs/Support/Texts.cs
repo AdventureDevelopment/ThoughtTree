@@ -25,7 +25,7 @@ public static class Texts
     public static string TutorialFirstLine => TutorialLines()[0].Trim();
 
     private static string[] TutorialLines() =>
-        Tutorial.GetString("Tree", English)!.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Tutorial.GetString(TutorialTexts.Outline, English)!.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
 
     public static int LevelOf(string line) => (line.Length - line.TrimStart().Length) / LevelIndent.Length;
 }

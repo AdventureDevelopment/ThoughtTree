@@ -10,7 +10,7 @@ public sealed class Device
     private readonly OutlineScreen screen;
 
     public Device()
-        : this(new TutorialTree(new TreeName("Tutorial"), []))
+        : this(new TutorialTree([]))
     {
     }
 
@@ -24,12 +24,14 @@ public sealed class Device
     public static Device FirstStart(params string[] tutorialLines)
     {
         var index = 0;
-        return new Device(new TutorialTree(new TreeName("Tutorial"), ItemsAt(0, tutorialLines, ref index)));
+        return new Device(new TutorialTree(ItemsAt(0, tutorialLines, ref index)));
     }
 
     public string? Selected => AllRows(this.screen.Rows).SingleOrDefault(row => row.State == RowState.Selected)?.Title.Text;
 
     public string? Focused => this.TitleOf(this.screen.FocusedRow);
+
+    public string TreeName => this.screen.TreeName.Text;
 
     public string? TabStop => this.TitleOf(this.screen.TabStop);
 

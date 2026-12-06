@@ -91,7 +91,7 @@ public sealed class Phone
     }
 
     public async Task TapAsync(string title) =>
-        await this.page.GetByTestId(TestIds.ItemTitle).Filter(new() { HasTextRegex = new Regex($"^{Regex.Escape(title)}$") }).TapAsync();
+        await this.TitleLocator(title).TapAsync();
 
     public async Task TapControlAsync(string textKey) => await this.Control(textKey).TapAsync();
 
@@ -172,6 +172,9 @@ public sealed class Phone
         line.LineBackground.ShouldNotBe(line.OutlineBackground);
     }
 
+    public async Task ShouldShowItemAsync(string title) =>
+        await Assertions.Expect(this.TitleLocator(title)).ToBeVisibleAsync();
+
     public async Task FirstItemShouldBeAsync(string title) =>
         await Assertions.Expect(this.page.GetByTestId(TestIds.ItemTitle).First).ToHaveTextAsync(title);
 
@@ -197,6 +200,9 @@ public sealed class Phone
         await this.context.CloseAsync();
         this.errors.ShouldBeEmpty();
     }
+
+    private ILocator TitleLocator(string title) =>
+        this.page.GetByTestId(TestIds.ItemTitle).Filter(new() { HasTextRegex = new Regex($"^{Regex.Escape(title)}$") });
 
     private ILocator Control(string textKey) =>
         this.page.GetByRole(AriaRole.Button, new() { Name = Texts.Of(textKey), Exact = true });

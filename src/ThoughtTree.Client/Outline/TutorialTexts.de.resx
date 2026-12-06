@@ -4,30 +4,29 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="TreeName" xml:space="preserve"><value>Tutorial</value></data>
-  <data name="Tree" xml:space="preserve"><value>1 👋 Willkommen
-  ThoughtTree fängt einen Gedanken ein, sobald er kommt
-    Dann kann er zu etwas mit Struktur wachsen: einem Projekt, einem Thema, einer Idee, einer Vision
-  Dieser Baum erklärt sich selbst. Probier alles darin aus.
-    Tippe eine Zeile einmal an, um sie auszuwählen
-      Tippe sie noch einmal an, um sie zu ändern
-    Die Pfeiltasten gehen durch den Baum: hoch und runter, rechts in eine Zeile hinein, links wieder heraus
-  In dieser frühen Version wird noch nichts gespeichert. Wenn du neu lädst, beginnt alles wieder hier.
-3 ✍️ Gedanken beim Schreiben formen
-  Warum: Ein Gedanke kommt oft mit anderen. Schreib sie auf, wie sie kommen, und forme sie dabei.
-  Enter beginnt die nächste Zeile
-  Ein Leerzeichen am Anfang einer leeren Zeile stellt sie unter die Zeile darüber
-    So wie diese Zeile
-      Und diese, eine Stufe tiefer
-  Die Rücktaste in einer leeren Zeile holt sie wieder heraus
-  Keine Leertaste oder Rücktaste? Einrücken und Ausrücken tun dasselbe
-  Nach oben und Nach unten ändern die Reihenfolge
-    Probier es aus: Bring diese in die richtige Reihenfolge
-      2 Zweitens
-      1 Erstens
-  Hier hinzufügen beginnt eine neue Zeile unter der ausgewählten
-  Fertig beendet das Schreiben
-9 ✨ Bereit?
-  Deine eigenen Gedanken warten: Wähle eine Zeile und tippe auf Hier hinzufügen
-  Noch nicht? Lass dir Zeit. Dieses Tutorial bleibt, solange du willst.</value></data>
+  <data name="Outline" xml:space="preserve"><value>Tutorial
+  1 👋 Willkommen
+    ThoughtTree fängt einen Gedanken ein, sobald er kommt
+      Dann kann er zu etwas mit Struktur wachsen: einem Projekt, einem Thema, einer Idee, einer Vision
+    Dieser Baum erklärt sich selbst. Probier alles darin aus.
+      Tippe eine Zeile einmal an, um sie auszuwählen
+        Tippe sie noch einmal an, um sie zu ändern
+      Die Pfeiltasten gehen durch den Baum: hoch und runter, rechts in eine Zeile hinein, links wieder heraus
+    In dieser frühen Version wird noch nichts gespeichert. Wenn du neu lädst, beginnt alles wieder hier.
+  3 ✍️ Gedanken beim Schreiben formen
+    Enter beginnt die nächste Zeile
+    Ein Leerzeichen am Anfang einer leeren Zeile stellt sie unter die Zeile darüber
+      So wie diese Zeile
+        Und diese, eine Stufe tiefer
+    Die Rücktaste in einer leeren Zeile holt sie wieder heraus
+    Keine Leertaste oder Rücktaste? Einrücken und Ausrücken tun dasselbe
+    Nach oben und Nach unten ändern die Reihenfolge
+      Probier es aus: Bring diese in die richtige Reihenfolge
+        2 Zweitens
+        1 Erstens
+    Hier hinzufügen beginnt eine neue Zeile unter der ausgewählten
+    Fertig beendet das Schreiben
+  9 ✨ Bereit?
+    Deine eigenen Gedanken warten: Wähle eine Zeile und tippe auf Hier hinzufügen
+    Noch nicht? Lass dir Zeit. Dieses Tutorial bleibt, solange du willst.</value></data>
 </root>
