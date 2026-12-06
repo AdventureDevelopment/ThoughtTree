@@ -67,7 +67,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_197_D_201_The_Welcome_lesson_says_that_left_closes_an_open_line_before_it_goes_back_out()
+    public void D_197_D_201_The_lesson_Shape_thoughts_while_writing_says_that_left_closes_an_open_line()
     {
         Phone phone = default!;
 
@@ -75,12 +75,12 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
             .x(async () => phone = await Phone.OpenAsync(browser, "en-US"))
             .Teardown(async () => await phone.CloseAsync());
 
-        "Then the lesson 'Welcome' says that the left arrow closes an open line first"
-            .x(async () => await phone.ShouldShowItemAsync("The arrow keys walk the tree: up and down, right into a line, left closes an open line first, then goes back out"));
+        "Then the lesson 'Shape thoughts while writing' says that the left arrow closes an open line"
+            .x(async () => await phone.ShouldShowItemAsync("With the keyboard, ← closes an open line and → opens it"));
     }
 
     [Scenario]
-    public void D_197_D_201_The_Welcome_lesson_says_that_tapping_the_arrow_opens_and_closes_a_line()
+    public void D_197_D_201_The_lesson_Shape_thoughts_while_writing_says_that_tapping_the_arrow_opens_and_closes_a_line()
     {
         Phone phone = default!;
 
@@ -88,7 +88,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
             .x(async () => phone = await Phone.OpenAsync(browser, "de-DE"))
             .Teardown(async () => await phone.CloseAsync());
 
-        "Then the lesson 'Welcome' says that tapping the arrow opens and closes a line"
+        "Then the lesson 'Shape thoughts while writing' says that tapping the arrow opens and closes a line"
             .x(async () => await phone.ShouldShowItemAsync("Tippe auf ▸, um eine Zeile zu öffnen, und auf ▾, um sie zu schließen"));
     }
 }
