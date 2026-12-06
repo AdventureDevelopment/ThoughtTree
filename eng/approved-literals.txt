@@ -1,0 +1,2 @@
+# Files under src/ that may repeat a string literal (AGENTS.md section 4b, MagicStringRules). One path per line, from
+# the repository root, each with the reason in the line above it.

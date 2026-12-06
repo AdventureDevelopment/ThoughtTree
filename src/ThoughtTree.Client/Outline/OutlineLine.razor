@@ -1,0 +1,38 @@
+<li class="line" role="treeitem" data-testid="@TestIds.Item" data-keeps-arrows
+    aria-level="@this.Level" aria-selected="@this.AriaSelected" aria-expanded="@this.AriaExpanded" aria-labelledby="@this.TitleId"
+    tabindex="@this.TabIndex" @ref="this.lineElement" @onkeydown="this.OnLineKey" @onkeydown:stopPropagation>
+    @switch (this.Row.State)
+    {
+        case RowState.Plain:
+        case RowState.Selected:
+            <FocusKeepingRow class="@this.RowClass" OnClick="this.Tap">
+                <span class="row-title" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto">
+                    @if (this.IsUntitled)
+                    {
+                        <span class="untitled">@this.Texts[OutlineTexts.Untitled]</span>
+                    }
+                    else
+                    {
+                        @this.Row.Title.Text
+                    }
+                </span>
+            </FocusKeepingRow>
+            break;
+        case RowState.Editing:
+            <div class="@this.RowClass">
+                <input class="row-input" id="@this.TitleId" data-testid="@TestIds.ItemTitle" data-keeps-tab dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
+                       value="@this.Row.Title.Text" @ref="this.titleInput"
+                       @oninput="this.OnTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation @onblur="this.Leave" />
+            </div>
+            break;
+    }
+    @if (this.HasChildren)
+    {
+        <ul class="branch" role="group">
+            @foreach (var child in this.Row.Children)
+            {
+                <OutlineLine @key="child.Key" Row="child" Level="this.ChildLevel" OnAction="this.OnAction" />
+            }
+        </ul>
+    }
+</li>
