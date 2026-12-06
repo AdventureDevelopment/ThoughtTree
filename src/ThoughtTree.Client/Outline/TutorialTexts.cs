@@ -3,7 +3,7 @@ using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.Outline;
 
-/// <summary>Reads the tutorial tree from the resource files in the device's language, one item per line, nested by two spaces per level (D-69, ADR-032).</summary>
+/// <summary>Reads the tutorial tree and its name from the resource files in the device's language, one item per line, nested by two spaces per level (D-69, ADR-032).</summary>
 public sealed class TutorialTexts
 {
     private const string LevelIndent = "  ";
@@ -12,7 +12,7 @@ public sealed class TutorialTexts
     {
         var lines = texts["Tree"].Value.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
         var index = 0;
-        return new TutorialTree(ItemsAt(0, lines, ref index));
+        return new TutorialTree(new TreeName(texts["TreeName"].Value), ItemsAt(0, lines, ref index));
     }
 
     private static List<TutorialItem> ItemsAt(int level, string[] lines, ref int index)

@@ -3,6 +3,9 @@
 <PageTitle>ThoughtTree</PageTitle>
 
 <div class="screen">
+    <header class="top-bar">
+        <h1 class="tree-name" data-testid="@TestIds.TreeName" dir="auto">@this.Screen.TreeName.Text</h1>
+    </header>
     <ul class="outline" role="tree" data-testid="@TestIds.Outline" aria-label="@this.Texts[OutlineTexts.Outline]">
         @foreach (var row in this.Screen.Rows)
         {

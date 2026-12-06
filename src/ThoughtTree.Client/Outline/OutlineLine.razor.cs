@@ -34,6 +34,8 @@ public sealed partial class OutlineLine
 
     private int ChildLevel => this.Level + 1;
 
+    private string BranchClass => int.IsEvenInteger(this.ChildLevel) ? "branch even" : "branch odd";
+
     private bool HasChildren => this.Row.Children.Count > 0;
 
     private bool IsUntitled => this.Row.Title.IsEmpty();
