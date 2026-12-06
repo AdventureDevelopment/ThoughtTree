@@ -27,6 +27,22 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_200_The_bottom_bar_in_German_is_saved_as_screenshots_on_a_phone_in_light_and_dark()
+    {
+        EveryLook screens = default!;
+
+        "When the app starts for the first time on a phone set to German, in light and dark"
+            .x(async () => screens = await EveryLook.OpenAsync(browser, Look.ForPullRequestsInGerman))
+            .Teardown(async () => await screens.CloseAsync());
+
+        "Then each bottom bar offers Add here in German"
+            .x(async () => await screens.DoAsync(phone => phone.ShouldOfferAsync(OutlineTexts.AddHere)));
+
+        "And each screen is saved as a screenshot"
+            .x(async () => await screens.SaveScreenshotsAsync("bottom-bar-german"));
+    }
+
+    [Scenario]
     public void D_46_D_91_A_selected_line_is_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
     {
         EveryLook screens = default!;
