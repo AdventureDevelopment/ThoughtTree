@@ -871,7 +871,7 @@ Testing rules:
 - Touch-first for phone and tablet: tap to select and tap again to edit (D-91), drag-and-drop to move (D-89), indent and outdent from the editing toolbar and typing shortcuts (D-54, D-75, D-76); details in the UX concept
 - Focus on any item as if it were its own document
 - Breadcrumb for the current focus path
-- Desktop add-on: keyboard shortcuts such as Enter (new sibling), Tab / Shift+Tab (indent/outdent), arrows (navigate), Ctrl+Up/Down (move)
+- Desktop add-on: keyboard shortcuts such as Enter (new sibling), arrows (navigate), Ctrl+Up/Down (move); Tab and Shift+Tab move the focus, also from the title field to the editing toolbar (D-196)
 - Tree switcher to move between the trees on a device
 - An item shows which device last changed it and when, using the device label; the full change history per item is shown in the item's history (ADR-059), since all events are kept
 - Times are shown in the viewing device's local time; the original local time of the change (from the offset in the timestamp) can be shown as well, for example when a change was made while travelling
