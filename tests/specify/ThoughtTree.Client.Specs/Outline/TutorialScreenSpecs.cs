@@ -67,6 +67,32 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_197_D_91_The_Welcome_says_that_Enter_changes_the_selected_line_on_a_keyboard()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to English"
+            .x(async () => phone = await Phone.OpenAsync(browser, "en-US"))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the Welcome says that Enter on a keyboard changes the selected line"
+            .x(async () => await phone.ShouldShowItemAsync("With the keyboard, Enter changes the selected line"));
+    }
+
+    [Scenario]
+    public void D_197_D_91_The_Welcome_on_a_German_phone_says_that_Enter_changes_the_selected_line_on_a_keyboard()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to German"
+            .x(async () => phone = await Phone.OpenAsync(browser, "de-DE"))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the Welcome says that Enter on a keyboard changes the selected line"
+            .x(async () => await phone.ShouldShowItemAsync("Mit der Tastatur ändert Enter die ausgewählte Zeile"));
+    }
+
+    [Scenario]
     public void D_197_D_201_The_lesson_Shape_thoughts_while_writing_says_that_left_closes_an_open_line()
     {
         Phone phone = default!;
