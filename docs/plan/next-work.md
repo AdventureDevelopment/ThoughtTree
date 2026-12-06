@@ -91,3 +91,5 @@ read-only jobs at any time (owner, 2026-12-06).
    to 8 come with their features, the Welcome's line that thoughts stay on the device and are protected (D-134) with
    slices 2 and 3, the link to "My thoughts" in lesson 9 (D-145) with a second tree; the owner's wording of lessons 1,
    3 and 9 in pull request #29.
+24. **UX review of the arrow keys in the outline** (owner, 2026-12-06, pull request #33; D-196): ↑, ↓, Home and End
+   keep the browser's default in the tree and may scroll the outline a step; review whether that stays.
