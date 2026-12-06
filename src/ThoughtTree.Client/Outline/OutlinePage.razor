@@ -17,6 +17,21 @@
     {
         case ScreenMode.Browsing:
             <nav class="bottom-bar">
+                <button type="button" class="bar-action more-button" data-testid="@TestIds.More" aria-haspopup="menu" aria-expanded="@this.AriaMoreExpanded"
+                        @ref="this.moreButton" @onclick="this.Screen.OpenMore">
+                    <span class="bar-symbol" aria-hidden="true">@Symbols.More</span>
+                    <span class="bar-label">@this.Texts[OutlineTexts.More]</span>
+                </button>
+                @if (this.IsMoreOpen)
+                {
+                    <div class="more-backdrop" @onclick="this.Screen.CloseMore"></div>
+                    <div class="more-menu" role="menu" data-testid="@TestIds.MoreMenu" aria-label="@this.Texts[OutlineTexts.More]" @onkeydown="this.OnMenuKey">
+                        @foreach (var entry in OutlineScreen.MoreEntries)
+                        {
+                            <MoreMenuEntry @key="entry" Entry="entry" OnChoose="() => this.Choose(entry)" />
+                        }
+                    </div>
+                }
                 <FocusKeepingButton class="bar-action" OnClick="this.Screen.AddHere">
                     <span class="bar-symbol" aria-hidden="true">@Symbols.AddHere</span>
                     <span class="bar-label">@this.Texts[OutlineTexts.AddHere]</span>

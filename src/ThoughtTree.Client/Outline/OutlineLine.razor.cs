@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
@@ -9,6 +10,7 @@ public sealed partial class OutlineLine
 {
     private const string AriaTrue = "true";
     private const string AriaFalse = "false";
+    private const string InsideCountSign = "+";
 
     private ElementReference lineElement;
     private ElementReference titleInput;
@@ -37,6 +39,10 @@ public sealed partial class OutlineLine
     private string BranchClass => int.IsEvenInteger(this.ChildLevel) ? "branch at-even-level" : "branch at-odd-level";
 
     private bool HasChildren => this.Node.Children.Count > 0;
+
+    private bool IsCollapsed => this.Node.Branch is NodeBranch.Collapsed;
+
+    private string InsideCount => InsideCountSign + this.Node.Inside.Value.ToString(CultureInfo.InvariantCulture);
 
     private bool IsUntitled => this.Node.Title.IsEmpty();
 
@@ -82,6 +88,8 @@ public sealed partial class OutlineLine
     };
 
     private Task Tap() => this.Act(() => this.Screen.Tap(this.Node.Key));
+
+    private Task Toggle() => this.Act(() => this.Screen.Toggle(this.Node.Key));
 
     private Task Leave() => this.Act(() => this.Screen.Leave(this.Node.Key));
 

@@ -48,7 +48,7 @@ public sealed class CollapsingSpecs
     }
 
     [Scenario]
-    public void Collapsing_the_item_around_the_selected_line_selects_that_item()
+    public void D_201_Collapsing_the_item_around_the_selected_line_selects_that_item()
     {
         var device = new Device();
 
@@ -63,7 +63,7 @@ public sealed class CollapsingSpecs
     }
 
     [Scenario]
-    public void Collapsing_another_item_while_a_line_is_edited_saves_that_line()
+    public void D_201_Collapsing_another_item_while_a_line_is_edited_saves_that_line()
     {
         var device = new Device();
 
@@ -98,7 +98,7 @@ public sealed class CollapsingSpecs
     }
 
     [Scenario]
-    public void Collapse_all_selects_the_top_level_item_around_the_selected_line()
+    public void D_201_Collapse_all_selects_the_top_level_item_around_the_selected_line()
     {
         var device = new Device();
 

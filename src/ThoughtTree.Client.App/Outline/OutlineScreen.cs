@@ -17,6 +17,12 @@ public sealed class OutlineScreen
         this.tree.CreateAll(tutorial);
     }
 
+    public static IReadOnlyList<MoreEntry> MoreEntries { get; } = Enum.GetValues<MoreEntry>();
+
+    public MoreMenu More { get; private set; } = MoreMenu.Closed;
+
+    public MoreEntry FocusedMoreEntry { get; private set; }
+
     public TreeName TreeName => TreeName.From(this.tree.Tree.Name);
 
     public ScreenMode Mode => this.edited is null ? ScreenMode.Browsing : ScreenMode.Editing;
@@ -102,7 +108,7 @@ public sealed class OutlineScreen
         }
     }
 
-    public void CollapseAll()
+    private void CollapseAll()
     {
         this.SaveEditedLine();
         foreach (var item in this.tree.Tree.VisibleOutline().Select(entry => entry.Item.Id))
@@ -114,10 +120,37 @@ public sealed class OutlineScreen
         }
     }
 
-    public void ExpandAll()
+    private void ExpandAll()
     {
         this.SaveEditedLine();
         this.collapsed = [];
+    }
+
+    public void OpenMore()
+    {
+        this.SaveEditedLine();
+        this.More = MoreMenu.Open;
+        this.FocusedMoreEntry = MoreEntries[0];
+    }
+
+    public void CloseMore() => this.More = MoreMenu.Closed;
+
+    public void FocusNextMoreEntry() => this.FocusMoreEntryAt(1);
+
+    public void FocusPreviousMoreEntry() => this.FocusMoreEntryAt(-1);
+
+    public void Choose(MoreEntry entry)
+    {
+        this.CloseMore();
+        switch (entry)
+        {
+            case MoreEntry.CollapseAll:
+                this.CollapseAll();
+                break;
+            case MoreEntry.ExpandAll:
+                this.ExpandAll();
+                break;
+        }
     }
 
     public void AddHere()
@@ -303,6 +336,13 @@ public sealed class OutlineScreen
         {
             this.selected = item;
         }
+    }
+
+    private void FocusMoreEntryAt(int step)
+    {
+        var count = MoreEntries.Count;
+        var index = MoreEntries.ToList().IndexOf(this.FocusedMoreEntry);
+        this.FocusedMoreEntry = MoreEntries[(index + step + count) % count];
     }
 
     private void Expand(ItemId item) => this.collapsed = this.collapsed.Remove(item);

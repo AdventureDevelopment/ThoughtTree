@@ -218,7 +218,7 @@ public sealed class KeyboardNavigationSpecs
     }
 
     [Scenario]
-    public void ADR_033_Left_on_a_selected_expanded_item_collapses_it()
+    public void ADR_033_D_201_Left_on_a_selected_expanded_item_collapses_it()
     {
         var device = new Device();
 
@@ -237,7 +237,7 @@ public sealed class KeyboardNavigationSpecs
     }
 
     [Scenario]
-    public void ADR_033_Right_on_a_selected_collapsed_item_expands_it()
+    public void ADR_033_D_201_Right_on_a_selected_collapsed_item_expands_it()
     {
         var device = new Device();
 

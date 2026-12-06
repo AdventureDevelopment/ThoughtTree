@@ -1,0 +1,123 @@
+using LambdaTale;
+using ThoughtTree.Client.Outline;
+using ThoughtTree.Client.Specs.Support;
+
+namespace ThoughtTree.Client.Specs.Outline;
+
+[Trait("Intent", "Specify")]
+[Trait("ADR", "ADR-013")]
+[Trait("ADR", "ADR-033")]
+[Trait("ADR", "ADR-064")]
+[Collection(SharedBrowser.Name)]
+public sealed class CollapsingScreenSpecs(BrowserFixture browser)
+{
+    [Scenario]
+    public void D_71_D_201_Tapping_the_arrow_of_a_line_hides_its_children_and_shows_how_many_are_directly_inside()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' and its children 'Draft' and 'Sketch' after the tutorial"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "  Draft", "  Sketch");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps the arrow of 'Ideas'"
+            .x(async () => await phone.TapArrowOfAsync("Ideas"));
+
+        "Then the children of 'Ideas' are hidden and '+2' shows after its title"
+            .x(async () =>
+            {
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas"));
+                await phone.ShouldShowInsideCountAsync("Ideas", "+2");
+            });
+
+        "And the arrow of 'Ideas' offers Expand and the line is announced as collapsed"
+            .x(async () =>
+            {
+                await phone.ShouldOfferArrowAsync("Ideas", OutlineTexts.Expand);
+                await phone.ShouldAnnounceCollapsedAsync("Ideas");
+            });
+    }
+
+    [Scenario]
+    public void D_71_A_line_without_children_shows_a_dot_and_no_arrow()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user adds the line 'Ideas'"
+            .x(async () => await phone.WriteAsync("Ideas"));
+
+        "Then 'Ideas' shows a dot and no arrow"
+            .x(async () => await phone.ShouldShowDotAndNoArrowAsync("Ideas"));
+    }
+
+    [Scenario]
+    public void D_201_ADR_033_Left_collapses_the_selected_line_and_Right_expands_it_again()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' and its child 'Draft', and 'Ideas' selected"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "  Draft");
+                await phone.TapAsync("Ideas");
+                await phone.WaitUntilSelectedAsync("Ideas");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses the left arrow key"
+            .x(async () => await phone.PressAsync("ArrowLeft"));
+
+        "Then 'Draft' is hidden and 'Ideas' stays selected"
+            .x(async () =>
+            {
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas"));
+                await phone.ShouldSelectAndFocusAsync("Ideas");
+            });
+
+        "When the user presses the right arrow key"
+            .x(async () => await phone.PressAsync("ArrowRight"));
+
+        "Then 'Draft' shows again and 'Ideas' is announced as expanded"
+            .x(async () =>
+            {
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n  - Draft"));
+                await phone.ShouldAnnounceExpandedAsync("Ideas");
+            });
+    }
+
+    [Scenario]
+    public void D_201_Tapping_an_arrow_while_a_title_is_edited_saves_the_title_first()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' and its child 'Draft', and 'Reading' being edited as 'Reading list'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "  Draft", "Reading");
+                await phone.TapAsync("Ideas");
+                await phone.EditAsync("Reading");
+                await phone.TypeAsync(" list");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps the arrow of 'Ideas'"
+            .x(async () => await phone.TapArrowOfAsync("Ideas"));
+
+        "Then 'Reading list' is saved and 'Ideas' is collapsed"
+            .x(async () =>
+            {
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Reading list"));
+                await phone.ShouldShowInsideCountAsync("Ideas", "+1");
+            });
+    }
+}

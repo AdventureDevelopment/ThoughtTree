@@ -99,7 +99,7 @@ public sealed class IndentingSpecs
     }
 
     [Scenario]
-    public void Indenting_a_line_under_a_collapsed_item_expands_that_item()
+    public void D_201_Indenting_a_line_under_a_collapsed_item_expands_that_item()
     {
         var device = new Device();
 

@@ -1,0 +1,12 @@
+@switch (this.Branch)
+{
+    case NodeBranch.None:
+        <span class="branch-dot" data-testid="@TestIds.BranchDot" aria-hidden="true">@Symbols.NoChildren</span>
+        break;
+    case NodeBranch.Expanded:
+    case NodeBranch.Collapsed:
+        <FocusKeepingButton class="branch-arrow" data-testid="@TestIds.BranchArrow" tabindex="-1" aria-label="@this.Texts[this.Text]" OnClick="this.OnToggle">
+            <span aria-hidden="true">@this.Symbol</span>
+        </FocusKeepingButton>
+        break;
+}

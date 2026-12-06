@@ -5,7 +5,7 @@ using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
 
-public sealed class Phone
+public sealed partial class Phone
 {
     private const string TransparentColour = "rgba(0, 0, 0, 0)";
 
