@@ -10,6 +10,13 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
+- **Act on the review of the Tab focus and the top bar** (`docs/reviews/2026-12-06-ui-tab-and-top-bar.md`; owner,
+  2026-12-06): follow its refactoring order, with the owner's decisions on its cards: the name at the top is computed
+  from the tree, and the tutorial gets a top-level item "Tutorial" that holds the lessons (card A, ADR-009); a new UX
+  decision for the full-width divider and tint, with the sketch linked and the spec renamed after it (card B); "node"
+  for an item's line, in the test id, the row types and the CSS (card C, ADR-063). Check that the tutorial's items
+  are current, against D-197's outline and the features that exist now (card A). The protected findings, the new
+  D-n and the spec renames need the owner's review (ADR-035).
 - **Screenshots from the UI specs into pull requests** (owner, 2026-12-06; ADR-064, ADR-093, D-46).
 - **Editing state** (owner, 2026-12-06): the edited line as a tinted row with the caret, titles up to two lines also
   while editing; the owner judges it in the preview, then it becomes a D-n.
