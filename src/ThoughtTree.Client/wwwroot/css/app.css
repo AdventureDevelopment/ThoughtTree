@@ -1,3 +1,19 @@
+:root {
+    --bar-height: var(--touch-target);
+}
+
+@media (orientation: landscape) and (max-height: 30rem) {
+    :root {
+        --bar-height: var(--touch-target-compact);
+    }
+}
+
+@media (pointer: fine) and (min-width: 48rem) {
+    :root {
+        --bar-height: var(--touch-target-compact);
+    }
+}
+
 #blazor-error-ui {
     display: none;
 }
@@ -199,7 +215,6 @@ button {
 }
 
 .more-button {
-    margin-inline-end: auto;
     border-radius: var(--radius);
 }
 
@@ -208,13 +223,15 @@ button {
     color: var(--accent-text);
 }
 
-.more-backdrop {
+.bottom-bar > .more-backdrop {
     position: fixed;
     inset: 0;
+    block-size: auto;
 }
 
-.more-menu {
+.bottom-bar > .more-menu {
     position: absolute;
+    block-size: auto;
     inset-block-end: 100%;
     inset-inline-start: var(--space-small);
     display: flex;
@@ -236,7 +253,7 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .more-menu {
+    .bottom-bar > .more-menu {
         animation: none;
     }
 }
@@ -273,53 +290,74 @@ button {
 .bottom-bar,
 .editing-toolbar {
     display: flex;
-    align-items: center;
-    gap: var(--space-small);
-    padding: var(--space-small);
-    padding-block-end: max(var(--space-small), env(safe-area-inset-bottom));
+    padding-inline: var(--space-small);
+    padding-block: 0 env(safe-area-inset-bottom);
     border-block-start: var(--divider-width) solid var(--divider);
     background: var(--surface);
 }
 
 .bottom-bar {
     position: relative;
-    justify-content: flex-end;
+}
+
+.bottom-bar > *,
+.editing-toolbar > * {
+    flex: 1 1 0;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: var(--bar-height);
+}
+
+.bottom-bar > :last-child,
+.editing-toolbar > :last-child {
+    flex: none;
+    min-inline-size: var(--touch-target);
 }
 
 .bar-action {
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-width: var(--touch-target);
-    min-height: var(--touch-target);
+    justify-content: center;
+    padding-block: 0;
     padding-inline: var(--space);
     border: 0;
     background: transparent;
     color: var(--text-muted);
     font: inherit;
+    line-height: var(--line-height-compact);
     cursor: pointer;
 }
 
 .bar-symbol {
-    font-size: var(--text-size-symbol);
+    flex: none;
+    inline-size: var(--text-size-symbol-large);
+    block-size: var(--text-size-symbol-large);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--icon-stroke-width);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.bar-action > .bar-symbol {
+    stroke: var(--accent);
 }
 
 .bar-label {
     font-size: var(--text-size-small);
+    white-space: nowrap;
 }
 
 .tool {
-    min-width: var(--touch-target);
-    min-height: var(--touch-target);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     border: 0;
     border-radius: var(--radius);
     background: transparent;
-    color: var(--text);
+    color: var(--text-muted);
     font: inherit;
-    font-size: var(--text-size-symbol);
     cursor: pointer;
-}
-
-.toolbar-gap {
-    flex: 1;
 }

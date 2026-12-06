@@ -16,6 +16,16 @@ internal static class OutlinePageScripts
                 probe.remove();
                 return colour;
             },
+            pixelsOf: size => {
+                const probe = document.createElement('div');
+                probe.style.inlineSize = size;
+                document.body.append(probe);
+                const pixels = probe.getBoundingClientRect().width;
+                probe.remove();
+                return pixels;
+            },
+            isInside: (part, whole) => part.top >= whole.top - 0.5 && part.bottom <= whole.bottom + 0.5
+                && part.left >= whole.left - 0.5 && part.right <= whole.right + 0.5,
         };
         """;
 
@@ -107,6 +117,140 @@ internal static class OutlinePageScripts
             .map(window.outlinePage.titleOf)
             .filter(title => /[\r\n]/.test(title))
         """;
+
+    public const string SlotsOfBar = """
+        bar => [...document.querySelector(`[data-testid="${bar}"]`).children].map(slot => {
+            const shownText = [...slot.childNodes]
+                .filter(part => part.nodeType === Node.TEXT_NODE || (part.nodeType === Node.ELEMENT_NODE && part.getAttribute('aria-hidden') !== 'true'))
+                .map(part => part.textContent)
+                .join('')
+                .trim();
+            const box = slot.getBoundingClientRect();
+            return {
+                name: slot.dataset.reservedFor ? `free for ${slot.dataset.reservedFor}`
+                    : slot.tagName === 'BUTTON' ? (slot.getAttribute('aria-label') ?? shownText)
+                    : 'empty',
+                isButton: slot.tagName === 'BUTTON',
+                width: box.width,
+                height: box.height,
+            };
+        })
+        """;
+
+    public const string EndButtonOfBar = """
+        bar => {
+            const shown = document.querySelector(`[data-testid="${bar}"]`);
+            const endButton = shown.lastElementChild;
+            const button = endButton.getBoundingClientRect();
+            const box = shown.getBoundingClientRect();
+            const style = getComputedStyle(shown);
+            const paddingEnd = parseFloat(style.paddingInlineEnd);
+            return {
+                gap: style.direction === 'rtl' ? button.left - (box.left + paddingEnd) : box.right - paddingEnd - button.right,
+                isWhole: [...endButton.children].every(part => window.outlinePage.isInside(part.getBoundingClientRect(), button)),
+            };
+        }
+        """;
+
+    public const string SidewaysOverflow = """
+        bar => {
+            const shown = document.querySelector(`[data-testid="${bar}"]`);
+            const root = document.documentElement;
+            return {
+                page: Math.max(0, root.scrollWidth - root.clientWidth),
+                bar: Math.max(0, shown.scrollWidth - shown.clientWidth),
+            };
+        }
+        """;
+
+    public const string SymbolOfEndButton = """
+        ({ bar, symbolId }) => {
+            const symbol = document.querySelector(`[data-testid="${bar}"]`).lastElementChild.querySelector(`[data-testid="${symbolId}"]`);
+            const box = symbol.getBoundingClientRect();
+            const drawing = symbol.viewBox?.baseVal;
+            return {
+                size: Math.min(box.width, box.height),
+                tokenSize: window.outlinePage.pixelsOf('var(--text-size-symbol-large)'),
+                stroke: drawing ? parseFloat(getComputedStyle(symbol).strokeWidth) * box.width / drawing.width : 0,
+                isInside: window.outlinePage.isInside(box, symbol.closest('button').getBoundingClientRect()),
+            };
+        }
+        """;
+
+    public const string IconsOfBar = """
+        ({ bar, symbolId }) => [...document.querySelectorAll(`[data-testid="${bar}"] button`)].map(button => {
+            const symbol = button.querySelector(`svg[data-testid="${symbolId}"]`);
+            if (!symbol) {
+                return { isIcon: false, width: 0, height: 0, stroke: 0, middle: 0, tokenSize: 0, tokenStroke: 0 };
+            }
+            const box = symbol.getBoundingClientRect();
+            const scale = box.width / symbol.viewBox.baseVal.width;
+            return {
+                isIcon: true,
+                width: box.width,
+                height: box.height,
+                stroke: parseFloat(getComputedStyle(symbol).strokeWidth) * scale,
+                middle: box.top + box.height / 2,
+                tokenSize: window.outlinePage.pixelsOf('var(--text-size-symbol-large)'),
+                tokenStroke: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--icon-stroke-width')) * scale,
+            };
+        })
+        """;
+
+    public const string StemOfText = """
+        textId => {
+            const style = getComputedStyle(document.querySelector(`[data-testid="${textId}"]`));
+            const magnified = 320;
+            const canvas = document.createElement('canvas');
+            canvas.width = magnified;
+            canvas.height = magnified;
+            const drawing = canvas.getContext('2d');
+            drawing.font = `${style.fontWeight} ${magnified}px ${style.fontFamily}`;
+            drawing.fillText('l', magnified / 4, magnified * 0.9);
+            const row = drawing.getImageData(0, magnified / 2, magnified, 1).data;
+            let ink = 0;
+            for (let pixel = 3; pixel < row.length; pixel += 4) {
+                ink += row[pixel] / 255;
+            }
+            return ink / magnified * parseFloat(style.fontSize);
+        }
+        """;
+
+    public const string IconColoursOfBar = """
+        ({ bar, symbolId, colourToken }) => {
+            const shown = document.querySelector(`[data-testid="${bar}"]`);
+            const channels = colour => colour.match(/[\d.]+/g).slice(0, 3).map(Number);
+            const probe = document.createElement('div');
+            probe.style.color = `var(${colourToken})`;
+            document.body.append(probe);
+            const token = channels(getComputedStyle(probe).color);
+            probe.remove();
+            return {
+                token,
+                bar: channels(getComputedStyle(shown).backgroundColor),
+                icons: [...shown.querySelectorAll(`svg[data-testid="${symbolId}"]`)].map(symbol => channels(getComputedStyle(symbol).stroke)),
+            };
+        }
+        """;
+
+    public const string LabelInItsBar = """
+        ({ labelId, bars }) => {
+            const label = document.querySelector(`[data-testid="${labelId}"]`);
+            const text = document.createRange();
+            text.selectNodeContents(label);
+            const lineTops = new Set([...text.getClientRects()].map(line => Math.round(line.top)));
+            const shown = text.getBoundingClientRect();
+            const bar = label.closest(bars.map(bar => `[data-testid="${bar}"]`).join(','));
+            return {
+                lines: lineTops.size,
+                isWhole: window.outlinePage.isInside(shown, label.closest('button').getBoundingClientRect())
+                    && window.outlinePage.isInside(shown, bar.getBoundingClientRect()),
+            };
+        }
+        """;
+
+    public static string RootTextSizeOf(int percent) =>
+        $"document.addEventListener('DOMContentLoaded', () => document.documentElement.style.fontSize = '{percent}%');";
 
     public const string HoldsFocus = "element => element === document.activeElement";
 

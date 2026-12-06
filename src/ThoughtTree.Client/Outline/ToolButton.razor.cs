@@ -11,7 +11,7 @@ public sealed partial class ToolButton
 
     [Parameter]
     [EditorRequired]
-    public string Symbol { get; set; } = default!;
+    public BarIconShape Symbol { get; set; }
 
     [Parameter]
     public EventCallback OnClick { get; set; }

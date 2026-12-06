@@ -19,7 +19,7 @@
             <nav class="bottom-bar" data-testid="@TestIds.BottomBar">
                 <button type="button" class="bar-action more-button" data-testid="@TestIds.More" aria-haspopup="menu" aria-expanded="@this.AriaMoreExpanded"
                         @ref="this.moreButton" @onclick="this.Screen.OpenMore">
-                    <span class="bar-symbol" aria-hidden="true">@Symbols.More</span>
+                    <BarIcon Shape="BarIconShape.More" />
                     <span class="bar-label">@this.Texts[OutlineTexts.More]</span>
                 </button>
                 @if (this.IsMoreOpen)
@@ -32,20 +32,26 @@
                         }
                     </div>
                 }
+                <ReservedSlot For="ReservedFor.Undo" />
+                <ReservedSlot For="ReservedFor.Search" />
                 <FocusKeepingButton class="bar-action" OnClick="this.Screen.AddHere">
-                    <span class="bar-symbol" aria-hidden="true">@Symbols.AddHere</span>
-                    <span class="bar-label">@this.Texts[OutlineTexts.AddHere]</span>
+                    <BarIcon Shape="BarIconShape.Plus" />
+                    <span class="bar-label" data-testid="@TestIds.BarLabel">@this.Texts[OutlineTexts.AddHere]</span>
                 </FocusKeepingButton>
             </nav>
             break;
         case ScreenMode.Editing:
-            <div class="editing-toolbar" role="toolbar" aria-label="@this.Texts[OutlineTexts.EditingToolbar]">
-                <ToolButton Text="@OutlineTexts.Outdent" Symbol="@Symbols.Outdent" OnClick="this.Screen.Outdent" />
-                <ToolButton Text="@OutlineTexts.Indent" Symbol="@Symbols.Indent" OnClick="this.Screen.Indent" />
-                <ToolButton Text="@OutlineTexts.MoveUp" Symbol="@Symbols.MoveUp" OnClick="this.Screen.MoveUp" />
-                <ToolButton Text="@OutlineTexts.MoveDown" Symbol="@Symbols.MoveDown" OnClick="this.Screen.MoveDown" />
-                <span class="toolbar-gap"></span>
-                <ToolButton Text="@OutlineTexts.Done" Symbol="@Symbols.Done" OnClick="this.Screen.Done" />
+            <div class="editing-toolbar" role="toolbar" data-testid="@TestIds.EditingToolbar" aria-label="@this.Texts[OutlineTexts.EditingToolbar]">
+                <ReservedSlot For="ReservedFor.TextUndo" />
+                <ReservedSlot For="ReservedFor.TextRedo" />
+                <ToolButton Text="@OutlineTexts.Outdent" Symbol="BarIconShape.Outdent" OnClick="this.Screen.Outdent" />
+                <ToolButton Text="@OutlineTexts.Indent" Symbol="BarIconShape.Indent" OnClick="this.Screen.Indent" />
+                <ToolButton Text="@OutlineTexts.MoveUp" Symbol="BarIconShape.MoveUp" OnClick="this.Screen.MoveUp" />
+                <ToolButton Text="@OutlineTexts.MoveDown" Symbol="BarIconShape.MoveDown" OnClick="this.Screen.MoveDown" />
+                <ReservedSlot For="ReservedFor.Note" />
+                <ReservedSlot For="ReservedFor.Tag" />
+                <span class="toolbar-gap" aria-hidden="true"></span>
+                <ToolButton Text="@OutlineTexts.Done" Symbol="BarIconShape.Done" OnClick="this.Screen.Done" />
             </div>
             break;
     }
