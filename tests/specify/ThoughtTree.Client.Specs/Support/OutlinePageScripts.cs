@@ -16,6 +16,14 @@ internal static class OutlinePageScripts
                 probe.remove();
                 return colour;
             },
+            pixelsOf: size => {
+                const probe = document.createElement('div');
+                probe.style.inlineSize = size;
+                document.body.append(probe);
+                const pixels = probe.getBoundingClientRect().width;
+                probe.remove();
+                return pixels;
+            },
             isInside: (part, whole) => part.top >= whole.top - 0.5 && part.bottom <= whole.bottom + 0.5
                 && part.left >= whole.left - 0.5 && part.right <= whole.right + 0.5,
         };
@@ -145,12 +153,35 @@ internal static class OutlinePageScripts
     public const string SymbolInItsButton = """
         symbolId => {
             const symbol = document.querySelector(`[data-testid="${symbolId}"]`);
+            const box = symbol.getBoundingClientRect();
+            const drawing = symbol.viewBox?.baseVal;
             return {
-                size: parseFloat(getComputedStyle(symbol).fontSize),
-                isInside: window.outlinePage.isInside(symbol.getBoundingClientRect(), symbol.closest('button').getBoundingClientRect()),
+                size: Math.min(box.width, box.height),
+                tokenSize: window.outlinePage.pixelsOf('var(--text-size-symbol-large)'),
+                stroke: drawing ? parseFloat(getComputedStyle(symbol).strokeWidth) * box.width / drawing.width : 0,
+                isInside: window.outlinePage.isInside(box, symbol.closest('button').getBoundingClientRect()),
             };
         }
         """;
+
+    public const string LabelInItsBar = """
+        ({ labelId, bars }) => {
+            const label = document.querySelector(`[data-testid="${labelId}"]`);
+            const text = document.createRange();
+            text.selectNodeContents(label);
+            const lineTops = new Set([...text.getClientRects()].map(line => Math.round(line.top)));
+            const shown = text.getBoundingClientRect();
+            const bar = label.closest(bars.map(bar => `[data-testid="${bar}"]`).join(','));
+            return {
+                lines: lineTops.size,
+                isWhole: window.outlinePage.isInside(shown, label.closest('button').getBoundingClientRect())
+                    && window.outlinePage.isInside(shown, bar.getBoundingClientRect()),
+            };
+        }
+        """;
+
+    public static string RootTextSizeOf(int percent) =>
+        $"document.addEventListener('DOMContentLoaded', () => document.documentElement.style.fontSize = '{percent}%');";
 
     public const string HoldsFocus = "element => element === document.activeElement";
 }

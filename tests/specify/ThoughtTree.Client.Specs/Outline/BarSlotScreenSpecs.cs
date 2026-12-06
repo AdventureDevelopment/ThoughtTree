@@ -311,4 +311,52 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
         "Then the plus of Add here is at least 24 pixels and fully inside its button"
             .x(async () => await phone.AddHereSymbolShouldBeAtLeastAsync(LargeSymbol));
     }
+
+    [Scenario]
+    public void D_200_On_a_412_pixel_phone_in_German_with_text_at_115_percent_the_label_of_Add_here_stays_on_one_line() =>
+        this.LabelOfAddHereStaysOnOneLine(Phone.WidePhone, 115);
+
+    [Scenario]
+    public void D_200_On_a_412_pixel_phone_in_German_with_text_at_130_percent_the_label_of_Add_here_stays_on_one_line() =>
+        this.LabelOfAddHereStaysOnOneLine(Phone.WidePhone, 130);
+
+    [Scenario]
+    public void D_200_On_a_360_pixel_phone_in_German_with_text_at_115_percent_the_label_of_Add_here_stays_on_one_line() =>
+        this.LabelOfAddHereStaysOnOneLine(Phone.NarrowPhone, 115);
+
+    [Scenario]
+    public void D_200_On_a_360_pixel_phone_in_German_with_text_at_130_percent_the_label_of_Add_here_stays_on_one_line() =>
+        this.LabelOfAddHereStaysOnOneLine(Phone.NarrowPhone, 130);
+
+    [Scenario]
+    public void D_200_On_a_412_pixel_phone_in_German_with_text_at_130_percent_the_plus_of_Add_here_is_an_icon_of_its_token_size() =>
+        this.PlusOfAddHereIsAnIcon(Phone.WidePhone, 130);
+
+    [Scenario]
+    public void D_200_On_a_360_pixel_phone_in_German_with_text_at_130_percent_the_plus_of_Add_here_is_an_icon_of_its_token_size() =>
+        this.PlusOfAddHereIsAnIcon(Phone.NarrowPhone, 130);
+
+    private void LabelOfAddHereStaysOnOneLine(string device, int textSizePercent)
+    {
+        Phone phone = default!;
+
+        $"When the app starts on the phone '{device}' set to German with the text at {textSizePercent} percent"
+            .x(async () => phone = await Phone.OpenWithLargerTextAsync(browser, device, textSizePercent))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the label of Add here stays on one line, whole inside its button and the bottom bar"
+            .x(async () => await phone.AddHereLabelShouldStayOnOneLineAndWholeAsync());
+    }
+
+    private void PlusOfAddHereIsAnIcon(string device, int textSizePercent)
+    {
+        Phone phone = default!;
+
+        $"When the app starts on the phone '{device}' set to German with the text at {textSizePercent} percent"
+            .x(async () => phone = await Phone.OpenWithLargerTextAsync(browser, device, textSizePercent))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the plus of Add here is drawn as an icon at least as large as the large symbol size, with lines at least 2 pixels thick, inside its button"
+            .x(async () => await phone.AddHereSymbolShouldBeAnIconOfItsTokenSizeAsync());
+    }
 }

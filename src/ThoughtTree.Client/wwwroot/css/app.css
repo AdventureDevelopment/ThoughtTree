@@ -205,11 +205,18 @@ button {
 }
 
 .bar-symbol {
-    font-size: var(--text-size-symbol-large);
+    flex: none;
+    inline-size: var(--text-size-symbol-large);
+    block-size: var(--text-size-symbol-large);
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: var(--icon-stroke-width);
+    stroke-linecap: round;
 }
 
 .bar-label {
     font-size: var(--text-size-small);
+    white-space: nowrap;
 }
 
 .tool {

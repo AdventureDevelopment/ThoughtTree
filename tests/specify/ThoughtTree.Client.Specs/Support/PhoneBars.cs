@@ -7,7 +7,11 @@ public sealed partial class Phone
 {
     public const string EmptySlot = "empty";
 
-    private const string NarrowPhone = "Galaxy S8";
+    public const string WidePhone = "Pixel 7";
+
+    public const string NarrowPhone = "Galaxy S8";
+
+    private const double ThinnestIconLine = 2;
 
     private const string NarrowPhoneInLandscape = "Galaxy S8 landscape";
 
@@ -25,6 +29,13 @@ public sealed partial class Phone
 
     public static async Task<Phone> OpenTabletAsync(BrowserFixture browser, string locale = English) =>
         await OpenAsync(browser, await browser.NewContextAsync(Look.TabletInLandscape, locale), locale);
+
+    public static async Task<Phone> OpenWithLargerTextAsync(BrowserFixture browser, string device, int textSizePercent)
+    {
+        var context = await browser.NewContextAsync(device, German);
+        await context.AddInitScriptAsync(OutlinePageScripts.RootTextSizeOf(textSizePercent));
+        return await OpenAsync(browser, context, German);
+    }
 
     public async Task BarShouldBeAtMostAsync(string bar, double pixels) =>
         (await this.page.GetByTestId(bar).BoundingBoxAsync())!.Height.ShouldBeLessThanOrEqualTo((float)(pixels + SubPixel));
@@ -46,9 +57,26 @@ public sealed partial class Phone
 
     public async Task AddHereSymbolShouldBeAtLeastAsync(double pixels)
     {
-        var symbol = await this.page.EvaluateAsync<JsonElement>(OutlinePageScripts.SymbolInItsButton, TestIds.BarSymbol);
+        var symbol = await this.AddHereSymbolAsync();
         symbol.GetProperty("size").GetDouble().ShouldBeGreaterThanOrEqualTo(pixels);
         symbol.GetProperty("isInside").GetBoolean().ShouldBeTrue();
+    }
+
+    public async Task AddHereSymbolShouldBeAnIconOfItsTokenSizeAsync()
+    {
+        var symbol = await this.AddHereSymbolAsync();
+        symbol.GetProperty("size").GetDouble().ShouldBeGreaterThanOrEqualTo(symbol.GetProperty("tokenSize").GetDouble() - SubPixel);
+        symbol.GetProperty("stroke").GetDouble().ShouldBeGreaterThanOrEqualTo(ThinnestIconLine);
+        symbol.GetProperty("isInside").GetBoolean().ShouldBeTrue();
+    }
+
+    public async Task AddHereLabelShouldStayOnOneLineAndWholeAsync()
+    {
+        var label = await this.page.EvaluateAsync<JsonElement>(
+            OutlinePageScripts.LabelInItsBar,
+            new { labelId = TestIds.BarLabel, bars = new[] { TestIds.BottomBar } });
+        label.GetProperty("lines").GetInt32().ShouldBe(1);
+        label.GetProperty("isWhole").GetBoolean().ShouldBeTrue();
     }
 
     public async Task ButtonsShouldBeAtLeastAsync(string bar, double pixels)
@@ -57,6 +85,9 @@ public sealed partial class Phone
         buttons.ShouldNotBeEmpty();
         buttons.ShouldAllBe(button => button.GetProperty("width").GetDouble() >= pixels && button.GetProperty("height").GetDouble() >= pixels);
     }
+
+    private async Task<JsonElement> AddHereSymbolAsync() =>
+        await this.page.EvaluateAsync<JsonElement>(OutlinePageScripts.SymbolInItsButton, TestIds.BarSymbol);
 
     private async Task<List<JsonElement>> SlotsOfAsync(string bar) =>
         [.. (await this.page.EvaluateAsync<JsonElement>(OutlinePageScripts.SlotsOfBar, bar)).EnumerateArray()];

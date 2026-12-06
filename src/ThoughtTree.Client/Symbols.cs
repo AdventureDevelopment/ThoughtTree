@@ -2,8 +2,6 @@ namespace ThoughtTree.Client;
 
 public static class Symbols
 {
-    public const string AddHere = "＋";
-
     public const string Outdent = "⇤";
 
     public const string Indent = "⇥";
