@@ -17,7 +17,7 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 3. U1, U4, U3, U2: one code file for the outline page, a named way to keep the field focused, the toolbar symbols in one catalogue, typed text keys with a resource-parity check (Client and a new rule, S to M).
 4. U6: give focus back to the row when editing ends (Client.App state plus Client, M); card B (decided: (a)) with it.
 5. H1, H2: one browser-install script, one error filter in the UI spec phone (S).
-6. S1 to S7: spec texts, topics and helpers (protected, M), best together with item 7 of `docs/plan/next-work.md` ("Open findings for the next spec and property change").
+6. S1 to S7: spec texts, topics and helpers (protected, M), best together with the item of `docs/plan/next-work.md` ("Open findings for the next spec and property change").
 
 ## Application layer (`src/ThoughtTree.Client.App`)
 
@@ -188,7 +188,7 @@ TL;DR: an independent review of commits `3664b89^..1c0dd82` on `slice-1-outline`
 ## Overlap with earlier reviews
 
 - S2: known (2026-11-26-clean-code.md, S5). Proposed check: none can tell a topic; one short rule for AGENTS.md section 4a: "Put a scenario in the class named after what its When step does."
-- S3: known (2026-11-26-clean-code.md, S7; 2026-11-26-domain-core.md, test-strength/L13). Proposed check: extend the proposed `SpecConventionRules` (2026-11-26-clean-code.md, H4, waiting for the owner in item 6 of `docs/plan/next-work.md`) so a step text starts with Given, When, Then or And, and no step after the first Then contains "when"; S1 is not checkable and needs no new rule beyond 4a.
+- S3: known (2026-11-26-clean-code.md, S7; 2026-11-26-domain-core.md, test-strength/L13). Proposed check: extend the proposed `SpecConventionRules` (2026-11-26-clean-code.md, H4, waiting for the owner in the item "Rest of the clean-code review" of `docs/plan/next-work.md`) so a step text starts with Given, When, Then or And, and no step after the first Then contains "when"; S1 is not checkable and needs no new rule beyond 4a.
 - S6: known (2026-11-26-clean-code.md, S4; 2026-11-29-item-10-sweep.md, S5). Proposed rule for AGENTS.md section 4a: "A test text format has one renderer, in `tests/support`; a second project reuses it."
 - A1: known in part (2026-11-26-domain-core.md, design/L7). Proposed check: a `TypeDependencyRules` case that no type in `ThoughtTree.Client.App` calls a constructor of a type deriving from `TreeEvent`, so events are built only in the Domain.
 - `OutlineScreen.RowsUnder` recurses once per tree level, like `Tree.VisibleOutline`: known (2026-11-26-domain-core.md, design/L12); not repeated as a finding.
