@@ -1,0 +1,8 @@
+# Approved mutable fields in component code-behind files (.razor.cs). ComponentRules in
+# tests/secure/ThoughtTree.Architecture.Rules fails on any other field that is neither readonly, const nor an
+# ElementReference, and on a listed one that no longer exists. UI state belongs in the application layer (ADR-041);
+# a field is approved only for bookkeeping of the browser after rendering. Format: repository-relative path, " :: ",
+# then the field name. Changes need the owner's review (CODEOWNERS).
+
+# Whether the element held the focus at the last render, so the focus moves once when it changes.
+src/ThoughtTree.Client/Outline/OutlineLine.razor.cs :: holdsFocus

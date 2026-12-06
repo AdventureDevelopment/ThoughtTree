@@ -13,6 +13,7 @@
 /eng/approved-suppressions.txt               @ProductOwnerRole
 /eng/approved-comments.txt                  @ProductOwnerRole
 /eng/approved-primitives.txt                @ProductOwnerRole
+/eng/approved-component-fields.txt          @ProductOwnerRole
 
 # Documentation, including all ADRs and the invariant catalogue
 /docs/                                       @ProductOwnerRole

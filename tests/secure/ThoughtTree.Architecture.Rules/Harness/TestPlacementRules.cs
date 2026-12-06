@@ -7,6 +7,8 @@ namespace ThoughtTree.Architecture.Rules.Harness;
 [Trait("ADR", "ADR-054")]
 public sealed partial class TestPlacementRules
 {
+    private const string UxDecisionLog = "docs/ux-concept.md";
+
     private static readonly Dictionary<string, string> IntentByFolder = new()
     {
         ["specify"] = "Specify",
@@ -74,6 +76,42 @@ public sealed partial class TestPlacementRules
 
         unknown.ShouldBeEmpty();
     }
+
+    [Fact]
+    public void Ux_decisions_named_in_test_names_exist()
+    {
+        var decided = DecisionRow().Matches(File.ReadAllText(Repository.PathOf(UxDecisionLog)))
+            .Select(match => match.Groups["number"].Value)
+            .ToHashSet();
+
+        var unknown = Repository.Files("tests", "*.cs")
+            .SelectMany(file => DecisionsInTestNames(File.ReadAllText(file)).Select(number => (File: Repository.Relative(file), Number: number)))
+            .Where(named => !decided.Contains(named.Number))
+            .Select(named => $"{named.File}: D-{named.Number}");
+
+        unknown.ShouldBeEmpty($"name only decisions that have a row in {UxDecisionLog}; read the row before you name it");
+    }
+
+    [Theory]
+    [InlineData("public void D_46_D_91_A_line_is_saved()", "46,91")]
+    [InlineData("public void ADR_033_Down_selects_the_next_line()", "")]
+    [InlineData("public void Undo_D_12_reverts()", "12")]
+    public void Decisions_are_read_from_test_names(string code, string expected)
+    {
+        string.Join(',', DecisionsInTestNames(code)).ShouldBe(expected);
+    }
+
+    private static IEnumerable<string> DecisionsInTestNames(string code) =>
+        TestName().Matches(code).SelectMany(name => DecisionInName().Matches(name.Groups["name"].Value)).Select(match => match.Groups["number"].Value);
+
+    [GeneratedRegex(@"^\| D-(?<number>\d+) \|", RegexOptions.Multiline)]
+    private static partial Regex DecisionRow();
+
+    [GeneratedRegex(@"\bvoid (?<name>\w+)\(")]
+    private static partial Regex TestName();
+
+    [GeneratedRegex(@"(?:^|_)D_(?<number>\d+)(?=_)")]
+    private static partial Regex DecisionInName();
 
     [GeneratedRegex(@"\[(Fact|Theory|Scenario)\b", RegexOptions.CultureInvariant)]
     private static partial Regex TestAttribute();
