@@ -10,20 +10,21 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
-1. **Tutorial review** (owner, 2026-12-06): a card with a proposed outline of the tutorial: the order of D-143, the why
-   of D-138, the prototype, a structure that shows what it teaches, and how hidden lessons appear.
-2. **Screenshots from the UI specs into pull requests** (owner, 2026-12-06; ADR-064, ADR-093, D-46).
-3. **Editing state** (owner, 2026-12-06): the edited line as a tinted row with the caret, titles up to two lines also
+1. **Screenshots from the UI specs into pull requests** (owner, 2026-12-06; ADR-064, ADR-093, D-46).
+2. **Editing state** (owner, 2026-12-06): the edited line as a tinted row with the caret, titles up to two lines also
    while editing; the owner judges it in the preview, then it becomes a D-n.
-4. **Bottom bar** (owner, 2026-12-06): reserved slots, the empty space at the end and the spacing of the editing
+3. **Bottom bar** (owner, 2026-12-06): reserved slots, the empty space at the end and the spacing of the editing
    toolbar (D-52, D-54).
-5. **Announcements for indent, outdent and move** (owner, 2026-12-06): live-region announcements when a line is
+4. **Announcements for indent, outdent and move** (owner, 2026-12-06): live-region announcements when a line is
    indented, outdented or moved.
-6. **Remove all summaries** (owner, 2026-12-06): no `/// <summary>` in `src/` and `tests/`; names and traits say it,
+5. **Remove all summaries** (owner, 2026-12-06): no `/// <summary>` in `src/` and `tests/`; names and traits say it,
    ADR ids only in traits, `INV-n` and `D-n` in test and scenario names. Replace the summary rule of AGENTS.md section
    4b, and add an architecture rule that fails on `///`. Closes H1 and S2 of `docs/reviews/2026-11-26-clean-code.md`.
-7. **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; may start after
-   item 3 (owner, 2026-12-06).
+6. **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; may start after
+   item 2 (owner, 2026-12-06).
+7. **New lessons in an existing tutorial** (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
+   name in `docs/architecture.md` section 9): with item 6, the owner chooses among the options of ADR-095, before
+   release 1 fixes the stored formats; then the specs and the events.
 8. **Slice 3: encrypt local data** (owner, 2026-12-05): steps 3 and 4 of decision 7; needs the payload wrapper of
    step 2a (item 14, "Rest of foundation step 2a") and the padding of step 3 named there.
 9. **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
@@ -37,7 +38,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
    (Web Crypto offering ML-KEM or ML-DSA), in one `Proposed` ADR, with the glossary entries of G1
    and the condition of card A (`docs/reviews/2026-11-30-spike-3-docs.md`).
 11. **Rest of the clean-code review** (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done except
-   H1, which item 6 closes. Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one
+   H1, which item 5 closes. Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one
    public type per file), H4 (spec conventions as a rule, with the extension that `docs/reviews/2026-12-05-slice-1-outline.md` proposes for S3); each sets a convention, so the owner answers its questions
    first.
 12. **Open findings for the next spec and property change** (`docs/reviews/2026-11-26-domain-core.md`, rows marked "Next
@@ -79,7 +80,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 19. **Rest of the UI specification harness** (found in slice 1, 2026-12-05; `docs/architecture.md` section 8): the axe
    scan after every step (Deque.AxeCore.Playwright, MPL-2.0, allowed in tests by ADR-050), the keyboard-only rerun,
    WebKit and Firefox in the push gate, the spec host's hooks to load a state and control time (needed from slice 2),
-   the component rules in `Client.Rules`; the screenshots for pull requests are item 2.
+   the component rules in `Client.Rules`; the screenshots for pull requests are item 1.
 20. **The rest of the outline screen** (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
    thin): capture 📥 and the inbox (D-4, D-52, ADR-066), Search, Undo and More in the bottom bar (D-52), the row's ⋯ and
    item menu (D-53, D-58), expand and collapse arrows (D-71), dragging
@@ -87,10 +88,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
    the owner decides it (open question 21 in `docs/ux-concept.md`, deferred 2026-12-05).
 21. **Keyboard on the iPhone after Add here** (found in slice 1, 2026-12-05): Safari raises the keyboard only for a
    focus set inside the tap, and the client sets it after rendering; check on the borrowed device with items 9 and 10.
-22. **The rest of the tutorial** (found with the tutorial as first data, 2026-12-05; D-143, ADR-074): lessons 2 and 4
-   to 8 come with their features, the Welcome's line that thoughts stay on the device and are protected (D-134) with
-   slices 2 and 3, the link to "My thoughts" in lesson 9 (D-145) with a second tree; the owner's wording of lessons 1,
-   3 and 9 in pull request #29.
+22. **The rest of the tutorial** (found with the tutorial as first data, 2026-12-05; D-143, D-197, ADR-074): lessons 2
+   and 4 to 8 come with their features, in the outline of D-197; lesson 3 loses its why line (D-197, answer 3); the
+   Welcome's line that thoughts stay on the device and are protected (D-134) with slices 2 and 3, the link to "My
+   thoughts" in lesson 9 (D-145) with a second tree; the owner's wording of lessons 1, 3 and 9 in pull request #29.
 23. **UX review of keyboards on phones** (owner, 2026-12-06, pull request #33; D-196): ↑, ↓, Home and End
    keep the browser's default in the tree and may scroll the outline a step; review whether that stays. Tab from the
    title field (found on an Android phone, 2026-12-06): Android hides the on-screen keyboard when the focus leaves the

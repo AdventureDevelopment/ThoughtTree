@@ -4,7 +4,6 @@ using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.Outline;
 
-/// <summary>The outline screen: the tree's name at the top (D-115), its lines, the bottom bar and, while a title is edited, the editing toolbar (D-52, D-54, D-91).</summary>
 public sealed partial class OutlinePage
 {
     [Inject]
