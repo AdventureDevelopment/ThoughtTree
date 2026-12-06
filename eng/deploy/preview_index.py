@@ -126,17 +126,21 @@ def config():
 
 
 def _get(url):
+    """GET without following redirects (a redirect answers None), so a preview cannot send the probe elsewhere."""
     request = urllib.request.Request(url, headers={"User-Agent": "preview-index"})
+    opener = urllib.request.build_opener(site_artifact._NoRedirect)
     try:
-        with urllib.request.urlopen(request, timeout=20) as response:
+        with opener.open(request, timeout=20) as response:
             return response.status, response.read(MAX_PROBE_BYTES)
     except (urllib.error.URLError, TimeoutError):
         return None, b""
 
 
 def has_screenshots(host, get=_get):
-    """Whether the preview serves its own screenshots page; a site that rewrites unknown paths to its start page
-    answers 200 there too, so the page must differ from the start page."""
+    """Whether the preview serves its own screenshots page, asked only over https of its own Static Web Apps host;
+    a site that rewrites unknown paths to its start page answers 200 there too, so the page must differ from it."""
+    if not PREVIEW_HOST.fullmatch(host or "") or not SETTINGS["screenshotsPath"].startswith("/"):
+        return False
     status, page = get(f"https://{host}{SETTINGS['screenshotsPath']}")
     if status != 200:
         return False

@@ -2,16 +2,19 @@
 shows pull request headings and descriptions, which are untrusted text. These tests pin that the text is escaped,
 cut to its limit, never turned into a link, and that the page's policy allows no script and no unhashed style.
 
-No network: the GitHub API and the screenshots probe are replaced by recorded answers. Run by
+No network: the GitHub API and the screenshots probe are replaced by recorded answers; the redirect test uses a
+server on the loopback address. Run by
 PreviewIndexScriptRules.cs (dotnet test) as
   python3 -I tests/secure/ThoughtTree.Architecture.Rules/Deployment/preview_index_tests.py <repository root>
 """
 
 import base64
 import hashlib
+import http.server
 import pathlib
 import re
 import sys
+import threading
 import unittest
 
 ROOT = pathlib.Path(sys.argv.pop(1) if len(sys.argv) > 1 else ".").resolve()
@@ -159,6 +162,36 @@ class ScreenshotsProbe(unittest.TestCase):
         for status in (404, None):
             answers = {f"https://{HOST}/screenshots/index.html": (status, b""), f"https://{HOST}/": (200, b"app")}
             self.assertFalse(preview_index.has_screenshots(HOST, get=answers.get))
+
+    def test_no_request_for_a_host_outside_the_domain(self):
+        asked = []
+        self.assertFalse(preview_index.has_screenshots("evil.example", get=lambda url: asked.append(url) or (200, b"x")))
+        self.assertEqual(asked, [])
+
+    def test_only_https_of_the_preview_host_is_asked(self):
+        asked = []
+        preview_index.has_screenshots(HOST, get=lambda url: asked.append(url) or (200, url.encode()))
+        self.assertEqual(asked, [f"https://{HOST}/screenshots/index.html", f"https://{HOST}/"])
+
+    def test_a_redirect_is_not_followed(self):
+        class Redirect(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(302)
+                self.send_header("Location", "http://127.0.0.1:1/elsewhere")
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Redirect)
+        thread = threading.Thread(target=server.handle_request, daemon=True)
+        thread.start()
+        try:
+            status, body = preview_index._get(f"http://127.0.0.1:{server.server_port}/screenshots/index.html")
+        finally:
+            thread.join(5)
+            server.server_close()
+        self.assertEqual((status, body), (None, b""))
 
 
 if __name__ == "__main__":
