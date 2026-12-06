@@ -344,6 +344,10 @@ button {
     stroke: var(--accent);
 }
 
+.more-button > .bar-symbol {
+    stroke: currentColor;
+}
+
 .bar-label {
     font-size: var(--text-size-small);
     white-space: nowrap;
