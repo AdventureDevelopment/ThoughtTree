@@ -1,0 +1,52 @@
+using LambdaTale;
+using ThoughtTree.Client.App.Specs.Support;
+
+namespace ThoughtTree.Client.App.Specs.Outline;
+
+[Trait("Intent", "Specify")]
+[Trait("ADR", "ADR-041")]
+[Trait("ADR", "ADR-064")]
+public sealed class TutorialSpecs
+{
+    [Scenario]
+    public void D_69_A_first_start_shows_the_tutorial_tree_with_its_items_nested()
+    {
+        Device device = default!;
+
+        "When the app starts for the first time with a tutorial of the lessons 'Welcome' and 'Ready', each with one line"
+            .x(() => device = Device.FirstStart("Welcome", "  Tap a line to select it", "Ready", "  Write your own thoughts"));
+
+        "Then the outline shows the tutorial's items, nested as in the tutorial"
+            .x(() => device.Outline.ShouldBe("- Welcome\n  - Tap a line to select it\n- Ready\n  - Write your own thoughts"));
+    }
+
+    [Scenario]
+    public void D_69_The_tutorial_items_are_ordinary_items_the_user_can_rename()
+    {
+        Device device = default!;
+
+        "Given a first start with the tutorial lesson 'Welcome'"
+            .x(() => device = Device.FirstStart("Welcome"));
+
+        "When the user opens 'Welcome' for editing, types 'Hello' and is done"
+            .x(() => device.Edit("Welcome").Type("Hello").Done());
+
+        "Then the item is called 'Hello'"
+            .x(() => device.Outline.ShouldBe("- Hello"));
+    }
+
+    [Scenario]
+    public void D_95_Adding_here_after_a_first_start_puts_the_new_item_after_the_tutorial()
+    {
+        Device device = default!;
+
+        "Given a first start with the tutorial lessons 'Welcome' and 'Ready'"
+            .x(() => device = Device.FirstStart("Welcome", "Ready"));
+
+        "When the user adds here, types 'Travel' and is done"
+            .x(() => device.AddHere().Type("Travel").Done());
+
+        "Then 'Travel' is the last item of the tree"
+            .x(() => device.Outline.ShouldBe("- Welcome\n- Ready\n- Travel"));
+    }
+}

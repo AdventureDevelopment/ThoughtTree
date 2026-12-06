@@ -70,7 +70,7 @@ Rules read as trigger and action, the way hooks do: when the trigger occurs, do 
 - **When you push to a branch with an open pull request:** read its title and description against the whole diff; if the change grew or shifted (new decisions, files, scope, or a statement that no longer holds), update both in the same step, following the rules for pull request descriptions above.
 - **When you change `docs/**`, `README.md` or this file:** before editing, read the whole row or section you change and its neighbours. After editing, search `docs/`, `README.md` and this file for every term the change touches, and name in the commit body each hit you updated and each you left unchanged on purpose. Before opening the pull request, let a second agent that does not know your reasoning read the full diff for contradictions between ADRs, `architecture.md` and this file.
 - **When you open a pull request:** use `.github/pull_request_template.md`. Protected paths (`tests/specify/**`, `tests/data/**`, reference model, `*.verified.*`, `docs/**`, `eng/approved-suppressions.txt`, `eng/approved-comments.txt`, `eng/approved-primitives.txt`, `.github/CODEOWNERS`, the reviewer workflow and prompt, secrets) need the owner's review of the latest push [ADR-035]. `AGENTS.md`, `CLAUDE.md` and the rest of `.github/**` you may change yourself: once the independent reviewer agent exists they merge on its approval, until then the owner reviews them too. ADRs stay the owner's to change; you may only propose one with status `Proposed`.
-- **When you change the UI:** first read the UX principles, terms and decisions for the screen [ADR-064]. Fill the template's UI checklist (principles, terms, tokens only, sketch linked, screenshots, keyboard paths; accessible names, roles and live-region announcements checked by specs and component rules). Attach phone and tablet screenshots (light and dark), the sketch link and the preview link [ADR-064]. Use the terms of the glossary [ADR-063].
+- **When you change the UI:** first read the UX principles, terms and decisions for the screen [ADR-064]. Fill the template's UI checklist (principles, terms, tokens only, sketch linked, screenshots, keyboard paths; accessible names, roles and live-region announcements checked by specs and component rules). Attach phone and tablet screenshots (light and dark) from the UI specifications, the sketch link and the preview link [ADR-064]; until the specifications make screenshots, the preview link stands in for them [ADR-093]. Use the terms of the glossary [ADR-063].
 
 ## 4a. Writing specs with LambdaTale
 
@@ -121,6 +121,8 @@ public class Device { /* AddItem, Archive, Undo, Tree, Log */ }
 - One behaviour per scenario; the title states it. Steps read Given, When, Then, with "And" for more of the same kind.
 - Assert outcomes the user or the log shows, not how the code gets there; no mocks of Domain internals.
 - No UI test ids in Domain or application specs; they belong only to UI tests: UI specs under `Client.Specs`, component rules under `Client.Rules` and end-to-end tests [architecture.md section 8].
+- Put a scenario in the class named after what its When step does (review 2026-12-05, S2).
+- A test text format has one renderer, in `tests/support`; a second project reuses it (review 2026-12-05, S6).
 - Add specs freely; never edit or delete an existing spec without the owner's approval [ADR-035, ADR-054].
 - Time, ids and randomness come from the fakes [ADR-034]; a spec is deterministic.
 
@@ -144,6 +146,7 @@ Owner decision 2026-11-25 (rules 1 to 9 confirmed by the owner, with revisions t
 - **If you are about to declare a local variable:** use `var` when the type is built-in or clear from the right-hand side (build).
 - **If you are about to name a variable, parameter or lambda parameter:** write the name out after its role (`itemEvent`, `index`, `builder`), never one letter and never an abbreviation; `event` is a keyword, so name the kind of event. Name length costs nothing in the download. Type parameters keep the .NET convention (`T`, `TKey`); a discard stays `_`. `NameRules` in the architecture rules fails the branch check on a one-letter name outside the files listed in `eng/pending-renames.txt`.
 - **If you are about to add a Domain type that holds state:** make it an immutable record (`private init`), and change it through methods that return a copy. Collections inside such a type are persistent (`System.Collections.Immutable`), so a copy shares what did not change; `Item` and `Tree` follow this. A builder that fills such a value inside one run (`TreeBuilder`, one projection run) is a tool, not a Domain type: it may change in place if it is `internal sealed`, never handed out through a public member, and gives callers only immutable values (owner decision 2026-11-29); `BuilderRules` in the architecture rules fails the branch check otherwise.
+- **If you are about to give a class a primary constructor:** use its parameters only to assign `readonly` fields, and read the fields through `this.`; records keep their positional parameters (owner decision 2026-12-05, card C of `docs/reviews/2026-12-05-slice-1-outline.md`). `PrimaryConstructorRules` in the architecture rules fails the branch check otherwise.
 - **If you are about to declare a field:** a private instance field is camelCase without a prefix (build) and is always reached through `this.`; a constant or static field is PascalCase (build).
 
 ## 5. Project layout
@@ -183,7 +186,7 @@ Run from the repository root; every command was run when it was written down. Do
 | Push gate | `eng/branch-check.sh`, then the protected-data diffs in `.github/workflows/push-gate.yml`; its other parts are not in place yet (listed in that file) |
 | Mutation tests (changed Domain code) | `dotnet tool restore`, then in `src/ThoughtTree.Domain`: `dotnet stryker --since:origin/main` (changed code; config in `stryker-config.json` there, fails below 80 %), or `dotnet stryker` for all Domain code (about 2 minutes) |
 | Complexity checks (PF6: replay, wide parent, projector, sync batch at 1,000, 10,000 and 100,000 events) | `dotnet test tests/secure/ThoughtTree.Domain.Budgets` (about 40 seconds; only growth against a reference is checked) |
-| UI specifications | `TODO(step: client shell, foundation step 4)` |
+| UI specifications (headless Chromium; about 10 seconds) | `dotnet test tests/specify/ThoughtTree.Client.Specs`; the browser comes from `PLAYWRIGHT_BROWSERS_PATH` where preinstalled, otherwise `pwsh tests/specify/ThoughtTree.Client.Specs/bin/<Configuration>/net11.0/playwright.ps1 install chromium` after the build |
 
 ## 7. When unsure
 

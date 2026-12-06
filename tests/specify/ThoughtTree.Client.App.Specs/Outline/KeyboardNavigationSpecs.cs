@@ -1,0 +1,146 @@
+using LambdaTale;
+using ThoughtTree.Client.App.Specs.Support;
+
+namespace ThoughtTree.Client.App.Specs.Outline;
+
+[Trait("Intent", "Specify")]
+[Trait("ADR", "ADR-033")]
+[Trait("ADR", "ADR-041")]
+[Trait("ADR", "ADR-064")]
+public sealed class KeyboardNavigationSpecs
+{
+    [Scenario]
+    public void ADR_033_Down_selects_the_next_visible_line_and_Up_the_one_before()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the child 'Draft', then 'Reading', with 'Ideas' selected"
+            .x(() => device.Write("Ideas", "  Draft", "Reading").Tap("Ideas"));
+
+        "When the user goes down twice and up once"
+            .x(() => device.Down().Down().Up());
+
+        "Then 'Draft' is selected and holds the focus"
+            .x(() =>
+            {
+                device.Selected.ShouldBe("Draft");
+                device.Focused.ShouldBe("Draft");
+            });
+    }
+
+    [Scenario]
+    public void ADR_033_Down_with_nothing_selected_selects_the_first_line()
+    {
+        Device device = default!;
+
+        "Given a first start with the tutorial lessons 'Welcome' and 'Ready', nothing selected"
+            .x(() => device = Device.FirstStart("Welcome", "Ready"));
+
+        "When the user goes down"
+            .x(() => device.Down());
+
+        "Then 'Welcome' is selected"
+            .x(() => device.Selected.ShouldBe("Welcome"));
+    }
+
+    [Scenario]
+    public void ADR_033_Right_selects_the_first_child_and_Left_the_parent()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the children 'Draft' and 'Sketch', with 'Sketch' selected"
+            .x(() => device.Write("Ideas", "  Draft", "  Sketch").Tap("Ideas").Tap("Sketch"));
+
+        "When the user goes left and then right"
+            .x(() => device.Left().Right());
+
+        "Then the first child 'Draft' is selected"
+            .x(() => device.Selected.ShouldBe("Draft"));
+    }
+
+    [Scenario]
+    public void ADR_033_Home_and_End_select_the_first_and_the_last_visible_line()
+    {
+        var device = new Device();
+        var first = "";
+
+        "Given 'Ideas' with the child 'Draft', then 'Reading', with 'Draft' selected"
+            .x(() => device.Write("Ideas", "  Draft", "Reading").Tap("Draft"));
+
+        "When the user goes to the first line, notes it, and then to the last"
+            .x(() =>
+            {
+                first = device.Home().Selected!;
+                device.End();
+            });
+
+        "Then the first was 'Ideas' and 'Reading' is selected"
+            .x(() =>
+            {
+                first.ShouldBe("Ideas");
+                device.Selected.ShouldBe("Reading");
+            });
+    }
+
+    [Scenario]
+    public void D_91_Opening_the_selected_line_edits_its_title()
+    {
+        var device = new Device();
+
+        "Given the items 'Ideas' and 'Reading', with 'Reading' selected"
+            .x(() => device.Write("Ideas", "Reading").Tap("Ideas").Tap("Reading"));
+
+        "When the user opens the selected line"
+            .x(() => device.Open());
+
+        "Then the title of 'Reading' is being edited and its field holds the focus"
+            .x(() =>
+            {
+                device.Outline.ShouldBe("- Ideas\n- Reading|");
+                device.Focused.ShouldBe("Reading");
+            });
+    }
+
+    [Scenario]
+    public void D_94_When_editing_ends_the_focus_returns_to_the_line()
+    {
+        var device = new Device();
+
+        "Given the items 'Ideas' and 'Reading', with 'Ideas' being edited"
+            .x(() => device.Write("Ideas", "Reading").Edit("Ideas"));
+
+        "When the user presses Escape"
+            .x(() => device.Cancel());
+
+        "Then 'Ideas' is selected and holds the focus"
+            .x(() =>
+            {
+                device.Selected.ShouldBe("Ideas");
+                device.Focused.ShouldBe("Ideas");
+            });
+    }
+
+    [Scenario]
+    public void ADR_033_The_outline_is_one_tab_stop_on_the_selected_line_or_else_the_first()
+    {
+        Device device = default!;
+        var before = "";
+
+        "Given a first start with the tutorial lessons 'Welcome' and 'Ready', nothing selected"
+            .x(() => device = Device.FirstStart("Welcome", "Ready"));
+
+        "When the user notes the tab stop and then taps 'Ready'"
+            .x(() =>
+            {
+                before = device.TabStop!;
+                device.Tap("Ready");
+            });
+
+        "Then the tab stop moved from 'Welcome' to 'Ready'"
+            .x(() =>
+            {
+                before.ShouldBe("Welcome");
+                device.TabStop.ShouldBe("Ready");
+            });
+    }
+}

@@ -1,7 +1,7 @@
 # Reusable: the checks of the branch check (docs/architecture.md section 8, loops).
 # Called by branch-check.yml on every push to a branch, by push-gate.yml on pull requests, and by
 # deploy-test.yml before it publishes (deploy-production.yml builds nothing; it promotes a tested run).
-# No secrets, no Azure, no network beyond package restore (ADR-035).
+# No secrets, no Azure, no network beyond package restore and the browser download for the UI specifications (ADR-035).
 name: checks
 
 on:
@@ -39,6 +39,9 @@ jobs:
       - name: Build with warnings as errors, analyzers and banned APIs (ADR-027, ADR-034, ADR-039)
         run: dotnet build ThoughtTree.slnx --no-restore --configuration Release -warnaserror
 
+      - name: Install Chromium for the UI specifications, the version each Playwright test project expects
+        run: eng/install-browsers.sh --with-deps
+
       - name: Check formatting
         run: dotnet format ThoughtTree.slnx --verify-no-changes --no-restore
 
@@ -61,7 +64,6 @@ jobs:
         run: |
           {
             echo "## Not yet in place (branch check)"
-            echo "- UI specifications in headless Chromium: no UI specifications yet (client shell, foundation step 4)."
             echo "- Licence check over the resolved dependency graph (ADR-050): not implemented yet; versions and licences were checked by hand (see the commit that added Directory.Packages.props)."
             echo "- Zero-match rule for dotnet test filters (docs/adr/README.md): reported above, not enforced while the code the ADRs verify does not exist."
           } >> "$GITHUB_STEP_SUMMARY"

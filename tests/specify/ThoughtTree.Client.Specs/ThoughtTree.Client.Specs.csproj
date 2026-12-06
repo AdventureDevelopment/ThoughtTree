@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="bbv.LambdaTale" />
+    <PackageReference Include="Microsoft.Playwright" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\ThoughtTree.Client\ThoughtTree.Client.csproj" />
+    <ProjectReference Include="..\..\support\ThoughtTree.Testing\ThoughtTree.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

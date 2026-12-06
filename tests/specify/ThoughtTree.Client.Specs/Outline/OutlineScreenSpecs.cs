@@ -1,0 +1,129 @@
+using LambdaTale;
+using ThoughtTree.Client.Outline;
+using ThoughtTree.Client.Specs.Support;
+
+namespace ThoughtTree.Client.Specs.Outline;
+
+[Trait("Intent", "Specify")]
+[Trait("ADR", "ADR-041")]
+[Trait("ADR", "ADR-064")]
+[Collection(SharedBrowser.Name)]
+public sealed class OutlineScreenSpecs(BrowserFixture browser)
+{
+    [Scenario]
+    public void D_95_D_93_Adding_here_after_the_tutorial_opens_a_line_and_Enter_starts_the_next()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps Add here, types 'Ideas', presses Enter and types 'Reading'"
+            .x(async () => await phone.TypeLinesAsync("Ideas", "Reading"));
+
+        "Then 'Ideas' is an item after the tutorial and 'Reading' is being typed below it"
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Reading|")));
+
+        "When the user taps Done"
+            .x(async () => await phone.TapControlAsync(OutlineTexts.Done));
+
+        "Then the tree shows both items and the bottom bar offers Add here"
+            .x(async () =>
+            {
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Reading"));
+                await phone.ShouldOfferAsync(OutlineTexts.AddHere);
+            });
+    }
+
+    [Scenario]
+    public void D_2_D_3_Tab_indents_the_line_and_Shift_Tab_outdents_it()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial, the item 'Ideas' and a new line typed 'Draft' below it"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.TypeLinesAsync("Ideas", "Draft");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Tab"
+            .x(async () => await phone.PressAsync("Tab"));
+
+        "Then 'Draft' is nested under 'Ideas'"
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n  - Draft|")));
+
+        "When the user presses Shift+Tab"
+            .x(async () => await phone.PressAsync("Shift+Tab"));
+
+        "Then 'Draft' is back at the top level"
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Draft|")));
+    }
+
+    [Scenario]
+    public void D_91_D_94_A_second_tap_opens_the_title_and_Escape_brings_back_the_previous_title()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial and the items 'Ideas' and 'Reading'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "Reading");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps 'Ideas' twice and types ' and plans'"
+            .x(async () =>
+            {
+                await phone.TapAsync("Ideas");
+                await phone.TapAsync("Ideas");
+                await phone.TypeAsync(" and plans");
+            });
+
+        "Then the title of 'Ideas' is being edited"
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas and plans|\n- Reading")));
+
+        "When the user presses Escape"
+            .x(async () => await phone.PressAsync("Escape"));
+
+        "Then the item is called 'Ideas' again"
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Reading")));
+    }
+
+    [Scenario]
+    public void D_54_D_75_The_editing_toolbar_indents_and_moves_the_line()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial and the items 'Ideas', 'Reading' and 'Travel', with 'Travel' being typed"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.TypeLinesAsync("Ideas", "Reading", "Travel");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps Move up and then Indent"
+            .x(async () =>
+            {
+                await phone.TapControlAsync(OutlineTexts.MoveUp);
+                await phone.TapControlAsync(OutlineTexts.Indent);
+            });
+
+        "Then 'Travel' is nested under 'Ideas' and still being typed"
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n  - Travel|\n- Reading")));
+
+        "When the user taps Outdent and Move down"
+            .x(async () =>
+            {
+                await phone.TapControlAsync(OutlineTexts.Outdent);
+                await phone.TapControlAsync(OutlineTexts.MoveDown);
+            });
+
+        "Then 'Travel' is last again"
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Reading\n- Travel|")));
+    }
+}

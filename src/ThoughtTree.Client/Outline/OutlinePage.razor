@@ -1,0 +1,81 @@
+@page "/"
+
+<PageTitle>ThoughtTree</PageTitle>
+
+<div class="screen">
+    <ul class="outline" role="tree" data-testid="@TestIds.Outline" aria-label="@this.Texts[OutlineTexts.Outline]">
+        @foreach (var row in this.Screen.Rows)
+        {
+            @this.Line(row, 1)
+        }
+    </ul>
+
+    @switch (this.Screen.Mode)
+    {
+        case ScreenMode.Browsing:
+            <nav class="bottom-bar">
+                <FocusKeepingButton class="bar-action" OnClick="this.Screen.AddHere">
+                    <span class="bar-symbol" aria-hidden="true">@Symbols.AddHere</span>
+                    <span class="bar-label">@this.Texts[OutlineTexts.AddHere]</span>
+                </FocusKeepingButton>
+            </nav>
+            break;
+        case ScreenMode.Editing:
+            <div class="editing-toolbar" role="toolbar" aria-label="@this.Texts[OutlineTexts.EditingToolbar]">
+                @this.Tool(OutlineTexts.Outdent, Symbols.Outdent, this.Screen.Outdent)
+                @this.Tool(OutlineTexts.Indent, Symbols.Indent, this.Screen.Indent)
+                @this.Tool(OutlineTexts.MoveUp, Symbols.MoveUp, this.Screen.MoveUp)
+                @this.Tool(OutlineTexts.MoveDown, Symbols.MoveDown, this.Screen.MoveDown)
+                <span class="toolbar-gap"></span>
+                @this.Tool(OutlineTexts.Done, Symbols.Done, this.Screen.Done)
+            </div>
+            break;
+    }
+</div>
+
+@code {
+    private RenderFragment Line(OutlineRow row, int level) =>
+        @<li @key="row.Key" class="line" role="treeitem" data-testid="@TestIds.Item" data-keeps-arrows
+             aria-level="@level" aria-selected="@Selected(row.State)" aria-expanded="@Expanded(row)" aria-labelledby="@TitleId(row)"
+             tabindex="@this.TabIndex(row)" @ref="this.rowElements[row.Key]" @onkeydown="this.OnRowKey" @onkeydown:stopPropagation>
+            @switch (row.State)
+            {
+                case RowState.Plain:
+                case RowState.Selected:
+                    <FocusKeepingRow class="@RowClass(row.State)" OnClick="() => this.Screen.Tap(row.Key)">
+                        <span class="row-title" id="@TitleId(row)" data-testid="@TestIds.ItemTitle" dir="auto">
+                            @if (row.Title.IsEmpty())
+                            {
+                                <span class="untitled">@this.Texts[OutlineTexts.Untitled]</span>
+                            }
+                            else
+                            {
+                                @row.Title.Text
+                            }
+                        </span>
+                    </FocusKeepingRow>
+                    break;
+                case RowState.Editing:
+                    <div class="@RowClass(row.State)">
+                        <input class="row-input" id="@TitleId(row)" data-testid="@TestIds.ItemTitle" data-keeps-tab dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
+                               value="@row.Title.Text" @ref="this.titleInput"
+                               @oninput="this.OnTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation @onblur="() => this.Screen.Leave(row.Key)" />
+                    </div>
+                    break;
+            }
+            @if (row.Children.Count > 0)
+            {
+                <ul class="branch" role="group">
+                    @foreach (var child in row.Children)
+                    {
+                        @this.Line(child, level + 1)
+                    }
+                </ul>
+            }
+        </li>;
+
+    private RenderFragment Tool(string textKey, string symbol, Action action) =>
+        @<FocusKeepingButton class="tool" aria-label="@this.Texts[textKey]" OnClick="action">
+            <span aria-hidden="true">@symbol</span>
+        </FocusKeepingButton>;
+}
