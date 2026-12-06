@@ -37,7 +37,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   (Web Crypto offering ML-KEM or ML-DSA), in one `Proposed` ADR, with the glossary entries of G1
   and the condition of card A (`docs/reviews/2026-11-30-spike-3-docs.md`).
 - **Rest of the clean-code review** (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done. Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one
-  public type per file), H4 (spec conventions as a rule, with the extension that `docs/reviews/2026-12-05-slice-1-outline.md` proposes for S3); each sets a convention, so the owner answers its questions
+  public type per file), H4 (spec conventions as a rule, with the extensions that `docs/reviews/2026-12-05-slice-1-outline.md` proposes for S3 and `docs/reviews/2026-12-06-editing-state-and-top-bar-fixes.md` for S4); each sets a convention, so the owner answers its questions
   first.
 - **Open findings for the next spec and property change** (`docs/reviews/2026-11-26-domain-core.md`, rows marked "Next
   spec change" and "Next property change"), together with S3 to S7 of `docs/reviews/2026-11-26-clean-code.md` (one
@@ -60,6 +60,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   erasure follow with the payload wrapper ("Rest of foundation step 2a").
 - **Checks for the repeat findings** (`docs/reviews/2026-11-29-item-10-sweep.md`, "Overlap with earlier reviews";
   AGENTS.md section 4, a repeat becomes a check): `NameRules` for names of id-typed values (T3).
+  From `docs/reviews/2026-12-06-editing-state-and-top-bar-fixes.md` ("Overlap with earlier reviews", S3): `CloneRules`
+  for runs of two or more statements that repeat in three or more step lambdas of one test project.
   From `docs/reviews/2026-11-30-spike-3-docs.md` ("Overlap with earlier reviews"): `OpenWordingRules` for aging
   wording in the prose of `docs/architecture.md` and the spike reports (R13, A4).
   From `docs/reviews/2026-12-03-spike-3-review-fixes.md` ("Overlap with earlier reviews"): `ReportNumberRules` for
