@@ -209,9 +209,14 @@ button {
     inline-size: var(--text-size-symbol-large);
     block-size: var(--text-size-symbol-large);
     fill: none;
-    stroke: var(--accent);
+    stroke: currentColor;
     stroke-width: var(--icon-stroke-width);
     stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.bar-action > .bar-symbol {
+    stroke: var(--accent);
 }
 
 .bar-label {
@@ -220,12 +225,14 @@ button {
 }
 
 .tool {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: 0;
     border: 0;
     border-radius: var(--radius);
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: var(--text-size-symbol);
     cursor: pointer;
 }

@@ -21,7 +21,7 @@
                 <ReservedSlot For="ReservedFor.Undo" />
                 <ReservedSlot For="ReservedFor.Search" />
                 <FocusKeepingButton class="bar-action" OnClick="this.Screen.AddHere">
-                    <svg class="bar-symbol" data-testid="@TestIds.BarSymbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                    <BarIcon Shape="BarIconShape.Plus" />
                     <span class="bar-label" data-testid="@TestIds.BarLabel">@this.Texts[OutlineTexts.AddHere]</span>
                 </FocusKeepingButton>
             </nav>
@@ -30,14 +30,14 @@
             <div class="editing-toolbar" role="toolbar" data-testid="@TestIds.EditingToolbar" aria-label="@this.Texts[OutlineTexts.EditingToolbar]">
                 <ReservedSlot For="ReservedFor.TextUndo" />
                 <ReservedSlot For="ReservedFor.TextRedo" />
-                <ToolButton Text="@OutlineTexts.Outdent" Symbol="@Symbols.Outdent" OnClick="this.Screen.Outdent" />
-                <ToolButton Text="@OutlineTexts.Indent" Symbol="@Symbols.Indent" OnClick="this.Screen.Indent" />
-                <ToolButton Text="@OutlineTexts.MoveUp" Symbol="@Symbols.MoveUp" OnClick="this.Screen.MoveUp" />
-                <ToolButton Text="@OutlineTexts.MoveDown" Symbol="@Symbols.MoveDown" OnClick="this.Screen.MoveDown" />
+                <ToolButton Text="@OutlineTexts.Outdent" Symbol="BarIconShape.Outdent" OnClick="this.Screen.Outdent" />
+                <ToolButton Text="@OutlineTexts.Indent" Symbol="BarIconShape.Indent" OnClick="this.Screen.Indent" />
+                <ToolButton Text="@OutlineTexts.MoveUp" Symbol="BarIconShape.MoveUp" OnClick="this.Screen.MoveUp" />
+                <ToolButton Text="@OutlineTexts.MoveDown" Symbol="BarIconShape.MoveDown" OnClick="this.Screen.MoveDown" />
                 <ReservedSlot For="ReservedFor.Note" />
                 <ReservedSlot For="ReservedFor.Tag" />
                 <span class="toolbar-gap" aria-hidden="true"></span>
-                <ToolButton Text="@OutlineTexts.Done" Symbol="@Symbols.Done" OnClick="this.Screen.Done" />
+                <ToolButton Text="@OutlineTexts.Done" Symbol="BarIconShape.Done" OnClick="this.Screen.Done" />
             </div>
             break;
     }

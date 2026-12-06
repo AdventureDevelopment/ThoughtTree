@@ -1,0 +1,11 @@
+namespace ThoughtTree.Client.Outline;
+
+public enum BarIconShape
+{
+    Plus,
+    Outdent,
+    Indent,
+    MoveUp,
+    MoveDown,
+    Done,
+}
