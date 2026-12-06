@@ -128,7 +128,7 @@ public class Device { /* AddItem, Archive, Undo, Tree, Log */ }
 
 ## 4b. Code style
 
-Goal (owner, 2026-11-26): code is readable at first glance; wherever a reader's eye stops and wonders, the code is not done. Follow these rules when you generate code, not only when you refactor; the refactoring step before each commit (section 4) checks the change against this goal. The owner reads most work on a phone and looks at code only in reviews at a workstation, so the refactoring step and the clean-code review hold the goal in between. Where doc comments stay is open (`docs/plan/next-work.md`); until it is decided, the summary rule below stands.
+Goal (owner, 2026-11-26): code is readable at first glance; wherever a reader's eye stops and wonders, the code is not done. Follow these rules when you generate code, not only when you refactor; the refactoring step before each commit (section 4) checks the change against this goal. The owner reads most work on a phone and looks at code only in reviews at a workstation, so the refactoring step and the clean-code review hold the goal in between. No summaries stay (owner, 2026-12-06): new code gets none, and the queue item "Remove all summaries" (`docs/plan/next-work.md`) removes the rest and the summary rule below.
 
 Owner decision 2026-11-25 (rules 1 to 9 confirmed by the owner, with revisions to 6 and 9), adapted from the SoloAdventure project. Same form as section 4: when the trigger occurs, do the action. Rules marked "build" are in `.editorconfig` at `warning`, so a breach fails the build [ADR-042].
 
