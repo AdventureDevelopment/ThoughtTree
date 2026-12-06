@@ -3,7 +3,6 @@ using System.Text.Json;
 
 namespace ThoughtTree.Architecture.Rules.Support;
 
-/// <summary>Evaluates a project with the SDK that runs the tests, without building it.</summary>
 internal static class MsBuild
 {
     public static async Task<IReadOnlyList<string>> ItemsAsync(string projectPath, string itemType)

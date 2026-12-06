@@ -1,6 +1,5 @@
 namespace ThoughtTree.Client.Specs.Support;
 
-/// <summary>The app open once in each look of <see cref="Look.ForPullRequests"/>, every step done on all of them (ADR-064).</summary>
 public sealed class EveryLook
 {
     private readonly IReadOnlyList<(Look Look, Phone Phone)> screens;
@@ -26,7 +25,6 @@ public sealed class EveryLook
         }
     }
 
-    /// <summary>Saves one screenshot of the state per look; nothing compares them.</summary>
     public async Task SaveScreenshotsAsync(string state)
     {
         foreach (var (look, phone) in this.screens)

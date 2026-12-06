@@ -4,7 +4,6 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Domain.Properties.Outline;
 
-/// <summary>Renders a <see cref="Tree"/> in the reference model's canonical text, so the two compare as strings.</summary>
 public static class CanonicalTree
 {
     public static string OfReplay(IEnumerable<TreeEvent> events) => Render(Projection.Replay(events));

@@ -3,7 +3,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Harness;
 
-/// <summary>The rules of an accepted ADR hold no phrase of eng/open-wording.txt (docs/adr/README.md, AGENTS.md section 2).</summary>
 [Trait("Intent", "Secure")]
 public sealed partial class OpenWordingRules
 {

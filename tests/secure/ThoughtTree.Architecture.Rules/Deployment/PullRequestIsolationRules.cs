@@ -3,12 +3,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Deployment;
 
-/// <summary>
-/// ADR-046 ("no credentials an agent could see or leak"; architecture.md section 7: agents never see deployment
-/// credentials): code from a pull request runs only in jobs that cannot obtain an OpenID Connect token, and the
-/// workflow that deploys a preview runs from main, takes the build as data and never checks out pull request code.
-/// Previews go to their own site, so nothing a pull request can reach writes to the test or production site.
-/// </summary>
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-046")]
 public sealed partial class PullRequestIsolationRules

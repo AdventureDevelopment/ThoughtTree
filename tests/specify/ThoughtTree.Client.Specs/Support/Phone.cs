@@ -6,7 +6,6 @@ using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
 
-/// <summary>The client open in a phone-sized browser with touch, driven by test ids and accessible names (architecture.md section 8).</summary>
 public sealed class Phone
 {
     private const string ShownLinesScript = """
@@ -41,15 +40,12 @@ public sealed class Phone
         page.Response += (_, response) => this.RecordFailure(response);
     }
 
-    /// <summary>Opens the app on a phone whose device language is the given locale, for example "de-DE".</summary>
     public static async Task<Phone> OpenAsync(BrowserFixture browser, string locale = "en-US") =>
         await OpenAsync(browser, await browser.NewContextAsync("Pixel 7", locale));
 
-    /// <summary>Opens the app in English on the device and colour scheme of the look; a tablet is driven like a phone.</summary>
     public static async Task<Phone> OpenAsync(BrowserFixture browser, Look look) =>
         await OpenAsync(browser, await browser.NewContextAsync(look.Device, "en-US", look.ColorScheme));
 
-    /// <summary>Saves what the screen shows as a PNG under <see cref="Screenshots.Directory"/>; nothing compares it.</summary>
     public async Task SaveScreenshotAsync(string state, Look look) =>
         await this.page.ScreenshotAsync(new()
         {
@@ -71,14 +67,12 @@ public sealed class Phone
 
     public async Task TapControlAsync(string textKey) => await this.Control(textKey).TapAsync();
 
-    /// <summary>Adds the lines after the selected line, nesting each by its leading pairs of spaces with Indent and Outdent of the editing toolbar, and taps Done.</summary>
     public async Task WriteAsync(params string[] lines)
     {
         await this.TypeLinesAsync(lines);
         await this.TapControlAsync(OutlineTexts.Done);
     }
 
-    /// <summary>Adds the lines as <see cref="WriteAsync"/> does, but leaves the last line being typed.</summary>
     public async Task TypeLinesAsync(params string[] lines)
     {
         await this.TapControlAsync(OutlineTexts.AddHere);
@@ -109,7 +103,6 @@ public sealed class Phone
 
     public async Task PressAsync(string key) => await this.page.Keyboard.PressAsync(key);
 
-    /// <summary>Waits until the outline shows the expected lines; the line being edited ends in a caret "|".</summary>
     public async Task ShouldShowAsync(string expected)
     {
         var shown = await this.ShownOutlineAsync();
@@ -125,7 +118,6 @@ public sealed class Phone
     public async Task FirstItemShouldBeAsync(string title) =>
         await Assertions.Expect(this.page.GetByTestId(TestIds.ItemTitle).First).ToHaveTextAsync(title);
 
-    /// <summary>Checks that the line with this title is the selected item of the outline's tree and holds the keyboard focus.</summary>
     public async Task ShouldSelectAndFocusAsync(string title) =>
         await Assertions.Expect(this.page.GetByRole(AriaRole.Tree).GetByRole(AriaRole.Treeitem, new() { Name = title, Exact = true, Selected = true })).ToBeFocusedAsync();
 

@@ -3,14 +3,12 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-/// <summary>The outline screen of one tree held in memory, starting with the tutorial: selection, editing in place and the actions on lines (ADR-041, D-91, D-93 to D-95).</summary>
 public sealed class OutlineScreen
 {
     private readonly TreeInMemory tree;
     private ItemId? selected;
     private EditedLine? edited;
 
-    /// <summary>Starts with the tutorial's items, written as ordinary events (D-69).</summary>
     public OutlineScreen(TimeProvider time, IIdGenerator ids, TutorialTree tutorial)
     {
         this.tree = new TreeInMemory(time, ids);
@@ -21,10 +19,8 @@ public sealed class OutlineScreen
 
     public IReadOnlyList<OutlineRow> Rows => this.RowsUnder(null);
 
-    /// <summary>The row that holds the keyboard focus: the edited line's field, else the selected line (ADR-033, ADR-041).</summary>
     public RowKey? FocusedRow => this.edited?.Key ?? (this.selected is { } item ? KeyOf(item) : null);
 
-    /// <summary>The one row of the outline that the Tab key reaches: the focused row, else the first line (ADR-033).</summary>
     public RowKey? TabStop => this.FocusedRow ?? (this.VisibleOrder() is [var first, ..] ? KeyOf(first) : null);
 
     public void Tap(RowKey row)
@@ -46,7 +42,6 @@ public sealed class OutlineScreen
         }
     }
 
-    /// <summary>Opens the title of the selected line for editing, as a second tap does (D-91).</summary>
     public void Open()
     {
         if (this.edited is null && this.selected is { } item)
@@ -74,7 +69,6 @@ public sealed class OutlineScreen
         this.edited = this.NewLineAt(OutlineCommands.AddHere(this.tree.Tree, this.selected));
     }
 
-    /// <summary>Takes the typed title; a space typed first in an empty title nests the line instead, where it can be nested (D-2).</summary>
     public void Type(TitleText draft)
     {
         if (this.edited is not { } line)
@@ -93,7 +87,6 @@ public sealed class OutlineScreen
         }
     }
 
-    /// <summary>Backspace in an empty title moves the line one level up (D-3, D-76); at the top level it removes an empty new line.</summary>
     public void Backspace()
     {
         if (this.edited is not { } line || !line.Draft.IsEmpty())
@@ -121,7 +114,6 @@ public sealed class OutlineScreen
         }
     }
 
-    /// <summary>Saves the line when its field loses the focus (D-94); a line no longer edited is left alone.</summary>
     public void Leave(RowKey row)
     {
         if (this.IsEdited(row))
@@ -130,7 +122,6 @@ public sealed class OutlineScreen
         }
     }
 
-    /// <summary>Forgets the edit: the title comes back, and moves of an existing line are reverted by undo events (D-94, ADR-059).</summary>
     public void Cancel()
     {
         if (this.edited is ExistingLine { MadeMoves.IsEmpty: false } line)
@@ -176,7 +167,6 @@ public sealed class OutlineScreen
 
     private Place? PlaceAfter(EditedLine line, Place.Move move) => move(this.tree.Tree, line.PlaceIn(this.tree.Tree), line.Item);
 
-    /// <summary>Ends the editing and saves the line (D-94), unless it is a new line left empty (D-100).</summary>
     private ItemId? SaveEditedLine()
     {
         var line = this.edited;
@@ -199,7 +189,6 @@ public sealed class OutlineScreen
         }
     }
 
-    /// <summary>Moves the selection while browsing; a line being edited keeps the keys for its field.</summary>
     private void SelectInOrder(Func<List<ItemId>, ItemId?> choose)
     {
         if (this.edited is null && choose(this.VisibleOrder()) is { } item)
@@ -248,7 +237,6 @@ public sealed class OutlineScreen
         }
     }
 
-    /// <summary>The line being edited; its row key changes with every move, so the field it leaves behind cannot end the editing.</summary>
     private abstract record EditedLine(ItemId Item, TitleText Draft)
     {
         public int Moves { get; init; }
@@ -258,13 +246,11 @@ public sealed class OutlineScreen
         public abstract Place PlaceIn(Tree tree);
     }
 
-    /// <summary>A line not saved yet; its item id is chosen when it opens (D-100), and its moves stay on the screen.</summary>
     private sealed record NewLine(ItemId Item, Place Place, TitleText Draft) : EditedLine(Item, Draft)
     {
         public override Place PlaceIn(Tree tree) => this.Place;
     }
 
-    /// <summary>An item being edited; its moves are written at once and kept, so Escape can revert them.</summary>
     private sealed record ExistingLine(ItemId Item, TitleText Original, TitleText Draft, ImmutableList<MadeMove> MadeMoves) : EditedLine(Item, Draft)
     {
         public override Place PlaceIn(Tree tree) => Place.Of(tree, this.Item);

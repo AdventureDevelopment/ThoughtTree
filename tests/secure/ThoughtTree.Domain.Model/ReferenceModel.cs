@@ -5,21 +5,6 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Domain.Model;
 
-/// <summary>Naive reference replay of an event log into canonical text, by the rules in RULES.md (R-n), the referee for the real projection (ADR-035).</summary>
-/// <remarks>
-/// Canonical text: lines joined by "\n", no trailing newline.
-/// <code>
-/// items N
-/// item S parent S|none position K deleted B visible B title S note S   (one per created item, sorted by id, ordinal)
-/// top S S ...                                                         (top-level ids in order; "top" alone when empty)
-/// reports M
-/// report KIND event S item S|none                                     (in the order of R18 and R19)
-/// </code>
-/// S is a quoted string: '"', then each UTF-16 unit as itself if in 0x20..0x7E other than '"' and '\',
-/// else '\"', '\\' or '\uXXXX' (4 uppercase hex digits), then '"'.
-/// K is the zero-based index among all children of the same parent, deleted ones included; B is true or false.
-/// KIND is one of duplicate-create, unknown-item, unknown-parent, unknown-after, cycle, unknown-event-type.
-/// </remarks>
 public static partial class ReferenceModel
 {
     public static string ReplayToCanonicalText(IEnumerable<TreeEvent> events)

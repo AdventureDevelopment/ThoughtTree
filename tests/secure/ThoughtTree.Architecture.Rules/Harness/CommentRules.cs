@@ -5,7 +5,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Harness;
 
-/// <summary>Every inline comment in src and tests is approved in eng/approved-comments.txt (AGENTS.md section 4b).</summary>
 [Trait("Intent", "Secure")]
 public sealed partial class CommentRules
 {
@@ -36,7 +35,7 @@ public sealed partial class CommentRules
     [Theory]
     [InlineData("var x = 1; // " + "a comment", 1)]
     [InlineData("/* " + "a block */ var x = 1;", 1)]
-    [InlineData("/// <summary>A doc comment.</summary>\nclass A { }", 0)]
+    [InlineData("/" + "// <summary>A doc comment.</summary>\nclass A { }", 0)]
     [InlineData("var url = \"https:" + "//example.org\";", 0)]
     public void Inline_comments_are_found_and_doc_comments_and_strings_are_not(string code, int expected)
     {

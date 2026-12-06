@@ -4,7 +4,6 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Domain.Properties.Generators;
 
-/// <summary>Multi-device histories with counted ids, biased towards hard cases and including bad data (ADR-034).</summary>
 public static class HistoryGen
 {
     public const int ItemPool = 6;
@@ -63,7 +62,6 @@ public static class HistoryGen
 
     public static ItemId Item(int index) => new($"b0000000-0000-0000-0000-{index:D12}");
 
-    /// <summary>A history in creation order as a device would have logged it (not shuffled).</summary>
     public static Gen<TreeEvent[]> History { get; } =
         Gen.Select(
             Gen.Int[2, ItemPool],
@@ -73,7 +71,6 @@ public static class HistoryGen
             DraftGen.List[0, 14],
             (itemCount, creates, duplicateCreates, others) => Build(creates.Take(itemCount).Concat(duplicateCreates).Concat(others).ToList()));
 
-    /// <summary>A history and the same history in one random order (INV-1).</summary>
     public static Gen<(TreeEvent[] Events, TreeEvent[] Shuffled)> HistoryAndShuffle { get; } =
         History.SelectMany(history => Gen.Shuffle(history), (history, shuffled) => (history, shuffled));
 
@@ -135,7 +132,6 @@ public static class HistoryGen
 
     private static bool MissesTitle(int text) => text % 2 == 0;
 
-    /// <summary>An event type this app does not know, as from a newer app version (ADR-016).</summary>
     public sealed record FutureEvent(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId)
         : TreeEvent(EventId, DeviceId, Clock, ActionId);
 }

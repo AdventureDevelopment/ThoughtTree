@@ -3,7 +3,6 @@ using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.Outline;
 
-/// <summary>Reads the tutorial tree from the resource files in the device's language, one item per line, nested by two spaces per level (D-69, ADR-032).</summary>
 public sealed class TutorialTexts
 {
     private const string LevelIndent = "  ";

@@ -6,7 +6,6 @@ using static ThoughtTree.Architecture.Rules.Support.SourceProjects;
 
 namespace ThoughtTree.Architecture.Rules.Dependencies;
 
-/// <summary>Type-level dependency and namespace rules over the compiled source assemblies (ArchUnitNET).</summary>
 [Trait("Intent", "Secure")]
 public sealed class TypeDependencyRules
 {

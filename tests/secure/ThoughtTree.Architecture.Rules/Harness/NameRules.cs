@@ -5,7 +5,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Harness;
 
-/// <summary>Variables, parameters and lambda parameters have written-out names, never a single letter (AGENTS.md section 4b).</summary>
 [Trait("Intent", "Secure")]
 public sealed class NameRules
 {

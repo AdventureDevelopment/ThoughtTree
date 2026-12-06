@@ -2,7 +2,6 @@ using System.Xml.Linq;
 
 namespace ThoughtTree.Architecture.Rules.Support;
 
-/// <summary>The parts of a .csproj file the dependency rules look at.</summary>
 internal sealed record ProjectFile(
     string Name,
     string Path,

@@ -3,7 +3,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Harness;
 
-/// <summary>ADR-075: xUnit v2 and LambdaTale 2.9.x, versions only in Directory.Packages.props, no other spec library.</summary>
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-075")]
 public sealed class TestToolchainRules

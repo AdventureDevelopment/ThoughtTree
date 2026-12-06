@@ -3,7 +3,6 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Domain.Budgets.Outline;
 
-/// <summary>Event logs of a given size and shape, the same in every run (architecture.md section 8, complexity checks).</summary>
 internal static class ReferenceHistories
 {
     private static readonly DeviceId Laptop = new("a0000000-0000-0000-0000-000000000001");

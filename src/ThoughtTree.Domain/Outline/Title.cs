@@ -1,6 +1,5 @@
 namespace ThoughtTree.Domain.Outline;
 
-/// <summary>An item's title, single-line and in Unicode NFC whatever it was built from (ADR-029, INV-11).</summary>
 public readonly record struct Title
 {
     private readonly string? value;

@@ -4,7 +4,6 @@ using System.Text.RegularExpressions;
 
 namespace ThoughtTree.Architecture.Rules.Support;
 
-/// <summary>Runs a Python unittest file of the repository isolated and checks that it passed with at least a given number of tests.</summary>
 internal static partial class PythonTests
 {
     public static async Task ShouldPass(string relativePath, int minimumTests, string removedMessage)

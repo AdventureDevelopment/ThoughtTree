@@ -2,10 +2,6 @@ using System.Collections.Immutable;
 
 namespace ThoughtTree.Domain.Outline;
 
-/// <summary>
-/// Changes a tree in place for one run of the projection and hands out immutable trees on request; nodes are copied once
-/// per run instead of once per event (PF6). Never shared: the projection creates one per run and keeps only its trees.
-/// </summary>
 internal sealed class TreeBuilder
 {
     private readonly ImmutableDictionary<ItemId, Item>.Builder items;
