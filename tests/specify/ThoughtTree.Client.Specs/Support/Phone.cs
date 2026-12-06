@@ -56,7 +56,7 @@ public sealed class Phone
 
     public async Task TapControlAsync(string textKey) => await this.Control(textKey).TapAsync();
 
-    /// <summary>Adds the lines after the selected line, nesting each by its leading pairs of spaces with Tab and Shift+Tab, and taps Done.</summary>
+    /// <summary>Adds the lines after the selected line, nesting each by its leading pairs of spaces with Indent and Outdent of the editing toolbar, and taps Done.</summary>
     public async Task WriteAsync(params string[] lines)
     {
         await this.TypeLinesAsync(lines);
@@ -78,12 +78,12 @@ public sealed class Phone
             var wanted = Texts.LevelOf(lines[index]);
             for (; level < wanted; level++)
             {
-                await this.PressAsync("Tab");
+                await this.TapControlAsync(OutlineTexts.Indent);
             }
 
             for (; level > wanted; level--)
             {
-                await this.PressAsync("Shift+Tab");
+                await this.TapControlAsync(OutlineTexts.Outdent);
             }
 
             await this.TypeAsync(lines[index].Trim());
