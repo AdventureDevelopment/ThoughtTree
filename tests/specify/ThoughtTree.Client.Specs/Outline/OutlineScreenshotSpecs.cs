@@ -6,6 +6,7 @@ namespace ThoughtTree.Client.Specs.Outline;
 
 [Trait("Intent", "Specify")]
 [Trait("ADR", "ADR-064")]
+[Trait("ADR", "ADR-094")]
 [Collection(SharedBrowser.Name)]
 public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
 {
