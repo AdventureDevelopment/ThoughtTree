@@ -216,6 +216,76 @@ public sealed class OutlineCommandSpecs
             .x(() => moveBack.Reverts.ShouldBe(move.EventId));
     }
 
+    [Scenario]
+    public void D_2_Indenting_under_an_item_without_children_makes_it_the_only_child()
+    {
+        Projector log = default!;
+
+        "Given the items 'Ideas' and 'Sketch'"
+            .x(() => log = Replay(new Log().Create(1, "ideas", "Ideas").Create(2, "sketch", "Sketch", after: "ideas")));
+
+        "When the user indents 'Sketch'"
+            .x(() => log = MoveItem(log, "sketch", OutlineCommands.Indented));
+
+        "Then 'Sketch' is the only child of 'Ideas'"
+            .x(() => log.Tree.ToOutline().ShouldBe("- Ideas\n  - Sketch"));
+    }
+
+    [Scenario]
+    public void D_54_Moving_the_second_item_up_makes_it_the_first_of_its_level()
+    {
+        Projector log = default!;
+
+        "Given the items 'Ideas' and 'Reading'"
+            .x(() => log = Replay(new Log().Create(1, "ideas", "Ideas").Create(2, "reading", "Reading", after: "ideas")));
+
+        "When the user moves 'Reading' up"
+            .x(() => log = MoveItem(log, "reading", OutlineCommands.MovedUp));
+
+        "Then 'Reading' stands first"
+            .x(() => log.Tree.ToOutline().ShouldBe("- Reading\n- Ideas"));
+    }
+
+    [Scenario]
+    public void D_54_Moving_an_item_in_the_middle_down_swaps_it_with_the_one_below()
+    {
+        Projector log = default!;
+
+        "Given the items 'Ideas', 'Reading' and 'Travel'"
+            .x(() => log = Replay(new Log().Create(1, "ideas", "Ideas").Create(2, "reading", "Reading", after: "ideas").Create(3, "travel", "Travel", after: "reading")));
+
+        "When the user moves 'Reading' down"
+            .x(() => log = MoveItem(log, "reading", OutlineCommands.MovedDown));
+
+        "Then 'Reading' stands last"
+            .x(() => log.Tree.ToOutline().ShouldBe("- Ideas\n- Travel\n- Reading"));
+    }
+
+    [Scenario]
+    public void D_95_Add_here_in_an_empty_tree_opens_the_line_first_at_the_top_level()
+    {
+        Place place = default!;
+
+        "When the user adds here in an empty tree"
+            .x(() => place = OutlineCommands.AddHere(Tree.Empty, selected: null));
+
+        "Then the new line's place is first at the top level"
+            .x(() => place.ShouldBe(new Place(null, null)));
+    }
+
+    [Scenario]
+    public void INV_8_The_first_event_of_an_empty_log_takes_the_device_time()
+    {
+        TreeEvent created = default!;
+
+        "When a device whose time reads 100 writes the first item of an empty log"
+            .x(() => created = OutlineCommands.Create(Stamp.Next(Device, DateTimeOffset.FromUnixTimeMilliseconds(100), Projector.Empty.HighestClock, new EventId("e"), new ActionId("a")),
+                Log.Id("ideas"), new Place(null, null), new Title("Ideas")));
+
+        "Then the event's clock is 100"
+            .x(() => created.Clock.ShouldBe(new EventClock(100)));
+    }
+
     private static Projector Replay(Log log) => Projector.Empty.AddRange(log.Events);
 
     private static Stamp StampAt(long clock, string name) => new(new EventId(name), Device, new EventClock(clock), new ActionId(name));
