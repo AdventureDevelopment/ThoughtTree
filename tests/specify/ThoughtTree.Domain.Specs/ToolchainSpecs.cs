@@ -2,7 +2,6 @@ using LambdaTale;
 
 namespace ThoughtTree.Domain.Specs;
 
-/// <summary>Proves that the spec toolchain runs (xUnit v2 with LambdaTale 2.9.x, ADR-075).</summary>
 [Trait("Intent", "Specify")]
 [Trait("ADR", "ADR-075")]
 public sealed class ToolchainSpecs

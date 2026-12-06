@@ -3,7 +3,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Harness;
 
-/// <summary>Public members of the Domain and the application layer take and return own types, not bare string, long or int, and hold or take states, not bool (AGENTS.md section 4b).</summary>
 [Trait("Intent", "Secure")]
 public sealed class PrimitiveRules
 {

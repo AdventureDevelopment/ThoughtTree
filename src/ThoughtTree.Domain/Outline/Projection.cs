@@ -1,6 +1,5 @@
 namespace ThoughtTree.Domain.Outline;
 
-/// <summary>Rebuilds the tree from events (ADR-002, ADR-014).</summary>
 public static class Projection
 {
     public static Tree Replay(IEnumerable<TreeEvent> events)

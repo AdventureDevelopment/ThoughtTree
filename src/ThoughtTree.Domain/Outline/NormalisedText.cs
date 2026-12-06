@@ -3,7 +3,6 @@ using System.Text;
 
 namespace ThoughtTree.Domain.Outline;
 
-/// <summary>Brings raw text into the stored form of a title or a note (ADR-029, INV-11).</summary>
 internal static class NormalisedText
 {
     private const char Replacement = '\uFFFD';

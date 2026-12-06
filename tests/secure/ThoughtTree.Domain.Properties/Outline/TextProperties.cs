@@ -7,7 +7,6 @@ using ThoughtTree.Domain.Properties.Support;
 
 namespace ThoughtTree.Domain.Properties.Outline;
 
-/// <summary>Properties of titles and notes over generated raw text (ADR-029, INV-11).</summary>
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-029")]
 public sealed class TextProperties

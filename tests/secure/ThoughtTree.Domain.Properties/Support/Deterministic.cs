@@ -2,7 +2,6 @@ using CsCheck;
 
 namespace ThoughtTree.Domain.Properties.Support;
 
-/// <summary>Runs a property over the same inputs in every run, and shrinks a failure (ADR-035).</summary>
 internal static class Deterministic
 {
     public const string MasterSeed = "0N0XIzNsQ0O2";

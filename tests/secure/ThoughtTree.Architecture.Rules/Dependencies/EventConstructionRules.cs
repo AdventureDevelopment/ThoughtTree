@@ -5,7 +5,6 @@ using static ThoughtTree.Architecture.Rules.Support.SourceProjects;
 
 namespace ThoughtTree.Architecture.Rules.Dependencies;
 
-/// <summary>Only the Domain builds the events a user action writes; the application layer calls its commands (ADR-027, ADR-053).</summary>
 [Trait("Intent", "Secure")]
 public sealed class EventConstructionRules
 {

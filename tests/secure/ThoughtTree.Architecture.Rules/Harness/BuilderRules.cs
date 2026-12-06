@@ -2,7 +2,6 @@ using System.Reflection;
 
 namespace ThoughtTree.Architecture.Rules.Harness;
 
-/// <summary>A mutable builder in the Domain stays internal and is never handed out through a public member (AGENTS.md section 4b).</summary>
 [Trait("Intent", "Secure")]
 public sealed class BuilderRules
 {

@@ -2,7 +2,6 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-/// <summary>Writes the events the Domain commands build and projects them, in memory only (ADR-002, ADR-027).</summary>
 internal sealed class TreeInMemory
 {
     private readonly TimeProvider time;
@@ -32,7 +31,6 @@ internal sealed class TreeInMemory
     public ItemMoved Move(ItemId item, Place place) =>
         this.Write(this.NewAction(), stamp => OutlineCommands.Move(stamp, item, place));
 
-    /// <summary>Reverts the moves, newest first, as one action (ADR-059, ADR-067).</summary>
     public void MoveBack(IEnumerable<MadeMove> moves)
     {
         var action = this.NewAction();

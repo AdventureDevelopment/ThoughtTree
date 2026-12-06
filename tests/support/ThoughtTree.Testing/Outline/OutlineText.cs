@@ -1,9 +1,7 @@
 namespace ThoughtTree.Testing.Outline;
 
-/// <summary>One shown line of the outline: its depth, its title, and whether its title is being edited.</summary>
 public sealed record OutlineTextLine(int Depth, string Title, bool IsEdited);
 
-/// <summary>Renders shown lines as the indented text the specs compare: two spaces per level, "- " before each title, a caret "|" after the edited one, "(untitled)" for an empty title.</summary>
 public static class OutlineText
 {
     private const string LevelIndent = "  ";

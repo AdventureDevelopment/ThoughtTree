@@ -3,7 +3,6 @@ using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Harness;
 
-/// <summary>Every text of a resource file exists, not empty, in each of its language files, and the other way round (ADR-032).</summary>
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-032")]
 public sealed class ResourceTextRules
