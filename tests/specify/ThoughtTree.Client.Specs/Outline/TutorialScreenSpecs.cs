@@ -65,4 +65,30 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
         "Then the lesson 'Ready?' says how the first line names the tree"
             .x(async () => await phone.ShouldShowItemAsync("The name at the top comes from the first line: rename \"Tutorial\" or put your own thought first to name your tree"));
     }
+
+    [Scenario]
+    public void D_197_D_201_The_Welcome_lesson_says_that_left_closes_an_open_line_before_it_goes_back_out()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to English"
+            .x(async () => phone = await Phone.OpenAsync(browser, "en-US"))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the lesson 'Welcome' says that the left arrow closes an open line first"
+            .x(async () => await phone.ShouldShowItemAsync("The arrow keys walk the tree: up and down, right into a line, left closes an open line first, then goes back out"));
+    }
+
+    [Scenario]
+    public void D_197_D_201_The_Welcome_lesson_says_that_tapping_the_arrow_opens_and_closes_a_line()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to German"
+            .x(async () => phone = await Phone.OpenAsync(browser, "de-DE"))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the lesson 'Welcome' says that tapping the arrow opens and closes a line"
+            .x(async () => await phone.ShouldShowItemAsync("Tippe auf ▸, um eine Zeile zu öffnen, und auf ▾, um sie zu schließen"));
+    }
 }
