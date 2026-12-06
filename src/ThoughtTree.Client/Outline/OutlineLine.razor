@@ -5,7 +5,7 @@
     {
         case RowState.Plain:
         case RowState.Selected:
-            <FocusKeepingRow class="@this.RowClass" OnClick="this.Tap">
+            <FocusKeepingRow class="@this.RowClass" data-testid="@TestIds.ItemLine" OnClick="this.Tap">
                 <span class="row-title" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto">
                     @if (this.IsUntitled)
                     {
@@ -19,7 +19,7 @@
             </FocusKeepingRow>
             break;
         case RowState.Editing:
-            <div class="@this.RowClass">
+            <div class="@this.RowClass" data-testid="@TestIds.ItemLine">
                 <input class="row-input" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
                        value="@this.Row.Title.Text" @ref="this.titleInput"
                        @oninput="this.OnTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation @onblur="this.Leave" />
@@ -28,7 +28,7 @@
     }
     @if (this.HasChildren)
     {
-        <ul class="branch" role="group">
+        <ul class="@this.BranchClass" role="group">
             @foreach (var child in this.Row.Children)
             {
                 <OutlineLine @key="child.Key" Row="child" Level="this.ChildLevel" OnAction="this.OnAction" />

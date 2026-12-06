@@ -1,4 +1,4 @@
-/* Layout of the outline screen (D-42, D-52, D-54); values come from tokens.css (ADR-064). */
+/* Layout of the outline screen (D-33, D-42, D-52, D-54, D-115); values come from tokens.css (ADR-064). */
 #blazor-error-ui {
     display: none;
 }
@@ -21,6 +21,27 @@ button {
     height: 100dvh;
 }
 
+.top-bar {
+    padding-inline: var(--space);
+    border-block-end: var(--line-width) solid var(--line);
+    background: var(--surface);
+}
+
+.tree-name {
+    margin: 0;
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--text-size-small);
+    font-weight: var(--font-weight-strong);
+    line-height: var(--touch-target);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tree-name:focus {
+    outline: none;
+}
+
 .outline {
     flex: 1;
     overflow-y: auto;
@@ -28,19 +49,32 @@ button {
     padding: 0;
     list-style: none;
     background: var(--surface-content);
+    --indent: 0px;
+    --indent-of-odd: 0px;
+    --indent-of-even: 0px;
 }
 
 .branch {
     margin: 0;
     padding: 0;
-    padding-inline-start: var(--indent-step);
     list-style: none;
+}
+
+.branch.even {
+    --indent-of-even: calc(var(--indent-of-odd) + var(--indent-step));
+    --indent: var(--indent-of-even);
+}
+
+.branch.odd {
+    --indent-of-odd: calc(var(--indent-of-even) + var(--indent-step));
+    --indent: var(--indent-of-odd);
 }
 
 .row {
     display: flex;
     align-items: center;
     min-height: var(--row-height);
+    padding-inline-start: var(--indent);
     border-block-end: var(--line-width) solid var(--line);
 }
 

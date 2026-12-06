@@ -11,7 +11,7 @@ public sealed class TutorialTexts
     {
         var lines = texts["Tree"].Value.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
         var index = 0;
-        return new TutorialTree(ItemsAt(0, lines, ref index));
+        return new TutorialTree(new TreeName(texts["TreeName"].Value), ItemsAt(0, lines, ref index));
     }
 
     private static List<TutorialItem> ItemsAt(int level, string[] lines, ref int index)
