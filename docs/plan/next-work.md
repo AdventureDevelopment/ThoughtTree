@@ -10,6 +10,27 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
+- **Notes: Focus with its note** (owner, 2026-12-07; notes come before "Slice 2: keep the tree on the device (local
+  store)"): the ⋯ on the selected row opens the item menu with Focus as its
+  only entry (D-167, D-53, D-58); Focus shows the title as an editable heading (D-77, D-100), the note in full as
+  plain text, ready to write (D-151, D-155), and the branch below; ← Back and the device's back return to the
+  selection and scroll position (D-73, D-77, D-131, D-132). Breadcrumb, tags, the 🕘 ↗ ↙ line, the ⋯ of D-166,
+  "▾ Note" and the heading look of D-155 come later. The owner looks at the thin Focus and the row's ⋯ against the
+  focus page and item menu sketches first (ADR-064).
+- **Notes: `##` moves the rest into the note** (owner, 2026-12-07; D-11, D-78, D-200): the split when editing the
+  title ends, appended on a new line to an existing note, with the confirmation of D-78 (its "Open" button: see
+  "Wording after D-151"); the `##` slot of the editing toolbar. The confirmation is the app's first message: a sketch first
+  (ADR-064, D-99, D-160). Needs "The full editing toolbar on small phones" decided before `##` fills its slot.
+- **Notes: the note's first line under the title** (owner, 2026-12-07; D-42): the outline shows the first line of a
+  note, muted, under the title.
+- **Capture to details, a deeper look** (owner, 2026-12-07): after the owner has tried the three Notes items, think
+  through the flow from capturing a thought to adding its details (sketches first, ADR-064).
+- **Headings typed in a note** (owner, 2026-12-07): the open point of D-155's decision of 2026-12-07, before notes
+  get Markdown or "Slice 2: keep the tree on the device (local store)" keeps them.
+- **The `\##` escape in titles** (owner, 2026-12-07): the open point of D-11's decision of 2026-12-07.
+- **Wording after D-151** (found planning the Notes slice, 2026-12-07): D-10, D-56, D-60, D-63, D-72, D-77, D-78,
+  D-121 and D-132 in `docs/ux-concept.md` still name "Open" and the detail page that D-151 replaced, and D-155 calls
+  ADR-072 Proposed (it is Accepted); bring their wording in line with D-151 (owner review, ADR-035).
 - **Buttons for a selected line** (owner, 2026-12-06; card for the owner): outdent, indent, move up and move down also
   while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
   bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
@@ -88,7 +109,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   the component rules in `Client.Rules`; the screenshots for pull requests are on the preview (ADR-094).
 - **The rest of the outline screen** (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
   thin): capture 📥 and the inbox (D-4, D-52, ADR-066), Search and Undo in the bottom bar and the rest of More (D-52, D-122), the row's ⋯ and
-  item menu (D-53, D-58), dragging
+  item menu (D-53, D-58) beyond Focus ("Notes: Focus with its note"), dragging
   (D-88, D-89), the hand setting (D-52); the keyboard path for moving a line once
   the owner decides it (open question 21 in `docs/ux-concept.md`, deferred 2026-12-05).
 - **Keyboard on the iPhone after Add here** (found in slice 1, 2026-12-05): Safari raises the keyboard only for a
