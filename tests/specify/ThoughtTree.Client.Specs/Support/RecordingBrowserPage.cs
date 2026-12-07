@@ -15,11 +15,11 @@ public sealed class RecordingBrowserPage : IBrowserPage
         return Task.CompletedTask;
     }
 
-    public int LeftFields { get; private set; }
+    public int FocusMoves { get; private set; }
 
-    public Task LeaveFieldAsync(ElementReference field)
+    public Task FocusWithoutRingAsync(ElementReference element)
     {
-        this.LeftFields++;
+        this.FocusMoves++;
         return Task.CompletedTask;
     }
 

@@ -40,6 +40,8 @@ public sealed partial class FocusedThoughtPage
     [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
 
+    private bool IsWriting => this.Page.Writing is Writing.Heading or Writing.Note;
+
     private bool AsksAboutPaste => this.Page.Paste is PasteQuestion.Asked;
 
     private string HeadingsInPaste => this.Texts[OutlineTexts.HeadingsInPaste, this.Page.HeadingsInPaste.Value];
@@ -53,10 +55,8 @@ public sealed partial class FocusedThoughtPage
             case { } holder:
                 await this.keyboardFocus.KeepOnAsync(holder);
                 break;
-            case null when this.keyboardFocus.Released() is { } formerField:
-                await this.Browser.LeaveFieldAsync(formerField);
-                break;
             case null:
+                this.keyboardFocus.Release();
                 break;
         }
     }
@@ -79,7 +79,14 @@ public sealed partial class FocusedThoughtPage
 
     private Task LeaveNote() => this.Act(() => this.Screen.LeaveWriting(Writing.Note));
 
-    private Task OnHeadingTyped(ChangeEventArgs typed) => this.Act(() => this.Screen.WriteHeading(new TitleText(typed.Value?.ToString() ?? "")));
+    private async Task OnHeadingTyped(ChangeEventArgs typed)
+    {
+        await this.Act(() => this.Screen.WriteHeading(new TitleText(typed.Value?.ToString() ?? "")));
+        if (this.Screen.Mode is ScreenMode.Browsing)
+        {
+            await KeyboardFocus.MoveToAsync(this.backButton);
+        }
+    }
 
     private Task OnNoteTyped(ChangeEventArgs typed) => this.Act(() => this.Screen.WriteNote(new NoteText(typed.Value?.ToString() ?? "")));
 
@@ -111,6 +118,12 @@ public sealed partial class FocusedThoughtPage
             await this.Act(this.Screen.Done);
             await KeyboardFocus.MoveToAsync(this.backButton);
         }
+    }
+
+    private async Task EndWriting()
+    {
+        await this.Act(this.Screen.Done);
+        await KeyboardFocus.MoveWithoutRingAsync(this.Browser, this.backButton);
     }
 
     private async Task OnPageKey(KeyboardEventArgs pressed)

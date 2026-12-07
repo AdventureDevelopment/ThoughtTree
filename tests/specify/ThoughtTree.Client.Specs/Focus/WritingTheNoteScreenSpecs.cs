@@ -10,7 +10,7 @@ namespace ThoughtTree.Client.Specs.Focus;
 public sealed class WritingTheNoteScreenSpecs(BrowserFixture browser)
 {
     [Scenario]
-    public void D_202_D_75_Done_ends_writing_the_note_and_leaves_it_without_a_caret()
+    public void D_202_D_75_Done_ends_writing_the_note_and_moves_the_focus_to_Back()
     {
         Phone phone = default!;
 
@@ -27,7 +27,11 @@ public sealed class WritingTheNoteScreenSpecs(BrowserFixture browser)
         "When the user taps Done"
             .x(async () => await phone.TapControlAsync(OutlineTexts.Done));
 
-        "Then the note keeps 'First thoughts' without the keyboard focus, and the bottom bar is back"
-            .x(async () => await phone.ShouldShowTheNoteAsync("First thoughts"));
+        "Then the note keeps 'First thoughts' without the keyboard focus, the bottom bar is back, and ← Back has the focus without a ring"
+            .x(async () =>
+            {
+                await phone.ShouldShowTheNoteAsync("First thoughts");
+                await phone.ShouldFocusBackWithoutFocusRingAsync();
+            });
     }
 }

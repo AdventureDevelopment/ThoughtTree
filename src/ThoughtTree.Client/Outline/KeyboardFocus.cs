@@ -8,6 +8,8 @@ public sealed class KeyboardFocus
 
     public static async Task MoveToAsync(ElementReference element) => await element.FocusAsync();
 
+    public static async Task MoveWithoutRingAsync(IBrowserPage browser, ElementReference element) => await browser.FocusWithoutRingAsync(element);
+
     public async Task KeepOnAsync(ElementReference element)
     {
         if (this.holder is null)
@@ -18,11 +20,4 @@ public sealed class KeyboardFocus
     }
 
     public void Release() => this.holder = null;
-
-    public ElementReference? Released()
-    {
-        var former = this.holder;
-        this.holder = null;
-        return former;
-    }
 }

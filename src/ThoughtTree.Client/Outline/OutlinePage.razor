@@ -64,12 +64,6 @@
             </div>
             break;
         case ScreenMode.Writing:
-            <div class="editing-toolbar" role="toolbar" data-testid="@TestIds.NoteToolbar" aria-label="@this.Texts[OutlineTexts.NoteToolbar]">
-                <ReservedSlot For="ReservedFor.TextUndo" />
-                <ReservedSlot For="ReservedFor.TextRedo" />
-                <FreeSlot />
-                <ToolButton Text="@OutlineTexts.Done" Icon="BarIconShape.Done" OnClick="this.Screen.Done" />
-            </div>
             break;
     }
 </div>

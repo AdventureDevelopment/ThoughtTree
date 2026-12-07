@@ -83,6 +83,12 @@ public sealed partial class Phone
 
     public async Task ShouldFocusBackAsync() => await Assertions.Expect(this.page.GetByTestId(TestIds.Back)).ToBeFocusedAsync();
 
+    public async Task ShouldFocusBackWithoutFocusRingAsync()
+    {
+        await this.ShouldFocusBackAsync();
+        (await this.page.GetByTestId(TestIds.Back).EvaluateAsync<bool>(OutlinePageScripts.ShowsFocusRing)).ShouldBeFalse();
+    }
+
     public async Task ShouldShowUntitledHeadingAsync()
     {
         var heading = this.page.GetByTestId(TestIds.Heading);

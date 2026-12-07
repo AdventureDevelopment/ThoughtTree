@@ -252,11 +252,14 @@ public sealed class OutlineScreen
     public void WriteHeading(TitleText draft)
     {
         var withoutLineBreaks = draft.WithoutLineBreaks();
-        this.UpdateFocused(thought => thought with { Heading = withoutLineBreaks });
-        if (withoutLineBreaks != draft)
+        if (withoutLineBreaks == draft)
         {
-            this.SaveWriting();
+            this.UpdateFocused(thought => thought with { Heading = draft });
+            return;
         }
+
+        this.UpdateFocused(thought => thought with { Heading = withoutLineBreaks, HeadingRevision = thought.HeadingRevision.Next() });
+        this.SaveWriting();
     }
 
     public void CancelHeading() =>
@@ -479,7 +482,7 @@ public sealed class OutlineScreen
         var (question, headings) = thought.Paste is { } paste
             ? (PasteQuestion.Asked, new ItemCount(PastedHeadings.Of(paste.Inserted).Thoughts.Count))
             : (PasteQuestion.NotAsked, ItemCount.None);
-        return new FocusPage(KeyOf(thought.Item), thought.Heading, thought.Note, thought.Writing, question, headings, this.NodesUnder(thought.Item));
+        return new FocusPage(KeyOf(thought.Item), thought.Heading, thought.HeadingRevision, thought.Note, thought.Writing, question, headings, this.NodesUnder(thought.Item));
     }
 
     private void MoveEditedLine(Place.Move move)

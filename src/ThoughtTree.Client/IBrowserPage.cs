@@ -7,7 +7,7 @@ public interface IBrowserPage
 {
     public Task GoBackAsync();
 
-    public Task LeaveFieldAsync(ElementReference field);
+    public Task FocusWithoutRingAsync(ElementReference element);
 
     public Task<ScrollOffset> ScrollOffsetOfAsync(ElementReference element);
 

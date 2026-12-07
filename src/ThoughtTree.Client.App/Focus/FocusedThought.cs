@@ -9,6 +9,8 @@ internal sealed record FocusedThought(ItemId Item, TitleText Heading, NoteText N
 
     public TextChange? Paste { get; init; }
 
+    public FieldRevision HeadingRevision { get; init; } = FieldRevision.First;
+
     public static FocusedThought On(Item item, ScrollOffset returnScroll) =>
         new(item.Id, TitleText.From(item.Title), NoteText.From(item.Note), Writing.Note, returnScroll);
 }

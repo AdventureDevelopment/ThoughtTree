@@ -13,6 +13,8 @@ public sealed partial class Device
 
     public string? Heading => this.screen.Focus?.Heading.Text;
 
+    public FieldRevision? HeadingRevision => this.screen.Focus?.HeadingRevision;
+
     public string? Note => this.screen.Focus?.Note.Text;
 
     public Writing? Writing => this.screen.Focus?.Writing;

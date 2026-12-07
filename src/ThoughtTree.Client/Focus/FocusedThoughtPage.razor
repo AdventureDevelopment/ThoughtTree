@@ -6,7 +6,7 @@
 </header>
 <main class="focus-page" data-testid="@TestIds.FocusPage" @onkeydown="this.OnPageKey">
     <div class="focus-content">
-        <div class="heading-field" data-draft="@this.Page.Heading.Text">
+        <div class="heading-field" data-draft="@this.Page.Heading.Text" @key="this.Page.HeadingRevision">
             <textarea class="heading-input" rows="1" data-testid="@TestIds.Heading" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
                       placeholder="@this.Texts[OutlineTexts.Untitled]" value="@this.Page.Heading.Text" @ref="this.headingInput"
                       @onfocus="this.StartWritingHeading" @oninput="this.OnHeadingTyped" @onkeydown="this.OnHeadingKey" @onkeydown:stopPropagation
@@ -26,6 +26,15 @@
         }
     </ul>
 </main>
+@if (this.IsWriting)
+{
+    <div class="editing-toolbar" role="toolbar" data-testid="@TestIds.NoteToolbar" aria-label="@this.Texts[OutlineTexts.NoteToolbar]">
+        <ReservedSlot For="ReservedFor.TextUndo" />
+        <ReservedSlot For="ReservedFor.TextRedo" />
+        <FreeSlot />
+        <ToolButton Text="@OutlineTexts.Done" Icon="BarIconShape.Done" OnClick="this.EndWriting" />
+    </div>
+}
 @if (this.AsksAboutPaste)
 {
     <div class="sheet-backdrop"></div>

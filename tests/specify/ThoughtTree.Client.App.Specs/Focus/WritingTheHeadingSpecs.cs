@@ -26,6 +26,9 @@ public sealed class WritingTheHeadingSpecs
                 device.Writing.ShouldBe(Writing.Nothing);
             });
 
+        "And the heading gets a fresh field, without the line break"
+            .x(() => device.HeadingRevision.ShouldBe(FieldRevision.First.Next()));
+
         "And the outline shows 'Ideas and plans'"
             .x(() => device.Outline.ShouldBe("- Ideas and plans"));
     }
