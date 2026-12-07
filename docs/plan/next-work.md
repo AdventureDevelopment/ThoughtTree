@@ -11,7 +11,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 2026-12-06).
 
 - **Notes: Focus with its note** (owner, 2026-12-07; notes come before "Slice 2: keep the tree on the device (local
-  store)"): the ⋯ on the selected row opens the item menu with Focus as its
+  store)"; tried against growth with ease, decision 7 in `docs/architecture.md` section 9): the ⋯ on the selected row opens the item menu with Focus as its
   only entry (D-167, D-53, D-58); Focus shows the title as an editable heading (D-77, D-100), the note in full as
   plain text, ready to write (D-151, D-155), and the branch below; ← Back and the device's back return to the
   selection and scroll position (D-73, D-77, D-131, D-132). Breadcrumb, tags, the 🕘 ↗ ↙ line, the ⋯ of D-166,
