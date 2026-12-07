@@ -8,13 +8,11 @@ namespace ThoughtTree.Client.Outline;
 
 public sealed partial class OutlineLine
 {
-    private const string AriaTrue = "true";
-    private const string AriaFalse = "false";
     private const string InsideCountSign = "+";
 
+    private readonly KeyboardFocus keyboardFocus = new();
     private ElementReference lineElement;
     private ElementReference titleInput;
-    private bool holdsFocus;
 
     [Parameter]
     [EditorRequired]
@@ -36,11 +34,11 @@ public sealed partial class OutlineLine
 
     private int ChildLevel => this.Level + 1;
 
-    private string BranchClass => int.IsEvenInteger(this.ChildLevel) ? "branch at-even-level" : "branch at-odd-level";
+    private string ChildListClass => int.IsEvenInteger(this.ChildLevel) ? "children at-even-level" : "children at-odd-level";
 
-    private bool HasChildren => this.Node.Children.Count > 0;
+    private bool ShowsChildren => this.Node.Children.Count > 0;
 
-    private bool IsCollapsed => this.Node.Branch is NodeBranch.Collapsed;
+    private bool IsCollapsed => this.Node.Mark is Mark.Collapsed;
 
     private string InsideCount => InsideCountSign + this.Node.Inside.Value.ToString(CultureInfo.InvariantCulture);
 
@@ -50,17 +48,17 @@ public sealed partial class OutlineLine
 
     private int TabIndex => this.Node.Key == this.Screen.TabStop ? 0 : -1;
 
-    private string? AriaExpanded => this.Node.Branch switch
+    private string? AriaExpanded => this.Node.Mark switch
     {
-        NodeBranch.None => null,
-        NodeBranch.Expanded => AriaTrue,
-        NodeBranch.Collapsed => AriaFalse,
+        Mark.Dot => null,
+        Mark.Expanded => Aria.True,
+        Mark.Collapsed => Aria.False,
     };
 
     private string AriaSelected => this.Node.State switch
     {
-        NodeState.Plain => AriaFalse,
-        NodeState.Selected or NodeState.Editing => AriaTrue,
+        NodeState.Plain => Aria.False,
+        NodeState.Selected or NodeState.Editing => Aria.True,
     };
 
     private string NodeClass => this.Node.State switch
@@ -72,12 +70,13 @@ public sealed partial class OutlineLine
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        var isTarget = this.Screen.FocusedNode == this.Node.Key;
-        var gainsFocus = isTarget && !this.holdsFocus;
-        this.holdsFocus = isTarget;
-        if (gainsFocus)
+        if (this.Screen.FocusedNode == this.Node.Key)
         {
-            await this.FocusedElement().FocusAsync();
+            await this.keyboardFocus.KeepOnAsync(this.FocusedElement());
+        }
+        else
+        {
+            this.keyboardFocus.Release();
         }
     }
 
@@ -126,7 +125,7 @@ public sealed partial class OutlineLine
                 this.Screen.SelectLast();
                 break;
             case BrowsingKey.Enter:
-                this.Screen.PressEnterOnLine();
+                this.Screen.PressEnter();
                 break;
             case BrowsingKey.Other:
                 break;

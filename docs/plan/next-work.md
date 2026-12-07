@@ -13,7 +13,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Lesson 3 as a tree** (owner, 2026-12-07; D-197; its own pull request, in parallel with "Notes: Focus with its
   note"; changes UI specs on `main` that check the tutorial's lines, owner's approval, ADR-035): restructure lesson 3 with notes and Focus in it, as D-197's
   decision of 2026-12-07 says; the owner approves the outline and its wording (D-160, D-161). The Notes items add
-  their lines to it. Open with it: the German lines (D-161). With it, the Welcome and lesson 3 take D-197's wording decisions of 2026-12-07.
+  their lines to it. Open with it: the German lines (D-161). With it, the Welcome and lesson 3 take D-197's wording decisions of 2026-12-07: "thought" for "line" also in the Enter line and the Expand and Collapse lines that card A worded (D-197, option C), in the tutorial texts, German "Gedanke" for "Zeile", and the UI specs that check them.
 - **Notes: Focus with its note** (owner, 2026-12-07; notes come before "Slice 2: keep the tree on the device (local
   store)"; tried against growth with ease, decision 7 in `docs/architecture.md` section 9): the row's ⋯ with Focus only (D-167's decision of 2026-12-07); Focus shows the title as an editable heading (D-77, D-100), the note in full as
   plain text, ready to write (D-151, D-155), and the branch below; ← Back and the device's back return to the
@@ -38,6 +38,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   tree on the device (local store)"): 📥 and the inbox (D-1, D-4, D-52, ADR-066), split off "The rest of the outline
   screen"; what the deeper look decides comes with it.
 - **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
+- **Review the tutorial's contents** (owner, 2026-12-07; D-197): apply D-197's rule on tutorial titles (one, at most
+  two lines on a phone, no ellipsis, longer content as a child item) to lessons 1, 3 and 9, with a UI spec at phone
+  width that each tutorial title except the demonstrating ones spans at most two lines.
 - **Use ThoughtTree for ThoughtTree** (owner, 2026-12-07; goal): the owner moves the product work into
   ThoughtTree, starting from `docs/ux/owner-product-tree.md`. After "Slice 2: keep the tree on the device (local
   store)", check with the owner what is still missing (likely search and moving the tree between phone and desktop,

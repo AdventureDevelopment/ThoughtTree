@@ -5,7 +5,6 @@ using ThoughtTree.Client.App.Specs.Support;
 namespace ThoughtTree.Client.App.Specs.Outline;
 
 [Trait("Intent", "Specify")]
-[Trait("ADR", "ADR-013")]
 [Trait("ADR", "ADR-041")]
 [Trait("ADR", "ADR-064")]
 public sealed class ExpandingSpecs
@@ -16,16 +15,16 @@ public sealed class ExpandingSpecs
         var device = new Device();
 
         "Given 'Ideas' with the child 'Draft', collapsed"
-            .x(() => device.Write("Ideas", "  Draft", "Reading").ToggleArrowOf("Ideas"));
+            .x(() => device.Write("Ideas", "  Draft", "Reading").TapArrowOf("Ideas"));
 
         "When the user taps the arrow of 'Ideas' again"
-            .x(() => device.ToggleArrowOf("Ideas"));
+            .x(() => device.TapArrowOf("Ideas"));
 
         "Then 'Draft' shows again inside the expanded 'Ideas'"
             .x(() =>
             {
                 device.Outline.ShouldBe("- Ideas\n  - Draft\n- Reading");
-                device.BranchOf("Ideas").ShouldBe(NodeBranch.Expanded);
+                device.MarkOf("Ideas").ShouldBe(Mark.Expanded);
             });
     }
 
@@ -35,16 +34,16 @@ public sealed class ExpandingSpecs
         var device = new Device();
 
         "Given 'Ideas' with the child 'Draft' that has the child 'Notes', both collapsed"
-            .x(() => device.Write("Ideas", "  Draft", "    Notes").ToggleArrowOf("Draft").ToggleArrowOf("Ideas"));
+            .x(() => device.Write("Ideas", "  Draft", "    Notes").TapArrowOf("Draft").TapArrowOf("Ideas"));
 
         "When the user taps the arrow of 'Ideas'"
-            .x(() => device.ToggleArrowOf("Ideas"));
+            .x(() => device.TapArrowOf("Ideas"));
 
         "Then 'Draft' shows, still collapsed"
             .x(() =>
             {
                 device.Outline.ShouldBe("- Ideas\n  - Draft");
-                device.BranchOf("Draft").ShouldBe(NodeBranch.Collapsed);
+                device.MarkOf("Draft").ShouldBe(Mark.Collapsed);
             });
     }
 

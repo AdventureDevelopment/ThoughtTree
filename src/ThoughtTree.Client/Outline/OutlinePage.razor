@@ -16,42 +16,44 @@
     @switch (this.Screen.Mode)
     {
         case ScreenMode.Browsing:
-            <nav class="bottom-bar" data-testid="@TestIds.BottomBar">
-                <button type="button" class="bar-action more-button" data-testid="@TestIds.More" aria-haspopup="menu" aria-expanded="@this.AriaMoreExpanded"
-                        @ref="this.moreButton" @onclick="this.Screen.OpenMore">
-                    <BarIcon Shape="BarIconShape.More" />
-                    <span class="bar-label">@this.Texts[OutlineTexts.More]</span>
-                </button>
+            <div class="bar-area">
+                <nav class="bottom-bar" data-testid="@TestIds.BottomBar">
+                    <button type="button" class="bar-action more-button" data-testid="@TestIds.More" aria-haspopup="menu" aria-expanded="@this.AriaMoreExpanded"
+                            @ref="this.moreButton" @onclick="this.Screen.OpenMore">
+                        <BarIcon Shape="BarIconShape.More" />
+                        <span class="bar-label">@this.Texts[OutlineTexts.More]</span>
+                    </button>
+                    <ReservedSlot For="ReservedFor.Undo" />
+                    <ReservedSlot For="ReservedFor.Search" />
+                    <FocusKeepingButton class="bar-action add-here" OnClick="this.Screen.AddHere">
+                        <BarIcon Shape="BarIconShape.Plus" />
+                        <span class="bar-label" data-testid="@TestIds.BarLabel">@this.Texts[OutlineTexts.AddHere]</span>
+                    </FocusKeepingButton>
+                </nav>
                 @if (this.IsMoreOpen)
                 {
                     <div class="more-backdrop" @onclick="this.Screen.CloseMore"></div>
                     <div class="more-menu" role="menu" data-testid="@TestIds.MoreMenu" aria-label="@this.Texts[OutlineTexts.More]" @onkeydown="this.OnMenuKey">
-                        @foreach (var entry in OutlineScreen.MoreEntries)
+                        @foreach (var entry in MoreEntries.All)
                         {
                             <MoreMenuEntry @key="entry" Entry="entry" OnChoose="() => this.Choose(entry)" />
                         }
                     </div>
                 }
-                <ReservedSlot For="ReservedFor.Undo" />
-                <ReservedSlot For="ReservedFor.Search" />
-                <FocusKeepingButton class="bar-action" OnClick="this.Screen.AddHere">
-                    <BarIcon Shape="BarIconShape.Plus" />
-                    <span class="bar-label" data-testid="@TestIds.BarLabel">@this.Texts[OutlineTexts.AddHere]</span>
-                </FocusKeepingButton>
-            </nav>
+            </div>
             break;
         case ScreenMode.Editing:
             <div class="editing-toolbar" role="toolbar" data-testid="@TestIds.EditingToolbar" aria-label="@this.Texts[OutlineTexts.EditingToolbar]">
                 <ReservedSlot For="ReservedFor.TextUndo" />
                 <ReservedSlot For="ReservedFor.TextRedo" />
-                <ToolButton Text="@OutlineTexts.Outdent" Symbol="BarIconShape.Outdent" OnClick="this.Screen.Outdent" />
-                <ToolButton Text="@OutlineTexts.Indent" Symbol="BarIconShape.Indent" OnClick="this.Screen.Indent" />
-                <ToolButton Text="@OutlineTexts.MoveUp" Symbol="BarIconShape.MoveUp" OnClick="this.Screen.MoveUp" />
-                <ToolButton Text="@OutlineTexts.MoveDown" Symbol="BarIconShape.MoveDown" OnClick="this.Screen.MoveDown" />
+                <ToolButton Text="@OutlineTexts.Outdent" Icon="BarIconShape.Outdent" OnClick="this.Screen.Outdent" />
+                <ToolButton Text="@OutlineTexts.Indent" Icon="BarIconShape.Indent" OnClick="this.Screen.Indent" />
+                <ToolButton Text="@OutlineTexts.MoveUp" Icon="BarIconShape.MoveUp" OnClick="this.Screen.MoveUp" />
+                <ToolButton Text="@OutlineTexts.MoveDown" Icon="BarIconShape.MoveDown" OnClick="this.Screen.MoveDown" />
                 <ReservedSlot For="ReservedFor.Note" />
                 <ReservedSlot For="ReservedFor.Tag" />
-                <span class="toolbar-gap" aria-hidden="true"></span>
-                <ToolButton Text="@OutlineTexts.Done" Symbol="BarIconShape.Done" OnClick="this.Screen.Done" />
+                <FreeSlot />
+                <ToolButton Text="@OutlineTexts.Done" Icon="BarIconShape.Done" OnClick="this.Screen.Done" />
             </div>
             break;
     }

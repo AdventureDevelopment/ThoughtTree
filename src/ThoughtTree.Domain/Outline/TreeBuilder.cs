@@ -107,6 +107,14 @@ internal sealed class TreeBuilder
         }
     }
 
+    private static int CompareReportGroups(ItemId? first, ItemId? second) => (first, second) switch
+    {
+        (null, null) => 0,
+        (null, { }) => 1,
+        ({ }, null) => -1,
+        ({ } firstId, { } secondId) => string.CompareOrdinal(firstId.Value, secondId.Value),
+    };
+
     private int EndOfReportGroup(ItemId? item)
     {
         var (low, high) = (0, this.reports.Count);
@@ -125,14 +133,6 @@ internal sealed class TreeBuilder
 
         return low;
     }
-
-    private static int CompareReportGroups(ItemId? first, ItemId? second) => (first, second) switch
-    {
-        (null, null) => 0,
-        (null, { }) => 1,
-        ({ }, null) => -1,
-        ({ } firstId, { } secondId) => string.CompareOrdinal(firstId.Value, secondId.Value),
-    };
 
     private ItemId? NextOf(ItemId id) => this.nextSibling.TryGetValue(id, out var next) ? next : null;
 

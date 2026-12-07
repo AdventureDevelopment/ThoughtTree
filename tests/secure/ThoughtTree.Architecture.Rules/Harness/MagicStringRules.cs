@@ -23,6 +23,14 @@ public sealed partial class MagicStringRules
     }
 
     [Fact]
+    public void No_spec_helper_repeats_a_string_literal()
+    {
+        var offenders = SpecHelpers().SelectMany(file => RepeatsIn(Repository.Relative(file), File.ReadAllText(file))).ToList();
+
+        offenders.ShouldBeEmpty("name the literal once as a constant in the helpers (AGENTS.md section 4b)");
+    }
+
+    [Fact]
     public void Every_approved_file_exists()
     {
         var missing = Repository.ListedLines(ApprovedList).Where(file => !File.Exists(Repository.PathOf(file))).ToList();
@@ -48,6 +56,11 @@ public sealed partial class MagicStringRules
     {
         RepeatsIn(file, code).ShouldBeEmpty();
     }
+
+    internal static IEnumerable<string> SpecHelpers() =>
+        Repository.Files(Path.Combine("tests", "specify"), "*.cs")
+            .Where(file => Repository.Relative(file).Split('/').Contains("Support"))
+            .Concat(Repository.Files(Path.Combine("tests", "support"), "*.cs"));
 
     private static IEnumerable<string> RepeatsIn(string file, string code) =>
         LiteralsIn(file, code)

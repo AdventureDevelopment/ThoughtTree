@@ -104,7 +104,7 @@ public sealed class IndentingSpecs
         var device = new Device();
 
         "Given 'Ideas' with the child 'Draft', collapsed, then 'Sketch' at the top level, being edited"
-            .x(() => device.Write("Ideas", "  Draft", "Sketch").ToggleArrowOf("Ideas").Edit("Sketch"));
+            .x(() => device.Write("Ideas", "  Draft", "Sketch").TapArrowOf("Ideas").Edit("Sketch"));
 
         "When the user indents"
             .x(() => device.Indent());

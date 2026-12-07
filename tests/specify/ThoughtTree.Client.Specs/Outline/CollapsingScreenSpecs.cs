@@ -5,7 +5,6 @@ using ThoughtTree.Client.Specs.Support;
 namespace ThoughtTree.Client.Specs.Outline;
 
 [Trait("Intent", "Specify")]
-[Trait("ADR", "ADR-013")]
 [Trait("ADR", "ADR-033")]
 [Trait("ADR", "ADR-064")]
 [Collection(SharedBrowser.Name)]
@@ -104,7 +103,7 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_201_ADR_033_The_arrow_can_be_tapped_over_the_full_height_of_its_row_and_at_least_24_pixels_wide()
+    public void D_201_The_arrow_can_be_tapped_over_the_full_height_of_its_row_and_at_least_24_pixels_wide()
     {
         Phone phone = default!;
 
@@ -127,7 +126,7 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
         "Given the app open on a phone set to English with 'Ideas' and its child 'Draft'"
             .x(async () =>
             {
-                phone = await Phone.OpenAsync(browser, "en-US");
+                phone = await Phone.OpenAsync(browser, Locales.English);
                 await phone.WriteAsync("Ideas", "  Draft");
             })
             .Teardown(async () => await phone.CloseAsync());
@@ -150,7 +149,7 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
         const string line = "1 👋 Willkommen";
 
         "Given the app open on a phone set to German with the tutorial lesson '1 👋 Willkommen'"
-            .x(async () => phone = await Phone.OpenAsync(browser, "de-DE"))
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.German))
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps the arrow of that line"
@@ -172,7 +171,7 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
         "Given the app open on a phone set to English with a line of a long title and its child 'Draft'"
             .x(async () =>
             {
-                phone = await Phone.OpenAsync(browser, "en-US");
+                phone = await Phone.OpenAsync(browser, Locales.English);
                 await phone.WriteAsync(ExampleTitles.FourLinesLong, "  Draft");
             })
             .Teardown(async () => await phone.CloseAsync());
@@ -195,7 +194,7 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
         const string line = "Dieser Baum erklärt sich selbst. Probier alles darin aus.";
 
         "Given the app open on a phone set to German with the tutorial line 'Dieser Baum erklärt sich selbst'"
-            .x(async () => phone = await Phone.OpenAsync(browser, "de-DE"))
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.German))
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps the arrow of that line"
@@ -226,7 +225,7 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_201_ADR_033_Left_collapses_the_selected_line_and_Right_expands_it_again()
+    public void D_201_Left_collapses_the_selected_line_and_Right_expands_it_again()
     {
         Phone phone = default!;
 

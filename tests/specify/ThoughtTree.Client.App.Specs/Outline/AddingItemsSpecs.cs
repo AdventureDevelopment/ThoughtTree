@@ -138,12 +138,39 @@ public sealed class AddingItemsSpecs
         var device = new Device();
 
         "Given 'Ideas' with the child 'Draft', collapsed and selected, and 'Reading' below"
-            .x(() => device.Write("Ideas", "  Draft", "Reading").Tap("Ideas").ToggleArrowOf("Ideas"));
+            .x(() => device.Write("Ideas", "  Draft", "Reading").Tap("Ideas").TapArrowOf("Ideas"));
 
         "When the user adds here, types 'Travel' and is done"
             .x(() => device.AddHere().Type("Travel").Done());
 
         "Then 'Travel' stands between 'Ideas' and 'Reading', and 'Ideas' stays collapsed"
             .x(() => device.Outline.ShouldBe("- Ideas\n- Travel\n- Reading"));
+    }
+
+    [Scenario]
+    public void D_95_Adding_here_on_a_selected_child_without_children_puts_the_new_item_directly_below_it_under_the_same_parent()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the child 'Draft', and 'Draft' selected"
+            .x(() => device.Write("Ideas", "  Draft").Tap("Draft"));
+
+        "When the user adds here, types 'Sketch' and is done"
+            .x(() => device.AddHere().Type("Sketch").Done());
+
+        "Then 'Sketch' is the child of 'Ideas' after 'Draft'"
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n  - Sketch"));
+    }
+
+    [Scenario]
+    public void D_95_Adding_here_in_an_empty_tree_puts_the_new_item_first_at_the_top_level()
+    {
+        var device = new Device();
+
+        "When the user adds here in an empty tree, types 'Ideas' and is done"
+            .x(() => device.AddHere().Type("Ideas").Done());
+
+        "Then 'Ideas' is the only item of the tree"
+            .x(() => device.Outline.ShouldBe("- Ideas"));
     }
 }

@@ -1,4 +1,5 @@
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Domain.Clock;
 using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Support;
@@ -29,6 +30,8 @@ public sealed partial class Device
     public string? Focused => this.TitleOf(this.screen.FocusedNode);
 
     public string TreeName => this.screen.TreeName.Text;
+
+    public EventClock? LatestEventClock => this.screen.LatestEventClock;
 
     public string? TabStop => this.TitleOf(this.screen.TabStop);
 
@@ -117,7 +120,7 @@ public sealed partial class Device
 
     public Device Open() => this.Do(this.screen.Open);
 
-    public Device PressEnterOnLine() => this.Do(this.screen.PressEnterOnLine);
+    public Device PressEnter() => this.Do(this.screen.PressEnter);
 
     public Device ReleaseEnter() => this.Do(this.screen.ReleaseEnter);
 

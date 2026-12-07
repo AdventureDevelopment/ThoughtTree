@@ -7,9 +7,6 @@ namespace ThoughtTree.Client.Outline;
 
 public sealed partial class OutlinePage
 {
-    private const string AriaTrue = "true";
-    private const string AriaFalse = "false";
-
     private ElementReference moreButton;
 
     [Inject]
@@ -24,14 +21,14 @@ public sealed partial class OutlinePage
         MoreMenu.Closed => false,
     };
 
-    private string AriaMoreExpanded => this.IsMoreOpen ? AriaTrue : AriaFalse;
+    private string AriaMoreExpanded => this.IsMoreOpen ? Aria.True : Aria.False;
 
     private static void Act(Action action) => action();
 
     private async Task Choose(MoreEntry entry)
     {
         this.Screen.Choose(entry);
-        await this.moreButton.FocusAsync();
+        await KeyboardFocus.MoveToAsync(this.moreButton);
     }
 
     private async Task OnMenuKey(KeyboardEventArgs pressed)
@@ -39,14 +36,14 @@ public sealed partial class OutlinePage
         switch (PressedKeys.Menu(pressed))
         {
             case MenuKey.ArrowDown:
-                this.Screen.FocusNextMoreEntry();
+                this.Screen.HighlightNextMoreEntry();
                 break;
             case MenuKey.ArrowUp:
-                this.Screen.FocusPreviousMoreEntry();
+                this.Screen.HighlightPreviousMoreEntry();
                 break;
             case MenuKey.Escape:
                 this.Screen.CloseMore();
-                await this.moreButton.FocusAsync();
+                await KeyboardFocus.MoveToAsync(this.moreButton);
                 break;
             case MenuKey.Tab:
                 this.Screen.CloseMore();

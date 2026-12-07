@@ -10,24 +10,26 @@ namespace ThoughtTree.Client.App.Specs.Outline;
 public sealed class OpeningMoreSpecs
 {
     [Scenario]
-    public void D_201_D_79_Opening_More_offers_Collapse_all_first_and_then_Expand_all()
+    public void D_201_D_79_Opening_More_offers_Collapse_all_first()
     {
         var device = new Device();
+
+        "Given a tree with the item 'Ideas'"
+            .x(() => device.Write("Ideas"));
 
         "When the user opens More"
             .x(() => device.OpenMore());
 
-        "Then More is open with Collapse all focused, and Expand all comes next"
+        "Then More is open with Collapse all highlighted"
             .x(() =>
             {
                 device.More.ShouldBe(MoreMenu.Open);
-                device.FocusedInMore.ShouldBe(MoreEntry.CollapseAll);
-                device.NextInMore().FocusedInMore.ShouldBe(MoreEntry.ExpandAll);
+                device.HighlightedInMore.ShouldBe(MoreEntry.CollapseAll);
             });
     }
 
     [Scenario]
-    public void D_201_ADR_033_Going_up_from_the_first_entry_of_More_focuses_the_last()
+    public void D_201_Going_up_from_the_first_entry_of_More_highlights_the_last()
     {
         var device = new Device();
 
@@ -37,8 +39,8 @@ public sealed class OpeningMoreSpecs
         "When the user goes up"
             .x(() => device.PreviousInMore());
 
-        "Then Expand all is focused"
-            .x(() => device.FocusedInMore.ShouldBe(MoreEntry.ExpandAll));
+        "Then Expand all is highlighted"
+            .x(() => device.HighlightedInMore.ShouldBe(MoreEntry.ExpandAll));
     }
 
     [Scenario]

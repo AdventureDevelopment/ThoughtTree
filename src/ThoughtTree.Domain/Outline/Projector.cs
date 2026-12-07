@@ -19,6 +19,8 @@ public sealed record Projector
 
     public EventClock? HighestClock => this.AppliedInAgreedOrder.IsEmpty ? null : this.AppliedInAgreedOrder[^1].Clock;
 
+    internal int CheckpointCount => this.Checkpoints.Count;
+
     private int CheckpointInterval { get; init; }
 
     private ImmutableHashSet<EventId> Ids { get; init; } = [];
@@ -68,6 +70,8 @@ public sealed record Projector
         return this.Rebuilt(withEvents, earliestNew);
     }
 
+    internal static Projector WithCheckpointInterval(int eventsPerCheckpoint) => new(eventsPerCheckpoint);
+
     private Projector Rebuilt(Projector withNewEvents, int earliestNew) =>
         earliestNew == this.AppliedInAgreedOrder.Count
             ? withNewEvents.ApplyFrom(earliestNew, this.Tree)
@@ -93,10 +97,6 @@ public sealed record Projector
 
         return this with { Tree = builder.ToImmutable(), Checkpoints = checkpoints };
     }
-
-    internal static Projector WithCheckpointInterval(int eventsPerCheckpoint) => new(eventsPerCheckpoint);
-
-    internal int CheckpointCount => this.Checkpoints.Count;
 
     private sealed record Checkpoint(int Position, Tree Tree);
 }
