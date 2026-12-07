@@ -38,6 +38,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   tree on the device (local store)"): 📥 and the inbox (D-1, D-4, D-52, ADR-066), split off "The rest of the outline
   screen"; what the deeper look decides comes with it.
 - **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
+- **Use ThoughtTree for ThoughtTree** (owner, 2026-12-07; goal): the owner moves the product work into
+  ThoughtTree, starting from `docs/ux/owner-product-tree.md`. After "Slice 2: keep the tree on the device (local
+  store)", check with the owner what is still missing (likely search and moving the tree between phone and desktop,
+  ADR-074) and queue it; each slice before is checked against this goal.
 - **New lessons in an existing tutorial** (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
   release 1 fixes the stored formats; then the specs and the events.

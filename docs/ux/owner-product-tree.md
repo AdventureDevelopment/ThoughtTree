@@ -1,6 +1,7 @@
 # The owner's product tree
 
-The real case for "Sketch the path from capture to details" (`docs/plan/next-work.md`): how the owner structured a
+The real case for "Sketch the path from capture to details" and the first content for "Use ThoughtTree for
+ThoughtTree" (`docs/plan/next-work.md`): how the owner structured a
 product in the outliner they use (MLO), recorded as text on 2026-12-07, its German titles and notes translated. No screenshot, so no other app's interface
 is kept here.
 
