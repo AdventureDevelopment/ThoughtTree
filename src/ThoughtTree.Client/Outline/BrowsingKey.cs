@@ -10,4 +10,7 @@ public enum BrowsingKey
     Home,
     End,
     Enter,
+    AltEnter,
+    ContextMenu,
+    ShiftF10,
 }

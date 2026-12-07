@@ -14,6 +14,7 @@
     --on-accent: #ffffff;
     --accent-text: #84511f;
     --selection: #f3e7d5;
+    --scrim: rgb(42 37 32 / 0.4);
 
     --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-weight-strong: 600;
@@ -43,6 +44,9 @@
     --divider-width: 1px;
     --focus-width: 2px;
     --motion-short: 150ms;
+    --reading-width: 40rem;
+    --text-size-heading: 1.25rem;
+    --line-height-note: 1.5;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -59,5 +63,6 @@
         --on-accent: #2a160d;
         --accent-text: #ecb985;
         --selection: #3b2e1e;
+        --scrim: rgb(0 0 0 / 0.5);
     }
 }

@@ -53,7 +53,7 @@ ENVIRONMENT_NAME = re.compile(r"^[A-Za-z0-9._-]{1,255}$")
 SHORT_COMMIT = 7
 MAX_DEPLOYMENTS = 10
 BUILD_RECORD_KEY = "mainCommit"
-ACTIONS_LOGIN = "github-actions[bot]"
+ACTIONS_APP = "github-actions"
 HTML_COMMENT = re.compile(r"<!--.*?(-->|$)", re.DOTALL)
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 STYLE = (
@@ -219,6 +219,11 @@ def site_host(url):
     return parts.hostname if plain_address and SITE_HOST.fullmatch(parts.hostname or "") else ""
 
 
+def made_by_actions(deployment):
+    """True if a GitHub Actions run made the deployment; its creator is the person behind the run, not the app."""
+    return (deployment.get("performed_via_github_app") or {}).get("slug") == ACTIONS_APP
+
+
 def baseline_host(environment, branch, api=site_artifact._api):
     """The site address of the newest successful deployment to environment that a GitHub Actions run made from
     branch; "" if none has one."""
@@ -226,7 +231,7 @@ def baseline_host(environment, branch, api=site_artifact._api):
         site_artifact.fail(f"not an environment name: {environment!r}")
     query = urllib.parse.urlencode({"environment": environment, "ref": branch, "per_page": MAX_DEPLOYMENTS})
     for deployment in api(f"/deployments?{query}"):
-        if deployment.get("ref") != branch or (deployment.get("creator") or {}).get("login") != ACTIONS_LOGIN:
+        if deployment.get("ref") != branch or not made_by_actions(deployment):
             continue
         statuses = api(f"/deployments/{int(deployment['id'])}/statuses?per_page=1")
         if statuses and statuses[0].get("state") == "success":

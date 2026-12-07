@@ -299,6 +299,42 @@ public sealed class OutlineCommandSpecs
             .x(() => created.Clock.ShouldBe(new EventClock(100)));
     }
 
+    [Scenario]
+    [Trait("ADR", "ADR-072")]
+    public void D_151_Writing_a_note_gives_the_item_that_note()
+    {
+        Projector log = default!;
+
+        "Given the item 'Ideas' without a note"
+            .x(() => log = Replay(new Log().Create(1, "ideas", "Ideas")));
+
+        "When the user writes the note 'First thoughts'"
+            .x(() => log = log.Add(OutlineCommands.ChangeNote(StampAt(2, "note"), Log.Id("ideas"), new Note("First thoughts"))));
+
+        "Then 'Ideas' has the note 'First thoughts'"
+            .x(() => log.Tree.Get(Log.Id("ideas")).Note.ShouldBe(new Note("First thoughts")));
+    }
+
+    [Scenario]
+    [Trait("ADR", "ADR-072")]
+    public void D_155_A_new_item_can_start_with_its_title_and_its_note()
+    {
+        Projector log = default!;
+
+        "Given the item 'Ideas'"
+            .x(() => log = Replay(new Log().Create(1, "ideas", "Ideas")));
+
+        "When the user creates 'Where it sticks' with the note 'Right after reading' as the first item inside 'Ideas'"
+            .x(() => log = log.Add(OutlineCommands.Create(StampAt(2, "split"), Log.Id("sticks"), OutlineCommands.FirstChildOf(Log.Id("ideas")),
+                new Title("Where it sticks"), new Note("Right after reading"))));
+
+        "Then 'Where it sticks' stands inside 'Ideas'"
+            .x(() => log.Tree.ToOutline().ShouldBe("- Ideas\n  - Where it sticks"));
+
+        "And it has the note 'Right after reading'"
+            .x(() => log.Tree.Get(Log.Id("sticks")).Note.ShouldBe(new Note("Right after reading")));
+    }
+
     private static Projector Replay(Log log) => Projector.Empty.AddRange(log.Events);
 
     private static Stamp StampAt(long clock, string name) => new(new EventId(name), Device, new EventClock(clock), new ActionId(name));

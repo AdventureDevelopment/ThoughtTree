@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Focus with its note</title>
+</head>
+<body>
+<!-- Sketch for the queue item "Notes: Focus with its note" (owner, 2026-12-07): the row's ⋯ with Focus only (D-167), Focus with the title as heading (D-77, D-100), the note in full as plain text (D-151, D-155), the branch below, ← Back (D-73, D-131, D-132), a heading typed in the note (D-155 minimal form) and pasting with headings (D-163, focus-page.html frame 4). Reference sketch, chosen variants only (D-47): A2, B1, C2 with Alt+Enter (owner, 2026-12-07). Tokens of the built app (tokens.css). Where this sketch and docs/ux-concept.md differ, the concept wins. -->
+<style>
+:root{--bg:#efece6;--fg:#2a2520;--muted:#6d645a;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171512;--fg:#ece5da;--muted:#a89e90;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171512;--fg:#ece5da;--muted:#a89e90;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--font);padding-block:20px;padding-inline:16px}
+h1{font-size:20px;margin:28px 0 4px}
+h1:first-of-type{margin-top:0}
+h2{font-size:16px;margin:18px 0 4px}
+.lead{margin:0 0 14px;color:var(--muted);max-width:68ch}
+.lead b{color:var(--fg)}
+.frames{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;align-items:flex-start}
+.cap{font-size:13px;color:var(--muted);margin:6px 2px 0;max-width:320px}
+.fr{flex:1 1 280px;max-width:340px;min-width:0}
+.fr.wide{flex:1 1 560px;max-width:720px}
+.ph{position:relative;height:560px;border-radius:20px;overflow:hidden;background:var(--surface);color:var(--text);border:1px solid var(--divider);display:flex;flex-direction:column;font-size:16px;line-height:1.4}
+.wide .ph{height:460px;border-radius:14px}
+.light{--surface:#f7f3ec;--surface-content:#fffdf8;--text:#2a2520;--text-muted:#6d645a;--divider:#e9e1d4;--divider-strong:#908578;--accent:#9a5e28;--on-accent:#fff;--accent-text:#84511f;--selection:#f3e7d5;--mark-branch:#b07a48;--mark-leaf:#9a8f80;color-scheme:light}
+.dark{--surface:#1c1915;--surface-content:#23201b;--text:#ece5da;--text-muted:#a89e90;--divider:#363029;--divider-strong:#7a7166;--accent:#e3a35f;--on-accent:#2a160d;--accent-text:#ecb985;--selection:#3b2e1e;--mark-branch:#bf8d60;--mark-leaf:#7d7468;color-scheme:dark}
+.top{display:flex;align-items:center;gap:12px;padding-inline:12px;min-height:44px;border-bottom:1px solid var(--divider);font-size:12px;font-weight:600}
+.top .name{color:var(--text-muted);font-weight:400}
+.back{flex:none;width:44px;height:44px;border-radius:8px;background:var(--selection);color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+.list,.pg{flex:1;overflow:hidden;background:var(--surface-content)}
+.pg{padding:12px 16px 0}
+.wide .pg>div{max-width:40rem;margin-inline:auto}
+.n{display:flex;align-items:center;min-height:44px;border-bottom:1px solid var(--divider);padding-inline-start:calc(var(--d,0)*1.4375rem)}
+.n.sel{background:var(--selection)}
+.tw{flex:none;width:1.5rem;align-self:stretch;display:flex;align-items:center;justify-content:center}
+.tw svg{width:.875rem;height:.875rem;display:block;overflow:visible}
+.mk-accent{color:var(--mark-branch)}.mk-muted{color:var(--mark-leaf)}
+.t{flex:1;min-width:0;padding-block:4px;padding-inline-start:4px;padding-inline-end:12px}
+.kids{color:var(--text-muted);font-size:12px;margin-inline-start:6px}
+.dots{flex:none;width:44px;align-self:stretch;display:flex;align-items:center;justify-content:center;color:var(--accent-text);font-weight:700;letter-spacing:1px}
+.dots.open{background:var(--surface);outline:2px solid var(--accent);outline-offset:-6px;border-radius:10px}
+.pop{position:absolute;inset-inline-end:8px;min-width:11rem;background:var(--surface);border:1px solid var(--divider-strong);border-radius:12px;padding:4px 0}
+.mi{display:flex;align-items:center;gap:12px;min-height:44px;padding-inline:16px}
+.mi i{font-style:normal;width:20px;text-align:center;color:var(--accent-text)}
+.bar{display:flex;justify-content:flex-end;padding:4px;border-top:1px solid var(--divider);background:var(--surface)}
+.bar span{display:flex;flex-direction:column;align-items:center;min-width:44px;padding-inline:12px;color:var(--text-muted)}
+.bar small{font-size:12px}
+.bar .more{margin-inline-end:auto}
+.head{font-size:1.25rem;font-weight:400;line-height:1.3;margin:0 0 10px}
+.head.untitled{font-style:italic;color:var(--text-muted)}
+.note{white-space:pre-wrap;margin:0 0 12px;line-height:1.55;border-radius:8px}
+.ph-note{color:var(--text-muted)}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--accent);vertical-align:text-bottom;margin-inline-start:1px}
+.sep{border-top:1px solid var(--divider);margin-inline:-16px}
+.branch .n{padding-inline-start:calc(16px + var(--d,0)*1.4375rem)}
+.branch{margin-inline:-16px}
+.tb{display:flex;justify-content:flex-end;gap:2px;padding:4px;border-top:1px solid var(--divider);background:var(--surface);color:var(--text-muted)}
+.tb span{min-width:34px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.tb .res{opacity:.35}
+.tb .done{margin-inline-start:auto;color:var(--accent-text);font-weight:700}
+.keys{height:150px;background:var(--divider);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text-muted)}
+.sheet{position:absolute;inset-inline:0;bottom:0;background:var(--surface);border-top:1px solid var(--divider-strong);border-radius:16px 16px 0 0;padding:14px 16px 18px}
+.sheet h3{margin:0 0 4px;font-size:16px}
+.sheet p{margin:0 0 10px;font-size:13px;color:var(--text-muted)}
+.btn{display:block;text-align:center;border-radius:10px;min-height:44px;line-height:44px;font-size:15px;margin-top:8px;border:1px solid var(--divider-strong);background:var(--surface-content)}
+.btn.p{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.dim{opacity:.4}
+.typed{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.new{background:var(--selection)}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:1px 7px;border-radius:999px;background:var(--fg);color:var(--bg);margin-inline-end:6px;vertical-align:1px}
+.kbd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border:1px solid var(--muted);border-radius:4px;padding:0 4px}
+table{border-collapse:collapse;font-size:14px;max-width:68ch;margin-bottom:8px}
+td,th{text-align:start;vertical-align:top;padding:6px 10px 6px 0;border-bottom:1px solid color-mix(in srgb,var(--muted) 30%,transparent)}
+</style>
+
+<h1>Focus with its note</h1>
+<p class="lead">Builds on focus-page.html (frames 1, 3 and 4) and item-menu.html, thinned to what this slice builds. ⋯ on the selected row, at the hand side, opens the item menu as a popover with Focus as its only entry (D-53, D-58, D-167). Focus shows ← Back at the top start (D-73, D-132), the title as the heading in normal weight, editable in place (D-77), "Untitled" in muted italics when erased (D-100), then the note in full as plain text (D-151, D-155), then the branch as the outline. ← Back and the device's back return to the selection and scroll position (D-131). Breadcrumb, tags, the 🕘 ↗ ↙ line, the ⋯ of D-166, "▾ Note" and the heading look of D-155 come later. Example content only. Owner's choice, 2026-12-07: A2, B1, C2 with Alt+Enter.</p>
+
+<h1>1 · The row's ⋯ and the item menu</h1>
+<p class="lead">The selected row shows ⋯ at its end (hand: right). A tap opens the popover anchored at it, below the row (or above when there is no room); Focus is its only entry until the others come with their features. Escape or a tap outside closes it, and the focus goes back to ⋯.</p>
+<div class="frames" id="menu"></div>
+
+<h1>2 · Focus opens ready to write (A2, B1)</h1>
+<p class="lead">Focus puts the caret at the end of the note, so the keyboard comes up and writing starts at once. Writing is calm: no frame around the note, only the caret and the editing toolbar with ✓ at the thumb's end (D-54, D-75); ↩ and ↪ keep their reserved slots (D-26), the formatting of D-74 joins later in the free space; indent, move and `##` `@@` of the title's toolbar (D-54, D-200) do not apply to a note. An empty note shows "Write a note…" in muted text. Below the note, a divider as between rows, then the branch, indented one step under the heading, so the thoughts inside read as part of it. ✓, a tap elsewhere or ← Back ends writing and saves; after ✓ the focus rests on ← Back, without the keyboard ring. Enter starts a new line in the note; Enter in the heading saves the title and also moves the focus to ← Back.</p>
+<div class="frames" id="arrive"></div>
+
+<h2>The notes of the thoughts inside (owner, 2026-12-07)</h2>
+<p class="lead">Each thought inside shows its whole note under its row, read-only, in small muted type; a tap on it acts on the row. To write it, focus that thought. Built and shown on the preview's screenshots (focus-notes-inside); the brainstorm variants are in a separate sketch, not kept in the repository.</p>
+
+<h1>3 · Tablet: a comfortable reading width</h1>
+<p class="lead">The page keeps about 40rem, centred (D-151). With a hardware keyboard no on-screen keyboard comes up.</p>
+<div class="frames" id="write"></div>
+
+<h1>4 · A heading typed in the note becomes a thought inside</h1>
+<p class="lead">Minimal form of D-155 (2026-12-07): a line starting with "## ", confirmed with Enter, becomes the first thought inside the focused one; the text after that line moves into the new thought's note; one action (ADR-072, ADR-067). The hint "↵ new thought inside" and the message with Undo follow later.</p>
+<div class="frames" id="heading"></div>
+
+<h1>5 · Pasting text with headings asks</h1>
+<p class="lead">As focus-page.html frame 4, with D-163's button texts. "Turn headings into thoughts": each heading becomes a thought inside, deeper headings deeper, the text before the first heading stays in the note. "Keep as one note": each heading line stays as a bold line, written as **…** in the plain note until D-61 and D-74 show it formatted (ADR-072).</p>
+<div class="frames" id="paste"></div>
+
+<h1>6 · Keyboard path (C2, ADR-033)</h1>
+<p class="lead"><span class="kbd">Alt+Enter</span> on the selected row opens Focus at once, with the caret in the note (as ReSharper's Alt+Enter, next to Enter that edits the title, D-91). <span class="kbd">Shift+F10</span> or the context-menu key opens the item menu; <span class="kbd">Enter</span> on Focus. Back: <span class="kbd">Escape</span> leaves the note and keeps what was written (unlike a title, D-94); a second <span class="kbd">Escape</span> or the browser's <span class="kbd">Alt+←</span> returns to the outline.</p>
+
+<script>
+const mark={
+ closed:`<span class="tw mk-accent"><svg viewBox="0 0 18 18" fill="currentColor" fill-opacity="0.75" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M4 2l11 7-11 7z"/></svg></span>`,
+ open:`<span class="tw mk-accent"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M2 4h14l-7 11z"/></svg></span>`,
+ leaf:`<span class="tw mk-muted"><svg viewBox="0 0 18 18" fill="currentColor"><circle cx="9" cy="9" r="2.6"/></svg></span>`};
+const row=(d,k,title,opts={})=>`<div class="n${opts.sel?" sel":""}${opts.new?" new":""}" style="--d:${d}">${mark[k]}<span class="t">${title}</span>${opts.sel?`<span class="dots${opts.open?" open":""}">⋯</span>`:""}</div>`;
+const bar=`<div class="bar"><span class="more">⋯<small>More</small></span><span>＋<small>Add here</small></span></div>`;
+const tb=`<div class="tb"><span class="res">↩</span><span class="res">↪</span><span class="done">✓</span></div><div class="keys">keyboard</div>`;
+const topBar=`<div class="top"><span class="back" aria-label="Back">←</span><span class="name">My thoughts</span></div>`;
+const noteText="We keep what we connect to something we know.\nMaybe writing a line about it is already a connection.";
+const branch=()=>`<div class="sep"></div><div class="branch">`+row(1,"leaf","What Mira said")+row(1,"closed","What helps me remember<span class=\"kids\">+2</span>")+`</div>`;
+const cap=(t)=>`<p class="cap">${t}</p>`;
+const ph=(theme,inner,c,wide)=>`<div class="fr${wide?" wide":""}"><div class="ph ${theme}">${inner}</div>${c?cap(c):""}</div>`;
+
+const outline=(open)=>`<div class="top">My thoughts</div><div class="list">`+row(0,"open","💡 Ideas")+row(1,"open","Why we forget what we read",{sel:true,open})+row(2,"leaf","What Mira said")+row(2,"closed","What helps me remember<span class=\"kids\">+2</span>")+row(1,"leaf","Slow travel")+row(0,"closed","📚 Reading list")+`</div>`+bar+(open?`<div class="pop" role="menu" style="top:142px"><div class="mi"><i>⤢</i>Focus</div></div>`:"");
+document.getElementById("menu").innerHTML=ph("light",outline(false),"Selected: ⋯ at the row's end.")+ph("light",outline(true),"Tapped ⋯: the item menu with Focus.")+ph("dark",outline(true),"The same in dark.");
+
+const page=(note,opts={})=>topBar+`<div class="pg"><div><p class="head${opts.untitled?" untitled":""}">${opts.untitled?"Untitled":"Why we forget what we read"}</p>`+note+(opts.noBranch?"":branch())+`</div></div>`+(opts.writing?tb:bar);
+const reading=`<p class="note">${noteText}</p>`;
+const writingEnd=`<p class="note writing">${noteText}<span class="caret"></span></p>`;
+const emptyReading=`<p class="note ph-note">Write a note…</p>`;
+const emptyWriting=`<p class="note writing"><span class="caret"></span><span class="ph-note">Write a note…</span></p>`;
+document.getElementById("arrive").innerHTML=
+ ph("light",page(writingEnd,{writing:true}),"Phone, light: Focus opens with the caret at the note's end.")+
+ ph("dark",page(writingEnd,{writing:true}),"Phone, dark.")+
+ ph("light",page(emptyWriting,{writing:true}),"An empty note: \"Write a note…\" and the caret.")+
+ ph("light",page(reading),"After ✓: reading, the bottom bar is back.");
+
+document.getElementById("write").innerHTML=
+ ph("light",page(writingEnd,{writing:true}).replace('<div class="keys">keyboard</div>',''),"Tablet, light.",true)+
+ ph("dark",page(writingEnd,{writing:true}).replace('<div class="keys">keyboard</div>',''),"Tablet, dark.",true);
+
+const before=topBar+`<div class="pg"><div><p class="head">Why we forget what we read</p><p class="note writing">We keep what we connect to something we know.\n<span class="typed">## Where it sticks</span><span class="caret"></span>\nRight after reading, in my own words.</p>${branch(false)}</div></div>`+tb;
+const after=topBar+`<div class="pg"><div><p class="head">Why we forget what we read</p><p class="note writing">We keep what we connect to something we know.\n<span class="caret"></span></p><div class="sep"></div><div class="branch">`+row(1,"leaf","Where it sticks",{new:true})+row(1,"leaf","What Mira said")+row(1,"closed","What helps me remember<span class=\"kids\">+2</span>")+`</div></div></div>`+tb;
+document.getElementById("heading").innerHTML=ph("light",before,"Typing \"## Where it sticks\" on its own line, then Enter …")+ph("light",after,"… \"Where it sticks\" is the first thought inside, with \"Right after reading, in my own words.\" as its note. The caret stands at the start of an empty line where the heading was, so writing the note goes on there; the empty line is not saved (owner, 2026-12-07)")+ph("dark",after,"The same in dark.");
+
+const sheet=`<div class="sheet"><h3>This text has 3 headings</h3><p>Each heading can become a thought inside “Why we forget what we read”, with the text under it as its note.</p><span class="btn p">Turn headings into thoughts</span><span class="btn">Keep as one note</span></div>`;
+const pasted=topBar+`<div class="pg dim"><div><p class="head">Why we forget what we read</p><p class="note">We keep what we connect to something we know.</p></div></div>`+sheet;
+document.getElementById("paste").innerHTML=ph("light",pasted,"Phone, light.")+ph("dark",pasted,"Phone, dark.");
+</script>
+</body>
+</html>

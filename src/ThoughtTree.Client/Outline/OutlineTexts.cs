@@ -31,4 +31,24 @@ public sealed class OutlineTexts
     public const string CollapseAll = nameof(CollapseAll);
 
     public const string ExpandAll = nameof(ExpandAll);
+
+    public const string ItemMenu = nameof(ItemMenu);
+
+    public const string Focus = nameof(Focus);
+
+    public const string Back = nameof(Back);
+
+    public const string Note = nameof(Note);
+
+    public const string WriteANote = nameof(WriteANote);
+
+    public const string NoteToolbar = nameof(NoteToolbar);
+
+    public const string HeadingsInPaste = nameof(HeadingsInPaste);
+
+    public const string HeadingsBecomeThoughts = nameof(HeadingsBecomeThoughts);
+
+    public const string TurnHeadingsIntoThoughts = nameof(TurnHeadingsIntoThoughts);
+
+    public const string KeepAsOneNote = nameof(KeepAsOneNote);
 }

@@ -16,5 +16,6 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IIdGenerator, RandomIds>();
 builder.Services.AddSingleton(services => TutorialTexts.Tree(services.GetRequiredService<IStringLocalizer<TutorialTexts>>()));
 builder.Services.AddSingleton<OutlineScreen>();
+builder.Services.AddSingleton<IBrowserPage, BrowserPage>();
 
 await builder.Build().RunAsync().ConfigureAwait(false);

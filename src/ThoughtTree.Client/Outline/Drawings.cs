@@ -14,6 +14,10 @@ public static class Drawings
 
     public const string Done = "M5 12.5l4.5 4.5L19 7.5";
 
+    public const string Focus = "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7";
+
+    public const string Back = "M19 12H5M11 6l-6 6l6 6";
+
     public const string More = "M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0";
 
     public const string CollapsedMark = "M4 2l11 7-11 7z";

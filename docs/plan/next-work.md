@@ -10,13 +10,6 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
-- **Notes: Focus with its note** (owner, 2026-12-07; notes come before "Slice 2: keep the tree on the device (local
-  store)"; tried against growth with ease, decision 7 in `docs/architecture.md` section 9): the row's ⋯ with Focus only (D-167's decision of 2026-12-07); Focus shows the title as an editable heading (D-77, D-100), the note in full as
-  plain text, ready to write (D-151, D-155), and the branch below; ← Back and the device's back return to the
-  selection and scroll position (D-73, D-77, D-131, D-132). Breadcrumb, tags, the 🕘 ↗ ↙ line, the ⋯ of D-166,
-  "▾ Note" and the heading look of D-155 come later. A heading typed in the note becomes a thought inside, in the
-  minimal form of D-155's decision of 2026-12-07, and pasting text with headings asks (ADR-072). The owner looks at the thin Focus and the row's ⋯ against the
-  focus page and item menu sketches first (ADR-064). With it, lesson 3 shows its approved Focus lines (D-197, 2026-12-07, "Lesson 3 as a tree").
 - **The full editing toolbar on small phones** (owner, 2026-12-06; D-200, card for the owner): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
@@ -28,15 +21,17 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   (ADR-064, D-99, D-160). Needs "The full editing toolbar on small phones" decided before `##` fills its slot. Without Undo (D-78's decision of 2026-12-07). With it, lesson 3 shows its approved `##` line (D-197).
 - **Notes: the note's first line under the title** (owner, 2026-12-07; D-42): the outline shows the first line of a
   note, muted, under the title. With it, lesson 3 shows its approved note line (D-197).
+- **Focus: the hint and the message with Undo** (found building "Notes: Focus with its note", 2026-12-07; D-155): the hint
+  "↵ new thought inside" while a `## ` line is typed, and the message with Undo after it became a thought; the message
+  is the app's first, so it waits for the sketch of "Notes: `##` moves the rest into the note" (D-78, D-99, D-160).
+- **Focus: German texts** (found building "Notes: Focus with its note", 2026-12-07): the owner checks the German texts
+  of the item menu, Focus and the paste question (D-161).
 - **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think
   through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`).
 - **Build capture: 📥 and the inbox** (owner, 2026-12-07: after "Sketch the path from capture to details", before "Slice 2: keep the
   tree on the device (local store)"): 📥 and the inbox (D-1, D-4, D-52, ADR-066), split off "The rest of the outline
   screen"; what the deeper look decides comes with it.
 - **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
-- **Review the tutorial's contents** (owner, 2026-12-07; D-197): apply D-197's rule on tutorial titles (one, at most
-  two lines on a phone, no ellipsis, longer content as a child item) to lessons 1, 3 and 9, with a UI spec at phone
-  width that each tutorial title except the demonstrating ones spans at most two lines.
 - **Use ThoughtTree for ThoughtTree** (owner, 2026-12-07; goal): the owner moves the product work into
   ThoughtTree, starting from `docs/ux/owner-product-tree.md`. After "Slice 2: keep the tree on the device (local
   store)", check with the owner what is still missing (likely search and moving the tree between phone and desktop,
@@ -115,12 +110,12 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   the component rules in `Client.Rules`; the screenshots for pull requests are on the preview (ADR-094).
 - **The rest of the outline screen** (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
   thin): Search and Undo in the bottom bar and the rest of More (D-52, D-122), the row's ⋯ and
-  item menu (D-53, D-58) beyond Focus ("Notes: Focus with its note"), dragging
+  item menu (D-53, D-58) beyond Focus (built, D-202), dragging
   (D-88, D-89), the hand setting (D-52); the keyboard path for moving a line once
   the owner decides it (open question 21 in `docs/ux-concept.md`, deferred 2026-12-05).
 - **The `\##` escape in titles** (owner, 2026-12-07): the open point of D-11's decision of 2026-12-07, with Undo or Markdown in titles.
 - **Keyboard on the iPhone after Add here** (found in slice 1, 2026-12-05): Safari raises the keyboard only for a
-  focus set inside the tap, and the client sets it after rendering; check on the borrowed device with "Spike 2 on Safari" and "Spike 3 on the devices".
+  focus set inside the tap, and the client sets it after rendering; the same holds for Focus opening with the keyboard up (D-202; found 2026-12-07); check on the borrowed device with "Spike 2 on Safari" and "Spike 3 on the devices".
 - **The rest of the tutorial** (found with the tutorial as first data, 2026-12-05; D-143, D-197, ADR-074): lessons 2
   and 4 to 8 come with their features, in the outline of D-197 under the top-level item "Tutorial" (D-199); the
   Welcome's line that thoughts stay on the device and are protected (D-134) with slices 2 and 3, the link to "My
