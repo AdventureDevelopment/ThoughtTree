@@ -1,7 +1,7 @@
 using ThoughtTree.Client.App.Focus;
-using FieldWritten = ThoughtTree.Client.App.Focus.Writing;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Testing.Outline;
+using FieldWritten = ThoughtTree.Client.App.Focus.Writing;
 
 namespace ThoughtTree.Client.App.Specs.Support;
 

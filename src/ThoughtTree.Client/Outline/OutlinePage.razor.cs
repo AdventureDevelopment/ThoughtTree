@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
-using Microsoft.AspNetCore.Components.Routing;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Focus;
