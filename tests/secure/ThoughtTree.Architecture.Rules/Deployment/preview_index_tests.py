@@ -14,6 +14,7 @@ import http.server
 import pathlib
 import re
 import sys
+import tempfile
 import threading
 import unittest
 
@@ -22,11 +23,15 @@ sys.path.insert(0, str(ROOT / "eng" / "deploy"))
 import preview_index  # noqa: E402
 
 HOST = "brave-rock-0a31ba70f-pr7.eastus2.4.azurestaticapps.net"
+BASELINE_HOST = "calm-water-0b12cd34e.6.azurestaticapps.net"
+MAIN = "0123456789abcdef0123456789abcdef01234567"
+BASE = "fedcba9876543210fedcba9876543210fedcba98"
 ATTACK = '<script>alert(1)</script><img src=x onerror=alert(2)> "quoted" \'single\' & [link](https://evil.example) https://evil.example/raw'
 
 
 def entry(**changes):
-    preview = {"number": 7, "heading": "Add a thing", "host": HOST, "screenshots": False, "instructions": "Open it.\nTap the button."}
+    preview = {"number": 7, "heading": "Add a thing", "host": HOST, "screenshots": False, "instructions": "Open it.\nTap the button.",
+               "base": BASE}
     preview.update(changes)
     return preview
 
@@ -134,16 +139,19 @@ class Previews(unittest.TestCase):
             "/pulls/7": {"state": "open", "title": "Seven", "body": "## How to test the preview\nTap"},
             "/pulls/8": {"state": "closed", "title": "Eight", "body": ""},
         }
-        found = preview_index.previews(environments, api=self.api(pulls), probe=lambda host: True)
-        self.assertEqual(found, [{"number": 7, "heading": "Seven", "host": HOST, "screenshots": True, "instructions": "Tap"}])
+        found = preview_index.previews(environments, api=self.api(pulls), probe=lambda host: True, read_base=lambda host: BASE)
+        self.assertEqual(found, [{"number": 7, "heading": "Seven", "host": HOST, "screenshots": True, "instructions": "Tap",
+                                  "base": BASE}])
 
     def test_no_probe_for_an_address_outside_the_domain(self):
         probed = []
         pulls = {"/pulls/7": {"state": "open", "title": "Seven", "body": None}}
         found = preview_index.previews([{"name": "pr7", "hostname": "evil.example"}], api=self.api(pulls),
-                                       probe=lambda host: probed.append(host) or True)
+                                       probe=lambda host: probed.append(host) or True,
+                                       read_base=lambda host: probed.append(host) or BASE)
         self.assertEqual(probed, [])
         self.assertFalse(found[0]["screenshots"])
+        self.assertEqual(found[0]["base"], "")
 
     def test_an_empty_list_says_so(self):
         self.assertIn("No open pull request has a preview.", preview_index.render([]))
@@ -192,6 +200,97 @@ class ScreenshotsProbe(unittest.TestCase):
             thread.join(5)
             server.server_close()
         self.assertEqual((status, body), (None, b""))
+
+
+class Baseline(unittest.TestCase):
+    def test_the_baseline_links_the_test_site_and_names_main(self):
+        page = preview_index.render([], baseline={"host": BASELINE_HOST, "main": MAIN})
+        self.assertIn(f'Baseline: <a href="https://{BASELINE_HOST}/">main on the test site</a>', page)
+        self.assertIn("main at <code>0123456</code>", page)
+        self.assertEqual(links(page), [f"https://{BASELINE_HOST}/"])
+
+    def test_the_baseline_comes_before_the_previews(self):
+        page = preview_index.render([entry()], baseline={"host": BASELINE_HOST, "main": MAIN})
+        self.assertEqual(links(page), [f"https://{BASELINE_HOST}/", f"https://{HOST}/"])
+
+    def test_a_baseline_address_outside_the_static_web_apps_domain_gets_no_link(self):
+        for host in ("evil.example", f"{BASELINE_HOST}.evil.example", 'x.azurestaticapps.net" onclick="a', ""):
+            page = preview_index.render([], baseline={"host": host, "main": MAIN})
+            self.assertEqual(links(page), [], host)
+            self.assertIn("Baseline: main on the test site (address not known)", page)
+
+    def test_a_commit_that_is_not_a_full_sha_is_not_shown(self):
+        for commit in ("", "0123456", MAIN.upper(), MAIN + "0", "<b>" + MAIN[3:]):
+            page = preview_index.render([entry(base=commit)], baseline={"host": BASELINE_HOST, "main": commit})
+            self.assertIn("main at an unknown commit", page, commit)
+            self.assertIn("built on main at an unknown commit", page, commit)
+            self.assertNotIn("<b>", page)
+
+    def test_without_a_baseline_the_page_has_no_baseline_line(self):
+        self.assertNotIn("Baseline", preview_index.render([entry()]))
+
+    def test_each_preview_names_the_main_commit_its_build_was_based_on(self):
+        page = preview_index.render([entry()], baseline={"host": BASELINE_HOST, "main": MAIN})
+        self.assertIn("built on main at <code>fedcba9</code>", page)
+
+
+class BaselineSources(unittest.TestCase):
+    def test_the_address_is_the_one_of_the_newest_successful_deployment(self):
+        answers = {
+            "/deployments?environment=test&per_page=10": [{"id": 3}, {"id": 2}, {"id": 1}],
+            "/deployments/3/statuses?per_page=1": [{"state": "in_progress", "environment_url": ""}],
+            "/deployments/2/statuses?per_page=1": [{"state": "success", "environment_url": f"https://{BASELINE_HOST}"}],
+            "/deployments/1/statuses?per_page=1": [{"state": "success", "environment_url": "https://old.azurestaticapps.net"}],
+        }
+        self.assertEqual(preview_index.baseline_host("test", api=answers.__getitem__), BASELINE_HOST)
+
+    def test_an_address_that_is_not_a_plain_https_site_address_is_not_taken(self):
+        for url in ("http://" + BASELINE_HOST, f"https://{BASELINE_HOST}/path", f"https://user@{BASELINE_HOST}",
+                    "https://evil.example", f"https://{BASELINE_HOST}:8443", f"https://{BASELINE_HOST}/?q=1", None):
+            answers = {
+                "/deployments?environment=test&per_page=10": [{"id": 1}],
+                "/deployments/1/statuses?per_page=1": [{"state": "success", "environment_url": url}],
+            }
+            self.assertEqual(preview_index.baseline_host("test", api=answers.__getitem__), "", url)
+
+    def test_no_deployment_means_no_address(self):
+        answers = {"/deployments?environment=test&per_page=10": []}
+        self.assertEqual(preview_index.baseline_host("test", api=answers.__getitem__), "")
+
+    def test_an_environment_name_with_other_characters_is_refused(self):
+        for name in ("test&ref=x", "a/b", "", "a b"):
+            with self.assertRaises(SystemExit, msg=name):
+                preview_index.baseline_host(name, api=lambda path: self.fail(path))
+
+    def test_main_is_the_head_of_the_default_branch(self):
+        answers = {"": {"default_branch": "main"}, "/commits/main": {"sha": MAIN}}
+        self.assertEqual(preview_index.main_commit(api=answers.__getitem__), MAIN)
+
+
+class BuildRecord(unittest.TestCase):
+    def test_the_record_written_by_the_build_is_read_back_from_the_preview(self):
+        with tempfile.TemporaryDirectory() as folder:
+            preview_index.record_build(folder, BASE)
+            written = (pathlib.Path(folder) / "preview-build.json").read_bytes()
+        answers = {f"https://{HOST}/preview-build.json": (200, written)}
+        self.assertEqual(preview_index.build_base(HOST, get=answers.get), BASE)
+
+    def test_the_build_refuses_a_commit_that_is_not_a_full_sha(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for commit in ("", "HEAD", "0123456", MAIN.upper()):
+                with self.assertRaises(SystemExit, msg=commit):
+                    preview_index.record_build(folder, commit)
+
+    def test_a_missing_or_malformed_record_counts_as_unknown(self):
+        for answer in ((404, b""), (None, b""), (200, b"<!doctype html>"), (200, b'{"mainCommit": "HEAD"}'),
+                       (200, b'["x"]'), (200, b"\xff")):
+            answers = {f"https://{HOST}/preview-build.json": answer}
+            self.assertEqual(preview_index.build_base(HOST, get=answers.get), "", answer)
+
+    def test_no_request_for_a_host_outside_the_domain(self):
+        asked = []
+        self.assertEqual(preview_index.build_base("evil.example", get=lambda url: asked.append(url) or (200, b"")), "")
+        self.assertEqual(asked, [])
 
 
 if __name__ == "__main__":

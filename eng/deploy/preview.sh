@@ -8,7 +8,8 @@
 #   preview.sh deploy <number> <folder>    prune, then upload <folder> as preview pr<number>
 #   preview.sh index <folder>              write the index of open previews (eng/deploy/preview_index.py) into
 #                                          <folder> and upload it to the site's own main address (production
-#                                          environment, which takes no preview slot)
+#                                          environment, which takes no preview slot); with BASELINE_ENVIRONMENT
+#                                          set, the index links the site deployed to that GitHub environment
 #
 # The Free plan allows 3 staging environments per site (learn.microsoft.com/azure/static-web-apps/plans).
 # When all are taken by open pull requests, deploy fails with a message that names them; it never waits for a
@@ -110,7 +111,8 @@ case "${1:-}" in
     environments=$(mktemp)
     az staticwebapp environment list --name "$site" --resource-group "$group" \
       --query "[].{name: name, hostname: hostname || properties.hostname}" --output json > "$environments"
-    python3 -I eng/deploy/preview_index.py build --environments "$environments" --dest "$folder"
+    python3 -I eng/deploy/preview_index.py build --environments "$environments" --dest "$folder" \
+      --baseline-environment "${BASELINE_ENVIRONMENT:-}"
     eng/deploy/upload-site.sh "$group" "$site" "$folder" production
     ;;
   *)
