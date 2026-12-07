@@ -270,12 +270,18 @@ New kinds that a check could catch before they repeat: T1 (`NameRules`: fail on 
 - (b) Code, test ids, CSS and tokens say "title" for the Focus page's field (`title` test id is taken by the row, so for example `focus-title`, `focus-title-field`, `--text-size-focus-title`, `Writing.Title`, `WriteTitle`, `WritingTheTitleSpecs`); "heading" stays only for Markdown headings; D-202's wording stays as user-facing prose. Cost: renames in src and specs (protected); screenshot names change. Risk: the UX concept and the code use different words for the same field.
 - (c) As (b), and D-202 and the glossary are updated: D-202 says "title" where it means the field, and the glossary gets a row "Heading: a Markdown heading line in a note; becomes an item (ADR-072)". Cost: (b) plus an edit of `docs/ux-concept.md` and `docs/architecture.md` (protected). Risk: a recorded owner decision is reworded after the fact.
 
+**Owner's decision, 2026-12-07: option (c). Code, test ids, CSS and tokens say "title" for the focused item's title (`focus-title`, `Writing.Title`, `WritingTheTitleSpecs`); "heading" only for a Markdown heading. D-202 in `docs/ux-concept.md` says "title" too, and the glossary gets a row "Heading" (a Markdown heading in a note, which becomes an item).**
+
 **Card B: the name of the item menu in the two languages (T4)**
 - (a) Leave as is: "Item menu" / "Menü des Gedankens". No cost. Risk: screen reader users hear different concepts per language; English shows the code term "item" that D-140 keeps out of user texts.
 - (b) Both say thought: "Thought menu" / "Menü des Gedankens". Cost: one resource text. Risk: an unusual English phrase; the term "item menu" of D-167 stays only in docs.
 - (c) Both name the action, not the thing: for example "More for this thought" / "Mehr zu diesem Gedanken", or "Actions" / "Aktionen". Cost: two resource texts, UI specs that find the button by name. Risk: a wording the owner has not read on the phone yet; "More" is already the name of the bottom bar's ⋯.
 
+**Owner's decision, 2026-12-07: option (c) with the texts "Actions" (English) and "Aktionen" (German); the UI specs that find the button by its name follow.**
+
 **Card C: where Focus lives in the application layer (A1, A13, U1)**
 - (a) Keep Focus in `OutlineScreen`; extract only helpers (A2 to A6) and move `NoteText` to `Outline/`. Cost: S. Risk: `OutlineScreen` stays near 650 lines; ADR-041's "navigation state per view, so several views can exist" stays unprepared, because the Focus trail is one list inside the one screen.
 - (b) A `FocusTrail` type in `Client.App/Focus` owns the trail, the written field and the paste question; `OutlineScreen` holds one and forwards to it, and stays the one object the UI injects. Cost: M; the application specs stay as they are (they drive `OutlineScreen` through `Device`). Risk: forwarding methods on `OutlineScreen`; selection and keyboard moves inside a Focus still need both types.
 - (c) A `FocusScreen` view model per Focus page in `Client.App/Focus`, sharing `TreeInMemory` with `OutlineScreen`; the outline keeps selection, editing and collapse, Focus its own selection inside the branch. Cost: L; the Client injects both, the application spec helper `Device` drives both (protected), `FocusAddress` routing changes. Risk: two selections and two edited lines to keep consistent when going back (D-131 selects the focused item in the outline); the largest change of the three.
+
+**Owner's decision, 2026-12-07: option (b). A `FocusTrail` type in `Client.App/Focus` owns the trail, the written field and the paste question; `OutlineScreen` forwards to it.**
