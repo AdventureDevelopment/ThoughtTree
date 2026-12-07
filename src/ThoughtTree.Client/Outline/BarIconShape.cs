@@ -8,4 +8,5 @@ public enum BarIconShape
     MoveUp,
     MoveDown,
     Done,
+    More,
 }

@@ -12,6 +12,7 @@
       Tippe eine Zeile einmal an, um sie auszuwählen
         Tippe sie noch einmal an, um sie zu ändern
       Die Pfeiltasten gehen durch den Baum: hoch und runter, rechts in eine Zeile hinein, links wieder heraus
+      Mit der Tastatur ändert Enter die ausgewählte Zeile
     In dieser frühen Version wird noch nichts gespeichert. Wenn du neu lädst, beginnt alles wieder hier.
   3 ✍️ Gedanken beim Schreiben formen
     Enter beginnt die nächste Zeile
@@ -20,6 +21,8 @@
         Und diese, eine Stufe tiefer
     Die Rücktaste in einer leeren Zeile holt sie wieder heraus
     Keine Leertaste oder Rücktaste? Einrücken und Ausrücken tun dasselbe
+    Tippe auf ▶︎, um eine Zeile zu öffnen, und auf ▽︎, um sie zu schließen
+    Mit der Tastatur schließt ← eine offene Zeile und → öffnet sie
     Nach oben und Nach unten ändern die Reihenfolge
       Probier es aus: Bring diese in die richtige Reihenfolge
         2 Zweitens

@@ -1,11 +1,12 @@
 <li class="line" role="treeitem" data-testid="@TestIds.Item"
     aria-level="@this.Level" aria-selected="@this.AriaSelected" aria-expanded="@this.AriaExpanded" aria-labelledby="@this.TitleId"
-    tabindex="@this.TabIndex" @ref="this.lineElement" @onkeydown="this.OnLineKey" @onkeydown:stopPropagation>
+    tabindex="@this.TabIndex" @ref="this.lineElement" @onkeydown="this.OnLineKey" @onkeydown:stopPropagation @onkeyup="this.OnLineKeyUp" @onkeyup:stopPropagation>
     @switch (this.Node.State)
     {
         case NodeState.Plain:
         case NodeState.Selected:
             <FocusKeepingNode class="@this.NodeClass" data-testid="@TestIds.Node" OnClick="this.Tap">
+                <BranchArrow Branch="this.Node.Branch" OnToggle="this.Toggle" />
                 <span class="node-title" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto">
                     @if (this.IsUntitled)
                     {
@@ -16,10 +17,15 @@
                         @this.Node.Title.Text
                     }
                 </span>
+                @if (this.IsCollapsed)
+                {
+                    <span class="inside-count" data-testid="@TestIds.InsideCount">@this.InsideCount</span>
+                }
             </FocusKeepingNode>
             break;
         case NodeState.Editing:
             <div class="@this.NodeClass" data-testid="@TestIds.Node">
+                <BranchArrow Branch="this.Node.Branch" OnToggle="this.Toggle" />
                 <div class="title-field" data-draft="@this.Node.Title.Text">
                     <textarea class="title-input" rows="1" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
                               value="@this.Node.Title.Text" @ref="this.titleInput"

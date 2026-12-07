@@ -131,4 +131,19 @@ public sealed class AddingItemsSpecs
         "Then the tree shows only 'Ideas'"
             .x(() => device.Outline.ShouldBe("- Ideas"));
     }
+
+    [Scenario]
+    public void D_95_Adding_here_on_a_selected_collapsed_item_puts_the_new_item_directly_below_it()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the child 'Draft', collapsed and selected, and 'Reading' below"
+            .x(() => device.Write("Ideas", "  Draft", "Reading").Tap("Ideas").ToggleArrowOf("Ideas"));
+
+        "When the user adds here, types 'Travel' and is done"
+            .x(() => device.AddHere().Type("Travel").Done());
+
+        "Then 'Travel' stands between 'Ideas' and 'Reading', and 'Ideas' stays collapsed"
+            .x(() => device.Outline.ShouldBe("- Ideas\n- Travel\n- Reading"));
+    }
 }

@@ -12,6 +12,7 @@
       Tap a line once to select it
         Tap it again to change it
       The arrow keys walk the tree: up and down, right into a line, left back out
+      With the keyboard, Enter changes the selected line
     In this early version nothing is saved yet. Reloading starts again here.
   3 ✍️ Shape thoughts while writing
     Enter starts the next line
@@ -20,6 +21,8 @@
         And this one, one deeper
     Backspace in an empty line moves it back out
     No space or Backspace? Indent and Outdent do the same
+    Tap ▶︎ to open a line and ▽︎ to close it
+    With the keyboard, ← closes an open line and → opens it
     Move up and Move down change the order
       Try it: put these in order
         2 Second

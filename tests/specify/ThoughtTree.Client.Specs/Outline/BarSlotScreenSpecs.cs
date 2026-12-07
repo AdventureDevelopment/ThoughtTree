@@ -29,10 +29,10 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .x(async () => phone = await Phone.OpenAsync(browser))
             .Teardown(async () => await phone.CloseAsync());
 
-        "Then the bottom bar shows three equal slots, free for More, Undo and Search, then Add here on its own"
+        "Then the bottom bar shows three equal slots, More and then free for Undo and Search, then Add here on its own"
             .x(async () => await phone.BarShouldShowEqualSlotsThenEndButtonAsync(
                 TestIds.BottomBar,
-                Phone.FreeFor(ReservedFor.More),
+                Phone.Holding(OutlineTexts.More),
                 Phone.FreeFor(ReservedFor.Undo),
                 Phone.FreeFor(ReservedFor.Search),
                 Phone.Holding(OutlineTexts.AddHere)));

@@ -163,9 +163,9 @@ internal static class OutlinePageScripts
         }
         """;
 
-    public const string SymbolInItsButton = """
-        symbolId => {
-            const symbol = document.querySelector(`[data-testid="${symbolId}"]`);
+    public const string SymbolOfEndButton = """
+        ({ bar, symbolId }) => {
+            const symbol = document.querySelector(`[data-testid="${bar}"]`).lastElementChild.querySelector(`[data-testid="${symbolId}"]`);
             const box = symbol.getBoundingClientRect();
             const drawing = symbol.viewBox?.baseVal;
             return {
@@ -217,8 +217,9 @@ internal static class OutlinePageScripts
         """;
 
     public const string IconColoursOfBar = """
-        ({ bar, symbolId, colourToken }) => {
+        ({ bar, part, symbolId, colourToken }) => {
             const shown = document.querySelector(`[data-testid="${bar}"]`);
+            const drawn = document.querySelector(`[data-testid="${part}"]`);
             const channels = colour => colour.match(/[\d.]+/g).slice(0, 3).map(Number);
             const probe = document.createElement('div');
             probe.style.color = `var(${colourToken})`;
@@ -228,7 +229,7 @@ internal static class OutlinePageScripts
             return {
                 token,
                 bar: channels(getComputedStyle(shown).backgroundColor),
-                icons: [...shown.querySelectorAll(`svg[data-testid="${symbolId}"]`)].map(symbol => channels(getComputedStyle(symbol).stroke)),
+                icons: [...drawn.querySelectorAll(`svg[data-testid="${symbolId}"]`)].map(symbol => channels(getComputedStyle(symbol).stroke)),
             };
         }
         """;
@@ -253,4 +254,75 @@ internal static class OutlinePageScripts
         $"document.addEventListener('DOMContentLoaded', () => document.documentElement.style.fontSize = '{percent}%');";
 
     public const string HoldsFocus = "element => element === document.activeElement";
+
+    public const string MoreMenuLook = """
+        ({ menu, bar }) => {
+            const menuElement = document.querySelector(`[data-testid="${menu}"]`);
+            menuElement.getAnimations().forEach(animation => animation.finish());
+            const barElement = document.querySelector(`[data-testid="${bar}"]`);
+            const menuStyle = getComputedStyle(menuElement);
+            return {
+                border: menuStyle.borderTopColor,
+                strongDivider: window.outlinePage.colourOf('var(--divider-strong)'),
+                background: menuStyle.backgroundColor,
+                barBackground: getComputedStyle(barElement).backgroundColor,
+                gap: barElement.getBoundingClientRect().top - menuElement.getBoundingClientRect().bottom,
+            };
+        }
+        """;
+
+    public const string MoreButtonLook = """
+        button => ({ background: getComputedStyle(button).backgroundColor, selection: window.outlinePage.colourOf('var(--selection)') })
+        """;
+
+    public const string AnimationName = "element => getComputedStyle(element).animationName";
+
+    public const string MenuEntryBoxes = """
+        menu => {
+            const probe = document.createElement('div');
+            probe.style.height = 'var(--touch-target)';
+            document.body.append(probe);
+            const touchTarget = probe.getBoundingClientRect().height;
+            probe.remove();
+            return [...menu.querySelectorAll('[role="menuitem"]')].map(entry => {
+                const box = entry.getBoundingClientRect();
+                const label = entry.lastElementChild.getBoundingClientRect();
+                return { height: box.height, touchTarget, labelStart: label.left - box.left, labelEnd: box.right - label.right };
+            });
+        }
+        """;
+
+    public const string InsideCountPlace = """
+        ({ ids, count, title }) => {
+            const node = window.outlinePage.nodeOfTitle(ids, title);
+            const titleBox = window.outlinePage.titleElementOf(ids, title).getBoundingClientRect();
+            const countBox = node.querySelector(`[data-testid="${count}"]`).getBoundingClientRect();
+            return { titleEnd: titleBox.right, countStart: countBox.left, countEnd: countBox.right, rowEnd: node.getBoundingClientRect().right };
+        }
+        """;
+
+    public const string ChildMarkUnderParentTitle = """
+        ({ ids, mark, parent, child }) => {
+            const title = window.outlinePage.titleElementOf(ids, parent);
+            const textStart = title.getBoundingClientRect().left + parseFloat(getComputedStyle(title).paddingInlineStart);
+            const childMark = window.outlinePage.nodeOfTitle(ids, child).querySelector(`[data-testid="${mark}"]`).getBoundingClientRect();
+            return { textStart, markStart: childMark.left };
+        }
+        """;
+
+    public const string MarkColumn = """
+        node => {
+            const probe = document.createElement('div');
+            probe.style.width = 'var(--mark-column)';
+            document.body.append(probe);
+            const column = probe.getBoundingClientRect().width;
+            probe.remove();
+            const mark = node.firstElementChild.getBoundingClientRect();
+            return { column, width: mark.width, height: mark.height, rowHeight: node.clientHeight };
+        }
+        """;
+
+    public const string MarkColours = """
+        mark => ({ fill: getComputedStyle(mark).fill, leaf: window.outlinePage.colourOf('var(--mark-leaf)') })
+        """;
 }

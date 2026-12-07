@@ -97,4 +97,19 @@ public sealed class IndentingSpecs
         "Then 'Reading' and its child are inside 'Ideas'"
             .x(() => device.Outline.ShouldBe("- Ideas\n  - Reading\n    - Books"));
     }
+
+    [Scenario]
+    public void D_201_Indenting_a_line_under_a_collapsed_item_expands_that_item()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the child 'Draft', collapsed, then 'Sketch' at the top level, being edited"
+            .x(() => device.Write("Ideas", "  Draft", "Sketch").ToggleArrowOf("Ideas").Edit("Sketch"));
+
+        "When the user indents"
+            .x(() => device.Indent());
+
+        "Then 'Ideas' is expanded and shows 'Sketch' being edited as its last child"
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n  - Sketch|"));
+    }
 }

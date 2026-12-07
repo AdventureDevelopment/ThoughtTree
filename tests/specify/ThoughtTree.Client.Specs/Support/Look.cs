@@ -19,6 +19,14 @@ public sealed record Look(string Name, string Device, ColorScheme ColorScheme, s
         new("tablet-dark", TabletInLandscape, ColorScheme.Dark),
     ];
 
+    public static IReadOnlyList<Look> InGerman { get; } =
+    [
+        new("phone-light-de", PhoneInPortrait, ColorScheme.Light, Phone.German),
+        new("phone-dark-de", PhoneInPortrait, ColorScheme.Dark, Phone.German),
+        new("tablet-light-de", TabletInLandscape, ColorScheme.Light, Phone.German),
+        new("tablet-dark-de", TabletInLandscape, ColorScheme.Dark, Phone.German),
+    ];
+
     public static IReadOnlyList<Look> ForPullRequestsInGerman { get; } =
     [
         new("phone-german-light", PhoneInPortrait, ColorScheme.Light, Phone.German),

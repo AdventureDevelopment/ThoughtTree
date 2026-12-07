@@ -133,4 +133,76 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("outline-editing-long-title"));
     }
+
+    [Scenario]
+    public void D_46_D_71_D_201_Collapsed_lines_and_More_open_are_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
+    {
+        EveryLook screens = default!;
+
+        "Given the app open on phone and tablet, in light and dark, with 'Ideas' and its children 'Draft' and 'Sketch' after the tutorial"
+            .x(async () =>
+            {
+                screens = await EveryLook.OpenAsync(browser);
+                await screens.DoAsync(phone => phone.WriteAsync("Ideas", "  Draft", "  Sketch"));
+            })
+            .Teardown(async () => await screens.CloseAsync());
+
+        "When the user chooses Collapse all in More and then taps More again"
+            .x(async () => await screens.DoAsync(async phone =>
+            {
+                await phone.TapMoreAsync();
+                await phone.ChooseInMoreAsync(OutlineTexts.CollapseAll);
+                await phone.TapMoreAsync();
+            }));
+
+        "Then 'Ideas' shows '+2' and More offers Collapse all with the focus"
+            .x(async () => await screens.DoAsync(async phone =>
+            {
+                await phone.ShouldShowInsideCountAsync("Ideas", "+2");
+                await phone.ShouldFocusMenuEntryAsync(OutlineTexts.CollapseAll);
+            }));
+
+        "And each screen is saved as a screenshot"
+            .x(async () => await screens.SaveScreenshotsAsync("outline-collapsed-more"));
+    }
+
+    [Scenario]
+    public void D_46_D_201_Open_closed_and_childless_lines_are_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
+    {
+        EveryLook screens = default!;
+        const string tryEverything = "This tree explains itself. Try everything in it.";
+
+        "Given the app open on phone and tablet, in light and dark, with the tutorial"
+            .x(async () => screens = await EveryLook.OpenAsync(browser))
+            .Teardown(async () => await screens.CloseAsync());
+
+        "When the user taps the arrow of the Welcome's line 'This tree explains itself'"
+            .x(async () => await screens.DoAsync(phone => phone.TapArrowOfAsync(tryEverything)));
+
+        "Then that line is closed with '+3', next to open lines and lines without children"
+            .x(async () => await screens.DoAsync(phone => phone.ShouldShowInsideCountAsync(tryEverything, "+3")));
+
+        "And each screen is saved as a screenshot"
+            .x(async () => await screens.SaveScreenshotsAsync("outline-marks"));
+    }
+
+    [Scenario]
+    public void D_46_D_201_Open_closed_and_childless_lines_are_saved_as_screenshots_in_German_on_phone_and_tablet_in_light_and_dark()
+    {
+        EveryLook screens = default!;
+        const string tryEverything = "Dieser Baum erklärt sich selbst. Probier alles darin aus.";
+
+        "Given the app open in German on phone and tablet, in light and dark, with the tutorial"
+            .x(async () => screens = await EveryLook.OpenAsync(browser, Look.InGerman))
+            .Teardown(async () => await screens.CloseAsync());
+
+        "When the user taps the arrow of the Welcome's line 'Dieser Baum erklärt sich selbst'"
+            .x(async () => await screens.DoAsync(phone => phone.TapArrowOfAsync(tryEverything)));
+
+        "Then that line is closed with '+3', next to open lines and lines without children"
+            .x(async () => await screens.DoAsync(phone => phone.ShouldShowInsideCountAsync(tryEverything, "+3")));
+
+        "And each screen is saved as a screenshot"
+            .x(async () => await screens.SaveScreenshotsAsync("outline-marks"));
+    }
 }

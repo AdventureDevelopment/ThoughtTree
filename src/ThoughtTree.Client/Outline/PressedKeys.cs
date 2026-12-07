@@ -6,6 +6,8 @@ public static class PressedKeys
 {
     public static BrowsingKey Browsing(KeyboardEventArgs pressed) => Named(pressed.Key, BrowsingKey.Other);
 
+    public static MenuKey Menu(KeyboardEventArgs pressed) => Named(pressed.Key, MenuKey.Other);
+
     public static EditingKey Editing(KeyboardEventArgs pressed)
     {
         var key = Named(pressed.Key, EditingKey.Other);
