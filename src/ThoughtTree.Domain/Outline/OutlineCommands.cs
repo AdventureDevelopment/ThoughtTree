@@ -29,10 +29,14 @@ public static class OutlineCommands
 
     public static Place AddHere(Tree tree, ItemId? selected) => selected switch
     {
-        null => new Place(null, LastOf(tree.TopLevelOrder)),
-        { } item when tree.ChildrenOf(item).Count > 0 => new Place(item, null),
+        null => EndOf(tree, parent: null),
+        { } item when tree.ChildrenOf(item).Count > 0 => FirstChildOf(item),
         { } item => Below(tree, item),
     };
+
+    public static Place FirstChildOf(ItemId item) => new(item, null);
+
+    public static Place EndOf(Tree tree, ItemId? parent) => new(parent, LastOf(tree.ChildrenOf(parent)));
 
     public static Place Below(Tree tree, ItemId item) => new(tree.ParentOf(item), item);
 
