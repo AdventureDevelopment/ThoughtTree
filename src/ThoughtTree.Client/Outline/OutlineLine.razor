@@ -24,7 +24,7 @@
                 @if (this.IsSelected)
                 {
                     <button type="button" class="item-menu-button" data-testid="@TestIds.ItemMenuButton" tabindex="-1" aria-label="@this.Texts[OutlineTexts.ItemMenu]"
-                            aria-haspopup="menu" aria-expanded="@this.AriaItemMenuExpanded" @onclick="this.OpenItemMenu" @onclick:stopPropagation>
+                            aria-haspopup="menu" aria-expanded="@this.AriaItemMenuExpanded" @onmousedown:stopPropagation @onclick="this.OpenItemMenu" @onclick:stopPropagation>
                         <BarIcon Shape="BarIconShape.More" />
                     </button>
                 }

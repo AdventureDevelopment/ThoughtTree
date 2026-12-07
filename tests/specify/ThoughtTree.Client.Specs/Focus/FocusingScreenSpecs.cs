@@ -28,8 +28,12 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
         "When the user taps the row's ⋯"
             .x(async () => await phone.TapItemMenuAsync());
 
-        "Then the item menu shows with Focus"
-            .x(async () => await phone.ShouldShowItemMenuWithFocusFocusedAsync());
+        "Then the item menu shows with Focus, without a keyboard focus ring"
+            .x(async () =>
+            {
+                await phone.ShouldShowItemMenuWithFocusFocusedAsync();
+                await phone.ShouldShowNoFocusRingOnFocusAsync();
+            });
 
         "When the user chooses Focus and types 'First thoughts'"
             .x(async () =>
@@ -96,8 +100,12 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
         "When the user presses Shift+F10"
             .x(async () => await phone.PressAsync("Shift+F10"));
 
-        "Then the item menu shows with Focus"
-            .x(async () => await phone.ShouldShowItemMenuWithFocusFocusedAsync());
+        "Then the item menu shows with Focus and its keyboard focus ring"
+            .x(async () =>
+            {
+                await phone.ShouldShowItemMenuWithFocusFocusedAsync();
+                await phone.ShouldShowFocusRingOnFocusAsync();
+            });
 
         "When the user presses Escape"
             .x(async () => await phone.PressAsync("Escape"));

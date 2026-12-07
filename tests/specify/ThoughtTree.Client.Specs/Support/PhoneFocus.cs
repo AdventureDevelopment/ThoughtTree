@@ -53,6 +53,12 @@ public sealed partial class Phone
         await Assertions.Expect(this.ItemMenuEntry(OutlineTexts.Focus)).ToBeFocusedAsync();
     }
 
+    public async Task ShouldShowNoFocusRingOnFocusAsync() =>
+        (await this.ItemMenuEntry(OutlineTexts.Focus).EvaluateAsync<bool>(OutlinePageScripts.ShowsFocusRing)).ShouldBeFalse();
+
+    public async Task ShouldShowFocusRingOnFocusAsync() =>
+        (await this.ItemMenuEntry(OutlineTexts.Focus).EvaluateAsync<bool>(OutlinePageScripts.ShowsFocusRing)).ShouldBeTrue();
+
     public async Task ShouldShowItemMenuClosedAsync() =>
         await Assertions.Expect(this.page.GetByTestId(TestIds.ItemMenu)).ToHaveCountAsync(0);
 

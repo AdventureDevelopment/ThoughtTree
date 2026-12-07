@@ -297,6 +297,8 @@ internal static class OutlinePageScripts
 
     public const string ScrollOffset = "element => element.scrollTop";
 
+    public const string ShowsFocusRing = "element => element.matches(':focus-visible')";
+
     public const string InsideCountPlace = """
         ({ ids, count, menuButton, title }) => {
             const node = window.outlinePage.nodeOfTitle(ids, title);
