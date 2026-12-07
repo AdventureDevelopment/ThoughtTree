@@ -31,4 +31,22 @@ public static class TestIds
     public const string More = "more";
 
     public const string MoreMenu = "more-menu";
+
+    public const string ItemMenuButton = "item-menu-button";
+
+    public const string ItemMenu = "item-menu";
+
+    public const string FocusPage = "focus-page";
+
+    public const string Back = "back";
+
+    public const string Heading = "heading";
+
+    public const string Note = "note";
+
+    public const string Branch = "branch";
+
+    public const string NoteToolbar = "note-toolbar";
+
+    public const string PasteSheet = "paste-sheet";
 }

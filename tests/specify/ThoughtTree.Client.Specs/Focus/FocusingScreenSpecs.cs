@@ -1,0 +1,153 @@
+using LambdaTale;
+using ThoughtTree.Client.Outline;
+using ThoughtTree.Client.Specs.Support;
+
+namespace ThoughtTree.Client.Specs.Focus;
+
+[Trait("Intent", "Specify")]
+[Trait("ADR", "ADR-033")]
+[Trait("ADR", "ADR-064")]
+[Trait("ADR", "ADR-072")]
+[Collection(SharedBrowser.Name)]
+public sealed class FocusingScreenSpecs(BrowserFixture browser)
+{
+    [Scenario]
+    public void D_167_D_202_Focus_in_the_rows_item_menu_shows_the_thought_with_its_note_ready_to_write_and_its_branch()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' and its child 'Draft' after the tutorial, and 'Ideas' selected"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "  Draft");
+                await phone.SelectAsync("Ideas");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps the row's ⋯"
+            .x(async () => await phone.TapItemMenuAsync());
+
+        "Then the item menu shows with Focus"
+            .x(async () => await phone.ShouldShowItemMenuWithFocusFocusedAsync());
+
+        "When the user chooses Focus and types 'First thoughts'"
+            .x(async () =>
+            {
+                await phone.ChooseInItemMenuAsync(OutlineTexts.Focus);
+                await phone.TypeAsync("First thoughts");
+            });
+
+        "Then the page shows 'Ideas' as its heading, the note being written, and 'Draft' below"
+            .x(async () =>
+            {
+                await phone.ShouldShowFocusOnAsync("Ideas");
+                await phone.ShouldWriteTheNoteAsync("First thoughts");
+                await phone.ShouldShowAsync("- Draft");
+            });
+    }
+
+    [Scenario]
+    public void D_202_Alt_Enter_on_the_selected_row_opens_Focus_with_the_caret_at_the_end_of_the_note()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' after the tutorial, its note 'First', and 'Ideas' selected again"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.FocusOnAsync("Ideas");
+                await phone.TypeAsync("First");
+                await phone.GoBackInTheBrowserAsync();
+                await phone.ShouldSelectAndFocusAsync("Ideas");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Alt+Enter and types ' thoughts'"
+            .x(async () =>
+            {
+                await phone.PressAsync("Alt+Enter");
+                await phone.TypeAsync(" thoughts");
+            });
+
+        "Then the note of 'Ideas' reads 'First thoughts'"
+            .x(async () =>
+            {
+                await phone.ShouldShowFocusOnAsync("Ideas");
+                await phone.ShouldWriteTheNoteAsync("First thoughts");
+            });
+    }
+
+    [Scenario]
+    public void D_202_Shift_F10_opens_the_item_menu_and_Escape_closes_it()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' after the tutorial and 'Ideas' selected"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.SelectAsync("Ideas");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Shift+F10"
+            .x(async () => await phone.PressAsync("Shift+F10"));
+
+        "Then the item menu shows with Focus"
+            .x(async () => await phone.ShouldShowItemMenuWithFocusFocusedAsync());
+
+        "When the user presses Escape"
+            .x(async () => await phone.PressAsync("Escape"));
+
+        "Then the item menu is closed and 'Ideas' has the focus again"
+            .x(async () =>
+            {
+                await phone.ShouldShowItemMenuClosedAsync();
+                await phone.ShouldSelectAndFocusAsync("Ideas");
+            });
+
+        "When the user presses Shift+F10 and Enter"
+            .x(async () =>
+            {
+                await phone.PressAsync("Shift+F10");
+                await phone.ShouldShowItemMenuWithFocusFocusedAsync();
+                await phone.PressAsync("Enter");
+            });
+
+        "Then the page shows 'Ideas' with its note being written"
+            .x(async () =>
+            {
+                await phone.ShouldShowFocusOnAsync("Ideas");
+                await phone.ShouldWriteTheNoteAsync("");
+            });
+    }
+
+    [Scenario]
+    public void D_100_An_erased_heading_shows_Untitled()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with Focus on 'Ideas' after the tutorial"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.FocusOnAsync("Ideas");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user erases the heading"
+            .x(async () =>
+            {
+                await phone.TapHeadingAsync();
+                await phone.PressAsync("ControlOrMeta+A");
+                await phone.PressAsync("Backspace");
+            });
+
+        "Then the heading shows 'Untitled'"
+            .x(async () => await phone.ShouldShowUntitledHeadingAsync());
+    }
+}

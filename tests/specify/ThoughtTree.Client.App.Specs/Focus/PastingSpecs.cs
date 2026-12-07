@@ -78,6 +78,25 @@ public sealed class PastingSpecs
     }
 
     [Scenario]
+    public void D_155_D_163_While_the_question_is_asked_the_note_stays_ready_to_write()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Ideas' with text with headings pasted into the note"
+            .x(() => device.Write("Ideas").Focus("Ideas").PasteInNote(TextWithHeadings));
+
+        "When the question takes the keyboard from the note"
+            .x(() => device.LeaveNote());
+
+        "Then the question is still asked and the note is still written"
+            .x(() =>
+            {
+                device.PasteQuestion.ShouldBe(PasteQuestion.Asked);
+                device.Writing.ShouldBe(Writing.Note);
+            });
+    }
+
+    [Scenario]
     public void D_155_Pasting_text_without_headings_does_not_ask()
     {
         var device = new Device();

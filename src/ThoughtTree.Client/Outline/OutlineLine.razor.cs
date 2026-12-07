@@ -13,6 +13,7 @@ public sealed partial class OutlineLine
     private readonly KeyboardFocus keyboardFocus = new();
     private ElementReference lineElement;
     private ElementReference titleInput;
+    private ElementReference focusEntry;
 
     [Parameter]
     [EditorRequired]
@@ -25,6 +26,10 @@ public sealed partial class OutlineLine
     [Parameter]
     [EditorRequired]
     public EventCallback<Action> OnAction { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    public EventCallback OnFocusSelected { get; set; }
 
     [Inject]
     private OutlineScreen Screen { get; set; } = default!;
@@ -55,6 +60,12 @@ public sealed partial class OutlineLine
         Mark.Collapsed => Aria.False,
     };
 
+    private bool IsSelected => this.Node.State is NodeState.Selected;
+
+    private bool ShowsItemMenu => this.IsSelected && this.Screen.ItemMenu is ItemMenu.Open;
+
+    private string AriaItemMenuExpanded => this.ShowsItemMenu ? Aria.True : Aria.False;
+
     private string AriaSelected => this.Node.State switch
     {
         NodeState.Plain => Aria.False,
@@ -70,7 +81,12 @@ public sealed partial class OutlineLine
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (this.Screen.FocusedNode == this.Node.Key)
+        if (this.ShowsItemMenu)
+        {
+            this.keyboardFocus.Release();
+            await this.keyboardFocus.KeepOnAsync(this.focusEntry);
+        }
+        else if (this.Screen.FocusedNode == this.Node.Key)
         {
             await this.keyboardFocus.KeepOnAsync(this.FocusedElement());
         }
@@ -94,13 +110,39 @@ public sealed partial class OutlineLine
 
     private Task OnTyped(ChangeEventArgs typed) => this.Act(() => this.Screen.Type(new TitleText(typed.Value?.ToString() ?? "")));
 
-    private Task OnLineKey(KeyboardEventArgs pressed) => this.Act(() => this.Browse(PressedKeys.Browsing(pressed)));
+    private Task OnLineKey(KeyboardEventArgs pressed) => PressedKeys.Browsing(pressed) switch
+    {
+        BrowsingKey.AltEnter => this.ChooseFocus(),
+        var key => this.Act(() => this.Browse(key)),
+    };
 
     private Task OnLineKeyUp(KeyboardEventArgs released) => this.Act(() => this.Release(PressedKeys.Browsing(released)));
 
     private Task OnTitleKey(KeyboardEventArgs pressed) => this.Act(() => this.Edit(PressedKeys.Editing(pressed)));
 
     private Task Act(Action action) => this.OnAction.InvokeAsync(action);
+
+    private Task OpenItemMenu() => this.Act(this.Screen.OpenItemMenu);
+
+    private async Task CloseItemMenu()
+    {
+        await this.Act(this.Screen.CloseItemMenu);
+        this.keyboardFocus.Release();
+    }
+
+    private async Task ChooseFocus() => await this.OnFocusSelected.InvokeAsync();
+
+    private async Task OnItemMenuKey(KeyboardEventArgs pressed)
+    {
+        switch (PressedKeys.Menu(pressed))
+        {
+            case MenuKey.Escape or MenuKey.Tab:
+                await this.CloseItemMenu();
+                break;
+            case MenuKey.ArrowDown or MenuKey.ArrowUp or MenuKey.Other:
+                break;
+        }
+    }
 
     private void Browse(BrowsingKey key)
     {
@@ -127,7 +169,10 @@ public sealed partial class OutlineLine
             case BrowsingKey.Enter:
                 this.Screen.PressEnter();
                 break;
-            case BrowsingKey.Other:
+            case BrowsingKey.ContextMenu or BrowsingKey.ShiftF10:
+                this.Screen.OpenItemMenu();
+                break;
+            case BrowsingKey.AltEnter or BrowsingKey.Other:
                 break;
         }
     }

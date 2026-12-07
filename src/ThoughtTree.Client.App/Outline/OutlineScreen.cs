@@ -243,7 +243,7 @@ public sealed class OutlineScreen
 
     public void LeaveWriting(Writing field)
     {
-        if (this.WritingNow == field)
+        if (this.WritingNow == field && this.CurrentFocus is { Paste: null })
         {
             this.SaveWriting();
         }

@@ -1,6 +1,6 @@
 <li class="line" role="treeitem" data-testid="@TestIds.Item"
     aria-level="@this.Level" aria-selected="@this.AriaSelected" aria-expanded="@this.AriaExpanded" aria-labelledby="@this.TitleId"
-    tabindex="@this.TabIndex" @ref="this.lineElement" @onkeydown="this.OnLineKey" @onkeydown:stopPropagation @onkeyup="this.OnLineKeyUp" @onkeyup:stopPropagation>
+    tabindex="@this.TabIndex" @ref="this.lineElement" @onkeydown="this.OnLineKey" @onkeydown:stopPropagation @onkeyup="this.OnLineKeyUp" @onkeyup:stopPropagation @oncontextmenu:preventDefault>
     @switch (this.Node.State)
     {
         case NodeState.Plain:
@@ -21,7 +21,25 @@
                 {
                     <span class="inside-count" data-testid="@TestIds.InsideCount">@this.InsideCount</span>
                 }
+                @if (this.IsSelected)
+                {
+                    <button type="button" class="item-menu-button" data-testid="@TestIds.ItemMenuButton" tabindex="-1" aria-label="@this.Texts[OutlineTexts.ItemMenu]"
+                            aria-haspopup="menu" aria-expanded="@this.AriaItemMenuExpanded" @onclick="this.OpenItemMenu" @onclick:stopPropagation>
+                        <BarIcon Shape="BarIconShape.More" />
+                    </button>
+                }
             </FocusKeepingNode>
+            @if (this.ShowsItemMenu)
+            {
+                <div class="menu-backdrop" @onclick="this.CloseItemMenu" @onclick:stopPropagation></div>
+                <div class="item-menu" role="menu" data-testid="@TestIds.ItemMenu" aria-label="@this.Texts[OutlineTexts.ItemMenu]"
+                     @onkeydown="this.OnItemMenuKey" @onkeydown:stopPropagation>
+                    <button type="button" class="menu-entry" role="menuitem" tabindex="-1" @ref="this.focusEntry" @onclick="this.ChooseFocus" @onclick:stopPropagation>
+                        <BarIcon Shape="BarIconShape.Focus" />
+                        <span>@this.Texts[OutlineTexts.Focus]</span>
+                    </button>
+                </div>
+            }
             break;
         case NodeState.Editing:
             <div class="@this.NodeClass" data-testid="@TestIds.Node">
@@ -39,7 +57,7 @@
         <ul class="@this.ChildListClass" role="group">
             @foreach (var child in this.Node.Children)
             {
-                <OutlineLine @key="child.Key" Node="child" Level="this.ChildLevel" OnAction="this.OnAction" />
+                <OutlineLine @key="child.Key" Node="child" Level="this.ChildLevel" OnAction="this.OnAction" OnFocusSelected="this.OnFocusSelected" />
             }
         </ul>
     }

@@ -291,12 +291,20 @@ internal static class OutlinePageScripts
         }
         """;
 
+    public const string WriteClipboard = "text => navigator.clipboard.writeText(text)";
+
+    public const string ScrollToTheEnd = "element => { element.scrollTop = element.scrollHeight; }";
+
+    public const string ScrollOffset = "element => element.scrollTop";
+
     public const string InsideCountPlace = """
-        ({ ids, count, title }) => {
+        ({ ids, count, menuButton, title }) => {
             const node = window.outlinePage.nodeOfTitle(ids, title);
             const titleBox = window.outlinePage.titleElementOf(ids, title).getBoundingClientRect();
             const countBox = node.querySelector(`[data-testid="${count}"]`).getBoundingClientRect();
-            return { titleEnd: titleBox.right, countStart: countBox.left, countEnd: countBox.right, rowEnd: node.getBoundingClientRect().right };
+            const menu = node.querySelector(`[data-testid="${menuButton}"]`);
+            const rowEnd = menu ? menu.getBoundingClientRect().left : node.getBoundingClientRect().right;
+            return { titleEnd: titleBox.right, countStart: countBox.left, countEnd: countBox.right, rowEnd };
         }
         """;
 

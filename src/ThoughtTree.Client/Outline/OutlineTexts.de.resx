@@ -19,4 +19,34 @@
   <data name="More" xml:space="preserve"><value>Mehr</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Alle zuklappen</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>Alle aufklappen</value></data>
+  <data name="ItemMenu" xml:space="preserve">
+    <value>Menü des Gedankens</value>
+  </data>
+  <data name="Focus" xml:space="preserve">
+    <value>Fokus</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Notiz</value>
+  </data>
+  <data name="WriteANote" xml:space="preserve">
+    <value>Notiz schreiben …</value>
+  </data>
+  <data name="NoteToolbar" xml:space="preserve">
+    <value>Notiz</value>
+  </data>
+  <data name="HeadingsInPaste" xml:space="preserve">
+    <value>Dieser Text hat {0} Überschriften</value>
+  </data>
+  <data name="HeadingsBecomeThoughts" xml:space="preserve">
+    <value>Jede Überschrift kann ein Gedanke in „{0}“ werden, mit dem Text darunter als Notiz.</value>
+  </data>
+  <data name="TurnHeadingsIntoThoughts" xml:space="preserve">
+    <value>Überschriften zu Gedanken machen</value>
+  </data>
+  <data name="KeepAsOneNote" xml:space="preserve">
+    <value>Als eine Notiz behalten</value>
+  </data>
 </root>
