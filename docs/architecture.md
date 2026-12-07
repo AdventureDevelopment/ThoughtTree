@@ -1164,7 +1164,7 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | Branch | An item together with everything below it |
 | Node | Technical term only: how an item appears in the tree, its line and place; used in rendering and specifications |
 | Title | The short text on an item's line |
-| Heading | A Markdown heading line in a note; confirmed or pasted, it becomes an item inside the focused item, with the text under it as its note (D-155, ADR-072); the focused item's title is a title, not a heading |
+| Heading | A Markdown heading line in a note. Typed and confirmed, it becomes an item inside the focused item, with the text under it as its note; pasted, it does so when the user chooses "Turn headings into thoughts" (D-155, D-163, ADR-072), while the tree uses "Headings become thoughts" (ADR-079). Code, test ids and D-202 call the focused item's title its title; older decision rows (D-151, D-166) call it the heading |
 | Thought | The user-facing word for an item in the texts the user reads (D-140); documents and code say item |
 | Note | The optional longer body of an item |
 | Top-level Item | An item without a parent; a tree can have several |

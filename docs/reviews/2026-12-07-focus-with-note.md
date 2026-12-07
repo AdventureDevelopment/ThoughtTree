@@ -1,6 +1,6 @@
 # Clean-code review of Focus with its note (#47, D-202), 2026-12-07
 
-TL;DR: an independent review of the production code of #47 (squash commit `ac225d2` on `main`), with the specifications and spec helpers that changed with it. The slice works and is well specified, but it reads harder than the outline before it: `OutlineScreen` grew from 452 to 682 lines and now holds a second screen (Focus, writing, the paste question), one word means two things twice ("heading" for the focused item's title and for a Markdown heading; "focus" for Focus and for the keyboard focus), and the user-facing word "thought" has moved into type, method and test names. 37 findings: 17 in the application layer, 10 in the Client UI, 4 on terms, 6 in specifications. 8 repeat a kind of an earlier review and are marked "known" with the check that would catch them. 10 touch a protected path. 3 need an owner decision first (cards at the end).
+TL;DR: carried out on `review-notes-focus` after cards A (c), B (c) and C (b) (owner, 2026-12-07): 22 findings done, 9 done in part with the reason in their status, and the 6 findings on specifications not done, because they change specs on `main` that the cards do not cover (ADR-035); checks added for A1, A17, S1, S2 and S5 and the new kind T1, none for U10 and S6 (reasons in their status). An independent review of the production code of #47 (squash commit `ac225d2` on `main`), with the specifications and spec helpers that changed with it. The slice works and is well specified, but it reads harder than the outline before it: `OutlineScreen` grew from 452 to 682 lines and now holds a second screen (Focus, writing, the paste question), one word means two things twice ("heading" for the focused item's title and for a Markdown heading; "focus" for Focus and for the keyboard focus), and the user-facing word "thought" has moved into type, method and test names. 37 findings: 17 in the application layer, 10 in the Client UI, 4 on terms, 6 in specifications. 8 repeat a kind of an earlier review and are marked "known" with the check that would catch them. 10 touch a protected path. 3 need an owner decision first (cards at the end).
 
 ## How the review ran
 
@@ -25,102 +25,119 @@ TL;DR: an independent review of the production code of #47 (squash commit `ac225
 - Why: the reader of one Focus rule has to page through the outline's; every Focus change touches the class every outline change touches. Known kind (see overlap table).
 - Fix: depends on card C. In every option, the Focus methods (`FocusSelected` to `KeepAsOneNote`, `ShowFocusOn` to `PageOf`) move together into one type in `Client.App/Focus`.
 - Effort: M to L. Protected: no.
+- Status: Done by card C in 12b4ce3: `FocusTrail` in `Client.App/Focus` holds the trail, the written field and the paste question; `OutlineScreen` forwards to it and shrank from 682 to 585 lines. Check: `SizeRules` in fb6c500 (400 lines per type under `src/`), with `OutlineScreen.cs` listed in `eng/size-limits.txt` at 600 lines under this finding, since card C (b) keeps selection, editing and collapse in it.
 
 **A2 · `OutlineScreen.cs:66-67, 147-148, 164-165, 191-192, 363-364, 443-444`**
 - What: `this.SaveEditedLine(); this.SaveWriting();` stands six times; `Done()` (361-365) is exactly this pair.
 - Why: the next field (tags, D-202's later parts) has to be added in six places; a seventh caller that forgets one loses text.
 - Fix: one private `SaveOpenFields()`; `Done()` calls it, the other five too.
 - Effort: S. Protected: no.
+- Status: Done in 12b4ce3: `SaveOpenFields()`.
 
 **A3 · `OutlineScreen.cs:282, 286, 289, 304, 315, 483`**
 - What: `this.UpdateFocused(_ => thought with { ... })` ignores the lambda's parameter and uses the captured `thought`; `UpdateFocused` (455-461) checks again that a Focus exists.
 - Why: the eye stops at the discard: is the captured value the same as the one passed in? It is, only because nothing changed in between.
 - Fix: `private void ReplaceFocused(FocusedThought changed)` for these six calls; keep the `Func` form only where the change reads the current value (241, 257, 261, 266, 268).
 - Effort: S. Protected: no.
+- Status: Done in 12b4ce3: `FocusTrail.Replace(changed)`; `Update(change)` only where the change reads the focused item.
 
 **A4 · `OutlineScreen.cs:214, 428`, `Focus/FocusedThought.cs:14-15`**
 - What: `FocusedThought.On` always starts writing the note; `ShowFocusOn` then overrides it with `with { Writing = Writing.Nothing }` for a page reached through the address.
 - Why: the factory hides a decision (D-202: Focus from the menu opens ready to write) that the second caller has to undo.
 - Fix: two named factories, `FocusedThought.ReadyToWrite(item, returnScroll)` and `FocusedThought.Shown(item)`, or the written field as a parameter.
 - Effort: S. Protected: no.
+- Status: Done in 12b4ce3: `FocusedItem.ReadyToWrite` and `FocusedItem.Shown`.
 
 **A5 · `OutlineScreen.cs:218-228, 436-453`**
 - What: `ShowFocus(null)` leaves every page through `LeaveFocusUntil(this.focusTrail.Count)`; `LeaveFocusUntil(int pagesToLeave)` leaves that many pages, it does not leave "until" anything; it returns early for 0 so that `ShowFocusOn` can call it with a computed count that may be 0.
 - Why: three readings are needed to see that "until" means "this many" and that `null` means "the outline".
 - Fix: `LeavePages(int count)`; `ShowFocus(NodeKey? node)` becomes `ShowAddress(FocusAddress)` or two methods `ShowOutline()` and `ShowFocusOn(NodeKey)`, the Client deciding which from the address.
 - Effort: S. Protected: no.
+- Status: Done in part in 12b4ce3: `LeavePages(count)`, and `ShowFocus` switches over the item the address names. `ShowFocus(NodeKey?)` stays one public method, because the spec helper `Device.GoBack` (protected, not covered by the cards) calls it.
 
 **A6 · `OutlineScreen.cs:252-263, 318-331`**
 - What: `WriteHeading` and `Type` repeat "strip line breaks; if the draft changed, a line break was typed, so save". In `WriteHeading` the comparison is `==` with an early return, in `Type` it is `!=` with an early return.
 - Why: the same rule (Enter in a title ends it, D-77 and D-93) reads as two rules with opposite conditions.
 - Fix: one `TitleText.EndsWithEnter(out TitleText withoutLineBreaks)` or a small `TypedTitle` result type (`Typing(draft)`, `Confirmed(title)`), switched over in both methods.
 - Effort: S. Protected: no.
+- Status: Done in 12b4ce3: `TypedTitle` with `TitleEntry.Typing` or `Confirmed`, switched over in `Type` and `WriteTitle`.
 
 **A7 · `Focus/Writing.cs:3-8`, `Outline/ScreenMode.cs:7`, `OutlineScreen.cs:41-45, 57`; `tests/specify/ThoughtTree.Client.App.Specs/Support/DeviceFocus.cs:4, 20`**
 - What: `Writing` is an enum of fields (`Nothing`, `Heading`, `Note`) and also a value of `ScreenMode`; the spec helper needs `using FieldWritten = ...Writing` because its property `Writing` hides the type. `Mode` reads `this.edited is not null ? ScreenMode.Editing : this.WritingNow switch { ... }`.
 - Why: "writing" names a mode and a field; the alias is a workaround for the name, and the ternary in front of a switch hides that editing wins over writing.
 - Fix: name the field type after what it holds, `WrittenField { None, Title, Note }` (or `Heading` per card A); `Mode` as a switch over `(this.edited, this.WritingNow)`.
 - Effort: S. Protected: the helper in `tests/specify` yes.
+- Status: Done in part in 12b4ce3: `Mode` switches over the edited line, then over the written field. The type keeps the name `Writing`, with `Writing.Title` as card A words it, so the alias `FieldWritten` in the protected helper stays.
 
 **A8 · `Focus/FocusedThought.cs:8-10`, `Focus/NoteInput.cs`, `Focus/PasteQuestion.cs`, `OutlineScreen.cs:268, 280-283, 296, 309, 488-491, 301`**
 - What: the paste lifecycle is spread over `NoteInput { Typing, Pasting }` (a paste is coming), `TextChange? Paste` (a paste with headings waits for an answer) and `PasteQuestion { NotAsked, Asked }` (the same fact for the page). `PageOf` parses the pasted text on every read only to count headings, and `TurnHeadingsIntoThoughts` parses it again.
 - Why: `Paste` reads as the action, not as "the paste waiting for an answer"; three types for one lifecycle make the reader check which combinations can occur (`Input = Pasting` with `Paste` set cannot).
 - Fix: one state on `FocusedThought`, for example `PendingPaste` with `None`, `Expected`, `Asking(TextChange change, PastedHeadings headings)`, parsed once when the question is asked; `FocusPage` reads the count from it.
 - Effort: M. Protected: no.
+- Status: Done in 12b4ce3: `PendingPaste.None`, `PendingPaste.Expected` and `AskedPaste(Change, Headings)`, parsed once when the question is asked; `NoteInput` is gone.
 
 **A9 · `OutlineScreen.cs:244-250`**
 - What: `LeaveWriting` saves only when `this.CurrentFocus is { Paste: null }`.
 - Why: the rule behind it (the paste sheet takes the keyboard from the note without ending the writing, D-155 scenario "While the question is asked") is only in a spec; the pattern reads as a null check.
 - Fix: a named question on the focused item, `IsAskingAboutPaste()` (or the state of A8), in the condition.
 - Effort: S. Protected: no.
+- Status: Done in 12b4ce3: `FocusedItem.IsAskingAboutPaste()`.
 
 **A10 · `Focus/TextChange.cs:5-28`**
 - What: three loops find the common start, the common end and then move the start of an insertion left while the character before it equals the last inserted one. The parameters are `old` and `changed`.
 - Why: the third loop decides where a typed line break counts as inserted (so `TypedHeading` sees the line it ends); nothing says so, and it is the one place where a wrong guess turns text into an item.
 - Fix: extract `CommonStart`, `CommonEnd` and `InsertedAsEarlyAsPossible` (or a name the author prefers for the third rule); name the parameters `before` and `after` of the edit.
 - Effort: S. Protected: no.
+- Status: Done in 12b4ce3: `CommonStart`, `CommonEnd`, `InsertedAsEarlyAsPossible`; parameters `before` and `after`.
 
 **A11 · `Focus/NoteText.cs:7`, `Focus/TypedHeading.cs:7, 9, 25`, `Focus/PastedHeadings.cs:16, 49, 55, 57`**
 - What: the line break is a `char` constant in `NoteText`, a `string` constant in `TypedHeading`, and a literal `'\n'` in `TypedHeading:25` next to its own constant and three times in `PastedHeadings`. A heading is `"## "` in `TypedHeading` and `#{1,6}` with spaces or tabs in the regex of `PastedHeadings`.
 - Why: a reader has to compare four spellings to see they agree; the two heading rules may differ on purpose (D-155 names `## …` for typing) but nothing says which is which.
 - Fix: one `NoteLines` (or similar) type in `Focus/` with the line break, `Split` and `Join`; one `MarkdownHeading` type with `TypedMarker` and the regex for pasted text, side by side.
 - Effort: S. Protected: no.
+- Status: Done in 12b4ce3: `NoteLines` (line break, `Of`, `Joined`) next to `NoteText` in `Outline/`; `MarkdownHeading` holds `TypedMarker` and the regex `Pasted` side by side.
 
 **A12 · `Focus/PastedHeadings.cs:6-47`**
 - What: `Of` keeps five mutable locals, aliases `noteLines = lead` so that the first lines land in the lead, and a local function `AddThought` reads three of them. `Lead` is a public `string` of a record.
 - Why: the aliasing trick is the eye-stopper of the slice: `noteLines.Add` writes to `lead` until the first heading, which only shows when the reader tracks the assignment at line 34.
 - Fix: split the text into sections first (lines before the first heading, then heading plus lines), then map each section to a `NewThought` with its depth from the level stack; `Lead` becomes a `NoteText`.
 - Effort: S. Protected: no.
+- Status: Done in 12b4ce3: sections first, then `ItemsOf` maps them with the stack of open levels; `Lead` is a `NoteText`.
 
 **A13 · `Outline/TreeInMemory.cs:38-55`; `Outline/OutlineNode.cs:1`, `Outline/TreeInMemory.cs:1`, `Focus/*.cs` (`using ThoughtTree.Client.App.Outline`)**
 - What: `ChangeNoteAndAddInside` keeps two parallel lists (`parents`, `lastChildren`) indexed by depth and trims both with `RemoveRange(depth + 1, count - depth - 1)`. `TreeInMemory` and `OutlineNode` (Outline) use `NewThought` and `NoteText` (Focus), and Focus uses `TitleText`, `OutlineNode` and `ItemCount` (Outline): the two feature folders depend on each other.
 - Why: the place of each new item is computed in the writing adapter, by index arithmetic over two lists that must stay the same length; the folder cycle means neither feature can be read alone.
 - Fix: one list of `(ItemId parent, ItemId? last)` per depth, or a small `PlacesByDepth` type with `PlaceAt(depth)` and `Created(depth, item)`; `NoteText` next to `TitleText` in `Outline/` (it is a part of every node), `NewThought` passed as `(Title, Note, depth)` or moved with the trail per card C.
 - Effort: S to M. Protected: no.
+- Status: Done in part in 12b4ce3: `PlacesByDepth` places the new items; `TreeInMemory.ChangeNoteAndCreate` takes `PlacedItem` values and `NoteText` moved to `Outline/`, so `TreeInMemory` and `OutlineNode` no longer use Focus types. `OutlineScreen` still holds the `FocusTrail` (card C, option b), so the folders still meet in that one class.
 
 **A14 · `Focus/FocusPage.cs:5-6`**
 - What: eight positional parameters on one 170-character line; `HeadingRevision` is a counter that exists so the Razor `@key` gives the title field a fresh element after a line break was removed.
 - Why: a view model that names a rendering trick leaks the component's need into the application layer, and the one-line record is unreadable on a phone.
 - Fix: one parameter per line; name the counter after what the user sees (`TitleResets` or `FieldGeneration`) or keep it in the component, which can compare the title before and after `WriteHeading`.
 - Effort: S. Protected: no.
+- Status: Done in part in 12b4ce3 and 691b5f1: one parameter per line; the counter is `TitleRevision` (card A). It stays in the view model, because `WritingTheTitleSpecs` asserts it (S3, protected).
 
 **A15 · `Focus/NoteText.cs:5-31`**
 - What: `NoteText` is a copy of `TitleText` (guard, `Text`, `Empty`, `IsEmpty`, `ToString`, `From`, `To…`). `WithLineWhereTheHeadingWas()` appends a line break unless the note is empty.
 - Why: the copy is the shape `StringWrapperRules` asks for (known kind, see overlap table). The method name describes a history, not what it returns.
 - Fix: accept the copy (card A of `2026-12-06-editing-state-and-top-bar-fixes.md` chose the shape); rename the method to `WithEmptyLastLine()`.
 - Effort: S. Protected: no.
+- Status: Done in 12b4ce3: `WithEmptyLastLine()`; the copy of the shape stays, as the known kind decided.
 
 **A16 · `OutlineScreen.cs:647, 651`, `Outline/OutlineNode.cs:5-7`**
 - What: both returns of `NodeOf` repeat `{ Note = NoteOf(item, notes) }`; `Note` is an `init` property while every other part of the node is positional.
 - Why: a node built without the initializer silently has no note; the reader wonders why the note is different.
 - Fix: make `Note` positional, or build the node once and choose only key, title and state by the edited line.
 - Effort: S. Protected: no.
+- Status: Done in 12b4ce3: `Note` is positional and `NodeOf` builds the node once.
 
 **A17 · `OutlineScreen.cs:220`**
 - What: `ShowFocus` turns a key into an item with `new ItemId(key.Value)`, next to `ItemOf(node)` (614) that knows edited-line keys.
 - Why: a third way from a node key to an item; known kind (see overlap table).
 - Fix: use `ItemOf`, or let `FocusAddress` carry an item key type of its own.
 - Effort: S. Protected: no.
+- Status: Done in 12b4ce3: `NodeKey.Of(item)` and `NodeKey.ToItem()`; `ShowFocus` uses `ItemOf`. Check: `ConstructionRules` in fb6c500 with `eng/approved-constructions.txt`: an `ItemId` is built in `Client.App` only in `NodeKey.cs` and `TreeInMemory.cs`.
 
 ## Client UI (`src/ThoughtTree.Client`)
 
@@ -129,60 +146,70 @@ TL;DR: an independent review of the production code of #47 (squash commit `ac225
 - Why: two names for one page, one of them a view model; "thought" is the user-facing word (T1).
 - Fix: with card C: the component `FocusPage` (namespace `ThoughtTree.Client.Focus`), the view model `FocusView` or `FocusedItem`.
 - Effort: S. Protected: no.
+- Status: Done in cd2d1a2: the component `FocusPage` in `ThoughtTree.Client.Focus`, the view model `FocusView`.
 
 **U2 · `Focus/FocusedThoughtPage.razor.cs:34-35, 43, 85`, `FocusedThoughtPage.razor:5`**
 - What: the page reads its state from the `Page` parameter and also from the injected `OutlineScreen` (`Screen.TreeName`, `Screen.Mode`); `IsWriting` recomputes from `Page.Writing` what `OutlineScreen.Mode` already decides.
 - Why: two sources for one screen; a decision (ADR-041: UI decisions in Client.App) is made twice.
 - Fix: the view model carries the tree name and the mode (or `IsWriting` comes from `Screen.Mode is ScreenMode.Writing`), and the component reads one of the two sources.
 - Effort: S. Protected: no.
+- Status: Done in part in cd2d1a2: `IsWriting` reads `Screen.Mode`, so the screen decides it once. The page reads its own facts from the view and the tree name from the screen, which shows it on both pages.
 
 **U3 · `Focus/FocusedThoughtPage.razor:1, 7`, `FocusedThoughtPage.razor.cs:105-143`**
 - What: four key handlers each test `PressedKeys.Editing(pressed) is EditingKey.Escape`; the page and the sheet use the *editing* key enum for keys that edit nothing; `@onkeydown="this.OnPageKey"` is bound on the header and on `main`.
 - Why: the reader compares four handlers to find the one difference (cancel, done, back, keep); the double binding looks like an accident.
 - Fix: one `OnEscape(Action escape)` helper or a `FocusKey` enum translated once in `PressedKeys`; bind the page key once on a wrapping element.
 - Effort: S. Protected: no.
+- Status: Done in cd2d1a2: `OnEscape(pressed, escape)` over `FocusKey`, translated once in `PressedKeys.Focus`; the page key is bound once on `.focus-screen` (`display: contents`).
 
 **U4 · `Focus/FocusedThoughtPage.razor.cs:82-89`**
 - What: after `WriteHeading`, the keyboard moves to ← Back `if (this.Screen.Mode is ScreenMode.Browsing)`.
 - Why: the condition stands for "the title was confirmed with Enter" (D-202); a reader has to know that `WriteHeading` saves on a line break to see why the mode is asked.
 - Fix: let `WriteHeading` return the outcome (`Typing` or `Confirmed`, see A6) and switch over it.
 - Effort: S. Protected: no.
+- Status: Done in cd2d1a2: `WriteTitle` returns the `TitleEntry`, and the page switches over it.
 
 **U5 · `Outline/OutlineLine.razor.cs:90-94, 119-123, 139, 181`; `Outline/OutlinePage.razor.cs:69`**
 - What: Alt+Enter is handled in `OnLineKey` before `Browse`, so `Browse` has a dead `BrowsingKey.AltEnter` arm next to the Shift+F10 arm it handles; `OnAfterRenderAsync` calls `Release()` right before `KeepOnAsync` for the item menu; `ChooseFocus` and `GoBack` are `async () => await` around one call.
 - Why: the key map is split over two switches; release-then-keep reads as a fix for a bug the reader cannot see.
 - Fix: `Browse` returns or awaits for every key (Alt+Enter included); a `KeyboardFocus.MoveTo(element)` that replaces the holder; plain `=> this.OnFocusSelected.InvokeAsync()`.
 - Effort: S. Protected: no.
+- Status: Done in cd2d1a2: `OnLineKey` maps every browsing key in one switch and `Browse` is gone; `KeepOnAsync` moves the keyboard when the holder is another element, so the release before it (and in `CloseItemMenu` and the paste answers) is gone; `ChooseFocus` and `GoBack` return the task.
 
 **U6 · `Outline/OutlinePage.razor.cs:34-36, 50, 59-67, 74`**
 - What: `IsFocused` and a `FocusedPage` that throws `"No thought is focused."`; `this.Screen.Focus is null` three times; `FocusSelected` decides in the component that a deeper Focus returns to the top (`ScrollOffset.Top`); `_ = this.InvokeAsync(...)` discards the task.
 - Why: a property that throws is a guard the markup rule forces, and the scroll rule is a UI decision outside Client.App (ADR-041).
 - Fix: render `FocusedThoughtPage` from a nullable parameter and let it render nothing without a page, or split the markup into two child components; move the return-scroll rule into `OutlineScreen.FocusSelected` (pass the measured offset, let the screen decide whether it is used).
 - Effort: S. Protected: no.
+- Status: Done in part in 12b4ce3 and cd2d1a2: `@switch (this.Screen.Focus)` renders `FocusPage` with the view or the outline, with no throwing property; `OutlineScreen.FocusSelected` decides the return scroll, and the component measures only the outline it shows. `_ = this.InvokeAsync(this.StateHasChanged)` stays: `LocationChanged` is a plain event and cannot await.
 
 **U7 · `Adapters/BrowserPage.cs:26-93`**
 - What: the four methods repeat "load the module, return on failure, try the call, log a `JSException`".
 - Why: ADR-042 asks for thin adapters; four copies of the guard hide the one line each method adds.
 - Fix: `private Task CallAsync(string function, params object[] arguments)` and `private Task<T> CallAsync<T>(string function, T fallback, params object[] arguments)`.
 - Effort: S. Protected: no.
+- Status: Done in cd2d1a2: `CallAsync(function, arguments)` and `CallAsync<TResult>(function, fallback, arguments)`.
 
 **U8 · `Outline/KeyboardFocus.cs:9-11`, `IBrowserPage.cs:4-6`**
 - What: `KeyboardFocus.MoveWithoutRingAsync(IBrowserPage browser, element)` only forwards to `browser.FocusWithoutRingAsync`; the class mixes static moves with an instance holder. `IBrowserPage` lives in the root namespace `ThoughtTree.Client` and returns `ScrollOffset` from `Client.App.Focus`.
 - Why: the wrapper exists only to keep the move "in the one focus helper" (AGENTS.md section 4b); the signature makes every caller pass the browser.
 - Fix: inject `IBrowserPage` into one `KeyboardFocus` service (scoped) that offers `MoveTo`, `MoveWithoutRing` and `KeepOn`; `IBrowserPage` with the other ports, `ScrollOffset` next to the outline it measures.
 - Effort: S to M. Protected: no.
+- Status: Done in part in cd2d1a2: `KeyboardFocus` is a transient service with `IBrowserPage` injected (`MoveToAsync`, `MoveWithoutRingAsync`, `KeepOnAsync`, `Release`); each component gets its own, because each keeps its own holder. `IBrowserPage` stays in `ThoughtTree.Client`: it takes an `ElementReference`, so it cannot join the ports of Client.App. `ScrollOffset` stays in `Client.App/Focus`, where the return scroll lives; moving it would change usings in protected specs.
 
 **U9 · `wwwroot/css/app.css:244-252, 279, 333-345, 557, 563, 601`**
 - What: the More menu and the item menu share their styles but not their names (`more-backdrop`/`menu-backdrop`, `more-entry`/`menu-entry`); layers are the literals `z-index: 1` and `2`; the default sheet button is `.chosen`.
 - Why: a third menu will pick one of two names; the order of layers is only visible by comparing numbers; "chosen" reads as a state after a tap, not as the default answer.
 - Fix: one `menu-backdrop` and `menu-entry` for both menus; layer tokens in `tokens.css` (`--layer-menu`, `--layer-sheet`); `.sheet-button.default` or `.primary`.
 - Effort: S. Protected: no.
+- Status: Done in cd2d1a2: `menu-backdrop` and `menu-entry` for both menus; tokens `--layer-menu` and `--layer-sheet`; `.sheet-button.default-answer`.
 
 **U10 · `wwwroot/css/app.css:486-540`**
 - What: the auto-growing title field and note field copy the hidden-copy trick of the outline's title field (`data-draft`, `::after { content: attr(data-draft) " " }`, shared selector blocks).
 - Why: known kind (see overlap table); a third copy makes a fix in one place miss two.
 - Fix: one `.growing-field` / `.growing-input` pair used by the three fields.
 - Effort: S. Protected: no.
+- Status: Done in cd2d1a2: `.growing-field` and `.growing-input` carry the hidden copy for the three fields. Check: not added. A rule over three equal declarations in a row in two CSS rules flags ten ordinary triples on `main` (flex centring, resets of lists and buttons), so it does not fit this change.
 
 ## Terms
 
@@ -191,24 +218,28 @@ TL;DR: an independent review of the production code of #47 (squash commit `ac225
 - Why: ADR-063: documents, code, tests and test ids say item; "thought" only when quoting a user-facing text. `TurnHeadingsIntoThoughts` as a resource key quotes a button and may stay.
 - Fix: `FocusedItem`, `NewItem`, `Items`, `TurnHeadingsIntoItems` (the method), `items`; scenario names with "item", step texts may keep "thought" only where they quote the button.
 - Effort: M. Protected: the scenario names yes.
+- Status: Done in src in 12b4ce3 and cd2d1a2: `FocusedItem`, `NewItem`, `Items`, `TurnHeadingsIntoItems`, `PasteQuestionTitle`, `PasteQuestionText`; the helper `Device.TurnHeadingsIntoThoughts` keeps its name, which quotes the button. Not done: the scenario names that say "thought" are specs on `main` that the cards do not cover. Check: `NameRules` fails on a word of `eng/user-facing-words.txt` in a name declared under `src/`, except constants of a texts class; tests stay outside it until the owner approves those renames.
 
 **T2 · `Client/TestIds.cs:43`, `Focus/FocusedThoughtPage.razor:9-13`, `wwwroot/css/app.css:486-540`, `tokens.css:48`, `Client.App/Focus/Writing.cs:6`, `FocusPage.cs:6`, `FocusedThought.cs:6, 12`, `OutlineScreen.cs:252-266`; `WritingTheHeadingSpecs.cs` next to `TypingAHeadingSpecs.cs`**
 - What: "heading" names the focused item's title (test id `heading`, `heading-field`, `--text-size-heading`, `Writing.Heading`, `WriteHeading`, `CancelHeading`, `WritingTheHeadingSpecs`) and a Markdown heading in a note (`TypedHeading`, `PastedHeadings`, `HeadingsInPaste`, `TypingAHeadingSpecs`).
 - Why: `WritingTheHeadingSpecs` and `TypingAHeadingSpecs` sit side by side and mean different things; the glossary knows "Title", not "Heading", and AGENTS.md section 4b names parts after the glossary (`title-field`). D-202 calls the title "the heading", which is where the code took it from. Owner decision: card A.
 - Fix: per card A.
 - Effort: M. Protected: specs and, for option (c), `docs/**` yes.
+- Status: Done by card A in 691b5f1.
 
 **T3 · `OutlineScreen.cs:31, 49, 53`; `tests/specify/ThoughtTree.Client.Specs/Support/PhoneFocus.cs:54-64, 88-94`**
 - What: "focus" means Focus (ADR-065: `Focus`, `CurrentFocus`, `FocusSelected`) and the keyboard focus (`FocusedNode`, `ShouldFocusBackAsync`) in the same class and helper; `ShouldShowNoFocusRingOnFocusAsync` checks the keyboard focus ring on the menu entry "Focus".
 - Why: `FocusedNode` next to `CurrentFocus` reads as the focused item; the helper name is a riddle.
 - Fix: keep bare "Focus" for ADR-065 and say "keyboard" for the other: `KeyboardNode`, `ShouldHaveKeyboardOnBackAsync`, `ShouldShowNoFocusRingOnTheFocusEntryAsync`.
 - Effort: S. Protected: the helper yes.
+- Status: Done in part in 12b4ce3: `KeyboardNode` in `OutlineScreen`, and `CurrentFocus` left with the trail. The helper names `ShouldFocusBackAsync` and `ShouldShowNoFocusRingOnFocusAsync` stay: protected helpers that the cards do not cover.
 
 **T4 · `Outline/OutlineTexts.resx:22-23`, `OutlineTexts.de.resx:22-23`**
 - What: the accessible name of ⋯ and the menu is "Item menu" in English and "Menü des Gedankens" (the thought's menu) in German.
 - Why: the two languages use different words for the same control; D-140 makes "thought" the user-facing word, D-167 calls the control "item menu". Owner decision: card B.
 - Fix: per card B.
 - Effort: S. Protected: no.
+- Status: Done by card B in 04ca0ae. No UI spec finds the button by its name (they use the test id `item-menu-button`), so none changed.
 
 ## Specifications and spec helpers (`tests/specify`), all protected
 
@@ -217,36 +248,42 @@ TL;DR: an independent review of the production code of #47 (squash commit `ac225
 - Why: AGENTS.md section 4a puts a scenario in the class named after its When step; known kind (see overlap table).
 - Fix: `OpeningTheItemMenuSpecs`, `AnsweringThePasteQuestionSpecs`; the Done scenario to `WritingTheNoteSpecs`, D-42 to `LeavingFocusSpecs`.
 - Effort: S. Protected: yes.
+- Status: Not done: specs on `main`, which the cards do not cover (ADR-035). Check: one line in the reviewer brief of `.claude/commands/clean-code-review.md`, as proposed.
 
 **S2 · `PastingSpecs.cs:34-57`, `TypingAHeadingSpecs.cs:13-33`, `WritingTheNoteSpecs.cs:13-35`; `Client.Specs/Focus/FocusingScreenSpecs.cs:15-53, 87-133`, `LeavingFocusScreenSpecs.cs:70-100`, `PastingScreenSpecs.cs:14-40`, `ShowingNotesInsideScreenSpecs.cs:13-40`**
 - What: scenarios go on after their Then with a second (and third) When and Then; the titles join the behaviours with "and" (`Shift_F10_opens_the_item_menu_and_Escape_closes_it`).
 - Why: one behaviour per scenario (AGENTS.md section 4a); a failure in the third pair hides behind the title of the first. Known kind (see overlap table).
 - Fix: one scenario per When; the later Given steps reach the state through the helpers (`Focus`, `TypeInNote`).
 - Effort: M. Protected: yes.
+- Status: Not done: specs on `main`, which the cards do not cover (ADR-035). Check: `SpecHelperRules` fails on a When step after a Then step; the 25 scenarios on `main` that do so, or assert in a Given or When step, are listed in `eng/pending-scenario-splits.txt`, and `docs/plan/next-work.md` has the item "Split the mixed scenarios".
 
 **S3 · `Client.App.Specs/Focus/WritingTheHeadingSpecs.cs:29-30`**
 - What: "And the heading gets a fresh field, without the line break" asserts `HeadingRevision.ShouldBe(FieldRevision.First.Next())`.
 - Why: it asserts how the component is told to rebuild its field, not what the user sees (AGENTS.md section 4a); the UI spec `WritingTheHeadingScreenSpecs` already checks the field without a line break.
 - Fix: drop the step, or assert the outcome (`Heading` without a line break), which the step before already does; with A14 the counter may leave the view model.
 - Effort: S. Protected: yes.
+- Status: Not done: a spec on `main`, which the cards do not cover beyond the rename (ADR-035); the step now reads "And the title gets a fresh field".
 
 **S4 · `Client.App.Specs/Focus/LeavingFocusSpecs.cs:25`**
 - What: "Then the outline shows" is asserted as `device.Heading.ShouldBeNull()`.
 - Why: the reader has to know that `Heading` is null exactly when no Focus is shown.
 - Fix: a helper `device.ShowsOutline` (or `device.Focus.ShouldBeNull()`) named after the outcome.
 - Effort: S. Protected: yes.
+- Status: Not done: a spec on `main`, which the cards do not cover (ADR-035); the step now asserts `device.FocusTitle.ShouldBeNull()` after the card A rename.
 
 **S5 · `Client.Specs/Focus/FocusingScreenSpecs.cs:120-125`**
 - What: the When step "presses Shift+F10 and Enter" asserts `ShouldShowItemMenuWithFocusFocusedAsync()` between the two presses.
 - Why: a When that asserts mixes action and check; known kind (see overlap table).
 - Fix: with S2, a Given that ends in the open menu and a When that presses Enter; or a helper that waits without asserting (`WaitForItemMenuAsync`).
 - Effort: S. Protected: yes.
+- Status: Not done: a spec on `main`, which the cards do not cover (ADR-035). Check: the same `SpecHelperRules` check fails on a `Should…` call in a Given or When step; the scenario is listed in `eng/pending-scenario-splits.txt`.
 
 **S6 · `Client.Specs/Support/RecordingBrowserPage.cs:7-18`**
 - What: the property `FocusMoves` stands between `GoBackAsync` and `FocusWithoutRingAsync`, after the method of its kind.
 - Why: member order; known kind (see overlap table).
 - Fix: both properties first.
 - Effort: S. Protected: yes.
+- Status: Not done: a protected helper the cards do not cover. Check: not added. `MemberOrderRules` orders members within one kind, and a property after a method is another kind, so it would not catch this; extending it to the spec helpers flags `Device.cs` and `Phone.cs` on `main`, also protected.
 
 ## Overlap with earlier reviews
 
