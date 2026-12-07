@@ -27,7 +27,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   decision of 2026-12-07 says; the owner approves the outline and its wording (D-160, D-161). The Notes items add
   their lines to it. Open with it: the German lines (D-161). With it, the Welcome's and lesson 3's lines change from "line" to "thought" and from open and close to Expand and Collapse (D-197's decisions of 2026-12-07).
 - **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think
-  through the flow from capturing a thought to adding its details (sketches first, ADR-064).
+  through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`).
 - **Headings typed in a note** (owner, 2026-12-07): the open point of D-155's decision of 2026-12-07, before notes
   get Markdown or "Slice 2: keep the tree on the device (local store)" keeps them.
 - **The `\##` escape in titles** (owner, 2026-12-07): the open point of D-11's decision of 2026-12-07.
