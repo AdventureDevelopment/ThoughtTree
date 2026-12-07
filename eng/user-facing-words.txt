@@ -1,0 +1,6 @@
+# Words the user reads in the app's texts but the code does not use in its names (ADR-063: the user reads
+# "thought", the code says item). NameRules in tests/secure/ThoughtTree.Architecture.Rules fails on such a word in a
+# name declared under src/, except constants of a texts class (a class whose name ends in "Texts"), which quote the text.
+# Source: docs/reviews/2026-12-07-focus-with-note.md, T1. One word per line.
+Thought
+Thoughts

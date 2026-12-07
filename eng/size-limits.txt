@@ -1,0 +1,6 @@
+# Longest type allowed under src/, in lines from its declaration to its closing brace. SizeRules in
+# tests/secure/ThoughtTree.Architecture.Rules fails on a longer type, and on a listed file that is missing or no
+# longer needs its entry. Format: "default :: <lines>", then repository-relative path " :: " limit, and after "#" the
+# review that accepts the length.
+default :: 400
+src/ThoughtTree.Client.App/Outline/OutlineScreen.cs :: 600 # docs/reviews/2026-12-07-focus-with-note.md, A1 and card C (b)
