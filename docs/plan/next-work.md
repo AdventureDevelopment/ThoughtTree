@@ -10,17 +10,13 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
-- **Lesson 3 as a tree** (owner, 2026-12-07; D-197; its own pull request, in parallel with "Notes: Focus with its
-  note"; changes UI specs on `main` that check the tutorial's lines, owner's approval, ADR-035): restructure lesson 3 with notes and Focus in it, as D-197's
-  decision of 2026-12-07 says; the owner approves the outline and its wording (D-160, D-161). The Notes items add
-  their lines to it. Open with it: the German lines (D-161). With it, the Welcome and lesson 3 take D-197's wording decisions of 2026-12-07: "thought" for "line" also in the Enter line and the Expand and Collapse lines that card A worded (D-197, option C), in the tutorial texts, German "Gedanke" for "Zeile", and the UI specs that check them.
 - **Notes: Focus with its note** (owner, 2026-12-07; notes come before "Slice 2: keep the tree on the device (local
   store)"; tried against growth with ease, decision 7 in `docs/architecture.md` section 9): the row's ⋯ with Focus only (D-167's decision of 2026-12-07); Focus shows the title as an editable heading (D-77, D-100), the note in full as
   plain text, ready to write (D-151, D-155), and the branch below; ← Back and the device's back return to the
   selection and scroll position (D-73, D-77, D-131, D-132). Breadcrumb, tags, the 🕘 ↗ ↙ line, the ⋯ of D-166,
   "▾ Note" and the heading look of D-155 come later. A heading typed in the note becomes a thought inside, in the
   minimal form of D-155's decision of 2026-12-07, and pasting text with headings asks (ADR-072). The owner looks at the thin Focus and the row's ⋯ against the
-  focus page and item menu sketches first (ADR-064).
+  focus page and item menu sketches first (ADR-064). With it, lesson 3 shows its approved Focus lines (D-197, 2026-12-07, "Lesson 3 as a tree").
 - **The full editing toolbar on small phones** (owner, 2026-12-06; D-200, card for the owner): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
@@ -29,9 +25,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Notes: `##` moves the rest into the note** (owner, 2026-12-07; D-11, D-78, D-200): the split when editing the
   title ends, appended on a new line to an existing note, with the confirmation of D-78 (its "Open" button: see
   "Wording after D-151"); the `##` slot of the editing toolbar. The confirmation is the app's first message: a sketch first
-  (ADR-064, D-99, D-160). Needs "The full editing toolbar on small phones" decided before `##` fills its slot. Without Undo (D-78's decision of 2026-12-07).
+  (ADR-064, D-99, D-160). Needs "The full editing toolbar on small phones" decided before `##` fills its slot. Without Undo (D-78's decision of 2026-12-07). With it, lesson 3 shows its approved `##` line (D-197).
 - **Notes: the note's first line under the title** (owner, 2026-12-07; D-42): the outline shows the first line of a
-  note, muted, under the title.
+  note, muted, under the title. With it, lesson 3 shows its approved note line (D-197).
 - **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think
   through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`).
 - **Build capture: 📥 and the inbox** (owner, 2026-12-07: after "Sketch the path from capture to details", before "Slice 2: keep the
