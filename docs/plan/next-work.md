@@ -18,7 +18,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   store)"; tried against growth with ease, decision 7 in `docs/architecture.md` section 9): the row's ⋯ with Focus only (D-167's decision of 2026-12-07); Focus shows the title as an editable heading (D-77, D-100), the note in full as
   plain text, ready to write (D-151, D-155), and the branch below; ← Back and the device's back return to the
   selection and scroll position (D-73, D-77, D-131, D-132). Breadcrumb, tags, the 🕘 ↗ ↙ line, the ⋯ of D-166,
-  "▾ Note" and the heading look of D-155 come later. The owner looks at the thin Focus and the row's ⋯ against the
+  "▾ Note" and the heading look of D-155 come later. A heading typed in the note becomes a thought inside, in the
+  minimal form of D-155's decision of 2026-12-07 (ADR-072). The owner looks at the thin Focus and the row's ⋯ against the
   focus page and item menu sketches first (ADR-064).
 - **The full editing toolbar on small phones** (owner, 2026-12-06; D-200, card for the owner): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
@@ -33,8 +34,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   note, muted, under the title.
 - **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think
   through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`).
-- **Headings typed in a note** (owner, 2026-12-07): the open point of D-155's decision of 2026-12-07, before notes
-  get Markdown or "Slice 2: keep the tree on the device (local store)" keeps them.
 - **Build capture: 📥 and the inbox** (owner, 2026-12-07: after "Sketch the path from capture to details", before "Slice 2: keep the
   tree on the device (local store)"): 📥 and the inbox (D-1, D-4, D-52, ADR-066), split off "The rest of the outline
   screen"; what the deeper look decides comes with it.
