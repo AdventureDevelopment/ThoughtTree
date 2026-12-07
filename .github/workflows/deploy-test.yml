@@ -4,7 +4,8 @@
 # digest and commit to the run summary; job "deploy" builds nothing, fetches that artifact as data with
 # eng/deploy/site_artifact.py (the same path production takes) and uploads it. Only "deploy" signs in to Azure
 # through OpenID Connect as the test identity, which only jobs in the GitHub environment "test" can use; the
-# environment allows only main. No secret is stored; see infra/README.md.
+# environment allows only main. No secret is stored; see infra/README.md. The deployment records the site's
+# address as the environment URL, which the index of open previews (preview-deploy.yml) links as the baseline.
 name: deploy-test
 
 on:
@@ -83,7 +84,9 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    environment: test
+    environment:
+      name: test
+      url: ${{ steps.upload.outputs.url }}
     permissions:
       contents: read
       actions: read
@@ -118,4 +121,5 @@ jobs:
           echo "SITE_NAME=$site" >> "$GITHUB_ENV"
 
       - name: Upload the site and check its headers
+        id: upload
         run: eng/deploy/upload-site.sh rg-thoughttree-test "$SITE_NAME" "$RUNNER_TEMP/site" production

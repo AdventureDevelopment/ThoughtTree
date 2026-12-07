@@ -11,7 +11,9 @@
 # pull request, so a run started by any workflow named preview-closed can only remove previews of closed ones.
 # After each deploy and prune, the main address of the preview site gets an index of the open previews
 # (eng/deploy/preview_index.py): numbers, headings and test sections come from the GitHub API and are shown as
-# escaped plain text, with no link taken from them.
+# escaped plain text, with no link taken from them. Its baseline line links the test site, whose address the
+# test deployment (deploy-test.yml) records as the URL of the GitHub environment "test", and names main's head;
+# each preview names the main commit its build was based on (the build record of preview-build.yml).
 name: preview-deploy
 
 on:
@@ -144,6 +146,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      deployments: read
       id-token: write
     env:
       AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
@@ -163,6 +166,8 @@ jobs:
         run: eng/deploy/azure-sign-in.sh
 
       - name: Upload the index (eng/deploy/preview_index.py) to the site's production environment
+        env:
+          BASELINE_ENVIRONMENT: test
         run: |
           if ! az staticwebapp show --name stapp-thoughttree-preview --resource-group rg-thoughttree-preview --output none 2>/dev/null; then
             echo "::notice::The preview site does not exist yet; no index."

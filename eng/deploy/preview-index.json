@@ -5,5 +5,12 @@
   "screenshotsLink": "Screenshots",
   "noInstructions": "No test instructions",
   "noAddress": "Address not known",
-  "noPreviews": "No open pull request has a preview."
+  "noPreviews": "No open pull request has a preview.",
+  "buildRecordPath": "/preview-build.json",
+  "baselineLabel": "Baseline:",
+  "baselineLink": "main on the test site",
+  "baselineNoAddress": "address not known",
+  "mainAt": "main at",
+  "builtOnMainAt": "built on main at",
+  "unknownCommit": "an unknown commit"
 }

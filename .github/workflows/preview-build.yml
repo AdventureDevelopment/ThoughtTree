@@ -13,6 +13,9 @@
 # be tried on the owner's phone and tablet. The script runs here, without credentials, like any pull request code;
 # its site goes through the same checks in preview-deploy.yml (site_artifact.py: required files, size, names;
 # eng/deploy/check-headers.sh: the policy of ADR-045 with a hash, no unsafe-inline, built-in sign-in off).
+#
+# Every preview carries a build record at /preview-build.json: the main commit its build was based on, which the
+# index of open previews (eng/deploy/preview_index.py) shows.
 name: preview-build
 
 on:
@@ -90,6 +93,11 @@ jobs:
         env:
           SPIKE: ${{ steps.source.outputs.spike }}
         run: '"$SPIKE/preview-site.sh" "$RUNNER_TEMP/site/wwwroot"'
+
+      - name: Record the main commit the build was based on (first parent of the pull request's merge commit)
+        run: >-
+          python3 -I eng/deploy/preview_index.py record-build
+          --site "$RUNNER_TEMP/site/wwwroot" --base "$(git rev-parse HEAD^1)"
 
       - name: Digest of the published site
         id: site
