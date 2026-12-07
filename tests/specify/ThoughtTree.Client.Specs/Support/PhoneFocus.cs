@@ -75,6 +75,7 @@ public sealed partial class Phone
     public async Task ShouldShowTheNoteAsync(string note)
     {
         await Assertions.Expect(this.Note()).ToHaveValueAsync(note);
+        await Assertions.Expect(this.Note()).Not.ToBeFocusedAsync();
         await Assertions.Expect(this.page.GetByTestId(TestIds.BottomBar)).ToBeVisibleAsync();
     }
 

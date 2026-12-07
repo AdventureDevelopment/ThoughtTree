@@ -18,4 +18,11 @@ public sealed class KeyboardFocus
     }
 
     public void Release() => this.holder = null;
+
+    public ElementReference? Released()
+    {
+        var former = this.holder;
+        this.holder = null;
+        return former;
+    }
 }

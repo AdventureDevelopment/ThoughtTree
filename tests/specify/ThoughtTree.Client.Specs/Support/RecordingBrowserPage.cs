@@ -15,6 +15,14 @@ public sealed class RecordingBrowserPage : IBrowserPage
         return Task.CompletedTask;
     }
 
+    public int LeftFields { get; private set; }
+
+    public Task LeaveFieldAsync(ElementReference field)
+    {
+        this.LeftFields++;
+        return Task.CompletedTask;
+    }
+
     public Task<ScrollOffset> ScrollOffsetOfAsync(ElementReference element) => Task.FromResult(this.Offset);
 
     public Task ScrollToAsync(ElementReference element, ScrollOffset offset)

@@ -35,6 +35,9 @@ public sealed partial class FocusedThoughtPage
     private OutlineScreen Screen { get; set; } = default!;
 
     [Inject]
+    private IBrowserPage Browser { get; set; } = default!;
+
+    [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
 
     private bool AsksAboutPaste => this.Page.Paste is PasteQuestion.Asked;
@@ -50,8 +53,10 @@ public sealed partial class FocusedThoughtPage
             case { } holder:
                 await this.keyboardFocus.KeepOnAsync(holder);
                 break;
+            case null when this.keyboardFocus.Released() is { } formerField:
+                await this.Browser.LeaveFieldAsync(formerField);
+                break;
             case null:
-                this.keyboardFocus.Release();
                 break;
         }
     }
