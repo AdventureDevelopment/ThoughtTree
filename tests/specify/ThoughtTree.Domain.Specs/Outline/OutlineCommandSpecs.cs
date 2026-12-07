@@ -123,54 +123,6 @@ public sealed class OutlineCommandSpecs
     }
 
     [Scenario]
-    public void D_95_Add_here_opens_the_line_as_first_child_of_a_selected_item_with_children()
-    {
-        Projector log = default!;
-        Place place = default!;
-
-        "Given 'Ideas' with the child 'Draft', and 'Ideas' selected"
-            .x(() => log = Replay(new Log().Create(1, "ideas", "Ideas").Create(2, "draft", "Draft", parent: "ideas")));
-
-        "When the user adds here"
-            .x(() => place = OutlineCommands.AddHere(log.Tree, Log.Id("ideas")));
-
-        "Then the new line's place is first under 'Ideas'"
-            .x(() => place.ShouldBe(new Place(Log.Id("ideas"), null)));
-    }
-
-    [Scenario]
-    public void D_95_Add_here_opens_the_line_after_a_selected_item_without_children()
-    {
-        Projector log = default!;
-        Place place = default!;
-
-        "Given 'Ideas' with the child 'Draft', and 'Draft' selected"
-            .x(() => log = Replay(new Log().Create(1, "ideas", "Ideas").Create(2, "draft", "Draft", parent: "ideas")));
-
-        "When the user adds here"
-            .x(() => place = OutlineCommands.AddHere(log.Tree, Log.Id("draft")));
-
-        "Then the new line's place is under 'Ideas' after 'Draft'"
-            .x(() => place.ShouldBe(new Place(Log.Id("ideas"), Log.Id("draft"))));
-    }
-
-    [Scenario]
-    public void D_95_Add_here_with_nothing_selected_opens_the_line_at_the_end_of_the_top_level()
-    {
-        Projector log = default!;
-        Place place = default!;
-
-        "Given the items 'Ideas' and 'Reading', and nothing selected"
-            .x(() => log = Replay(new Log().Create(1, "ideas", "Ideas").Create(2, "reading", "Reading", after: "ideas")));
-
-        "When the user adds here"
-            .x(() => place = OutlineCommands.AddHere(log.Tree, selected: null));
-
-        "Then the new line's place is after 'Reading'"
-            .x(() => place.ShouldBe(new Place(null, Log.Id("reading"))));
-    }
-
-    [Scenario]
     public void The_place_below_an_item_is_after_it_under_the_same_parent()
     {
         Projector log = default!;
@@ -332,18 +284,6 @@ public sealed class OutlineCommandSpecs
 
         "Then 'Reading' stands last"
             .x(() => log.Tree.ToOutline().ShouldBe("- Ideas\n- Travel\n- Reading"));
-    }
-
-    [Scenario]
-    public void D_95_Add_here_in_an_empty_tree_opens_the_line_first_at_the_top_level()
-    {
-        Place place = default!;
-
-        "When the user adds here in an empty tree"
-            .x(() => place = OutlineCommands.AddHere(Tree.Empty, selected: null));
-
-        "Then the new line's place is first at the top level"
-            .x(() => place.ShouldBe(new Place(null, null)));
     }
 
     [Scenario]

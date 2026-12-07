@@ -27,13 +27,6 @@ public static class OutlineCommands
         return below < siblings.Count ? place with { After = siblings[below] } : null;
     }
 
-    public static Place AddHere(Tree tree, ItemId? selected) => selected switch
-    {
-        null => EndOf(tree, parent: null),
-        { } item when tree.ChildrenOf(item).Count > 0 => FirstChildOf(item),
-        { } item => Below(tree, item),
-    };
-
     public static Place FirstChildOf(ItemId item) => new(item, null);
 
     public static Place EndOf(Tree tree, ItemId? parent) => new(parent, LastOf(tree.ChildrenOf(parent)));
