@@ -24,18 +24,19 @@ public sealed class TypingAHeadingScreenSpecs(BrowserFixture browser)
             })
             .Teardown(async () => await phone.CloseAsync());
 
-        "When the user types '## Where it sticks' on a new line and presses Enter"
+        "When the user types '## Where it sticks' on a new line, presses Enter and types 'More'"
             .x(async () =>
             {
                 await phone.PressAsync("Enter");
                 await phone.TypeAsync("## Where it sticks");
                 await phone.PressAsync("Enter");
+                await phone.TypeAsync("More");
             });
 
-        "Then the note keeps the text above and 'Where it sticks' stands first inside"
+        "Then 'More' stands on the line where the heading was, and 'Where it sticks' stands first inside"
             .x(async () =>
             {
-                await phone.ShouldWriteTheNoteAsync("We keep what we connect.");
+                await phone.ShouldWriteTheNoteAsync("We keep what we connect.\nMore");
                 await phone.ShouldShowAsync("- Where it sticks\n- Draft");
             });
     }

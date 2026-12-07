@@ -280,7 +280,7 @@ public sealed class OutlineScreen
                 break;
             case NoteInput.Typing when TypedHeading.In(change) is { } heading:
                 this.tree.ChangeNoteAndAddInside(thought.Item, heading.NoteAbove.ToNote(), [heading.Thought]);
-                this.UpdateFocused(_ => thought with { Note = heading.NoteAbove });
+                this.UpdateFocused(_ => thought with { Note = heading.NoteAbove.WithLineWhereTheHeadingWas() });
                 break;
             case NoteInput.Typing:
                 this.UpdateFocused(_ => thought with { Note = draft });
@@ -465,13 +465,13 @@ public sealed class OutlineScreen
             this.tree.Rename(item.Id, title);
         }
 
-        var note = thought.Note.ToNote();
+        var note = thought.Note.WithoutTrailingLineBreaks().ToNote();
         if (note != item.Note)
         {
             this.tree.ChangeNote(item.Id, note);
         }
 
-        this.UpdateFocused(_ => thought with { Writing = Writing.Nothing, Paste = null });
+        this.UpdateFocused(_ => thought with { Note = NoteText.From(note), Writing = Writing.Nothing, Paste = null });
     }
 
     private FocusPage PageOf(FocusedThought thought)
