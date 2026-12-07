@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
@@ -22,6 +23,8 @@ public sealed class OutlineScreen
     public MoreMenu More => this.more.Menu;
 
     public MoreEntry? HighlightedMoreEntry => this.more.Highlighted;
+
+    public EventClock? LatestEventClock => this.tree.LatestClock;
 
     public TreeName TreeName => TreeName.From(this.tree.Tree.Name);
 

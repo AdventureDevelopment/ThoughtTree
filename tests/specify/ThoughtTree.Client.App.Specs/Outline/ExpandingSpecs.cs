@@ -5,7 +5,6 @@ using ThoughtTree.Client.App.Specs.Support;
 namespace ThoughtTree.Client.App.Specs.Outline;
 
 [Trait("Intent", "Specify")]
-[Trait("ADR", "ADR-013")]
 [Trait("ADR", "ADR-041")]
 [Trait("ADR", "ADR-064")]
 public sealed class ExpandingSpecs

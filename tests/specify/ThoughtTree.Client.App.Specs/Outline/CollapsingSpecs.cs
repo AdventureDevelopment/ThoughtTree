@@ -1,11 +1,11 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Specs.Support;
+using ThoughtTree.Domain.Clock;
 
 namespace ThoughtTree.Client.App.Specs.Outline;
 
 [Trait("Intent", "Specify")]
-[Trait("ADR", "ADR-013")]
 [Trait("ADR", "ADR-041")]
 [Trait("ADR", "ADR-064")]
 public sealed class CollapsingSpecs
@@ -107,5 +107,22 @@ public sealed class CollapsingSpecs
 
         "Then 'Ideas' is selected"
             .x(() => device.Selected.ShouldBe("Ideas"));
+    }
+
+    [Scenario]
+    [Trait("ADR", "ADR-013")]
+    public void D_79_Collapsing_and_expanding_write_no_event()
+    {
+        var device = new Device();
+        EventClock? before = default;
+
+        "Given 'Ideas' with the child 'Draft'"
+            .x(() => before = device.Write("Ideas", "  Draft").LatestEventClock);
+
+        "When the user collapses and expands 'Ideas', then chooses Collapse all and Expand all"
+            .x(() => device.TapArrowOf("Ideas").TapArrowOf("Ideas").CollapseAll().ExpandAll());
+
+        "Then the log holds no new event"
+            .x(() => device.LatestEventClock.ShouldBe(before));
     }
 }

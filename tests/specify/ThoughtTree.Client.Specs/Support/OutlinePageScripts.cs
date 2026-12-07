@@ -1,13 +1,20 @@
+using System.Globalization;
+
 namespace ThoughtTree.Client.Specs.Support;
 
 internal static class OutlinePageScripts
 {
-    public const string Helpers = """
+    public static string Helpers(double subPixel) => $$"""
         window.outlinePage = {
+            subPixel: {{subPixel.ToString(CultureInfo.InvariantCulture)}},
             titleOf: element => element.tagName === 'TEXTAREA' ? element.value : element.querySelector('.untitled') ? '' : element.textContent.trim(),
             titleElementOf: (ids, title) => [...document.querySelectorAll(`[data-testid="${ids.title}"]`)]
                 .find(element => window.outlinePage.titleOf(element) === title) ?? null,
             nodeOfTitle: (ids, title) => window.outlinePage.titleElementOf(ids, title)?.closest(`[data-testid="${ids.node}"]`) ?? null,
+            readNodeOfTitle: (ids, title, read) => {
+                const node = window.outlinePage.nodeOfTitle(ids, title);
+                return node ? read(node) : null;
+            },
             colourOf: value => {
                 const probe = document.createElement('span');
                 probe.style.color = value;
@@ -24,8 +31,11 @@ internal static class OutlinePageScripts
                 probe.remove();
                 return pixels;
             },
-            isInside: (part, whole) => part.top >= whole.top - 0.5 && part.bottom <= whole.bottom + 0.5
-                && part.left >= whole.left - 0.5 && part.right <= whole.right + 0.5,
+            isInside: (part, whole) => {
+                const tolerance = window.outlinePage.subPixel;
+                return part.top >= whole.top - tolerance && part.bottom <= whole.bottom + tolerance
+                    && part.left >= whole.left - tolerance && part.right <= whole.right + tolerance;
+            },
         };
         """;
 
@@ -58,11 +68,7 @@ internal static class OutlinePageScripts
         """;
 
     public const string LineOfTitle = """
-        ({ ids, title }) => {
-            const line = window.outlinePage.nodeOfTitle(ids, title);
-            if (!line) {
-                return null;
-            }
+        ({ ids, title }) => window.outlinePage.readNodeOfTitle(ids, title, line => {
             const outline = document.querySelector(`[data-testid="${ids.outline}"]`);
             const lineBox = line.getBoundingClientRect();
             return {
@@ -73,7 +79,7 @@ internal static class OutlinePageScripts
                 outlineBackground: getComputedStyle(outline).backgroundColor,
                 divider: getComputedStyle(line).borderBottomStyle,
             };
-        }
+        })
         """;
 
     public const string MarkedAsSelected = """
@@ -90,14 +96,10 @@ internal static class OutlinePageScripts
         """;
 
     public const string MarksOfLine = """
-        ({ ids, title }) => {
-            const line = window.outlinePage.nodeOfTitle(ids, title);
-            if (!line) {
-                return null;
-            }
+        ({ ids, title }) => window.outlinePage.readNodeOfTitle(ids, title, line => {
             const style = getComputedStyle(line);
             return [style.outlineStyle, style.borderTopStyle, style.borderInlineStartStyle, style.borderInlineEndStyle];
-        }
+        })
         """;
 
     public const string LinesOfTitle = """
@@ -127,9 +129,8 @@ internal static class OutlinePageScripts
                 .trim();
             const box = slot.getBoundingClientRect();
             return {
-                name: slot.dataset.reservedFor ? `free for ${slot.dataset.reservedFor}`
-                    : slot.tagName === 'BUTTON' ? (slot.getAttribute('aria-label') ?? shownText)
-                    : 'empty',
+                reservedFor: slot.dataset.reservedFor ?? null,
+                label: slot.getAttribute('aria-label') ?? shownText,
                 isButton: slot.tagName === 'BUTTON',
                 width: box.width,
                 height: box.height,
@@ -163,16 +164,23 @@ internal static class OutlinePageScripts
         }
         """;
 
-    public const string SymbolOfEndButton = """
+    public const string HeightOfBar = """
+        ({ bar, touchTarget }) => ({
+            shown: document.querySelector(`[data-testid="${bar}"]`).getBoundingClientRect().height,
+            touchTargetWithDivider: window.outlinePage.pixelsOf(`calc(var(${touchTarget}) + var(--divider-width))`),
+        })
+        """;
+
+    public const string IconOfEndButton = """
         ({ bar, iconId }) => {
-            const symbol = document.querySelector(`[data-testid="${bar}"]`).lastElementChild.querySelector(`[data-testid="${iconId}"]`);
-            const box = symbol.getBoundingClientRect();
-            const drawing = symbol.viewBox?.baseVal;
+            const icon = document.querySelector(`[data-testid="${bar}"]`).lastElementChild.querySelector(`[data-testid="${iconId}"]`);
+            const box = icon.getBoundingClientRect();
+            const drawing = icon.viewBox?.baseVal;
             return {
                 size: Math.min(box.width, box.height),
                 tokenSize: window.outlinePage.pixelsOf('var(--text-size-symbol-large)'),
-                stroke: drawing ? parseFloat(getComputedStyle(symbol).strokeWidth) * box.width / drawing.width : 0,
-                isInside: window.outlinePage.isInside(box, symbol.closest('button').getBoundingClientRect()),
+                stroke: drawing ? parseFloat(getComputedStyle(icon).strokeWidth) * box.width / drawing.width : 0,
+                isInside: window.outlinePage.isInside(box, icon.closest('button').getBoundingClientRect()),
             };
         }
         """;
@@ -221,13 +229,8 @@ internal static class OutlinePageScripts
             const shown = document.querySelector(`[data-testid="${bar}"]`);
             const drawn = document.querySelector(`[data-testid="${part}"]`);
             const channels = colour => colour.match(/[\d.]+/g).slice(0, 3).map(Number);
-            const probe = document.createElement('div');
-            probe.style.color = `var(${colourToken})`;
-            document.body.append(probe);
-            const token = channels(getComputedStyle(probe).color);
-            probe.remove();
             return {
-                token,
+                token: channels(window.outlinePage.colourOf(`var(${colourToken})`)),
                 bar: channels(getComputedStyle(shown).backgroundColor),
                 icons: [...drawn.querySelectorAll(`svg[data-testid="${iconId}"]`)].map(symbol => channels(getComputedStyle(symbol).stroke)),
             };
@@ -279,15 +282,11 @@ internal static class OutlinePageScripts
 
     public const string MenuEntryBoxes = """
         menu => {
-            const probe = document.createElement('div');
-            probe.style.height = 'var(--touch-target)';
-            document.body.append(probe);
-            const touchTarget = probe.getBoundingClientRect().height;
-            probe.remove();
+            const touchTarget = window.outlinePage.pixelsOf('var(--touch-target)');
             return [...menu.querySelectorAll('[role="menuitem"]')].map(entry => {
                 const box = entry.getBoundingClientRect();
                 const label = entry.lastElementChild.getBoundingClientRect();
-                return { height: box.height, touchTarget, labelStart: label.left - box.left, labelEnd: box.right - label.right };
+                return { height: box.height, touchTarget, gapBeforeLabel: label.left - box.left, gapAfterLabel: box.right - label.right };
             });
         }
         """;
@@ -312,11 +311,7 @@ internal static class OutlinePageScripts
 
     public const string MarkColumn = """
         node => {
-            const probe = document.createElement('div');
-            probe.style.width = 'var(--mark-column)';
-            document.body.append(probe);
-            const column = probe.getBoundingClientRect().width;
-            probe.remove();
+            const column = window.outlinePage.pixelsOf('var(--mark-column)');
             const mark = node.firstElementChild.getBoundingClientRect();
             return { column, width: mark.width, height: mark.height, rowHeight: node.clientHeight };
         }

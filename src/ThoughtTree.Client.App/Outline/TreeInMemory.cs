@@ -1,3 +1,4 @@
+using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
@@ -17,6 +18,8 @@ internal sealed class TreeInMemory
     }
 
     public Tree Tree => this.projector.Tree;
+
+    public EventClock? LatestClock => this.projector.HighestClock;
 
     public ItemId NewItemId() => new(this.NextId());
 

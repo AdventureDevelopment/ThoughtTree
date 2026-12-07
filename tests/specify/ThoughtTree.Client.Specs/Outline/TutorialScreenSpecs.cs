@@ -16,7 +16,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         "When the app starts for the first time on a phone set to English"
-            .x(async () => phone = await Phone.OpenAsync(browser, "en-US"))
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the tutorial shows its welcome in English"
@@ -29,7 +29,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         "When the app starts for the first time on a phone set to German"
-            .x(async () => phone = await Phone.OpenAsync(browser, "de-DE"))
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.German))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the tutorial shows its welcome in German"
@@ -42,7 +42,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         "When the app starts for the first time on a phone set to English"
-            .x(async () => phone = await Phone.OpenAsync(browser, "en-US"))
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the first item of the tree is 'Tutorial' and the top of the outline names the open tree 'Tutorial'"
@@ -59,7 +59,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         "When the app starts for the first time on a phone set to English"
-            .x(async () => phone = await Phone.OpenAsync(browser, "en-US"))
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the lesson 'Ready?' says how the first line names the tree"
@@ -72,7 +72,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         "When the app starts for the first time on a phone set to English"
-            .x(async () => phone = await Phone.OpenAsync(browser, "en-US"))
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the Welcome says that Enter on a keyboard opens the selected line for editing"
@@ -85,7 +85,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         "When the app starts for the first time on a phone set to German"
-            .x(async () => phone = await Phone.OpenAsync(browser, "de-DE"))
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.German))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the Welcome says that Enter on a keyboard opens the selected line for editing"
@@ -98,7 +98,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         "When the app starts for the first time on a phone set to English"
-            .x(async () => phone = await Phone.OpenAsync(browser, "en-US"))
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the lesson 'Shape thoughts while writing' says that the left arrow collapses an expanded line"
@@ -111,7 +111,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         "When the app starts for the first time on a phone set to German"
-            .x(async () => phone = await Phone.OpenAsync(browser, "de-DE"))
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.German))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the lesson 'Shape thoughts while writing' says that tapping the arrow expands and collapses a line"

@@ -32,7 +32,7 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
         EveryLook screens = default!;
 
         "When the app starts for the first time on a phone set to German, in light and dark"
-            .x(async () => screens = await EveryLook.OpenAsync(browser, Look.ForPullRequestsInGerman))
+            .x(async () => screens = await EveryLook.OpenAsync(browser, Look.OnPhonesInGerman))
             .Teardown(async () => await screens.CloseAsync());
 
         "Then each bottom bar offers Add here in German"
@@ -48,7 +48,7 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
         EveryLook screens = default!;
 
         "Given the app open for the first time on a phone set to German, in light and dark"
-            .x(async () => screens = await EveryLook.OpenAsync(browser, Look.ForPullRequestsInGerman))
+            .x(async () => screens = await EveryLook.OpenAsync(browser, Look.OnPhonesInGerman))
             .Teardown(async () => await screens.CloseAsync());
 
         "When the user taps Add here"

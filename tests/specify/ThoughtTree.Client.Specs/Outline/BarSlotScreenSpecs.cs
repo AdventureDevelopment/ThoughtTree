@@ -10,16 +10,6 @@ namespace ThoughtTree.Client.Specs.Outline;
 [Collection(SharedBrowser.Name)]
 public sealed class BarSlotScreenSpecs(BrowserFixture browser)
 {
-    private const double SmallestTouchTarget = 24;
-
-    private const double TouchTargetWithDivider = 45;
-
-    private const double CompactTouchTargetWithDivider = 37;
-
-    private const double LargeSymbol = 24;
-
-    private const string MutedText = "--text-muted";
-
     [Scenario]
     public void D_200_D_52_The_bottom_bar_keeps_three_equal_slots_then_Add_here_nearest_the_thumb()
     {
@@ -78,312 +68,135 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
 
         "Then every button of the editing toolbar is at least 24 by 24 pixels"
-            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.EditingToolbar, SmallestTouchTarget));
+            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.EditingToolbar, Accessibility.SmallestTarget));
     }
 
     [Scenario]
-    public void D_200_On_a_narrow_phone_the_bottom_bar_is_one_touch_target_high()
-    {
-        Phone phone = default!;
-
-        "When the app starts on a phone 360 pixels wide"
-            .x(async () => phone = await Phone.OpenNarrowAsync(browser))
-            .Teardown(async () => await phone.CloseAsync());
-
-        "Then the bottom bar is no higher than one touch target of 44 pixels and its divider line"
-            .x(async () => await phone.BarShouldBeAtMostAsync(TestIds.BottomBar, TouchTargetWithDivider));
-    }
+    public void D_200_On_a_narrow_phone_the_bottom_bar_is_one_touch_target_high() =>
+        this.BottomBarIsOneTouchTargetHigh(Devices.NarrowPhone, Tokens.TouchTarget);
 
     [Scenario]
-    public void D_200_On_a_narrow_phone_the_editing_toolbar_is_one_touch_target_high()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a phone 360 pixels wide"
-            .x(async () => phone = await Phone.OpenNarrowAsync(browser))
-            .Teardown(async () => await phone.CloseAsync());
-
-        "When the user taps Add here"
-            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
-
-        "Then the editing toolbar is no higher than one touch target of 44 pixels and its divider line"
-            .x(async () => await phone.BarShouldBeAtMostAsync(TestIds.EditingToolbar, TouchTargetWithDivider));
-    }
+    public void D_200_On_a_narrow_phone_the_editing_toolbar_is_one_touch_target_high() =>
+        this.EditingToolbarIsOneTouchTargetHigh(Devices.NarrowPhone, Tokens.TouchTarget);
 
     [Scenario]
-    public void D_200_On_a_tablet_the_bottom_bar_is_one_touch_target_high()
-    {
-        Phone tablet = default!;
-
-        "When the app starts on a tablet"
-            .x(async () => tablet = await Phone.OpenTabletAsync(browser))
-            .Teardown(async () => await tablet.CloseAsync());
-
-        "Then the bottom bar is no higher than one touch target of 44 pixels and its divider line"
-            .x(async () => await tablet.BarShouldBeAtMostAsync(TestIds.BottomBar, TouchTargetWithDivider));
-    }
+    public void D_200_On_a_tablet_the_bottom_bar_is_one_touch_target_high() =>
+        this.BottomBarIsOneTouchTargetHigh(Devices.TabletInLandscape, Tokens.TouchTarget);
 
     [Scenario]
-    public void D_200_On_a_tablet_the_editing_toolbar_is_one_touch_target_high()
-    {
-        Phone tablet = default!;
-
-        "Given the app open on a tablet"
-            .x(async () => tablet = await Phone.OpenTabletAsync(browser))
-            .Teardown(async () => await tablet.CloseAsync());
-
-        "When the user taps Add here"
-            .x(async () => await tablet.TapControlAsync(OutlineTexts.AddHere));
-
-        "Then the editing toolbar is no higher than one touch target of 44 pixels and its divider line"
-            .x(async () => await tablet.BarShouldBeAtMostAsync(TestIds.EditingToolbar, TouchTargetWithDivider));
-    }
+    public void D_200_On_a_tablet_the_editing_toolbar_is_one_touch_target_high() =>
+        this.EditingToolbarIsOneTouchTargetHigh(Devices.TabletInLandscape, Tokens.TouchTarget);
 
     [Scenario]
-    public void D_200_On_a_phone_in_landscape_the_bottom_bar_is_one_compact_touch_target_high()
-    {
-        Phone phone = default!;
-
-        "When the app starts on a phone in landscape"
-            .x(async () => phone = await Phone.OpenInLandscapeAsync(browser))
-            .Teardown(async () => await phone.CloseAsync());
-
-        "Then the bottom bar is no higher than one compact touch target of 36 pixels and its divider line"
-            .x(async () => await phone.BarShouldBeAtMostAsync(TestIds.BottomBar, CompactTouchTargetWithDivider));
-
-        "And its buttons are still at least 24 by 24 pixels"
-            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.BottomBar, SmallestTouchTarget));
-    }
+    public void D_200_On_a_phone_in_landscape_the_bottom_bar_is_one_compact_touch_target_high() =>
+        this.BottomBarIsOneTouchTargetHigh(Devices.NarrowPhoneInLandscape, Tokens.TouchTargetCompact);
 
     [Scenario]
-    public void D_200_On_a_phone_in_landscape_the_editing_toolbar_is_one_compact_touch_target_high()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a phone in landscape"
-            .x(async () => phone = await Phone.OpenInLandscapeAsync(browser))
-            .Teardown(async () => await phone.CloseAsync());
-
-        "When the user taps Add here"
-            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
-
-        "Then the editing toolbar is no higher than one compact touch target of 36 pixels and its divider line"
-            .x(async () => await phone.BarShouldBeAtMostAsync(TestIds.EditingToolbar, CompactTouchTargetWithDivider));
-
-        "And its buttons are still at least 24 by 24 pixels"
-            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.EditingToolbar, SmallestTouchTarget));
-    }
+    public void D_200_On_a_phone_in_landscape_the_editing_toolbar_is_one_compact_touch_target_high() =>
+        this.EditingToolbarIsOneTouchTargetHigh(Devices.NarrowPhoneInLandscape, Tokens.TouchTargetCompact);
 
     [Scenario]
-    public void D_200_On_a_narrow_phone_Add_here_and_Done_stay_at_the_thumbs_end()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a phone 360 pixels wide"
-            .x(async () => phone = await Phone.OpenNarrowAsync(browser, Phone.English))
-            .Teardown(async () => await phone.CloseAsync());
-
-        "Then Add here sits whole at the thumb's end of the bottom bar"
-            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.BottomBar));
-
-        "When the user taps Add here"
-            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
-
-        "Then Done sits whole at the thumb's end of the editing toolbar"
-            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.EditingToolbar));
-    }
+    public void D_200_On_a_narrow_phone_Add_here_and_Done_stay_at_the_thumbs_end() =>
+        this.EndButtonsStayAtTheThumbsEnd(Devices.NarrowPhone, Locales.English);
 
     [Scenario]
-    public void D_200_On_a_narrow_phone_in_German_Add_here_and_Done_stay_at_the_thumbs_end()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a phone 360 pixels wide set to German"
-            .x(async () => phone = await Phone.OpenNarrowAsync(browser, Phone.German))
-            .Teardown(async () => await phone.CloseAsync());
-
-        "Then Add here sits whole at the thumb's end of the bottom bar"
-            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.BottomBar));
-
-        "When the user taps Add here"
-            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
-
-        "Then Done sits whole at the thumb's end of the editing toolbar"
-            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.EditingToolbar));
-    }
+    public void D_200_On_a_narrow_phone_in_German_Add_here_and_Done_stay_at_the_thumbs_end() =>
+        this.EndButtonsStayAtTheThumbsEnd(Devices.NarrowPhone, Locales.German);
 
     [Scenario]
-    public void D_200_On_a_phone_in_landscape_Add_here_and_Done_stay_at_the_thumbs_end()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a phone in landscape"
-            .x(async () => phone = await Phone.OpenInLandscapeAsync(browser, Phone.English))
-            .Teardown(async () => await phone.CloseAsync());
-
-        "Then Add here sits whole at the thumb's end of the bottom bar"
-            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.BottomBar));
-
-        "When the user taps Add here"
-            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
-
-        "Then Done sits whole at the thumb's end of the editing toolbar"
-            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.EditingToolbar));
-    }
+    public void D_200_On_a_phone_in_landscape_Add_here_and_Done_stay_at_the_thumbs_end() =>
+        this.EndButtonsStayAtTheThumbsEnd(Devices.NarrowPhoneInLandscape, Locales.English);
 
     [Scenario]
-    public void D_200_On_a_phone_in_landscape_in_German_Add_here_and_Done_stay_at_the_thumbs_end()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a phone in landscape set to German"
-            .x(async () => phone = await Phone.OpenInLandscapeAsync(browser, Phone.German))
-            .Teardown(async () => await phone.CloseAsync());
-
-        "Then Add here sits whole at the thumb's end of the bottom bar"
-            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.BottomBar));
-
-        "When the user taps Add here"
-            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
-
-        "Then Done sits whole at the thumb's end of the editing toolbar"
-            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.EditingToolbar));
-    }
+    public void D_200_On_a_phone_in_landscape_in_German_Add_here_and_Done_stay_at_the_thumbs_end() =>
+        this.EndButtonsStayAtTheThumbsEnd(Devices.NarrowPhoneInLandscape, Locales.German);
 
     [Scenario]
-    public void D_200_On_a_tablet_Add_here_and_Done_stay_at_the_thumbs_end()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a tablet"
-            .x(async () => phone = await Phone.OpenTabletAsync(browser, Phone.English))
-            .Teardown(async () => await phone.CloseAsync());
-
-        "Then Add here sits whole at the thumb's end of the bottom bar"
-            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.BottomBar));
-
-        "When the user taps Add here"
-            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
-
-        "Then Done sits whole at the thumb's end of the editing toolbar"
-            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.EditingToolbar));
-    }
+    public void D_200_On_a_tablet_Add_here_and_Done_stay_at_the_thumbs_end() =>
+        this.EndButtonsStayAtTheThumbsEnd(Devices.TabletInLandscape, Locales.English);
 
     [Scenario]
-    public void D_200_On_a_tablet_in_German_Add_here_and_Done_stay_at_the_thumbs_end()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a tablet set to German"
-            .x(async () => phone = await Phone.OpenTabletAsync(browser, Phone.German))
-            .Teardown(async () => await phone.CloseAsync());
-
-        "Then Add here sits whole at the thumb's end of the bottom bar"
-            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.BottomBar));
-
-        "When the user taps Add here"
-            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
-
-        "Then Done sits whole at the thumb's end of the editing toolbar"
-            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.EditingToolbar));
-    }
+    public void D_200_On_a_tablet_in_German_Add_here_and_Done_stay_at_the_thumbs_end() =>
+        this.EndButtonsStayAtTheThumbsEnd(Devices.TabletInLandscape, Locales.German);
 
     [Scenario]
-    public void D_200_On_a_narrow_phone_in_German_the_plus_of_Add_here_stays_large()
-    {
-        Phone phone = default!;
-
-        "When the app starts on a phone 360 pixels wide set to German"
-            .x(async () => phone = await Phone.OpenNarrowAsync(browser, Phone.German))
-            .Teardown(async () => await phone.CloseAsync());
-
-        "Then the plus of Add here is at least 24 pixels and fully inside its button"
-            .x(async () => await phone.AddHereSymbolShouldBeAtLeastAsync(LargeSymbol));
-    }
+    public void D_200_On_a_narrow_phone_in_German_the_plus_of_Add_here_stays_large() =>
+        this.PlusOfAddHereStaysLarge(Devices.NarrowPhone);
 
     [Scenario]
-    public void D_200_On_a_phone_in_landscape_in_German_the_plus_of_Add_here_stays_large()
-    {
-        Phone phone = default!;
-
-        "When the app starts on a phone in landscape set to German"
-            .x(async () => phone = await Phone.OpenInLandscapeAsync(browser, Phone.German))
-            .Teardown(async () => await phone.CloseAsync());
-
-        "Then the plus of Add here is at least 24 pixels and fully inside its button"
-            .x(async () => await phone.AddHereSymbolShouldBeAtLeastAsync(LargeSymbol));
-    }
+    public void D_200_On_a_phone_in_landscape_in_German_the_plus_of_Add_here_stays_large() =>
+        this.PlusOfAddHereStaysLarge(Devices.NarrowPhoneInLandscape);
 
     [Scenario]
     public void D_200_On_a_412_pixel_phone_in_German_with_text_at_115_percent_the_label_of_Add_here_stays_on_one_line() =>
-        this.LabelOfAddHereStaysOnOneLine(Phone.WidePhone, 115);
+        this.LabelOfAddHereStaysOnOneLine(Devices.WidePhone, 115);
 
     [Scenario]
     public void D_200_On_a_412_pixel_phone_in_German_with_text_at_130_percent_the_label_of_Add_here_stays_on_one_line() =>
-        this.LabelOfAddHereStaysOnOneLine(Phone.WidePhone, 130);
+        this.LabelOfAddHereStaysOnOneLine(Devices.WidePhone, 130);
 
     [Scenario]
     public void D_200_On_a_360_pixel_phone_in_German_with_text_at_115_percent_the_label_of_Add_here_stays_on_one_line() =>
-        this.LabelOfAddHereStaysOnOneLine(Phone.NarrowPhone, 115);
+        this.LabelOfAddHereStaysOnOneLine(Devices.NarrowPhone, 115);
 
     [Scenario]
     public void D_200_On_a_360_pixel_phone_in_German_with_text_at_130_percent_the_label_of_Add_here_stays_on_one_line() =>
-        this.LabelOfAddHereStaysOnOneLine(Phone.NarrowPhone, 130);
+        this.LabelOfAddHereStaysOnOneLine(Devices.NarrowPhone, 130);
 
     [Scenario]
     public void D_200_On_a_412_pixel_phone_in_German_with_text_at_130_percent_the_plus_of_Add_here_is_an_icon_of_its_token_size() =>
-        this.PlusOfAddHereIsAnIcon(Phone.WidePhone, 130);
+        this.PlusOfAddHereIsAnIcon(Devices.WidePhone, 130);
 
     [Scenario]
     public void D_200_On_a_360_pixel_phone_in_German_with_text_at_130_percent_the_plus_of_Add_here_is_an_icon_of_its_token_size() =>
-        this.PlusOfAddHereIsAnIcon(Phone.NarrowPhone, 130);
+        this.PlusOfAddHereIsAnIcon(Devices.NarrowPhone, 130);
 
     [Scenario]
     public void D_200_On_a_360_pixel_phone_in_English_every_bar_icon_has_one_size_and_line_weight() =>
-        this.EveryBarIconHasOneSizeAndLineWeight(Phone.NarrowPhone, Phone.English);
+        this.EveryBarIconHasOneSizeAndLineWeight(Devices.NarrowPhone, Locales.English);
 
     [Scenario]
     public void D_200_On_a_360_pixel_phone_in_German_every_bar_icon_has_one_size_and_line_weight() =>
-        this.EveryBarIconHasOneSizeAndLineWeight(Phone.NarrowPhone, Phone.German);
+        this.EveryBarIconHasOneSizeAndLineWeight(Devices.NarrowPhone, Locales.German);
 
     [Scenario]
     public void D_200_On_a_412_pixel_phone_in_English_every_bar_icon_has_one_size_and_line_weight() =>
-        this.EveryBarIconHasOneSizeAndLineWeight(Phone.WidePhone, Phone.English);
+        this.EveryBarIconHasOneSizeAndLineWeight(Devices.WidePhone, Locales.English);
 
     [Scenario]
     public void D_200_On_a_412_pixel_phone_in_German_every_bar_icon_has_one_size_and_line_weight() =>
-        this.EveryBarIconHasOneSizeAndLineWeight(Phone.WidePhone, Phone.German);
+        this.EveryBarIconHasOneSizeAndLineWeight(Devices.WidePhone, Locales.German);
 
     [Scenario]
     public void D_200_On_a_tablet_in_English_every_bar_icon_has_one_size_and_line_weight() =>
-        this.EveryBarIconHasOneSizeAndLineWeight(Look.TabletInLandscape, Phone.English);
+        this.EveryBarIconHasOneSizeAndLineWeight(Devices.TabletInLandscape, Locales.English);
 
     [Scenario]
     public void D_200_On_a_tablet_in_German_every_bar_icon_has_one_size_and_line_weight() =>
-        this.EveryBarIconHasOneSizeAndLineWeight(Look.TabletInLandscape, Phone.German);
+        this.EveryBarIconHasOneSizeAndLineWeight(Devices.TabletInLandscape, Locales.German);
 
     [Scenario]
     public void D_200_On_a_320_pixel_phone_in_English_with_text_at_100_percent_both_bars_reflow_without_scrolling() =>
-        this.BothBarsReflowWithoutScrolling(Phone.English, 100);
+        this.BothBarsReflowWithoutScrolling(Locales.English, 100);
 
     [Scenario]
     public void D_200_On_a_320_pixel_phone_in_English_with_text_at_130_percent_both_bars_reflow_without_scrolling() =>
-        this.BothBarsReflowWithoutScrolling(Phone.English, 130);
+        this.BothBarsReflowWithoutScrolling(Locales.English, 130);
 
     [Scenario]
     public void D_200_On_a_320_pixel_phone_in_German_with_text_at_100_percent_both_bars_reflow_without_scrolling() =>
-        this.BothBarsReflowWithoutScrolling(Phone.German, 100);
+        this.BothBarsReflowWithoutScrolling(Locales.German, 100);
 
     [Scenario]
     public void D_200_On_a_320_pixel_phone_in_German_with_text_at_130_percent_both_bars_reflow_without_scrolling() =>
-        this.BothBarsReflowWithoutScrolling(Phone.German, 130);
+        this.BothBarsReflowWithoutScrolling(Locales.German, 130);
 
     private void BothBarsReflowWithoutScrolling(string locale, int textSizePercent)
     {
         Phone phone = default!;
 
         $"Given the app open on a phone 320 pixels wide set to '{locale}' with the text at {textSizePercent} percent"
-            .x(async () => phone = await Phone.OpenWithTextSizeAsync(browser, Phone.SmallestPhone, locale, textSizePercent))
+            .x(async () => phone = await Phone.OpenWithTextSizeAsync(browser, Devices.SmallestPhone, locale, textSizePercent))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then neither the page nor the bottom bar scrolls sideways"
@@ -393,7 +206,7 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.AddHereLabelShouldStayOnOneLineAndWholeAsync());
 
         "And every button of the bottom bar is at least 24 by 24 pixels"
-            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.BottomBar, SmallestTouchTarget));
+            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.BottomBar, Accessibility.SmallestTarget));
 
         "When the user taps Add here"
             .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
@@ -402,7 +215,7 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.BarShouldFitWithoutScrollingAsync(TestIds.EditingToolbar));
 
         "And every button of the editing toolbar is at least 24 by 24 pixels"
-            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.EditingToolbar, SmallestTouchTarget));
+            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.EditingToolbar, Accessibility.SmallestTarget));
     }
 
     [Scenario]
@@ -425,10 +238,10 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
 
         "Then every icon of the editing toolbar, Done included, is drawn in the muted text colour, at least 3 to 1 against the bar"
-            .x(async () => await phone.EveryBarIconShouldBeDrawnInAsync(TestIds.EditingToolbar, MutedText));
+            .x(async () => await phone.EveryBarIconShouldBeDrawnInAsync(TestIds.EditingToolbar, Tokens.TextMuted));
 
         "And every icon of the editing toolbar keeps the size and line weight of the plus of Add here"
-            .x(async () => await phone.EveryBarIconShouldHaveTheTokenSizeAndLineWeightOnOneMiddleAsync(TestIds.EditingToolbar));
+            .x(async () => await phone.EveryBarIconShouldMatchThePlusAsync(TestIds.EditingToolbar));
     }
 
     private void EveryBarIconHasOneSizeAndLineWeight(string device, string locale)
@@ -440,13 +253,13 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the plus of Add here is an icon of the large symbol size, its lines as thick as the stem of the title text"
-            .x(async () => await phone.EveryBarIconShouldHaveTheTokenSizeAndLineWeightOnOneMiddleAsync(TestIds.BottomBar));
+            .x(async () => await phone.EveryBarIconShouldMatchThePlusAsync(TestIds.BottomBar));
 
         "When the user taps Add here"
             .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
 
         "Then every button of the editing toolbar shows an icon of the same size, its lines as thick as the stem of the title text, centred on one line"
-            .x(async () => await phone.EveryBarIconShouldHaveTheTokenSizeAndLineWeightOnOneMiddleAsync(TestIds.EditingToolbar));
+            .x(async () => await phone.EveryBarIconShouldMatchThePlusAsync(TestIds.EditingToolbar));
     }
 
     private void LabelOfAddHereStaysOnOneLine(string device, int textSizePercent)
@@ -454,7 +267,7 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         $"When the app starts on the phone '{device}' set to German with the text at {textSizePercent} percent"
-            .x(async () => phone = await Phone.OpenWithTextSizeAsync(browser, device, Phone.German, textSizePercent))
+            .x(async () => phone = await Phone.OpenWithTextSizeAsync(browser, device, Locales.German, textSizePercent))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the label of Add here stays on one line, whole inside its button and the bottom bar"
@@ -466,10 +279,73 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         $"When the app starts on the phone '{device}' set to German with the text at {textSizePercent} percent"
-            .x(async () => phone = await Phone.OpenWithTextSizeAsync(browser, device, Phone.German, textSizePercent))
+            .x(async () => phone = await Phone.OpenWithTextSizeAsync(browser, device, Locales.German, textSizePercent))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the plus of Add here is drawn as an icon at least as large as the large symbol size, with lines as thick as the stem of the title text, inside its button"
-            .x(async () => await phone.AddHereSymbolShouldBeAnIconOfItsTokenSizeAsync());
+            .x(async () => await phone.AddHereIconShouldBeAnIconOfItsTokenSizeAsync());
+    }
+
+    private void BottomBarIsOneTouchTargetHigh(string device, string touchTargetToken)
+    {
+        Phone phone = default!;
+
+        $"When the app starts on the device '{device}'"
+            .x(async () => phone = await Phone.OpenOnAsync(browser, device, Locales.English))
+            .Teardown(async () => await phone.CloseAsync());
+
+        $"Then the bottom bar is no higher than one touch target ('{touchTargetToken}') and its divider line"
+            .x(async () => await phone.BarShouldBeOneTouchTargetHighAsync(TestIds.BottomBar, touchTargetToken));
+
+        "And its buttons are still at least 24 by 24 pixels"
+            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.BottomBar, Accessibility.SmallestTarget));
+    }
+
+    private void EditingToolbarIsOneTouchTargetHigh(string device, string touchTargetToken)
+    {
+        Phone phone = default!;
+
+        $"Given the app open on the device '{device}'"
+            .x(async () => phone = await Phone.OpenOnAsync(browser, device, Locales.English))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps Add here"
+            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
+
+        $"Then the editing toolbar is no higher than one touch target ('{touchTargetToken}') and its divider line"
+            .x(async () => await phone.BarShouldBeOneTouchTargetHighAsync(TestIds.EditingToolbar, touchTargetToken));
+
+        "And its buttons are still at least 24 by 24 pixels"
+            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.EditingToolbar, Accessibility.SmallestTarget));
+    }
+
+    private void EndButtonsStayAtTheThumbsEnd(string device, string locale)
+    {
+        Phone phone = default!;
+
+        $"Given the app open on the device '{device}' set to '{locale}'"
+            .x(async () => phone = await Phone.OpenOnAsync(browser, device, locale))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then Add here sits whole at the thumb's end of the bottom bar"
+            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.BottomBar));
+
+        "When the user taps Add here"
+            .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
+
+        "Then Done sits whole at the thumb's end of the editing toolbar"
+            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.EditingToolbar));
+    }
+
+    private void PlusOfAddHereStaysLarge(string device)
+    {
+        Phone phone = default!;
+
+        $"When the app starts on the device '{device}' set to German"
+            .x(async () => phone = await Phone.OpenOnAsync(browser, device, Locales.German))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the plus of Add here is at least the large symbol size and fully inside its button"
+            .x(async () => await phone.AddHereIconShouldBeAtLeastItsTokenSizeAsync());
     }
 }

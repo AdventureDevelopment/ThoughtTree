@@ -1,4 +1,3 @@
-using System.Text.Json;
 using ThoughtTree.Client.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
@@ -7,15 +6,7 @@ public sealed partial class Phone
 {
     public const string EmptySlot = "empty";
 
-    public const string WidePhone = "Pixel 7";
-
-    public const string NarrowPhone = "Galaxy S8";
-
-    public const string SmallestPhone = "iPhone SE";
-
     private const double QuarterPixel = 0.25;
-
-    private const string NarrowPhoneInLandscape = "Galaxy S8 landscape";
 
     private const double SameWidth = 0.5;
 
@@ -25,17 +16,17 @@ public sealed partial class Phone
 
     public static string Holding(string textKey) => Texts.Of(textKey);
 
-    public static async Task<Phone> OpenNarrowAsync(BrowserFixture browser, string locale = English) =>
-        await OpenAsync(browser, await browser.NewContextAsync(NarrowPhone, locale), locale);
+    public static async Task<Phone> OpenNarrowAsync(BrowserFixture browser, string locale = Locales.English) =>
+        await OpenOnAsync(browser, Devices.NarrowPhone, locale);
 
-    public static async Task<Phone> OpenInLandscapeAsync(BrowserFixture browser, string locale = English) =>
-        await OpenAsync(browser, await browser.NewContextAsync(NarrowPhoneInLandscape, locale), locale);
+    public static async Task<Phone> OpenInLandscapeAsync(BrowserFixture browser, string locale = Locales.English) =>
+        await OpenOnAsync(browser, Devices.NarrowPhoneInLandscape, locale);
+
+    public static async Task<Phone> OpenTabletAsync(BrowserFixture browser, string locale = Locales.English) =>
+        await OpenOnAsync(browser, Devices.TabletInLandscape, locale);
 
     public static async Task<Phone> OpenOnAsync(BrowserFixture browser, string device, string locale) =>
         await OpenAsync(browser, await browser.NewContextAsync(device, locale), locale);
-
-    public static async Task<Phone> OpenTabletAsync(BrowserFixture browser, string locale = English) =>
-        await OpenAsync(browser, await browser.NewContextAsync(Look.TabletInLandscape, locale), locale);
 
     public static async Task<Phone> OpenWithTextSizeAsync(BrowserFixture browser, string device, string locale, int textSizePercent)
     {
@@ -44,49 +35,52 @@ public sealed partial class Phone
         return await OpenAsync(browser, context, locale);
     }
 
-    public async Task BarShouldBeAtMostAsync(string bar, double pixels) =>
-        (await this.page.GetByTestId(bar).BoundingBoxAsync())!.Height.ShouldBeLessThanOrEqualTo((float)(pixels + SubPixel));
+    public async Task BarShouldBeOneTouchTargetHighAsync(string bar, string touchTargetToken)
+    {
+        var height = await this.page.EvaluateAsync<BarHeight>(OutlinePageScripts.HeightOfBar, new { bar, touchTarget = touchTargetToken });
+        height.Shown.ShouldBeLessThanOrEqualTo(height.TouchTargetWithDivider + SubPixel);
+    }
 
     public async Task BarShouldShowEqualSlotsThenEndButtonAsync(string bar, params string[] slots)
     {
         var shown = await this.SlotsOfAsync(bar);
-        shown.Select(slot => slot.GetProperty("name").GetString()).ShouldBe(slots);
-        var widths = shown.SkipLast(1).Select(slot => slot.GetProperty("width").GetDouble()).ToList();
+        shown.Select(slot => slot.Name).ShouldBe(slots);
+        var widths = shown.SkipLast(1).Select(slot => slot.Width).ToList();
         widths.ShouldAllBe(width => Math.Abs(width - widths[0]) < SameWidth);
     }
 
     public async Task EndButtonShouldSitWholeAtTheThumbsEndAsync(string bar)
     {
-        var endButton = await this.page.EvaluateAsync<JsonElement>(OutlinePageScripts.EndButtonOfBar, bar);
-        endButton.GetProperty("gap").GetDouble().ShouldBe(0, SubPixel);
-        endButton.GetProperty("isWhole").GetBoolean().ShouldBeTrue();
+        var endButton = await this.page.EvaluateAsync<EndButton>(OutlinePageScripts.EndButtonOfBar, bar);
+        endButton.Gap.ShouldBe(0, SubPixel);
+        endButton.IsWhole.ShouldBeTrue();
     }
 
     public async Task BarShouldFitWithoutScrollingAsync(string bar)
     {
-        var overflow = await this.page.EvaluateAsync<JsonElement>(OutlinePageScripts.SidewaysOverflow, bar);
-        overflow.GetProperty("page").GetDouble().ShouldBe(0, SubPixel);
-        overflow.GetProperty("bar").GetDouble().ShouldBe(0, SubPixel);
+        var overflow = await this.page.EvaluateAsync<SidewaysOverflow>(OutlinePageScripts.SidewaysOverflow, bar);
+        overflow.Page.ShouldBe(0, SubPixel);
+        overflow.Bar.ShouldBe(0, SubPixel);
     }
 
-    public async Task AddHereSymbolShouldBeAtLeastAsync(double pixels)
+    public async Task AddHereIconShouldBeAtLeastItsTokenSizeAsync()
     {
-        var symbol = await this.AddHereSymbolAsync();
-        symbol.GetProperty("size").GetDouble().ShouldBeGreaterThanOrEqualTo(pixels);
-        symbol.GetProperty("isInside").GetBoolean().ShouldBeTrue();
+        var icon = await this.AddHereIconAsync();
+        icon.Size.ShouldBeGreaterThanOrEqualTo(icon.TokenSize - SubPixel);
+        icon.IsInside.ShouldBeTrue();
     }
 
-    public async Task AddHereSymbolShouldBeAnIconOfItsTokenSizeAsync()
+    public async Task AddHereIconShouldBeAnIconOfItsTokenSizeAsync()
     {
-        var symbol = await this.AddHereSymbolAsync();
-        symbol.GetProperty("size").GetDouble().ShouldBeGreaterThanOrEqualTo(symbol.GetProperty("tokenSize").GetDouble() - SubPixel);
-        symbol.GetProperty("stroke").GetDouble().ShouldBe(await this.StemOfTitleTextAsync(), QuarterPixel);
-        symbol.GetProperty("isInside").GetBoolean().ShouldBeTrue();
+        var icon = await this.AddHereIconAsync();
+        icon.Size.ShouldBeGreaterThanOrEqualTo(icon.TokenSize - SubPixel);
+        icon.Stroke.ShouldBe(await this.StemOfTitleTextAsync(), QuarterPixel);
+        icon.IsInside.ShouldBeTrue();
     }
 
-    public async Task EveryBarIconShouldHaveTheTokenSizeAndLineWeightOnOneMiddleAsync(string bar)
+    public async Task EveryBarIconShouldMatchThePlusAsync(string bar)
     {
-        var icons = await this.page.EvaluateAsync<BarIcon[]>(OutlinePageScripts.IconsOfBar, new { bar, iconId = TestIds.BarIcon });
+        var icons = await this.page.EvaluateAsync<IconBox[]>(OutlinePageScripts.IconsOfBar, new { bar, iconId = TestIds.BarIcon });
         icons.ShouldNotBeEmpty();
         icons.ShouldAllBe(icon => icon.IsIcon);
         icons.ShouldAllBe(icon => Math.Abs(icon.Width - icon.TokenSize) < SubPixel && Math.Abs(icon.Height - icon.TokenSize) < SubPixel);
@@ -101,6 +95,22 @@ public sealed partial class Phone
     public async Task IconOfMoreShouldBeDrawnInAsync(string colourToken) =>
         await this.EveryIconShouldBeDrawnInAsync(TestIds.BottomBar, TestIds.More, colourToken);
 
+    public async Task AddHereLabelShouldStayOnOneLineAndWholeAsync()
+    {
+        var label = await this.page.EvaluateAsync<LabelInBar>(
+            OutlinePageScripts.LabelInItsBar,
+            new { labelId = TestIds.BarLabel, bars = new[] { TestIds.BottomBar } });
+        label.Lines.ShouldBe(1);
+        label.IsWhole.ShouldBeTrue();
+    }
+
+    public async Task ButtonsShouldBeAtLeastAsync(string bar, double pixels)
+    {
+        var buttons = (await this.SlotsOfAsync(bar)).Where(slot => slot.IsButton).ToList();
+        buttons.ShouldNotBeEmpty();
+        buttons.ShouldAllBe(button => button.Width >= pixels && button.Height >= pixels);
+    }
+
     private async Task EveryIconShouldBeDrawnInAsync(string bar, string part, string colourToken)
     {
         var colours = await this.page.EvaluateAsync<IconColours>(
@@ -111,32 +121,72 @@ public sealed partial class Phone
         Contrast.Between(colours.Token, colours.Bar).ShouldBeGreaterThanOrEqualTo(NonTextContrast);
     }
 
-    public async Task AddHereLabelShouldStayOnOneLineAndWholeAsync()
-    {
-        var label = await this.page.EvaluateAsync<JsonElement>(
-            OutlinePageScripts.LabelInItsBar,
-            new { labelId = TestIds.BarLabel, bars = new[] { TestIds.BottomBar } });
-        label.GetProperty("lines").GetInt32().ShouldBe(1);
-        label.GetProperty("isWhole").GetBoolean().ShouldBeTrue();
-    }
-
-    public async Task ButtonsShouldBeAtLeastAsync(string bar, double pixels)
-    {
-        var buttons = (await this.SlotsOfAsync(bar)).Where(slot => slot.GetProperty("isButton").GetBoolean()).ToList();
-        buttons.ShouldNotBeEmpty();
-        buttons.ShouldAllBe(button => button.GetProperty("width").GetDouble() >= pixels && button.GetProperty("height").GetDouble() >= pixels);
-    }
-
     private async Task<double> StemOfTitleTextAsync() =>
         await this.page.EvaluateAsync<double>(OutlinePageScripts.StemOfText, TestIds.ItemTitle);
 
-    private async Task<JsonElement> AddHereSymbolAsync() =>
-        await this.page.EvaluateAsync<JsonElement>(OutlinePageScripts.SymbolOfEndButton, new { bar = TestIds.BottomBar, iconId = TestIds.BarIcon });
+    private async Task<EndIcon> AddHereIconAsync() =>
+        await this.page.EvaluateAsync<EndIcon>(OutlinePageScripts.IconOfEndButton, new { bar = TestIds.BottomBar, iconId = TestIds.BarIcon });
 
-    private async Task<List<JsonElement>> SlotsOfAsync(string bar) =>
-        [.. (await this.page.EvaluateAsync<JsonElement>(OutlinePageScripts.SlotsOfBar, bar)).EnumerateArray()];
+    private async Task<Slot[]> SlotsOfAsync(string bar) =>
+        await this.page.EvaluateAsync<Slot[]>(OutlinePageScripts.SlotsOfBar, bar);
 
-    private sealed record BarIcon
+    private sealed record Slot
+    {
+        public string? ReservedFor { get; init; }
+
+        public bool IsButton { get; init; }
+
+        public string Label { get; init; } = "";
+
+        public double Width { get; init; }
+
+        public double Height { get; init; }
+
+        public string Name => this.ReservedFor is { } action ? FreeFor(Enum.Parse<ReservedFor>(action))
+            : this.IsButton ? this.Label
+            : EmptySlot;
+    }
+
+    private sealed record BarHeight
+    {
+        public double Shown { get; init; }
+
+        public double TouchTargetWithDivider { get; init; }
+    }
+
+    private sealed record EndButton
+    {
+        public double Gap { get; init; }
+
+        public bool IsWhole { get; init; }
+    }
+
+    private sealed record SidewaysOverflow
+    {
+        public double Page { get; init; }
+
+        public double Bar { get; init; }
+    }
+
+    private sealed record EndIcon
+    {
+        public double Size { get; init; }
+
+        public double TokenSize { get; init; }
+
+        public double Stroke { get; init; }
+
+        public bool IsInside { get; init; }
+    }
+
+    private sealed record LabelInBar
+    {
+        public int Lines { get; init; }
+
+        public bool IsWhole { get; init; }
+    }
+
+    private sealed record IconBox
     {
         public bool IsIcon { get; init; }
 
