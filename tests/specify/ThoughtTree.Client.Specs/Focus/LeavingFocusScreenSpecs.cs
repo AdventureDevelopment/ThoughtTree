@@ -1,0 +1,104 @@
+using LambdaTale;
+using ThoughtTree.Client.Outline;
+using ThoughtTree.Client.Specs.Support;
+
+namespace ThoughtTree.Client.Specs.Focus;
+
+[Trait("Intent", "Specify")]
+[Trait("ADR", "ADR-033")]
+[Trait("ADR", "ADR-064")]
+[Collection(SharedBrowser.Name)]
+public sealed class LeavingFocusScreenSpecs(BrowserFixture browser)
+{
+    [Scenario]
+    public void D_131_D_73_Back_returns_to_the_outline_with_the_focused_thought_selected_at_the_same_scroll_position()
+    {
+        Phone phone = default!;
+        double scrolledTo = 0;
+
+        "Given the app open on a phone with 'Ideas' at the end of the tutorial, the outline scrolled to its end, and Focus on 'Ideas'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.ScrollTheOutlineToTheEndAsync();
+                scrolledTo = await phone.OutlineScrollOffsetAsync();
+                await phone.FocusOnAsync("Ideas");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps ← Back"
+            .x(async () => await phone.TapControlAsync(OutlineTexts.Back));
+
+        "Then the outline shows 'Ideas' selected, at the scroll position it had"
+            .x(async () =>
+            {
+                await phone.ShouldSelectAndFocusAsync("Ideas");
+                await phone.ShouldShowOutlineScrolledToAsync(scrolledTo);
+            });
+    }
+
+    [Scenario]
+    public void D_131_The_browsers_back_returns_to_the_outline_and_keeps_the_note()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with Focus on 'Ideas' after the tutorial and 'First thoughts' typed in its note"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.FocusOnAsync("Ideas");
+                await phone.TypeAsync("First thoughts");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user goes back with the browser and focuses 'Ideas' again"
+            .x(async () =>
+            {
+                await phone.GoBackInTheBrowserAsync();
+                await phone.ShouldSelectAndFocusAsync("Ideas");
+                await phone.TapItemMenuAsync();
+                await phone.ChooseInItemMenuAsync(OutlineTexts.Focus);
+            });
+
+        "Then the note reads 'First thoughts'"
+            .x(async () => await phone.ShouldWriteTheNoteAsync("First thoughts"));
+    }
+
+    [Scenario]
+    public void D_202_Escape_leaves_the_note_with_its_text_and_a_second_Escape_returns_to_the_outline()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with Focus on 'Ideas' after the tutorial and 'First thoughts' typed in its note"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.FocusOnAsync("Ideas");
+                await phone.TypeAsync("First thoughts");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Escape"
+            .x(async () => await phone.PressAsync("Escape"));
+
+        "Then the note keeps 'First thoughts', the bottom bar is back, and ← Back has the focus"
+            .x(async () =>
+            {
+                await phone.ShouldShowTheNoteAsync("First thoughts");
+                await phone.ShouldFocusBackAsync();
+            });
+
+        "When the user presses Escape again"
+            .x(async () => await phone.PressAsync("Escape"));
+
+        "Then the outline shows 'Ideas' selected"
+            .x(async () =>
+            {
+                await phone.ShouldShowTheOutlineAsync();
+                await phone.ShouldSelectAndFocusAsync("Ideas");
+            });
+    }
+}

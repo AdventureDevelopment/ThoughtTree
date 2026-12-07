@@ -91,7 +91,7 @@ public sealed partial class Phone
     private ILocator OwnNode(string title) => this.Line(title).GetByTestId(TestIds.Node).First;
 
     private async Task<InsideCountPlace> InsideCountPlaceAsync(string title) =>
-        await this.page.EvaluateAsync<InsideCountPlace>(OutlinePageScripts.InsideCountPlace, new { ids = PageIds, count = TestIds.InsideCount, title });
+        await this.page.EvaluateAsync<InsideCountPlace>(OutlinePageScripts.InsideCountPlace, new { ids = PageIds, count = TestIds.InsideCount, menuButton = TestIds.ItemMenuButton, title });
 
     private async Task<MarkColumn> MarkColumnAsync(string title) =>
         await this.OwnNode(title).EvaluateAsync<MarkColumn>(OutlinePageScripts.MarkColumn);

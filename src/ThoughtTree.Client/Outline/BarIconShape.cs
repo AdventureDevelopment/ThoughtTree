@@ -9,4 +9,6 @@ public enum BarIconShape
     MoveDown,
     Done,
     More,
+    Focus,
+    Back,
 }

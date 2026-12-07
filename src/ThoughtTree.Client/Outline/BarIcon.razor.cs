@@ -17,5 +17,7 @@ public sealed partial class BarIcon
         BarIconShape.MoveDown => Drawings.MoveDown,
         BarIconShape.Done => Drawings.Done,
         BarIconShape.More => Drawings.More,
+        BarIconShape.Focus => Drawings.Focus,
+        BarIconShape.Back => Drawings.Back,
     };
 }
