@@ -34,6 +34,13 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Wording after D-151** (found planning the Notes slice, 2026-12-07): D-10, D-56, D-60, D-63, D-72, D-77, D-78,
   D-121 and D-132 in `docs/ux-concept.md` still name "Open" and the detail page that D-151 replaced, and D-155 calls
   ADR-072 Proposed (it is Accepted); bring their wording in line with D-151 (owner review, ADR-035).
+- **Capture and the inbox** (owner, 2026-12-07: after "Capture to details, a deeper look", before "Slice 2: keep the
+  tree on the device (local store)"): 📥 and the inbox (D-1, D-4, D-52, ADR-066), split off "The rest of the outline
+  screen"; what the deeper look decides comes with it.
+- **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
+- **New lessons in an existing tutorial** (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
+  name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
+  release 1 fixes the stored formats; then the specs and the events.
 - **Buttons for a selected line** (owner, 2026-12-06; card for the owner): outdent, indent, move up and move down also
   while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
   bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
@@ -49,10 +56,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **The full editing toolbar on small phones** (owner, 2026-12-06; D-200, card for the owner): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
-- **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
-- **New lessons in an existing tutorial** (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
-  name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
-  release 1 fixes the stored formats; then the specs and the events.
 - **Slice 3: encrypt local data** (owner, 2026-12-05): steps 3 and 4 of decision 7; needs the payload wrapper of
   step 2a ("Rest of foundation step 2a") and the padding of step 3 named there.
 - **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
@@ -111,7 +114,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   WebKit and Firefox in the push gate, the spec host's hooks to load a state and control time (needed from slice 2),
   the component rules in `Client.Rules`; the screenshots for pull requests are on the preview (ADR-094).
 - **The rest of the outline screen** (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
-  thin): capture 📥 and the inbox (D-4, D-52, ADR-066), Search and Undo in the bottom bar and the rest of More (D-52, D-122), the row's ⋯ and
+  thin): Search and Undo in the bottom bar and the rest of More (D-52, D-122), the row's ⋯ and
   item menu (D-53, D-58) beyond Focus ("Notes: Focus with its note"), dragging
   (D-88, D-89), the hand setting (D-52); the keyboard path for moving a line once
   the owner decides it (open question 21 in `docs/ux-concept.md`, deferred 2026-12-05).
