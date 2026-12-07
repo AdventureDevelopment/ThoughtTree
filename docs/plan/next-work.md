@@ -20,7 +20,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Notes: `##` moves the rest into the note** (owner, 2026-12-07; D-11, D-78, D-200): the split when editing the
   title ends, appended on a new line to an existing note, with the confirmation of D-78 (its "Open" button: see
   "Wording after D-151"); the `##` slot of the editing toolbar. The confirmation is the app's first message: a sketch first
-  (ADR-064, D-99, D-160). Needs "The full editing toolbar on small phones" decided before `##` fills its slot.
+  (ADR-064, D-99, D-160). Needs "The full editing toolbar on small phones" decided before `##` fills its slot. Without Undo (owner, 2026-12-07); the split writes the title and the note as one action, so the later quick undo reverts it in one step (ADR-059, ADR-067).
 - **Notes: the note's first line under the title** (owner, 2026-12-07; D-42): the outline shows the first line of a
   note, muted, under the title.
 - **Lesson 3 as a tree** (owner, 2026-12-07; D-197): restructure lesson 3 with notes and Focus in it, as D-197's
