@@ -10,6 +10,10 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
+- **Lesson 3 as a tree** (owner, 2026-12-07; D-197; its own pull request, in parallel with "Notes: Focus with its
+  note"; changes UI specs on `main` that check the tutorial's lines, owner's approval, ADR-035): restructure lesson 3 with notes and Focus in it, as D-197's
+  decision of 2026-12-07 says; the owner approves the outline and its wording (D-160, D-161). The Notes items add
+  their lines to it. Open with it: the German lines (D-161). With it, the Welcome's and lesson 3's lines change from "line" to "thought" and from open and close to Expand and Collapse (D-197's decisions of 2026-12-07).
 - **Notes: Focus with its note** (owner, 2026-12-07; notes come before "Slice 2: keep the tree on the device (local
   store)"; tried against growth with ease, decision 7 in `docs/architecture.md` section 9): the ⋯ on the selected row opens the item menu with Focus as its
   only entry (D-167, D-53, D-58); Focus shows the title as an editable heading (D-77, D-100), the note in full as
@@ -23,9 +27,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   (ADR-064, D-99, D-160). Needs "The full editing toolbar on small phones" decided before `##` fills its slot. Without Undo (owner, 2026-12-07); the split writes the title and the note as one action, so the later quick undo reverts it in one step (ADR-059, ADR-067).
 - **Notes: the note's first line under the title** (owner, 2026-12-07; D-42): the outline shows the first line of a
   note, muted, under the title.
-- **Lesson 3 as a tree** (owner, 2026-12-07; D-197): restructure lesson 3 with notes and Focus in it, as D-197's
-  decision of 2026-12-07 says; the owner approves the outline and its wording (D-160, D-161). The Notes items add
-  their lines to it. Open with it: the German lines (D-161). With it, the Welcome's and lesson 3's lines change from "line" to "thought" and from open and close to Expand and Collapse (D-197's decisions of 2026-12-07).
 - **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think
   through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`).
 - **Headings typed in a note** (owner, 2026-12-07): the open point of D-155's decision of 2026-12-07, before notes
