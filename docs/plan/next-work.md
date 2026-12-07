@@ -25,7 +25,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   note, muted, under the title.
 - **Lesson 3 as a tree** (owner, 2026-12-07; D-197): restructure lesson 3 with notes and Focus in it, as D-197's
   decision of 2026-12-07 says; the owner approves the outline and its wording (D-160, D-161). The Notes items add
-  their lines to it. Open with it: whether lesson 7 keeps its Focus line and why line (D-144).
+  their lines to it. Open with it: whether lesson 7 keeps its Focus line and why line (D-144); the wording for a space or Backspace at the start of a new thought, without "empty thought"; the German lines. With it, the Welcome's and lesson 3's lines change from "line" to "thought" and from open and close to Expand and Collapse (D-197's decisions of 2026-12-07).
 - **Capture to details, a deeper look** (owner, 2026-12-07): after the owner has tried the three Notes items, think
   through the flow from capturing a thought to adding its details (sketches first, ADR-064).
 - **Headings typed in a note** (owner, 2026-12-07): the open point of D-155's decision of 2026-12-07, before notes
