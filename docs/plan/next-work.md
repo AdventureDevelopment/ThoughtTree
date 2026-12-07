@@ -14,13 +14,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   note"; changes UI specs on `main` that check the tutorial's lines, owner's approval, ADR-035): restructure lesson 3 with notes and Focus in it, as D-197's
   decision of 2026-12-07 says; the owner approves the outline and its wording (D-160, D-161). The Notes items add
   their lines to it. Open with it: the German lines (D-161). With it, the Welcome and lesson 3 take D-197's wording decisions of 2026-12-07: "thought" for "line" also in the Enter line and the Expand and Collapse lines that card A worded (D-197, option C), in the tutorial texts, German "Gedanke" for "Zeile", and the UI specs that check them.
-- **Notes: Focus with its note** (owner, 2026-12-07; notes come before "Slice 2: keep the tree on the device (local
-  store)"; tried against growth with ease, decision 7 in `docs/architecture.md` section 9): the row's ⋯ with Focus only (D-167's decision of 2026-12-07); Focus shows the title as an editable heading (D-77, D-100), the note in full as
-  plain text, ready to write (D-151, D-155), and the branch below; ← Back and the device's back return to the
-  selection and scroll position (D-73, D-77, D-131, D-132). Breadcrumb, tags, the 🕘 ↗ ↙ line, the ⋯ of D-166,
-  "▾ Note" and the heading look of D-155 come later. A heading typed in the note becomes a thought inside, in the
-  minimal form of D-155's decision of 2026-12-07, and pasting text with headings asks (ADR-072). The owner looks at the thin Focus and the row's ⋯ against the
-  focus page and item menu sketches first (ADR-064).
 - **The full editing toolbar on small phones** (owner, 2026-12-06; D-200, card for the owner): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
@@ -32,6 +25,15 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   (ADR-064, D-99, D-160). Needs "The full editing toolbar on small phones" decided before `##` fills its slot. Without Undo (D-78's decision of 2026-12-07).
 - **Notes: the note's first line under the title** (owner, 2026-12-07; D-42): the outline shows the first line of a
   note, muted, under the title.
+- **Focus: the hint and the message with Undo** (found building "Notes: Focus with its note", 2026-12-07; D-155): the hint
+  "↵ new thought inside" while a `## ` line is typed, and the message with Undo after it became a thought; the message
+  is the app's first, so it waits for the sketch of "Notes: `##` moves the rest into the note" (D-78, D-99, D-160).
+- **Focus: German texts and the mobile keyboard** (found building "Notes: Focus with its note", 2026-12-07): the owner
+  checks the German texts of the item menu, Focus and the paste question (D-161), and on an iPhone whether Focus raises
+  the keyboard at once (D-202 A2; iOS may open it only for a focus inside the tap itself).
+- **Fake for the browser page adapter** (found building "Notes: Focus with its note", 2026-12-07; ADR-042): `IBrowserPage`
+  (history back, scroll offset) has no fake, as no test runs the UI without a browser; the owner decides whether a fake
+  is added without a test that uses it.
 - **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think
   through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`).
 - **Build capture: 📥 and the inbox** (owner, 2026-12-07: after "Sketch the path from capture to details", before "Slice 2: keep the
