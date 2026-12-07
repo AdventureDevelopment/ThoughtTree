@@ -32,6 +32,10 @@ public sealed partial class Phone
 
     public async Task TapHeadingAsync() => await this.page.GetByTestId(TestIds.Heading).TapAsync();
 
+    public async Task TapNoteUnderAsync(string title) => await this.NoteUnder(title).TapAsync();
+
+    public async Task ShouldShowNoteUnderAsync(string title, string note) => await Assertions.Expect(this.NoteUnder(title)).ToHaveTextAsync(note);
+
     public async Task GoBackInTheBrowserAsync() => await this.page.GoBackAsync();
 
     public async Task PasteAsync(string text)
@@ -101,6 +105,9 @@ public sealed partial class Phone
 
     public async Task ShouldShowOutlineScrolledToAsync(double offset) =>
         (await this.LookUntilAsync(this.OutlineScrollOffsetAsync, offset)).ShouldBe(offset, SubPixel);
+
+    private ILocator NoteUnder(string title) =>
+        this.page.GetByRole(AriaRole.Treeitem, new() { Name = title, Exact = true }).GetByTestId(TestIds.NodeNote).First;
 
     private ILocator Note() => this.page.GetByTestId(TestIds.Note);
 

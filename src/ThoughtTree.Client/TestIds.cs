@@ -44,6 +44,8 @@ public static class TestIds
 
     public const string Note = "note";
 
+    public const string NodeNote = "node-note";
+
     public const string Branch = "branch";
 
     public const string NoteToolbar = "note-toolbar";

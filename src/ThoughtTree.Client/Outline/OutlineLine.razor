@@ -1,5 +1,5 @@
 <li class="line" role="treeitem" data-testid="@TestIds.Item"
-    aria-level="@this.Level" aria-selected="@this.AriaSelected" aria-expanded="@this.AriaExpanded" aria-labelledby="@this.TitleId"
+    aria-level="@this.Level" aria-selected="@this.AriaSelected" aria-expanded="@this.AriaExpanded" aria-labelledby="@this.TitleId" aria-describedby="@this.NoteIdIfShown"
     tabindex="@this.TabIndex" @ref="this.lineElement" @onkeydown="this.OnLineKey" @onkeydown:stopPropagation @onkeyup="this.OnLineKeyUp" @onkeyup:stopPropagation @oncontextmenu:preventDefault>
     @switch (this.Node.State)
     {
@@ -27,6 +27,10 @@
                             aria-haspopup="menu" aria-expanded="@this.AriaItemMenuExpanded" @onmousedown:stopPropagation @onclick="this.OpenItemMenu" @onclick:stopPropagation>
                         <BarIcon Shape="BarIconShape.More" />
                     </button>
+                }
+                @if (this.ShowsNote)
+                {
+                    <span class="node-note" id="@this.NoteId" data-testid="@TestIds.NodeNote" dir="auto">@this.Node.Note.Text</span>
                 }
             </FocusKeepingNode>
             @if (this.ShowsItemMenu)

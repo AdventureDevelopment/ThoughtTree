@@ -51,6 +51,12 @@ public sealed partial class OutlineLine
 
     private string TitleId => $"title-{this.Node.Key}";
 
+    private string NoteId => $"note-{this.Node.Key}";
+
+    private bool ShowsNote => this.Node.State is not NodeState.Editing && !this.Node.Note.IsEmpty();
+
+    private string? NoteIdIfShown => this.ShowsNote ? this.NoteId : null;
+
     private int TabIndex => this.Node.Key == this.Screen.TabStop ? 0 : -1;
 
     private string? AriaExpanded => this.Node.Mark switch

@@ -44,7 +44,7 @@ public sealed class OutlineScreen
         Writing.Heading or Writing.Note => ScreenMode.Writing,
     };
 
-    public IReadOnlyList<OutlineNode> Nodes => this.NodesUnder(null);
+    public IReadOnlyList<OutlineNode> Nodes => this.NodesUnder(null, ShownNotes.None);
 
     public NodeKey? FocusedNode => this.edited?.Key ?? (this.selected is { } item ? KeyOf(item) : null);
 
@@ -411,6 +411,12 @@ public sealed class OutlineScreen
 
     private static NodeKey KeyOf(ItemId item) => new(item.Value);
 
+    private static NoteText NoteOf(Item item, ShownNotes notes) => notes switch
+    {
+        ShownNotes.None => NoteText.Empty,
+        ShownNotes.Full => NoteText.From(item.Note),
+    };
+
     private static ItemId? At(List<ItemId> order, int index) => index >= 0 && index < order.Count ? order[index] : null;
 
     private void ShowFocusOn(Item item)
@@ -482,7 +488,7 @@ public sealed class OutlineScreen
         var (question, headings) = thought.Paste is { } paste
             ? (PasteQuestion.Asked, new ItemCount(PastedHeadings.Of(paste.Inserted).Thoughts.Count))
             : (PasteQuestion.NotAsked, ItemCount.None);
-        return new FocusPage(KeyOf(thought.Item), thought.Heading, thought.HeadingRevision, thought.Note, thought.Writing, question, headings, this.NodesUnder(thought.Item));
+        return new FocusPage(KeyOf(thought.Item), thought.Heading, thought.HeadingRevision, thought.Note, thought.Writing, question, headings, this.NodesUnder(thought.Item, ShownNotes.Full));
     }
 
     private void MoveEditedLine(Place.Move move)
@@ -613,36 +619,36 @@ public sealed class OutlineScreen
 
     private NewLine NewLineAt(Place place) => new(this.tree.NewItemId(), place, TitleText.Empty);
 
-    private List<OutlineNode> NodesUnder(ItemId? parent)
+    private List<OutlineNode> NodesUnder(ItemId? parent, ShownNotes notes)
     {
         var current = this.tree.Tree;
         var nodes = new List<OutlineNode>();
         this.AddNewLineIfPlacedAt(nodes, new Place(parent, null));
         foreach (var child in current.ChildrenOf(parent))
         {
-            nodes.Add(this.NodeOf(current.Get(child)));
+            nodes.Add(this.NodeOf(current.Get(child), notes));
             this.AddNewLineIfPlacedAt(nodes, new Place(parent, child));
         }
 
         return nodes;
     }
 
-    private OutlineNode NodeOf(Item item)
+    private OutlineNode NodeOf(Item item, ShownNotes notes)
     {
         var inside = new ItemCount(this.tree.Tree.ChildrenOf(item.Id).Count);
         var expansion = this.collapsed.ExpansionOf(item.Id);
         IReadOnlyList<OutlineNode> children = Marks.Of(inside, expansion) switch
         {
             Mark.Collapsed => [],
-            Mark.Dot or Mark.Expanded => this.NodesUnder(item.Id),
+            Mark.Dot or Mark.Expanded => this.NodesUnder(item.Id, notes),
         };
         if (this.edited is ExistingLine line && line.Item == item.Id)
         {
-            return new OutlineNode(line.Key, line.Draft, NodeState.Editing, inside, expansion, children);
+            return new OutlineNode(line.Key, line.Draft, NodeState.Editing, inside, expansion, children) { Note = NoteOf(item, notes) };
         }
 
         var state = this.ShowsSelected(item.Id) ? NodeState.Selected : NodeState.Plain;
-        return new OutlineNode(KeyOf(item.Id), TitleText.From(item.Title), state, inside, expansion, children);
+        return new OutlineNode(KeyOf(item.Id), TitleText.From(item.Title), state, inside, expansion, children) { Note = NoteOf(item, notes) };
     }
 
     private void AddNewLineIfPlacedAt(List<OutlineNode> nodes, Place place)
