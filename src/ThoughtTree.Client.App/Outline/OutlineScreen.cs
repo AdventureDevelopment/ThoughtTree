@@ -301,7 +301,16 @@ public sealed class OutlineScreen
         this.UpdateFocused(_ => thought with { Note = note, Paste = null });
     }
 
-    public void KeepAsOneNote() => this.UpdateFocused(thought => thought with { Paste = null });
+    public void KeepAsOneNote()
+    {
+        if (this.CurrentFocus is not { Paste: { } paste } thought)
+        {
+            return;
+        }
+
+        var note = new NoteText(paste.Before + PastedHeadings.AsBoldLines(paste.Inserted) + paste.After);
+        this.UpdateFocused(_ => thought with { Note = note, Paste = null });
+    }
 
     public void Type(TitleText draft)
     {

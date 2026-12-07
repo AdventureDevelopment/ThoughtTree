@@ -58,7 +58,7 @@ public sealed class PastingSpecs
     }
 
     [Scenario]
-    public void D_155_D_163_Keep_as_one_note_keeps_the_pasted_text_with_its_heading_lines()
+    public void D_155_D_163_Keep_as_one_note_keeps_the_pasted_text_with_its_headings_as_bold_lines()
     {
         var device = new Device();
 
@@ -68,10 +68,10 @@ public sealed class PastingSpecs
         "When the user chooses Keep as one note"
             .x(() => device.KeepAsOneNote());
 
-        "Then the note holds the pasted text as it is and no thought is added"
+        "Then the note holds the pasted text with each heading as a bold line, and no thought is added"
             .x(() =>
             {
-                device.Note.ShouldBe(TextWithHeadings);
+                device.Note.ShouldBe("Why it matters.\n**Where it sticks**\nRight after reading.\n**In my own words**\n**What Mira said**\nAsk a question first.");
                 device.Branch.ShouldBe("");
                 device.PasteQuestion.ShouldBe(PasteQuestion.NotAsked);
             });

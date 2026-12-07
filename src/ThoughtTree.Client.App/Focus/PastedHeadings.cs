@@ -48,8 +48,12 @@ internal sealed partial record PastedHeadings(string Lead, IReadOnlyList<NewThou
 
     public static bool AreIn(string text) => text.Split('\n').Any(line => Heading().IsMatch(line));
 
+    public static string AsBoldLines(string text) => Heading().Replace(text, BoldLine);
+
+    private const string BoldLine = "**${title}**";
+
     private static string Joined(List<string> lines) => string.Join('\n', lines).Trim('\n');
 
-    [GeneratedRegex(@"^(?<marks>#{1,6})[ \t]+(?<title>\S.*)$")]
+    [GeneratedRegex(@"^(?<marks>#{1,6})[ \t]+(?<title>\S.*?)[ \t]*$", RegexOptions.Multiline)]
     private static partial Regex Heading();
 }
