@@ -26,7 +26,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Lesson 3 as a tree** (owner, 2026-12-07; D-197): restructure lesson 3 with notes and Focus in it, as D-197's
   decision of 2026-12-07 says; the owner approves the outline and its wording (D-160, D-161). The Notes items add
   their lines to it. Open with it: the German lines (D-161). With it, the Welcome's and lesson 3's lines change from "line" to "thought" and from open and close to Expand and Collapse (D-197's decisions of 2026-12-07).
-- **Capture to details, a deeper look** (owner, 2026-12-07): after the owner has tried the three Notes items, think
+- **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think
   through the flow from capturing a thought to adding its details (sketches first, ADR-064).
 - **Headings typed in a note** (owner, 2026-12-07): the open point of D-155's decision of 2026-12-07, before notes
   get Markdown or "Slice 2: keep the tree on the device (local store)" keeps them.
@@ -34,7 +34,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Wording after D-151** (found planning the Notes slice, 2026-12-07): D-10, D-56, D-60, D-63, D-72, D-77, D-78,
   D-121 and D-132 in `docs/ux-concept.md` still name "Open" and the detail page that D-151 replaced, and D-155 calls
   ADR-072 Proposed (it is Accepted); bring their wording in line with D-151 (owner review, ADR-035).
-- **Capture and the inbox** (owner, 2026-12-07: after "Capture to details, a deeper look", before "Slice 2: keep the
+- **Build capture: 📥 and the inbox** (owner, 2026-12-07: after "Sketch the path from capture to details", before "Slice 2: keep the
   tree on the device (local store)"): 📥 and the inbox (D-1, D-4, D-52, ADR-066), split off "The rest of the outline
   screen"; what the deeper look decides comes with it.
 - **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
