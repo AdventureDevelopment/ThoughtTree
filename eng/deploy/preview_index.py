@@ -8,7 +8,8 @@ Run with `python3 -I` (isolated) from main only, in the preview deploy workflow.
       the number, the pull request's heading, the preview link, the screenshots link where the preview has a
       screenshots page, the main commit its build was based on, and the test section of the description. With
       NAME, a baseline line first links the site of the newest successful GitHub deployment to the environment NAME
-      (its environment URL, set by the workflow that deploys it) and names the head of the default branch. Writes
+      that a GitHub Actions run made from the default branch (its environment URL, set by the workflow that deploys
+      it) and names the head of the default branch. Writes
       index.html and staticwebapp.config.json into FOLDER (must not exist).
 
   record-build --site FOLDER --base SHA
@@ -52,6 +53,7 @@ ENVIRONMENT_NAME = re.compile(r"^[A-Za-z0-9._-]{1,255}$")
 SHORT_COMMIT = 7
 MAX_DEPLOYMENTS = 10
 BUILD_RECORD_KEY = "mainCommit"
+ACTIONS_LOGIN = "github-actions[bot]"
 HTML_COMMENT = re.compile(r"<!--.*?(-->|$)", re.DOTALL)
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 STYLE = (
@@ -122,7 +124,7 @@ def render(previews, baseline=None):
     if baseline is not None:
         parts.append(baseline_line(baseline))
     if not previews:
-        parts.append(f"<p>{text("noPreviews")}</p>")
+        parts.append(f"<p>{text('noPreviews')}</p>")
     for preview in sorted(previews, key=lambda entry: entry["number"]):
         number = int(preview["number"])
         parts.append("<article>")
@@ -135,13 +137,13 @@ def render(previews, baseline=None):
                 parts.append(f' · <a href="{html.escape(screenshots, quote=True)}">{text("screenshotsLink")}</a>')
             parts.append("</p>")
         else:
-            parts.append(f"<p>{text("noAddress")}</p>")
+            parts.append(f"<p>{text('noAddress')}</p>")
         parts.append(f"<p>{text('builtOnMainAt')} {commit(preview.get('base'))}</p>")
         instructions = plain(preview.get("instructions"), MAX_INSTRUCTIONS)
         if instructions:
             parts.append(f'<div class="steps">{instructions}</div>')
         else:
-            parts.append(f"<p>{text("noInstructions")}</p>")
+            parts.append(f"<p>{text('noInstructions')}</p>")
         parts.append("</article>")
     parts.append("</body></html>")
     return "\n".join(parts) + "\n"
@@ -196,7 +198,7 @@ def build_base(host, get=_get):
         return ""
     try:
         record = json.loads(body.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError):
+    except (UnicodeDecodeError, ValueError, RecursionError):
         return ""
     sha = record.get(BUILD_RECORD_KEY) if isinstance(record, dict) else None
     return sha if isinstance(sha, str) and COMMIT.fullmatch(sha) else ""
@@ -217,20 +219,27 @@ def site_host(url):
     return parts.hostname if plain_address and SITE_HOST.fullmatch(parts.hostname or "") else ""
 
 
-def baseline_host(environment, api=site_artifact._api):
-    """The site address of the newest successful GitHub deployment to environment; "" if none has one."""
+def baseline_host(environment, branch, api=site_artifact._api):
+    """The site address of the newest successful deployment to environment that a GitHub Actions run made from
+    branch; "" if none has one."""
     if not ENVIRONMENT_NAME.fullmatch(environment or ""):
         site_artifact.fail(f"not an environment name: {environment!r}")
-    for deployment in api(f"/deployments?environment={environment}&per_page={MAX_DEPLOYMENTS}"):
+    query = urllib.parse.urlencode({"environment": environment, "ref": branch, "per_page": MAX_DEPLOYMENTS})
+    for deployment in api(f"/deployments?{query}"):
+        if deployment.get("ref") != branch or (deployment.get("creator") or {}).get("login") != ACTIONS_LOGIN:
+            continue
         statuses = api(f"/deployments/{int(deployment['id'])}/statuses?per_page=1")
         if statuses and statuses[0].get("state") == "success":
             return site_host(statuses[0].get("environment_url"))
     return ""
 
 
-def main_commit(api=site_artifact._api):
-    branch = urllib.parse.quote(str(api("")["default_branch"]), safe="")
-    return str(api(f"/commits/{branch}").get("sha") or "")
+def default_branch(api=site_artifact._api):
+    return str(api("")["default_branch"])
+
+
+def main_commit(branch, api=site_artifact._api):
+    return str(api(f"/commits/{urllib.parse.quote(branch, safe='')}").get("sha") or "")
 
 
 def previews(environments, api=site_artifact._api, probe=has_screenshots, read_base=build_base):
@@ -264,7 +273,8 @@ def build(args):
     entries = previews(environments)
     baseline = None
     if args.baseline_environment:
-        baseline = {"host": baseline_host(args.baseline_environment), "main": main_commit()}
+        branch = default_branch()
+        baseline = {"host": baseline_host(args.baseline_environment, branch), "main": main_commit(branch)}
     dest.mkdir(parents=True)
     (dest / "index.html").write_text(render(entries, baseline), encoding="utf-8")
     (dest / "staticwebapp.config.json").write_text(json.dumps(config(), indent=2) + "\n", encoding="utf-8")

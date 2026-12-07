@@ -24,6 +24,10 @@ import preview_index  # noqa: E402
 
 HOST = "brave-rock-0a31ba70f-pr7.eastus2.4.azurestaticapps.net"
 BASELINE_HOST = "calm-water-0b12cd34e.6.azurestaticapps.net"
+def actions_deployment(number):
+    return {"id": number, "ref": "main", "creator": {"login": "github-actions[bot]"}}
+
+
 MAIN = "0123456789abcdef0123456789abcdef01234567"
 BASE = "fedcba9876543210fedcba9876543210fedcba98"
 ATTACK = '<script>alert(1)</script><img src=x onerror=alert(2)> "quoted" \'single\' & [link](https://evil.example) https://evil.example/raw'
@@ -237,34 +241,45 @@ class Baseline(unittest.TestCase):
 class BaselineSources(unittest.TestCase):
     def test_the_address_is_the_one_of_the_newest_successful_deployment(self):
         answers = {
-            "/deployments?environment=test&per_page=10": [{"id": 3}, {"id": 2}, {"id": 1}],
+            "/deployments?environment=test&ref=main&per_page=10": [actions_deployment(3), actions_deployment(2), actions_deployment(1)],
             "/deployments/3/statuses?per_page=1": [{"state": "in_progress", "environment_url": ""}],
             "/deployments/2/statuses?per_page=1": [{"state": "success", "environment_url": f"https://{BASELINE_HOST}"}],
             "/deployments/1/statuses?per_page=1": [{"state": "success", "environment_url": "https://old.azurestaticapps.net"}],
         }
-        self.assertEqual(preview_index.baseline_host("test", api=answers.__getitem__), BASELINE_HOST)
+        self.assertEqual(preview_index.baseline_host("test", "main", api=answers.__getitem__), BASELINE_HOST)
 
     def test_an_address_that_is_not_a_plain_https_site_address_is_not_taken(self):
         for url in ("http://" + BASELINE_HOST, f"https://{BASELINE_HOST}/path", f"https://user@{BASELINE_HOST}",
                     "https://evil.example", f"https://{BASELINE_HOST}:8443", f"https://{BASELINE_HOST}/?q=1", None):
             answers = {
-                "/deployments?environment=test&per_page=10": [{"id": 1}],
+                "/deployments?environment=test&ref=main&per_page=10": [actions_deployment(1)],
                 "/deployments/1/statuses?per_page=1": [{"state": "success", "environment_url": url}],
             }
-            self.assertEqual(preview_index.baseline_host("test", api=answers.__getitem__), "", url)
+            self.assertEqual(preview_index.baseline_host("test", "main", api=answers.__getitem__), "", url)
 
     def test_no_deployment_means_no_address(self):
-        answers = {"/deployments?environment=test&per_page=10": []}
-        self.assertEqual(preview_index.baseline_host("test", api=answers.__getitem__), "")
+        answers = {"/deployments?environment=test&ref=main&per_page=10": []}
+        self.assertEqual(preview_index.baseline_host("test", "main", api=answers.__getitem__), "")
 
     def test_an_environment_name_with_other_characters_is_refused(self):
         for name in ("test&ref=x", "a/b", "", "a b"):
             with self.assertRaises(SystemExit, msg=name):
-                preview_index.baseline_host(name, api=lambda path: self.fail(path))
+                preview_index.baseline_host(name, "main", api=lambda path: self.fail(path))
 
     def test_main_is_the_head_of_the_default_branch(self):
         answers = {"": {"default_branch": "main"}, "/commits/main": {"sha": MAIN}}
-        self.assertEqual(preview_index.main_commit(api=answers.__getitem__), MAIN)
+        branch = preview_index.default_branch(api=answers.__getitem__)
+        self.assertEqual(preview_index.main_commit(branch, api=answers.__getitem__), MAIN)
+
+    def test_a_deployment_not_made_by_github_actions_from_the_branch_is_not_taken(self):
+        answers = {
+            "/deployments?environment=test&ref=main&per_page=10": [
+                {"id": 3, "ref": "main", "creator": {"login": "someone"}},
+                {"id": 2, "ref": "other", "creator": {"login": "github-actions[bot]"}},
+                {"id": 1, "ref": "main", "creator": None},
+            ],
+        }
+        self.assertEqual(preview_index.baseline_host("test", "main", api=answers.__getitem__), "")
 
 
 class BuildRecord(unittest.TestCase):
@@ -283,7 +298,7 @@ class BuildRecord(unittest.TestCase):
 
     def test_a_missing_or_malformed_record_counts_as_unknown(self):
         for answer in ((404, b""), (None, b""), (200, b"<!doctype html>"), (200, b'{"mainCommit": "HEAD"}'),
-                       (200, b'["x"]'), (200, b"\xff")):
+                       (200, b'["x"]'), (200, b"\xff"), (200, b"[" * 100_000)):
             answers = {f"https://{HOST}/preview-build.json": answer}
             self.assertEqual(preview_index.build_base(HOST, get=answers.get), "", answer)
 
