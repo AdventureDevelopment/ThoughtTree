@@ -260,7 +260,8 @@ public sealed class OutlineCommandSpecs
     }
 
     [Scenario]
-    public void ADR_059_Moving_an_item_back_writes_a_new_move_that_names_the_move_it_reverts()
+    [Trait("ADR", "ADR-059")]
+    public void Moving_an_item_back_writes_a_new_move_that_names_the_move_it_reverts()
     {
         Projector log = default!;
         ItemMoved move = default!;

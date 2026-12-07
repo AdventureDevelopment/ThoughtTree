@@ -57,7 +57,7 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_201_ADR_033_More_opens_by_keyboard_the_arrow_keys_move_between_its_entries_and_Escape_closes_it()
+    public void D_201_More_opens_by_keyboard_the_arrow_keys_move_between_its_entries_and_Escape_closes_it()
     {
         Phone phone = default!;
 
@@ -198,7 +198,7 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_201_ADR_033_Each_entry_in_More_is_at_least_one_touch_target_high_with_its_label_at_the_start()
+    public void D_201_Each_entry_in_More_is_at_least_one_touch_target_high_with_its_label_at_the_start()
     {
         Phone phone = default!;
 

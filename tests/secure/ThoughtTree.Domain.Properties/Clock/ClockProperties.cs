@@ -16,7 +16,7 @@ public sealed class ClockProperties
             receivedClock => (false, receivedClock)));
 
     [Fact]
-    public void INV_8_a_new_event_gets_exactly_the_ADR_014_clock_above_every_clock_in_the_log()
+    public void INV_8_a_new_event_gets_exactly_the_hybrid_logical_clock_above_every_clock_in_the_log()
     {
         Step.List[1, 30].SampleFixed(steps =>
         {

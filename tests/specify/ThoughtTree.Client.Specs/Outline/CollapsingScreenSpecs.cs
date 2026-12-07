@@ -104,7 +104,7 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_201_ADR_033_The_arrow_can_be_tapped_over_the_full_height_of_its_row_and_at_least_24_pixels_wide()
+    public void D_201_The_arrow_can_be_tapped_over_the_full_height_of_its_row_and_at_least_24_pixels_wide()
     {
         Phone phone = default!;
 
@@ -226,7 +226,7 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_201_ADR_033_Left_collapses_the_selected_line_and_Right_expands_it_again()
+    public void D_201_Left_collapses_the_selected_line_and_Right_expands_it_again()
     {
         Phone phone = default!;
 
