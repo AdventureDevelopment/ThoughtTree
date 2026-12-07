@@ -4,8 +4,8 @@ namespace ThoughtTree.Client.App.Focus;
 
 public sealed record FocusPage(
     NodeKey Key,
-    TitleText Heading,
-    FieldRevision HeadingRevision,
+    TitleText Title,
+    FieldRevision TitleRevision,
     NoteText Note,
     Writing Writing,
     PasteQuestion Paste,

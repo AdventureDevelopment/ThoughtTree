@@ -22,7 +22,7 @@ public sealed class LeavingFocusSpecs
         "Then the outline shows with 'Reading' selected, to be scrolled back to 120 pixels"
             .x(() =>
             {
-                device.Heading.ShouldBeNull();
+                device.FocusTitle.ShouldBeNull();
                 device.Selected.ShouldBe("Reading");
                 device.ScrollToRestore.ShouldBe(new ScrollOffset(120));
             });
@@ -42,7 +42,7 @@ public sealed class LeavingFocusSpecs
         "Then Focus on 'Ideas' shows with 'Draft' selected"
             .x(() =>
             {
-                device.Heading.ShouldBe("Ideas");
+                device.FocusTitle.ShouldBe("Ideas");
                 device.Selected.ShouldBe("Draft");
             });
     }

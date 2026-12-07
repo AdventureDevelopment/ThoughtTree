@@ -46,16 +46,16 @@ internal sealed class FocusTrail
         }
     }
 
-    public TitleEntry WriteHeading(TitleText draft)
+    public TitleEntry WriteTitle(TitleText draft)
     {
         var typed = TypedTitle.Of(draft);
         switch (typed.Entry)
         {
             case TitleEntry.Typing:
-                this.Update(focused => focused with { Heading = typed.Text });
+                this.Update(focused => focused with { Title = typed.Text });
                 break;
             case TitleEntry.Confirmed:
-                this.Update(focused => focused with { Heading = typed.Text, HeadingRevision = focused.HeadingRevision.Next() });
+                this.Update(focused => focused with { Title = typed.Text, TitleRevision = focused.TitleRevision.Next() });
                 this.SaveWriting();
                 break;
         }
@@ -63,8 +63,8 @@ internal sealed class FocusTrail
         return typed.Entry;
     }
 
-    public void CancelHeading() =>
-        this.Update(focused => focused with { Heading = TitleText.From(this.tree.Tree.Get(focused.Item).Title), Writing = Writing.Nothing });
+    public void CancelTitle() =>
+        this.Update(focused => focused with { Title = TitleText.From(this.tree.Tree.Get(focused.Item).Title), Writing = Writing.Nothing });
 
     public void PasteIntoNote() => this.Update(focused => focused with { Paste = PendingPaste.Expected });
 
@@ -118,7 +118,7 @@ internal sealed class FocusTrail
         }
 
         var item = this.tree.Tree.Get(focused.Item);
-        var title = focused.Heading.ToTitle();
+        var title = focused.Title.ToTitle();
         if (title != item.Title)
         {
             this.tree.Rename(item.Id, title);
@@ -143,7 +143,7 @@ internal sealed class FocusTrail
         var (question, headings) = focused.Paste is AskedPaste asked
             ? (PasteQuestion.Asked, new ItemCount(asked.Headings.Items.Count))
             : (PasteQuestion.NotAsked, ItemCount.None);
-        return new FocusPage(NodeKey.Of(focused.Item), focused.Heading, focused.HeadingRevision, focused.Note, focused.Writing, question, headings, branchOf(focused.Item));
+        return new FocusPage(NodeKey.Of(focused.Item), focused.Title, focused.TitleRevision, focused.Note, focused.Writing, question, headings, branchOf(focused.Item));
     }
 
     private void AskAboutHeadingsIn(TextChange change, FocusedItem pasted)

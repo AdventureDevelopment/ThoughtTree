@@ -45,7 +45,7 @@ public sealed class OutlineScreen
         null => this.focus.Writing switch
         {
             Writing.Nothing => ScreenMode.Browsing,
-            Writing.Heading or Writing.Note => ScreenMode.Writing,
+            Writing.Title or Writing.Note => ScreenMode.Writing,
         },
     };
 
@@ -242,9 +242,9 @@ public sealed class OutlineScreen
 
     public void LeaveWriting(Writing field) => this.focus.LeaveWriting(field);
 
-    public TitleEntry WriteHeading(TitleText draft) => this.focus.WriteHeading(draft);
+    public TitleEntry WriteTitle(TitleText draft) => this.focus.WriteTitle(draft);
 
-    public void CancelHeading() => this.focus.CancelHeading();
+    public void CancelTitle() => this.focus.CancelTitle();
 
     public void PasteIntoNote() => this.focus.PasteIntoNote();
 

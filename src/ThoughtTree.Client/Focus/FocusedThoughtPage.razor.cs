@@ -11,7 +11,7 @@ public sealed partial class FocusedThoughtPage
 {
     private readonly KeyboardFocus keyboardFocus = new();
     private ElementReference backButton;
-    private ElementReference headingInput;
+    private ElementReference titleInput;
     private ElementReference noteInput;
     private ElementReference turnButton;
 
@@ -40,13 +40,13 @@ public sealed partial class FocusedThoughtPage
     [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
 
-    private bool IsWriting => this.Page.Writing is Writing.Heading or Writing.Note;
+    private bool IsWriting => this.Page.Writing is Writing.Title or Writing.Note;
 
     private bool AsksAboutPaste => this.Page.Paste is PasteQuestion.Asked;
 
     private string HeadingsInPaste => this.Texts[OutlineTexts.HeadingsInPaste, this.Page.HeadingsInPaste.Value];
 
-    private string HeadingsBecomeThoughts => this.Texts[OutlineTexts.HeadingsBecomeThoughts, this.Page.Heading.Text];
+    private string HeadingsBecomeThoughts => this.Texts[OutlineTexts.HeadingsBecomeThoughts, this.Page.Title.Text];
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -65,23 +65,23 @@ public sealed partial class FocusedThoughtPage
     {
         (PasteQuestion.Asked, _) => this.turnButton,
         (PasteQuestion.NotAsked, Writing.Note) => this.noteInput,
-        (PasteQuestion.NotAsked, Writing.Heading) => this.headingInput,
+        (PasteQuestion.NotAsked, Writing.Title) => this.titleInput,
         (PasteQuestion.NotAsked, Writing.Nothing) => null,
     };
 
     private Task Act(Action action) => this.OnAction.InvokeAsync(action);
 
-    private Task StartWritingHeading() => this.Act(() => this.Screen.StartWriting(Writing.Heading));
+    private Task StartWritingTitle() => this.Act(() => this.Screen.StartWriting(Writing.Title));
 
     private Task StartWritingNote() => this.Act(() => this.Screen.StartWriting(Writing.Note));
 
-    private Task LeaveHeading() => this.Act(() => this.Screen.LeaveWriting(Writing.Heading));
+    private Task LeaveTitle() => this.Act(() => this.Screen.LeaveWriting(Writing.Title));
 
     private Task LeaveNote() => this.Act(() => this.Screen.LeaveWriting(Writing.Note));
 
-    private async Task OnHeadingTyped(ChangeEventArgs typed)
+    private async Task OnTitleTyped(ChangeEventArgs typed)
     {
-        await this.Act(() => this.Screen.WriteHeading(new TitleText(typed.Value?.ToString() ?? "")));
+        await this.Act(() => this.Screen.WriteTitle(new TitleText(typed.Value?.ToString() ?? "")));
         if (this.Screen.Mode is ScreenMode.Browsing)
         {
             await KeyboardFocus.MoveToAsync(this.backButton);
@@ -102,11 +102,11 @@ public sealed partial class FocusedThoughtPage
         await this.Act(answer);
     }
 
-    private async Task OnHeadingKey(KeyboardEventArgs pressed)
+    private async Task OnTitleKey(KeyboardEventArgs pressed)
     {
         if (PressedKeys.Editing(pressed) is EditingKey.Escape)
         {
-            await this.Act(this.Screen.CancelHeading);
+            await this.Act(this.Screen.CancelTitle);
             await KeyboardFocus.MoveToAsync(this.backButton);
         }
     }

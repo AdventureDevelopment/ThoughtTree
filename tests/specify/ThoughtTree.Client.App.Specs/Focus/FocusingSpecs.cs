@@ -51,10 +51,10 @@ public sealed class FocusingSpecs
         "When the user chooses Focus"
             .x(() => device.ChooseFocusAt(ScrollOffset.Top));
 
-        "Then the page shows 'Ideas' as its heading, an empty note being written, and 'Draft' below"
+        "Then the page shows 'Ideas' as its title, an empty note being written, and 'Draft' below"
             .x(() =>
             {
-                device.Heading.ShouldBe("Ideas");
+                device.FocusTitle.ShouldBe("Ideas");
                 device.Note.ShouldBe("");
                 device.Writing.ShouldBe(Writing.Note);
                 device.Branch.ShouldBe("- Draft");
@@ -82,7 +82,7 @@ public sealed class FocusingSpecs
         "Then the page shows 'Draft' with 'Sketch' below"
             .x(() =>
             {
-                device.Heading.ShouldBe("Draft");
+                device.FocusTitle.ShouldBe("Draft");
                 device.Branch.ShouldBe("- Sketch");
             });
     }

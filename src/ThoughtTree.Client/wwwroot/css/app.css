@@ -483,14 +483,14 @@ button {
     padding-inline: var(--space);
 }
 
-.heading-field,
+.focus-title-field,
 .note-field {
     display: grid;
 }
 
-.heading-field {
+.focus-title-field {
     margin-block-end: var(--space);
-    font-size: var(--text-size-heading);
+    font-size: var(--text-size-focus-title);
 }
 
 .note-field {
@@ -498,9 +498,9 @@ button {
     line-height: var(--line-height-note);
 }
 
-.heading-input,
+.focus-title-input,
 .note-input,
-.heading-field::after,
+.focus-title-field::after,
 .note-field::after {
     grid-area: 1 / 1;
     box-sizing: border-box;
@@ -513,13 +513,13 @@ button {
     white-space: pre-wrap;
 }
 
-.heading-field::after,
+.focus-title-field::after,
 .note-field::after {
     content: attr(data-draft) " ";
     visibility: hidden;
 }
 
-.heading-input,
+.focus-title-input,
 .note-input {
     resize: none;
     overflow: hidden;
@@ -529,11 +529,11 @@ button {
     outline: none;
 }
 
-.heading-input {
+.focus-title-input {
     font-weight: normal;
 }
 
-.heading-input::placeholder {
+.focus-title-input::placeholder {
     color: var(--text-muted);
     font-style: italic;
 }

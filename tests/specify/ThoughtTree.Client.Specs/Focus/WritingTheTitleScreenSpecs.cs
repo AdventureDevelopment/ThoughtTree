@@ -7,10 +7,10 @@ namespace ThoughtTree.Client.Specs.Focus;
 [Trait("ADR", "ADR-033")]
 [Trait("ADR", "ADR-064")]
 [Collection(SharedBrowser.Name)]
-public sealed class WritingTheHeadingScreenSpecs(BrowserFixture browser)
+public sealed class WritingTheTitleScreenSpecs(BrowserFixture browser)
 {
     [Scenario]
-    public void D_77_D_202_Enter_in_the_heading_saves_the_title_without_a_line_break_and_moves_the_focus_to_Back()
+    public void D_77_D_202_Enter_in_the_title_saves_it_without_a_line_break_and_moves_the_focus_to_Back()
     {
         Phone phone = default!;
 
@@ -23,16 +23,16 @@ public sealed class WritingTheHeadingScreenSpecs(BrowserFixture browser)
             })
             .Teardown(async () => await phone.CloseAsync());
 
-        "When the user taps the heading, adds ' and plans' and presses Enter"
+        "When the user taps the title, adds ' and plans' and presses Enter"
             .x(async () =>
             {
-                await phone.TapHeadingAsync();
+                await phone.TapFocusTitleAsync();
                 await phone.PressAsync("End");
                 await phone.TypeAsync(" and plans");
                 await phone.PressAsync("Enter");
             });
 
-        "Then the heading reads 'Ideas and plans' without a line break, and ← Back has the focus"
+        "Then the title reads 'Ideas and plans' without a line break, and ← Back has the focus"
             .x(async () =>
             {
                 await phone.ShouldShowFocusOnAsync("Ideas and plans");

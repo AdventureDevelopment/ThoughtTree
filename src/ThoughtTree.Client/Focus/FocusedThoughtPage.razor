@@ -6,11 +6,11 @@
 </header>
 <main class="focus-page" data-testid="@TestIds.FocusPage" @onkeydown="this.OnPageKey">
     <div class="focus-content">
-        <div class="heading-field" data-draft="@this.Page.Heading.Text" @key="this.Page.HeadingRevision">
-            <textarea class="heading-input" rows="1" data-testid="@TestIds.Heading" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
-                      placeholder="@this.Texts[OutlineTexts.Untitled]" value="@this.Page.Heading.Text" @ref="this.headingInput"
-                      @onfocus="this.StartWritingHeading" @oninput="this.OnHeadingTyped" @onkeydown="this.OnHeadingKey" @onkeydown:stopPropagation
-                      @onblur="this.LeaveHeading"></textarea>
+        <div class="focus-title-field" data-draft="@this.Page.Title.Text" @key="this.Page.TitleRevision">
+            <textarea class="focus-title-input" rows="1" data-testid="@TestIds.FocusTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
+                      placeholder="@this.Texts[OutlineTexts.Untitled]" value="@this.Page.Title.Text" @ref="this.titleInput"
+                      @onfocus="this.StartWritingTitle" @oninput="this.OnTitleTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation
+                      @onblur="this.LeaveTitle"></textarea>
         </div>
         <div class="note-field" data-draft="@this.Page.Note.Text">
             <textarea class="note-input" data-testid="@TestIds.Note" dir="auto" aria-label="@this.Texts[OutlineTexts.Note]"
@@ -19,7 +19,7 @@
                       @onblur="this.LeaveNote"></textarea>
         </div>
     </div>
-    <ul class="outline branch" role="tree" data-testid="@TestIds.Branch" aria-label="@this.Page.Heading.Text">
+    <ul class="outline branch" role="tree" data-testid="@TestIds.Branch" aria-label="@this.Page.Title.Text">
         @foreach (var node in this.Page.Branch)
         {
             <OutlineLine @key="node.Key" Node="node" Level="1" OnAction="this.OnAction" OnFocusSelected="this.OnFocusSelected" />
