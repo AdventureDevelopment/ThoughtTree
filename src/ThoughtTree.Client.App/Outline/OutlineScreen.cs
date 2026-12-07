@@ -29,7 +29,7 @@ public sealed class OutlineScreen
 
     public ItemMenu ItemMenu => this.itemMenu;
 
-    public FocusPage? Focus => this.focus.Page(item => this.NodesUnder(item, ShownNotes.Full));
+    public FocusView? Focus => this.focus.Page(item => this.NodesUnder(item, ShownNotes.Full));
 
     public ScrollOffset? ScrollToRestore => this.scrollToRestore;
 

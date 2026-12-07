@@ -133,7 +133,7 @@ internal sealed class FocusTrail
         this.Replace(focused with { Note = NoteText.From(note), Writing = Writing.Nothing, Paste = PendingPaste.None });
     }
 
-    public FocusPage? Page(Func<ItemId, IReadOnlyList<OutlineNode>> branchOf)
+    public FocusView? Page(Func<ItemId, IReadOnlyList<OutlineNode>> branchOf)
     {
         if (this.Current is not { } focused)
         {
@@ -143,7 +143,7 @@ internal sealed class FocusTrail
         var (question, headings) = focused.Paste is AskedPaste asked
             ? (PasteQuestion.Asked, new ItemCount(asked.Headings.Items.Count))
             : (PasteQuestion.NotAsked, ItemCount.None);
-        return new FocusPage(NodeKey.Of(focused.Item), focused.Title, focused.TitleRevision, focused.Note, focused.Writing, question, headings, branchOf(focused.Item));
+        return new FocusView(NodeKey.Of(focused.Item), focused.Title, focused.TitleRevision, focused.Note, focused.Writing, question, headings, branchOf(focused.Item));
     }
 
     private void AskAboutHeadingsIn(TextChange change, FocusedItem pasted)

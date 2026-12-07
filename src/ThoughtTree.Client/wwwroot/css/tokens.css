@@ -46,6 +46,8 @@
     --motion-short: 150ms;
     --reading-width: 40rem;
     --text-size-focus-title: 1.25rem;
+    --layer-menu: 1;
+    --layer-sheet: 2;
     --line-height-note: 1.5;
 }
 

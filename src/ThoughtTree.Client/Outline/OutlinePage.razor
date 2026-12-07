@@ -3,21 +3,22 @@
 <PageTitle>ThoughtTree</PageTitle>
 
 <div class="screen">
-    @if (this.IsFocused)
+    @switch (this.Screen.Focus)
     {
-        <FocusedThoughtPage Page="this.FocusedPage" OnAction="Act" OnFocusSelected="this.FocusSelected" OnBack="this.GoBack" />
-    }
-    else
-    {
-        <header class="top-bar">
-            <h1 class="tree-name" data-testid="@TestIds.TreeName" dir="auto">@this.Screen.TreeName.Text</h1>
-        </header>
-        <ul class="outline" role="tree" data-testid="@TestIds.Outline" aria-label="@this.Texts[OutlineTexts.Outline]" @ref="this.outline">
-            @foreach (var node in this.Screen.Nodes)
-            {
-                <OutlineLine @key="node.Key" Node="node" Level="1" OnAction="Act" OnFocusSelected="this.FocusSelected" />
-            }
-        </ul>
+        case { } focused:
+            <FocusPage View="focused" OnAction="Act" OnFocusSelected="this.FocusSelected" OnBack="this.GoBack" />
+            break;
+        case null:
+            <header class="top-bar">
+                <h1 class="tree-name" data-testid="@TestIds.TreeName" dir="auto">@this.Screen.TreeName.Text</h1>
+            </header>
+            <ul class="outline" role="tree" data-testid="@TestIds.Outline" aria-label="@this.Texts[OutlineTexts.Outline]" @ref="this.outline">
+                @foreach (var node in this.Screen.Nodes)
+                {
+                    <OutlineLine @key="node.Key" Node="node" Level="1" OnAction="Act" OnFocusSelected="this.FocusSelected" />
+                }
+            </ul>
+            break;
     }
 
     @switch (this.Screen.Mode)
@@ -39,7 +40,7 @@
                 </nav>
                 @if (this.IsMoreOpen)
                 {
-                    <div class="more-backdrop" @onclick="this.Screen.CloseMore"></div>
+                    <div class="menu-backdrop" @onclick="this.Screen.CloseMore"></div>
                     <div class="more-menu" role="menu" data-testid="@TestIds.MoreMenu" aria-label="@this.Texts[OutlineTexts.More]" @onkeydown="this.OnMenuKey">
                         @foreach (var entry in MoreEntries.All)
                         {

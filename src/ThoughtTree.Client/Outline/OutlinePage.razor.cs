@@ -23,6 +23,9 @@ public sealed partial class OutlinePage : IDisposable
     private NavigationManager Navigation { get; set; } = default!;
 
     [Inject]
+    private KeyboardFocus Keyboard { get; set; } = default!;
+
+    [Inject]
     private IBrowserPage Browser { get; set; } = default!;
 
     private bool IsMoreOpen => this.Screen.More switch
@@ -30,10 +33,6 @@ public sealed partial class OutlinePage : IDisposable
         MoreMenu.Open => true,
         MoreMenu.Closed => false,
     };
-
-    private bool IsFocused => this.Screen.Focus is not null;
-
-    private FocusPage FocusedPage => this.Screen.Focus ?? throw new InvalidOperationException("No thought is focused.");
 
     private string AriaMoreExpanded => this.IsMoreOpen ? Aria.True : Aria.False;
 
@@ -58,15 +57,17 @@ public sealed partial class OutlinePage : IDisposable
 
     private async Task FocusSelected()
     {
-        var returnScroll = this.Screen.Focus is null ? await this.Browser.ScrollOffsetOfAsync(this.outline) : ScrollOffset.Top;
-        this.Screen.FocusSelected(returnScroll);
+        this.Screen.FocusSelected(await this.ShownOutlineScrollAsync());
         if (this.Screen.Focus is { } page)
         {
             this.Navigation.NavigateTo(FocusAddress.Of(this.Navigation, page.Key));
         }
     }
 
-    private async Task GoBack() => await this.Browser.GoBackAsync();
+    private Task GoBack() => this.Browser.GoBackAsync();
+
+    private Task<ScrollOffset> ShownOutlineScrollAsync() =>
+        this.Screen.Focus is null ? this.Browser.ScrollOffsetOfAsync(this.outline) : Task.FromResult(ScrollOffset.Top);
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs changed)
     {
@@ -77,7 +78,7 @@ public sealed partial class OutlinePage : IDisposable
     private async Task Choose(MoreEntry entry)
     {
         this.Screen.Choose(entry);
-        await KeyboardFocus.MoveToAsync(this.moreButton);
+        await this.Keyboard.MoveToAsync(this.moreButton);
     }
 
     private async Task OnMenuKey(KeyboardEventArgs pressed)
@@ -92,7 +93,7 @@ public sealed partial class OutlinePage : IDisposable
                 break;
             case MenuKey.Escape:
                 this.Screen.CloseMore();
-                await KeyboardFocus.MoveToAsync(this.moreButton);
+                await this.Keyboard.MoveToAsync(this.moreButton);
                 break;
             case MenuKey.Tab:
                 this.Screen.CloseMore();
