@@ -19,7 +19,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   plain text, ready to write (D-151, D-155), and the branch below; ← Back and the device's back return to the
   selection and scroll position (D-73, D-77, D-131, D-132). Breadcrumb, tags, the 🕘 ↗ ↙ line, the ⋯ of D-166,
   "▾ Note" and the heading look of D-155 come later. A heading typed in the note becomes a thought inside, in the
-  minimal form of D-155's decision of 2026-12-07 (ADR-072). The owner looks at the thin Focus and the row's ⋯ against the
+  minimal form of D-155's decision of 2026-12-07, and pasting text with headings asks (ADR-072). The owner looks at the thin Focus and the row's ⋯ against the
   focus page and item menu sketches first (ADR-064).
 - **The full editing toolbar on small phones** (owner, 2026-12-06; D-200, card for the owner): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
