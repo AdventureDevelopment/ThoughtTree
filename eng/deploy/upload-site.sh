@@ -15,6 +15,7 @@
 # Usage: eng/deploy/upload-site.sh <resource-group> <site> <folder> <environment>
 #   <environment> is "production" for the site itself (swa deploy --env production), or a preview name such as
 #   pr12 (a staging environment).
+# In GitHub Actions, the step's output "url" is the deployed address.
 set -euo pipefail
 deploy="$(cd "$(dirname "$0")" && pwd)"
 
@@ -75,4 +76,7 @@ echo "Deployed to https://${host}"
 
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   echo "Deployed to https://${host}" >> "$GITHUB_STEP_SUMMARY"
+fi
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+  echo "url=https://${host}" >> "$GITHUB_OUTPUT"
 fi
