@@ -36,6 +36,12 @@ public static class OutlineCommands
     public static ItemCreated Create(Stamp stamp, ItemId item, Place place, Title title) =>
         new(stamp.EventId, stamp.Device, stamp.Clock, stamp.Action, item, place.Parent, place.After, title);
 
+    public static ItemCreated Create(Stamp stamp, ItemId item, Place place, Title title, Note note) =>
+        Create(stamp, item, place, title) with { Note = note };
+
+    public static ItemNoteChanged ChangeNote(Stamp stamp, ItemId item, Note note) =>
+        new(stamp.EventId, stamp.Device, stamp.Clock, stamp.Action, item, note);
+
     public static ItemTitleChanged Rename(Stamp stamp, ItemId item, Title title) =>
         new(stamp.EventId, stamp.Device, stamp.Clock, stamp.Action, item, title);
 

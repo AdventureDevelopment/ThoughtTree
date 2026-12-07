@@ -1,3 +1,4 @@
+using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Outline;
 
@@ -30,6 +31,28 @@ internal sealed class TreeInMemory
 
     public void Rename(ItemId item, Title title) =>
         this.Write(this.NewAction(), stamp => OutlineCommands.Rename(stamp, item, title));
+
+    public void ChangeNote(ItemId item, Note note) =>
+        this.Write(this.NewAction(), stamp => OutlineCommands.ChangeNote(stamp, item, note));
+
+    public void ChangeNoteAndAddInside(ItemId item, Note note, IReadOnlyList<NewThought> thoughts)
+    {
+        var action = this.NewAction();
+        this.Write(action, stamp => OutlineCommands.ChangeNote(stamp, item, note));
+        var parents = new List<ItemId> { item };
+        var lastChildren = new List<ItemId?> { null };
+        foreach (var thought in thoughts)
+        {
+            var created = this.NewItemId();
+            var place = new Place(parents[thought.Depth], lastChildren[thought.Depth]);
+            this.Write(action, stamp => OutlineCommands.Create(stamp, created, place, thought.Title.ToTitle(), thought.Note.ToNote()));
+            lastChildren[thought.Depth] = created;
+            parents.RemoveRange(thought.Depth + 1, parents.Count - thought.Depth - 1);
+            lastChildren.RemoveRange(thought.Depth + 1, lastChildren.Count - thought.Depth - 1);
+            parents.Add(created);
+            lastChildren.Add(null);
+        }
+    }
 
     public ItemMoved Move(ItemId item, Place place) =>
         this.Write(this.NewAction(), stamp => OutlineCommands.Move(stamp, item, place));
