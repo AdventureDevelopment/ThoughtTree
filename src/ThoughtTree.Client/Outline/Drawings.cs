@@ -1,0 +1,24 @@
+namespace ThoughtTree.Client.Outline;
+
+public static class Drawings
+{
+    public const string Plus = "M12 5v14M5 12h14";
+
+    public const string Outdent = "M5 5v14M19 12H9M13 8l-4 4 4 4";
+
+    public const string Indent = "M19 5v14M5 12h10M11 8l4 4-4 4";
+
+    public const string MoveUp = "M12 19V5M6 11l6-6 6 6";
+
+    public const string MoveDown = "M12 5v14M6 13l6 6 6-6";
+
+    public const string Done = "M5 12.5l4.5 4.5L19 7.5";
+
+    public const string More = "M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0";
+
+    public const string CollapsedMark = "M4 2l11 7-11 7z";
+
+    public const string ExpandedMark = "M2 4h14l-7 11z";
+
+    public const string Dot = "M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0";
+}

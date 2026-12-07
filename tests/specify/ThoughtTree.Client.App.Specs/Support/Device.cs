@@ -117,7 +117,7 @@ public sealed partial class Device
 
     public Device Open() => this.Do(this.screen.Open);
 
-    public Device PressEnterOnLine() => this.Do(this.screen.PressEnterOnLine);
+    public Device PressEnter() => this.Do(this.screen.PressEnter);
 
     public Device ReleaseEnter() => this.Do(this.screen.ReleaseEnter);
 

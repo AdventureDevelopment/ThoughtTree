@@ -9,7 +9,7 @@ public sealed partial class Phone
     private const string AriaExpanded = "aria-expanded";
     private const double MinimumTapArea = 24;
 
-    public async Task TapArrowOfAsync(string title) => await this.OwnNode(title).GetByTestId(TestIds.BranchArrow).TapAsync();
+    public async Task TapArrowOfAsync(string title) => await this.OwnNode(title).GetByTestId(TestIds.MarkArrow).TapAsync();
 
     public async Task TapThroughAsync(string title) => await this.TitleLocator(title).TapAsync(new() { Force = true });
 
@@ -22,8 +22,8 @@ public sealed partial class Phone
 
     public async Task ShouldShowDotAndNoArrowAsync(string title)
     {
-        await Assertions.Expect(this.OwnNode(title).GetByTestId(TestIds.BranchDot)).ToBeVisibleAsync();
-        await Assertions.Expect(this.OwnNode(title).GetByTestId(TestIds.BranchArrow)).ToHaveCountAsync(0);
+        await Assertions.Expect(this.OwnNode(title).GetByTestId(TestIds.MarkDot)).ToBeVisibleAsync();
+        await Assertions.Expect(this.OwnNode(title).GetByTestId(TestIds.MarkArrow)).ToHaveCountAsync(0);
     }
 
     public async Task ShouldShowMarksOfOneSizeAsync(params string[] titles)
@@ -45,7 +45,7 @@ public sealed partial class Phone
 
     public async Task ShouldOfferArrowTapAreaOverTheFullRowAsync(string title)
     {
-        await Assertions.Expect(this.OwnNode(title).GetByTestId(TestIds.BranchArrow)).ToBeVisibleAsync();
+        await Assertions.Expect(this.OwnNode(title).GetByTestId(TestIds.MarkArrow)).ToBeVisibleAsync();
         var column = await this.MarkColumnAsync(title);
         column.Width.ShouldBeGreaterThanOrEqualTo(MinimumTapArea);
         column.Height.ShouldBeGreaterThanOrEqualTo(MinimumTapArea);
@@ -54,7 +54,7 @@ public sealed partial class Phone
 
     public async Task ShouldStartChildMarkUnderParentTitleAsync(string parent, string child)
     {
-        var place = await this.page.EvaluateAsync<ChildMarkPlace>(OutlinePageScripts.ChildMarkUnderParentTitle, new { ids = PageIds, mark = TestIds.BranchMark, parent, child });
+        var place = await this.page.EvaluateAsync<ChildMarkPlace>(OutlinePageScripts.ChildMarkUnderParentTitle, new { ids = PageIds, mark = TestIds.Mark, parent, child });
         place.MarkStart.ShouldBe(place.TextStart, 1);
     }
 
@@ -67,8 +67,8 @@ public sealed partial class Phone
     public async Task ShouldShowMoreEntriesWithMarksLikeTheLineAsync(string title)
     {
         var lineMark = await this.Mark(title).BoundingBoxAsync() ?? throw new InvalidOperationException($"The line '{title}' shows no mark.");
-        var entryMarks = this.page.GetByTestId(TestIds.MoreMenu).GetByTestId(TestIds.BranchMark);
-        await Assertions.Expect(entryMarks).ToHaveCountAsync(OutlineScreen.MoreEntries.Count);
+        var entryMarks = this.page.GetByTestId(TestIds.MoreMenu).GetByTestId(TestIds.Mark);
+        await Assertions.Expect(entryMarks).ToHaveCountAsync(MoreEntries.All.Count);
         foreach (var entryMark in await entryMarks.AllAsync())
         {
             var box = await entryMark.BoundingBoxAsync() ?? throw new InvalidOperationException("A More entry shows no mark.");
@@ -97,17 +97,17 @@ public sealed partial class Phone
         await Assertions.Expect(this.OwnNode(title).GetByTestId(TestIds.InsideCount)).ToHaveCountAsync(0);
 
     public async Task ShouldAnnounceCollapsedAsync(string title) =>
-        await Assertions.Expect(this.Line(title)).ToHaveAttributeAsync(AriaExpanded, "false");
+        await Assertions.Expect(this.Line(title)).ToHaveAttributeAsync(AriaExpanded, Aria.False);
 
     public async Task ShouldAnnounceExpandedAsync(string title) =>
-        await Assertions.Expect(this.Line(title)).ToHaveAttributeAsync(AriaExpanded, "true");
+        await Assertions.Expect(this.Line(title)).ToHaveAttributeAsync(AriaExpanded, Aria.True);
 
     public async Task ShouldFocusMenuEntryAsync(string textKey) => await Assertions.Expect(this.MenuEntry(textKey)).ToBeFocusedAsync();
 
     public async Task ShouldShowMoreClosedAsync()
     {
         await Assertions.Expect(this.page.GetByRole(AriaRole.Menu)).ToHaveCountAsync(0);
-        await Assertions.Expect(this.page.GetByTestId(TestIds.More)).ToHaveAttributeAsync(AriaExpanded, "false");
+        await Assertions.Expect(this.page.GetByTestId(TestIds.More)).ToHaveAttributeAsync(AriaExpanded, Aria.False);
     }
 
     public async Task ShouldShowMoreInTheBarsColourWithAStrongBorderAsync()
@@ -124,7 +124,7 @@ public sealed partial class Phone
     public async Task ShouldShowMorePressedAsync()
     {
         var more = this.page.GetByTestId(TestIds.More);
-        await Assertions.Expect(more).ToHaveAttributeAsync(AriaExpanded, "true");
+        await Assertions.Expect(more).ToHaveAttributeAsync(AriaExpanded, Aria.True);
         var look = await more.EvaluateAsync<MoreButtonLook>(OutlinePageScripts.MoreButtonLook);
         look.Background.ShouldBe(look.Selection);
     }
@@ -159,7 +159,7 @@ public sealed partial class Phone
     private async Task<MarkColumn> MarkColumnAsync(string title) =>
         await this.OwnNode(title).EvaluateAsync<MarkColumn>(OutlinePageScripts.MarkColumn);
 
-    private ILocator Mark(string title) => this.OwnNode(title).GetByTestId(TestIds.BranchMark);
+    private ILocator Mark(string title) => this.OwnNode(title).GetByTestId(TestIds.Mark);
 
     private ILocator MenuEntry(string textKey) =>
         this.page.GetByRole(AriaRole.Menu).GetByRole(AriaRole.Menuitem, new() { Name = Texts.Of(textKey), Exact = true });

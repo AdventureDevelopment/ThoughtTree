@@ -6,7 +6,7 @@
         case NodeState.Plain:
         case NodeState.Selected:
             <FocusKeepingNode class="@this.NodeClass" data-testid="@TestIds.Node" OnClick="this.Tap">
-                <BranchArrow Branch="this.Node.Branch" OnToggle="this.Toggle" />
+                <NodeMark Mark="this.Node.Mark" OnToggle="this.Toggle" />
                 <span class="node-title" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto">
                     @if (this.IsUntitled)
                     {
@@ -25,7 +25,7 @@
             break;
         case NodeState.Editing:
             <div class="@this.NodeClass" data-testid="@TestIds.Node">
-                <BranchArrow Branch="this.Node.Branch" OnToggle="this.Toggle" />
+                <NodeMark Mark="this.Node.Mark" OnToggle="this.Toggle" />
                 <div class="title-field" data-draft="@this.Node.Title.Text">
                     <textarea class="title-input" rows="1" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
                               value="@this.Node.Title.Text" @ref="this.titleInput"
@@ -34,9 +34,9 @@
             </div>
             break;
     }
-    @if (this.HasChildren)
+    @if (this.ShowsChildren)
     {
-        <ul class="@this.BranchClass" role="group">
+        <ul class="@this.ChildListClass" role="group">
             @foreach (var child in this.Node.Children)
             {
                 <OutlineLine @key="child.Key" Node="child" Level="this.ChildLevel" OnAction="this.OnAction" />

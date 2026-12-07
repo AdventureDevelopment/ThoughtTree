@@ -164,8 +164,8 @@ internal static class OutlinePageScripts
         """;
 
     public const string SymbolOfEndButton = """
-        ({ bar, symbolId }) => {
-            const symbol = document.querySelector(`[data-testid="${bar}"]`).lastElementChild.querySelector(`[data-testid="${symbolId}"]`);
+        ({ bar, iconId }) => {
+            const symbol = document.querySelector(`[data-testid="${bar}"]`).lastElementChild.querySelector(`[data-testid="${iconId}"]`);
             const box = symbol.getBoundingClientRect();
             const drawing = symbol.viewBox?.baseVal;
             return {
@@ -178,8 +178,8 @@ internal static class OutlinePageScripts
         """;
 
     public const string IconsOfBar = """
-        ({ bar, symbolId }) => [...document.querySelectorAll(`[data-testid="${bar}"] button`)].map(button => {
-            const symbol = button.querySelector(`svg[data-testid="${symbolId}"]`);
+        ({ bar, iconId }) => [...document.querySelectorAll(`[data-testid="${bar}"] button`)].map(button => {
+            const symbol = button.querySelector(`svg[data-testid="${iconId}"]`);
             if (!symbol) {
                 return { isIcon: false, width: 0, height: 0, stroke: 0, middle: 0, tokenSize: 0, tokenStroke: 0 };
             }
@@ -217,7 +217,7 @@ internal static class OutlinePageScripts
         """;
 
     public const string IconColoursOfBar = """
-        ({ bar, part, symbolId, colourToken }) => {
+        ({ bar, part, iconId, colourToken }) => {
             const shown = document.querySelector(`[data-testid="${bar}"]`);
             const drawn = document.querySelector(`[data-testid="${part}"]`);
             const channels = colour => colour.match(/[\d.]+/g).slice(0, 3).map(Number);
@@ -229,7 +229,7 @@ internal static class OutlinePageScripts
             return {
                 token,
                 bar: channels(getComputedStyle(shown).backgroundColor),
-                icons: [...drawn.querySelectorAll(`svg[data-testid="${symbolId}"]`)].map(symbol => channels(getComputedStyle(symbol).stroke)),
+                icons: [...drawn.querySelectorAll(`svg[data-testid="${iconId}"]`)].map(symbol => channels(getComputedStyle(symbol).stroke)),
             };
         }
         """;

@@ -86,7 +86,7 @@ public sealed partial class Phone
 
     public async Task EveryBarIconShouldHaveTheTokenSizeAndLineWeightOnOneMiddleAsync(string bar)
     {
-        var icons = await this.page.EvaluateAsync<BarIcon[]>(OutlinePageScripts.IconsOfBar, new { bar, symbolId = TestIds.BarSymbol });
+        var icons = await this.page.EvaluateAsync<BarIcon[]>(OutlinePageScripts.IconsOfBar, new { bar, iconId = TestIds.BarIcon });
         icons.ShouldNotBeEmpty();
         icons.ShouldAllBe(icon => icon.IsIcon);
         icons.ShouldAllBe(icon => Math.Abs(icon.Width - icon.TokenSize) < SubPixel && Math.Abs(icon.Height - icon.TokenSize) < SubPixel);
@@ -105,7 +105,7 @@ public sealed partial class Phone
     {
         var colours = await this.page.EvaluateAsync<IconColours>(
             OutlinePageScripts.IconColoursOfBar,
-            new { bar, part, symbolId = TestIds.BarSymbol, colourToken });
+            new { bar, part, iconId = TestIds.BarIcon, colourToken });
         colours.Icons.ShouldNotBeEmpty();
         colours.Icons.ShouldAllBe(icon => icon.SequenceEqual(colours.Token));
         Contrast.Between(colours.Token, colours.Bar).ShouldBeGreaterThanOrEqualTo(NonTextContrast);
@@ -131,7 +131,7 @@ public sealed partial class Phone
         await this.page.EvaluateAsync<double>(OutlinePageScripts.StemOfText, TestIds.ItemTitle);
 
     private async Task<JsonElement> AddHereSymbolAsync() =>
-        await this.page.EvaluateAsync<JsonElement>(OutlinePageScripts.SymbolOfEndButton, new { bar = TestIds.BottomBar, symbolId = TestIds.BarSymbol });
+        await this.page.EvaluateAsync<JsonElement>(OutlinePageScripts.SymbolOfEndButton, new { bar = TestIds.BottomBar, iconId = TestIds.BarIcon });
 
     private async Task<List<JsonElement>> SlotsOfAsync(string bar) =>
         [.. (await this.page.EvaluateAsync<JsonElement>(OutlinePageScripts.SlotsOfBar, bar)).EnumerateArray()];

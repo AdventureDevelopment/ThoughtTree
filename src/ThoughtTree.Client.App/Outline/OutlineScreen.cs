@@ -10,7 +10,8 @@ public sealed class OutlineScreen
     private EditedLine? edited;
     private ItemId? enterPressedOn;
     private FieldExit nextFieldExit = FieldExit.EndsEditing;
-    private ImmutableHashSet<ItemId> collapsed = [];
+    private CollapsedItems collapsed = CollapsedItems.None;
+    private MoreMenuState more = MoreMenuState.Closed;
 
     public OutlineScreen(TimeProvider time, IIdGenerator ids, TutorialTree tutorial)
     {
@@ -18,11 +19,9 @@ public sealed class OutlineScreen
         this.tree.CreateAll(tutorial);
     }
 
-    public static IReadOnlyList<MoreEntry> MoreEntries { get; } = Enum.GetValues<MoreEntry>();
+    public MoreMenu More => this.more.Menu;
 
-    public MoreMenu More { get; private set; } = MoreMenu.Closed;
-
-    public MoreEntry FocusedMoreEntry { get; private set; }
+    public MoreEntry? HighlightedMoreEntry => this.more.Highlighted;
 
     public TreeName TreeName => TreeName.From(this.tree.Tree.Name);
 
@@ -32,7 +31,7 @@ public sealed class OutlineScreen
 
     public NodeKey? FocusedNode => this.edited?.Key ?? (this.selected is { } item ? KeyOf(item) : null);
 
-    public NodeKey? TabStop => this.FocusedNode ?? (this.VisibleOrder() is [var first, ..] ? KeyOf(first) : null);
+    public NodeKey? TabStop => this.FocusedNode ?? (this.tree.Tree.TopLevelOrder is [var first, ..] ? KeyOf(first) : null);
 
     public void Tap(NodeKey node)
     {
@@ -42,7 +41,7 @@ public sealed class OutlineScreen
         }
 
         this.SaveEditedLine();
-        var item = ItemOf(node);
+        var item = this.ItemOf(node);
         if (this.selected == item)
         {
             this.Open();
@@ -55,14 +54,14 @@ public sealed class OutlineScreen
 
     public void Open()
     {
-        if (this.edited is null && this.selected is { } item)
+        if (this.SelectedWhileBrowsing() is { } item)
         {
             var title = TitleText.From(this.tree.Tree.Get(item).Title);
             this.edited = new ExistingLine(item, title, title, []);
         }
     }
 
-    public void PressEnterOnLine() => this.enterPressedOn = this.edited is null ? this.selected : null;
+    public void PressEnter() => this.enterPressedOn = this.SelectedWhileBrowsing();
 
     public void ReleaseEnter()
     {
@@ -84,73 +83,68 @@ public sealed class OutlineScreen
 
     public void CollapseOrSelectParent()
     {
-        if (this.edited is null && this.selected is { } item && this.BranchOf(item) is NodeBranch.Expanded)
+        if (this.SelectedWhileBrowsing() is not { } item)
         {
-            this.Collapse(item);
             return;
         }
 
-        this.SelectInOrder(_ => this.selected is { } child ? this.tree.Tree.ParentOf(child) : null);
+        switch (this.MarkOf(item))
+        {
+            case Mark.Expanded:
+                this.Collapse(item);
+                break;
+            case Mark.Dot or Mark.Collapsed:
+                this.Select(this.tree.Tree.ParentOf(item));
+                break;
+        }
     }
 
     public void ExpandOrSelectFirstChild()
     {
-        if (this.edited is null && this.selected is { } item && this.BranchOf(item) is NodeBranch.Collapsed)
+        if (this.SelectedWhileBrowsing() is not { } item)
         {
-            this.Expand(item);
             return;
         }
 
-        this.SelectInOrder(_ => this.selected is { } parent && this.tree.Tree.ChildrenOf(parent) is [var first, ..] ? first : null);
+        switch (this.MarkOf(item))
+        {
+            case Mark.Collapsed:
+                this.collapsed = this.collapsed.Expand(item);
+                break;
+            case Mark.Dot or Mark.Expanded:
+                this.Select(this.tree.Tree.ChildrenOf(item) is [var first, ..] ? first : null);
+                break;
+        }
     }
 
     public void Toggle(NodeKey node)
     {
-        var item = this.ItemAt(node);
+        var item = this.ItemOf(node);
         this.SaveEditedLine();
-        switch (this.BranchOf(item))
+        switch (this.MarkOf(item))
         {
-            case NodeBranch.Expanded:
+            case Mark.Expanded:
                 this.Collapse(item);
                 break;
-            case NodeBranch.Collapsed:
-                this.Expand(item);
+            case Mark.Collapsed:
+                this.collapsed = this.collapsed.Expand(item);
                 break;
-            case NodeBranch.None:
+            case Mark.Dot:
                 break;
         }
-    }
-
-    private void CollapseAll()
-    {
-        this.SaveEditedLine();
-        foreach (var item in this.tree.Tree.VisibleOutline().Select(entry => entry.Item.Id))
-        {
-            if (this.BranchOf(item) is NodeBranch.Expanded)
-            {
-                this.Collapse(item);
-            }
-        }
-    }
-
-    private void ExpandAll()
-    {
-        this.SaveEditedLine();
-        this.collapsed = [];
     }
 
     public void OpenMore()
     {
         this.SaveEditedLine();
-        this.More = MoreMenu.Open;
-        this.FocusedMoreEntry = MoreEntries[0];
+        this.more = MoreMenuState.Opened;
     }
 
-    public void CloseMore() => this.More = MoreMenu.Closed;
+    public void CloseMore() => this.more = MoreMenuState.Closed;
 
-    public void FocusNextMoreEntry() => this.FocusMoreEntryAt(1);
+    public void HighlightNextMoreEntry() => this.more = this.more.Next();
 
-    public void FocusPreviousMoreEntry() => this.FocusMoreEntryAt(-1);
+    public void HighlightPreviousMoreEntry() => this.more = this.more.Previous();
 
     public void Choose(MoreEntry entry)
     {
@@ -169,10 +163,7 @@ public sealed class OutlineScreen
     public void AddHere()
     {
         this.SaveEditedLine();
-        var place = this.selected is { } item && this.BranchOf(item) is NodeBranch.Collapsed
-            ? OutlineCommands.Below(this.tree.Tree, item)
-            : OutlineCommands.AddHere(this.tree.Tree, this.selected);
-        this.edited = this.NewLineAt(place);
+        this.edited = this.NewLineAt(AddHerePlace.Of(this.tree.Tree, this.selected, this.collapsed));
     }
 
     public void Type(TitleText draft)
@@ -269,8 +260,6 @@ public sealed class OutlineScreen
 
     private static ItemId? At(List<ItemId> order, int index) => index >= 0 && index < order.Count ? order[index] : null;
 
-    private static ItemId ItemOf(NodeKey node) => new(node.Value);
-
     private void MoveEditedLine(Place.Move move)
     {
         if (this.edited is not { } line || this.PlaceAfter(line, move) is not { } place)
@@ -278,11 +267,7 @@ public sealed class OutlineScreen
             return;
         }
 
-        if (place.Parent is { } parent)
-        {
-            this.Expand(parent);
-        }
-
+        this.KeepVisible(place);
         switch (line)
         {
             case NewLine newLine:
@@ -292,6 +277,14 @@ public sealed class OutlineScreen
                 var before = existing.PlaceIn(this.tree.Tree);
                 this.edited = existing.After(new MadeMove(this.tree.Move(existing.Item, place), before));
                 break;
+        }
+    }
+
+    private void KeepVisible(Place place)
+    {
+        if (place.Parent is { } parent)
+        {
+            this.collapsed = this.collapsed.Expand(parent);
         }
     }
 
@@ -319,46 +312,58 @@ public sealed class OutlineScreen
         }
     }
 
-    private void SelectInOrder(Func<List<ItemId>, ItemId?> choose)
+    private ItemId? SelectedWhileBrowsing() => this.edited is null ? this.selected : null;
+
+    private void Select(ItemId? item)
     {
-        if (this.edited is null && choose(this.VisibleOrder()) is { } item)
+        if (this.edited is null && item is not null)
         {
             this.selected = item;
         }
     }
 
-    private List<ItemId> VisibleOrder() => AllNodes(this.Nodes).Select(node => ItemOf(node.Key)).ToList();
+    private void SelectInOrder(Func<List<ItemId>, ItemId?> choose) => this.Select(choose(this.VisibleOrder()));
 
-    private static IEnumerable<OutlineNode> AllNodes(IReadOnlyList<OutlineNode> nodes) =>
-        nodes.SelectMany(node => AllNodes(node.Children).Prepend(node));
+    private List<ItemId> VisibleOrder() => this.VisibleUnder(null).ToList();
 
-    private NodeBranch BranchOf(ItemId item)
+    private IEnumerable<ItemId> VisibleUnder(ItemId? parent) =>
+        this.tree.Tree.ChildrenOf(parent).SelectMany(child => this.ShownChildrenOf(child).Prepend(child));
+
+    private IEnumerable<ItemId> ShownChildrenOf(ItemId item) => this.collapsed.ExpansionOf(item) switch
     {
-        if (this.tree.Tree.ChildrenOf(item).Count == 0)
-        {
-            return NodeBranch.None;
-        }
+        Expansion.Expanded => this.VisibleUnder(item),
+        Expansion.Collapsed => [],
+    };
 
-        return this.collapsed.Contains(item) ? NodeBranch.Collapsed : NodeBranch.Expanded;
-    }
+    private Mark MarkOf(ItemId item) => this.collapsed.MarkOf(this.tree.Tree, item);
 
     private void Collapse(ItemId item)
     {
-        this.collapsed = this.collapsed.Add(item);
+        this.collapsed = this.collapsed.Collapse(item);
         if (this.selected is { } selection && this.IsInside(selection, item))
         {
             this.selected = item;
         }
     }
 
-    private void FocusMoreEntryAt(int step)
+    private void CollapseAll()
     {
-        var count = MoreEntries.Count;
-        var index = MoreEntries.ToList().IndexOf(this.FocusedMoreEntry);
-        this.FocusedMoreEntry = MoreEntries[(index + step + count) % count];
+        this.SaveEditedLine();
+        var withChildren = this.tree.Tree.VisibleOutline().Select(entry => entry.Item.Id).Where(item => this.tree.Tree.ChildrenOf(item).Count > 0);
+        this.collapsed = this.collapsed.CollapseAll(withChildren);
+        if (this.selected is { } selection)
+        {
+            this.selected = this.TopLevelItemOf(selection);
+        }
     }
 
-    private void Expand(ItemId item) => this.collapsed = this.collapsed.Remove(item);
+    private void ExpandAll()
+    {
+        this.SaveEditedLine();
+        this.collapsed = CollapsedItems.None;
+    }
+
+    private ItemId TopLevelItemOf(ItemId item) => this.tree.Tree.ParentOf(item) is { } parent ? this.TopLevelItemOf(parent) : item;
 
     private bool IsInside(ItemId item, ItemId ancestor)
     {
@@ -373,7 +378,7 @@ public sealed class OutlineScreen
         return false;
     }
 
-    private ItemId ItemAt(NodeKey node) => this.edited is { } line && line.Key == node ? line.Item : ItemOf(node);
+    private ItemId ItemOf(NodeKey node) => this.edited is { } line && line.Key == node ? line.Item : new(node.Value);
 
     private bool ShowsSelected(ItemId item) => this.edited is null && this.selected == item;
 
@@ -397,27 +402,27 @@ public sealed class OutlineScreen
 
     private OutlineNode NodeOf(Item item)
     {
-        var branch = this.BranchOf(item.Id);
         var inside = new ItemCount(this.tree.Tree.ChildrenOf(item.Id).Count);
-        IReadOnlyList<OutlineNode> children = branch switch
+        var expansion = this.collapsed.ExpansionOf(item.Id);
+        IReadOnlyList<OutlineNode> children = Marks.Of(inside, expansion) switch
         {
-            NodeBranch.Collapsed => [],
-            NodeBranch.None or NodeBranch.Expanded => this.NodesUnder(item.Id),
+            Mark.Collapsed => [],
+            Mark.Dot or Mark.Expanded => this.NodesUnder(item.Id),
         };
         if (this.edited is ExistingLine line && line.Item == item.Id)
         {
-            return new OutlineNode(line.Key, line.Draft, NodeState.Editing, branch, inside, children);
+            return new OutlineNode(line.Key, line.Draft, NodeState.Editing, inside, expansion, children);
         }
 
         var state = this.ShowsSelected(item.Id) ? NodeState.Selected : NodeState.Plain;
-        return new OutlineNode(KeyOf(item.Id), TitleText.From(item.Title), state, branch, inside, children);
+        return new OutlineNode(KeyOf(item.Id), TitleText.From(item.Title), state, inside, expansion, children);
     }
 
     private void AddNewLineIfPlacedAt(List<OutlineNode> nodes, Place place)
     {
         if (this.edited is NewLine line && line.Place == place)
         {
-            nodes.Add(new OutlineNode(line.Key, line.Draft, NodeState.Editing, NodeBranch.None, default, []));
+            nodes.Add(new OutlineNode(line.Key, line.Draft, NodeState.Editing, ItemCount.None, Expansion.Expanded, []));
         }
     }
 

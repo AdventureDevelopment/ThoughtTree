@@ -6,7 +6,7 @@ public static class TestIds
 
     public const string EditingToolbar = "editing-toolbar";
 
-    public const string BarSymbol = "bar-symbol";
+    public const string BarIcon = "bar-icon";
 
     public const string BarLabel = "bar-label";
 
@@ -20,11 +20,11 @@ public static class TestIds
 
     public const string ItemTitle = "item-title";
 
-    public const string BranchArrow = "branch-arrow";
+    public const string MarkArrow = "mark-arrow";
 
-    public const string BranchDot = "branch-dot";
+    public const string MarkDot = "mark-dot";
 
-    public const string BranchMark = "branch-mark";
+    public const string Mark = "mark";
 
     public const string InsideCount = "inside-count";
 

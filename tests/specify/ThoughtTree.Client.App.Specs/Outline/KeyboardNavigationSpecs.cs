@@ -110,7 +110,7 @@ public sealed class KeyboardNavigationSpecs
             .x(() => device.Write("Ideas", "Reading").Tap("Ideas").Tap("Reading"));
 
         "When the user presses Enter on the selected line and lets it go"
-            .x(() => device.PressEnterOnLine().ReleaseEnter());
+            .x(() => device.PressEnter().ReleaseEnter());
 
         "Then the title of 'Reading' is being edited and no new line was added"
             .x(() => device.Outline.ShouldBe("- Ideas\n- Reading|"));
@@ -276,7 +276,7 @@ public sealed class KeyboardNavigationSpecs
         var device = new Device();
 
         "Given 'Ideas' with the child 'Draft', collapsed and selected"
-            .x(() => device.Write("Ideas", "  Draft").Tap("Ideas").ToggleArrowOf("Ideas"));
+            .x(() => device.Write("Ideas", "  Draft").Tap("Ideas").TapArrowOf("Ideas"));
 
         "When the user goes right"
             .x(() => device.Right());
@@ -295,7 +295,7 @@ public sealed class KeyboardNavigationSpecs
         var device = new Device();
 
         "Given 'Ideas' with the child 'Draft', collapsed and selected, and 'Reading' below"
-            .x(() => device.Write("Ideas", "  Draft", "Reading").Tap("Ideas").ToggleArrowOf("Ideas"));
+            .x(() => device.Write("Ideas", "  Draft", "Reading").Tap("Ideas").TapArrowOf("Ideas"));
 
         "When the user goes down"
             .x(() => device.Down());

@@ -6,6 +6,7 @@ namespace ThoughtTree.Client.Outline;
 
 public sealed partial class MoreMenuEntry
 {
+    private readonly KeyboardFocus keyboardFocus = new();
     private ElementReference entryElement;
 
     [Parameter]
@@ -27,23 +28,21 @@ public sealed partial class MoreMenuEntry
         MoreEntry.ExpandAll => OutlineTexts.ExpandAll,
     };
 
-    private string MarkClass => this.Entry switch
+    private Mark Mark => this.Entry switch
     {
-        MoreEntry.CollapseAll => BranchMarks.ClosedClass,
-        MoreEntry.ExpandAll => BranchMarks.OpenClass,
-    };
-
-    private string MarkPath => this.Entry switch
-    {
-        MoreEntry.CollapseAll => BranchMarks.ClosedPath,
-        MoreEntry.ExpandAll => BranchMarks.OpenPath,
+        MoreEntry.CollapseAll => Mark.Collapsed,
+        MoreEntry.ExpandAll => Mark.Expanded,
     };
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (this.Screen.FocusedMoreEntry == this.Entry)
+        if (this.Screen.HighlightedMoreEntry == this.Entry)
         {
-            await this.entryElement.FocusAsync();
+            await this.keyboardFocus.KeepOnAsync(this.entryElement);
+        }
+        else
+        {
+            this.keyboardFocus.Release();
         }
     }
 }
