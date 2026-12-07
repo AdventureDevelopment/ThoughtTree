@@ -93,7 +93,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_197_D_201_The_lesson_Shape_thoughts_while_writing_says_that_left_collapses_an_expanded_thought()
+    public void D_197_D_201_The_lesson_Shape_thoughts_while_writing_says_that_left_collapses_and_right_expands_a_thought()
     {
         Phone phone = default!;
 
@@ -103,10 +103,13 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
 
         "Then the lesson 'Shape thoughts while writing' says that the left arrow collapses an expanded thought"
             .x(async () => await phone.ShouldShowItemAsync("← collapses an expanded thought"));
+
+        "And it says that the right arrow expands a collapsed thought"
+            .x(async () => await phone.ShouldShowItemAsync("→ expands a collapsed one"));
     }
 
     [Scenario]
-    public void D_197_D_201_The_lesson_Shape_thoughts_while_writing_on_a_German_phone_says_that_tapping_the_arrow_expands_a_thought()
+    public void D_197_D_201_The_lesson_Shape_thoughts_while_writing_on_a_German_phone_says_that_tapping_the_arrows_expands_and_collapses_a_thought()
     {
         Phone phone = default!;
 
@@ -114,8 +117,11 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
             .x(async () => phone = await Phone.OpenAsync(browser, Locales.German))
             .Teardown(async () => await phone.CloseAsync());
 
-        "Then the lesson 'Shape thoughts while writing' says that tapping the arrow expands a thought"
+        "Then the lesson 'Shape thoughts while writing' says that tapping the closed arrow expands a thought"
             .x(async () => await phone.ShouldShowItemAsync("Tippe auf ▶︎, um einen Gedanken aufzuklappen"));
+
+        "And it says that tapping the open arrow collapses it again"
+            .x(async () => await phone.ShouldShowItemAsync("Tippe auf ▽︎, um ihn wieder zuzuklappen"));
     }
 
     [Scenario]
