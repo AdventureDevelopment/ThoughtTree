@@ -13,28 +13,28 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Lesson 3 as a tree** (owner, 2026-12-07; D-197; its own pull request, in parallel with "Notes: Focus with its
   note"; changes UI specs on `main` that check the tutorial's lines, owner's approval, ADR-035): restructure lesson 3 with notes and Focus in it, as D-197's
   decision of 2026-12-07 says; the owner approves the outline and its wording (D-160, D-161). The Notes items add
-  their lines to it. Open with it: the German lines (D-161). With it, the Welcome's and lesson 3's lines change from "line" to "thought" and from open and close to Expand and Collapse (D-197's decisions of 2026-12-07).
+  their lines to it. Open with it: the German lines (D-161). With it, the Welcome and lesson 3 take D-197's wording decisions of 2026-12-07.
 - **Notes: Focus with its note** (owner, 2026-12-07; notes come before "Slice 2: keep the tree on the device (local
-  store)"; tried against growth with ease, decision 7 in `docs/architecture.md` section 9): the ⋯ on the selected row opens the item menu with Focus as its
-  only entry (D-167, D-53, D-58); Focus shows the title as an editable heading (D-77, D-100), the note in full as
+  store)"; tried against growth with ease, decision 7 in `docs/architecture.md` section 9): the row's ⋯ with Focus only (D-167's decision of 2026-12-07); Focus shows the title as an editable heading (D-77, D-100), the note in full as
   plain text, ready to write (D-151, D-155), and the branch below; ← Back and the device's back return to the
   selection and scroll position (D-73, D-77, D-131, D-132). Breadcrumb, tags, the 🕘 ↗ ↙ line, the ⋯ of D-166,
   "▾ Note" and the heading look of D-155 come later. The owner looks at the thin Focus and the row's ⋯ against the
   focus page and item menu sketches first (ADR-064).
+- **The full editing toolbar on small phones** (owner, 2026-12-06; D-200, card for the owner): D-54's nine slots
+  left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
+  before ↩ ↪ `##` `@@` fill their slots.
+- **Wording after D-151** (found planning the Notes slice, 2026-12-07): D-10, D-56, D-60, D-63, D-72, D-77, D-78,
+  D-121 and D-132 in `docs/ux-concept.md` still name "Open" and the detail page that D-151 replaced; bring their wording in line with D-151 (owner review, ADR-035).
 - **Notes: `##` moves the rest into the note** (owner, 2026-12-07; D-11, D-78, D-200): the split when editing the
   title ends, appended on a new line to an existing note, with the confirmation of D-78 (its "Open" button: see
   "Wording after D-151"); the `##` slot of the editing toolbar. The confirmation is the app's first message: a sketch first
-  (ADR-064, D-99, D-160). Needs "The full editing toolbar on small phones" decided before `##` fills its slot. Without Undo (owner, 2026-12-07); the split writes the title and the note as one action, so the later quick undo reverts it in one step (ADR-059, ADR-067).
+  (ADR-064, D-99, D-160). Needs "The full editing toolbar on small phones" decided before `##` fills its slot. Without Undo (D-78's decision of 2026-12-07).
 - **Notes: the note's first line under the title** (owner, 2026-12-07; D-42): the outline shows the first line of a
   note, muted, under the title.
 - **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think
   through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`).
 - **Headings typed in a note** (owner, 2026-12-07): the open point of D-155's decision of 2026-12-07, before notes
   get Markdown or "Slice 2: keep the tree on the device (local store)" keeps them.
-- **The `\##` escape in titles** (owner, 2026-12-07): the open point of D-11's decision of 2026-12-07.
-- **Wording after D-151** (found planning the Notes slice, 2026-12-07): D-10, D-56, D-60, D-63, D-72, D-77, D-78,
-  D-121 and D-132 in `docs/ux-concept.md` still name "Open" and the detail page that D-151 replaced, and D-155 calls
-  ADR-072 Proposed (it is Accepted); bring their wording in line with D-151 (owner review, ADR-035).
 - **Build capture: 📥 and the inbox** (owner, 2026-12-07: after "Sketch the path from capture to details", before "Slice 2: keep the
   tree on the device (local store)"): 📥 and the inbox (D-1, D-4, D-52, ADR-066), split off "The rest of the outline
   screen"; what the deeper look decides comes with it.
@@ -58,9 +58,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   ← and → swap for expanding, collapsing and moving to parent or child (ADR-033).
 - **Check the More popover outdoors** (owner, 2026-12-06): look at the More popover (P5, D-201) in bright daylight;
   if its edge is too weak, fall back to variant P2, a soft shadow in addition to the border (D-201, "Not chosen").
-- **The full editing toolbar on small phones** (owner, 2026-12-06; D-200, card for the owner): D-54's nine slots
-  left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
-  before ↩ ↪ `##` `@@` fill their slots.
 - **Slice 3: encrypt local data** (owner, 2026-12-05): steps 3 and 4 of decision 7; needs the payload wrapper of
   step 2a ("Rest of foundation step 2a") and the padding of step 3 named there.
 - **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
@@ -123,6 +120,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   item menu (D-53, D-58) beyond Focus ("Notes: Focus with its note"), dragging
   (D-88, D-89), the hand setting (D-52); the keyboard path for moving a line once
   the owner decides it (open question 21 in `docs/ux-concept.md`, deferred 2026-12-05).
+- **The `\##` escape in titles** (owner, 2026-12-07): the open point of D-11's decision of 2026-12-07, with Undo or Markdown in titles.
 - **Keyboard on the iPhone after Add here** (found in slice 1, 2026-12-05): Safari raises the keyboard only for a
   focus set inside the tap, and the client sets it after rendering; check on the borrowed device with "Spike 2 on Safari" and "Spike 3 on the devices".
 - **The rest of the tutorial** (found with the tutorial as first data, 2026-12-05; D-143, D-197, ADR-074): lessons 2
