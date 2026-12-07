@@ -132,6 +132,19 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_197_D_202_The_lesson_Shape_thoughts_while_writing_teaches_Focus_in_the_section_Notes_and_Focus()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to English"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the lesson 'Shape thoughts while writing' holds the section 'Notes and Focus' with the line on Focus"
+            .x(async () => await phone.ShouldShowUnderAsync("Notes and Focus", "⋯ › Focus shows a thought with its whole note"));
+    }
+
+    [Scenario]
     public void D_197_Every_title_of_the_tutorial_fits_on_two_lines_of_a_narrow_phone_in_English()
     {
         Phone phone = default!;
