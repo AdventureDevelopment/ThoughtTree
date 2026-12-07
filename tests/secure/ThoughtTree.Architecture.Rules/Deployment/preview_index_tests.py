@@ -24,8 +24,8 @@ import preview_index  # noqa: E402
 
 HOST = "brave-rock-0a31ba70f-pr7.eastus2.4.azurestaticapps.net"
 BASELINE_HOST = "calm-water-0b12cd34e.6.azurestaticapps.net"
-def actions_deployment(number):
-    return {"id": number, "ref": "main", "creator": {"login": "github-actions[bot]"}}
+def actions_deployment(number, ref="main"):
+    return {"id": number, "ref": ref, "creator": {"login": "ProductOwnerRole"}, "performed_via_github_app": {"slug": "github-actions"}}
 
 
 MAIN = "0123456789abcdef0123456789abcdef01234567"
@@ -274,9 +274,10 @@ class BaselineSources(unittest.TestCase):
     def test_a_deployment_not_made_by_github_actions_from_the_branch_is_not_taken(self):
         answers = {
             "/deployments?environment=test&ref=main&per_page=10": [
-                {"id": 3, "ref": "main", "creator": {"login": "someone"}},
-                {"id": 2, "ref": "other", "creator": {"login": "github-actions[bot]"}},
-                {"id": 1, "ref": "main", "creator": None},
+                {"id": 4, "ref": "main", "creator": {"login": "github-actions[bot]"}},
+                {"id": 3, "ref": "main", "creator": {"login": "someone"}, "performed_via_github_app": {"slug": "other-app"}},
+                actions_deployment(2, ref="other"),
+                {"id": 1, "ref": "main", "creator": None, "performed_via_github_app": None},
             ],
         }
         self.assertEqual(preview_index.baseline_host("test", "main", api=answers.__getitem__), "")
