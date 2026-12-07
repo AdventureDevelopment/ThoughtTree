@@ -92,7 +92,7 @@ public sealed partial class FocusedThoughtPage
 
     private Task OnPaste() => this.Act(this.Screen.PasteIntoNote);
 
-    private Task TurnHeadingsIntoThoughts() => this.Answer(this.Screen.TurnHeadingsIntoThoughts);
+    private Task TurnHeadingsIntoThoughts() => this.Answer(this.Screen.TurnHeadingsIntoItems);
 
     private Task KeepAsOneNote() => this.Answer(this.Screen.KeepAsOneNote);
 

@@ -92,7 +92,7 @@ public sealed partial class OutlineLine
             this.keyboardFocus.Release();
             await this.keyboardFocus.KeepOnAsync(this.focusEntry);
         }
-        else if (this.Screen.FocusedNode == this.Node.Key)
+        else if (this.Screen.KeyboardNode == this.Node.Key)
         {
             await this.keyboardFocus.KeepOnAsync(this.FocusedElement());
         }

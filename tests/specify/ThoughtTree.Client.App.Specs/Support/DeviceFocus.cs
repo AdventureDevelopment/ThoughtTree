@@ -87,7 +87,7 @@ public sealed partial class Device
         return this;
     }
 
-    public Device TurnHeadingsIntoThoughts() => this.Do(this.screen.TurnHeadingsIntoThoughts);
+    public Device TurnHeadingsIntoThoughts() => this.Do(this.screen.TurnHeadingsIntoItems);
 
     public Device KeepAsOneNote() => this.Do(this.screen.KeepAsOneNote);
 

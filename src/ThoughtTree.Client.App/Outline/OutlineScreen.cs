@@ -14,21 +14,22 @@ public sealed class OutlineScreen
     private FieldExit nextFieldExit = FieldExit.EndsEditing;
     private CollapsedItems collapsed = CollapsedItems.None;
     private MoreMenuState more = MoreMenuState.Closed;
+    private readonly FocusTrail focus;
     private ItemMenu itemMenu = ItemMenu.Closed;
-    private ImmutableList<FocusedThought> focusTrail = [];
     private ScrollOffset? scrollToRestore;
 
     public OutlineScreen(TimeProvider time, IIdGenerator ids, TutorialTree tutorial)
     {
         this.tree = new TreeInMemory(time, ids);
         this.tree.CreateAll(tutorial);
+        this.focus = new FocusTrail(this.tree);
     }
 
     public MoreMenu More => this.more.Menu;
 
     public ItemMenu ItemMenu => this.itemMenu;
 
-    public FocusPage? Focus => this.CurrentFocus is { } thought ? this.PageOf(thought) : null;
+    public FocusPage? Focus => this.focus.Page(item => this.NodesUnder(item, ShownNotes.Full));
 
     public ScrollOffset? ScrollToRestore => this.scrollToRestore;
 
@@ -38,23 +39,23 @@ public sealed class OutlineScreen
 
     public TreeName TreeName => TreeName.From(this.tree.Tree.Name);
 
-    public ScreenMode Mode => this.edited is not null ? ScreenMode.Editing : this.WritingNow switch
+    public ScreenMode Mode => this.edited switch
     {
-        Writing.Nothing => ScreenMode.Browsing,
-        Writing.Heading or Writing.Note => ScreenMode.Writing,
+        { } => ScreenMode.Editing,
+        null => this.focus.Writing switch
+        {
+            Writing.Nothing => ScreenMode.Browsing,
+            Writing.Heading or Writing.Note => ScreenMode.Writing,
+        },
     };
 
     public IReadOnlyList<OutlineNode> Nodes => this.NodesUnder(null, ShownNotes.None);
 
-    public NodeKey? FocusedNode => this.edited?.Key ?? (this.selected is { } item ? KeyOf(item) : null);
+    public NodeKey? KeyboardNode => this.edited?.Key ?? (this.selected is { } item ? NodeKey.Of(item) : null);
 
-    public NodeKey? TabStop => this.FocusedNode ?? (this.tree.Tree.ChildrenOf(this.Root) is [var first, ..] ? KeyOf(first) : null);
+    public NodeKey? TabStop => this.KeyboardNode ?? (this.tree.Tree.ChildrenOf(this.Root) is [var first, ..] ? NodeKey.Of(first) : null);
 
-    private FocusedThought? CurrentFocus => this.focusTrail.IsEmpty ? null : this.focusTrail[^1];
-
-    private ItemId? Root => this.CurrentFocus?.Item;
-
-    private Writing WritingNow => this.CurrentFocus?.Writing ?? Writing.Nothing;
+    private ItemId? Root => this.focus.Current?.Item;
 
     public void Tap(NodeKey node)
     {
@@ -63,8 +64,7 @@ public sealed class OutlineScreen
             return;
         }
 
-        this.SaveEditedLine();
-        this.SaveWriting();
+        this.SaveOpenFields();
         var item = this.ItemOf(node);
         if (this.selected == item)
         {
@@ -144,8 +144,7 @@ public sealed class OutlineScreen
     public void Toggle(NodeKey node)
     {
         var item = this.ItemOf(node);
-        this.SaveEditedLine();
-        this.SaveWriting();
+        this.SaveOpenFields();
         switch (this.MarkOf(item))
         {
             case Mark.Expanded:
@@ -161,8 +160,7 @@ public sealed class OutlineScreen
 
     public void OpenMore()
     {
-        this.SaveEditedLine();
-        this.SaveWriting();
+        this.SaveOpenFields();
         this.more = MoreMenuState.Opened;
     }
 
@@ -188,8 +186,7 @@ public sealed class OutlineScreen
 
     public void AddHere()
     {
-        this.SaveEditedLine();
-        this.SaveWriting();
+        this.SaveOpenFields();
         this.edited = this.NewLineAt(AddHerePlace.Of(this.tree.Tree, this.Root, this.selected, this.collapsed));
     }
 
@@ -203,7 +200,7 @@ public sealed class OutlineScreen
 
     public void CloseItemMenu() => this.itemMenu = ItemMenu.Closed;
 
-    public void FocusSelected(ScrollOffset returnScroll)
+    public void FocusSelected(ScrollOffset outlineScroll)
     {
         this.CloseItemMenu();
         if (this.SelectedWhileBrowsing() is not { } item)
@@ -211,19 +208,21 @@ public sealed class OutlineScreen
             return;
         }
 
-        this.focusTrail = this.focusTrail.Add(FocusedThought.On(this.tree.Tree.Get(item), returnScroll));
+        var returnScroll = this.focus.Current is null ? outlineScroll : ScrollOffset.Top;
+        this.focus.Open(item, returnScroll);
         this.selected = null;
     }
 
     public void ShowFocus(NodeKey? node)
     {
-        if (node is { } key && this.tree.Tree.Find(new ItemId(key.Value)) is { } item)
+        switch (node is { } key ? this.tree.Tree.Find(this.ItemOf(key)) : null)
         {
-            this.ShowFocusOn(item);
-        }
-        else
-        {
-            this.LeaveFocusUntil(this.focusTrail.Count);
+            case { } item:
+                this.ShowFocusOn(item);
+                break;
+            case null:
+                this.LeavePages(this.focus.Depth);
+                break;
         }
     }
 
@@ -231,89 +230,29 @@ public sealed class OutlineScreen
 
     public void StartWriting(Writing field)
     {
-        if (this.CurrentFocus is null)
+        if (this.focus.Current is null)
         {
             return;
         }
 
         this.SaveEditedLine();
         this.selected = null;
-        this.UpdateFocused(thought => thought with { Writing = field });
+        this.focus.StartWriting(field);
     }
 
-    public void LeaveWriting(Writing field)
-    {
-        if (this.WritingNow == field && this.CurrentFocus is { Paste: null })
-        {
-            this.SaveWriting();
-        }
-    }
+    public void LeaveWriting(Writing field) => this.focus.LeaveWriting(field);
 
-    public void WriteHeading(TitleText draft)
-    {
-        var withoutLineBreaks = draft.WithoutLineBreaks();
-        if (withoutLineBreaks == draft)
-        {
-            this.UpdateFocused(thought => thought with { Heading = draft });
-            return;
-        }
+    public TitleEntry WriteHeading(TitleText draft) => this.focus.WriteHeading(draft);
 
-        this.UpdateFocused(thought => thought with { Heading = withoutLineBreaks, HeadingRevision = thought.HeadingRevision.Next() });
-        this.SaveWriting();
-    }
+    public void CancelHeading() => this.focus.CancelHeading();
 
-    public void CancelHeading() =>
-        this.UpdateFocused(thought => thought with { Heading = TitleText.From(this.tree.Tree.Get(thought.Item).Title), Writing = Writing.Nothing });
+    public void PasteIntoNote() => this.focus.PasteIntoNote();
 
-    public void PasteIntoNote() => this.UpdateFocused(thought => thought with { Input = NoteInput.Pasting });
+    public void WriteNote(NoteText draft) => this.focus.WriteNote(draft);
 
-    public void WriteNote(NoteText draft)
-    {
-        if (this.CurrentFocus is not { } thought)
-        {
-            return;
-        }
+    public void TurnHeadingsIntoItems() => this.focus.TurnHeadingsIntoItems();
 
-        var change = TextChange.Between(thought.Note.Text, draft.Text);
-        switch (thought.Input)
-        {
-            case NoteInput.Pasting:
-                var asks = PastedHeadings.AreIn(change.Inserted);
-                this.UpdateFocused(_ => thought with { Note = draft, Input = NoteInput.Typing, Paste = asks ? change : null });
-                break;
-            case NoteInput.Typing when TypedHeading.In(change) is { } heading:
-                this.tree.ChangeNoteAndAddInside(thought.Item, heading.NoteAbove.ToNote(), [heading.Thought]);
-                this.UpdateFocused(_ => thought with { Note = heading.NoteAbove.WithLineWhereTheHeadingWas() });
-                break;
-            case NoteInput.Typing:
-                this.UpdateFocused(_ => thought with { Note = draft });
-                break;
-        }
-    }
-
-    public void TurnHeadingsIntoThoughts()
-    {
-        if (this.CurrentFocus is not { Paste: { } paste } thought)
-        {
-            return;
-        }
-
-        var pasted = PastedHeadings.Of(paste.Inserted);
-        var note = new NoteText(paste.Before + pasted.Lead + paste.After);
-        this.tree.ChangeNoteAndAddInside(thought.Item, note.ToNote(), pasted.Thoughts);
-        this.UpdateFocused(_ => thought with { Note = note, Paste = null });
-    }
-
-    public void KeepAsOneNote()
-    {
-        if (this.CurrentFocus is not { Paste: { } paste } thought)
-        {
-            return;
-        }
-
-        var note = new NoteText(paste.Before + PastedHeadings.AsBoldLines(paste.Inserted) + paste.After);
-        this.UpdateFocused(_ => thought with { Note = note, Paste = null });
-    }
+    public void KeepAsOneNote() => this.focus.KeepAsOneNote();
 
     public void Type(TitleText draft)
     {
@@ -322,22 +261,16 @@ public sealed class OutlineScreen
             return;
         }
 
-        var withoutLineBreaks = draft.WithoutLineBreaks();
-        if (withoutLineBreaks != draft)
+        var typed = TypedTitle.Of(draft);
+        switch (typed.Entry)
         {
-            this.edited = line with { Draft = withoutLineBreaks };
-            this.Enter();
-            return;
-        }
-
-        var nests = line.Draft.IsEmpty() && draft == TitleText.Space && this.PlaceAfter(line, OutlineCommands.Indented) is not null;
-        if (nests)
-        {
-            this.Indent();
-        }
-        else
-        {
-            this.edited = line with { Draft = draft };
+            case TitleEntry.Confirmed:
+                this.edited = line with { Draft = typed.Text };
+                this.Enter();
+                break;
+            case TitleEntry.Typing:
+                this.TypeInto(line, draft);
+                break;
         }
     }
 
@@ -358,11 +291,7 @@ public sealed class OutlineScreen
         }
     }
 
-    public void Done()
-    {
-        this.SaveEditedLine();
-        this.SaveWriting();
-    }
+    public void Done() => this.SaveOpenFields();
 
     public void Enter()
     {
@@ -409,8 +338,6 @@ public sealed class OutlineScreen
 
     public void MoveDown() => this.MoveEditedLine(OutlineCommands.MovedDown);
 
-    private static NodeKey KeyOf(ItemId item) => new(item.Value);
-
     private static NoteText NoteOf(Item item, ShownNotes notes) => notes switch
     {
         ShownNotes.None => NoteText.Empty,
@@ -421,74 +348,53 @@ public sealed class OutlineScreen
 
     private void ShowFocusOn(Item item)
     {
-        var index = this.focusTrail.FindIndex(thought => thought.Item == item.Id);
-        if (index < 0)
+        switch (this.focus.PagesAbove(item.Id))
         {
-            this.SaveWriting();
-            this.focusTrail = this.focusTrail.Add(FocusedThought.On(item, ScrollOffset.Top) with { Writing = Writing.Nothing });
-        }
-        else
-        {
-            this.LeaveFocusUntil(this.focusTrail.Count - index - 1);
+            case null:
+                this.focus.Show(item);
+                break;
+            case 0:
+                break;
+            case { } count:
+                this.LeavePages(count);
+                break;
         }
     }
 
-    private void LeaveFocusUntil(int pagesToLeave)
+    private void LeavePages(int count)
     {
-        if (pagesToLeave == 0)
+        if (count == 0)
         {
             return;
         }
 
         this.SaveEditedLine();
-        this.SaveWriting();
-        var left = this.focusTrail[^pagesToLeave];
-        this.focusTrail = this.focusTrail.RemoveRange(this.focusTrail.Count - pagesToLeave, pagesToLeave);
+        var left = this.focus.Leave(count);
         this.selected = left.Item;
         this.CloseItemMenu();
-        if (this.focusTrail.IsEmpty)
+        if (this.focus.Current is null)
         {
             this.scrollToRestore = left.ReturnScroll;
         }
     }
 
-    private void UpdateFocused(Func<FocusedThought, FocusedThought> change)
+    private void SaveOpenFields()
     {
-        if (this.CurrentFocus is { } thought)
-        {
-            this.focusTrail = this.focusTrail.SetItem(this.focusTrail.Count - 1, change(thought));
-        }
+        this.SaveEditedLine();
+        this.focus.SaveWriting();
     }
 
-    private void SaveWriting()
+    private void TypeInto(EditedLine line, TitleText draft)
     {
-        if (this.CurrentFocus is not { } thought || thought.Writing is Writing.Nothing)
+        var nests = line.Draft.IsEmpty() && draft == TitleText.Space && this.PlaceAfter(line, OutlineCommands.Indented) is not null;
+        if (nests)
         {
-            return;
+            this.Indent();
         }
-
-        var item = this.tree.Tree.Get(thought.Item);
-        var title = thought.Heading.ToTitle();
-        if (title != item.Title)
+        else
         {
-            this.tree.Rename(item.Id, title);
+            this.edited = line with { Draft = draft };
         }
-
-        var note = thought.Note.WithoutTrailingLineBreaks().ToNote();
-        if (note != item.Note)
-        {
-            this.tree.ChangeNote(item.Id, note);
-        }
-
-        this.UpdateFocused(_ => thought with { Note = NoteText.From(note), Writing = Writing.Nothing, Paste = null });
-    }
-
-    private FocusPage PageOf(FocusedThought thought)
-    {
-        var (question, headings) = thought.Paste is { } paste
-            ? (PasteQuestion.Asked, new ItemCount(PastedHeadings.Of(paste.Inserted).Thoughts.Count))
-            : (PasteQuestion.NotAsked, ItemCount.None);
-        return new FocusPage(KeyOf(thought.Item), thought.Heading, thought.HeadingRevision, thought.Note, thought.Writing, question, headings, this.NodesUnder(thought.Item, ShownNotes.Full));
     }
 
     private void MoveEditedLine(Place.Move move)
@@ -611,7 +517,7 @@ public sealed class OutlineScreen
         return false;
     }
 
-    private ItemId ItemOf(NodeKey node) => this.edited is { } line && line.Key == node ? line.Item : new(node.Value);
+    private ItemId ItemOf(NodeKey node) => this.edited is { } line && line.Key == node ? line.Item : node.ToItem();
 
     private bool ShowsSelected(ItemId item) => this.edited is null && this.selected == item;
 
@@ -642,20 +548,17 @@ public sealed class OutlineScreen
             Mark.Collapsed => [],
             Mark.Dot or Mark.Expanded => this.NodesUnder(item.Id, notes),
         };
-        if (this.edited is ExistingLine line && line.Item == item.Id)
-        {
-            return new OutlineNode(line.Key, line.Draft, NodeState.Editing, inside, expansion, children) { Note = NoteOf(item, notes) };
-        }
-
-        var state = this.ShowsSelected(item.Id) ? NodeState.Selected : NodeState.Plain;
-        return new OutlineNode(KeyOf(item.Id), TitleText.From(item.Title), state, inside, expansion, children) { Note = NoteOf(item, notes) };
+        var (key, title, state) = this.edited is ExistingLine line && line.Item == item.Id
+            ? (line.Key, line.Draft, NodeState.Editing)
+            : (NodeKey.Of(item.Id), TitleText.From(item.Title), this.ShowsSelected(item.Id) ? NodeState.Selected : NodeState.Plain);
+        return new OutlineNode(key, title, NoteOf(item, notes), state, inside, expansion, children);
     }
 
     private void AddNewLineIfPlacedAt(List<OutlineNode> nodes, Place place)
     {
         if (this.edited is NewLine line && line.Place == place)
         {
-            nodes.Add(new OutlineNode(line.Key, line.Draft, NodeState.Editing, ItemCount.None, Expansion.Expanded, []));
+            nodes.Add(new OutlineNode(line.Key, line.Draft, NoteText.Empty, NodeState.Editing, ItemCount.None, Expansion.Expanded, []));
         }
     }
 
@@ -663,7 +566,7 @@ public sealed class OutlineScreen
     {
         public int Moves { get; init; }
 
-        public NodeKey Key => new($"{KeyOf(this.Item)}/{this.Moves}");
+        public NodeKey Key => new($"{NodeKey.Of(this.Item)}/{this.Moves}");
 
         public abstract Place PlaceIn(Tree tree);
     }
