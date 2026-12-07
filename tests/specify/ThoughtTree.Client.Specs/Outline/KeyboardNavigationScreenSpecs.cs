@@ -11,7 +11,7 @@ namespace ThoughtTree.Client.Specs.Outline;
 public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
 {
     [Scenario]
-    public void ADR_033_After_the_start_the_first_Tab_gives_the_focus_to_the_first_line_of_the_tree()
+    public void After_the_start_the_first_Tab_gives_the_focus_to_the_first_line_of_the_tree()
     {
         Phone phone = default!;
 
@@ -27,7 +27,7 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void ADR_033_Arrow_down_selects_the_next_line_of_the_tree_and_moves_the_focus_to_it()
+    public void Arrow_down_selects_the_next_line_of_the_tree_and_moves_the_focus_to_it()
     {
         Phone phone = default!;
 
@@ -49,7 +49,7 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void ADR_033_Arrow_up_selects_the_line_above_and_moves_the_focus_to_it()
+    public void Arrow_up_selects_the_line_above_and_moves_the_focus_to_it()
     {
         Phone phone = default!;
 
@@ -70,7 +70,7 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void ADR_033_Arrow_right_on_an_open_line_selects_its_first_child()
+    public void Arrow_right_on_an_open_line_selects_its_first_child()
     {
         Phone phone = default!;
 
@@ -92,7 +92,7 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void ADR_033_Arrow_left_on_a_line_without_children_selects_its_parent()
+    public void Arrow_left_on_a_line_without_children_selects_its_parent()
     {
         Phone phone = default!;
 
@@ -162,7 +162,7 @@ public sealed class KeyboardNavigationScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_94_ADR_033_Escape_gives_the_focus_back_to_the_line_that_was_edited()
+    public void D_94_Escape_gives_the_focus_back_to_the_line_that_was_edited()
     {
         Phone phone = default!;
 

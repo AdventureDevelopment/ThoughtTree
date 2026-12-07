@@ -1,0 +1,105 @@
+using Microsoft.Playwright;
+using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.Outline;
+
+namespace ThoughtTree.Client.Specs.Support;
+
+public sealed partial class Phone
+{
+    public async Task TapMoreAsync() => await this.page.GetByTestId(TestIds.More).TapAsync();
+
+    public async Task ChooseInMoreAsync(string textKey) => await this.MenuEntry(textKey).TapAsync();
+
+    public async Task ShouldShowMoreEntriesWithMarksLikeTheLineAsync(string title)
+    {
+        var lineMark = await this.Mark(title).BoundingBoxAsync() ?? throw new InvalidOperationException($"The line '{title}' shows no mark.");
+        var entryMarks = this.page.GetByTestId(TestIds.MoreMenu).GetByTestId(TestIds.Mark);
+        await Assertions.Expect(entryMarks).ToHaveCountAsync(MoreEntries.All.Count);
+        foreach (var entryMark in await entryMarks.AllAsync())
+        {
+            var box = await entryMark.BoundingBoxAsync() ?? throw new InvalidOperationException("A More entry shows no mark.");
+            box.Width.ShouldBe(lineMark.Width, SubPixel);
+            box.Height.ShouldBe(lineMark.Height, SubPixel);
+        }
+    }
+
+    public async Task ShouldFocusMenuEntryAsync(string textKey) => await Assertions.Expect(this.MenuEntry(textKey)).ToBeFocusedAsync();
+
+    public async Task ShouldShowMoreClosedAsync()
+    {
+        await Assertions.Expect(this.page.GetByRole(AriaRole.Menu)).ToHaveCountAsync(0);
+        await Assertions.Expect(this.page.GetByTestId(TestIds.More)).ToHaveAttributeAsync(AriaExpanded, Aria.False);
+    }
+
+    public async Task ShouldShowMoreInTheBarsColourWithAStrongBorderAsync()
+    {
+        var look = await this.MoreMenuLookAsync();
+        look.Background.ShouldBe(look.BarBackground);
+        look.Border.ShouldBe(look.StrongDivider);
+    }
+
+    public async Task ShouldShowMoreFloatingAboveTheBarAsync() => (await this.MoreMenuLookAsync()).Gap.ShouldBeGreaterThan(SubPixel);
+
+    public async Task PreferReducedMotionAsync() => await this.page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+
+    public async Task ShouldShowMorePressedAsync()
+    {
+        var more = this.page.GetByTestId(TestIds.More);
+        await Assertions.Expect(more).ToHaveAttributeAsync(AriaExpanded, Aria.True);
+        var look = await more.EvaluateAsync<MoreButtonLook>(OutlinePageScripts.MoreButtonLook);
+        look.Background.ShouldBe(look.Selection);
+    }
+
+    public async Task ShouldOpenMoreWithMotionAsync() =>
+        (await this.page.GetByTestId(TestIds.MoreMenu).EvaluateAsync<string>(OutlinePageScripts.AnimationName)).ShouldNotBe(NoStyle);
+
+    public async Task ShouldOpenMoreWithoutMotionAsync() =>
+        (await this.page.GetByTestId(TestIds.MoreMenu).EvaluateAsync<string>(OutlinePageScripts.AnimationName)).ShouldBe(NoStyle);
+
+    public async Task ShouldShowMoreEntriesOneTouchTargetHighWithLabelsAtTheStartAsync()
+    {
+        var entries = await this.page.GetByTestId(TestIds.MoreMenu).EvaluateAsync<MenuEntryBox[]>(OutlinePageScripts.MenuEntryBoxes);
+        entries.ShouldNotBeEmpty();
+        entries.ShouldAllBe(entry => entry.Height >= entry.TouchTarget - SubPixel && entry.GapBeforeLabel < entry.GapAfterLabel);
+        entries.ShouldAllBe(entry => Math.Abs(entry.GapBeforeLabel - entries[0].GapBeforeLabel) <= SubPixel);
+    }
+
+    public async Task ShouldFocusMoreAsync() => await Assertions.Expect(this.page.GetByTestId(TestIds.More)).ToBeFocusedAsync();
+
+    private async Task<MoreMenuLook> MoreMenuLookAsync() =>
+        await this.page.EvaluateAsync<MoreMenuLook>(OutlinePageScripts.MoreMenuLook, new { menu = TestIds.MoreMenu, bar = TestIds.BottomBar });
+
+    private ILocator MenuEntry(string textKey) =>
+        this.page.GetByRole(AriaRole.Menu).GetByRole(AriaRole.Menuitem, new() { Name = Texts.Of(textKey), Exact = true });
+
+    private sealed record MoreMenuLook
+    {
+        public string Border { get; init; } = "";
+
+        public string StrongDivider { get; init; } = "";
+
+        public string Background { get; init; } = "";
+
+        public string BarBackground { get; init; } = "";
+
+        public double Gap { get; init; }
+    }
+
+    private sealed record MoreButtonLook
+    {
+        public string Background { get; init; } = "";
+
+        public string Selection { get; init; } = "";
+    }
+
+    private sealed record MenuEntryBox
+    {
+        public double Height { get; init; }
+
+        public double TouchTarget { get; init; }
+
+        public double GapBeforeLabel { get; init; }
+
+        public double GapAfterLabel { get; init; }
+    }
+}

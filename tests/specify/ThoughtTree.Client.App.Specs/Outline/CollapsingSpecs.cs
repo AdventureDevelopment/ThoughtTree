@@ -1,11 +1,11 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Specs.Support;
+using ThoughtTree.Domain.Clock;
 
 namespace ThoughtTree.Client.App.Specs.Outline;
 
 [Trait("Intent", "Specify")]
-[Trait("ADR", "ADR-013")]
 [Trait("ADR", "ADR-041")]
 [Trait("ADR", "ADR-064")]
 public sealed class CollapsingSpecs
@@ -19,7 +19,7 @@ public sealed class CollapsingSpecs
             .x(() => device.Write("Ideas", "  Draft", "    Notes", "  Sketch", "Reading"));
 
         "When the user taps the arrow of 'Ideas'"
-            .x(() => device.ToggleArrowOf("Ideas"));
+            .x(() => device.TapArrowOf("Ideas"));
 
         "Then the children of 'Ideas' are hidden"
             .x(() => device.Outline.ShouldBe("- Ideas\n- Reading"));
@@ -27,24 +27,21 @@ public sealed class CollapsingSpecs
         "And 'Ideas' is collapsed with two items directly inside"
             .x(() =>
             {
-                device.BranchOf("Ideas").ShouldBe(NodeBranch.Collapsed);
+                device.MarkOf("Ideas").ShouldBe(Mark.Collapsed);
                 device.ItemsInside("Ideas").ShouldBe(2);
             });
     }
 
     [Scenario]
-    public void D_71_An_item_without_children_has_no_arrow_to_collapse()
+    public void D_71_An_item_without_children_shows_a_dot_and_no_arrow()
     {
         var device = new Device();
 
         "Given the items 'Ideas' and 'Reading'"
             .x(() => device.Write("Ideas", "Reading"));
 
-        "When the user taps the dot of 'Ideas'"
-            .x(() => device.ToggleArrowOf("Ideas"));
-
-        "Then 'Ideas' stays an item without children"
-            .x(() => device.BranchOf("Ideas").ShouldBe(NodeBranch.None));
+        "Then 'Ideas' shows a dot, not an arrow"
+            .x(() => device.MarkOf("Ideas").ShouldBe(Mark.Dot));
     }
 
     [Scenario]
@@ -56,7 +53,7 @@ public sealed class CollapsingSpecs
             .x(() => device.Write("Ideas", "  Draft").Tap("Draft"));
 
         "When the user taps the arrow of 'Ideas'"
-            .x(() => device.ToggleArrowOf("Ideas"));
+            .x(() => device.TapArrowOf("Ideas"));
 
         "Then 'Ideas' is selected"
             .x(() => device.Selected.ShouldBe("Ideas"));
@@ -71,7 +68,7 @@ public sealed class CollapsingSpecs
             .x(() => device.Write("Ideas", "  Draft", "Reading").Edit("Reading").Type("Reading list"));
 
         "When the user taps the arrow of 'Ideas'"
-            .x(() => device.ToggleArrowOf("Ideas"));
+            .x(() => device.TapArrowOf("Ideas"));
 
         "Then 'Reading list' is saved and 'Ideas' is collapsed"
             .x(() => device.Outline.ShouldBe("- Ideas\n- Reading list"));
@@ -92,8 +89,8 @@ public sealed class CollapsingSpecs
             .x(() =>
             {
                 device.Outline.ShouldBe("- Ideas\n- Reading");
-                device.BranchOf("Ideas").ShouldBe(NodeBranch.Collapsed);
-                device.BranchOf("Reading").ShouldBe(NodeBranch.Collapsed);
+                device.MarkOf("Ideas").ShouldBe(Mark.Collapsed);
+                device.MarkOf("Reading").ShouldBe(Mark.Collapsed);
             });
     }
 
@@ -110,5 +107,22 @@ public sealed class CollapsingSpecs
 
         "Then 'Ideas' is selected"
             .x(() => device.Selected.ShouldBe("Ideas"));
+    }
+
+    [Scenario]
+    [Trait("ADR", "ADR-013")]
+    public void D_79_Collapsing_and_expanding_write_no_event()
+    {
+        var device = new Device();
+        EventClock? before = default;
+
+        "Given 'Ideas' with the child 'Draft'"
+            .x(() => before = device.Write("Ideas", "  Draft").LatestEventClock);
+
+        "When the user collapses and expands 'Ideas', then chooses Collapse all and Expand all"
+            .x(() => device.TapArrowOf("Ideas").TapArrowOf("Ideas").CollapseAll().ExpandAll());
+
+        "Then the log holds no new event"
+            .x(() => device.LatestEventClock.ShouldBe(before));
     }
 }

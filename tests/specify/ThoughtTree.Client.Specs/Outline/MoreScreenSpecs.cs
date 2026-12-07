@@ -5,14 +5,11 @@ using ThoughtTree.Client.Specs.Support;
 namespace ThoughtTree.Client.Specs.Outline;
 
 [Trait("Intent", "Specify")]
-[Trait("ADR", "ADR-013")]
 [Trait("ADR", "ADR-033")]
 [Trait("ADR", "ADR-064")]
 [Collection(SharedBrowser.Name)]
 public sealed class MoreScreenSpecs(BrowserFixture browser)
 {
-    private const string MutedText = "--text-muted";
-
     [Scenario]
     public void D_201_D_79_Collapse_all_in_More_leaves_only_the_top_level_lines_and_Expand_all_shows_every_line()
     {
@@ -57,7 +54,7 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_201_ADR_033_More_opens_by_keyboard_the_arrow_keys_move_between_its_entries_and_Escape_closes_it()
+    public void D_201_More_opens_by_keyboard_the_arrow_keys_move_between_its_entries_and_Escape_closes_it()
     {
         Phone phone = default!;
 
@@ -198,7 +195,7 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_201_ADR_033_Each_entry_in_More_is_at_least_one_touch_target_high_with_its_label_at_the_start()
+    public void D_201_Each_entry_in_More_is_at_least_one_touch_target_high_with_its_label_at_the_start()
     {
         Phone phone = default!;
 
@@ -250,6 +247,6 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the icon of More is drawn in the muted text colour, at least 3 to 1 against the bar"
-            .x(async () => await phone.IconOfMoreShouldBeDrawnInAsync(MutedText));
+            .x(async () => await phone.IconOfMoreShouldBeDrawnInAsync(Tokens.TextMuted));
     }
 }

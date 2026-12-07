@@ -1,0 +1,14 @@
+@switch (this.Mark)
+{
+    case Mark.Dot:
+        <span class="mark-dot" data-testid="@TestIds.MarkDot" aria-hidden="true">
+            <MarkDrawing Mark="this.Mark" />
+        </span>
+        break;
+    case Mark.Expanded:
+    case Mark.Collapsed:
+        <FocusKeepingButton class="mark-arrow" data-testid="@TestIds.MarkArrow" tabindex="-1" aria-label="@this.Texts[this.ArrowText]" OnClick="this.OnToggle">
+            <MarkDrawing Mark="this.Mark" />
+        </FocusKeepingButton>
+        break;
+}

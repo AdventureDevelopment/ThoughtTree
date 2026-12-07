@@ -1,0 +1,26 @@
+using System.Collections.Immutable;
+using ThoughtTree.Domain.Outline;
+
+namespace ThoughtTree.Client.App.Outline;
+
+internal sealed record CollapsedItems
+{
+    private readonly ImmutableHashSet<ItemId> items;
+
+    private CollapsedItems(ImmutableHashSet<ItemId> items)
+    {
+        this.items = items;
+    }
+
+    public static CollapsedItems None { get; } = new([]);
+
+    public CollapsedItems Collapse(ItemId item) => new(this.items.Add(item));
+
+    public CollapsedItems CollapseAll(IEnumerable<ItemId> items) => new(this.items.Union(items));
+
+    public CollapsedItems Expand(ItemId item) => new(this.items.Remove(item));
+
+    public Expansion ExpansionOf(ItemId item) => this.items.Contains(item) ? Expansion.Collapsed : Expansion.Expanded;
+
+    public Mark MarkOf(Tree tree, ItemId item) => Marks.Of(new ItemCount(tree.ChildrenOf(item).Count), this.ExpansionOf(item));
+}

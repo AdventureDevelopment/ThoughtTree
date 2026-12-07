@@ -1,8 +1,8 @@
 namespace ThoughtTree.Client.App.Outline;
 
-public enum NodeBranch
+public enum Mark
 {
-    None,
+    Dot,
     Expanded,
     Collapsed,
 }

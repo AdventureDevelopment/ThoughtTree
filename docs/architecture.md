@@ -1173,6 +1173,7 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | Conflict | Two or more changes with different values of the same field of an element (item, relation, relation type, tree feature, server address, view) made without seeing each other; shown to the user, who picks the value |
 | Agreed Event Order | The order every device replays a tree's events in: by hybrid logical clock, then event id |
 | Collapse | Hide an item's children in the view; UI state of one device, not a domain event |
+| Mark | The sign before an item's title: ▽ while its children show, ▶ while they are collapsed, a dot when it has none; derived from whether the item has children and whether it is collapsed on this device (D-201) |
 | Focus | Make an item the temporary top of the view, showing its branch and the item as a page (title, tags, note; D-151, ADR-072); "zoom" is used only for magnifying (pinch or browser zoom) |
 | Event | Immutable record of one change to the tree |
 | Event Log | The sequence of all events of one tree |

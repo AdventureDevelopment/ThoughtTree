@@ -26,6 +26,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
 - **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
+- **Review the tutorial's contents** (owner, 2026-12-07; D-197): apply D-197's rule on tutorial titles (one, at most
+  two lines on a phone, no ellipsis, longer content as a child item) to lessons 1, 3 and 9, with a UI spec at phone
+  width that each tutorial title except the demonstrating ones spans at most two lines.
 - **New lessons in an existing tutorial** (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
   release 1 fixes the stored formats; then the specs and the events.

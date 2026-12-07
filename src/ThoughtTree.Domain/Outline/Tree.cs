@@ -29,6 +29,14 @@ public sealed record Tree
         ImmutableDictionary<ItemId, ItemId>.Empty,
         []);
 
+    public IReadOnlyList<Anomaly> Anomalies => this.Reports;
+
+    public IReadOnlyCollection<Item> AllItems => new ItemCollection(this.Items);
+
+    public IReadOnlyList<ItemId> TopLevelOrder => this.ChildrenOf(null);
+
+    public Title Name => this.TopLevelOrder.Select(this.Get).FirstOrDefault(IsLive)?.Title ?? Title.Empty;
+
     internal ImmutableDictionary<ItemId, Item> Items { get; }
 
     internal ItemId? FirstTopLevel { get; }
@@ -39,15 +47,7 @@ public sealed record Tree
 
     internal ImmutableDictionary<ItemId, ItemId> PreviousSibling { get; }
 
-    public IReadOnlyList<Anomaly> Anomalies => this.Reports;
-
     internal ImmutableList<Anomaly> Reports { get; }
-
-    public IReadOnlyCollection<Item> AllItems => new ItemCollection(this.Items);
-
-    public IReadOnlyList<ItemId> TopLevelOrder => this.ChildrenOf(null);
-
-    public Title Name => this.TopLevelOrder.Select(this.Get).FirstOrDefault(IsLive)?.Title ?? Title.Empty;
 
     public IReadOnlyList<ItemId> ChildrenOf(ItemId? parent) => this.SiblingsFrom(this.FirstOf(parent));
 

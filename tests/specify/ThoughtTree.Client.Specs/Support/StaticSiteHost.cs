@@ -15,6 +15,8 @@ public sealed partial class StaticSiteHost : IAsyncDisposable
 {
     private const string ImportMapHashPlaceholder = "{importmap-hash}";
 
+    private const string StartPage = "index.html";
+
     private readonly WebApplication app;
 
     private StaticSiteHost(WebApplication app, Uri address)
@@ -47,7 +49,7 @@ public sealed partial class StaticSiteHost : IAsyncDisposable
             await next(context).ConfigureAwait(false);
         });
         app.MapStaticAssets();
-        app.MapFallbackToFile("index.html");
+        app.MapFallbackToFile(StartPage);
         await app.StartAsync().ConfigureAwait(false);
 
         var address = new Uri(app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First());
@@ -64,7 +66,7 @@ public sealed partial class StaticSiteHost : IAsyncDisposable
     private static async Task<Dictionary<string, string>> SiteHeadersAsync(Uri address)
     {
         using var client = new HttpClient { BaseAddress = address };
-        var page = await client.GetStringAsync(new Uri("index.html", UriKind.Relative)).ConfigureAwait(false);
+        var page = await client.GetStringAsync(new Uri(StartPage, UriKind.Relative)).ConfigureAwait(false);
         var importMap = ImportMap().Match(page).Groups[1].Value;
         var importMapHash = "sha256-" + Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(importMap)));
 

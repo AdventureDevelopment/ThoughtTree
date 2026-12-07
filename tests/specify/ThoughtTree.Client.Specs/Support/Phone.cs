@@ -8,13 +8,11 @@ namespace ThoughtTree.Client.Specs.Support;
 
 public sealed partial class Phone
 {
-    public const string English = "en-US";
-
-    public const string German = "de-DE";
-
     private const string TransparentColour = "rgba(0, 0, 0, 0)";
 
     private const string NoStyle = "none";
+
+    private const string TitleSeparator = ", ";
 
     private const double SubPixel = 0.5;
 
@@ -45,8 +43,8 @@ public sealed partial class Phone
         page.Response += (_, response) => this.RecordFailure(response);
     }
 
-    public static async Task<Phone> OpenAsync(BrowserFixture browser, string locale = English) =>
-        await OpenAsync(browser, await browser.NewContextAsync("Pixel 7", locale), locale);
+    public static async Task<Phone> OpenAsync(BrowserFixture browser, string locale = Locales.English) =>
+        await OpenAsync(browser, await browser.NewContextAsync(Devices.WidePhone, locale), locale);
 
     public static async Task<Phone> OpenAsync(BrowserFixture browser, Look look) =>
         await OpenAsync(browser, await browser.NewContextAsync(look.Device, look.Locale, look.ColorScheme), look.Locale);
@@ -202,7 +200,7 @@ public sealed partial class Phone
 
     private static async Task<Phone> OpenAsync(BrowserFixture browser, IBrowserContext context, string locale)
     {
-        await context.AddInitScriptAsync(OutlinePageScripts.Helpers);
+        await context.AddInitScriptAsync(OutlinePageScripts.Helpers(SubPixel));
         var phone = new Phone(context, await context.NewPageAsync(), CultureInfo.GetCultureInfo(locale));
         await phone.page.GotoAsync(browser.Address.ToString());
         await phone.page.GetByTestId(TestIds.Outline).WaitForAsync();
@@ -215,7 +213,7 @@ public sealed partial class Phone
     private async Task<SelectionMarks> SelectionMarksAsync()
     {
         var marked = await this.page.EvaluateAsync<MarkedLines>(OutlinePageScripts.MarkedAsSelected, PageIds);
-        return new SelectionMarks(string.Join(", ", marked.Selected), string.Join(", ", marked.Tinted));
+        return new SelectionMarks(string.Join(TitleSeparator, marked.Selected), string.Join(TitleSeparator, marked.Tinted));
     }
 
     private async Task<T> LookUntilAsync<T>(Func<Task<T>> look, T wanted)

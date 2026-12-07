@@ -46,6 +46,17 @@ public sealed partial class ComponentRules
     }
 
     [Fact]
+    public void The_focus_moves_through_one_helper()
+    {
+        var movers = Repository.Files("src", "*.cs").Concat(Repository.Files("src", "*.razor"))
+            .Where(file => File.ReadAllText(file).Contains(".FocusAsync(", StringComparison.Ordinal))
+            .Select(Repository.Relative)
+            .ToList();
+
+        movers.Count.ShouldBeLessThanOrEqualTo(1, $"move the focus once, through one helper (AGENTS.md section 4b): {string.Join(", ", movers)}");
+    }
+
+    [Fact]
     public void Every_component_markup_holds_only_the_design()
     {
         var components = Repository.Files("src", "*.razor");

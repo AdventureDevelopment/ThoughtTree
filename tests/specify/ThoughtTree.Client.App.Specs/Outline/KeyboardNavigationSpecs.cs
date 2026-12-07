@@ -10,7 +10,7 @@ namespace ThoughtTree.Client.App.Specs.Outline;
 public sealed class KeyboardNavigationSpecs
 {
     [Scenario]
-    public void ADR_033_Down_selects_the_next_visible_line_and_Up_the_one_before()
+    public void Down_selects_the_next_visible_line_and_Up_the_one_before()
     {
         var device = new Device();
 
@@ -29,7 +29,7 @@ public sealed class KeyboardNavigationSpecs
     }
 
     [Scenario]
-    public void ADR_033_Down_with_nothing_selected_selects_the_first_line()
+    public void Down_with_nothing_selected_selects_the_first_line()
     {
         Device device = default!;
 
@@ -44,7 +44,7 @@ public sealed class KeyboardNavigationSpecs
     }
 
     [Scenario]
-    public void ADR_033_Right_selects_the_first_child_and_Left_the_parent()
+    public void Right_selects_the_first_child_and_Left_the_parent()
     {
         var device = new Device();
 
@@ -59,7 +59,7 @@ public sealed class KeyboardNavigationSpecs
     }
 
     [Scenario]
-    public void ADR_033_Home_and_End_select_the_first_and_the_last_visible_line()
+    public void Home_and_End_select_the_first_and_the_last_visible_line()
     {
         var device = new Device();
         var first = "";
@@ -110,7 +110,7 @@ public sealed class KeyboardNavigationSpecs
             .x(() => device.Write("Ideas", "Reading").Tap("Ideas").Tap("Reading"));
 
         "When the user presses Enter on the selected line and lets it go"
-            .x(() => device.PressEnterOnLine().ReleaseEnter());
+            .x(() => device.PressEnter().ReleaseEnter());
 
         "Then the title of 'Reading' is being edited and no new line was added"
             .x(() => device.Outline.ShouldBe("- Ideas\n- Reading|"));
@@ -155,7 +155,7 @@ public sealed class KeyboardNavigationSpecs
     }
 
     [Scenario]
-    public void ADR_033_The_outline_is_one_tab_stop_on_the_selected_line_or_else_the_first()
+    public void The_outline_is_one_tab_stop_on_the_selected_line_or_else_the_first()
     {
         Device device = default!;
         var before = "";
@@ -252,7 +252,7 @@ public sealed class KeyboardNavigationSpecs
     }
 
     [Scenario]
-    public void ADR_033_D_201_Left_on_a_selected_expanded_item_collapses_it()
+    public void D_201_Left_on_a_selected_expanded_item_collapses_it()
     {
         var device = new Device();
 
@@ -271,12 +271,12 @@ public sealed class KeyboardNavigationSpecs
     }
 
     [Scenario]
-    public void ADR_033_D_201_Right_on_a_selected_collapsed_item_expands_it()
+    public void D_201_Right_on_a_selected_collapsed_item_expands_it()
     {
         var device = new Device();
 
         "Given 'Ideas' with the child 'Draft', collapsed and selected"
-            .x(() => device.Write("Ideas", "  Draft").Tap("Ideas").ToggleArrowOf("Ideas"));
+            .x(() => device.Write("Ideas", "  Draft").Tap("Ideas").TapArrowOf("Ideas"));
 
         "When the user goes right"
             .x(() => device.Right());
@@ -290,12 +290,12 @@ public sealed class KeyboardNavigationSpecs
     }
 
     [Scenario]
-    public void ADR_033_Down_skips_the_children_of_a_collapsed_item()
+    public void Down_skips_the_children_of_a_collapsed_item()
     {
         var device = new Device();
 
         "Given 'Ideas' with the child 'Draft', collapsed and selected, and 'Reading' below"
-            .x(() => device.Write("Ideas", "  Draft", "Reading").Tap("Ideas").ToggleArrowOf("Ideas"));
+            .x(() => device.Write("Ideas", "  Draft", "Reading").Tap("Ideas").TapArrowOf("Ideas"));
 
         "When the user goes down"
             .x(() => device.Down());

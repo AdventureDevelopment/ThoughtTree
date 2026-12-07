@@ -65,19 +65,19 @@ button {
     --indent-of-even-level: var(--indent-none);
 }
 
-.branch {
+.children {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 /* A custom property cannot refer to itself, so each level adds one step to the indent of the level above it. */
-.branch.at-even-level {
+.children.at-even-level {
     --indent-of-even-level: calc(var(--indent-of-odd-level) + var(--indent-step));
     --indent: var(--indent-of-even-level);
 }
 
-.branch.at-odd-level {
+.children.at-odd-level {
     --indent-of-odd-level: calc(var(--indent-of-even-level) + var(--indent-step));
     --indent: var(--indent-of-odd-level);
 }
@@ -162,8 +162,8 @@ button {
     outline-offset: calc(-1 * var(--focus-width));
 }
 
-.branch-arrow,
-.branch-dot {
+.mark-arrow,
+.mark-dot {
     flex: none;
     align-self: stretch;
     display: flex;
@@ -172,7 +172,7 @@ button {
     width: var(--mark-column);
 }
 
-.branch-arrow {
+.mark-arrow {
     padding: 0;
     border: 0;
     border-radius: var(--radius);
@@ -180,29 +180,29 @@ button {
     cursor: pointer;
 }
 
-.branch-dot {
-    color: var(--mark-leaf);
-}
-
-.branch-mark {
+.mark {
     width: var(--mark-size);
     height: var(--mark-size);
     fill: currentColor;
 }
 
-.closed-triangle,
-.open-triangle {
+.dot-mark {
+    color: var(--mark-leaf);
+}
+
+.collapsed-mark,
+.expanded-mark {
     color: var(--mark-branch);
     stroke: currentColor;
     stroke-width: var(--mark-stroke);
     stroke-linejoin: round;
 }
 
-.closed-triangle {
+.collapsed-mark {
     fill-opacity: var(--mark-fill-opacity);
 }
 
-.open-triangle {
+.expanded-mark {
     fill: none;
 }
 
@@ -224,20 +224,18 @@ button {
     color: var(--accent-text);
 }
 
-.bottom-bar > .more-backdrop {
+.more-backdrop {
     position: fixed;
     inset: 0;
-    block-size: auto;
 }
 
-.bottom-bar > .more-menu {
+.more-menu {
     position: absolute;
-    block-size: auto;
     inset-block-end: 100%;
     inset-inline-start: var(--space-small);
     display: flex;
     flex-direction: column;
-    min-width: calc(4 * var(--touch-target));
+    min-width: var(--popover-width);
     margin-block-end: var(--space-small);
     padding-block: var(--space-small);
     border: var(--divider-width) solid var(--popover-border);
@@ -254,7 +252,7 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .bottom-bar > .more-menu {
+    .more-menu {
         animation: none;
     }
 }
@@ -297,7 +295,7 @@ button {
     background: var(--surface);
 }
 
-.bottom-bar {
+.bar-area {
     position: relative;
 }
 
@@ -330,7 +328,7 @@ button {
     cursor: pointer;
 }
 
-.bar-symbol {
+.bar-icon {
     flex: none;
     inline-size: var(--text-size-symbol-large);
     block-size: var(--text-size-symbol-large);
@@ -341,12 +339,8 @@ button {
     stroke-linejoin: round;
 }
 
-.bar-action > .bar-symbol {
+.add-here > .bar-icon {
     stroke: var(--accent);
-}
-
-.more-button > .bar-symbol {
-    stroke: currentColor;
 }
 
 .bar-label {
