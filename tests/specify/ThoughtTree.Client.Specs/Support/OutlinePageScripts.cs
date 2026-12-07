@@ -120,6 +120,25 @@ internal static class OutlinePageScripts
             .filter(title => /[\r\n]/.test(title))
         """;
 
+    public const string ClippedTitles = """
+        ids => [...document.querySelectorAll(`[data-testid="${ids.title}"]`)]
+            .filter(title => title.scrollHeight > title.clientHeight + window.outlinePage.subPixel)
+            .map(window.outlinePage.titleOf)
+        """;
+
+    public const string TitlesDirectlyUnder = """
+        ({ ids, title }) => {
+            const item = window.outlinePage.titleElementOf(ids, title)?.closest(`[data-testid="${ids.item}"]`);
+            if (!item) {
+                return null;
+            }
+            const itemOf = element => element.closest(`[data-testid="${ids.item}"]`);
+            return [...item.querySelectorAll(`[data-testid="${ids.title}"]`)]
+                .filter(found => itemOf(itemOf(found).parentElement) === item)
+                .map(window.outlinePage.titleOf);
+        }
+        """;
+
     public const string SlotsOfBar = """
         bar => [...document.querySelector(`[data-testid="${bar}"]`).children].map(slot => {
             const shownText = [...slot.childNodes]

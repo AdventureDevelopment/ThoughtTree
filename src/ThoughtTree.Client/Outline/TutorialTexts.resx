@@ -7,30 +7,52 @@
   <data name="Outline" xml:space="preserve"><value>Tutorial
   1 👋 Welcome
     ThoughtTree catches a thought the moment it comes
-      Then it can grow into something with structure: a project, a topic, an idea, a vision
+      Then it can grow into something with structure
+        A project, a topic, an idea, a vision
     This tree explains itself. Try everything in it.
-      Tap a line once to select it
+      Tap a thought once to select it
         Tap it again to change it
-      The arrow keys walk the tree: up and down, right into a line, left back out
-      With the keyboard, Enter opens the selected line for editing
-    In this early version nothing is saved yet. Reloading starts again here.
+      With the keyboard
+        The arrow keys walk the tree
+          Up and down
+          Right into a thought
+          Left back out
+        ↵ Enter opens the selected thought
+          So you can edit it
+    In this early version nothing is saved yet
+      Reloading starts again here
   3 ✍️ Shape thoughts while writing
-    Enter starts the next line
-    A space at the start of an empty line puts it under the line above
-      Like this line
-        And this one, one deeper
-    Backspace in an empty line moves it back out
-    No space or Backspace? Indent and Outdent do the same
-    Tap ▶︎ to expand a line and ▽︎ to collapse it
-    With the keyboard, ← collapses an expanded line and → expands it
-    Move up and Move down change the order
-      Try it: put these in order
-        2 Second
-        1 First
-    Add here starts a new line below the selected one
-    Done ends the writing
+    Writing thoughts
+      ↵ Enter starts the next thought
+      + Add here starts a new thought
+        It goes below the selected one
+      ✓ Done ends the writing
+    Deepening a thought
+      Thoughts under a thought can
+        deepen it,
+        group it
+        or break it down
+      Start a new thought with a ␣ space
+        It goes under the one above, like this thought
+          And this one, one deeper
+      ⌫ Backspace before you type moves it back out
+      No ␣ space or ⌫ Backspace?
+        ⇥ Indent and ⇤ Outdent do the same
+      Tap ▶︎ to expand a thought
+      Tap ▽︎ to collapse it again
+      With the keyboard
+        ← collapses an expanded thought
+        → expands a collapsed one
+    Changing the order
+      ↑ Move up and ↓ Move down change the order
+        Try it: put these in order
+          2 Second
+          1 First
   9 ✨ Ready?
-    Your own thoughts are waiting: select a line and tap Add here
-    The name at the top comes from the first line: rename "Tutorial" or put your own thought first to name your tree
+    Your own thoughts are waiting
+      Select a thought and tap Add here
+    The name at the top comes from the first thought
+      Rename "Tutorial"
+      Or put your own thought first
     Not yet? Take your time. This tutorial stays as long as you like.</value></data>
 </root>

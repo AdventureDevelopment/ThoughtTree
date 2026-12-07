@@ -179,8 +179,8 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
         "When the user taps the arrow of the Welcome's line 'This tree explains itself'"
             .x(async () => await screens.DoAsync(phone => phone.TapArrowOfAsync(tryEverything)));
 
-        "Then that line is closed with '+3', next to open lines and lines without children"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldShowInsideCountAsync(tryEverything, "+3")));
+        "Then that line is closed with '+2', next to open lines and lines without children"
+            .x(async () => await screens.DoAsync(phone => phone.ShouldShowInsideCountAsync(tryEverything, "+2")));
 
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("outline-marks"));
@@ -199,8 +199,8 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
         "When the user taps the arrow of the Welcome's line 'Dieser Baum erklärt sich selbst'"
             .x(async () => await screens.DoAsync(phone => phone.TapArrowOfAsync(tryEverything)));
 
-        "Then that line is closed with '+3', next to open lines and lines without children"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldShowInsideCountAsync(tryEverything, "+3")));
+        "Then that line is closed with '+2', next to open lines and lines without children"
+            .x(async () => await screens.DoAsync(phone => phone.ShouldShowInsideCountAsync(tryEverything, "+2")));
 
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("outline-marks"));
