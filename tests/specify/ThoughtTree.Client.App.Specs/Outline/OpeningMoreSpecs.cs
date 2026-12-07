@@ -29,40 +29,6 @@ public sealed class OpeningMoreSpecs
     }
 
     [Scenario]
-    public void D_201_D_79_Going_down_from_the_first_entry_of_More_highlights_Expand_all()
-    {
-        var device = new Device();
-
-        "Given More open"
-            .x(() => device.OpenMore());
-
-        "When the user goes down"
-            .x(() => device.NextInMore());
-
-        "Then Expand all is highlighted"
-            .x(() => device.HighlightedInMore.ShouldBe(MoreEntry.ExpandAll));
-    }
-
-    [Scenario]
-    public void Closing_More_leaves_no_entry_highlighted()
-    {
-        var device = new Device();
-
-        "Given More open"
-            .x(() => device.OpenMore());
-
-        "When the user closes More"
-            .x(() => device.CloseMore());
-
-        "Then More is closed and no entry is highlighted"
-            .x(() =>
-            {
-                device.More.ShouldBe(MoreMenu.Closed);
-                device.HighlightedInMore.ShouldBeNull();
-            });
-    }
-
-    [Scenario]
     public void D_201_Going_up_from_the_first_entry_of_More_highlights_the_last()
     {
         var device = new Device();

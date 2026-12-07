@@ -69,7 +69,7 @@ public sealed partial class NameRules
             .SelectMany(file => TestNamesWithAdrIdsIn(Repository.Relative(file), File.ReadAllText(file)))
             .ToList();
 
-        offenders.ShouldBeEmpty("name the ADR in a [Trait(\"ADR\", ...)], not in the test name (AGENTS.md section 4)");
+        offenders.ShouldBeEmpty("name the ADR in a [Trait(\"ADR\", ...)], not in the test name (AGENTS.md section 4a)");
     }
 
     [Theory]

@@ -27,7 +27,7 @@ public sealed partial class SpecHelperRules
             .Select(Repository.Relative)
             .ToList();
 
-        offenders.ShouldBeEmpty("read a script result into a record, not by property names (AGENTS.md section 4b)");
+        offenders.ShouldBeEmpty("read a script result into a record, not by property names (AGENTS.md section 4a)");
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public sealed partial class SpecHelperRules
     {
         var scripts = Repository.Files("tests", "*Scripts.cs").Select(file => (Path: Repository.Relative(file), Code: File.ReadAllText(file)));
 
-        ScriptClonesIn(scripts).ShouldBeEmpty("move the repeated lines into the shared page helpers (AGENTS.md section 4b)");
+        ScriptClonesIn(scripts).ShouldBeEmpty("move the repeated lines into the shared page helpers (AGENTS.md section 4a)");
     }
 
     [Fact]

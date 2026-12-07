@@ -214,7 +214,7 @@ TL;DR: carried out on `review-bottom-bar-expand-collapse` after cards A and B (o
 - What: "When the user taps the dot of 'Ideas'" calls `ToggleArrowOf`, an action the page cannot send: the dot is not a button and has no click handler.
 - Fix: state the rule the way the user meets it ("an item without children has no arrow": the node reports no expand state) and drop the When; name the helper `TapArrowOf`, as `Phone.TapArrowOfAsync`.
 - Effort: S. Protected: yes.
-- Status: Done in d2941c0: "An item without children shows a dot and no arrow", without a When; `TapArrowOf`.
+- Status: Done in d2941c0: "An item without children shows a dot and no arrow", a Given and a Then without a When; `TapArrowOf`.
 
 **S11 · `Support/PhoneBars.cs:87`, `Support/PhoneBranches.cs:138-144`, `OutlinePageScripts.cs` (`MenuEntryBoxes`)**
 - What: `EveryBarIconShouldHaveTheTokenSizeAndLineWeightOnOneMiddleAsync` ("on one middle"); "label at the start" is checked as `LabelStart < LabelEnd`, the gaps before and after the label, which the record names as if they were positions.

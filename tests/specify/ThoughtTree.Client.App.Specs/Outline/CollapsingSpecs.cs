@@ -37,7 +37,7 @@ public sealed class CollapsingSpecs
     {
         var device = new Device();
 
-        "When the user writes the items 'Ideas' and 'Reading'"
+        "Given the items 'Ideas' and 'Reading'"
             .x(() => device.Write("Ideas", "Reading"));
 
         "Then 'Ideas' shows a dot, not an arrow"
