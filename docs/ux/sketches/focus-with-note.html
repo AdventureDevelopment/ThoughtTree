@@ -27,7 +27,7 @@ h2{font-size:16px;margin:18px 0 4px}
 .dark{--surface:#1c1915;--surface-content:#23201b;--text:#ece5da;--text-muted:#a89e90;--divider:#363029;--divider-strong:#7a7166;--accent:#e3a35f;--on-accent:#2a160d;--accent-text:#ecb985;--selection:#3b2e1e;--mark-branch:#bf8d60;--mark-leaf:#7d7468;color-scheme:dark}
 .top{display:flex;align-items:center;gap:12px;padding-inline:12px;min-height:44px;border-bottom:1px solid var(--divider);font-size:12px;font-weight:600}
 .top .name{color:var(--text-muted);font-weight:400}
-.back{flex:none;width:44px;height:36px;border-radius:8px;background:var(--selection);color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+.back{flex:none;width:44px;height:44px;border-radius:8px;background:var(--selection);color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
 .list,.pg{flex:1;overflow:hidden;background:var(--surface-content)}
 .pg{padding:12px 16px 0}
 .wide .pg>div{max-width:40rem;margin-inline:auto}
@@ -37,6 +37,7 @@ h2{font-size:16px;margin:18px 0 4px}
 .tw svg{width:.875rem;height:.875rem;display:block;overflow:visible}
 .mk-accent{color:var(--mark-branch)}.mk-muted{color:var(--mark-leaf)}
 .t{flex:1;min-width:0;padding-block:4px;padding-inline-start:4px;padding-inline-end:12px}
+.kids{color:var(--text-muted);font-size:12px;margin-inline-start:6px}
 .dots{flex:none;width:44px;align-self:stretch;display:flex;align-items:center;justify-content:center;color:var(--accent-text);font-weight:700;letter-spacing:1px}
 .dots.open{background:var(--surface);outline:2px solid var(--accent);outline-offset:-6px;border-radius:10px}
 .pop{position:absolute;inset-inline-end:8px;min-width:11rem;background:var(--surface);border:1px solid var(--divider-strong);border-radius:12px;padding:4px 0}
@@ -81,7 +82,7 @@ td,th{text-align:start;vertical-align:top;padding:6px 10px 6px 0;border-bottom:1
 <div class="frames" id="menu"></div>
 
 <h1>2 · Focus opens ready to write (A2, B1)</h1>
-<p class="lead">Focus puts the caret at the end of the note, so the keyboard comes up and writing starts at once. Writing is calm: no frame around the note, only the caret and the editing toolbar with ✓ at the thumb's end (D-54, D-75); the formatting of D-74 joins later, so the slots stay free. An empty note shows "Write a note…" in muted text. Below the note, a divider as between rows, then the branch, indented one step under the heading, so the thoughts inside read as part of it. ✓, a tap elsewhere or ← Back ends writing and saves; Enter starts a new line in the note.</p>
+<p class="lead">Focus puts the caret at the end of the note, so the keyboard comes up and writing starts at once. Writing is calm: no frame around the note, only the caret and the editing toolbar with ✓ at the thumb's end (D-54, D-75); ↩ and ↪ keep their reserved slots (D-26), the formatting of D-74 joins later in the free space; indent, move and `##` `@@` of the title's toolbar (D-54, D-200) do not apply to a note. An empty note shows "Write a note…" in muted text. Below the note, a divider as between rows, then the branch, indented one step under the heading, so the thoughts inside read as part of it. ✓, a tap elsewhere or ← Back ends writing and saves; Enter starts a new line in the note.</p>
 <div class="frames" id="arrive"></div>
 
 <h1>3 · Tablet: a comfortable reading width</h1>
@@ -93,7 +94,7 @@ td,th{text-align:start;vertical-align:top;padding:6px 10px 6px 0;border-bottom:1
 <div class="frames" id="heading"></div>
 
 <h1>5 · Pasting text with headings asks</h1>
-<p class="lead">As focus-page.html frame 4, with D-163's button texts. "Turn headings into thoughts": each heading becomes a thought inside, deeper headings deeper, the text before the first heading stays in the note. "Keep as one note": the heading lines stay as lines of plain text (bold comes with D-61 and D-74).</p>
+<p class="lead">As focus-page.html frame 4, with D-163's button texts. "Turn headings into thoughts": each heading becomes a thought inside, deeper headings deeper, the text before the first heading stays in the note. "Keep as one note": each heading line stays as a bold line, written as **…** in the plain note until D-61 and D-74 show it formatted (ADR-072).</p>
 <div class="frames" id="paste"></div>
 
 <h1>6 · Keyboard path (C2, ADR-033)</h1>
@@ -106,14 +107,14 @@ const mark={
  leaf:`<span class="tw mk-muted"><svg viewBox="0 0 18 18" fill="currentColor"><circle cx="9" cy="9" r="2.6"/></svg></span>`};
 const row=(d,k,title,opts={})=>`<div class="n${opts.sel?" sel":""}${opts.new?" new":""}" style="--d:${d}">${mark[k]}<span class="t">${title}</span>${opts.sel?`<span class="dots${opts.open?" open":""}">⋯</span>`:""}</div>`;
 const bar=`<div class="bar"><span class="more">⋯<small>More</small></span><span>＋<small>Add here</small></span></div>`;
-const tb=`<div class="tb"><span class="res">↩</span><span class="res">↪</span><span class="res"></span><span class="res"></span><span class="res"></span><span class="done">✓</span></div><div class="keys">keyboard</div>`;
+const tb=`<div class="tb"><span class="res">↩</span><span class="res">↪</span><span class="done">✓</span></div><div class="keys">keyboard</div>`;
 const topBar=`<div class="top"><span class="back" aria-label="Back">←</span><span class="name">My thoughts</span></div>`;
 const noteText="We keep what we connect to something we know.\nMaybe writing a line about it is already a connection.";
-const branch=()=>`<div class="sep"></div><div class="branch">`+row(1,"leaf","What Mira said")+row(1,"closed","What helps me remember")+`</div>`;
+const branch=()=>`<div class="sep"></div><div class="branch">`+row(1,"leaf","What Mira said")+row(1,"closed","What helps me remember<span class=\"kids\">+2</span>")+`</div>`;
 const cap=(t)=>`<p class="cap">${t}</p>`;
 const ph=(theme,inner,c,wide)=>`<div class="fr${wide?" wide":""}"><div class="ph ${theme}">${inner}</div>${c?cap(c):""}</div>`;
 
-const outline=(open)=>`<div class="top">My thoughts</div><div class="list">`+row(0,"open","💡 Ideas")+row(1,"open","Why we forget what we read",{sel:true,open})+row(2,"leaf","What Mira said")+row(2,"closed","What helps me remember")+row(1,"leaf","Slow travel")+row(0,"closed","📚 Reading list")+`</div>`+bar+(open?`<div class="pop" role="menu" style="top:142px"><div class="mi"><i>⤢</i>Focus</div></div>`:"");
+const outline=(open)=>`<div class="top">My thoughts</div><div class="list">`+row(0,"open","💡 Ideas")+row(1,"open","Why we forget what we read",{sel:true,open})+row(2,"leaf","What Mira said")+row(2,"closed","What helps me remember<span class=\"kids\">+2</span>")+row(1,"leaf","Slow travel")+row(0,"closed","📚 Reading list")+`</div>`+bar+(open?`<div class="pop" role="menu" style="top:142px"><div class="mi"><i>⤢</i>Focus</div></div>`:"");
 document.getElementById("menu").innerHTML=ph("light",outline(false),"Selected: ⋯ at the row's end.")+ph("light",outline(true),"Tapped ⋯: the item menu with Focus.")+ph("dark",outline(true),"The same in dark.");
 
 const page=(note,opts={})=>topBar+`<div class="pg"><div><p class="head${opts.untitled?" untitled":""}">${opts.untitled?"Untitled":"Why we forget what we read"}</p>`+note+(opts.noBranch?"":branch())+`</div></div>`+(opts.writing?tb:bar);
@@ -132,7 +133,7 @@ document.getElementById("write").innerHTML=
  ph("dark",page(writingEnd,{writing:true}).replace('<div class="keys">keyboard</div>',''),"Tablet, dark.",true);
 
 const before=topBar+`<div class="pg"><div><p class="head">Why we forget what we read</p><p class="note writing">We keep what we connect to something we know.\n<span class="typed">## Where it sticks</span><span class="caret"></span>\nRight after reading, in my own words.</p>${branch(false)}</div></div>`+tb;
-const after=topBar+`<div class="pg"><div><p class="head">Why we forget what we read</p><p class="note writing">We keep what we connect to something we know.<span class="caret"></span></p><div class="sep"></div><div class="branch">`+row(1,"leaf","Where it sticks",{new:true})+row(1,"leaf","What Mira said")+row(1,"closed","What helps me remember")+`</div></div></div>`+tb;
+const after=topBar+`<div class="pg"><div><p class="head">Why we forget what we read</p><p class="note writing">We keep what we connect to something we know.<span class="caret"></span></p><div class="sep"></div><div class="branch">`+row(1,"leaf","Where it sticks",{new:true})+row(1,"leaf","What Mira said")+row(1,"closed","What helps me remember<span class=\"kids\">+2</span>")+`</div></div></div>`+tb;
 document.getElementById("heading").innerHTML=ph("light",before,"Typing \"## Where it sticks\" on its own line, then Enter …")+ph("light",after,"… \"Where it sticks\" is the first thought inside, with \"Right after reading, in my own words.\" as its note. The caret stays where the heading line was, so nothing jumps. (focus-page.html frame 3 puts it into the new thought's note, which this page can show only with the heading look of D-155.)")+ph("dark",after,"The same in dark.");
 
 const sheet=`<div class="sheet"><h3>This text has 3 headings</h3><p>Each heading can become a thought inside “Why we forget what we read”, with the text under it as its note.</p><span class="btn p">Turn headings into thoughts</span><span class="btn">Keep as one note</span></div>`;

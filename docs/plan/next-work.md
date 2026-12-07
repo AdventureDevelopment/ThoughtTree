@@ -10,8 +10,8 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
-- **Lesson 3 as a tree** (owner, 2026-12-07; D-197; its own pull request, in parallel with "Notes: Focus with its
-  note"; changes UI specs on `main` that check the tutorial's lines, owner's approval, ADR-035): restructure lesson 3 with notes and Focus in it, as D-197's
+- **Lesson 3 as a tree** (owner, 2026-12-07; D-197; its own pull request, in parallel with Focus with its note
+  (D-202); changes UI specs on `main` that check the tutorial's lines, owner's approval, ADR-035): restructure lesson 3 with notes and Focus in it, as D-197's
   decision of 2026-12-07 says; the owner approves the outline and its wording (D-160, D-161). The Notes items add
   their lines to it. Open with it: the German lines (D-161). With it, the Welcome and lesson 3 take D-197's wording decisions of 2026-12-07: "thought" for "line" also in the Enter line and the Expand and Collapse lines that card A worded (D-197, option C), in the tutorial texts, German "Gedanke" for "Zeile", and the UI specs that check them.
 - **The full editing toolbar on small phones** (owner, 2026-12-06; D-200, card for the owner): D-54's nine slots
@@ -28,12 +28,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Focus: the hint and the message with Undo** (found building "Notes: Focus with its note", 2026-12-07; D-155): the hint
   "↵ new thought inside" while a `## ` line is typed, and the message with Undo after it became a thought; the message
   is the app's first, so it waits for the sketch of "Notes: `##` moves the rest into the note" (D-78, D-99, D-160).
-- **Focus: German texts and the mobile keyboard** (found building "Notes: Focus with its note", 2026-12-07): the owner
-  checks the German texts of the item menu, Focus and the paste question (D-161), and on an iPhone whether Focus raises
-  the keyboard at once (D-202 A2; iOS may open it only for a focus inside the tap itself).
-- **Fake for the browser page adapter** (found building "Notes: Focus with its note", 2026-12-07; ADR-042): `IBrowserPage`
-  (history back, scroll offset) has no fake, as no test runs the UI without a browser; the owner decides whether a fake
-  is added without a test that uses it.
+- **Focus: German texts** (found building "Notes: Focus with its note", 2026-12-07): the owner checks the German texts
+  of the item menu, Focus and the paste question (D-161).
 - **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think
   through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`).
 - **Build capture: 📥 and the inbox** (owner, 2026-12-07: after "Sketch the path from capture to details", before "Slice 2: keep the
@@ -121,12 +117,12 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   the component rules in `Client.Rules`; the screenshots for pull requests are on the preview (ADR-094).
 - **The rest of the outline screen** (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
   thin): Search and Undo in the bottom bar and the rest of More (D-52, D-122), the row's ⋯ and
-  item menu (D-53, D-58) beyond Focus ("Notes: Focus with its note"), dragging
+  item menu (D-53, D-58) beyond Focus (built, D-202), dragging
   (D-88, D-89), the hand setting (D-52); the keyboard path for moving a line once
   the owner decides it (open question 21 in `docs/ux-concept.md`, deferred 2026-12-05).
 - **The `\##` escape in titles** (owner, 2026-12-07): the open point of D-11's decision of 2026-12-07, with Undo or Markdown in titles.
 - **Keyboard on the iPhone after Add here** (found in slice 1, 2026-12-05): Safari raises the keyboard only for a
-  focus set inside the tap, and the client sets it after rendering; check on the borrowed device with "Spike 2 on Safari" and "Spike 3 on the devices".
+  focus set inside the tap, and the client sets it after rendering; the same holds for Focus opening with the keyboard up (D-202; found 2026-12-07); check on the borrowed device with "Spike 2 on Safari" and "Spike 3 on the devices".
 - **The rest of the tutorial** (found with the tutorial as first data, 2026-12-05; D-143, D-197, ADR-074): lessons 2
   and 4 to 8 come with their features, in the outline of D-197 under the top-level item "Tutorial" (D-199); the
   Welcome's line that thoughts stay on the device and are protected (D-134) with slices 2 and 3, the link to "My
