@@ -49,13 +49,16 @@ public sealed partial class Phone
     public static async Task<Phone> OpenAsync(BrowserFixture browser, Look look) =>
         await OpenAsync(browser, await browser.NewContextAsync(look.Device, look.Locale, look.ColorScheme), look.Locale);
 
-    public async Task SaveScreenshotAsync(string state, Look look) =>
-        await this.page.ScreenshotAsync(new()
-        {
-            Path = Screenshots.PathOf(state, look),
-            Animations = ScreenshotAnimations.Disabled,
-            Caret = ScreenshotCaret.Hide,
-        });
+    public static async Task<Phone> OpenWithMessageTimeAsync(BrowserFixture browser, Look look, TimeSpan messageTime)
+    {
+        var context = await browser.NewContextAsync(look.Device, look.Locale, look.ColorScheme);
+        await context.AddInitScriptAsync(OutlinePageScripts.MessageTimeOf(messageTime));
+        return await OpenAsync(browser, context, look.Locale);
+    }
+
+    public async Task SaveScreenshotAsync(string state, Look look) => await this.SaveScreenshotAsync(state, look, ScreenshotAnimations.Disabled);
+
+    public async Task SaveScreenshotWithRunningAnimationsAsync(string state, Look look) => await this.SaveScreenshotAsync(state, look, ScreenshotAnimations.Allow);
 
     public async Task TapAsync(string title) =>
         await this.TitleLocator(title).TapAsync();
@@ -217,6 +220,14 @@ public sealed partial class Phone
         await phone.page.EvaluateAsync(OutlinePageScripts.FontsLoaded);
         return phone;
     }
+
+    private async Task SaveScreenshotAsync(string state, Look look, ScreenshotAnimations animations) =>
+        await this.page.ScreenshotAsync(new()
+        {
+            Path = Screenshots.PathOf(state, look),
+            Animations = animations,
+            Caret = ScreenshotCaret.Hide,
+        });
 
     private ILocator TitleLocator(string title) =>
         this.page.GetByTestId(TestIds.ItemTitle).Filter(new() { HasTextRegex = new Regex($"^{Regex.Escape(title)}$") });
