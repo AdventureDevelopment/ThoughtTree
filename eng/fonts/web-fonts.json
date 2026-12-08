@@ -1,0 +1,26 @@
+{
+  "$comment": "Web fonts of the client (ADR-096 proposed, D-37). Sources from github.com/google/fonts, both SIL Open Font License 1.1: ofl/inter/Inter[opsz,wght].ttf (Inter 4.001) and ofl/notosansmath/NotoSansMath-Regular.ttf (Noto Sans Math 3.000). Build with eng/fonts/subset_font.py. Ranges: Basic Latin, Latin-1, Latin Extended-A, general punctuation, currency, arrows, mathematical operators, miscellaneous technical, control pictures, geometric shapes, dingbats; text: the symbols the app's texts use.",
+  "faces": [
+    {
+      "source": "Inter[opsz,wght].ttf",
+      "output": "src/ThoughtTree.Client/wwwroot/fonts/inter-regular.woff2",
+      "axes": { "wght": 400, "opsz": 14 },
+      "ranges": [["20", "7E"], ["A0", "17F"], ["2000", "206F"], ["20A0", "20CF"], ["2190", "21FF"], ["2200", "22FF"], ["2300", "23FF"], ["2400", "243F"], ["25A0", "25FF"], ["2700", "27BF"]],
+      "text": "↵␣⌫⇥⇤↑↓←→⋯▶▽✓›‹„“”‘’…"
+    },
+    {
+      "source": "Inter[opsz,wght].ttf",
+      "output": "src/ThoughtTree.Client/wwwroot/fonts/inter-semibold.woff2",
+      "axes": { "wght": 600, "opsz": 14 },
+      "ranges": [["20", "7E"], ["A0", "17F"], ["2000", "206F"], ["20A0", "20CF"], ["2190", "21FF"], ["2200", "22FF"], ["2300", "23FF"], ["2400", "243F"], ["25A0", "25FF"], ["2700", "27BF"]],
+      "text": "↵␣⌫⇥⇤↑↓←→⋯▶▽✓›‹„“”‘’…"
+    },
+    {
+      "source": "NotoSansMath-Regular.ttf",
+      "output": "src/ThoughtTree.Client/wwwroot/fonts/symbols-regular.woff2",
+      "axes": {},
+      "ranges": [],
+      "text": "⋯"
+    }
+  ]
+}

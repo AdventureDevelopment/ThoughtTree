@@ -214,6 +214,7 @@ public sealed partial class Phone
         var phone = new Phone(context, await context.NewPageAsync(), CultureInfo.GetCultureInfo(locale));
         await phone.page.GotoAsync(browser.Address.ToString());
         await phone.page.GetByTestId(TestIds.Outline).WaitForAsync();
+        await phone.page.EvaluateAsync(OutlinePageScripts.FontsLoaded);
         return phone;
     }
 

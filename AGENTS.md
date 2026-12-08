@@ -201,6 +201,7 @@ Run from the repository root; every command was run when it was written down. Do
 | Mutation tests (changed Domain code) | `dotnet tool restore`, then in `src/ThoughtTree.Domain`: `dotnet stryker --since:origin/main` (changed code; config in `stryker-config.json` there, fails below 80 %), or `dotnet stryker` for all Domain code (about 2 minutes) |
 | Complexity checks (PF6: replay, wide parent, projector, sync batch at 1,000, 10,000 and 100,000 events) | `dotnet test tests/secure/ThoughtTree.Domain.Budgets` (about 40 seconds; only growth against a reference is checked) |
 | UI specifications (headless Chromium; about 40 seconds) | `dotnet test tests/specify/ThoughtTree.Client.Specs`; the browser comes from `PLAYWRIGHT_BROWSERS_PATH` where preinstalled, otherwise `pwsh tests/specify/ThoughtTree.Client.Specs/bin/<Configuration>/net11.0/playwright.ps1 install chromium` after the build. The pull request screenshots of ADR-064 land in `tests/specify/ThoughtTree.Client.Specs/bin/<Configuration>/net11.0/screenshots/`; CI uploads them as the artifact `ui-screenshots`, linked in the run summary, and a pull request's preview shows them at `/screenshots/index.html` [ADR-094] |
+| Build the web fonts [ADR-096] | `pip install fonttools brotli`, download the sources named in `eng/fonts/web-fonts.json` into a folder, then `python3 -I eng/fonts/subset_font.py eng/fonts/web-fonts.json <that folder>` (writes the woff2 files to `src/ThoughtTree.Client/wwwroot/fonts/`; same input, same bytes) |
 
 ## 7. When unsure
 

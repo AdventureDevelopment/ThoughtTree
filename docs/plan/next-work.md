@@ -29,6 +29,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/reviews/2026-12-07-focus-with-note.md`).
 - **One German word for the space key** (found with "Lesson 3 as a tree", 2026-12-07; D-160 rule 7, D-161): lesson 3
   says "␣ Leerzeichen" in one line and "␣ Leertaste" in the next; the owner picks one term.
+- **Inter italic and the heading's optical size** (found with "Inter as the base font", 2026-12-08; D-37, ADR-096): the
+  app sets some text in italic, which the browser slants from the upright Inter; and Inter's optical size for large
+  text (the Focus heading) needs the variable font. The owner decides whether either is worth the extra download.
 - **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think
   through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`).
 - **Build capture: 📥 and the inbox** (owner, 2026-12-07: after "Sketch the path from capture to details", before "Slice 2: keep the
