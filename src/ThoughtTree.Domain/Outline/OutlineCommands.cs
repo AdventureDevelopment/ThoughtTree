@@ -46,6 +46,9 @@ public static class OutlineCommands
     public static ItemTitleChanged Rename(Stamp stamp, ItemId item, Title title) =>
         new(stamp.EventId, stamp.Device, stamp.Clock, stamp.Action, item, title);
 
+    public static TreeInboxSet MarkInbox(Stamp stamp, ItemId item) =>
+        new(stamp.EventId, stamp.Device, stamp.Clock, stamp.Action, item);
+
     public static ItemMoved Move(Stamp stamp, ItemId item, Place place) =>
         new(stamp.EventId, stamp.Device, stamp.Clock, stamp.Action, item, place.Parent, place.After);
 

@@ -18,6 +18,8 @@ public static class Drawings
 
     public const string Back = "M19 12H5M11 6l-6 6l6 6";
 
+    public const string Capture = "M4 13v6h16v-6M4 13l2-6h2M20 13l-2-6h-2M4 13h4.5l1 2h5l1-2H20M12 3v8M9 8l3 3 3-3";
+
     public const string More = "M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0";
 
     public const string CollapsedMark = "M4 2l11 7-11 7z";

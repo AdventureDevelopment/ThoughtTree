@@ -1,0 +1,24 @@
+@switch (this.Node.State)
+{
+    case NodeState.Editing:
+        <OutlineLine Node="this.Node" Level="this.Level" OnAction="this.OnAction" OnFocusSelected="EventCallback.Empty" />
+        break;
+    case NodeState.Plain:
+    case NodeState.Selected:
+        <li class="line" role="treeitem" data-testid="@TestIds.CapturedLine" aria-level="@this.Level">
+            <div class="node captured">
+                <span class="captured-mark"><BarIcon Shape="BarIconShape.Done" /></span>
+                <span class="node-title" dir="auto">@this.Node.Title.Text</span>
+            </div>
+            @if (this.ShowsChildren)
+            {
+                <ul class="@this.ChildListClass" role="group">
+                    @foreach (var child in this.Node.Children)
+                    {
+                        <CapturedLine @key="child.Key" Node="child" Level="this.ChildLevel" OnAction="this.OnAction" />
+                    }
+                </ul>
+            }
+        </li>
+        break;
+}

@@ -20,7 +20,7 @@ public sealed class IndentingSpecs
             .x(() => device.Indent().Done());
 
         "Then 'Sketch' is the last child of 'Ideas'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n  - Sketch"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n  - Sketch\n- Inbox"));
     }
 
     [Scenario]
@@ -35,7 +35,7 @@ public sealed class IndentingSpecs
             .x(() => device.Indent().Type("Draft").Done());
 
         "Then 'Draft' is a child of 'Ideas'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n- Inbox"));
     }
 
     [Scenario]
@@ -50,7 +50,7 @@ public sealed class IndentingSpecs
             .x(() => device.Indent());
 
         "Then the tree is unchanged and 'Ideas' is still being edited"
-            .x(() => device.Outline.ShouldBe("- Ideas|\n- Reading"));
+            .x(() => device.Outline.ShouldBe("- Ideas|\n- Reading\n- Inbox"));
     }
 
     [Scenario]
@@ -65,7 +65,7 @@ public sealed class IndentingSpecs
             .x(() => device.Outdent().Done());
 
         "Then 'Draft' stands at the top level between 'Ideas' and 'Reading'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Sketch\n- Draft\n- Reading"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Sketch\n- Draft\n- Reading\n- Inbox"));
     }
 
     [Scenario]
@@ -80,7 +80,7 @@ public sealed class IndentingSpecs
             .x(() => device.Outdent());
 
         "Then the tree is unchanged"
-            .x(() => device.Outline.ShouldBe("- Ideas|"));
+            .x(() => device.Outline.ShouldBe("- Ideas|\n- Inbox"));
     }
 
     [Scenario]
@@ -95,7 +95,7 @@ public sealed class IndentingSpecs
             .x(() => device.Indent().Done());
 
         "Then 'Reading' and its child are inside 'Ideas'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Reading\n    - Books"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Reading\n    - Books\n- Inbox"));
     }
 
     [Scenario]
@@ -110,6 +110,6 @@ public sealed class IndentingSpecs
             .x(() => device.Indent());
 
         "Then 'Ideas' is expanded and shows 'Sketch' being edited as its last child"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n  - Sketch|"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n  - Sketch|\n- Inbox"));
     }
 }

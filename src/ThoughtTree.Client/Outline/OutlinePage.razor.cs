@@ -36,6 +36,17 @@ public sealed partial class OutlinePage : IDisposable
 
     private string AriaMoreExpanded => this.IsMoreOpen ? Aria.True : Aria.False;
 
+    private bool ShowsCaptureButton => this.Screen.Mode is not ScreenMode.Capturing;
+
+    private bool ShowsMessage => this.Screen.Message is not null;
+
+    private string MessageText => this.Screen.Message switch
+    {
+        { Captured.Value: 1 } one => this.Texts[OutlineTexts.CapturedOne, one.Inbox.Text],
+        { } many => this.Texts[OutlineTexts.CapturedMany, many.Captured.Value, many.Inbox.Text],
+        null => "",
+    };
+
     public void Dispose() => this.Navigation.LocationChanged -= this.OnLocationChanged;
 
     protected override void OnInitialized()

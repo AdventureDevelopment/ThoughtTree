@@ -58,6 +58,19 @@ public sealed record Tree
 
     public bool IsInbox(ItemId item) => item == this.Inbox;
 
+    public bool IsInside(ItemId item, ItemId ancestor)
+    {
+        for (var parent = this.ParentOf(item); parent is { } current; parent = this.ParentOf(current))
+        {
+            if (current == ancestor)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public Item? Find(ItemId id) => this.Items.GetValueOrDefault(id);
 
     public Item Get(ItemId id) => this.Items.TryGetValue(id, out var item) ? item : throw new KeyNotFoundException($"The tree has no item {id}.");

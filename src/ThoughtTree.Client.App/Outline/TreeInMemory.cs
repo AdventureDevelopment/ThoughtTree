@@ -26,6 +26,14 @@ internal sealed class TreeInMemory
     public void Create(ItemId item, Place place, Title title) =>
         this.Write(this.NewAction(), stamp => OutlineCommands.Create(stamp, item, place, title));
 
+    public void CreateInbox(Title title)
+    {
+        var inbox = this.NewItemId();
+        var action = this.NewAction();
+        this.Write(action, stamp => OutlineCommands.Create(stamp, inbox, OutlineCommands.EndOf(this.Tree, null), title));
+        this.Write(action, stamp => OutlineCommands.MarkInbox(stamp, inbox));
+    }
+
     public void CreateAll(TutorialTree tutorial) => this.CreateUnder(null, tutorial.TopLevelItems);
 
     public void Rename(ItemId item, Title title) =>

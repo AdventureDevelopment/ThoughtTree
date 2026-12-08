@@ -20,7 +20,7 @@ public sealed class MovingSpecs
             .x(() => device.MoveUp().Done());
 
         "Then 'Travel' stands between 'Ideas' and 'Reading'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Travel\n- Reading"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- Travel\n- Reading\n- Inbox"));
     }
 
     [Scenario]
@@ -35,7 +35,7 @@ public sealed class MovingSpecs
             .x(() => device.MoveDown().Done());
 
         "Then 'Ideas' stands between 'Reading' and 'Travel'"
-            .x(() => device.Outline.ShouldBe("- Reading\n- Ideas\n- Travel"));
+            .x(() => device.Outline.ShouldBe("- Reading\n- Ideas\n- Travel\n- Inbox"));
     }
 
     [Scenario]
@@ -50,7 +50,7 @@ public sealed class MovingSpecs
             .x(() => device.MoveDown().MoveDown().Done());
 
         "Then 'Ideas' with its child stands after 'Reading'"
-            .x(() => device.Outline.ShouldBe("- Reading\n- Ideas\n  - Draft"));
+            .x(() => device.Outline.ShouldBe("- Reading\n- Ideas\n  - Draft\n- Inbox"));
     }
 
     [Scenario]
@@ -65,6 +65,6 @@ public sealed class MovingSpecs
             .x(() => device.MoveUp().Type("Travel").Done());
 
         "Then 'Travel' stands between 'Ideas' and 'Reading'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Travel\n- Reading"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- Travel\n- Reading\n- Inbox"));
     }
 }
