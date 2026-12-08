@@ -34,9 +34,19 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   text (the Focus heading) needs the variable font. The owner decides whether either is worth the extra download.
 - **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think
   through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`).
-- **Build capture: 📥 and the inbox** (owner, 2026-12-07: after "Sketch the path from capture to details", before "Slice 2: keep the
-  tree on the device (local store)"): 📥 and the inbox (D-1, D-4, D-52, ADR-066), split off "The rest of the outline
-  screen"; what the deeper look decides comes with it.
+- **Build capture: 📥 and the inbox** (owner, 2026-12-07; D-1, D-4, D-52, ADR-066): 📥 and the inbox, split off "The rest of the outline
+  screen". Note (owner, 2026-12-08): built now, before "Sketch the path from capture to details"; what that sketch
+  decides later may change the inbox. Note (owner, 2026-12-08): lesson 2 of the tutorial (D-197) becomes visible with
+  📥 (ADR-074) and gets its specs. In progress on branch `capture-inbox`: the Domain marks and places the inbox
+  (`tree.inbox-set`, ADR-066). Waiting for the owner (card of 2026-12-08): whether every tree in the app starts with
+  its inbox although 63 app specs on `main` then show it in their outline (ADR-035), and where a captured thought goes
+  in the inbox (no D-n states it).
+- **The inbox's theme "Inbox"** (owner, 2026-12-08, found with "Build capture: 📥 and the inbox"; ADR-066, D-68,
+  D-82): a new inbox starts with the predefined theme "Inbox" by `theme.set`; it waits until themes are built.
+- **The reference model learns the inbox marking** (found with "Build capture: 📥 and the inbox", 2026-12-08;
+  ADR-066, ADR-035): the reference model (`tests/secure/ThoughtTree.Domain.Model/RULES.md`) reports `tree.inbox-set`
+  as an unknown event type, so the generated histories leave it out; rules for it (latest marking wins, unknown item
+  reported, shown last at the top level) need the owner's approval, then the generators add the marking.
 - **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
 - **Use ThoughtTree for ThoughtTree** (owner, 2026-12-07; goal): the owner moves the product work into
   ThoughtTree, starting from `docs/ux/owner-product-tree.md`. After "Slice 2: keep the tree on the device (local
