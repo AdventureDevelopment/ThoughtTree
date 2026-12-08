@@ -31,7 +31,7 @@ public sealed class WritingTheNoteScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.ShouldShowTheNoteAsync("First thoughts");
-                await phone.ShouldFocusBackWithoutFocusRingAsync();
+                await phone.ShouldHaveTheKeyboardOnBackWithoutRingAsync();
             });
     }
 }

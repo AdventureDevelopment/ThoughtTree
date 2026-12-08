@@ -68,7 +68,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_54_D_75_The_editing_toolbar_indents_and_moves_the_line()
+    public void D_54_D_75_Move_up_and_Indent_of_the_editing_toolbar_nest_the_line_under_the_one_above()
     {
         Phone phone = default!;
 
@@ -89,6 +89,22 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
 
         "Then 'Travel' is nested under 'Ideas' and still being typed"
             .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n  - Travel|\n- Reading")));
+    }
+
+    [Scenario]
+    public void D_54_D_75_Outdent_and_Move_down_of_the_editing_toolbar_move_the_line_back()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial and the items 'Ideas', 'Reading' and 'Travel', with 'Travel' being typed, moved up and indented under 'Ideas'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.TypeLinesAsync("Ideas", "Reading", "Travel");
+                await phone.TapControlAsync(OutlineTexts.MoveUp);
+                await phone.TapControlAsync(OutlineTexts.Indent);
+            })
+            .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps Outdent and Move down"
             .x(async () =>

@@ -11,7 +11,7 @@ namespace ThoughtTree.Client.Specs.Focus;
 public sealed class LeavingFocusScreenSpecs(BrowserFixture browser)
 {
     [Scenario]
-    public void D_131_D_73_Back_returns_to_the_outline_with_the_focused_thought_selected_at_the_same_scroll_position()
+    public void D_131_D_73_Back_returns_to_the_outline_with_the_focused_item_selected_at_the_same_scroll_position()
     {
         Phone phone = default!;
         double scrolledTo = 0;
@@ -88,7 +88,7 @@ public sealed class LeavingFocusScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.ShouldShowTheNoteAsync("First thoughts");
-                await phone.ShouldFocusBackAsync();
+                await phone.ShouldHaveTheKeyboardOnBackAsync();
             });
 
         "When the user presses Escape again"

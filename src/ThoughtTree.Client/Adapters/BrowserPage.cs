@@ -23,7 +23,16 @@ public sealed partial class BrowserPage(IJSRuntime javaScript, ILogger<BrowserPa
     private readonly ILogger<BrowserPage> log = log;
     private IJSObjectReference? module;
 
-    public async Task GoBackAsync()
+    public Task GoBackAsync() => this.CallAsync(GoBack);
+
+    public Task FocusWithoutRingAsync(ElementReference element) => this.CallAsync(FocusWithoutRing, element);
+
+    public async Task<ScrollOffset> ScrollOffsetOfAsync(ElementReference element) =>
+        new(await this.ResultOfAsync(ScrollOffsetOf, ScrollOffset.Top.Pixels, element));
+
+    public Task ScrollToAsync(ElementReference element, ScrollOffset offset) => this.CallAsync(ScrollTo, element, offset.Pixels);
+
+    private async Task CallAsync(string function, params object[] arguments)
     {
         if (await this.ModuleAsync() is not { } loaded)
         {
@@ -32,63 +41,29 @@ public sealed partial class BrowserPage(IJSRuntime javaScript, ILogger<BrowserPa
 
         try
         {
-            await loaded.InvokeVoidAsync(GoBack);
+            await loaded.InvokeVoidAsync(function, arguments);
         }
         catch (JSException failure)
         {
-            this.LogFailedCall(GoBack, failure.Message);
+            this.LogFailedCall(function, failure.Message);
         }
     }
 
-    public async Task FocusWithoutRingAsync(ElementReference element)
+    private async Task<TResult> ResultOfAsync<TResult>(string function, TResult fallback, params object[] arguments)
     {
         if (await this.ModuleAsync() is not { } loaded)
         {
-            return;
+            return fallback;
         }
 
         try
         {
-            await loaded.InvokeVoidAsync(FocusWithoutRing, element);
+            return await loaded.InvokeAsync<TResult>(function, arguments);
         }
         catch (JSException failure)
         {
-            this.LogFailedCall(FocusWithoutRing, failure.Message);
-        }
-    }
-
-    public async Task<ScrollOffset> ScrollOffsetOfAsync(ElementReference element)
-    {
-        if (await this.ModuleAsync() is not { } loaded)
-        {
-            return ScrollOffset.Top;
-        }
-
-        try
-        {
-            return new(await loaded.InvokeAsync<double>(ScrollOffsetOf, element));
-        }
-        catch (JSException failure)
-        {
-            this.LogFailedCall(ScrollOffsetOf, failure.Message);
-            return ScrollOffset.Top;
-        }
-    }
-
-    public async Task ScrollToAsync(ElementReference element, ScrollOffset offset)
-    {
-        if (await this.ModuleAsync() is not { } loaded)
-        {
-            return;
-        }
-
-        try
-        {
-            await loaded.InvokeVoidAsync(ScrollTo, element, offset.Pixels);
-        }
-        catch (JSException failure)
-        {
-            this.LogFailedCall(ScrollTo, failure.Message);
+            this.LogFailedCall(function, failure.Message);
+            return fallback;
         }
     }
 

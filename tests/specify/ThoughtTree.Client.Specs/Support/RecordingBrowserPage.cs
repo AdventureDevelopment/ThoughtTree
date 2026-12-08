@@ -9,13 +9,13 @@ public sealed class RecordingBrowserPage : IBrowserPage
 
     public ScrollOffset Offset { get; private set; } = ScrollOffset.Top;
 
+    public int FocusMoves { get; private set; }
+
     public Task GoBackAsync()
     {
         this.BackSteps++;
         return Task.CompletedTask;
     }
-
-    public int FocusMoves { get; private set; }
 
     public Task FocusWithoutRingAsync(ElementReference element)
     {

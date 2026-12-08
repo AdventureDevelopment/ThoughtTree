@@ -20,7 +20,7 @@
   <data name="CollapseAll" xml:space="preserve"><value>Collapse all</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>Expand all</value></data>
   <data name="ItemMenu" xml:space="preserve">
-    <value>Item menu</value>
+    <value>Actions</value>
   </data>
   <data name="Focus" xml:space="preserve">
     <value>Focus</value>

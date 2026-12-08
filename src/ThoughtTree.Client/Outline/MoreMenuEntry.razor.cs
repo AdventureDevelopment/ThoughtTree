@@ -6,7 +6,6 @@ namespace ThoughtTree.Client.Outline;
 
 public sealed partial class MoreMenuEntry
 {
-    private readonly KeyboardFocus keyboardFocus = new();
     private ElementReference entryElement;
 
     [Parameter]
@@ -18,6 +17,9 @@ public sealed partial class MoreMenuEntry
 
     [Inject]
     private OutlineScreen Screen { get; set; } = default!;
+
+    [Inject]
+    private KeyboardFocus Keyboard { get; set; } = default!;
 
     [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
@@ -38,11 +40,11 @@ public sealed partial class MoreMenuEntry
     {
         if (this.Screen.HighlightedMoreEntry == this.Entry)
         {
-            await this.keyboardFocus.KeepOnAsync(this.entryElement);
+            await this.Keyboard.KeepOnAsync(this.entryElement);
         }
         else
         {
-            this.keyboardFocus.Release();
+            this.Keyboard.Release();
         }
     }
 }

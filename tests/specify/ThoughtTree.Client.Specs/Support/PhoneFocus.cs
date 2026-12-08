@@ -30,7 +30,7 @@ public sealed partial class Phone
         await this.ShouldShowFocusOnAsync(title);
     }
 
-    public async Task TapHeadingAsync() => await this.page.GetByTestId(TestIds.Heading).TapAsync();
+    public async Task TapFocusTitleAsync() => await this.page.GetByTestId(TestIds.FocusTitle).TapAsync();
 
     public async Task TapNoteUnderAsync(string title) => await this.NoteUnder(title).TapAsync();
 
@@ -51,23 +51,23 @@ public sealed partial class Phone
     public async Task<double> OutlineScrollOffsetAsync() =>
         await this.page.GetByTestId(TestIds.Outline).EvaluateAsync<double>(OutlinePageScripts.ScrollOffset);
 
-    public async Task ShouldShowItemMenuWithFocusFocusedAsync()
+    public async Task ShouldShowItemMenuWithTheKeyboardOnFocusAsync()
     {
         await Assertions.Expect(this.page.GetByTestId(TestIds.ItemMenuButton)).ToHaveAttributeAsync(AriaExpanded, Aria.True);
         await Assertions.Expect(this.ItemMenuEntry(OutlineTexts.Focus)).ToBeFocusedAsync();
     }
 
-    public async Task ShouldShowNoFocusRingOnFocusAsync() =>
+    public async Task ShouldShowNoRingOnTheFocusEntryAsync() =>
         (await this.ItemMenuEntry(OutlineTexts.Focus).EvaluateAsync<bool>(OutlinePageScripts.ShowsFocusRing)).ShouldBeFalse();
 
-    public async Task ShouldShowFocusRingOnFocusAsync() =>
+    public async Task ShouldShowARingOnTheFocusEntryAsync() =>
         (await this.ItemMenuEntry(OutlineTexts.Focus).EvaluateAsync<bool>(OutlinePageScripts.ShowsFocusRing)).ShouldBeTrue();
 
     public async Task ShouldShowItemMenuClosedAsync() =>
         await Assertions.Expect(this.page.GetByTestId(TestIds.ItemMenu)).ToHaveCountAsync(0);
 
-    public async Task ShouldShowFocusOnAsync(string heading) =>
-        await Assertions.Expect(this.page.GetByTestId(TestIds.Heading)).ToHaveValueAsync(heading);
+    public async Task ShouldShowFocusOnAsync(string title) =>
+        await Assertions.Expect(this.page.GetByTestId(TestIds.FocusTitle)).ToHaveValueAsync(title);
 
     public async Task ShouldWriteTheNoteAsync(string note)
     {
@@ -85,19 +85,19 @@ public sealed partial class Phone
 
     public async Task ShouldShowTheOutlineAsync() => await Assertions.Expect(this.page.GetByTestId(TestIds.Outline)).ToBeVisibleAsync();
 
-    public async Task ShouldFocusBackAsync() => await Assertions.Expect(this.page.GetByTestId(TestIds.Back)).ToBeFocusedAsync();
+    public async Task ShouldHaveTheKeyboardOnBackAsync() => await Assertions.Expect(this.page.GetByTestId(TestIds.Back)).ToBeFocusedAsync();
 
-    public async Task ShouldFocusBackWithoutFocusRingAsync()
+    public async Task ShouldHaveTheKeyboardOnBackWithoutRingAsync()
     {
-        await this.ShouldFocusBackAsync();
+        await this.ShouldHaveTheKeyboardOnBackAsync();
         (await this.page.GetByTestId(TestIds.Back).EvaluateAsync<bool>(OutlinePageScripts.ShowsFocusRing)).ShouldBeFalse();
     }
 
-    public async Task ShouldShowUntitledHeadingAsync()
+    public async Task ShouldShowUntitledFocusTitleAsync()
     {
-        var heading = this.page.GetByTestId(TestIds.Heading);
-        await Assertions.Expect(heading).ToHaveValueAsync("");
-        await Assertions.Expect(heading).ToHaveAttributeAsync("placeholder", Texts.In(this.language, OutlineTexts.Untitled));
+        var title = this.page.GetByTestId(TestIds.FocusTitle);
+        await Assertions.Expect(title).ToHaveValueAsync("");
+        await Assertions.Expect(title).ToHaveAttributeAsync("placeholder", Texts.In(this.language, OutlineTexts.Untitled));
     }
 
     public async Task ShouldAskAboutHeadingsAsync() =>

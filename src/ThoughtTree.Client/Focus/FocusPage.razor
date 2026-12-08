@@ -1,0 +1,49 @@
+<div class="focus-screen" @onkeydown="this.OnPageKey">
+    <header class="top-bar focus-top-bar">
+        <button type="button" class="back-button" data-testid="@TestIds.Back" aria-label="@this.Texts[OutlineTexts.Back]" @ref="this.backButton" @onclick="this.OnBack">
+            <BarIcon Shape="BarIconShape.Back" />
+        </button>
+        <span class="tree-name" dir="auto">@this.Screen.TreeName.Text</span>
+    </header>
+    <main class="focus-page" data-testid="@TestIds.FocusPage">
+        <div class="focus-content">
+            <div class="growing-field focus-title-field" data-draft="@this.View.Title.Text" @key="this.View.TitleRevision">
+                <textarea class="growing-input focus-title-input" rows="1" data-testid="@TestIds.FocusTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
+                          placeholder="@this.Texts[OutlineTexts.Untitled]" value="@this.View.Title.Text" @ref="this.titleInput"
+                          @onfocus="this.StartWritingTitle" @oninput="this.OnTitleTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation
+                          @onblur="this.LeaveTitle"></textarea>
+            </div>
+            <div class="growing-field note-field" data-draft="@this.View.Note.Text">
+                <textarea class="growing-input note-input" data-testid="@TestIds.Note" dir="auto" aria-label="@this.Texts[OutlineTexts.Note]"
+                          placeholder="@this.Texts[OutlineTexts.WriteANote]" value="@this.View.Note.Text" @ref="this.noteInput"
+                          @onfocus="this.StartWritingNote" @oninput="this.OnNoteTyped" @onpaste="this.OnPaste" @onkeydown="this.OnNoteKey" @onkeydown:stopPropagation
+                          @onblur="this.LeaveNote"></textarea>
+            </div>
+        </div>
+        <ul class="outline branch" role="tree" data-testid="@TestIds.Branch" aria-label="@this.View.Title.Text">
+            @foreach (var node in this.View.Branch)
+            {
+                <OutlineLine @key="node.Key" Node="node" Level="1" OnAction="this.OnAction" OnFocusSelected="this.OnFocusSelected" />
+            }
+        </ul>
+    </main>
+</div>
+@if (this.IsWriting)
+{
+    <div class="editing-toolbar" role="toolbar" data-testid="@TestIds.NoteToolbar" aria-label="@this.Texts[OutlineTexts.NoteToolbar]">
+        <ReservedSlot For="ReservedFor.TextUndo" />
+        <ReservedSlot For="ReservedFor.TextRedo" />
+        <FreeSlot />
+        <ToolButton Text="@OutlineTexts.Done" Icon="BarIconShape.Done" OnClick="this.EndWriting" />
+    </div>
+}
+@if (this.AsksAboutPaste)
+{
+    <div class="sheet-backdrop"></div>
+    <div class="paste-sheet" role="dialog" aria-modal="true" aria-labelledby="paste-question" data-testid="@TestIds.PasteSheet" @onkeydown="this.OnSheetKey">
+        <h2 id="paste-question" class="sheet-title">@this.PasteQuestionTitle</h2>
+        <p class="sheet-text">@this.PasteQuestionText</p>
+        <button type="button" class="sheet-button default-answer" @ref="this.turnButton" @onclick="this.TurnHeadingsIntoItems">@this.Texts[OutlineTexts.TurnHeadingsIntoThoughts]</button>
+        <button type="button" class="sheet-button" @onclick="this.KeepAsOneNote">@this.Texts[OutlineTexts.KeepAsOneNote]</button>
+    </div>
+}

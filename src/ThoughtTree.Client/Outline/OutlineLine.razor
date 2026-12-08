@@ -48,8 +48,8 @@
         case NodeState.Editing:
             <div class="@this.NodeClass" data-testid="@TestIds.Node">
                 <NodeMark Mark="this.Node.Mark" OnToggle="this.Toggle" />
-                <div class="title-field" data-draft="@this.Node.Title.Text">
-                    <textarea class="title-input" rows="1" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
+                <div class="growing-field title-field" data-draft="@this.Node.Title.Text">
+                    <textarea class="growing-input title-input" rows="1" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
                               value="@this.Node.Title.Text" @ref="this.titleInput"
                               @oninput="this.OnTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation @onblur="this.Leave"></textarea>
                 </div>

@@ -2,28 +2,24 @@ using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Focus;
 
-internal sealed record TypedHeading(NoteText NoteAbove, NewThought Thought)
+internal sealed record TypedHeading(NoteText NoteAbove, NewItem Item)
 {
-    private const string LineBreak = "\n";
-
-    private const string Marker = "## ";
-
     public static TypedHeading? In(TextChange change)
     {
-        if (change.Inserted != LineBreak)
+        if (change.Inserted is not [NoteLines.Break])
         {
             return null;
         }
 
-        var lineStart = change.Before.LastIndexOf(LineBreak, StringComparison.Ordinal) + 1;
+        var lineStart = change.Before.LastIndexOf(NoteLines.Break) + 1;
         var line = change.Before[lineStart..];
-        if (!line.StartsWith(Marker, StringComparison.Ordinal) || line[Marker.Length..].Trim() is not { Length: > 0 } title)
+        if (!line.StartsWith(MarkdownHeading.TypedMarker, StringComparison.Ordinal) || line[MarkdownHeading.TypedMarker.Length..].Trim() is not { Length: > 0 } title)
         {
             return null;
         }
 
-        var noteAbove = change.Before[..lineStart].TrimEnd('\n');
-        var noteBelow = change.After.StartsWith(LineBreak, StringComparison.Ordinal) ? change.After[LineBreak.Length..] : change.After;
-        return new(new NoteText(noteAbove), new NewThought(0, new TitleText(title), new NoteText(noteBelow)));
+        var noteAbove = change.Before[..lineStart].TrimEnd(NoteLines.Break);
+        var noteBelow = change.After.StartsWith(NoteLines.Break) ? change.After[1..] : change.After;
+        return new(new NoteText(noteAbove), new NewItem(0, new TitleText(title), new NoteText(noteBelow)));
     }
 }

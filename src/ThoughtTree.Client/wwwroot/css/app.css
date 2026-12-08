@@ -116,6 +116,27 @@ button {
     cursor: pointer;
 }
 
+/* A textarea does not grow with its text, so a hidden copy of the draft sizes the grid cell both share. */
+.growing-field {
+    display: grid;
+}
+
+.growing-field::after {
+    content: attr(data-draft) " ";
+    grid-area: 1 / 1;
+    visibility: hidden;
+    white-space: pre-wrap;
+}
+
+.growing-input {
+    grid-area: 1 / 1;
+    margin: 0;
+    resize: none;
+    background: transparent;
+    caret-color: var(--accent);
+    outline: none;
+}
+
 .node-title,
 .title-input,
 .title-field::after {
@@ -142,30 +163,18 @@ button {
     flex: 1;
     min-width: 0;
     margin-block: var(--node-padding-block);
-    display: grid;
 }
 
-/* A textarea does not grow with its text, so a hidden copy of the draft sizes the grid cell both share. */
 .title-field::after {
-    content: attr(data-draft) " ";
-    grid-area: 1 / 1;
     max-height: calc(var(--title-lines) * 1lh);
     overflow: hidden;
-    visibility: hidden;
-    white-space: pre-wrap;
 }
 
 .title-input {
-    grid-area: 1 / 1;
     max-height: calc(var(--title-lines) * 1lh);
-    margin: 0;
     padding-block: 0;
-    resize: none;
     overflow-y: auto;
-    background: transparent;
     color: inherit;
-    caret-color: var(--accent);
-    outline: none;
 }
 
 .line:focus-visible {
@@ -241,18 +250,15 @@ button {
     color: var(--accent-text);
 }
 
-.more-backdrop,
 .menu-backdrop {
     position: fixed;
+    z-index: var(--layer-menu);
     inset: 0;
-}
-
-.menu-backdrop {
-    z-index: 1;
 }
 
 .more-menu,
 .item-menu {
+    z-index: var(--layer-menu);
     display: flex;
     flex-direction: column;
     min-width: var(--popover-width);
@@ -276,7 +282,6 @@ button {
 
 .item-menu {
     position: absolute;
-    z-index: 1;
     inset-block-start: var(--node-height);
     inset-inline-end: var(--space-small);
 }
@@ -330,7 +335,6 @@ button {
     }
 }
 
-.more-entry,
 .menu-entry {
     display: flex;
     align-items: center;
@@ -346,12 +350,10 @@ button {
     cursor: pointer;
 }
 
-.more-entry:last-child,
 .menu-entry:last-child {
     border-block-end: 0;
 }
 
-.more-entry:focus-visible,
 .menu-entry:focus-visible {
     outline: var(--focus-width) solid var(--accent);
     outline-offset: calc(-1 * var(--focus-width));
@@ -470,6 +472,10 @@ button {
     outline-offset: var(--focus-width);
 }
 
+.focus-screen {
+    display: contents;
+}
+
 .focus-page {
     flex: 1;
     overflow-y: auto;
@@ -483,14 +489,9 @@ button {
     padding-inline: var(--space);
 }
 
-.heading-field,
-.note-field {
-    display: grid;
-}
-
-.heading-field {
+.focus-title-field {
     margin-block-end: var(--space);
-    font-size: var(--text-size-heading);
+    font-size: var(--text-size-focus-title);
 }
 
 .note-field {
@@ -498,13 +499,11 @@ button {
     line-height: var(--line-height-note);
 }
 
-.heading-input,
+.focus-title-input,
 .note-input,
-.heading-field::after,
+.focus-title-field::after,
 .note-field::after {
-    grid-area: 1 / 1;
     box-sizing: border-box;
-    margin: 0;
     padding: 0;
     border: 0;
     font: inherit;
@@ -513,27 +512,17 @@ button {
     white-space: pre-wrap;
 }
 
-.heading-field::after,
-.note-field::after {
-    content: attr(data-draft) " ";
-    visibility: hidden;
-}
-
-.heading-input,
+.focus-title-input,
 .note-input {
-    resize: none;
     overflow: hidden;
-    background: transparent;
     color: var(--text);
-    caret-color: var(--accent);
-    outline: none;
 }
 
-.heading-input {
+.focus-title-input {
     font-weight: normal;
 }
 
-.heading-input::placeholder {
+.focus-title-input::placeholder {
     color: var(--text-muted);
     font-style: italic;
 }
@@ -554,13 +543,13 @@ button {
 .sheet-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 2;
+    z-index: var(--layer-sheet);
     background: var(--scrim);
 }
 
 .paste-sheet {
     position: fixed;
-    z-index: 2;
+    z-index: var(--layer-sheet);
     inset-inline: 0;
     inset-block-end: 0;
     max-inline-size: var(--reading-width);
@@ -598,7 +587,7 @@ button {
     cursor: pointer;
 }
 
-.sheet-button.chosen {
+.sheet-button.default-answer {
     border-color: var(--accent);
     background: var(--accent);
     color: var(--on-accent);
