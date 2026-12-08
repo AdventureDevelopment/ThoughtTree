@@ -1,6 +1,6 @@
 # Clean-code review of Focus with its note (#47, D-202), 2026-12-07
 
-TL;DR: carried out on `review-notes-focus` after cards A (c), B (c) and C (b) (owner, 2026-12-07) and the owner's decision on UI scenarios (2026-12-08): 22 findings done, 11 done in part with the reason in their status, and 4 findings on specifications not done, because they change specs on `main` that no decision covers (ADR-035); checks added for A1, A17, S1, S2 and S5 and the new kind T1, none for U10 and S6 (reasons in their status). An independent review of the production code of #47 (squash commit `ac225d2` on `main`), with the specifications and spec helpers that changed with it. The slice works and is well specified, but it reads harder than the outline before it: `OutlineScreen` grew from 452 to 682 lines and now holds a second screen (Focus, writing, the paste question), one word means two things twice ("heading" for the focused item's title and for a Markdown heading; "focus" for Focus and for the keyboard focus), and the user-facing word "thought" has moved into type, method and test names. 37 findings: 17 in the application layer, 10 in the Client UI, 4 on terms, 6 in specifications. 8 repeat a kind of an earlier review and are marked "known" with the check that would catch them. 10 touch a protected path. 3 need an owner decision first (cards at the end).
+TL;DR: carried out on `review-notes-focus` after cards A (c), B (c) and C (b) (owner, 2026-12-07) and the owner's decisions of 2026-12-08 (UI scenarios; finish the open spec findings): 28 findings done and 9 done in part with the reason in their status; checks added for A1, A17, S1, S2 and S5 and the new kind T1, none for U10 and S6 (reasons in their status). An independent review of the production code of #47 (squash commit `ac225d2` on `main`), with the specifications and spec helpers that changed with it. The slice works and is well specified, but it reads harder than the outline before it: `OutlineScreen` grew from 452 to 682 lines and now holds a second screen (Focus, writing, the paste question), one word means two things twice ("heading" for the focused item's title and for a Markdown heading; "focus" for Focus and for the keyboard focus), and the user-facing word "thought" has moved into type, method and test names. 37 findings: 17 in the application layer, 10 in the Client UI, 4 on terms, 6 in specifications. 8 repeat a kind of an earlier review and are marked "known" with the check that would catch them. 10 touch a protected path. 3 need an owner decision first (cards at the end).
 
 ## How the review ran
 
@@ -116,7 +116,7 @@ TL;DR: carried out on `review-notes-focus` after cards A (c), B (c) and C (b) (o
 - Why: a view model that names a rendering trick leaks the component's need into the application layer, and the one-line record is unreadable on a phone.
 - Fix: one parameter per line; name the counter after what the user sees (`TitleResets` or `FieldGeneration`) or keep it in the component, which can compare the title before and after `WriteHeading`.
 - Effort: S. Protected: no.
-- Status: Done in part in 12b4ce3 and 691b5f1: one parameter per line; the counter is `TitleRevision` (card A). It stays in the view model, because `WritingTheTitleSpecs` asserts it (S3, protected).
+- Status: Done in part in 12b4ce3 and 691b5f1: one parameter per line; the counter is `TitleRevision` (card A). It stays in the view model: the component gives the title field a fresh element through `@key`, and a component may hold no mutable field of its own for it (`eng/approved-component-fields.txt`). The spec step that asserted it is gone (S3).
 
 **A15 · `Focus/NoteText.cs:5-31`**
 - What: `NoteText` is a copy of `TitleText` (guard, `Text`, `Empty`, `IsEmpty`, `ToString`, `From`, `To…`). `WithLineWhereTheHeadingWas()` appends a line break unless the note is empty.
@@ -218,7 +218,7 @@ TL;DR: carried out on `review-notes-focus` after cards A (c), B (c) and C (b) (o
 - Why: ADR-063: documents, code, tests and test ids say item; "thought" only when quoting a user-facing text. `TurnHeadingsIntoThoughts` as a resource key quotes a button and may stay.
 - Fix: `FocusedItem`, `NewItem`, `Items`, `TurnHeadingsIntoItems` (the method), `items`; scenario names with "item", step texts may keep "thought" only where they quote the button.
 - Effort: M. Protected: the scenario names yes.
-- Status: Done in src in 12b4ce3 and cd2d1a2: `FocusedItem`, `NewItem`, `Items`, `TurnHeadingsIntoItems`, `PasteQuestionTitle`, `PasteQuestionText`; the helper `Device.TurnHeadingsIntoThoughts` keeps its name, which quotes the button. Not done: the scenario names that say "thought" are specs on `main` that the cards do not cover. Check: `NameRules` fails on a word of `eng/user-facing-words.txt` in a name declared under `src/`, except constants of a texts class; tests stay outside it until the owner approves those renames.
+- Status: Done in 12b4ce3 and cd2d1a2 for src, and on the owner's instruction of 2026-12-08 to finish the open spec findings (ADR-035) for the tests: scenario names and step texts say "item" (15 scenarios renamed); "thought" stays where a step quotes a text the user reads ("Turn headings into thoughts", the lesson "Shape thoughts while writing") and in example titles and notes. Check: `NameRules` fails on a word of `eng/user-facing-words.txt` in a name declared under `src/`, except constants of a texts class; test names stay outside it, because a scenario name may quote a button.
 
 **T2 · `Client/TestIds.cs:43`, `Focus/FocusedThoughtPage.razor:9-13`, `wwwroot/css/app.css:486-540`, `tokens.css:48`, `Client.App/Focus/Writing.cs:6`, `FocusPage.cs:6`, `FocusedThought.cs:6, 12`, `OutlineScreen.cs:252-266`; `WritingTheHeadingSpecs.cs` next to `TypingAHeadingSpecs.cs`**
 - What: "heading" names the focused item's title (test id `heading`, `heading-field`, `--text-size-heading`, `Writing.Heading`, `WriteHeading`, `CancelHeading`, `WritingTheHeadingSpecs`) and a Markdown heading in a note (`TypedHeading`, `PastedHeadings`, `HeadingsInPaste`, `TypingAHeadingSpecs`).
@@ -232,7 +232,7 @@ TL;DR: carried out on `review-notes-focus` after cards A (c), B (c) and C (b) (o
 - Why: `FocusedNode` next to `CurrentFocus` reads as the focused item; the helper name is a riddle.
 - Fix: keep bare "Focus" for ADR-065 and say "keyboard" for the other: `KeyboardNode`, `ShouldHaveKeyboardOnBackAsync`, `ShouldShowNoFocusRingOnTheFocusEntryAsync`.
 - Effort: S. Protected: the helper yes.
-- Status: Done in part in 12b4ce3: `KeyboardNode` in `OutlineScreen`, and `CurrentFocus` left with the trail. The helper names `ShouldFocusBackAsync` and `ShouldShowNoFocusRingOnFocusAsync` stay: protected helpers that the cards do not cover.
+- Status: Done in 12b4ce3 (`KeyboardNode`) and on the owner's instruction of 2026-12-08 to finish the open spec findings (ADR-035): `ShouldHaveTheKeyboardOnBackAsync`, `ShouldHaveTheKeyboardOnBackWithoutRingAsync`, `ShouldShowItemMenuWithTheKeyboardOnFocusAsync`, `ShouldShowNoRingOnTheFocusEntryAsync`, `ShouldShowARingOnTheFocusEntryAsync`.
 
 **T4 · `Outline/OutlineTexts.resx:22-23`, `OutlineTexts.de.resx:22-23`**
 - What: the accessible name of ⋯ and the menu is "Item menu" in English and "Menü des Gedankens" (the thought's menu) in German.
@@ -248,7 +248,7 @@ TL;DR: carried out on `review-notes-focus` after cards A (c), B (c) and C (b) (o
 - Why: AGENTS.md section 4a puts a scenario in the class named after its When step; known kind (see overlap table).
 - Fix: `OpeningTheItemMenuSpecs`, `AnsweringThePasteQuestionSpecs`; the Done scenario to `WritingTheNoteSpecs`, D-42 to `LeavingFocusSpecs`.
 - Effort: S. Protected: yes.
-- Status: Not done: specs on `main`, which the cards do not cover (ADR-035). Check: one line in the reviewer brief of `.claude/commands/clean-code-review.md`, as proposed.
+- Status: Done on the owner's instruction of 2026-12-08 to finish the open spec findings (ADR-035): `OpeningTheItemMenuSpecs` (Outline) and `AnsweringThePasteQuestionSpecs` hold the scenarios of their When steps, the empty-line scenario moved to `WritingTheNoteSpecs` and D-42 to `LeavingFocusSpecs`; the pasted text is `PastedTexts.WithHeadings` in `Support/`. Check: one line in the reviewer brief of `.claude/commands/clean-code-review.md`, as proposed.
 
 **S2 · `PastingSpecs.cs:34-57`, `TypingAHeadingSpecs.cs:13-33`, `WritingTheNoteSpecs.cs:13-35`; `Client.Specs/Focus/FocusingScreenSpecs.cs:15-53, 87-133`, `LeavingFocusScreenSpecs.cs:70-100`, `PastingScreenSpecs.cs:14-40`, `ShowingNotesInsideScreenSpecs.cs:13-40`**
 - What: scenarios go on after their Then with a second (and third) When and Then; the titles join the behaviours with "and" (`Shift_F10_opens_the_item_menu_and_Escape_closes_it`).
@@ -262,14 +262,14 @@ TL;DR: carried out on `review-notes-focus` after cards A (c), B (c) and C (b) (o
 - Why: it asserts how the component is told to rebuild its field, not what the user sees (AGENTS.md section 4a); the UI spec `WritingTheHeadingScreenSpecs` already checks the field without a line break.
 - Fix: drop the step, or assert the outcome (`Heading` without a line break), which the step before already does; with A14 the counter may leave the view model.
 - Effort: S. Protected: yes.
-- Status: Not done: a spec on `main`, which the cards do not cover beyond the rename (ADR-035); the step now reads "And the title gets a fresh field".
+- Status: Done on the owner's instruction of 2026-12-08 to finish the open spec findings (ADR-035): the step is gone, and with it `Device.TitleRevision`; the step before asserts the title without a line break.
 
 **S4 · `Client.App.Specs/Focus/LeavingFocusSpecs.cs:25`**
 - What: "Then the outline shows" is asserted as `device.Heading.ShouldBeNull()`.
 - Why: the reader has to know that `Heading` is null exactly when no Focus is shown.
 - Fix: a helper `device.ShowsOutline` (or `device.Focus.ShouldBeNull()`) named after the outcome.
 - Effort: S. Protected: yes.
-- Status: Not done: a spec on `main`, which the cards do not cover (ADR-035); the step now asserts `device.FocusTitle.ShouldBeNull()` after the card A rename.
+- Status: Done on the owner's instruction of 2026-12-08 to finish the open spec findings (ADR-035): `device.ShowsOutline.ShouldBeTrue()`.
 
 **S5 · `Client.Specs/Focus/FocusingScreenSpecs.cs:120-125`**
 - What: the When step "presses Shift+F10 and Enter" asserts `ShouldShowItemMenuWithFocusFocusedAsync()` between the two presses.
@@ -283,7 +283,7 @@ TL;DR: carried out on `review-notes-focus` after cards A (c), B (c) and C (b) (o
 - Why: member order; known kind (see overlap table).
 - Fix: both properties first.
 - Effort: S. Protected: yes.
-- Status: Not done: a protected helper the cards do not cover. Check: not added. `MemberOrderRules` orders members within one kind, and a property after a method is another kind, so it would not catch this; extending it to the spec helpers flags `Device.cs` and `Phone.cs` on `main`, also protected.
+- Status: Done on the owner's instruction of 2026-12-08 to finish the open spec findings (ADR-035): both properties first. Check: not added. `MemberOrderRules` orders members within one kind, and a property after a method is another kind, so it would not catch this.
 
 ## Overlap with earlier reviews
 
