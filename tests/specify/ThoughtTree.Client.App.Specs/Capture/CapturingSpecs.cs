@@ -71,21 +71,18 @@ public sealed class CapturingSpecs
     }
 
     [Scenario]
-    public void D_3_Backspace_in_an_empty_line_at_the_top_of_the_sheet_removes_it_and_closes_the_sheet()
+    public void D_203_Backspace_in_the_empty_first_line_of_the_sheet_does_nothing()
     {
         var device = new Device();
 
-        "Given the capture sheet with 'Trip' captured and a new empty line"
-            .x(() => device.Capture().Type("Trip").Enter());
+        "Given the capture sheet with its empty first line"
+            .x(() => device.Capture());
 
         "When the user presses Backspace in the empty line"
             .x(() => device.Backspace());
 
-        "Then the line is removed and the sheet closes"
-            .x(() => device.CaptureSheet.ShouldBeNull());
-
-        "And the outline keeps 'Trip' in the inbox"
-            .x(() => device.Outline.ShouldBe("- Inbox\n  - Trip"));
+        "Then the sheet still shows the empty line being typed"
+            .x(() => device.CaptureSheet.ShouldBe("- |"));
     }
 
     [Scenario]

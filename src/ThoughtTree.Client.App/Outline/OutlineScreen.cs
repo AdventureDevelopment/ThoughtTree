@@ -296,12 +296,7 @@ public sealed class OutlineScreen
         {
             this.Outdent();
         }
-        else if (line is NewLine && this.capture is not null)
-        {
-            this.edited = null;
-            this.CloseCapture();
-        }
-        else if (line is NewLine)
+        else if (line is NewLine && this.capture is null)
         {
             this.edited = null;
         }

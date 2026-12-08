@@ -5,6 +5,8 @@ namespace ThoughtTree.Client.Specs.Support;
 
 public sealed partial class Phone
 {
+    private const int TopPartOfTheScreen = 4;
+
     public async Task TapCaptureAsync() => await this.page.GetByTestId(TestIds.CaptureButton).TapAsync();
 
     public async Task TapCloseInTheCaptureSheetAsync() => await this.page.GetByTestId(TestIds.CaptureClose).TapAsync();
@@ -32,6 +34,15 @@ public sealed partial class Phone
         var shown = this.page.GetByRole(AriaRole.Status).GetByTestId(TestIds.CaptureMessage);
         await Assertions.Expect(shown).ToHaveTextAsync(message);
         await Assertions.Expect(shown).ToBeVisibleAsync();
+    }
+
+    public async Task MessageShouldSitAtTheTopAsync()
+    {
+        var message = await BoxOfAsync(this.page.GetByTestId(TestIds.CaptureMessage));
+        var treeName = await BoxOfAsync(this.page.GetByTestId(TestIds.TreeName));
+        var screenHeight = this.page.ViewportSize?.Height ?? throw new InvalidOperationException("The page has no viewport.");
+        ((double)message.Y).ShouldBeGreaterThanOrEqualTo(treeName.Y + treeName.Height - SubPixel);
+        ((double)message.Y + message.Height).ShouldBeLessThan(screenHeight / TopPartOfTheScreen);
     }
 
     public async Task CaptureButtonShouldFloatAtTheThumbsCornerAboveAsync(string bar)

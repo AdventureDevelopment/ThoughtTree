@@ -115,4 +115,45 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
         "And a message says that one thought went into the inbox"
             .x(async () => await phone.ShouldAnnounceAsync(Texts.CapturedIntoTheInbox(1)));
     }
+
+    [Scenario]
+    public void D_128_D_203_The_message_after_capturing_sits_at_the_top_of_the_screen()
+    {
+        Phone phone = default!;
+
+        "Given the capture sheet open with 'Call Anna' typed"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.TapCaptureAsync();
+                await phone.TypeAsync("Call Anna");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps Close"
+            .x(async () => await phone.TapCloseInTheCaptureSheetAsync());
+
+        "Then the message stands at the top of the screen, just below the tree's name"
+            .x(async () => await phone.MessageShouldSitAtTheTopAsync());
+    }
+
+    [Scenario]
+    public void D_203_Backspace_in_the_empty_first_line_of_the_capture_sheet_does_nothing()
+    {
+        Phone phone = default!;
+
+        "Given the capture sheet open with its empty first line"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.TapCaptureAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Backspace"
+            .x(async () => await phone.PressAsync("Backspace"));
+
+        "Then the sheet stays open with the empty line ready for typing"
+            .x(async () => await phone.ShouldTypeInTheCaptureSheetAsync(""));
+    }
 }
