@@ -32,6 +32,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   text (the Focus heading) needs the variable font. The owner decides whether either is worth the extra download.
 - **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think
   through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`).
+- **Focus as a document** (owner, 2026-12-08; D-155, D-202): the rest of D-155's document look after its first step
+  in D-202: the thoughts inside as headings, deeper thoughts as smaller headings, ● or ▾ marking them as thoughts, and
+  their notes written in place. Sketches come with "Sketch the path from capture to details" (ADR-064); builds on the
+  Notes items and "Focus: the hint and the message with Undo".
 - **Build capture: 📥 and the inbox** (owner, 2026-12-07: after "Sketch the path from capture to details", before "Slice 2: keep the
   tree on the device (local store)"): 📥 and the inbox (D-1, D-4, D-52, ADR-066), split off "The rest of the outline
   screen"; what the deeper look decides comes with it.
