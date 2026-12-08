@@ -142,6 +142,16 @@ public sealed partial class Phone
     public async Task ShouldShowNoTitleWithLineBreakAsync() =>
         (await this.page.EvaluateAsync<string[]>(OutlinePageScripts.TitlesWithLineBreak, PageIds)).ShouldBeEmpty();
 
+    public async Task ShouldShowEveryTitleInFullAsync() =>
+        (await this.page.EvaluateAsync<string[]>(OutlinePageScripts.ClippedTitles, PageIds)).ShouldBeEmpty();
+
+    public async Task ShouldShowUnderAsync(string parent, string child)
+    {
+        var titles = await this.page.EvaluateAsync<string[]?>(OutlinePageScripts.TitlesDirectlyUnder, new { ids = PageIds, title = parent })
+            ?? throw new InvalidOperationException($"No line has the title '{parent}'.");
+        titles.ShouldContain(child);
+    }
+
     public async Task ShouldMarkOnlyAsSelectedAsync(string title)
     {
         var onlyThisLine = new SelectionMarks(title, title);

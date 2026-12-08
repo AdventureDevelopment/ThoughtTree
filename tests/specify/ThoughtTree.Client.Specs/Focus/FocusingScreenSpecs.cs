@@ -158,4 +158,21 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
         "Then the title shows 'Untitled'"
             .x(async () => await phone.ShouldShowUntitledFocusTitleAsync());
     }
+
+    [Scenario]
+    public void D_197_D_202_Focus_on_the_tutorial_s_try_it_line_shows_its_note_ready_to_write()
+    {
+        Phone phone = default!;
+        const string tryIt = "Try it: select this thought, then ⋯ › Focus";
+
+        "Given the app open for the first time on a phone set to English"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user chooses ⋯ › Focus on the tutorial's line 'Try it: select this thought, then ⋯ › Focus'"
+            .x(async () => await phone.FocusOnAsync(tryIt));
+
+        "Then Focus shows its note, ready to write"
+            .x(async () => await phone.ShouldWriteTheNoteAsync("This is the note of this thought.\nWrite on here, or tap ← to go back."));
+    }
 }

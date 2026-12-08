@@ -10,10 +10,6 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
-- **Lesson 3 as a tree** (owner, 2026-12-07; D-197; its own pull request, in parallel with Focus with its note
-  (D-202); changes UI specs on `main` that check the tutorial's lines, owner's approval, ADR-035): restructure lesson 3 with notes and Focus in it, as D-197's
-  decision of 2026-12-07 says; the owner approves the outline and its wording (D-160, D-161). The Notes items add
-  their lines to it. Open with it: the German lines (D-161). With it, the Welcome and lesson 3 take D-197's wording decisions of 2026-12-07: "thought" for "line" also in the Enter line and the Expand and Collapse lines that card A worded (D-197, option C), in the tutorial texts, German "Gedanke" for "Zeile", and the UI specs that check them.
 - **The full editing toolbar on small phones** (owner, 2026-12-06; D-200, card for the owner): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
@@ -22,15 +18,17 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Notes: `##` moves the rest into the note** (owner, 2026-12-07; D-11, D-78, D-200): the split when editing the
   title ends, appended on a new line to an existing note, with the confirmation of D-78 (its "Open" button: see
   "Wording after D-151"); the `##` slot of the editing toolbar. The confirmation is the app's first message: a sketch first
-  (ADR-064, D-99, D-160). Needs "The full editing toolbar on small phones" decided before `##` fills its slot. Without Undo (D-78's decision of 2026-12-07).
+  (ADR-064, D-99, D-160). Needs "The full editing toolbar on small phones" decided before `##` fills its slot. Without Undo (D-78's decision of 2026-12-07). With it, lesson 3 shows its approved `##` line (D-197).
 - **Notes: the note's first line under the title** (owner, 2026-12-07; D-42): the outline shows the first line of a
-  note, muted, under the title.
+  note, muted, under the title. With it, lesson 3 shows its approved note line (D-197).
 - **Focus: the hint and the message with Undo** (found building "Notes: Focus with its note", 2026-12-07; D-155): the hint
   "↵ new thought inside" while a `## ` line is typed, and the message with Undo after it became a thought; the message
   is the app's first, so it waits for the sketch of "Notes: `##` moves the rest into the note" (D-78, D-99, D-160).
 - **Focus: German texts** (found building "Notes: Focus with its note", 2026-12-07): the owner checks the German texts
   of the item menu, Focus and the paste question (D-161); the item menu's name is decided ("Aktionen", card B of
   `docs/reviews/2026-12-07-focus-with-note.md`).
+- **One German word for the space key** (found with "Lesson 3 as a tree", 2026-12-07; D-160 rule 7, D-161): lesson 3
+  says "␣ Leerzeichen" in one line and "␣ Leertaste" in the next; the owner picks one term.
 - **Inter italic and the heading's optical size** (found with "Inter as the base font", 2026-12-08; D-37, ADR-096): the
   app sets some text in italic, which the browser slants from the upright Inter; and Inter's optical size for large
   text (the Focus heading) needs the variable font. The owner decides whether either is worth the extra download.
@@ -40,9 +38,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   tree on the device (local store)"): 📥 and the inbox (D-1, D-4, D-52, ADR-066), split off "The rest of the outline
   screen"; what the deeper look decides comes with it.
 - **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
-- **Review the tutorial's contents** (owner, 2026-12-07; D-197): apply D-197's rule on tutorial titles (one, at most
-  two lines on a phone, no ellipsis, longer content as a child item) to lessons 1, 3 and 9, with a UI spec at phone
-  width that each tutorial title except the demonstrating ones spans at most two lines.
 - **Use ThoughtTree for ThoughtTree** (owner, 2026-12-07; goal): the owner moves the product work into
   ThoughtTree, starting from `docs/ux/owner-product-tree.md`. After "Slice 2: keep the tree on the device (local
   store)", check with the owner what is still missing (likely search and moving the tree between phone and desktop,
@@ -74,6 +69,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   and signed events" (`docs/architecture.md` section 9), with the open check of the owner's note of 2026-12-04 there
   (Web Crypto offering ML-KEM or ML-DSA), in one `Proposed` ADR, with the glossary entries of G1
   and the condition of card A (`docs/reviews/2026-11-30-spike-3-docs.md`).
+- **Next clean-code review includes #51 (Inter base font)** (owner, 2026-12-08): #51 gets no review of its own; the
+  next clean-code review the owner asks for takes it into its scope (AGENTS.md section 4).
 - **Rest of the clean-code review** (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done. Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one
   public type per file), H4 (spec conventions as a rule, with the extensions that `docs/reviews/2026-12-05-slice-1-outline.md` proposes for S3 and `docs/reviews/2026-12-06-editing-state-and-top-bar-fixes.md` for S4); each sets a convention, so the owner answers its questions
   first.
