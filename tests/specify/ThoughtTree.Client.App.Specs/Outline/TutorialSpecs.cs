@@ -22,6 +22,18 @@ public sealed class TutorialSpecs
     }
 
     [Scenario]
+    public void D_197_A_note_line_of_the_tutorial_becomes_the_note_of_the_item_above_it_not_an_item()
+    {
+        Device device = default!;
+
+        "When the app starts for the first time with a tutorial whose line 'Try it' has a note of two lines"
+            .x(() => device = Device.FirstStart("Welcome", "  Try it", "  > First line", "  > Second line"));
+
+        "Then the outline shows only the items"
+            .x(() => device.Outline.ShouldBe("- Welcome\n  - Try it"));
+    }
+
+    [Scenario]
     public void D_69_The_tutorial_items_are_ordinary_items_the_user_can_rename()
     {
         Device device = default!;

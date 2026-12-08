@@ -56,4 +56,19 @@ public sealed class FocusingSpecs
                 device.Branch.ShouldBe("- Sketch");
             });
     }
+
+    [Scenario]
+    public void D_197_D_202_Focus_on_a_tutorial_item_with_a_note_shows_that_note()
+    {
+        Device device = default!;
+
+        "Given a first start with a tutorial whose line 'Try it' has a note of two lines"
+            .x(() => device = Device.FirstStart("Welcome", "  Try it", "  > First line", "  > Second line"));
+
+        "When the user focuses 'Try it'"
+            .x(() => device.Focus("Try it"));
+
+        "Then the note shows both lines"
+            .x(() => device.Note.ShouldBe("First line\nSecond line"));
+    }
 }
