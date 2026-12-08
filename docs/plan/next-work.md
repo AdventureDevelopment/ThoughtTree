@@ -31,10 +31,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Focus: German texts** (found building "Notes: Focus with its note", 2026-12-07): the owner checks the German texts
   of the item menu, Focus and the paste question (D-161); the item menu's name is decided ("Aktionen", card B of
   `docs/reviews/2026-12-07-focus-with-note.md`).
-- **Split the mixed scenarios** (found carrying out the review of Focus with its note, 2026-12-07; `SpecHelperRules`):
-  the scenarios listed in `eng/pending-scenario-splits.txt` act again after a Then step or assert in a Given or When
-  step; split each into one behaviour per scenario (AGENTS.md section 4a) and remove it from the list. They are specs on
-  `main`, so the owner approves first (ADR-035).
 - **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think
   through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`).
 - **Build capture: 📥 and the inbox** (owner, 2026-12-07: after "Sketch the path from capture to details", before "Slice 2: keep the

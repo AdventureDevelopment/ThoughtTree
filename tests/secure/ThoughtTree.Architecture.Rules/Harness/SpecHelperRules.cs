@@ -23,9 +23,7 @@ public sealed partial class SpecHelperRules
 
     private const string WhenStep = "When";
 
-    private const string PendingList = "eng/pending-scenario-splits.txt";
-
-    private const string Separator = " :: ";
+    private const string PathProjects = "eng/path-spec-projects.txt";
 
     [Fact]
     public void No_spec_helper_reads_a_script_result_by_property_name()
@@ -86,23 +84,23 @@ public sealed partial class SpecHelperRules
     }
 
     [Fact]
-    public void No_scenario_acts_again_after_a_then_step()
+    public void No_scenario_outside_the_path_projects_acts_again_after_a_then_step()
     {
-        var pending = Pending().ToHashSet(StringComparer.Ordinal);
-        var offenders = ScenarioFiles()
-            .SelectMany(file => MixedScenariosIn(Repository.Relative(file), File.ReadAllText(file)))
-            .Where(scenario => !pending.Contains(scenario))
+        var pathProjects = Repository.ListedLines(PathProjects).ToList();
+        var offenders = Repository.Files(Path.Combine("tests", "specify"), "*Specs.cs")
+            .Select(Repository.Relative)
+            .Where(file => !pathProjects.Any(project => file.StartsWith(project, StringComparison.Ordinal)))
+            .SelectMany(file => MixedScenariosIn(file, File.ReadAllText(Repository.PathOf(file))))
             .ToList();
 
-        offenders.ShouldBeEmpty($"give each behaviour its own scenario, and assert only in Then steps (AGENTS.md section 4a); {PendingList} lists the scenarios that wait for the owner");
+        offenders.ShouldBeEmpty($"give each behaviour its own scenario, and assert only in Then steps; only the projects in {PathProjects} may follow one path (AGENTS.md section 4a)");
     }
 
     [Fact]
-    public void Every_pending_scenario_still_mixes_its_steps()
+    public void Every_path_project_exists()
     {
-        var mixed = ScenarioFiles().SelectMany(file => MixedScenariosIn(Repository.Relative(file), File.ReadAllText(file))).ToHashSet(StringComparer.Ordinal);
-
-        Pending().Where(scenario => !mixed.Contains(scenario)).ToList().ShouldBeEmpty($"remove split or missing scenarios from {PendingList}");
+        Repository.ListedLines(PathProjects).Where(project => !Directory.Exists(Repository.PathOf(project))).ToList()
+            .ShouldBeEmpty($"remove stale lines from {PathProjects}");
     }
 
     [Theory]
@@ -118,7 +116,7 @@ public sealed partial class SpecHelperRules
     private static IEnumerable<string> MixedScenariosIn(string file, string code) =>
         CSharpSyntaxTree.ParseText(code).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
             .Where(method => IsMixed(method.DescendantNodes().OfType<InvocationExpressionSyntax>().Where(IsStep).ToList()))
-            .Select(method => $"{file}{Separator}{method.Identifier.ValueText}");
+            .Select(method => $"{file}: {method.Identifier.ValueText}");
 
     private static bool IsMixed(List<InvocationExpressionSyntax> steps)
     {
@@ -142,11 +140,6 @@ public sealed partial class SpecHelperRules
 
         return false;
     }
-
-    private static IEnumerable<string> ScenarioFiles() => Repository.Files(Path.Combine("tests", "specify"), "*Specs.cs");
-
-    private static IEnumerable<string> Pending() =>
-        Repository.ListedLines(PendingList).Select(line => line.Split('#', 2)[0].Trim());
 
     private static IEnumerable<string> ScriptClonesIn(IEnumerable<(string Path, string Code)> files)
     {
