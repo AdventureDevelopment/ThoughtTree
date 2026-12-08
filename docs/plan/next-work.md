@@ -17,13 +17,13 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   D-121 and D-132 in `docs/ux-concept.md` still name "Open" and the detail page that D-151 replaced; bring their wording in line with D-151 (owner review, ADR-035).
 - **Notes: `##` moves the rest into the note** (owner, 2026-12-07; D-11, D-78, D-200): the split when editing the
   title ends, appended on a new line to an existing note, with the confirmation of D-78 (its "Open" button: see
-  "Wording after D-151"); the `##` slot of the editing toolbar. The confirmation is the app's first message: a sketch first
+  "Wording after D-151"); the `##` slot of the editing toolbar. The confirmation is a message with a button, the first after the capture message (D-203): a sketch first
   (ADR-064, D-99, D-160). Needs "The full editing toolbar on small phones" decided before `##` fills its slot. Without Undo (D-78's decision of 2026-12-07). With it, lesson 3 shows its approved `##` line (D-197).
 - **Notes: the note's first line under the title** (owner, 2026-12-07; D-42): the outline shows the first line of a
   note, muted, under the title. With it, lesson 3 shows its approved note line (D-197).
 - **Focus: the hint and the message with Undo** (found building "Notes: Focus with its note", 2026-12-07; D-155): the hint
   "↵ new thought inside" while a `## ` line is typed, and the message with Undo after it became a thought; the message
-  is the app's first, so it waits for the sketch of "Notes: `##` moves the rest into the note" (D-78, D-99, D-160).
+  has a button, so it waits for the sketch of "Notes: `##` moves the rest into the note" (D-78, D-99, D-160).
 - **Focus: German texts** (found building "Notes: Focus with its note", 2026-12-07): the owner checks the German texts
   of the item menu, Focus and the paste question (D-161); the item menu's name is decided ("Aktionen", card B of
   `docs/reviews/2026-12-07-focus-with-note.md`).
@@ -33,20 +33,25 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   app sets some text in italic, which the browser slants from the upright Inter; and Inter's optical size for large
   text (the Focus heading) needs the variable font. The owner decides whether either is worth the extra download.
 - **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think
-  through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`).
-- **Build capture: 📥 and the inbox** (owner, 2026-12-07; D-1, D-4, D-52, ADR-066): 📥 and the inbox, split off "The rest of the outline
-  screen". Note (owner, 2026-12-08): built now, before "Sketch the path from capture to details"; what that sketch
-  decides later may change the inbox. Note (owner, 2026-12-08): lesson 2 of the tutorial (D-197) becomes visible with
-  📥 (ADR-074) and gets its specs. In progress on branch `capture-inbox`: the Domain marks and places the inbox
-  (`tree.inbox-set`, ADR-066). Waiting for the owner (card of 2026-12-08): whether every tree in the app starts with
-  its inbox although 63 app specs on `main` then show it in their outline (ADR-035), and where a captured thought goes
-  in the inbox (no D-n states it).
+  through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`). Note (owner,
+  2026-12-08): capture (📥 and the inbox) was built before this sketch; what the sketch decides may change it.
 - **The inbox's theme "Inbox"** (owner, 2026-12-08, found with "Build capture: 📥 and the inbox"; ADR-066, D-68,
-  D-82): a new inbox starts with the predefined theme "Inbox" by `theme.set`; it waits until themes are built.
+  D-82): a new inbox starts with the predefined theme "Inbox" by `theme.set`, a MUST of ADR-066 the built inbox does not
+  meet yet; it waits until themes are built.
+- **More › Inbox** (found with "Build capture: 📥 and the inbox", 2026-12-08; ADR-066, D-68, D-122): the inbox's full
+  item menu from the global menu, a MUST of ADR-066 the built capture does not meet yet; card for the owner: open the
+  item menu of the inbox where it stands (leaving Focus first), or open the inbox in Focus as More › Tags does (D-177),
+  which needs ADR-066 changed.
+- **Capture: back where the user was** (found with "Build capture: 📥 and the inbox", 2026-12-08; D-54, D-87,
+  D-131): closing the sheet reopens the edited line, but the caret goes where the browser puts it, not where it was;
+  capturing while writing in Focus does not return to the field; the device's back does not close the sheet.
+- **Capture: the rest of the sheet** (found with "Build capture: 📥 and the inbox", 2026-12-08): switching to another
+  tree's inbox in the sheet (D-5) with several trees; the hand setting mirrors 📥 (D-52) with More › Settings; `##`
+  and `@@` in the sheet's toolbar (D-75) with their slots; the empty inbox's sentence (D-129).
 - **The reference model learns the inbox marking** (found with "Build capture: 📥 and the inbox", 2026-12-08;
   ADR-066, ADR-035): the reference model (`tests/secure/ThoughtTree.Domain.Model/RULES.md`) reports `tree.inbox-set`
-  as an unknown event type, so the generated histories leave it out; rules for it (latest marking wins, unknown item
-  reported, shown last at the top level) need the owner's approval, then the generators add the marking.
+  as an unknown event type, so the generated histories leave it out; its rules (ADR-066, and a marking of an unknown
+  item reported as the Domain does) need the owner's approval, then the generators add the marking.
 - **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
 - **Use ThoughtTree for ThoughtTree** (owner, 2026-12-07; goal): the owner moves the product work into
   ThoughtTree, starting from `docs/ux/owner-product-tree.md`. After "Slice 2: keep the tree on the device (local
