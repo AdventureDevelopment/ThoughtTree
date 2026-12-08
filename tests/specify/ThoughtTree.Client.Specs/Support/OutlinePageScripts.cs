@@ -114,6 +114,30 @@ internal static class OutlinePageScripts
         }
         """;
 
+    public const string LineOfNote = """
+        note => {
+            const style = getComputedStyle(note);
+            return {
+                lines: Math.round(note.clientHeight / parseFloat(style.lineHeight)),
+                isCutWithEllipsis: style.textOverflow === 'ellipsis' && note.scrollWidth > note.clientWidth + window.outlinePage.subPixel,
+            };
+        }
+        """;
+
+    public const string PartsOfNodeWithNote = """
+        (node, ids) => {
+            const box = id => node.querySelector(`[data-testid="${id}"]`).getBoundingClientRect();
+            const mark = node.querySelector(`[data-testid="${ids.dot}"], [data-testid="${ids.arrow}"]`).getBoundingClientRect();
+            const title = box(ids.title);
+            const note = box(ids.note);
+            const subPixel = window.outlinePage.subPixel;
+            return {
+                isTitleBesideMark: title.left >= mark.right - subPixel && title.top < mark.bottom,
+                isNoteUnderTitle: note.top >= title.bottom - subPixel,
+            };
+        }
+        """;
+
     public const string TitlesWithLineBreak = """
         ids => [...document.querySelectorAll(`[data-testid="${ids.title}"]`)]
             .map(window.outlinePage.titleOf)

@@ -19,10 +19,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   title ends, appended on a new line to an existing note, with the confirmation of D-78 (its "Open" button: see
   "Wording after D-151"); the `##` slot of the editing toolbar. The confirmation is the app's first message: a sketch first
   (ADR-064, D-99, D-160). Needs "The full editing toolbar on small phones" decided before `##` fills its slot. Without Undo (D-78's decision of 2026-12-07). With it, lesson 3 shows its approved `##` line (D-197).
-- **Notes: the note's first line under the title** (owner, 2026-12-07; D-42): the outline shows the first line of a
-  note, muted, under the title. With it, lesson 3 shows its approved note line (D-197). Waiting for the owner
-  (found starting it, 2026-12-08): the spec `D_42_The_outline_shows_no_whole_notes` on `main` expects no note under
-  a one-line note in the outline; it has to change before the first line can show (ADR-035).
 - **Focus: the hint and the message with Undo** (found building "Notes: Focus with its note", 2026-12-07; D-155): the hint
   "↵ new thought inside" while a `## ` line is typed, and the message with Undo after it became a thought; the message
   is the app's first, so it waits for the sketch of "Notes: `##` moves the rest into the note" (D-78, D-99, D-160).

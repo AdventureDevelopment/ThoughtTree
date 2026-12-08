@@ -34,6 +34,18 @@ public sealed class TutorialSpecs
     }
 
     [Scenario]
+    public void D_42_D_197_A_tutorial_item_with_a_note_shows_the_note_s_first_line_under_it()
+    {
+        Device device = default!;
+
+        "When the app starts for the first time with a tutorial whose line 'Try it' has a note of two lines"
+            .x(() => device = Device.FirstStart("Notes and Focus", "  Try it", "  > This is the note of this thought.", "  > Write on here, or tap ← to go back."));
+
+        "Then 'Try it' shows the first line of its note under it"
+            .x(() => device.NoteShownUnder("Try it").ShouldBe("This is the note of this thought."));
+    }
+
+    [Scenario]
     public void D_69_The_tutorial_items_are_ordinary_items_the_user_can_rename()
     {
         Device device = default!;

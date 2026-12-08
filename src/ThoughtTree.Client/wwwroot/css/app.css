@@ -116,11 +116,21 @@ button {
 }
 
 .node:has(> .node-note) {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: var(--mark-column) minmax(0, max-content) auto minmax(0, 1fr) auto;
+    align-items: center;
+}
+
+.node:has(> .node-note) > .inside-count {
+    grid-column: 3;
+}
+
+.node:has(> .node-note) > .item-menu-button {
+    grid-column: 5;
 }
 
 .node-note {
-    flex: 1 0 100%;
+    grid-column: 1 / -1;
     box-sizing: border-box;
     margin-block-end: var(--node-padding-block);
     padding-inline-start: calc(var(--mark-column) + var(--mark-gap));
@@ -130,6 +140,12 @@ button {
     line-height: var(--line-height-note);
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+}
+
+.note-previews .node-note {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .node.selected,

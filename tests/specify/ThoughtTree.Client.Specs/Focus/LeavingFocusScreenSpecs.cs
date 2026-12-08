@@ -101,4 +101,26 @@ public sealed class LeavingFocusScreenSpecs(BrowserFixture browser)
                 await phone.ShouldSelectAndFocusAsync("Ideas");
             });
     }
+
+    [Scenario]
+    public void D_42_A_note_s_first_line_longer_than_the_row_shows_on_one_line_cut_with_an_ellipsis()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Try it' at the end of the tutorial, and Focus on 'Try it' with the note 'This is the note of this thought. Write on here, or tap ← to go back.' on one line"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Try it");
+                await phone.FocusOnAsync("Try it");
+                await phone.TypeAsync("This is the note of this thought. Write on here, or tap ← to go back.");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps ← Back"
+            .x(async () => await phone.TapControlAsync(OutlineTexts.Back));
+
+        "Then 'Try it' shows its note on one line under it, cut with an ellipsis"
+            .x(async () => await phone.ShouldShowNoteOnOneLineCutWithEllipsisUnderAsync("Try it"));
+    }
 }

@@ -22,6 +22,8 @@ public readonly record struct NoteText
 
     internal static NoteText From(Note note) => new(note.Text);
 
+    internal NoteText FirstLineWithText() => new(NoteLines.Of(this.Text).FirstOrDefault(line => !string.IsNullOrWhiteSpace(line)) ?? "");
+
     internal NoteText WithEmptyLastLine() => this.IsEmpty() ? this : new(this.Text + NoteLines.Break);
 
     internal NoteText WithoutTrailingLineBreaks() => new(this.Text.TrimEnd(NoteLines.Break));

@@ -49,7 +49,7 @@ public sealed class OutlineScreen
         },
     };
 
-    public IReadOnlyList<OutlineNode> Nodes => this.NodesUnder(null, ShownNotes.None);
+    public IReadOnlyList<OutlineNode> Nodes => this.NodesUnder(null, ShownNotes.FirstLine);
 
     public NodeKey? KeyboardNode => this.edited?.Key ?? (this.selected is { } item ? NodeKey.Of(item) : null);
 
@@ -340,7 +340,7 @@ public sealed class OutlineScreen
 
     private static NoteText NoteOf(Item item, ShownNotes notes) => notes switch
     {
-        ShownNotes.None => NoteText.Empty,
+        ShownNotes.FirstLine => NoteText.From(item.Note).FirstLineWithText(),
         ShownNotes.Full => NoteText.From(item.Note),
     };
 

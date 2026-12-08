@@ -175,4 +175,30 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
         "Then every title of the tutorial shows in full, on at most two lines"
             .x(async () => await phone.ShouldShowEveryTitleInFullAsync());
     }
+
+    [Scenario]
+    public void D_197_D_42_Lesson_3_says_that_a_note_shows_its_first_line_under_the_thought()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to English"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then lesson 3 says that a note shows its first line under the thought"
+            .x(async () => await phone.ShouldShowItemAsync("A note shows its first line under the thought"));
+    }
+
+    [Scenario]
+    public void D_42_D_197_The_try_it_thought_of_lesson_3_shows_the_first_line_of_its_note_under_it()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to English"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the try-it thought of 'Notes and Focus' shows the first line of its note under it"
+            .x(async () => await phone.ShouldShowNoteUnderAsync("Try it: select this thought, then ⋯ › Focus", "This is the note of this thought."));
+    }
 }

@@ -82,13 +82,28 @@ public sealed class LeavingFocusSpecs
     {
         var device = new Device();
 
-        "Given 'Ideas' with the note 'First thoughts'"
-            .x(() => device.Write("Ideas").Focus("Ideas").TypeInNote("First thoughts"));
+        "Given 'Try it' with the note 'This is the note of this thought.\\nWrite on here, or tap ← to go back.'"
+            .x(() => device.Write("Try it").Focus("Try it").TypeInNote("This is the note of this thought.\nWrite on here, or tap ← to go back."));
 
         "When the user goes back to the outline"
             .x(() => device.GoBack());
 
-        "Then 'Ideas' shows no note in the outline"
-            .x(() => device.NoteShownUnder("Ideas").ShouldBe(""));
+        "Then 'Try it' shows only the first line of its note in the outline"
+            .x(() => device.NoteShownUnder("Try it").ShouldBe("This is the note of this thought."));
+    }
+
+    [Scenario]
+    public void D_42_The_outline_shows_the_first_line_of_a_note_that_has_text_when_the_note_starts_with_an_empty_line()
+    {
+        var device = new Device();
+
+        "Given 'Try it' with the note '\\nThis is the note of this thought.\\nWrite on here, or tap ← to go back.'"
+            .x(() => device.Write("Try it").Focus("Try it").TypeInNote("\nThis is the note of this thought.\nWrite on here, or tap ← to go back."));
+
+        "When the user goes back to the outline"
+            .x(() => device.GoBack());
+
+        "Then 'Try it' shows the first line of its note that has text"
+            .x(() => device.NoteShownUnder("Try it").ShouldBe("This is the note of this thought."));
     }
 }
