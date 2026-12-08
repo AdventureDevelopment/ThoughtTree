@@ -11,7 +11,7 @@ namespace ThoughtTree.Client.Specs.Outline;
 public sealed class MoreScreenSpecs(BrowserFixture browser)
 {
     [Scenario]
-    public void D_201_D_79_Collapse_all_in_More_leaves_only_the_top_level_lines_and_Expand_all_shows_every_line()
+    public void D_201_D_79_Collapse_all_in_More_leaves_only_the_top_level_lines()
     {
         Phone phone = default!;
 
@@ -37,6 +37,22 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
                 await phone.ShouldShowMoreClosedAsync();
                 await phone.ShouldShowInsideCountAsync("Ideas", "+1");
             });
+    }
+
+    [Scenario]
+    public void D_201_D_79_Expand_all_in_More_shows_every_line()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' and its child 'Draft' after the tutorial, collapsed with Collapse all in More"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "  Draft");
+                await phone.TapMoreAsync();
+                await phone.ChooseInMoreAsync(OutlineTexts.CollapseAll);
+            })
+            .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps More and chooses Expand all"
             .x(async () =>

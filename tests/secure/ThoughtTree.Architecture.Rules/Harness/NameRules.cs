@@ -11,6 +11,10 @@ public sealed partial class NameRules
 {
     private const string PendingList = "eng/pending-renames.txt";
 
+    private const string UserWordList = "eng/user-facing-words.txt";
+
+    private const string TextsClassSuffix = "Texts";
+
     [Fact]
     public void No_variable_or_parameter_has_a_one_letter_name()
     {
@@ -63,6 +67,28 @@ public sealed partial class NameRules
     }
 
     [Fact]
+    public void No_name_in_src_uses_a_user_facing_word()
+    {
+        var words = Repository.ListedLines(UserWordList).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var offenders = Repository.Files("src", "*.cs")
+            .SelectMany(file => UserWordsIn(Repository.Relative(file), File.ReadAllText(file), words))
+            .ToList();
+
+        offenders.ShouldBeEmpty($"name it with the word of the code; the words in {UserWordList} belong only in the texts the user reads (AGENTS.md section 4b)");
+    }
+
+    [Theory]
+    [InlineData("class FocusedWidget { }", 1)]
+    [InlineData("class A { void Turn(int widgets) { } }", 1)]
+    [InlineData("class A { int TurnIntoWidgets => 1; }", 1)]
+    [InlineData("class OutputTexts { public const string TurnIntoWidgets = nameof(TurnIntoWidgets); }", 0)]
+    [InlineData("class A { int Widgetry => 1; }", 0)]
+    public void User_facing_words_in_names_are_found(string code, int expected)
+    {
+        UserWordsIn("A.cs", code, new HashSet<string>(["Widget", "Widgets"], StringComparer.OrdinalIgnoreCase)).Count().ShouldBe(expected);
+    }
+
+    [Fact]
     public void No_test_name_carries_an_adr_id()
     {
         var offenders = Repository.Files("tests", "*.cs")
@@ -95,6 +121,31 @@ public sealed partial class NameRules
 
     [GeneratedRegex(@"(^|_)ADR_\d{3}(_|$)")]
     private static partial Regex AdrId();
+
+    private static IEnumerable<string> UserWordsIn(string file, string code, HashSet<string> words) =>
+        CSharpSyntaxTree.ParseText(code).GetRoot().DescendantNodes()
+            .Where(node => !IsTextConstant(node))
+            .Select(DeclaredMemberName)
+            .Where(name => name is { } token && NameWords().Matches(token.ValueText).Any(word => words.Contains(word.Value)))
+            .Select(name => $"{file}:{name!.Value.GetLocation().GetLineSpan().StartLinePosition.Line + 1} {name.Value.ValueText}");
+
+    private static SyntaxToken? DeclaredMemberName(SyntaxNode node) => node switch
+    {
+        BaseTypeDeclarationSyntax type => type.Identifier,
+        MethodDeclarationSyntax method => method.Identifier,
+        PropertyDeclarationSyntax property => property.Identifier,
+        EnumMemberDeclarationSyntax member => member.Identifier,
+        _ => DeclaredName(node),
+    };
+
+    private static bool IsTextConstant(SyntaxNode node) =>
+        node is VariableDeclaratorSyntax { Parent.Parent: FieldDeclarationSyntax field }
+        && field.Modifiers.Any(SyntaxKind.ConstKeyword)
+        && field.Parent is ClassDeclarationSyntax owner
+        && owner.Identifier.ValueText.EndsWith(TextsClassSuffix, StringComparison.Ordinal);
+
+    [GeneratedRegex("[A-Z]?[a-z]+|[A-Z]+(?![a-z])")]
+    private static partial Regex NameWords();
 
     private static IEnumerable<string> AllFiles() =>
         Repository.Files("src", "*.cs").Concat(Repository.Files("tests", "*.cs")).Select(Repository.Relative);

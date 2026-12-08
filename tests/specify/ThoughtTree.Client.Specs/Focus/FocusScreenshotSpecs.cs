@@ -28,7 +28,7 @@ public sealed class FocusScreenshotSpecs(BrowserFixture browser)
             .x(async () => await screens.DoAsync(phone => phone.TapItemMenuAsync()));
 
         "Then each item menu shows Focus"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldShowItemMenuWithFocusFocusedAsync()));
+            .x(async () => await screens.DoAsync(phone => phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync()));
 
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("item-menu"));
@@ -65,7 +65,7 @@ public sealed class FocusScreenshotSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_202_Focus_with_the_notes_of_the_thoughts_inside_is_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
+    public void D_202_Focus_with_the_notes_of_the_items_inside_is_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
     {
         EveryLook screens = default!;
 

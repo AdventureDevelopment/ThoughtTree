@@ -12,7 +12,7 @@ namespace ThoughtTree.Client.Specs.Focus;
 public sealed class FocusingScreenSpecs(BrowserFixture browser)
 {
     [Scenario]
-    public void D_167_D_202_Focus_in_the_rows_item_menu_shows_the_thought_with_its_note_ready_to_write_and_its_branch()
+    public void D_167_D_202_Focus_in_the_rows_item_menu_shows_the_item_with_its_note_ready_to_write_and_its_branch()
     {
         Phone phone = default!;
 
@@ -31,8 +31,8 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
         "Then the item menu shows with Focus, without a keyboard focus ring"
             .x(async () =>
             {
-                await phone.ShouldShowItemMenuWithFocusFocusedAsync();
-                await phone.ShouldShowNoFocusRingOnFocusAsync();
+                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
+                await phone.ShouldShowNoRingOnTheFocusEntryAsync();
             });
 
         "When the user chooses Focus and types 'First thoughts'"
@@ -42,7 +42,7 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
                 await phone.TypeAsync("First thoughts");
             });
 
-        "Then the page shows 'Ideas' as its heading, the note being written, and 'Draft' below"
+        "Then the page shows 'Ideas' as its title, the note being written, and 'Draft' below"
             .x(async () =>
             {
                 await phone.ShouldShowFocusOnAsync("Ideas");
@@ -103,8 +103,8 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
         "Then the item menu shows with Focus and its keyboard focus ring"
             .x(async () =>
             {
-                await phone.ShouldShowItemMenuWithFocusFocusedAsync();
-                await phone.ShouldShowFocusRingOnFocusAsync();
+                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
+                await phone.ShouldShowARingOnTheFocusEntryAsync();
             });
 
         "When the user presses Escape"
@@ -121,7 +121,7 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.PressAsync("Shift+F10");
-                await phone.ShouldShowItemMenuWithFocusFocusedAsync();
+                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
                 await phone.PressAsync("Enter");
             });
 
@@ -134,7 +134,7 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_100_An_erased_heading_shows_Untitled()
+    public void D_100_An_erased_title_shows_Untitled()
     {
         Phone phone = default!;
 
@@ -147,15 +147,15 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
             })
             .Teardown(async () => await phone.CloseAsync());
 
-        "When the user erases the heading"
+        "When the user erases the title"
             .x(async () =>
             {
-                await phone.TapHeadingAsync();
+                await phone.TapFocusTitleAsync();
                 await phone.PressAsync("ControlOrMeta+A");
                 await phone.PressAsync("Backspace");
             });
 
-        "Then the heading shows 'Untitled'"
-            .x(async () => await phone.ShouldShowUntitledHeadingAsync());
+        "Then the title shows 'Untitled'"
+            .x(async () => await phone.ShouldShowUntitledFocusTitleAsync());
     }
 }

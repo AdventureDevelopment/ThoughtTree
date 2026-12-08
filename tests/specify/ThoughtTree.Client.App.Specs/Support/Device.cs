@@ -27,7 +27,7 @@ public sealed partial class Device
 
     public string? Selected => AllNodes(this.screen.Nodes).SingleOrDefault(node => node.State == NodeState.Selected)?.Title.Text;
 
-    public string? Focused => this.TitleOf(this.screen.FocusedNode);
+    public string? Focused => this.TitleOf(this.screen.KeyboardNode);
 
     public string TreeName => this.screen.TreeName.Text;
 

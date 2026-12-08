@@ -15,6 +15,8 @@ public static class PressedKeys
 
     public static MenuKey Menu(KeyboardEventArgs pressed) => Named(pressed.Key, MenuKey.Other);
 
+    public static FocusKey Focus(KeyboardEventArgs pressed) => Named(pressed.Key, FocusKey.Other);
+
     public static EditingKey Editing(KeyboardEventArgs pressed)
     {
         var key = Named(pressed.Key, EditingKey.Other);

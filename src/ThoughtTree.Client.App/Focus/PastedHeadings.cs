@@ -1,59 +1,54 @@
-using System.Text.RegularExpressions;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Focus;
 
-internal sealed partial record PastedHeadings(string Lead, IReadOnlyList<NewThought> Thoughts)
+internal sealed record PastedHeadings(NoteText Lead, IReadOnlyList<NewItem> Items)
 {
     public static PastedHeadings Of(string pasted)
     {
         var lead = new List<string>();
-        var thoughts = new List<NewThought>();
-        var levels = new Stack<int>();
-        var noteLines = lead;
-        TitleText? title = null;
-        var depth = 0;
-        foreach (var line in pasted.Split('\n'))
+        var sections = new List<Section>();
+        foreach (var line in NoteLines.Of(pasted))
         {
-            if (Heading().Match(line) is not { Success: true } heading)
+            if (MarkdownHeading.Pasted().Match(line) is { Success: true } heading)
             {
-                noteLines.Add(line);
-                continue;
+                sections.Add(new Section(heading.Groups[MarkdownHeading.Marks].Length, new TitleText(heading.Groups[MarkdownHeading.Title].Value.Trim())));
             }
-
-            AddThought();
-            var level = heading.Groups["marks"].Length;
-            while (levels.Count > 0 && levels.Peek() >= level)
+            else if (sections is [.., var current])
             {
-                levels.Pop();
+                current.Lines.Add(line);
             }
-
-            depth = levels.Count;
-            levels.Push(level);
-            title = new TitleText(heading.Groups["title"].Value.Trim());
-            noteLines = [];
+            else
+            {
+                lead.Add(line);
+            }
         }
 
-        AddThought();
-        return new(Joined(lead), thoughts);
-
-        void AddThought()
-        {
-            if (title is { } thoughtTitle)
-            {
-                thoughts.Add(new NewThought(depth, thoughtTitle, new NoteText(Joined(noteLines))));
-            }
-        }
+        return new(new NoteText(NoteLines.Joined(lead)), ItemsOf(sections));
     }
 
-    public static bool AreIn(string text) => text.Split('\n').Any(line => Heading().IsMatch(line));
+    public static NoteText AsBoldLines(string text) => new(MarkdownHeading.Pasted().Replace(text, MarkdownHeading.AsBoldLine));
 
-    public static string AsBoldLines(string text) => Heading().Replace(text, BoldLine);
+    private static List<NewItem> ItemsOf(List<Section> sections)
+    {
+        var openLevels = new Stack<int>();
+        var items = new List<NewItem>();
+        foreach (var section in sections)
+        {
+            while (openLevels.Count > 0 && openLevels.Peek() >= section.Level)
+            {
+                openLevels.Pop();
+            }
 
-    private const string BoldLine = "**${title}**";
+            items.Add(new NewItem(openLevels.Count, section.Title, new NoteText(NoteLines.Joined(section.Lines))));
+            openLevels.Push(section.Level);
+        }
 
-    private static string Joined(List<string> lines) => string.Join('\n', lines).Trim('\n');
+        return items;
+    }
 
-    [GeneratedRegex(@"^(?<marks>#{1,6})[ \t]+(?<title>\S.*?)[ \t]*$", RegexOptions.Multiline)]
-    private static partial Regex Heading();
+    private sealed record Section(int Level, TitleText Title)
+    {
+        public List<string> Lines { get; } = [];
+    }
 }

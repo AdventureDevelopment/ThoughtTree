@@ -10,7 +10,7 @@ namespace ThoughtTree.Client.Specs.Focus;
 public sealed class TypingAHeadingScreenSpecs(BrowserFixture browser)
 {
     [Scenario]
-    public void D_155_A_heading_typed_in_the_note_and_confirmed_with_Enter_becomes_the_first_thought_inside()
+    public void D_155_A_heading_typed_in_the_note_and_confirmed_with_Enter_becomes_the_first_item_inside()
     {
         Phone phone = default!;
 

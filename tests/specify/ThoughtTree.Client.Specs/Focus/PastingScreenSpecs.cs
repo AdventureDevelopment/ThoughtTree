@@ -33,7 +33,7 @@ public sealed class PastingScreenSpecs(BrowserFixture browser)
         "When the user taps Turn headings into thoughts"
             .x(async () => await phone.TapControlAsync(OutlineTexts.TurnHeadingsIntoThoughts));
 
-        "Then the note keeps the text before the first heading and both headings are thoughts inside"
+        "Then the note keeps the text before the first heading and both headings are items inside"
             .x(async () =>
             {
                 await phone.ShouldWriteTheNoteAsync("Why it matters.");

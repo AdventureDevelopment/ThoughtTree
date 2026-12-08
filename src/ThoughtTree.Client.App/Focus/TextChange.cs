@@ -2,28 +2,52 @@ namespace ThoughtTree.Client.App.Focus;
 
 internal sealed record TextChange(string Before, string Inserted, string After)
 {
-    public static TextChange Between(string old, string changed)
+    public static TextChange Between(string before, string after)
     {
-        var shorter = Math.Min(old.Length, changed.Length);
+        var start = CommonStart(before, after);
+        var end = CommonEnd(before, after, start);
+        var insertedLength = after.Length - start - end;
+        var removesNothing = before.Length == start + end;
+        if (removesNothing)
+        {
+            start = InsertedAsEarlyAsPossible(after, start, insertedLength);
+        }
+
+        return new(after[..start], after.Substring(start, insertedLength), after[(start + insertedLength)..]);
+    }
+
+    private static int CommonStart(string before, string after)
+    {
+        var shorter = Math.Min(before.Length, after.Length);
         var start = 0;
-        while (start < shorter && old[start] == changed[start])
+        while (start < shorter && before[start] == after[start])
         {
             start++;
         }
 
+        return start;
+    }
+
+    private static int CommonEnd(string before, string after, int commonStart)
+    {
+        var shorterRest = Math.Min(before.Length, after.Length) - commonStart;
         var end = 0;
-        while (end < shorter - start && old[old.Length - 1 - end] == changed[changed.Length - 1 - end])
+        while (end < shorterRest && before[before.Length - 1 - end] == after[after.Length - 1 - end])
         {
             end++;
         }
 
-        var insertedLength = changed.Length - start - end;
-        var removesNothing = old.Length == start + end;
-        while (removesNothing && insertedLength > 0 && start > 0 && changed[start - 1] == changed[start - 1 + insertedLength])
+        return end;
+    }
+
+    private static int InsertedAsEarlyAsPossible(string after, int start, int insertedLength)
+    {
+        var earliest = start;
+        while (insertedLength > 0 && earliest > 0 && after[earliest - 1] == after[earliest - 1 + insertedLength])
         {
-            start--;
+            earliest--;
         }
 
-        return new(changed[..start], changed.Substring(start, insertedLength), changed[(start + insertedLength)..]);
+        return earliest;
     }
 }
