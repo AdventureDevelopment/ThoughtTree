@@ -1,3 +1,28 @@
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url("../fonts/inter-regular.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 600;
+    font-display: block;
+    src: url("../fonts/inter-semibold.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Noto Sans Math";
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url("../fonts/symbols-regular.woff2") format("woff2");
+    unicode-range: U+22EF;
+}
+
 :root {
     --bar-height: var(--touch-target);
 }

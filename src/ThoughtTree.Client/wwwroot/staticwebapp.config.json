@@ -11,7 +11,7 @@
   ],
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/_framework/*", "/css/*", "*.{css,js,mjs,wasm,dat,json,png,svg,ico,webmanifest}"]
+    "exclude": ["/_framework/*", "/css/*", "*.{css,js,mjs,wasm,dat,json,png,svg,ico,webmanifest,woff2}"]
   },
   "mimeTypes": {
     ".wasm": "application/wasm",
