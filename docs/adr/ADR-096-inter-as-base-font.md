@@ -4,7 +4,7 @@ id: ADR-096 · status: Proposed · kind: constraint
 
 applies_to: `src/ThoughtTree.Client*/**`, `eng/fonts/**`
 
-Amends ADR-061 (the base font); owner decision 2026-12-08 (option A of the font card, D-37). Relies on ADR-061 for the SIL Open Font License, the own origin and the fonts of themes, which stay as they are.
+Amends ADR-061 (the base font, the first load without a font, fonts outside the first-load budget PF5); owner decision 2026-12-08 (option A of the font card, D-37). Relies on ADR-061 for the SIL Open Font License, the own origin and the fonts of themes, which stay as they are.
 
 - **MUST** use Inter (SIL Open Font License 1.1) as the base font in weights 400 and 600, served from the app's own origin (ADR-045) and requested with the first load
 - **MUST** ship each font as a woff2 subset built by `eng/fonts/subset_font.py` from `eng/fonts/web-fonts.json`, with its licence file next to it
