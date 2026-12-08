@@ -25,7 +25,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   "↵ new thought inside" while a `## ` line is typed, and the message with Undo after it became a thought; the message
   is the app's first, so it waits for the sketch of "Notes: `##` moves the rest into the note" (D-78, D-99, D-160).
 - **Focus: German texts** (found building "Notes: Focus with its note", 2026-12-07): the owner checks the German texts
-  of the item menu, Focus and the paste question (D-161).
+  of the item menu, Focus and the paste question (D-161); the item menu's name is decided ("Aktionen", card B of
+  `docs/reviews/2026-12-07-focus-with-note.md`).
 - **One German word for the space key** (found with "Lesson 3 as a tree", 2026-12-07; D-160 rule 7, D-161): lesson 3
   says "␣ Leerzeichen" in one line and "␣ Leertaste" in the next; the owner picks one term.
 - **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think

@@ -1,0 +1,6 @@
+# Types whose values a project builds in named files only, so one conversion turns a key into the value.
+# ConstructionRules in tests/secure/ThoughtTree.Architecture.Rules fails on a construction of a listed type in any
+# other file of the same project (src/<project>/), and on a listed file that no longer constructs it.
+# Format: type name " :: " repository-relative path. Source: docs/reviews/2026-12-07-focus-with-note.md, A17.
+ItemId :: src/ThoughtTree.Client.App/Outline/NodeKey.cs
+ItemId :: src/ThoughtTree.Client.App/Outline/TreeInMemory.cs

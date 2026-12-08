@@ -11,9 +11,9 @@ public sealed partial class Device
 
     public ItemMenu ItemMenu => this.screen.ItemMenu;
 
-    public string? Heading => this.screen.Focus?.Heading.Text;
+    public string? FocusTitle => this.screen.Focus?.Title.Text;
 
-    public FieldRevision? HeadingRevision => this.screen.Focus?.HeadingRevision;
+    public bool ShowsOutline => this.screen.Focus is null;
 
     public string? Note => this.screen.Focus?.Note.Text;
 
@@ -87,17 +87,17 @@ public sealed partial class Device
         return this;
     }
 
-    public Device TurnHeadingsIntoThoughts() => this.Do(this.screen.TurnHeadingsIntoThoughts);
+    public Device TurnHeadingsIntoThoughts() => this.Do(this.screen.TurnHeadingsIntoItems);
 
     public Device KeepAsOneNote() => this.Do(this.screen.KeepAsOneNote);
 
-    public Device StartWritingHeading() => this.Do(() => this.screen.StartWriting(FieldWritten.Heading));
+    public Device StartWritingTitle() => this.Do(() => this.screen.StartWriting(FieldWritten.Title));
 
     public Device StartWritingNote() => this.Do(() => this.screen.StartWriting(FieldWritten.Note));
 
     public Device LeaveNote() => this.Do(() => this.screen.LeaveWriting(FieldWritten.Note));
 
-    public Device WriteHeading(string heading) => this.Do(() => this.screen.WriteHeading(new TitleText(heading)));
+    public Device WriteTitle(string title) => this.Do(() => this.screen.WriteTitle(new TitleText(title)));
 
-    public Device CancelHeading() => this.Do(this.screen.CancelHeading);
+    public Device CancelTitle() => this.Do(this.screen.CancelTitle);
 }

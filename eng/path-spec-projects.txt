@@ -1,0 +1,5 @@
+# Spec projects whose scenarios may follow one user path, with a Then after each step (AGENTS.md section 4a): UI specs
+# cover what only the browser shows or wires, and a keyboard or touch path exists only in sequence. SpecHelperRules in
+# tests/secure/ThoughtTree.Architecture.Rules checks one behaviour per scenario in every other spec project.
+# Owner, 2026-12-08. Format: repository-relative folder ending in "/".
+tests/specify/ThoughtTree.Client.Specs/

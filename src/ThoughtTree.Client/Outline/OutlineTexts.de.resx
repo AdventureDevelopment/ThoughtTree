@@ -20,7 +20,7 @@
   <data name="CollapseAll" xml:space="preserve"><value>Alle zuklappen</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>Alle aufklappen</value></data>
   <data name="ItemMenu" xml:space="preserve">
-    <value>Menü des Gedankens</value>
+    <value>Aktionen</value>
   </data>
   <data name="Focus" xml:space="preserve">
     <value>Fokus</value>

@@ -19,6 +19,12 @@ public sealed partial class SpecHelperRules
 
     private const string AndStep = "And";
 
+    private const string GivenStep = "Given";
+
+    private const string WhenStep = "When";
+
+    private const string PathProjects = "eng/path-spec-projects.txt";
+
     [Fact]
     public void No_spec_helper_reads_a_script_result_by_property_name()
     {
@@ -75,6 +81,64 @@ public sealed partial class SpecHelperRules
         const string helper = "class Device { public Device Next() => this; } class Phone { public async Task TapAsync(string a) { } public async Task ShouldShowAsync(string a) { } }";
 
         ActingThenStepsIn("A.cs", "class A { void B() { " + steps + " } }", ActionsOf([helper])).Count().ShouldBe(expected);
+    }
+
+    [Fact]
+    public void No_scenario_outside_the_path_projects_acts_again_after_a_then_step()
+    {
+        var pathProjects = Repository.ListedLines(PathProjects).ToList();
+        var offenders = Repository.Files(Path.Combine("tests", "specify"), "*Specs.cs")
+            .Select(Repository.Relative)
+            .Where(file => !pathProjects.Any(project => file.StartsWith(project, StringComparison.Ordinal)))
+            .SelectMany(file => MixedScenariosIn(file, File.ReadAllText(Repository.PathOf(file))))
+            .ToList();
+
+        offenders.ShouldBeEmpty($"give each behaviour its own scenario, and assert only in Then steps; only the projects in {PathProjects} may follow one path (AGENTS.md section 4a)");
+    }
+
+    [Fact]
+    public void Every_path_project_exists()
+    {
+        Repository.ListedLines(PathProjects).Where(project => !Directory.Exists(Repository.PathOf(project))).ToList()
+            .ShouldBeEmpty($"remove stale lines from {PathProjects}");
+    }
+
+    [Theory]
+    [InlineData("\"When the user opens\".x(() => device.Open()); \"Then it is open\".x(() => device.Open.ShouldBeTrue()); \"When the user closes\".x(() => device.Close());", 1)]
+    [InlineData("\"Given an open menu\".x(() => phone.ShouldShowMenu()); \"When the user closes\".x(() => device.Close());", 1)]
+    [InlineData("\"When the user presses Down\".x(async () => { await phone.PressAsync(); await phone.ShouldShowMenuAsync(); });", 1)]
+    [InlineData("\"Given an open menu\".x(() => device.Open()); \"When the user closes\".x(() => device.Close()); \"Then it is closed\".x(() => device.Open.ShouldBeFalse()); \"And nothing else\".x(() => device.Count.ShouldBe(0));", 0)]
+    public void Scenarios_that_act_after_then_or_assert_before_it_are_found(string steps, int expected)
+    {
+        MixedScenariosIn("A.cs", "class A { [Scenario] void B() { " + steps + " } }").Count().ShouldBe(expected);
+    }
+
+    private static IEnumerable<string> MixedScenariosIn(string file, string code) =>
+        CSharpSyntaxTree.ParseText(code).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
+            .Where(method => IsMixed(method.DescendantNodes().OfType<InvocationExpressionSyntax>().Where(IsStep).ToList()))
+            .Select(method => $"{file}: {method.Identifier.ValueText}");
+
+    private static bool IsMixed(List<InvocationExpressionSyntax> steps)
+    {
+        var kind = GivenStep;
+        var thenSeen = false;
+        foreach (var step in steps)
+        {
+            var firstWord = StepText(step).Split(' ', 2)[0];
+            kind = firstWord == AndStep ? kind : firstWord;
+            var asserts = step.ArgumentList.Arguments.SelectMany(argument => argument.DescendantNodes().OfType<InvocationExpressionSyntax>())
+                .Any(invocation => CalledName(invocation)?.StartsWith(Assertion, StringComparison.Ordinal) ?? false);
+            var actsAfterThen = thenSeen && kind == WhenStep;
+            var assertsBeforeThen = asserts && kind is GivenStep or WhenStep;
+            if (actsAfterThen || assertsBeforeThen)
+            {
+                return true;
+            }
+
+            thenSeen |= kind == ThenStep;
+        }
+
+        return false;
     }
 
     private static IEnumerable<string> ScriptClonesIn(IEnumerable<(string Path, string Code)> files)

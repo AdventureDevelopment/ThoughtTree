@@ -4,18 +4,28 @@ namespace ThoughtTree.Client.Outline;
 
 public sealed class KeyboardFocus
 {
+    private readonly IBrowserPage browser;
     private ElementReference? holder;
 
-    public static async Task MoveToAsync(ElementReference element) => await element.FocusAsync();
+    public KeyboardFocus(IBrowserPage browser) => this.browser = browser;
 
-    public static async Task MoveWithoutRingAsync(IBrowserPage browser, ElementReference element) => await browser.FocusWithoutRingAsync(element);
+    public async Task MoveToAsync(ElementReference element)
+    {
+        this.holder = element;
+        await element.FocusAsync();
+    }
+
+    public async Task MoveWithoutRingAsync(ElementReference element)
+    {
+        this.holder = element;
+        await this.browser.FocusWithoutRingAsync(element);
+    }
 
     public async Task KeepOnAsync(ElementReference element)
     {
-        if (this.holder is null)
+        if (this.holder is not { } held || held.Id != element.Id)
         {
-            this.holder = element;
-            await MoveToAsync(element);
+            await this.MoveToAsync(element);
         }
     }
 

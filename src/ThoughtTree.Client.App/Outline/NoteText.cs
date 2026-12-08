@@ -1,11 +1,9 @@
 using ThoughtTree.Domain.Outline;
 
-namespace ThoughtTree.Client.App.Focus;
+namespace ThoughtTree.Client.App.Outline;
 
 public readonly record struct NoteText
 {
-    private const char LineBreak = '\n';
-
     private readonly string? text;
 
     public NoteText(string text)
@@ -24,9 +22,9 @@ public readonly record struct NoteText
 
     internal static NoteText From(Note note) => new(note.Text);
 
-    internal NoteText WithLineWhereTheHeadingWas() => this.IsEmpty() ? this : new(this.Text + LineBreak);
+    internal NoteText WithEmptyLastLine() => this.IsEmpty() ? this : new(this.Text + NoteLines.Break);
 
-    internal NoteText WithoutTrailingLineBreaks() => new(this.Text.TrimEnd(LineBreak));
+    internal NoteText WithoutTrailingLineBreaks() => new(this.Text.TrimEnd(NoteLines.Break));
 
     internal Note ToNote() => new(this.Text);
 }

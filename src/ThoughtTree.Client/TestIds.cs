@@ -40,7 +40,7 @@ public static class TestIds
 
     public const string Back = "back";
 
-    public const string Heading = "heading";
+    public const string FocusTitle = "focus-title";
 
     public const string Note = "note";
 

@@ -10,7 +10,6 @@ public sealed partial class OutlineLine
 {
     private const string InsideCountSign = "+";
 
-    private readonly KeyboardFocus keyboardFocus = new();
     private ElementReference lineElement;
     private ElementReference titleInput;
     private ElementReference focusEntry;
@@ -33,6 +32,9 @@ public sealed partial class OutlineLine
 
     [Inject]
     private OutlineScreen Screen { get; set; } = default!;
+
+    [Inject]
+    private KeyboardFocus Keyboard { get; set; } = default!;
 
     [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
@@ -89,16 +91,15 @@ public sealed partial class OutlineLine
     {
         if (this.ShowsItemMenu)
         {
-            this.keyboardFocus.Release();
-            await this.keyboardFocus.KeepOnAsync(this.focusEntry);
+            await this.Keyboard.KeepOnAsync(this.focusEntry);
         }
-        else if (this.Screen.FocusedNode == this.Node.Key)
+        else if (this.Screen.KeyboardNode == this.Node.Key)
         {
-            await this.keyboardFocus.KeepOnAsync(this.FocusedElement());
+            await this.Keyboard.KeepOnAsync(this.FocusedElement());
         }
         else
         {
-            this.keyboardFocus.Release();
+            this.Keyboard.Release();
         }
     }
 
@@ -118,8 +119,16 @@ public sealed partial class OutlineLine
 
     private Task OnLineKey(KeyboardEventArgs pressed) => PressedKeys.Browsing(pressed) switch
     {
+        BrowsingKey.ArrowDown => this.Act(this.Screen.SelectBelow),
+        BrowsingKey.ArrowUp => this.Act(this.Screen.SelectAbove),
+        BrowsingKey.ArrowRight => this.Act(this.Screen.ExpandOrSelectFirstChild),
+        BrowsingKey.ArrowLeft => this.Act(this.Screen.CollapseOrSelectParent),
+        BrowsingKey.Home => this.Act(this.Screen.SelectFirst),
+        BrowsingKey.End => this.Act(this.Screen.SelectLast),
+        BrowsingKey.Enter => this.Act(this.Screen.PressEnter),
         BrowsingKey.AltEnter => this.ChooseFocus(),
-        var key => this.Act(() => this.Browse(key)),
+        BrowsingKey.ContextMenu or BrowsingKey.ShiftF10 => this.Act(this.Screen.OpenItemMenu),
+        BrowsingKey.Other => Task.CompletedTask,
     };
 
     private Task OnLineKeyUp(KeyboardEventArgs released) => this.Act(() => this.Release(PressedKeys.Browsing(released)));
@@ -130,13 +139,9 @@ public sealed partial class OutlineLine
 
     private Task OpenItemMenu() => this.Act(this.Screen.OpenItemMenu);
 
-    private async Task CloseItemMenu()
-    {
-        await this.Act(this.Screen.CloseItemMenu);
-        this.keyboardFocus.Release();
-    }
+    private Task CloseItemMenu() => this.Act(this.Screen.CloseItemMenu);
 
-    private async Task ChooseFocus() => await this.OnFocusSelected.InvokeAsync();
+    private Task ChooseFocus() => this.OnFocusSelected.InvokeAsync();
 
     private async Task OnItemMenuKey(KeyboardEventArgs pressed)
     {
@@ -146,39 +151,6 @@ public sealed partial class OutlineLine
                 await this.CloseItemMenu();
                 break;
             case MenuKey.ArrowDown or MenuKey.ArrowUp or MenuKey.Other:
-                break;
-        }
-    }
-
-    private void Browse(BrowsingKey key)
-    {
-        switch (key)
-        {
-            case BrowsingKey.ArrowDown:
-                this.Screen.SelectBelow();
-                break;
-            case BrowsingKey.ArrowUp:
-                this.Screen.SelectAbove();
-                break;
-            case BrowsingKey.ArrowRight:
-                this.Screen.ExpandOrSelectFirstChild();
-                break;
-            case BrowsingKey.ArrowLeft:
-                this.Screen.CollapseOrSelectParent();
-                break;
-            case BrowsingKey.Home:
-                this.Screen.SelectFirst();
-                break;
-            case BrowsingKey.End:
-                this.Screen.SelectLast();
-                break;
-            case BrowsingKey.Enter:
-                this.Screen.PressEnter();
-                break;
-            case BrowsingKey.ContextMenu or BrowsingKey.ShiftF10:
-                this.Screen.OpenItemMenu();
-                break;
-            case BrowsingKey.AltEnter or BrowsingKey.Other:
                 break;
         }
     }
