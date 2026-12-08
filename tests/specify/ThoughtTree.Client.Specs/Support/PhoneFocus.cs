@@ -36,8 +36,9 @@ public sealed partial class Phone
 
     public async Task ShouldShowNoteUnderAsync(string title, string note) => await Assertions.Expect(this.NoteUnder(title)).ToHaveTextAsync(note);
 
-    public async Task ShouldShowNoteOnOneLineCutWithEllipsisUnderAsync(string title)
+    public async Task ShouldShowNoteOnOneLineCutWithEllipsisUnderAsync(string title, string text)
     {
+        await this.ShouldShowNoteUnderAsync(title, text);
         var note = await this.NoteUnder(title).EvaluateAsync<NoteLine>(OutlinePageScripts.LineOfNote);
         note.ShouldBe(new NoteLine { Lines = 1, IsCutWithEllipsis = true });
     }
