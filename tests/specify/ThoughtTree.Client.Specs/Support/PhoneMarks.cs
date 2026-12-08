@@ -54,11 +54,11 @@ public sealed partial class Phone
         place.MarkStart.ShouldBe(place.TextStart, WholePixel);
     }
 
-    public async Task ShouldCentreMarkOnTheFirstLineOfTitleAsync(string title)
-    {
-        var place = await this.page.EvaluateAsync<MarkAndFirstLine>(OutlinePageScripts.MarkAndFirstLine, new { ids = PageIds, mark = TestIds.Mark, title });
-        place.MarkMiddle.ShouldBe(place.FirstLineMiddle, WholePixel);
-    }
+    public async Task ShouldCentreMarkOnTheFirstLineOfTitleAsync(string title) =>
+        await this.ShouldCentreOnTheFirstLineOfTitleAsync(TestIds.Mark, title);
+
+    public async Task ShouldCentreItemMenuButtonOnTheFirstLineOfTitleAsync(string title) =>
+        await this.ShouldCentreOnTheFirstLineOfTitleAsync(TestIds.ItemMenuButton, title);
 
     public async Task ShouldDrawMarkInTheLeafColourAsync(string title)
     {
@@ -102,6 +102,12 @@ public sealed partial class Phone
     private async Task<MarkColumn> MarkColumnAsync(string title) =>
         await this.OwnNode(title).EvaluateAsync<MarkColumn>(OutlinePageScripts.MarkColumn);
 
+    private async Task ShouldCentreOnTheFirstLineOfTitleAsync(string part, string title)
+    {
+        var place = await this.page.EvaluateAsync<PartAndFirstLine>(OutlinePageScripts.PartAndFirstLine, new { ids = PageIds, part, title });
+        place.PartMiddle.ShouldBe(place.FirstLineMiddle, WholePixel);
+    }
+
     private ILocator Mark(string title) => this.OwnNode(title).GetByTestId(TestIds.Mark);
 
     private sealed record InsideCountPlace
@@ -122,9 +128,9 @@ public sealed partial class Phone
         public double MarkStart { get; init; }
     }
 
-    private sealed record MarkAndFirstLine
+    private sealed record PartAndFirstLine
     {
-        public double MarkMiddle { get; init; }
+        public double PartMiddle { get; init; }
 
         public double FirstLineMiddle { get; init; }
     }

@@ -332,7 +332,8 @@ button {
 
 .item-menu-button {
     flex: none;
-    align-self: stretch;
+    align-self: flex-start;
+    block-size: var(--node-height);
     display: flex;
     align-items: center;
     justify-content: center;

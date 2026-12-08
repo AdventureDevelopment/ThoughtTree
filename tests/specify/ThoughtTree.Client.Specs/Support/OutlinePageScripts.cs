@@ -380,13 +380,13 @@ internal static class OutlinePageScripts
         }
         """;
 
-    public const string MarkAndFirstLine = """
-        ({ ids, mark, title }) => {
+    public const string PartAndFirstLine = """
+        ({ ids, part, title }) => {
             const titleElement = window.outlinePage.titleElementOf(ids, title);
             const style = getComputedStyle(titleElement);
             const titleTop = titleElement.getBoundingClientRect().top + parseFloat(style.paddingTop);
-            const markBox = window.outlinePage.nodeOfTitle(ids, title).querySelector(`[data-testid="${mark}"]`).getBoundingClientRect();
-            return { markMiddle: markBox.top + markBox.height / 2, firstLineMiddle: titleTop + parseFloat(style.lineHeight) / 2 };
+            const partBox = window.outlinePage.nodeOfTitle(ids, title).querySelector(`[data-testid="${part}"]`).getBoundingClientRect();
+            return { partMiddle: partBox.top + partBox.height / 2, firstLineMiddle: titleTop + parseFloat(style.lineHeight) / 2 };
         }
         """;
 

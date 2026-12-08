@@ -312,4 +312,28 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
                 await phone.ShouldCentreMarkOnTheFirstLineOfTitleAsync("Reading");
             });
     }
+
+    [Scenario]
+    public void D_202_The_item_menu_button_sits_at_the_first_line_of_a_selected_title_of_two_lines()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with a title of two lines and 'Reading' after the tutorial"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync(ExampleTitles.FourLinesLong, "Reading");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps it"
+            .x(async () => await phone.TapAsync(ExampleTitles.FourLinesLong));
+
+        "Then it is selected, with ⋯ centred on the first line of its title"
+            .x(async () =>
+            {
+                await phone.ShouldSelectAndFocusAsync(ExampleTitles.FourLinesLong);
+                await phone.ShouldCentreItemMenuButtonOnTheFirstLineOfTitleAsync(ExampleTitles.FourLinesLong);
+            });
+    }
 }
