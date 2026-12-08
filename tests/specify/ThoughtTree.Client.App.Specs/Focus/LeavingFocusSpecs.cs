@@ -48,6 +48,21 @@ public sealed class LeavingFocusSpecs
     }
 
     [Scenario]
+    public void D_151_D_131_A_note_saved_with_Done_keeps_its_lines_after_going_back()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Ideas' with two lines typed in its note and Done tapped"
+            .x(() => device.Write("Ideas").Focus("Ideas").TypeInNote("We keep what we connect.\nMaybe writing is a connection.").Done());
+
+        "When the user goes back and focuses 'Ideas' again"
+            .x(() => device.GoBack().Focus("Ideas"));
+
+        "Then the note still has both lines"
+            .x(() => device.Note.ShouldBe("We keep what we connect.\nMaybe writing is a connection."));
+    }
+
+    [Scenario]
     public void D_131_Going_back_saves_the_note_being_written()
     {
         var device = new Device();

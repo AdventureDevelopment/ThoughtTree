@@ -50,11 +50,8 @@ public sealed class PastingSpecs
         "And the question is answered"
             .x(() => device.PasteQuestion.ShouldBe(PasteQuestion.NotAsked));
 
-        "When the user focuses 'What Mira said'"
-            .x(() => device.Focus("What Mira said"));
-
-        "Then its note holds the text under its heading"
-            .x(() => device.Note.ShouldBe("Ask a question first."));
+        "And 'What Mira said' shows the text under its heading as its note"
+            .x(() => device.NoteShownUnder("What Mira said").ShouldBe("Ask a question first."));
     }
 
     [Scenario]

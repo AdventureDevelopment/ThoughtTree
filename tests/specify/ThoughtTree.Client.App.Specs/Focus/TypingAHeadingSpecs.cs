@@ -26,11 +26,8 @@ public sealed class TypingAHeadingSpecs
         "And 'Where it sticks' is the first thought inside, before 'Draft'"
             .x(() => device.Branch.ShouldBe("- Where it sticks\n- Draft"));
 
-        "When the user focuses 'Where it sticks'"
-            .x(() => device.Focus("Where it sticks"));
-
-        "Then its note holds the text that was below the heading"
-            .x(() => device.Note.ShouldBe("Right after reading."));
+        "And 'Where it sticks' shows the text that was below the heading as its note"
+            .x(() => device.NoteShownUnder("Where it sticks").ShouldBe("Right after reading."));
     }
 
     [Scenario]

@@ -27,12 +27,6 @@ public sealed class WritingTheNoteSpecs
                 device.Writing.ShouldBe(Writing.Nothing);
                 device.Mode.ShouldBe(ScreenMode.Browsing);
             });
-
-        "When the user goes back and focuses 'Ideas' again"
-            .x(() => device.GoBack().Focus("Ideas"));
-
-        "Then the note still has both lines"
-            .x(() => device.Note.ShouldBe("We keep what we connect.\nMaybe writing is a connection."));
     }
 
     [Scenario]
