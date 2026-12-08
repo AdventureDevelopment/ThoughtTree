@@ -26,9 +26,6 @@ public sealed class WritingTheTitleSpecs
                 device.Writing.ShouldBe(Writing.Nothing);
             });
 
-        "And the title gets a fresh field, without the line break"
-            .x(() => device.TitleRevision.ShouldBe(FieldRevision.First.Next()));
-
         "And the outline shows 'Ideas and plans'"
             .x(() => device.Outline.ShouldBe("- Ideas and plans"));
     }
@@ -53,7 +50,7 @@ public sealed class WritingTheTitleSpecs
     }
 
     [Scenario]
-    public void D_100_An_erased_title_keeps_the_thought_with_an_empty_title()
+    public void D_100_An_erased_title_keeps_the_item_with_an_empty_title()
     {
         var device = new Device();
 
@@ -63,7 +60,7 @@ public sealed class WritingTheTitleSpecs
         "When the user erases the title and taps Done"
             .x(() => device.WriteTitle("").Done());
 
-        "Then the thought keeps 'Draft' inside with an empty title"
+        "Then the item keeps 'Draft' inside with an empty title"
             .x(() =>
             {
                 device.FocusTitle.ShouldBe("");

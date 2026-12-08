@@ -62,4 +62,19 @@ public sealed class WritingTheNoteSpecs
         "Then the note is written again"
             .x(() => device.Writing.ShouldBe(Writing.Note));
     }
+
+    [Scenario]
+    public void D_202_The_empty_line_left_by_a_heading_is_not_saved()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Ideas' with the note 'We keep what we connect.' and a heading typed below it, confirmed with Enter"
+            .x(() => device.Write("Ideas").Focus("Ideas").TypeInNote("We keep what we connect.\n## Where it sticks\n"));
+
+        "When the user taps Done"
+            .x(() => device.Done());
+
+        "Then the note ends with its text"
+            .x(() => device.Note.ShouldBe("We keep what we connect."));
+    }
 }

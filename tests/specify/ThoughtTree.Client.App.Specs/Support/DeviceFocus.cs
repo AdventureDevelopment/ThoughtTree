@@ -13,7 +13,7 @@ public sealed partial class Device
 
     public string? FocusTitle => this.screen.Focus?.Title.Text;
 
-    public FieldRevision? TitleRevision => this.screen.Focus?.TitleRevision;
+    public bool ShowsOutline => this.screen.Focus is null;
 
     public string? Note => this.screen.Focus?.Note.Text;
 

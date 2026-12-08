@@ -10,11 +10,11 @@ namespace ThoughtTree.Client.Specs.Focus;
 public sealed class ShowingNotesInsideScreenSpecs(BrowserFixture browser)
 {
     [Scenario]
-    public void D_202_D_155_Focus_shows_the_note_of_a_thought_inside_under_its_row()
+    public void D_202_D_155_Focus_shows_the_note_of_an_item_inside_under_its_row()
     {
         Phone phone = default!;
 
-        "Given the app open on a phone with Focus on 'Ideas', reached back from Focus on its thought 'Draft' with the note 'Sketch it first.', and 'Sketch' selected"
+        "Given the app open on a phone with Focus on 'Ideas', reached back from Focus on its item 'Draft' with the note 'Sketch it first.', and 'Sketch' selected"
             .x(async () => phone = await this.OpenFocusWithTheNoteOfDraftAsync())
             .Teardown(async () => await phone.CloseAsync());
 
@@ -23,11 +23,11 @@ public sealed class ShowingNotesInsideScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_202_D_155_A_tap_on_the_note_of_a_thought_inside_acts_on_its_row()
+    public void D_202_D_155_A_tap_on_the_note_of_an_item_inside_acts_on_its_row()
     {
         Phone phone = default!;
 
-        "Given the app open on a phone with Focus on 'Ideas', reached back from Focus on its thought 'Draft' with the note 'Sketch it first.', and 'Sketch' selected"
+        "Given the app open on a phone with Focus on 'Ideas', reached back from Focus on its item 'Draft' with the note 'Sketch it first.', and 'Sketch' selected"
             .x(async () => phone = await this.OpenFocusWithTheNoteOfDraftAsync())
             .Teardown(async () => await phone.CloseAsync());
 

@@ -51,16 +51,16 @@ public sealed partial class Phone
     public async Task<double> OutlineScrollOffsetAsync() =>
         await this.page.GetByTestId(TestIds.Outline).EvaluateAsync<double>(OutlinePageScripts.ScrollOffset);
 
-    public async Task ShouldShowItemMenuWithFocusFocusedAsync()
+    public async Task ShouldShowItemMenuWithTheKeyboardOnFocusAsync()
     {
         await Assertions.Expect(this.page.GetByTestId(TestIds.ItemMenuButton)).ToHaveAttributeAsync(AriaExpanded, Aria.True);
         await Assertions.Expect(this.ItemMenuEntry(OutlineTexts.Focus)).ToBeFocusedAsync();
     }
 
-    public async Task ShouldShowNoFocusRingOnFocusAsync() =>
+    public async Task ShouldShowNoRingOnTheFocusEntryAsync() =>
         (await this.ItemMenuEntry(OutlineTexts.Focus).EvaluateAsync<bool>(OutlinePageScripts.ShowsFocusRing)).ShouldBeFalse();
 
-    public async Task ShouldShowFocusRingOnFocusAsync() =>
+    public async Task ShouldShowARingOnTheFocusEntryAsync() =>
         (await this.ItemMenuEntry(OutlineTexts.Focus).EvaluateAsync<bool>(OutlinePageScripts.ShowsFocusRing)).ShouldBeTrue();
 
     public async Task ShouldShowItemMenuClosedAsync() =>
@@ -85,11 +85,11 @@ public sealed partial class Phone
 
     public async Task ShouldShowTheOutlineAsync() => await Assertions.Expect(this.page.GetByTestId(TestIds.Outline)).ToBeVisibleAsync();
 
-    public async Task ShouldFocusBackAsync() => await Assertions.Expect(this.page.GetByTestId(TestIds.Back)).ToBeFocusedAsync();
+    public async Task ShouldHaveTheKeyboardOnBackAsync() => await Assertions.Expect(this.page.GetByTestId(TestIds.Back)).ToBeFocusedAsync();
 
-    public async Task ShouldFocusBackWithoutFocusRingAsync()
+    public async Task ShouldHaveTheKeyboardOnBackWithoutRingAsync()
     {
-        await this.ShouldFocusBackAsync();
+        await this.ShouldHaveTheKeyboardOnBackAsync();
         (await this.page.GetByTestId(TestIds.Back).EvaluateAsync<bool>(OutlinePageScripts.ShowsFocusRing)).ShouldBeFalse();
     }
 

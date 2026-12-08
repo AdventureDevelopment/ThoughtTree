@@ -9,7 +9,7 @@ namespace ThoughtTree.Client.App.Specs.Focus;
 public sealed class LeavingFocusSpecs
 {
     [Scenario]
-    public void D_131_D_77_Going_back_from_Focus_returns_to_the_outline_with_the_focused_thought_selected_and_its_scroll_position()
+    public void D_131_D_77_Going_back_from_Focus_returns_to_the_outline_with_the_focused_item_selected_and_its_scroll_position()
     {
         var device = new Device();
 
@@ -22,14 +22,14 @@ public sealed class LeavingFocusSpecs
         "Then the outline shows with 'Reading' selected, to be scrolled back to 120 pixels"
             .x(() =>
             {
-                device.FocusTitle.ShouldBeNull();
+                device.ShowsOutline.ShouldBeTrue();
                 device.Selected.ShouldBe("Reading");
                 device.ScrollToRestore.ShouldBe(new ScrollOffset(120));
             });
     }
 
     [Scenario]
-    public void D_131_Going_back_from_a_deeper_Focus_returns_to_the_Focus_before_with_the_deeper_thought_selected()
+    public void D_131_Going_back_from_a_deeper_Focus_returns_to_the_Focus_before_with_the_deeper_item_selected()
     {
         var device = new Device();
 
@@ -75,5 +75,20 @@ public sealed class LeavingFocusSpecs
 
         "Then the note reads 'First thoughts'"
             .x(() => device.Note.ShouldBe("First thoughts"));
+    }
+
+    [Scenario]
+    public void D_42_The_outline_shows_no_whole_notes()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the note 'First thoughts'"
+            .x(() => device.Write("Ideas").Focus("Ideas").TypeInNote("First thoughts"));
+
+        "When the user goes back to the outline"
+            .x(() => device.GoBack());
+
+        "Then 'Ideas' shows no note in the outline"
+            .x(() => device.NoteShownUnder("Ideas").ShouldBe(""));
     }
 }

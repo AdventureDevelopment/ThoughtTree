@@ -36,7 +36,7 @@ public sealed class WritingTheTitleScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.ShouldShowFocusOnAsync("Ideas and plans");
-                await phone.ShouldFocusBackAsync();
+                await phone.ShouldHaveTheKeyboardOnBackAsync();
             });
     }
 }
