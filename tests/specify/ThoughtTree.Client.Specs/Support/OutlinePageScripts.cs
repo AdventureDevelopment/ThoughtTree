@@ -291,6 +291,24 @@ internal static class OutlinePageScripts
         }
         """;
 
+    public const string FontsLoaded = "() => document.fonts.ready.then(() => undefined)";
+
+    public const string TextsInAnotherFont = """
+        family => [...document.querySelectorAll('body *')]
+            .filter(element => [...element.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.textContent.trim()))
+            .filter(element => !getComputedStyle(element).fontFamily.startsWith(`"${family}"`) && !getComputedStyle(element).fontFamily.startsWith(family))
+            .map(element => element.textContent.trim())
+        """;
+
+    public const string FontIsLoaded = "family => document.fonts.check(`1rem \"${family}\"`) && [...document.fonts].some(face => face.family.replaceAll('\"', '') === family && face.status === 'loaded')";
+
+    public const string FontFiles = """
+        () => performance.getEntriesByType('resource')
+            .map(entry => entry.name)
+            .filter(name => name.endsWith('.woff2'))
+            .map(name => ({ url: name, isOwnSite: new URL(name).origin === location.origin }))
+        """;
+
     public const string WriteClipboard = "text => navigator.clipboard.writeText(text)";
 
     public const string ScrollToTheEnd = "element => { element.scrollTop = element.scrollHeight; }";
