@@ -154,6 +154,26 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_202_D_201_Focus_starts_the_title_and_the_note_at_the_outline_s_title_edge_on_a_phone_in_landscape()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone in landscape with 'Ideas' and its child 'Draft' after the tutorial"
+            .x(async () =>
+            {
+                phone = await Phone.OpenOnAsync(browser, Devices.NarrowPhoneInLandscape, Locales.English);
+                await phone.WriteAsync("Ideas", "  Draft");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user focuses 'Ideas'"
+            .x(async () => await phone.FocusOnAsync("Ideas"));
+
+        "Then the title and the note start above the mark of 'Draft', so 'Draft' sits one level in under the title as in the outline"
+            .x(async () => await phone.ShouldStartTitleAndNoteAboveTheMarksOfTheBranchAsync());
+    }
+
+    [Scenario]
     public void D_100_An_erased_title_shows_Untitled()
     {
         Phone phone = default!;
