@@ -12,8 +12,15 @@ if [ -z "${PLAYWRIGHT_BROWSERS_PATH:-}" ]; then
   eng/install-browsers.sh
 fi
 dotnet format ThoughtTree.slnx --verify-no-changes --no-restore
-for intent in Specify Secure Confirm; do
-  echo "== Tests: $intent"
-  dotnet test ThoughtTree.slnx --no-build --configuration Release --filter "Intent=$intent"
+echo "== Tests: Specify"
+dotnet test ThoughtTree.slnx --no-build --configuration Release --filter "Intent=Specify"
+echo "== Tests: Secure"
+dotnet test ThoughtTree.slnx --no-build --configuration Release --filter "Intent=Secure&FullyQualifiedName!~.Budgets."
+echo "== Tests: Secure, budgets alone"
+shopt -s nullglob
+for project in tests/*/*.Budgets/*.csproj; do
+  dotnet test "$project" --no-build --configuration Release
 done
+echo "== Tests: Confirm"
+dotnet test ThoughtTree.slnx --no-build --configuration Release --filter "Intent=Confirm"
 echo "== Verify report: tests/secure/ThoughtTree.Architecture.Rules/bin/Release/net11.0/verify-report.md"
