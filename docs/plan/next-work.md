@@ -45,9 +45,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   store)", check with the owner what is still missing (likely search and moving the tree between phone and desktop,
   ADR-074) and queue it; each slice before is checked against this goal.
 - **The tutorial through an import format** (owner, 2026-12-08; D-197, D-155): the tutorial comes in through one of
-  the import formats the app reads (for example Markdown headings, which a paste turns into thoughts with notes, D-155)
+  the import formats the app reads (for example Markdown headings with their notes, D-155, ADR-072)
   instead of its own indented outline and parser (`TutorialTree`). Found while looking at it: Markdown reaches six
-  heading levels, deeper levels come through nested imports (owner); a title that starts with `#` (lesson 3 teaches
+  heading levels, deeper levels come through nested imports (owner; ADR-072 reads them as nested lists); a title that starts with `#` (lesson 3 teaches
   `##`) needs escaping. Before "New lessons in an existing tutorial", whose lesson keys the format then has to carry
   (ADR-095).
 - **New lessons in an existing tutorial** (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
