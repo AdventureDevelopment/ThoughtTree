@@ -175,4 +175,90 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
         "Then Focus shows its note, ready to write"
             .x(async () => await phone.ShouldWriteTheNoteAsync("This is the note of this thought.\nWrite on here, or tap ← to go back."));
     }
+
+    [Scenario]
+    public void D_202_Alt_Enter_while_editing_a_title_saves_it_and_opens_Focus()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' and 'Reading' after the tutorial, 'Ideas' being edited and ' and plans' typed"
+            .x(async () => phone = await this.OpenWhileEditingIdeasAsync())
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Alt+Enter"
+            .x(async () => await phone.PressAsync("Alt+Enter"));
+
+        "Then Focus shows 'Ideas and plans'"
+            .x(async () => await phone.ShouldShowFocusOnAsync("Ideas and plans"));
+    }
+
+    [Scenario]
+    public void D_202_Shift_F10_while_editing_a_title_saves_it_and_opens_the_item_menu()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' and 'Reading' after the tutorial, 'Ideas' being edited and ' and plans' typed"
+            .x(async () => phone = await this.OpenWhileEditingIdeasAsync())
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Shift+F10"
+            .x(async () => await phone.PressAsync("Shift+F10"));
+
+        "Then the item menu of 'Ideas and plans' shows with the keyboard on Focus"
+            .x(async () =>
+            {
+                await phone.ShouldShowItemAsync("Ideas and plans");
+                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
+            });
+    }
+
+    [Scenario]
+    public void D_202_The_context_menu_key_while_editing_a_title_saves_it_and_opens_the_item_menu()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' and 'Reading' after the tutorial, 'Ideas' being edited and ' and plans' typed"
+            .x(async () => phone = await this.OpenWhileEditingIdeasAsync())
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses the context menu key"
+            .x(async () => await phone.PressAsync("ContextMenu"));
+
+        "Then the item menu of 'Ideas and plans' shows with the keyboard on Focus"
+            .x(async () =>
+            {
+                await phone.ShouldShowItemAsync("Ideas and plans");
+                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
+            });
+    }
+
+    [Scenario]
+    public void D_202_Tapping_the_item_menu_button_while_editing_a_title_saves_it_and_opens_the_item_menu()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' and 'Reading' after the tutorial, 'Ideas' being edited and ' and plans' typed"
+            .x(async () => phone = await this.OpenWhileEditingIdeasAsync())
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps ⋯ on the row"
+            .x(async () => await phone.TapItemMenuAsync());
+
+        "Then the item menu of 'Ideas and plans' shows"
+            .x(async () =>
+            {
+                await phone.ShouldShowItemAsync("Ideas and plans");
+                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
+            });
+    }
+
+    private async Task<Phone> OpenWhileEditingIdeasAsync()
+    {
+        var phone = await Phone.OpenAsync(browser);
+        await phone.WriteAsync("Ideas", "Reading");
+        await phone.EditAsync("Ideas");
+        await phone.PressAsync("End");
+        await phone.TypeAsync(" and plans");
+        return phone;
+    }
 }

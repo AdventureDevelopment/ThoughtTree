@@ -7,4 +7,8 @@ public enum EditingKey
     Backspace,
     Tab,
     ShiftTab,
+    Enter,
+    AltEnter,
+    ContextMenu,
+    ShiftF10,
 }

@@ -192,6 +192,7 @@ public sealed class OutlineScreen
 
     public void OpenItemMenu()
     {
+        this.SaveOpenFields();
         if (this.SelectedWhileBrowsing() is not null)
         {
             this.itemMenu = ItemMenu.Open;
@@ -203,6 +204,7 @@ public sealed class OutlineScreen
     public void FocusSelected(ScrollOffset outlineScroll)
     {
         this.CloseItemMenu();
+        this.SaveOpenFields();
         if (this.SelectedWhileBrowsing() is not { } item)
         {
             return;

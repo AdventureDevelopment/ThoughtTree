@@ -37,4 +37,44 @@ public sealed class OpeningTheItemMenuSpecs
         "Then the item menu is closed"
             .x(() => device.ItemMenu.ShouldBe(ItemMenu.Closed));
     }
+
+    [Scenario]
+    public void D_202_Opening_the_item_menu_while_editing_a_title_saves_it_and_opens_the_menu_on_its_item()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' and 'Reading', with 'Ideas' being edited and ' and plans' typed"
+            .x(() => device.Write("Ideas", "Reading").Edit("Ideas").Type("Ideas and plans"));
+
+        "When the user opens the item menu"
+            .x(() => device.OpenItemMenu());
+
+        "Then 'Ideas and plans' is saved and selected, with the item menu open"
+            .x(() =>
+            {
+                device.Outline.ShouldBe("- Ideas and plans\n- Reading");
+                device.Selected.ShouldBe("Ideas and plans");
+                device.ItemMenu.ShouldBe(ItemMenu.Open);
+            });
+    }
+
+    [Scenario]
+    public void D_202_Opening_the_item_menu_while_writing_a_new_title_saves_the_new_item_and_opens_the_menu_on_it()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' selected, and a new line added after it with 'Travel' typed"
+            .x(() => device.Write("Ideas").SelectItem("Ideas").AddHere().Type("Travel"));
+
+        "When the user opens the item menu"
+            .x(() => device.OpenItemMenu());
+
+        "Then 'Travel' is saved and selected, with the item menu open"
+            .x(() =>
+            {
+                device.Outline.ShouldBe("- Ideas\n- Travel");
+                device.Selected.ShouldBe("Travel");
+                device.ItemMenu.ShouldBe(ItemMenu.Open);
+            });
+    }
 }

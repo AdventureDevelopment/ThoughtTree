@@ -53,6 +53,10 @@
                               value="@this.Node.Title.Text" @ref="this.titleInput"
                               @oninput="this.OnTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation @onblur="this.Leave"></textarea>
                 </div>
+                <FocusKeepingButton class="item-menu-button" data-testid="@TestIds.ItemMenuButton" tabindex="-1" aria-label="@this.Texts[OutlineTexts.ItemMenu]"
+                                    aria-haspopup="menu" aria-expanded="@this.AriaItemMenuExpanded" OnClick="this.OpenItemMenu">
+                    <BarIcon Shape="BarIconShape.More" />
+                </FocusKeepingButton>
             </div>
             break;
     }

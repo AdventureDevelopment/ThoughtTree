@@ -17,12 +17,13 @@ public static class PressedKeys
 
     public static FocusKey Focus(KeyboardEventArgs pressed) => Named(pressed.Key, FocusKey.Other);
 
-    public static EditingKey Editing(KeyboardEventArgs pressed)
+    public static EditingKey Editing(KeyboardEventArgs pressed) => (Named(pressed.Key, EditingKey.Other), pressed.Key) switch
     {
-        var key = Named(pressed.Key, EditingKey.Other);
-        var isShiftTab = key is EditingKey.Tab && pressed.ShiftKey;
-        return isShiftTab ? EditingKey.ShiftTab : key;
-    }
+        (EditingKey.Tab, _) when pressed.ShiftKey => EditingKey.ShiftTab,
+        (EditingKey.Enter, _) when pressed.AltKey => EditingKey.AltEnter,
+        (EditingKey.Other, F10) when pressed.ShiftKey => EditingKey.ShiftF10,
+        (var key, _) => key,
+    };
 
     private static TKey Named<TKey>(string browserKey, TKey other)
         where TKey : struct, Enum =>
