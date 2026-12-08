@@ -322,7 +322,7 @@ Bottom toolbar (D-17, revised by D-52):
 
 Custom views (owner's idea, to be expanded):
 
-8. Themes could bring more than colours, for example their own font; the owner wants to expand this into "custom views" for projects. Note (owner, 2026-12-08): fonts will be part of the custom views for branches. Started with views on items (D-39); layouts per project such as a board or columns are parked (D-41; watch the risk of drifting into task management, architecture section 11)
+8. Themes could bring more than colours, for example their own font; the owner wants to expand this into "custom views" for projects. Started with views on items (D-39); layouts per project such as a board or columns are parked (D-41; watch the risk of drifting into task management, architecture section 11)
 
 Release 1 scope (owner's wish, input to the decision "Release 1 scope" of the architecture, decided 2026-11-15 in section 9 and [ADR-074](adr/ADR-074-release-1-scope.md); decision D-50):
 
