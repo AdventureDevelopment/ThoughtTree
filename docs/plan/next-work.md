@@ -69,6 +69,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   and signed events" (`docs/architecture.md` section 9), with the open check of the owner's note of 2026-12-04 there
   (Web Crypto offering ML-KEM or ML-DSA), in one `Proposed` ADR, with the glossary entries of G1
   and the condition of card A (`docs/reviews/2026-11-30-spike-3-docs.md`).
+- **Next clean-code review includes #51 (Inter base font)** (owner, 2026-12-08): #51 gets no review of its own; the
+  next clean-code review the owner asks for takes it into its scope (AGENTS.md section 4).
 - **Rest of the clean-code review** (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done. Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one
   public type per file), H4 (spec conventions as a rule, with the extensions that `docs/reviews/2026-12-05-slice-1-outline.md` proposes for S3 and `docs/reviews/2026-12-06-editing-state-and-top-bar-fixes.md` for S4); each sets a convention, so the owner answers its questions
   first.
