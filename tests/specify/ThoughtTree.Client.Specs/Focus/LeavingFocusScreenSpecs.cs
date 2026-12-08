@@ -108,10 +108,10 @@ public sealed class LeavingFocusScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
         const string longFirstLine = "This is the note of this thought. Write on here, or tap ← to go back.";
 
-        "Given the app open on a phone with 'Try it' at the end of the tutorial, and Focus on 'Try it' with the note 'This is the note of this thought. Write on here, or tap ← to go back.' on one line"
+        "Given the app open on a narrow phone with 'Try it' at the end of the tutorial, and Focus on 'Try it' with the note 'This is the note of this thought. Write on here, or tap ← to go back.' on one line"
             .x(async () =>
             {
-                phone = await Phone.OpenAsync(browser);
+                phone = await Phone.OpenNarrowAsync(browser);
                 await phone.WriteAsync("Try it");
                 await phone.FocusOnAsync("Try it");
                 await phone.TypeAsync(longFirstLine);
