@@ -134,7 +134,7 @@ button {
     grid-column: 1 / -1;
     box-sizing: border-box;
     margin-block-end: var(--node-padding-block);
-    padding-inline-start: calc(var(--mark-column) + var(--mark-gap));
+    padding-inline-start: var(--title-start);
     padding-inline-end: var(--node-padding-end);
     color: var(--text-muted);
     font-size: var(--text-size-small);
@@ -529,9 +529,8 @@ button {
 
 .focus-content {
     max-inline-size: var(--reading-width);
-    margin-inline: auto;
     padding-block: var(--space) 0;
-    padding-inline: var(--space);
+    padding-inline: var(--title-start) var(--space);
 }
 
 .focus-title-field {
