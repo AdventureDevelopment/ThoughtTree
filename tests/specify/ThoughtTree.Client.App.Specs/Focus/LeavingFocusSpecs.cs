@@ -88,8 +88,8 @@ public sealed class LeavingFocusSpecs
         "When the user goes back to the outline"
             .x(() => device.GoBack());
 
-        "Then 'Try it' shows only the first line of its note in the outline"
-            .x(() => device.NoteShownUnder("Try it").ShouldBe("This is the note of this thought."));
+        "Then 'Try it' shows only the first line of its note in the outline, ending in an ellipsis"
+            .x(() => device.NoteShownUnder("Try it").ShouldBe("This is the note of this thought. …"));
     }
 
     [Scenario]
@@ -103,7 +103,22 @@ public sealed class LeavingFocusSpecs
         "When the user goes back to the outline"
             .x(() => device.GoBack());
 
-        "Then 'Try it' shows the first line of its note that has text"
+        "Then 'Try it' shows the first line of its note that has text, ending in an ellipsis"
+            .x(() => device.NoteShownUnder("Try it").ShouldBe("This is the note of this thought. …"));
+    }
+
+    [Scenario]
+    public void D_42_The_outline_shows_a_note_of_one_line_without_an_ellipsis()
+    {
+        var device = new Device();
+
+        "Given 'Try it' with the note 'This is the note of this thought.'"
+            .x(() => device.Write("Try it").Focus("Try it").TypeInNote("This is the note of this thought."));
+
+        "When the user goes back to the outline"
+            .x(() => device.GoBack());
+
+        "Then 'Try it' shows its note without an ellipsis"
             .x(() => device.NoteShownUnder("Try it").ShouldBe("This is the note of this thought."));
     }
 }

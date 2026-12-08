@@ -54,6 +54,12 @@ public sealed partial class Phone
         place.MarkStart.ShouldBe(place.TextStart, WholePixel);
     }
 
+    public async Task ShouldCentreMarkOnTheFirstLineOfTitleAsync(string title)
+    {
+        var place = await this.page.EvaluateAsync<MarkAndFirstLine>(OutlinePageScripts.MarkAndFirstLine, new { ids = PageIds, mark = TestIds.Mark, title });
+        place.MarkMiddle.ShouldBe(place.FirstLineMiddle, WholePixel);
+    }
+
     public async Task ShouldDrawMarkInTheLeafColourAsync(string title)
     {
         var colours = await this.Mark(title).EvaluateAsync<MarkColours>(OutlinePageScripts.MarkColours);
@@ -114,6 +120,13 @@ public sealed partial class Phone
         public double TextStart { get; init; }
 
         public double MarkStart { get; init; }
+    }
+
+    private sealed record MarkAndFirstLine
+    {
+        public double MarkMiddle { get; init; }
+
+        public double FirstLineMiddle { get; init; }
     }
 
     private sealed record MarkColumn

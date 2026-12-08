@@ -220,8 +220,8 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
         "When the user taps the try-it thought of 'Notes and Focus'"
             .x(async () => await screens.DoAsync(phone => phone.SelectAsync(TryItWithANote)));
 
-        "Then it shows the first line of its note under it"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldShowNoteUnderAsync(TryItWithANote, "This is the note of this thought.")));
+        "Then it shows the first line of its note under it, ending in an ellipsis"
+            .x(async () => await screens.DoAsync(phone => phone.ShouldShowNoteUnderAsync(TryItWithANote, "This is the note of this thought. …")));
 
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("outline-note-line"));

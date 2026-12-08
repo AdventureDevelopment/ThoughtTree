@@ -290,4 +290,26 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
                 await phone.ShouldShowTitleBesideItsMarkAndTheNoteUnderItAsync(tryIt);
             });
     }
+
+    [Scenario]
+    public void D_201_The_mark_sits_at_the_first_line_of_a_title_of_one_or_two_lines()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with a title of two lines and 'Reading' after the tutorial"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync(ExampleTitles.FourLinesLong, "Reading");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the mark of each is centred on the first line of its title"
+            .x(async () =>
+            {
+                await phone.ShouldShowTitleOnLinesAsync(ExampleTitles.FourLinesLong, 2);
+                await phone.ShouldCentreMarkOnTheFirstLineOfTitleAsync(ExampleTitles.FourLinesLong);
+                await phone.ShouldCentreMarkOnTheFirstLineOfTitleAsync("Reading");
+            });
+    }
 }

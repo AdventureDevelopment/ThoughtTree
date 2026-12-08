@@ -198,7 +198,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
             .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
             .Teardown(async () => await phone.CloseAsync());
 
-        "Then the try-it thought of 'Notes and Focus' shows the first line of its note under it"
-            .x(async () => await phone.ShouldShowNoteUnderAsync("Try it: select this thought, then ⋯ › Focus", "This is the note of this thought."));
+        "Then the try-it thought of 'Notes and Focus' shows the first line of its note under it, ending in an ellipsis"
+            .x(async () => await phone.ShouldShowNoteUnderAsync("Try it: select this thought, then ⋯ › Focus", "This is the note of this thought. …"));
     }
 }

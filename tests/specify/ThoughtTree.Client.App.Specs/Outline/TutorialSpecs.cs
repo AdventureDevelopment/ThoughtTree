@@ -41,8 +41,8 @@ public sealed class TutorialSpecs
         "When the app starts for the first time with a tutorial whose line 'Try it' has a note of two lines"
             .x(() => device = Device.FirstStart("Notes and Focus", "  Try it", "  > This is the note of this thought.", "  > Write on here, or tap ← to go back."));
 
-        "Then 'Try it' shows the first line of its note under it"
-            .x(() => device.NoteShownUnder("Try it").ShouldBe("This is the note of this thought."));
+        "Then 'Try it' shows the first line of its note under it, ending in an ellipsis"
+            .x(() => device.NoteShownUnder("Try it").ShouldBe("This is the note of this thought. …"));
     }
 
     [Scenario]

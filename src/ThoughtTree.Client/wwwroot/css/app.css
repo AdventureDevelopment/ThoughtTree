@@ -108,8 +108,9 @@ button {
 }
 
 .node {
+    --first-line-margin: max(var(--node-padding-block), (var(--node-height) - 1lh) / 2);
     display: flex;
-    align-items: center;
+    align-items: baseline;
     min-height: var(--node-height);
     padding-inline-start: var(--indent);
     border-block-end: var(--divider-width) solid var(--divider);
@@ -118,7 +119,7 @@ button {
 .node:has(> .node-note) {
     display: grid;
     grid-template-columns: var(--mark-column) minmax(0, max-content) auto minmax(0, 1fr) auto;
-    align-items: center;
+    align-items: baseline;
 }
 
 .node:has(> .node-note) > .inside-count {
@@ -193,7 +194,7 @@ button {
 .node-title {
     flex: 0 1 auto;
     min-width: 0;
-    margin-block: var(--node-padding-block);
+    margin-block: var(--first-line-margin) var(--node-padding-block);
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: var(--title-lines);
@@ -203,7 +204,7 @@ button {
 .title-field {
     flex: 1;
     min-width: 0;
-    margin-block: var(--node-padding-block);
+    margin-block: var(--first-line-margin) var(--node-padding-block);
 }
 
 .title-field::after {
@@ -234,13 +235,15 @@ button {
     flex: none;
     align-self: stretch;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
+    padding-block-start: calc((var(--node-height) - var(--mark-size)) / 2);
     width: var(--mark-column);
 }
 
 .mark-arrow {
-    padding: 0;
+    padding-inline: 0;
+    padding-block-end: 0;
     border: 0;
     border-radius: var(--radius);
     background: transparent;
