@@ -6,6 +6,7 @@ TL;DR: two pull requests are open, #52 and #53, both green and waiting for the o
 
 - #52 `notes-first-line`: the note's first line under the title (D-42), lesson 3's note line (D-197); the changed spec `D_42_The_outline_shows_no_whole_notes` (owner-approved, ADR-035); rows with a note as a grid. From the preview (owner, 2026-12-08, recorded in D-42, D-201, D-202): the mark and ⋯ on the title's first line, " …" when a note goes on, item menu and Focus reachable while a title is edited. Also carries the coordinator's queue changes: #49 joins #51 in the next clean-code review; new items "The tutorial through an import format" and "Focus as a document". Preview: https://brave-rock-0a31ba70f-pr52.eastus2.4.azurestaticapps.net/
 - #53 `capture-inbox`: 📥 and the inbox (ADR-066, D-203): every tree has its inbox last; capture sheet; message "n thoughts captured in Inbox"; lesson 2 visible. Owner decisions 2026-12-08 (cards A1, B, C, recorded as D-203): 62 app specs and 1 UI spec on main get the inbox line. Open for the owner: lesson 2's EN/DE wording; D-203 puts the message at the top while D-128 says passing messages sit at the bottom. Preview: https://brave-rock-0a31ba70f-pr53.eastus2.4.azurestaticapps.net/
+- #54 `coordinator-asks-first`: `/coordinator` reads the newest handover and asks the owner before it starts work (owner, 2026-12-08). Only `.claude/commands/coordinator.md`; no preview.
 - #52 and #53 both change `docs/plan/next-work.md` and the outline screen: after the first merges, start a worker that merges `main` into the other.
 
 ## Worker state
