@@ -214,7 +214,7 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
 
         "Then Focus shows its note, ready to write"
             .x(async () => await phone.ShouldWriteTheNoteAsync(
-                "This is the note of this thought.\nWrite on here, or go back:\ntap ← at the top left,\npress Esc, twice while you write,\nor use the back button of your phone or browser."));
+                "This is the note of this thought.\nWrite on here, or go back:\n- Tap ← at the top left\n- Press Esc, twice while you write\n- Use the back button of your phone or browser"));
     }
 
     [Scenario]
