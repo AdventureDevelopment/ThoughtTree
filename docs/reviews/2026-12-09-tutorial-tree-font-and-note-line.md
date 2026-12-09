@@ -169,28 +169,28 @@ Extended to #53 (owner, 2026-12-09; section "#53: capture and the inbox" at the 
 - Why: the partials of `Phone` are split by screen part; a reader of the row's helpers looks in `PhoneMarks.cs` or `Phone.cs`.
 - Fix: a partial `PhoneRows.cs` (or `PhoneNotes.cs`) for the row's title and note, with `ShouldShowNoteUnderAsync`.
 - Effort: S. Protected: yes.
-- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts" (`docs/plan/next-work.md`); not done here.
+- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts", which points to it (`docs/plan/next-work.md`); not done here.
 
 **S8 · `Client.Specs/Support/PhoneFocus.cs:48, 55`, `Phone.cs:29` (feeds the queue item)**
 - What: `Phone.PageIds` is one id object for the page scripts; #52 adds two more, built inline with other property names (`dot`, `arrow`, `note`, `branch`); the scripts read `ids.title` from either.
 - Why: a script's `ids.title` means the outline's title in one call and Focus's title in another; the reader checks the caller to know which.
 - Fix: one ids object per screen part (`RowIds`, `FocusIds`) as named static records next to `PageIds`, passed the same way.
 - Effort: S. Protected: yes.
-- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts" (`docs/plan/next-work.md`); not done here.
+- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts", which points to it (`docs/plan/next-work.md`); not done here.
 
 **S9 · `Client.Specs/Support/OutlinePageScripts.cs:118-166, 338-399` (feeds the queue item)**
 - What: #49, #51 and #52 add eleven scripts; the file now has 412 lines. Inside: `itemOf(itemOf(found).parentElement) === item` in `TitlesDirectlyUnder`; `PartsOfNodeWithNote` defines `box` and then measures the mark without it; `TextsInAnotherFont` calls `getComputedStyle` twice and accepts any family starting with the name (`Inter` matches `Interstate`); `FontIsLoaded` checks `document.fonts.check` and then the same face again.
 - Why: JavaScript in C# strings has no highlighting and no JavaScript check; each of these stops the eye.
 - Fix: with the queue item, into `.js` files; `parentItemOf(element)`, `box` for every part, one `familyOf(element)`, one check per question.
 - Effort: M (with the queue item). Protected: yes.
-- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts" (`docs/plan/next-work.md`); not done here.
+- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts", which points to it (`docs/plan/next-work.md`); not done here.
 
 **S10 · `Client.Specs/Support/Phone.cs:148-153`**
 - What: `ShouldShowUnderAsync` throws `InvalidOperationException("No line has the title …")` when the parent is missing and asserts with Shouldly otherwise.
 - Why: two failure styles in one assertion helper; "line" where the helpers say title or item.
 - Fix: `titles.ShouldNotBeNull($"No item has the title '{parent}'.")`, then `ShouldContain`.
 - Effort: S. Protected: yes.
-- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts" (`docs/plan/next-work.md`); not done here.
+- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts", which points to it (`docs/plan/next-work.md`); not done here.
 
 **S11 · `Client.Specs/Outline/TutorialScreenSpecs.cs:202`, `OutlineScreenshotSpecs.cs:13`, `OutlineScreenSpecs.cs:277`, `Focus/FocusingScreenSpecs.cs:206`**
 - What: the tutorial title "Try it: select this thought, then ⋯ › Focus" is a class constant in one file, a local constant in two and a literal in one; the note's first line "This is the note of this thought. …" is repeated in four files of two projects.
