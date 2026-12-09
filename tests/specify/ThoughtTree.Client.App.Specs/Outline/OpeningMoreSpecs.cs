@@ -55,6 +55,6 @@ public sealed class OpeningMoreSpecs
             .x(() => device.OpenMore());
 
         "Then 'Ideas and plans' is saved"
-            .x(() => device.Outline.ShouldBe("- Ideas and plans"));
+            .x(() => device.Outline.ShouldBe("- Ideas and plans\n- Inbox"));
     }
 }

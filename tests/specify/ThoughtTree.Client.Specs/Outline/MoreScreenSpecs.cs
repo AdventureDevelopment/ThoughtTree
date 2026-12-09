@@ -33,7 +33,7 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
         "Then only the top-level lines show, More is closed, and 'Ideas' shows '+1'"
             .x(async () =>
             {
-                await phone.ShouldShowAsync($"- {Texts.TutorialFirstLine}\n- Ideas");
+                await phone.ShouldShowAsync($"- {Texts.TutorialFirstLine}\n- Ideas\n{Texts.InboxLine}");
                 await phone.ShouldShowMoreClosedAsync();
                 await phone.ShouldShowInsideCountAsync("Ideas", "+1");
             });

@@ -49,4 +49,9 @@
   <data name="KeepAsOneNote" xml:space="preserve">
     <value>Keep as one note</value>
   </data>
+  <data name="Inbox" xml:space="preserve"><value>📥 Inbox</value></data>
+  <data name="Capture" xml:space="preserve"><value>Capture</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="CapturedOne" xml:space="preserve"><value>1 thought captured in {0}</value></data>
+  <data name="CapturedMany" xml:space="preserve"><value>{0} thoughts captured in {1}</value></data>
 </root>

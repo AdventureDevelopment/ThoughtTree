@@ -5,4 +5,5 @@ public enum ScreenMode
     Browsing,
     Editing,
     Writing,
+    Capturing,
 }

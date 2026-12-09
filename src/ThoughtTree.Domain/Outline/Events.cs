@@ -33,3 +33,6 @@ public sealed record ItemDeleted(EventId EventId, DeviceId DeviceId, EventClock 
 
 public sealed record ItemRestored(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId, ItemId ItemId)
     : ItemEvent(EventId, DeviceId, Clock, ActionId, ItemId);
+
+public sealed record TreeInboxSet(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId, ItemId ItemId)
+    : ItemEvent(EventId, DeviceId, Clock, ActionId, ItemId);
