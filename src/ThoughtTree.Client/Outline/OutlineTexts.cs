@@ -1,3 +1,6 @@
+using Microsoft.Extensions.Localization;
+using ThoughtTree.Client.App.Outline;
+
 namespace ThoughtTree.Client.Outline;
 
 public sealed class OutlineTexts
@@ -63,4 +66,8 @@ public sealed class OutlineTexts
     public const string CapturedOne = nameof(CapturedOne);
 
     public const string CapturedMany = nameof(CapturedMany);
+
+    public static string CapturedKeyOf(ItemCount captured) => captured.Value == 1 ? CapturedOne : CapturedMany;
+
+    public static TitleText InboxTitle(IStringLocalizer<OutlineTexts> texts) => new(texts[Inbox].Value);
 }
