@@ -86,6 +86,21 @@ public sealed class CapturingSpecs
     }
 
     [Scenario]
+    public void D_203_Backspace_in_an_empty_line_after_a_captured_thought_does_nothing()
+    {
+        var device = new Device();
+
+        "Given the capture sheet with 'Trip' captured and a new empty line"
+            .x(() => device.Capture().Type("Trip").Enter());
+
+        "When the user presses Backspace in the empty line"
+            .x(() => device.Backspace());
+
+        "Then the sheet still shows 'Trip' and the empty line being typed"
+            .x(() => device.CaptureSheet.ShouldBe("- Trip\n- |"));
+    }
+
+    [Scenario]
     public void D_54_Capturing_while_editing_saves_the_text_first()
     {
         var device = new Device();
