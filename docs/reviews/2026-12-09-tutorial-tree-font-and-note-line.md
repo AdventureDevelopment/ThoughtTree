@@ -1,6 +1,6 @@
 # Clean-code review of lesson 3 as a tree, Inter and the note's first line (#49, #51, #52), 2026-12-09
 
-TL;DR: an independent review of the production code of #49 (squash commit `1d18d8e`), #51 (`a055b03`) and #52 (`aad13ee`) on `main`, with the specifications and spec helpers that changed with them. The changes are small and well specified; most findings are one idea written two or three ways: the item-menu button twice in one component, three ways to place a part on a title's first line, three names for the note's first line, chords derived twice in `PressedKeys`, and the try-it title copied into four spec files. One finding is a rule matter rather than code: the base font ships while ADR-096 is still `Proposed` and ADR-061 says the opposite. 27 findings: 5 in the application layer, 6 in the Client UI, 2 on terms, 14 in specifications and spec helpers. 5 repeat a kind of an earlier review and are marked "known" with the check that would catch them. 15 touch a protected path (T1 in part). 2 need an owner decision first (cards at the end).
+TL;DR: carried out in part on `ccr-6bc063de-ardpjs` (2026-12-09): A1 to A5, U1 to U6 and T1 done (U1, U5 and T1 in part, reasons in their status); cards A (a) and B (c) were given to the coordinator and wait for the owner's own confirmation, and with them T2, S1 to S6 and S11 to S14; S7 to S10 go to the queue item "Refactor OutlinePage and OutlinePageScripts"; of step 7, only the check for U5 is added; the #53 section is not carried out here. TL;DR: an independent review of the production code of #49 (squash commit `1d18d8e`), #51 (`a055b03`) and #52 (`aad13ee`) on `main`, with the specifications and spec helpers that changed with them. The changes are small and well specified; most findings are one idea written two or three ways: the item-menu button twice in one component, three ways to place a part on a title's first line, three names for the note's first line, chords derived twice in `PressedKeys`, and the try-it title copied into four spec files. One finding is a rule matter rather than code: the base font ships while ADR-096 is still `Proposed` and ADR-061 says the opposite. 27 findings: 5 in the application layer, 6 in the Client UI, 2 on terms, 14 in specifications and spec helpers. 5 repeat a kind of an earlier review and are marked "known" with the check that would catch them. 15 touch a protected path (T1 in part). 2 need an owner decision first (cards at the end).
 
 Extended to #53 (owner, 2026-12-09; section "#53: capture and the inbox" at the end): capture and the inbox work and are well specified, but the capture state is threaded through `OutlineScreen` (594 of its 600 lines), "same or inside" is written three times, the editing toolbar and the row's level classes are copied, and every outline assertion now ends in "- Inbox". 23 findings (3 Domain, 5 application layer, 5 Client UI, 10 specs), 9 known kinds, 10 protected, 1 decision card (card C).
 
@@ -30,30 +30,35 @@ Extended to #53 (owner, 2026-12-09; section "#53: capture and the inbox" at the 
 - Why: two methods for one command; a reader compares them to find the difference, and the next parameter (tags) would add a third.
 - Fix: one `Create(ItemId item, Place place, Title title, Note note)` (callers without a note pass `Note.Empty` or the command's default), and `CreateUnder` calls it.
 - Effort: S. Protected: no.
+- Status: Done in ea6c1e5: one `Create(item, place, title, note)`; the outline passes `Note.Empty`, the tutorial its note.
 
 **A2 · `src/ThoughtTree.Client.App/Outline/TutorialTree.cs:11, 29-40`**
 - What: `NoteAt` joins the note lines with `string.Join(NoteLines.Break, ...)` next to `NoteLines.Joined`, which does the same and trims; `IsNoteLine` trims and tests the marker, and the loop trims and cuts it again; a note line's indentation is ignored, so a `> ` line after an item's children is read as an item titled "> …" at its level; `Parse` splits on the literal `'\n'` next to `NoteLines.Break`.
 - Why: the rule "a note line belongs to the item directly above it, at that item's level" exists only in the order of two loops; the queue item "The tutorial through an import format" (owner, 2026-12-08) will build on this parser.
 - Fix: one `NoteLineText(string line)` that returns the text after the marker or nothing; read note lines only at the item's own level (`LevelOf(line) == level`), and fail on a `> ` line anywhere else; `NoteLines.Joined` and `NoteLines.Break` for the join and the split.
 - Effort: S. Protected: no (`Device.FirstStart` already calls `Parse`).
+- Status: Done in f2342f5: `NoteLineText`, note lines only at the item's own level, a `FormatException` on any line out of place; `NoteLines.Joined` and `NoteLines.Break`. New scenario `A_note_line_away_from_the_level_of_its_item_fails_the_tutorial` in `TutorialSpecs` (added, not changed).
 
 **A3 · `src/ThoughtTree.Client.App/Outline/NoteText.cs:25-34`, `NoteLines.cs:7`**
 - What: `Preview()` takes the first two lines with text and switches on their count (0, 1, more); the `2` exists only to learn whether more text follows the first line.
 - Why: the reader has to work out that `Take(2)` and `_ =>` mean "there is more"; D-42 states the rule in those words.
 - Fix: `var linesWithText = ...; var firstLine = linesWithText.FirstOrDefault(); var hasMore = linesWithText.Skip(1).Any();` then build the text, or a small `FirstLineWithText()` and `HasTextAfterFirstLine()`; the name follows T1.
 - Effort: S. Protected: no.
+- Status: Done in ea6c1e5: `FirstLine()` with `firstLine` and `moreFollows`.
 
 **A4 · `src/ThoughtTree.Client.App/Outline/OutlineScreen.cs:193-200, 204-216, 454`**
 - What: `OpenItemMenu` and `FocusSelected` now call `SaveOpenFields()` first and then `SelectedWhileBrowsing()`; after the save nothing is edited any more, so "while browsing" always holds. `OpenItemMenu` saves first, `FocusSelected` closes the item menu first and saves second.
 - Why: the guard reads as if it could still refuse an edited line; the two orders make the reader look for a reason that is not there.
 - Fix: `this.selected` after the save (or a `SelectedAfterSaving()` that saves and returns it), and the same order in both methods.
 - Effort: S. Protected: no.
+- Status: Done in ea6c1e5: `SelectedAfterSaving()` in both methods.
 
 **A5 · `src/ThoughtTree.Client.App/Outline/OutlineScreen.cs:343-347`, `ShownNotes.cs:3-7`**
 - What: `ShownNotes { FirstLine, Full }` decides the note's text in the application layer, while the one-line cut with an ellipsis is decided by the CSS class `note-previews` that `OutlinePage.razor:12` sets on the outline (see U4).
 - Why: D-42's two halves ("ends in ' …'", "cut with an ellipsis") live in two layers that do not name each other; Focus's branch uses `ShownNotes.Full` and gets no class, which a reader finds only by comparing two files.
 - Fix: carry the mode to the row (`OutlineNode` or a parameter of `OutlineLine`) and let the row choose the note's class, so one value drives both halves.
 - Effort: S to M. Protected: no.
+- Status: Done in ea6c1e5: `OutlineNode` carries `ShownNotes`, and the row picks the note's class (`note-first-line` for the outline) from it.
 
 ## Client UI (`src/ThoughtTree.Client`)
 
@@ -62,36 +67,42 @@ Extended to #53 (owner, 2026-12-09; section "#53: capture and the inbox" at the 
 - Why: an attribute changed in one copy (a new aria state, a token) is missed in the other; the two ways to keep the tap from reaching the row are not explained by any name.
 - Fix: one component `ItemMenuButton` with `Expanded` and `OnOpen`, built on `FocusKeepingButton` in both states if the selected row allows it, otherwise with a parameter whose name says why the edited row keeps the keyboard.
 - Effort: S. Protected: no.
+- Status: Done in part in ea6c1e5: one `ItemMenuButton`. It keeps two elements, because a `FocusKeepingButton` on the selected row leaves the keyboard on the line, and the item menu's entry then shows a focus ring (`FocusingScreenSpecs`, D-167 and D-202, failed); the parameter `TapFocus` (`MovesToButton`, `StaysInTitle`) names why, and both share one attribute set.
 
 **U2 · `src/ThoughtTree.Client/Outline/PressedKeys.cs:7-26`, `EditingKey.cs:10-13`, `BrowsingKey.cs`, `OutlineLine.razor.cs:130, 143-144`**
 - What: `Browsing` and `Editing` repeat the arms for Alt+Enter and Shift+F10; `EditingKey.Enter` exists only so that Alt+Enter can be derived and is then ignored (`EditingKey.Enter or EditingKey.Other => Task.CompletedTask`); F10 is matched as a string (`(EditingKey.Other, F10)`) while every other key is an enum value; `OnLineKey` opens the item menu with `this.Act(this.Screen.OpenItemMenu)`, `OnTitleKey` with `this.OpenItemMenu()`.
 - Why: a new chord is added in two switches; a reader stops at an `Enter` that does nothing in a title and at a key matched by name next to keys matched by enum. Known kind (see overlap table).
 - Fix: one private step `Chord(KeyboardEventArgs pressed)` in `PressedKeys` that returns `AltEnter`, `ShiftF10`, `ShiftTab` or nothing, used by both; then `Named` for the plain keys; one call `this.OpenItemMenu()` in both switches.
 - Effort: S. Protected: no.
+- Status: Done in ea6c1e5: `PressedKeys.WithChord` names Alt+Enter, Shift+F10 and Shift+Tab once for every key enum; `EditingKey.Enter` is gone; both switches call `OpenItemMenu()`. The proposed architecture rule is not added (step 7).
 
 **U3 · `src/ThoughtTree.Client/wwwroot/css/app.css:111, 197, 207, 235-249, 333-338`, `tokens.css:37`**
 - What: three ways to put a part on the first line of its title: `--first-line-margin: max(var(--node-padding-block), (var(--node-height) - 1lh) / 2)` for the title and the field, `padding-block-start: calc((var(--node-height) - var(--mark-size)) / 2)` for the marks (with `padding-inline: 0; padding-block-end: 0` on `.mark-arrow` so the shared rule's top padding survives), and `align-self: flex-start; block-size: var(--node-height)` for ⋯.
 - Why: D-201 and D-202 state one rule ("on the first line of its title"); three formulas must stay in step when a density (D-42) changes `node-height`, and the eye stops at each.
 - Fix: one token next to `--title-start` for the first line's middle (`--first-line-middle: calc(var(--node-height) / 2)`) and each part centred on it in one way; or all parts in a box of `node-height` aligned to its start, as ⋯ is.
 - Effort: M (every screenshot set). Protected: no.
+- Status: Done in baad9e2: `--first-line-middle` in `tokens.css`; the title's margin, the marks' top padding and ⋯'s box centre on it; the mark-arrow no longer undoes the shared padding. Each formula equals the old one; the UI specs pass, the screenshot sets were not compared pixel by pixel.
 
 **U4 · `src/ThoughtTree.Client/wwwroot/css/app.css:119-130, 146-150`; `OutlinePage.razor:12`**
 - What: a row with a note switches from flex to a grid of five columns (`var(--mark-column) minmax(0, max-content) auto minmax(0, 1fr) auto`), and two rules place parts by number (`grid-column: 3`, `grid-column: 5`); the fourth column is an unnamed spacer. The note's one-line cut hangs on the class `note-previews` on the whole outline.
 - Why: column numbers say nothing about the part they hold; adding a part (a tag, D-42's theme option) shifts them. See A5 for the class.
 - Fix: `grid-template-areas: "mark title count . menu" "note note note note note"` with `grid-area: count`, `menu`, `note`; the cut moves to a row-level class chosen as in A5.
 - Effort: S. Protected: no.
+- Status: Done in baad9e2 (grid areas `mark title count . menu` and `note`) and ea6c1e5 (the cut is the row's class, A5).
 
 **U5 · `src/ThoughtTree.Client/wwwroot/css/app.css:1-24`, `wwwroot/index.html:10-11`; `eng/fonts/web-fonts.json:6, 13, 20` (context)**
 - What: each font file path is written in `web-fonts.json`, in an `@font-face` and, for Inter, in a preload link; the family "Noto Sans Math" is served from `symbols-regular.woff2`; `unicode-range: U+22EF` names ⋯ only by its code point; `font-display: block` stands three times.
 - Why: renaming a file touches three places with no check that they agree; "symbols" and "Noto Sans Math" read as two fonts.
 - Fix: name the file after its family (`noto-sans-math-regular.woff2`); a spec or architecture rule that every `url(...)` and preload `href` under `wwwroot` names an `output` of `web-fonts.json`.
 - Effort: S. Protected: no.
+- Status: Done in part in baad9e2: `noto-sans-math-regular.woff2` and `noto-sans-math-OFL.txt` (same bytes); `WebFontRules` checks that every woff2 a page or stylesheet under `wwwroot` names is an output of `eng/fonts/web-fonts.json`. `font-display: block` stays in each `@font-face`, since CSS cannot share a descriptor between them; `U+22EF` stays a code point, since `unicode-range` takes no name.
 
 **U6 · `src/ThoughtTree.Client/Outline/TutorialTexts.resx`, `TutorialTexts.de.resx` (`Outline`)**
 - What: the tutorial's tree, its notes (`> `) and its indentation live in one resource value of about 90 lines per language; a note's lines must sit at the item's own indentation, which only the parser (A2) knows.
 - Why: the owner approves wording in these files (D-197); a misplaced `> ` or two spaces too few move a line without any message.
 - Fix: covered by A2's failing parse; later by the queue item "The tutorial through an import format".
 - Effort: S (with A2). Protected: no.
+- Status: Done with A2 in f2342f5: a misplaced `> ` line now fails the start.
 
 ## Terms
 
@@ -100,12 +111,14 @@ Extended to #53 (owner, 2026-12-09; section "#53: capture and the inbox" at the 
 - Why: D-42 says both "the note preview" and "the first line of the note"; code should pick one (AGENTS.md section 4b on CSS names and test ids after one glossary word).
 - Fix: one word in all four places, for example `FirstLine` (`ShownNotes.FirstLine`, `NoteText.FirstLine()`, `.note-first-line`, `NoteLines.MoreFollows`); the glossary of `docs/architecture.md` gains the term if the owner wants it there.
 - Effort: S. Protected: no for code; the glossary yes.
+- Status: Done in part in ea6c1e5: `ShownNotes.FirstLine`, `NoteText.FirstLine()`, `.note-first-line`, `NoteLines.MoreFollows`. The glossary is not changed (`docs/**`; the owner decides whether the term goes there).
 
 **T2 · scenario names and step texts in `Client.Specs/Outline/TutorialScreenSpecs.cs:57, 70, 83, 96, 112, 128, 180, 193, 206, 219, 232, 251`, `OutlineScreenSpecs.cs:283`, `OutlineScreenshotSpecs.cs:212, 219`, `FocusingScreenSpecs.cs:212`**
 - What: names and steps say "thought" where they describe, not quote: `The_try_it_thought_of_lesson_3`, `Lesson_3_names_each_way_back_from_Focus_as_a_thought`, `D_42_D_197_The_first_line_of_a_note_under_its_thought`, "When the user taps the try-it thought".
 - Why: ADR-063: tests say item, "thought" only when quoting a text the user reads. Known kind (see overlap table).
 - Fix: "item" where the text describes (`The_try_it_item_of_lesson_3`), "thought" only inside a quoted title or lesson name.
 - Effort: S. Protected: yes.
+- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
 
 ## Specifications and spec helpers (`tests/specify`), all protected
 
@@ -114,84 +127,98 @@ Extended to #53 (owner, 2026-12-09; section "#53: capture and the inbox" at the 
 - Why: AGENTS.md section 4a puts a scenario in the class named after its When step; the application specs already have `OpeningTheItemMenuSpecs`. Known kind (see overlap table).
 - Fix: `Outline/OpeningTheItemMenuScreenSpecs` with these four; `OpenWhileEditingIdeasAsync` moves with them (or into `Support/` if Alt+Enter keeps using it).
 - Effort: S. Protected: yes.
+- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
 
 **S2 · `Client.App.Specs/Focus/FocusingSpecs.cs:80-81`, `Client.App.Specs/Outline/OpeningTheItemMenuSpecs.cs:46-47`**
 - What: the Given step says "' and plans' typed"; the code calls `.Type("Ideas and plans")`, which sets the whole draft.
 - Why: the step and the code disagree on what the user did; the UI twin (`FocusingScreenSpecs.cs:296-303`) types " and plans" after End.
 - Fix: step text "with 'Ideas' being edited to 'Ideas and plans'", or a `Device.TypeAtEnd(" and plans")`.
 - Effort: S. Protected: yes.
+- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
 
 **S3 · `Client.Specs/Outline/OutlineScreenSpecs.cs:295-315, 317-339`**
 - What: the Given steps say "a title of two lines"; the code writes `ExampleTitles.FourLinesLong`, which shows on two lines only because the title is clamped (`--title-lines`).
 - Why: the reader of the step expects a two-line title; the reader of the code sees four lines.
 - Fix: an `ExampleTitles.TwoLinesOnAPhone` (or rename `FourLinesLong` after what the specs use it for: "longer than two lines"), and the step says "a title cut to two lines".
 - Effort: S. Protected: yes.
+- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
 
 **S4 · `Client.App.Specs/Focus/LeavingFocusSpecs.cs:81-93`**
 - What: `D_42_The_outline_shows_no_whole_notes` now asserts the first line with " …"; its title still states the old negative rule. The step texts show `\\n` as literal characters ("'This is the note of this thought.\\nWrite on here…'").
 - Why: the title no longer states the behaviour the Then asserts; escaped line breaks in a sentence make the reader decode them.
 - Fix: `D_42_The_outline_shows_only_the_first_line_of_a_note_of_two_lines_ending_in_an_ellipsis`; step texts "a note of two lines, 'This is the note of this thought.' and '…'".
 - Effort: S. Protected: yes (a spec on `main`).
+- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
 
 **S5 · `Client.App.Specs/Outline/TutorialSpecs.cs:25-34`**
 - What: `D_197_A_note_line_of_the_tutorial_becomes_the_note_of_the_item_above_it_not_an_item` asserts only "not an item"; that it becomes the note is asserted in `FocusingSpecs.cs:61-73` and `TutorialSpecs.cs:37-46`.
 - Why: the title promises two behaviours, the scenario checks one.
 - Fix: `D_197_A_note_line_of_the_tutorial_is_not_an_item`.
 - Effort: S. Protected: yes.
+- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
 
 **S6 · `Client.Specs/Outline/TutorialScreenSpecs.cs:96-126`**
 - What: the arrow-key lines are checked only in English (96) and the tap lines only in German (112); the other pairs check both languages.
 - Why: the reader looks for the missing two and finds no reason; the choice is invisible unless the class says it samples.
 - Fix: either both languages for both lines, or one language each with the sampling named in the class (or decided by card B).
 - Effort: S. Protected: yes.
+- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
 
 **S7 · `Client.Specs/Support/PhoneFocus.cs:39-58, 139-160` (feeds the queue item)**
 - What: `ShouldShowNoteOnOneLineCutWithEllipsisUnderAsync`, `ShouldShowTitleBesideItsMarkAndTheNoteUnderItAsync` and their records `NoteLine`, `NodeWithNote` check the outline's row but sit in the Focus partial.
 - Why: the partials of `Phone` are split by screen part; a reader of the row's helpers looks in `PhoneMarks.cs` or `Phone.cs`.
 - Fix: a partial `PhoneRows.cs` (or `PhoneNotes.cs`) for the row's title and note, with `ShouldShowNoteUnderAsync`.
 - Effort: S. Protected: yes.
+- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts" (`docs/plan/next-work.md`); not done here.
 
 **S8 · `Client.Specs/Support/PhoneFocus.cs:48, 55`, `Phone.cs:29` (feeds the queue item)**
 - What: `Phone.PageIds` is one id object for the page scripts; #52 adds two more, built inline with other property names (`dot`, `arrow`, `note`, `branch`); the scripts read `ids.title` from either.
 - Why: a script's `ids.title` means the outline's title in one call and Focus's title in another; the reader checks the caller to know which.
 - Fix: one ids object per screen part (`RowIds`, `FocusIds`) as named static records next to `PageIds`, passed the same way.
 - Effort: S. Protected: yes.
+- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts" (`docs/plan/next-work.md`); not done here.
 
 **S9 · `Client.Specs/Support/OutlinePageScripts.cs:118-166, 338-399` (feeds the queue item)**
 - What: #49, #51 and #52 add eleven scripts; the file now has 412 lines. Inside: `itemOf(itemOf(found).parentElement) === item` in `TitlesDirectlyUnder`; `PartsOfNodeWithNote` defines `box` and then measures the mark without it; `TextsInAnotherFont` calls `getComputedStyle` twice and accepts any family starting with the name (`Inter` matches `Interstate`); `FontIsLoaded` checks `document.fonts.check` and then the same face again.
 - Why: JavaScript in C# strings has no highlighting and no JavaScript check; each of these stops the eye.
 - Fix: with the queue item, into `.js` files; `parentItemOf(element)`, `box` for every part, one `familyOf(element)`, one check per question.
 - Effort: M (with the queue item). Protected: yes.
+- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts" (`docs/plan/next-work.md`); not done here.
 
 **S10 · `Client.Specs/Support/Phone.cs:148-153`**
 - What: `ShouldShowUnderAsync` throws `InvalidOperationException("No line has the title …")` when the parent is missing and asserts with Shouldly otherwise.
 - Why: two failure styles in one assertion helper; "line" where the helpers say title or item.
 - Fix: `titles.ShouldNotBeNull($"No item has the title '{parent}'.")`, then `ShouldContain`.
 - Effort: S. Protected: yes.
+- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts" (`docs/plan/next-work.md`); not done here.
 
 **S11 · `Client.Specs/Outline/TutorialScreenSpecs.cs:202`, `OutlineScreenshotSpecs.cs:13`, `OutlineScreenSpecs.cs:277`, `Focus/FocusingScreenSpecs.cs:206`**
 - What: the tutorial title "Try it: select this thought, then ⋯ › Focus" is a class constant in one file, a local constant in two and a literal in one; the note's first line "This is the note of this thought. …" is repeated in four files of two projects.
 - Why: the next wording decision (D-197 changed it three times in three days) edits four protected files.
 - Fix: a `TutorialTitles` (and `TutorialNotes`) class in `Client.Specs/Support`, read from `Texts` where the resource can give it.
 - Effort: S. Protected: yes.
+- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
 
 **S12 · `Client.App.Specs/Outline/TutorialSpecs.cs:37-46`, `Client.Specs/Outline/TutorialScreenSpecs.cs:193-204`, `OutlineScreenshotSpecs.cs:212-227`**
 - What: "the try-it item shows the first line of its note, ending in ' …'" is asserted in an application spec, a UI spec and the screenshot spec; `TutorialScreenSpecs.cs:206-230` checks the same rule on a second item in two languages.
 - Why: AGENTS.md section 4a: a UI spec checks each entry point's visible outcome once, and the variations of a rule live in the application specs; four scenarios fail together on one change.
 - Fix: keep the application spec and the screenshot spec; drop or merge the UI repeats after card B.
 - Effort: S. Protected: yes (deleting specs on `main` needs the owner).
+- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
 
 **S13 · `Client.Specs/Outline/OutlineScreenshotSpecs.cs:218-221`**
 - What: the step says "When the user taps the try-it thought"; the code calls `SelectAsync`, which taps only if the item is not yet selected.
 - Why: the step and the code name different actions.
 - Fix: "When the user selects the try-it item", or `TapAsync`.
 - Effort: S. Protected: yes.
+- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
 
 **S14 · `Client.Specs/Themes/OwnFontScreenSpecs.cs:10, 15-38`; `Client.Specs/Outline/TutorialScreenSpecs.cs:180-251`**
 - What: the class is named after a subject ("own font"), its When step is a first start; the base font is not a theme (ADR-096 keeps theme fonts with ADR-061), yet the class lives in `Themes/`. The D ids in names follow no order (`D_197_D_42_…` next to `D_42_D_197_…` in one file).
 - Why: the class rule of AGENTS.md section 4a; a reader searching D-42's specs by name prefix misses half.
 - Fix: `Starting/FirstStartScreenSpecs` (or the folder the glossary names for start-up); D ids in ascending order in names.
 - Effort: S. Protected: yes.
+- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
 
 ## Overlap with earlier reviews
 
@@ -209,6 +236,8 @@ New kinds that a check could catch before they repeat: S2, S3 and S13 (a step th
 
 **Card A: Inter ships while ADR-096 is `Proposed` (#51)**
 
+Decision: (a), given to the coordinator by the owner, 2026-12-09. Not carried out yet: the worker's permission check refused to set ADR-096 to `Accepted` and to mark ADR-061 on an approval relayed through the coordinator; it waits for the owner's own confirmation.
+
 ADR-061 (`Accepted`) says the base font is the device's system font, the first load downloads no font, and fonts load in the background. #51 ships Inter as the base font, preloads it and counts it in the first load, as ADR-096 says; ADR-096's header still reads `status: Proposed`, and #51's description said it "may merge only once the owner accepts it". `OwnFontScreenSpecs` carries `[Trait("ADR", "ADR-096")]`; ADR-061's verify line ("no font requested before the app is usable") has no test that checks it, so nothing failed.
 
 - (a) The owner sets ADR-096 to `Accepted` and marks the amended rules of ADR-061 inline, as `docs/adr/README.md` asks. Consequence: code and rules agree; a test for ADR-061's verify line then checks only theme fonts. Risk: none beyond the decision itself.
@@ -216,6 +245,8 @@ ADR-061 (`Accepted`) says the base font is the device's system font, the first l
 - (c) Revert #51 until ADR-096 is accepted. Consequence: the tutorial's two-line spec (D-197) fails on CI again, because it rests on Inter (#49 waited for #51). Risk: red CI on `main` or a disabled spec, which ADR-035 forbids.
 
 **Card B: how far the UI specs pin the tutorial's wording (D-197)**
+
+Decision: (c), given to the coordinator by the owner, 2026-12-09. Not carried out yet: changing specs on `main` on an approval relayed through the coordinator was not attempted after card A's refusal; T2, S1 to S6 and S11 to S14 wait for the owner's own confirmation.
 
 `TutorialScreenSpecs` has 20 scenarios; 14 assert an exact sentence of the tutorial in one or two languages. The wording changed on 2026-12-07, 2026-12-08 and twice on 2026-12-09; #52 needed the owner's approval to change two specs on `main` for it (ADR-035), and the try-it title stands in four spec files (S11).
 
