@@ -31,7 +31,8 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, EditedLi
         foreach (var child in this.tree.ChildrenOf(parent).Where(session.Holds))
         {
             var title = TitleText.From(this.tree.Get(child).Title);
-            nodes.Add(new OutlineNode(NodeKey.Of(child), title, NoteText.Empty, NodeState.Plain, ItemCount.None, Expansion.Expanded, this.CapturedUnder(child, session)));
+            var inside = new ItemCount(this.tree.ChildrenOf(child).Count);
+            nodes.Add(new OutlineNode(NodeKey.Of(child), title, NoteText.Empty, NodeState.Plain, inside, Expansion.Expanded, this.CapturedUnder(child, session)));
             this.AddNewLineIfPlacedAt(nodes, new Place(parent, child));
         }
 

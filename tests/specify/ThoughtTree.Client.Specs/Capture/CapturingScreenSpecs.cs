@@ -156,4 +156,28 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
         "Then the sheet stays open with the empty line ready for typing"
             .x(async () => await phone.ShouldTypeInTheCaptureSheetAsync(""));
     }
+
+    [Scenario]
+    public void D_102_A_captured_thought_is_drawn_with_the_mark_of_the_outline_and_no_check()
+    {
+        Phone phone = default!;
+
+        "Given the capture sheet open"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.TapCaptureAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user types 'Call Anna' and presses Enter"
+            .x(async () =>
+            {
+                await phone.TypeAsync("Call Anna");
+                await phone.PressAsync("Enter");
+            });
+
+        "Then the captured line shows the outline's mark and no icon of the toolbar"
+            .x(async () => await phone.CapturedLineShouldShowTheOutlinesMarkAsync());
+    }
 }

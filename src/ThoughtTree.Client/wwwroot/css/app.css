@@ -214,7 +214,8 @@ button {
 }
 
 .mark-arrow,
-.mark-dot {
+.mark-dot,
+.captured-mark {
     flex: none;
     align-self: stretch;
     display: flex;
@@ -700,19 +701,6 @@ button {
     cursor: default;
 }
 
-.captured-mark {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: var(--mark-column);
-    color: var(--text-muted);
-}
-
-.captured-mark > .bar-icon {
-    inline-size: var(--mark-size);
-    block-size: var(--mark-size);
-}
 
 .capture-toolbar {
     position: fixed;

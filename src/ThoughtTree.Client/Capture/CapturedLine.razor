@@ -7,7 +7,7 @@
     case NodeState.Selected:
         <li class="line" role="treeitem" data-testid="@TestIds.CapturedLine" aria-level="@this.Level">
             <div class="node captured">
-                <span class="captured-mark"><BarIcon Shape="BarIconShape.Done" /></span>
+                <span class="captured-mark"><MarkDrawing Mark="this.Node.Mark" /></span>
                 <span class="node-title" dir="auto">@this.Node.Title.Text</span>
             </div>
             @if (this.ShowsChildren)

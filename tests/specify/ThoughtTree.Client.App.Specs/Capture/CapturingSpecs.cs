@@ -1,4 +1,5 @@
 using LambdaTale;
+using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Specs.Support;
 
 namespace ThoughtTree.Client.App.Specs.Capture;
@@ -98,6 +99,24 @@ public sealed class CapturingSpecs
 
         "Then the sheet still shows 'Trip' and the empty line being typed"
             .x(() => device.CaptureSheet.ShouldBe("- Trip\n- |"));
+    }
+
+    [Scenario]
+    public void D_102_A_captured_thought_shows_the_mark_of_the_outline()
+    {
+        var device = new Device();
+
+        "Given the capture sheet"
+            .x(() => device.Capture());
+
+        "When the user captures 'Trip' and, nested under it, 'Tickets'"
+            .x(() => device.Type("Trip").Enter().Type(" ").Type("Tickets").Enter());
+
+        "Then 'Trip' shows the mark of an open line with children"
+            .x(() => device.CapturedMarkOf("Trip").ShouldBe(Mark.Expanded));
+
+        "And 'Tickets' shows the dot of a line without children"
+            .x(() => device.CapturedMarkOf("Tickets").ShouldBe(Mark.Dot));
     }
 
     [Scenario]

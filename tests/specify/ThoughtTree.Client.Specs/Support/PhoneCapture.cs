@@ -27,6 +27,13 @@ public sealed partial class Phone
         await Assertions.Expect(field).ToHaveValueAsync(text);
     }
 
+    public async Task CapturedLineShouldShowTheOutlinesMarkAsync()
+    {
+        var line = this.CaptureSheet().GetByTestId(TestIds.CapturedLine);
+        await Assertions.Expect(line.GetByTestId(TestIds.Mark)).ToBeVisibleAsync();
+        await Assertions.Expect(line.GetByTestId(TestIds.BarIcon)).ToHaveCountAsync(0);
+    }
+
     public async Task ShouldShowNoCaptureSheetAsync() => await Assertions.Expect(this.CaptureSheet()).ToHaveCountAsync(0);
 
     public async Task ShouldAnnounceAsync(string message)
