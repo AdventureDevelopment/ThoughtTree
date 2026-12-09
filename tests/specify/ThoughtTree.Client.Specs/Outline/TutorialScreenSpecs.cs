@@ -201,4 +201,30 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
         "Then the try-it thought of 'Notes and Focus' shows the first line of its note under it, ending in an ellipsis"
             .x(async () => await phone.ShouldShowNoteUnderAsync("Try it: select this thought, then ⋯ › Focus", "This is the note of this thought. …"));
     }
+
+    [Scenario]
+    public void D_197_D_42_Lesson_3_s_line_on_the_first_line_of_a_note_shows_the_first_line_of_its_own_note()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to English"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the line 'A note shows its first line under the thought' shows the first line of its own note under it, ending in an ellipsis"
+            .x(async () => await phone.ShouldShowNoteUnderAsync("A note shows its first line under the thought", "Like this: the first line of this note …"));
+    }
+
+    [Scenario]
+    public void D_197_D_42_Lesson_3_s_line_on_the_first_line_of_a_note_shows_the_first_line_of_its_own_note_in_German()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to German"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.German))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the line 'Eine Notiz zeigt ihre erste Zeile unter dem Gedanken' shows the first line of its own note under it, ending in an ellipsis"
+            .x(async () => await phone.ShouldShowNoteUnderAsync("Eine Notiz zeigt ihre erste Zeile unter dem Gedanken", "So wie hier: die erste Zeile dieser Notiz …"));
+    }
 }
