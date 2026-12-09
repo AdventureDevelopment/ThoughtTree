@@ -489,7 +489,7 @@ public sealed class OutlineScreen
         move(this.tree.Tree, line.PlaceIn(this.tree.Tree), line.Item) is { } place && this.KeepsCaptureInInbox(place) ? place : null;
 
     private bool KeepsCaptureInInbox(Place place) =>
-        this.capture is not { } session || (place.Parent is { } parent && (parent == session.Inbox || this.IsInside(parent, session.Inbox)));
+        this.capture is not { } session || (place.Parent is { } parent && this.tree.Tree.IsSameOrDescendant(parent, session.Inbox));
 
     private void MoveOutsideCapture(Place.Move move)
     {
