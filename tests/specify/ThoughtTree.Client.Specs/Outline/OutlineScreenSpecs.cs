@@ -269,4 +269,71 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
         "Then the mark of the Welcome's first line starts under the first character of the Welcome's title"
             .x(async () => await screens.DoAsync(phone => phone.ShouldStartChildMarkUnderParentTitleAsync("1 👋 Willkommen", "ThoughtTree fängt einen Gedanken ein, sobald er kommt")));
     }
+
+    [Scenario]
+    public void D_42_D_202_A_selected_two_line_title_with_a_note_stays_beside_its_mark_with_the_note_under_it()
+    {
+        Phone phone = default!;
+        const string tryIt = "Try it: select this thought, then ⋯ › Focus";
+
+        "Given the app open on a phone set to English with the tutorial"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps the try-it thought of 'Notes and Focus'"
+            .x(async () => await phone.TapAsync(tryIt));
+
+        "Then its title stays beside its mark, on two lines, with the first line of its note under it"
+            .x(async () =>
+            {
+                await phone.ShouldShowTitleOnLinesAsync(tryIt, 2);
+                await phone.ShouldShowTitleBesideItsMarkAndTheNoteUnderItAsync(tryIt);
+            });
+    }
+
+    [Scenario]
+    public void D_201_The_mark_sits_at_the_first_line_of_a_title_of_one_or_two_lines()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with a title of two lines and 'Reading' after the tutorial"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync(ExampleTitles.FourLinesLong, "Reading");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the mark of each is centred on the first line of its title"
+            .x(async () =>
+            {
+                await phone.ShouldShowTitleOnLinesAsync(ExampleTitles.FourLinesLong, 2);
+                await phone.ShouldCentreMarkOnTheFirstLineOfTitleAsync(ExampleTitles.FourLinesLong);
+                await phone.ShouldCentreMarkOnTheFirstLineOfTitleAsync("Reading");
+            });
+    }
+
+    [Scenario]
+    public void D_202_The_item_menu_button_sits_at_the_first_line_of_a_selected_title_of_two_lines()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with a title of two lines and 'Reading' after the tutorial"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync(ExampleTitles.FourLinesLong, "Reading");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps it"
+            .x(async () => await phone.TapAsync(ExampleTitles.FourLinesLong));
+
+        "Then it is selected, with ⋯ centred on the first line of its title"
+            .x(async () =>
+            {
+                await phone.ShouldSelectAndFocusAsync(ExampleTitles.FourLinesLong);
+                await phone.ShouldCentreItemMenuButtonOnTheFirstLineOfTitleAsync(ExampleTitles.FourLinesLong);
+            });
+    }
 }

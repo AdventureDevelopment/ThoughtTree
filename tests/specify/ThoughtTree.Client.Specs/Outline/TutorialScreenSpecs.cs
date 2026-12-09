@@ -146,8 +146,8 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
             .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
             .Teardown(async () => await phone.CloseAsync());
 
-        "Then the lesson 'Shape thoughts while writing' holds the section 'Notes and Focus' with the line on Focus"
-            .x(async () => await phone.ShouldShowUnderAsync("Notes and Focus", "⋯ › Focus shows a thought with its whole note"));
+        "Then the lesson 'Shape thoughts while writing' holds the section '📄 Notes and Focus' with the line on Focus"
+            .x(async () => await phone.ShouldShowUnderAsync("📄 Notes and Focus", "⋯ › Focus shows a thought with its whole note"));
     }
 
     [Scenario]
@@ -226,5 +226,95 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
 
         "Then every title of the tutorial shows in full, on at most two lines"
             .x(async () => await phone.ShouldShowEveryTitleInFullAsync());
+    }
+
+    [Scenario]
+    public void D_197_D_42_Lesson_3_says_that_a_note_shows_its_first_line_under_the_thought()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to English"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then lesson 3 says that a note shows its first line under the thought"
+            .x(async () => await phone.ShouldShowItemAsync("A note shows its first line under the thought"));
+    }
+
+    [Scenario]
+    public void D_42_D_197_The_try_it_thought_of_lesson_3_shows_the_first_line_of_its_note_under_it()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to English"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the try-it thought of '📄 Notes and Focus' shows the first line of its note under it, ending in an ellipsis"
+            .x(async () => await phone.ShouldShowNoteUnderAsync("Try it: select this thought, then ⋯ › Focus", "This is the note of this thought. …"));
+    }
+
+    [Scenario]
+    public void D_197_D_42_Lesson_3_s_line_on_the_first_line_of_a_note_shows_the_first_line_of_its_own_note()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to English"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the line 'A note shows its first line under the thought' shows the first line of its own note under it, ending in an ellipsis"
+            .x(async () => await phone.ShouldShowNoteUnderAsync("A note shows its first line under the thought", "Like this: the first line of this note …"));
+    }
+
+    [Scenario]
+    public void D_197_D_42_Lesson_3_s_line_on_the_first_line_of_a_note_shows_the_first_line_of_its_own_note_in_German()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to German"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.German))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the line 'Eine Notiz zeigt ihre erste Zeile unter dem Gedanken' shows the first line of its own note under it, ending in an ellipsis"
+            .x(async () => await phone.ShouldShowNoteUnderAsync("Eine Notiz zeigt ihre erste Zeile unter dem Gedanken", "So wie hier: die erste Zeile dieser Notiz …"));
+    }
+
+    [Scenario]
+    public void D_197_D_202_Lesson_3_names_each_way_back_from_Focus_as_a_thought_under_Back_to_where_you_were()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to English"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then 'Back to where you were' holds the thought on ← at the top left"
+            .x(async () => await phone.ShouldShowUnderAsync("Back to where you were", "Tap ← at the top left"));
+
+        "And it holds the thought on Esc"
+            .x(async () => await phone.ShouldShowUnderAsync("Back to where you were", "Press Esc, twice while you write"));
+
+        "And it holds the thought on the back button"
+            .x(async () => await phone.ShouldShowUnderAsync("Back to where you were", "Or use the back button of your phone or browser"));
+    }
+
+    [Scenario]
+    public void D_197_D_202_Lesson_3_names_each_way_back_from_Focus_as_a_thought_under_Back_to_where_you_were_in_German()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to German"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.German))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then 'Zurück, wo du warst' holds the thought on ← at the top left"
+            .x(async () => await phone.ShouldShowUnderAsync("Zurück, wo du warst", "Tippe oben links auf ←"));
+
+        "And it holds the thought on Esc"
+            .x(async () => await phone.ShouldShowUnderAsync("Zurück, wo du warst", "Drück Esc, beim Schreiben zweimal"));
+
+        "And it holds the thought on the back button"
+            .x(async () => await phone.ShouldShowUnderAsync("Zurück, wo du warst", "Oder nimm die Zurück-Taste von Handy oder Browser"));
     }
 }

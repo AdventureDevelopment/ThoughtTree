@@ -41,7 +41,7 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, EditedLi
 
     private static NoteText NoteOf(Item item, ShownNotes notes) => notes switch
     {
-        ShownNotes.None => NoteText.Empty,
+        ShownNotes.FirstLine => NoteText.From(item.Note).Preview(),
         ShownNotes.Full => NoteText.From(item.Note),
     };
 

@@ -58,7 +58,7 @@ public sealed class OutlineScreen
         },
     };
 
-    public IReadOnlyList<OutlineNode> Nodes => this.NodeBuilder.Under(null, ShownNotes.None);
+    public IReadOnlyList<OutlineNode> Nodes => this.NodeBuilder.Under(null, ShownNotes.FirstLine);
 
     public NodeKey? KeyboardNode => this.edited?.Key ?? (this.selected is { } item ? NodeKey.Of(item) : null);
 
@@ -203,6 +203,7 @@ public sealed class OutlineScreen
 
     public void OpenItemMenu()
     {
+        this.SaveOpenFields();
         if (this.SelectedWhileBrowsing() is not null)
         {
             this.itemMenu = ItemMenu.Open;
@@ -214,6 +215,7 @@ public sealed class OutlineScreen
     public void FocusSelected(ScrollOffset outlineScroll)
     {
         this.CloseItemMenu();
+        this.SaveOpenFields();
         if (this.SelectedWhileBrowsing() is not { } item)
         {
             return;

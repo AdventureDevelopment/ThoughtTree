@@ -133,7 +133,16 @@ public sealed partial class OutlineLine
 
     private Task OnLineKeyUp(KeyboardEventArgs released) => this.Act(() => this.Release(PressedKeys.Browsing(released)));
 
-    private Task OnTitleKey(KeyboardEventArgs pressed) => this.Act(() => this.Edit(PressedKeys.Editing(pressed)));
+    private Task OnTitleKey(KeyboardEventArgs pressed) => PressedKeys.Editing(pressed) switch
+    {
+        EditingKey.Escape => this.Act(this.Screen.Cancel),
+        EditingKey.Backspace => this.Act(this.Screen.Backspace),
+        EditingKey.Tab => this.Act(this.Screen.TabFromTitleField),
+        EditingKey.ShiftTab => this.Act(this.Screen.ShiftTabFromTitleField),
+        EditingKey.AltEnter => this.ChooseFocus(),
+        EditingKey.ContextMenu or EditingKey.ShiftF10 => this.OpenItemMenu(),
+        EditingKey.Enter or EditingKey.Other => Task.CompletedTask,
+    };
 
     private Task Act(Action action) => this.OnAction.InvokeAsync(action);
 
@@ -160,27 +169,6 @@ public sealed partial class OutlineLine
         if (key is BrowsingKey.Enter)
         {
             this.Screen.ReleaseEnter();
-        }
-    }
-
-    private void Edit(EditingKey key)
-    {
-        switch (key)
-        {
-            case EditingKey.Escape:
-                this.Screen.Cancel();
-                break;
-            case EditingKey.Backspace:
-                this.Screen.Backspace();
-                break;
-            case EditingKey.Tab:
-                this.Screen.TabFromTitleField();
-                break;
-            case EditingKey.ShiftTab:
-                this.Screen.ShiftTabFromTitleField();
-                break;
-            case EditingKey.Other:
-                break;
         }
     }
 }

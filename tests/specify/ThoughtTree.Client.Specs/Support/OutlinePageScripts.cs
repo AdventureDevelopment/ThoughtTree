@@ -10,6 +10,7 @@ internal static class OutlinePageScripts
             titleOf: element => element.tagName === 'TEXTAREA' ? element.value : element.querySelector('.untitled') ? '' : element.textContent.trim(),
             titleElementOf: (ids, title) => [...document.querySelectorAll(`[data-testid="${ids.title}"]`)]
                 .find(element => window.outlinePage.titleOf(element) === title) ?? null,
+            textStartOf: element => element.getBoundingClientRect().left + parseFloat(getComputedStyle(element).paddingInlineStart),
             nodeOfTitle: (ids, title) => window.outlinePage.titleElementOf(ids, title)?.closest(`[data-testid="${ids.node}"]`) ?? null,
             readNodeOfTitle: (ids, title, read) => {
                 const node = window.outlinePage.nodeOfTitle(ids, title);
@@ -111,6 +112,30 @@ internal static class OutlinePageScripts
             const style = getComputedStyle(found);
             const textHeight = found.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
             return Math.round(textHeight / parseFloat(style.lineHeight));
+        }
+        """;
+
+    public const string LineOfNote = """
+        note => {
+            const style = getComputedStyle(note);
+            return {
+                lines: Math.round(note.clientHeight / parseFloat(style.lineHeight)),
+                isCutWithEllipsis: style.textOverflow === 'ellipsis' && note.scrollWidth > note.clientWidth + window.outlinePage.subPixel,
+            };
+        }
+        """;
+
+    public const string PartsOfNodeWithNote = """
+        (node, ids) => {
+            const box = id => node.querySelector(`[data-testid="${id}"]`).getBoundingClientRect();
+            const mark = node.querySelector(`[data-testid="${ids.dot}"], [data-testid="${ids.arrow}"]`).getBoundingClientRect();
+            const title = box(ids.title);
+            const note = box(ids.note);
+            const subPixel = window.outlinePage.subPixel;
+            return {
+                isTitleBesideMark: title.left >= mark.right - subPixel && title.top < mark.bottom,
+                isNoteUnderTitle: note.top >= title.bottom - subPixel,
+            };
         }
         """;
 
@@ -352,10 +377,27 @@ internal static class OutlinePageScripts
 
     public const string ChildMarkUnderParentTitle = """
         ({ ids, mark, parent, child }) => {
-            const title = window.outlinePage.titleElementOf(ids, parent);
-            const textStart = title.getBoundingClientRect().left + parseFloat(getComputedStyle(title).paddingInlineStart);
+            const textStart = window.outlinePage.textStartOf(window.outlinePage.titleElementOf(ids, parent));
             const childMark = window.outlinePage.nodeOfTitle(ids, child).querySelector(`[data-testid="${mark}"]`).getBoundingClientRect();
             return { textStart, markStart: childMark.left };
+        }
+        """;
+
+    public const string StartsOfFocus = """
+        ({ title, note, branch, mark }) => {
+            const textStart = id => window.outlinePage.textStartOf(document.querySelector(`[data-testid="${id}"]`));
+            const firstMarkInBranch = document.querySelector(`[data-testid="${branch}"] [data-testid="${mark}"]`).getBoundingClientRect();
+            return { titleStart: textStart(title), noteStart: textStart(note), branchMarkStart: firstMarkInBranch.left };
+        }
+        """;
+
+    public const string PartAndFirstLine = """
+        ({ ids, part, title }) => {
+            const titleElement = window.outlinePage.titleElementOf(ids, title);
+            const style = getComputedStyle(titleElement);
+            const titleTop = titleElement.getBoundingClientRect().top + parseFloat(style.paddingTop);
+            const partBox = window.outlinePage.nodeOfTitle(ids, title).querySelector(`[data-testid="${part}"]`).getBoundingClientRect();
+            return { partMiddle: partBox.top + partBox.height / 2, firstLineMiddle: titleTop + parseFloat(style.lineHeight) / 2 };
         }
         """;
 
