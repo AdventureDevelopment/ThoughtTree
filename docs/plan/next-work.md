@@ -10,12 +10,11 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
-- **Refactor OutlinePage and OutlinePageScripts** (owner, 2026-12-09): a refactoring of `OutlinePage`
-  (`src/ThoughtTree.Client/Outline/OutlinePage.razor` and `.razor.cs`) and of the spec helper `OutlinePageScripts`
-  (`tests/specify/ThoughtTree.Client.Specs/Support/OutlinePageScripts.cs`, over 400 lines; its JavaScript sits in C#
-  string constants, out of reach of review, highlighting and the JavaScript checks, so it moves into `.js` files) in
-  its own branch from `main`; its scope comes from the owner's code review of #52, with findings S7 to S10, 53-A5,
-  53-U4 and 53-S6 of `docs/reviews/2026-12-09-tutorial-tree-font-and-note-line.md`.
+- **One way to open the app in the UI specs** (found carrying out 53-S6 of
+  `docs/reviews/2026-12-09-tutorial-tree-font-and-note-line.md`, 2026-12-09): `Phone.OpenWithTextSizeAsync`,
+  `Phone.OpenWithMessageTimeAsync` and `EveryLook.OpenWithMessageTimeAsync` share one open path with `PageSettings`;
+  one public `OpenAsync` with the settings as an option changes the calls in `BarSlotScreenSpecs` and
+  `CaptureScreenshotSpecs`, specs on `main` (owner approval, ADR-035).
 - **The full editing toolbar on small phones** (owner, 2026-12-06; D-200, card for the owner): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
