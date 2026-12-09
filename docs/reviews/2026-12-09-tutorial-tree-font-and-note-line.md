@@ -142,7 +142,7 @@ TL;DR: an independent review of the production code of #49 (squash commit `1d18d
 - Fix: either both languages for both lines, or one language each with the sampling named in the class (or decided by card B).
 - Effort: S. Protected: yes.
 
-**S7 · `Client.Specs/Support/PhoneFocus.cs:39-58, 136-160` (feeds the queue item)**
+**S7 · `Client.Specs/Support/PhoneFocus.cs:39-58, 139-160` (feeds the queue item)**
 - What: `ShouldShowNoteOnOneLineCutWithEllipsisUnderAsync`, `ShouldShowTitleBesideItsMarkAndTheNoteUnderItAsync` and their records `NoteLine`, `NodeWithNote` check the outline's row but sit in the Focus partial.
 - Why: the partials of `Phone` are split by screen part; a reader of the row's helpers looks in `PhoneMarks.cs` or `Phone.cs`.
 - Fix: a partial `PhoneRows.cs` (or `PhoneNotes.cs`) for the row's title and note, with `ShouldShowNoteUnderAsync`.
