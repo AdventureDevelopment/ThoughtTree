@@ -66,5 +66,20 @@
             break;
         case ScreenMode.Writing:
             break;
+        case ScreenMode.Capturing:
+            <CaptureSheet View="this.Screen.Capture!" OnAction="Act" />
+            break;
     }
+
+    @if (this.ShowsCaptureButton)
+    {
+        <CaptureButton OnCapture="this.Screen.StartCapture" />
+    }
+
+    <div class="message-area" role="status">
+        @if (this.ShowsMessage)
+        {
+            <p class="message" data-testid="@TestIds.CaptureMessage" dir="auto">@this.MessageText</p>
+        }
+    </div>
 </div>

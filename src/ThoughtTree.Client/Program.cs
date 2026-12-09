@@ -14,7 +14,9 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddLocalization();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IIdGenerator, RandomIds>();
-builder.Services.AddSingleton(services => TutorialTexts.Tree(services.GetRequiredService<IStringLocalizer<TutorialTexts>>()));
+builder.Services.AddSingleton(services => new TreeStart(
+    TutorialTexts.Tree(services.GetRequiredService<IStringLocalizer<TutorialTexts>>()),
+    new TitleText(services.GetRequiredService<IStringLocalizer<OutlineTexts>>()[OutlineTexts.Inbox].Value)));
 builder.Services.AddSingleton<OutlineScreen>();
 builder.Services.AddSingleton<IBrowserPage, BrowserPage>();
 builder.Services.AddTransient<KeyboardFocus>();

@@ -10,6 +10,11 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
+- **Refactor OutlinePage and OutlinePageScripts** (owner, 2026-12-09): a refactoring of `OutlinePage`
+  (`src/ThoughtTree.Client/Outline/OutlinePage.razor` and `.razor.cs`) and of the spec helper `OutlinePageScripts`
+  (`tests/specify/ThoughtTree.Client.Specs/Support/OutlinePageScripts.cs`, over 400 lines; its JavaScript sits in C#
+  string constants, out of reach of review, highlighting and the JavaScript checks, so it moves into `.js` files) in
+  its own branch from `main`; its scope comes from the owner's code review of #52.
 - **The full editing toolbar on small phones** (owner, 2026-12-06; D-200, card for the owner): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
@@ -17,11 +22,11 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   D-121 and D-132 in `docs/ux-concept.md` still name "Open" and the detail page that D-151 replaced; bring their wording in line with D-151 (owner review, ADR-035).
 - **Notes: `##` moves the rest into the note** (owner, 2026-12-07; D-11, D-78, D-200): the split when editing the
   title ends, appended on a new line to an existing note, with the confirmation of D-78 (its "Open" button: see
-  "Wording after D-151"); the `##` slot of the editing toolbar. The confirmation is the app's first message: a sketch first
+  "Wording after D-151"); the `##` slot of the editing toolbar. The confirmation is a message with a button, the first after the capture message (D-203): a sketch first
   (ADR-064, D-99, D-160). Needs "The full editing toolbar on small phones" decided before `##` fills its slot. Without Undo (D-78's decision of 2026-12-07). With it, lesson 3 shows its approved `##` line (D-197).
 - **Focus: the hint and the message with Undo** (found building "Notes: Focus with its note", 2026-12-07; D-155): the hint
   "↵ new thought inside" while a `## ` line is typed, and the message with Undo after it became a thought; the message
-  is the app's first, so it waits for the sketch of "Notes: `##` moves the rest into the note" (D-78, D-99, D-160).
+  has a button, so it waits for the sketch of "Notes: `##` moves the rest into the note" (D-78, D-99, D-160).
 - **Focus: after `##`, keep writing in the new item's note** (owner, 2026-12-09; D-155): when a `## ` line in Focus's
   note becomes a new item, the caret moves into that new item's note, so the user goes on writing its details without
   a tap.
@@ -34,14 +39,29 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   app sets some text in italic, which the browser slants from the upright Inter; and Inter's optical size for large
   text (the Focus heading) needs the variable font. The owner decides whether either is worth the extra download.
 - **Sketch the path from capture to details** (owner, 2026-12-07): after the owner has tried the three Notes items, think
-  through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`).
+  through the flow from capturing a thought to adding its details (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`). Note (owner,
+  2026-12-08): capture (📥 and the inbox) was built before this sketch; what the sketch decides may change it.
 - **Focus as a document** (owner, 2026-12-08; D-155, D-202): the rest of D-155's document look after its first step
   in D-202: the thoughts inside as headings, deeper thoughts as smaller headings, ● or ▾ marking them as thoughts, and
   their notes written in place. Sketches come with "Sketch the path from capture to details" (ADR-064); builds on the
   Notes items and "Focus: the hint and the message with Undo".
-- **Build capture: 📥 and the inbox** (owner, 2026-12-07: after "Sketch the path from capture to details", before "Slice 2: keep the
-  tree on the device (local store)"): 📥 and the inbox (D-1, D-4, D-52, ADR-066), split off "The rest of the outline
-  screen"; what the deeper look decides comes with it.
+- **The inbox's theme "Inbox"** (owner, 2026-12-08, found with "Build capture: 📥 and the inbox"; ADR-066, D-68,
+  D-82): a new inbox starts with the predefined theme "Inbox" by `theme.set`, a MUST of ADR-066 the built inbox does not
+  meet yet; it waits until themes are built.
+- **More › Inbox** (found with "Build capture: 📥 and the inbox", 2026-12-08; ADR-066, D-68, D-122): the inbox's full
+  item menu from the global menu, a MUST of ADR-066 the built capture does not meet yet; card for the owner: open the
+  item menu of the inbox where it stands (leaving Focus first), or open the inbox in Focus as More › Tags does (D-177),
+  which needs ADR-066 changed.
+- **Capture: back where the user was** (found with "Build capture: 📥 and the inbox", 2026-12-08; D-54, D-87,
+  D-131): closing the sheet reopens the edited line, but the caret goes where the browser puts it, not where it was;
+  capturing while writing in Focus does not return to the field; the device's back does not close the sheet.
+- **Capture: the rest of the sheet** (found with "Build capture: 📥 and the inbox", 2026-12-08): switching to another
+  tree's inbox in the sheet (D-5) with several trees; the hand setting mirrors 📥 (D-52) with More › Settings; `##`
+  and `@@` in the sheet's toolbar (D-75) with their slots; the empty inbox's sentence (D-129).
+- **The reference model learns the inbox marking** (found with "Build capture: 📥 and the inbox", 2026-12-08;
+  ADR-066, ADR-035): the reference model (`tests/secure/ThoughtTree.Domain.Model/RULES.md`) reports `tree.inbox-set`
+  as an unknown event type, so the generated histories leave it out; its rules (ADR-066, and a marking of an unknown
+  item reported as the Domain does) need the owner's approval, then the generators add the marking.
 - **Slice 2: keep the tree on the device (local store)** (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
 - **Use ThoughtTree for ThoughtTree** (owner, 2026-12-07; goal): the owner moves the product work into
   ThoughtTree, starting from `docs/ux/owner-product-tree.md`. After "Slice 2: keep the tree on the device (local

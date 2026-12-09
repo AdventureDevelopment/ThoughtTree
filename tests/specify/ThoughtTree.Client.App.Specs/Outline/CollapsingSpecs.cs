@@ -22,7 +22,7 @@ public sealed class CollapsingSpecs
             .x(() => device.TapArrowOf("Ideas"));
 
         "Then the children of 'Ideas' are hidden"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Reading"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- Reading\n- Inbox"));
 
         "And 'Ideas' is collapsed with two items directly inside"
             .x(() =>
@@ -71,7 +71,7 @@ public sealed class CollapsingSpecs
             .x(() => device.TapArrowOf("Ideas"));
 
         "Then 'Reading list' is saved and 'Ideas' is collapsed"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Reading list"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- Reading list\n- Inbox"));
     }
 
     [Scenario]
@@ -88,7 +88,7 @@ public sealed class CollapsingSpecs
         "Then only the top-level items show, each collapsed"
             .x(() =>
             {
-                device.Outline.ShouldBe("- Ideas\n- Reading");
+                device.Outline.ShouldBe("- Ideas\n- Reading\n- Inbox");
                 device.MarkOf("Ideas").ShouldBe(Mark.Collapsed);
                 device.MarkOf("Reading").ShouldBe(Mark.Collapsed);
             });

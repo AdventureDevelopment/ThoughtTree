@@ -51,4 +51,18 @@ public static class TestIds
     public const string NoteToolbar = "note-toolbar";
 
     public const string PasteSheet = "paste-sheet";
+
+    public const string CaptureButton = "capture-button";
+
+    public const string CaptureSheet = "capture-sheet";
+
+    public const string CaptureTarget = "capture-target";
+
+    public const string CaptureClose = "capture-close";
+
+    public const string CapturedLine = "captured-line";
+
+    public const string CaptureToolbar = "capture-toolbar";
+
+    public const string CaptureMessage = "capture-message";
 }

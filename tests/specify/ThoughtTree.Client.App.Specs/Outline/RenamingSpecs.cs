@@ -23,7 +23,7 @@ public sealed class RenamingSpecs
         "Then the item is called 'Thoughts' and stays selected"
             .x(() =>
             {
-                device.Outline.ShouldBe("- Thoughts");
+                device.Outline.ShouldBe("- Thoughts\n- Inbox");
                 device.Selected.ShouldBe("Thoughts");
             });
     }
@@ -40,7 +40,7 @@ public sealed class RenamingSpecs
             .x(() => device.Type("Thoughts").Cancel());
 
         "Then the item is still called 'Ideas'"
-            .x(() => device.Outline.ShouldBe("- Ideas"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- Inbox"));
     }
 
     [Scenario]
@@ -55,6 +55,6 @@ public sealed class RenamingSpecs
             .x(() => device.Type("").Done());
 
         "Then the item stays with its child, untitled"
-            .x(() => device.Outline.ShouldBe("- (untitled)\n  - Draft"));
+            .x(() => device.Outline.ShouldBe("- (untitled)\n  - Draft\n- Inbox"));
     }
 }

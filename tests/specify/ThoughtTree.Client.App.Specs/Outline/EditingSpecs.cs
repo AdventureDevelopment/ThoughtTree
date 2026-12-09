@@ -23,7 +23,7 @@ public sealed class EditingSpecs
             .x(() =>
             {
                 device.Selected.ShouldBe("Ideas");
-                device.Outline.ShouldBe("- Ideas\n- Reading");
+                device.Outline.ShouldBe("- Ideas\n- Reading\n- Inbox");
             });
     }
 
@@ -39,7 +39,7 @@ public sealed class EditingSpecs
             .x(() => device.Tap("Ideas"));
 
         "Then its title is being edited"
-            .x(() => device.Outline.ShouldBe("- Ideas|\n- Reading"));
+            .x(() => device.Outline.ShouldBe("- Ideas|\n- Reading\n- Inbox"));
     }
 
     [Scenario]
@@ -54,7 +54,7 @@ public sealed class EditingSpecs
             .x(() => device.Type("Thoughts").Leave("Thoughts"));
 
         "Then the item is called 'Thoughts'"
-            .x(() => device.Outline.ShouldBe("- Thoughts"));
+            .x(() => device.Outline.ShouldBe("- Thoughts\n- Inbox"));
     }
 
     [Scenario]
@@ -69,7 +69,7 @@ public sealed class EditingSpecs
             .x(() => device.IndentAndLeaveTheOldField());
 
         "Then 'Draft' is still being edited, nested under 'Ideas'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft|"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft|\n- Inbox"));
     }
 
     [Scenario]
@@ -84,7 +84,7 @@ public sealed class EditingSpecs
             .x(() => device.Enter().Leave("Ideas"));
 
         "Then the new line below 'Ideas' is still being edited"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- |\n- Reading"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- |\n- Reading\n- Inbox"));
     }
 
     [Scenario]
@@ -99,6 +99,6 @@ public sealed class EditingSpecs
             .x(() => device.Enter().Leave("Ideas"));
 
         "Then the next new line is still being edited"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- |"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- |\n- Inbox"));
     }
 }
