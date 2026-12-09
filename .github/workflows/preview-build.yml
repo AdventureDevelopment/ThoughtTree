@@ -78,7 +78,7 @@ jobs:
         continue-on-error: true
         run: |
           dotnet build ThoughtTree.slnx --configuration Release
-          eng/install-browsers.sh --with-deps
+          eng/install-browsers.sh
           dotnet test ThoughtTree.slnx --no-build --configuration Release --filter "ADR=ADR-094"
 
       - name: Add the screenshots to the preview site, at /screenshots/index.html

@@ -40,7 +40,7 @@ jobs:
         run: dotnet build ThoughtTree.slnx --no-restore --configuration Release -warnaserror
 
       - name: Install Chromium for the UI specifications, the version each Playwright test project expects
-        run: eng/install-browsers.sh --with-deps
+        run: eng/install-browsers.sh
 
       - name: Check formatting
         run: dotnet format ThoughtTree.slnx --verify-no-changes --no-restore
@@ -66,7 +66,14 @@ jobs:
           echo "## UI screenshots (phone and tablet, light and dark): [ui-screenshots]($SCREENSHOTS_URL)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: "Tests: Secure (architecture, banned APIs, harness rules, static verify lines)"
-        run: dotnet test ThoughtTree.slnx --no-build --configuration Release --filter "Intent=Secure" --logger "trx;LogFilePrefix=secure" --results-directory TestResults
+        run: dotnet test ThoughtTree.slnx --no-build --configuration Release --filter "Intent=Secure&FullyQualifiedName!~.Budgets." --logger "trx;LogFilePrefix=secure" --results-directory TestResults
+
+      - name: "Tests: Secure, budgets alone (their timings need a runner without other tests)"
+        run: |
+          shopt -s nullglob
+          for project in tests/*/*.Budgets/*.csproj; do
+            dotnet test "$project" --no-build --configuration Release --logger "trx;LogFilePrefix=budgets" --results-directory TestResults
+          done
 
       - name: "Tests: Confirm (none that run without a browser yet)"
         run: dotnet test ThoughtTree.slnx --no-build --configuration Release --filter "Intent=Confirm" --results-directory TestResults
