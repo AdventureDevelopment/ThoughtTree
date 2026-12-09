@@ -67,4 +67,36 @@ public sealed class MovingSpecs
         "Then 'Travel' stands between 'Ideas' and 'Reading'"
             .x(() => device.Outline.ShouldBe("- Ideas\n- Travel\n- Reading"));
     }
+
+    [Scenario]
+    [Trait("ADR", "ADR-066")]
+    public void D_68_The_inbox_stays_last_when_its_line_is_moved_up()
+    {
+        var device = new Device();
+
+        "Given the item 'Ideas' and the inbox being edited"
+            .x(() => device.Write("Ideas").Edit("Inbox"));
+
+        "When the user moves the line up and is done"
+            .x(() => device.MoveUp().Done());
+
+        "Then the inbox still stands last"
+            .x(() => device.OutlineWithInbox.ShouldBe("- Ideas\n- Inbox"));
+    }
+
+    [Scenario]
+    [Trait("ADR", "ADR-066")]
+    public void D_68_The_item_above_the_inbox_cannot_move_below_it()
+    {
+        var device = new Device();
+
+        "Given the item 'Ideas' being edited, above the inbox"
+            .x(() => device.Write("Ideas").Edit("Ideas"));
+
+        "When the user moves the line down and is done"
+            .x(() => device.MoveDown().Done());
+
+        "Then 'Ideas' still stands above the inbox"
+            .x(() => device.OutlineWithInbox.ShouldBe("- Ideas\n- Inbox"));
+    }
 }

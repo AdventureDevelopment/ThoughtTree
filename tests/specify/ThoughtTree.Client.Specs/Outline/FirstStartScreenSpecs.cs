@@ -1,15 +1,15 @@
 using LambdaTale;
 using ThoughtTree.Client.Specs.Support;
 
-namespace ThoughtTree.Client.Specs.Themes;
+namespace ThoughtTree.Client.Specs.Outline;
 
 [Trait("Intent", "Specify")]
 [Trait("ADR", "ADR-064")]
 [Trait("ADR", "ADR-096")]
 [Collection(SharedBrowser.Name)]
-public sealed class OwnFontScreenSpecs(BrowserFixture browser)
+public sealed class FirstStartScreenSpecs(BrowserFixture browser)
 {
-    private const string OwnFont = "Inter";
+    private const string BaseFont = "Inter";
 
     [Scenario]
     public void D_37_A_first_start_shows_every_text_in_the_app_s_own_font()
@@ -21,7 +21,7 @@ public sealed class OwnFontScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then every text on the screen is set in Inter"
-            .x(async () => await phone.ShouldShowEveryTextInAsync(OwnFont));
+            .x(async () => await phone.ShouldShowEveryTextInAsync(BaseFont));
     }
 
     [Scenario]

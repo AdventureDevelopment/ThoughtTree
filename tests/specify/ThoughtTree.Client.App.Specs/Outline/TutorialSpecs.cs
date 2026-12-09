@@ -22,7 +22,7 @@ public sealed class TutorialSpecs
     }
 
     [Scenario]
-    public void D_197_A_note_line_of_the_tutorial_becomes_the_note_of_the_item_above_it_not_an_item()
+    public void D_197_A_note_line_of_the_tutorial_is_not_an_item()
     {
         Device device = default!;
 

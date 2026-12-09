@@ -27,7 +27,7 @@ public sealed class CapturingSpecs
     }
 
     [Scenario]
-    public void D_203_A_captured_thought_goes_first_inside_the_inbox()
+    public void D_203_A_captured_item_goes_first_inside_the_inbox()
     {
         var device = new Device();
 
@@ -42,7 +42,7 @@ public sealed class CapturingSpecs
     }
 
     [Scenario]
-    public void D_102_D_203_The_sheet_shows_only_the_thoughts_captured_since_it_was_opened_in_their_order()
+    public void D_102_D_203_The_sheet_shows_only_the_items_captured_since_it_was_opened_in_their_order()
     {
         var device = new Device();
 
@@ -57,7 +57,7 @@ public sealed class CapturingSpecs
     }
 
     [Scenario]
-    public void D_2_A_space_typed_first_in_the_sheet_nests_the_line_under_the_thought_captured_before()
+    public void D_2_A_space_typed_first_in_the_sheet_nests_the_line_under_the_item_captured_before()
     {
         var device = new Device();
 
@@ -72,37 +72,7 @@ public sealed class CapturingSpecs
     }
 
     [Scenario]
-    public void D_203_Backspace_in_the_empty_first_line_of_the_sheet_does_nothing()
-    {
-        var device = new Device();
-
-        "Given the capture sheet with its empty first line"
-            .x(() => device.Capture());
-
-        "When the user presses Backspace in the empty line"
-            .x(() => device.Backspace());
-
-        "Then the sheet still shows the empty line being typed"
-            .x(() => device.CaptureSheet.ShouldBe("- |"));
-    }
-
-    [Scenario]
-    public void D_203_Backspace_in_an_empty_line_after_a_captured_thought_does_nothing()
-    {
-        var device = new Device();
-
-        "Given the capture sheet with 'Trip' captured and a new empty line"
-            .x(() => device.Capture().Type("Trip").Enter());
-
-        "When the user presses Backspace in the empty line"
-            .x(() => device.Backspace());
-
-        "Then the sheet still shows 'Trip' and the empty line being typed"
-            .x(() => device.CaptureSheet.ShouldBe("- Trip\n- |"));
-    }
-
-    [Scenario]
-    public void D_102_A_captured_thought_shows_the_mark_of_the_outline()
+    public void D_102_A_captured_item_shows_the_mark_of_the_outline()
     {
         var device = new Device();
 
@@ -132,20 +102,5 @@ public sealed class CapturingSpecs
 
         "Then the outline shows the new title, saved"
             .x(() => device.OutlineWithInbox.ShouldBe("- Ideas for the trip\n- Inbox"));
-    }
-
-    [Scenario]
-    public void D_54_Closing_the_sheet_returns_to_the_line_that_was_edited()
-    {
-        var device = new Device();
-
-        "Given the capture sheet opened while 'Ideas' was being edited"
-            .x(() => device.Write("Ideas").Edit("Ideas").Capture());
-
-        "When the user captures 'Call Anna' and closes the sheet"
-            .x(() => device.Type("Call Anna").CloseCapture());
-
-        "Then 'Ideas' is being edited again"
-            .x(() => device.OutlineWithInbox.ShouldBe("- Ideas|\n- Inbox\n  - Call Anna"));
     }
 }

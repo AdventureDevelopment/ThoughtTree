@@ -77,7 +77,7 @@ public sealed class FocusingSpecs
     {
         var device = new Device();
 
-        "Given 'Ideas' and 'Reading', with 'Ideas' being edited and ' and plans' typed"
+        "Given 'Ideas' and 'Reading', with 'Ideas' being edited to 'Ideas and plans'"
             .x(() => device.Write("Ideas", "Reading").Edit("Ideas").Type("Ideas and plans"));
 
         "When the user chooses Focus"

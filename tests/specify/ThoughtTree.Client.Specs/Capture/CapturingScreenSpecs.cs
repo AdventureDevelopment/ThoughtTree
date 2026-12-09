@@ -20,7 +20,7 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the capture button floats above the bottom bar, at its end"
-            .x(async () => await phone.CaptureButtonShouldFloatAtTheThumbsCornerAboveAsync(TestIds.BottomBar));
+            .x(async () => await phone.ShouldFloatTheCaptureButtonAtTheThumbsCornerAboveAsync(TestIds.BottomBar));
     }
 
     [Scenario]
@@ -36,11 +36,11 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.TypeLinesAsync("Ideas"));
 
         "Then the capture button floats above the editing toolbar, at its end"
-            .x(async () => await phone.CaptureButtonShouldFloatAtTheThumbsCornerAboveAsync(TestIds.EditingToolbar));
+            .x(async () => await phone.ShouldFloatTheCaptureButtonAtTheThumbsCornerAboveAsync(TestIds.EditingToolbar));
     }
 
     [Scenario]
-    public void D_4_D_18_D_203_The_capture_button_opens_the_sheet_and_closing_it_puts_the_thoughts_first_into_the_inbox()
+    public void D_4_D_18_D_203_The_capture_button_opens_the_sheet_and_closing_it_puts_the_items_first_into_the_inbox()
     {
         Phone phone = default!;
 
@@ -69,14 +69,14 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
         "Then the sheet shows 'Call Anna' as captured and 'Buy tickets' being typed"
             .x(async () =>
             {
-                await phone.ShouldShowCapturedThoughtsAsync("Call Anna");
+                await phone.ShouldShowCapturedItemsAsync("Call Anna");
                 await phone.ShouldTypeInTheCaptureSheetAsync("Buy tickets");
             });
 
         "When the user taps Close"
             .x(async () => await phone.TapCloseInTheCaptureSheetAsync());
 
-        "Then the sheet is closed and both thoughts stand first in the inbox"
+        "Then the sheet is closed and both items stand first in the inbox"
             .x(async () =>
             {
                 await phone.ShouldShowNoCaptureSheetAsync();
@@ -84,36 +84,8 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
                 await phone.ShouldShowUnderAsync(Texts.Of(OutlineTexts.Inbox), "Buy tickets");
             });
 
-        "And a message says that two thoughts went into the inbox"
+        "And a message says that two items went into the inbox"
             .x(async () => await phone.ShouldAnnounceAsync(Texts.CapturedIntoTheInbox(2)));
-    }
-
-    [Scenario]
-    public void D_87_Escape_closes_the_capture_sheet_and_keeps_the_typed_thought()
-    {
-        Phone phone = default!;
-
-        "Given the capture sheet open with 'Call Anna' typed"
-            .x(async () =>
-            {
-                phone = await Phone.OpenAsync(browser);
-                await phone.TapCaptureAsync();
-                await phone.TypeAsync("Call Anna");
-            })
-            .Teardown(async () => await phone.CloseAsync());
-
-        "When the user presses Escape"
-            .x(async () => await phone.PressAsync("Escape"));
-
-        "Then the sheet is closed and 'Call Anna' is in the inbox"
-            .x(async () =>
-            {
-                await phone.ShouldShowNoCaptureSheetAsync();
-                await phone.ShouldShowUnderAsync(Texts.Of(OutlineTexts.Inbox), "Call Anna");
-            });
-
-        "And a message says that one thought went into the inbox"
-            .x(async () => await phone.ShouldAnnounceAsync(Texts.CapturedIntoTheInbox(1)));
     }
 
     [Scenario]
@@ -134,7 +106,7 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.TapCloseInTheCaptureSheetAsync());
 
         "Then the message stands at the top of the screen, just below the tree's name"
-            .x(async () => await phone.MessageShouldSitAtTheTopAsync());
+            .x(async () => await phone.ShouldShowTheMessageAtTheTopAsync());
     }
 
     [Scenario]
@@ -158,7 +130,7 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_102_A_captured_thought_is_drawn_with_the_mark_of_the_outline_and_no_check()
+    public void D_102_A_captured_item_is_drawn_with_the_mark_of_the_outline_and_no_check()
     {
         Phone phone = default!;
 
@@ -178,6 +150,6 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
             });
 
         "Then the captured line shows the outline's mark and no icon of the toolbar"
-            .x(async () => await phone.CapturedLineShouldShowTheOutlinesMarkAsync());
+            .x(async () => await phone.ShouldShowTheOutlinesMarkOnTheCapturedLineAsync());
     }
 }

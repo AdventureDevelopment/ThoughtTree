@@ -28,7 +28,7 @@ public sealed class CaptureScreenshotSpecs(BrowserFixture browser)
             }));
 
         "Then each sheet shows 'Call Anna' as captured"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldShowCapturedThoughtsAsync("Call Anna")));
+            .x(async () => await screens.DoAsync(phone => phone.ShouldShowCapturedItemsAsync("Call Anna")));
 
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("capture-sheet"));
@@ -51,7 +51,7 @@ public sealed class CaptureScreenshotSpecs(BrowserFixture browser)
                 await phone.TapCloseInTheCaptureSheetAsync();
             }));
 
-        "Then each screen says that one thought went into the inbox"
+        "Then each screen says that one item went into the inbox"
             .x(async () => await screens.DoAsync(phone => phone.ShouldAnnounceAsync(Texts.CapturedIntoTheInbox(1))));
 
         "And each screen is saved as a screenshot"

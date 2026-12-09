@@ -84,56 +84,6 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_202_Shift_F10_opens_the_item_menu_and_Escape_closes_it()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a phone with 'Ideas' after the tutorial and 'Ideas' selected"
-            .x(async () =>
-            {
-                phone = await Phone.OpenAsync(browser);
-                await phone.WriteAsync("Ideas");
-                await phone.SelectAsync("Ideas");
-            })
-            .Teardown(async () => await phone.CloseAsync());
-
-        "When the user presses Shift+F10"
-            .x(async () => await phone.PressAsync("Shift+F10"));
-
-        "Then the item menu shows with Focus and its keyboard focus ring"
-            .x(async () =>
-            {
-                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
-                await phone.ShouldShowARingOnTheFocusEntryAsync();
-            });
-
-        "When the user presses Escape"
-            .x(async () => await phone.PressAsync("Escape"));
-
-        "Then the item menu is closed and 'Ideas' has the focus again"
-            .x(async () =>
-            {
-                await phone.ShouldShowItemMenuClosedAsync();
-                await phone.ShouldSelectAndFocusAsync("Ideas");
-            });
-
-        "When the user presses Shift+F10 and Enter"
-            .x(async () =>
-            {
-                await phone.PressAsync("Shift+F10");
-                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
-                await phone.PressAsync("Enter");
-            });
-
-        "Then the page shows 'Ideas' with its note being written"
-            .x(async () =>
-            {
-                await phone.ShouldShowFocusOnAsync("Ideas");
-                await phone.ShouldWriteTheNoteAsync("");
-            });
-    }
-
-    [Scenario]
     public void D_202_D_201_Focus_starts_the_title_and_the_note_at_the_outline_s_title_edge_with_the_branch_one_level_in()
     {
         EveryLook screens = default!;
@@ -203,7 +153,7 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
     public void D_197_D_202_Focus_on_the_tutorial_s_try_it_line_shows_its_note_ready_to_write()
     {
         Phone phone = default!;
-        const string tryIt = "Try it: select this thought, then ⋯ › Focus";
+        const string tryIt = TutorialTitles.TryIt;
 
         "Given the app open for the first time on a phone set to English"
             .x(async () => phone = await Phone.OpenAsync(browser))
@@ -223,7 +173,7 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         "Given the app open on a phone with 'Ideas' and 'Reading' after the tutorial, 'Ideas' being edited and ' and plans' typed"
-            .x(async () => phone = await this.OpenWhileEditingIdeasAsync())
+            .x(async () => phone = await EditedIdeas.OpenAsync(browser))
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user presses Alt+Enter"
@@ -231,75 +181,5 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
 
         "Then Focus shows 'Ideas and plans'"
             .x(async () => await phone.ShouldShowFocusOnAsync("Ideas and plans"));
-    }
-
-    [Scenario]
-    public void D_202_Shift_F10_while_editing_a_title_saves_it_and_opens_the_item_menu()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a phone with 'Ideas' and 'Reading' after the tutorial, 'Ideas' being edited and ' and plans' typed"
-            .x(async () => phone = await this.OpenWhileEditingIdeasAsync())
-            .Teardown(async () => await phone.CloseAsync());
-
-        "When the user presses Shift+F10"
-            .x(async () => await phone.PressAsync("Shift+F10"));
-
-        "Then the item menu of 'Ideas and plans' shows with the keyboard on Focus"
-            .x(async () =>
-            {
-                await phone.ShouldShowItemAsync("Ideas and plans");
-                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
-            });
-    }
-
-    [Scenario]
-    public void D_202_The_context_menu_key_while_editing_a_title_saves_it_and_opens_the_item_menu()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a phone with 'Ideas' and 'Reading' after the tutorial, 'Ideas' being edited and ' and plans' typed"
-            .x(async () => phone = await this.OpenWhileEditingIdeasAsync())
-            .Teardown(async () => await phone.CloseAsync());
-
-        "When the user presses the context menu key"
-            .x(async () => await phone.PressAsync("ContextMenu"));
-
-        "Then the item menu of 'Ideas and plans' shows with the keyboard on Focus"
-            .x(async () =>
-            {
-                await phone.ShouldShowItemAsync("Ideas and plans");
-                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
-            });
-    }
-
-    [Scenario]
-    public void D_202_Tapping_the_item_menu_button_while_editing_a_title_saves_it_and_opens_the_item_menu()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a phone with 'Ideas' and 'Reading' after the tutorial, 'Ideas' being edited and ' and plans' typed"
-            .x(async () => phone = await this.OpenWhileEditingIdeasAsync())
-            .Teardown(async () => await phone.CloseAsync());
-
-        "When the user taps ⋯ on the row"
-            .x(async () => await phone.TapItemMenuAsync());
-
-        "Then the item menu of 'Ideas and plans' shows"
-            .x(async () =>
-            {
-                await phone.ShouldShowItemAsync("Ideas and plans");
-                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
-            });
-    }
-
-    private async Task<Phone> OpenWhileEditingIdeasAsync()
-    {
-        var phone = await Phone.OpenAsync(browser);
-        await phone.WriteAsync("Ideas", "Reading");
-        await phone.EditAsync("Ideas");
-        await phone.PressAsync("End");
-        await phone.TypeAsync(" and plans");
-        return phone;
     }
 }

@@ -17,7 +17,7 @@ public sealed partial class Phone
         await Assertions.Expect(this.page.GetByTestId(TestIds.CaptureTarget)).ToHaveTextAsync(target);
     }
 
-    public async Task ShouldShowCapturedThoughtsAsync(params string[] titles) =>
+    public async Task ShouldShowCapturedItemsAsync(params string[] titles) =>
         await Assertions.Expect(this.CaptureSheet().GetByTestId(TestIds.CapturedLine)).ToHaveTextAsync(titles);
 
     public async Task ShouldTypeInTheCaptureSheetAsync(string text)
@@ -27,7 +27,7 @@ public sealed partial class Phone
         await Assertions.Expect(field).ToHaveValueAsync(text);
     }
 
-    public async Task CapturedLineShouldShowTheOutlinesMarkAsync()
+    public async Task ShouldShowTheOutlinesMarkOnTheCapturedLineAsync()
     {
         var line = this.CaptureSheet().GetByTestId(TestIds.CapturedLine);
         await Assertions.Expect(line.GetByTestId(TestIds.Mark)).ToBeVisibleAsync();
@@ -43,16 +43,18 @@ public sealed partial class Phone
         await Assertions.Expect(shown).ToBeVisibleAsync();
     }
 
-    public async Task MessageShouldSitAtTheTopAsync()
+    public async Task ShouldShowTheMessageAtTheTopAsync()
     {
         var message = await BoxOfAsync(this.page.GetByTestId(TestIds.CaptureMessage));
         var treeName = await BoxOfAsync(this.page.GetByTestId(TestIds.TreeName));
-        var screenHeight = this.page.ViewportSize?.Height ?? throw new InvalidOperationException("The page has no viewport.");
+        var viewport = this.page.ViewportSize;
+        viewport.ShouldNotBeNull();
+        var screenHeight = viewport.Height;
         ((double)message.Y).ShouldBeGreaterThanOrEqualTo(treeName.Y + treeName.Height - SubPixel);
         ((double)message.Y + message.Height).ShouldBeLessThan(screenHeight / TopPartOfTheScreen);
     }
 
-    public async Task CaptureButtonShouldFloatAtTheThumbsCornerAboveAsync(string bar)
+    public async Task ShouldFloatTheCaptureButtonAtTheThumbsCornerAboveAsync(string bar)
     {
         var button = await BoxOfAsync(this.page.GetByTestId(TestIds.CaptureButton));
         var barBox = await BoxOfAsync(this.page.GetByTestId(bar));
@@ -60,8 +62,12 @@ public sealed partial class Phone
         ((double)barBox.X + barBox.Width - (button.X + button.Width)).ShouldBeLessThan(button.Width);
     }
 
-    private static async Task<LocatorBoundingBoxResult> BoxOfAsync(ILocator element) =>
-        await element.BoundingBoxAsync() ?? throw new InvalidOperationException("The element is not shown.");
+    private static async Task<LocatorBoundingBoxResult> BoxOfAsync(ILocator element)
+    {
+        var box = await element.BoundingBoxAsync();
+        box.ShouldNotBeNull("The element is not shown.");
+        return box;
+    }
 
     private ILocator CaptureSheet() => this.page.GetByTestId(TestIds.CaptureSheet);
 }

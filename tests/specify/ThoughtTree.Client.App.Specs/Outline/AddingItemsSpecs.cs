@@ -173,4 +173,20 @@ public sealed class AddingItemsSpecs
         "Then 'Ideas' is the only item of the tree"
             .x(() => device.Outline.ShouldBe("- Ideas"));
     }
+
+    [Scenario]
+    [Trait("ADR", "ADR-066")]
+    public void D_95_Adding_here_on_the_selected_inbox_puts_the_new_item_first_inside_it()
+    {
+        var device = new Device();
+
+        "Given the item 'Ideas', and the inbox with the child 'Old' selected"
+            .x(() => device.Write("Ideas").Tap("Inbox").AddHere().Type("Old").Done().Tap("Inbox"));
+
+        "When the user adds here, types 'New' and is done"
+            .x(() => device.AddHere().Type("New").Done());
+
+        "Then 'New' is the first item inside the inbox"
+            .x(() => device.OutlineWithInbox.ShouldBe("- Ideas\n- Inbox\n  - New\n  - Old"));
+    }
 }

@@ -274,13 +274,13 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
     public void D_42_D_202_A_selected_two_line_title_with_a_note_stays_beside_its_mark_with_the_note_under_it()
     {
         Phone phone = default!;
-        const string tryIt = "Try it: select this thought, then ⋯ › Focus";
+        const string tryIt = TutorialTitles.TryIt;
 
         "Given the app open on a phone set to English with the tutorial"
             .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
             .Teardown(async () => await phone.CloseAsync());
 
-        "When the user taps the try-it thought of 'Notes and Focus'"
+        "When the user taps the try-it item of 'Notes and Focus'"
             .x(async () => await phone.TapAsync(tryIt));
 
         "Then its title stays beside its mark, on two lines, with the first line of its note under it"
@@ -296,7 +296,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
     {
         Phone phone = default!;
 
-        "Given the app open on a phone with a title of two lines and 'Reading' after the tutorial"
+        "Given the app open on a phone with a title cut to two lines and 'Reading' after the tutorial"
             .x(async () =>
             {
                 phone = await Phone.OpenAsync(browser);
@@ -318,7 +318,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
     {
         Phone phone = default!;
 
-        "Given the app open on a phone with a title of two lines and 'Reading' after the tutorial"
+        "Given the app open on a phone with a title cut to two lines and 'Reading' after the tutorial"
             .x(async () =>
             {
                 phone = await Phone.OpenAsync(browser);
