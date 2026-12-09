@@ -22,6 +22,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Focus: the hint and the message with Undo** (found building "Notes: Focus with its note", 2026-12-07; D-155): the hint
   "↵ new thought inside" while a `## ` line is typed, and the message with Undo after it became a thought; the message
   is the app's first, so it waits for the sketch of "Notes: `##` moves the rest into the note" (D-78, D-99, D-160).
+- **Focus: after `##`, keep writing in the new item's note** (owner, 2026-12-09; D-155): when a `## ` line in Focus's
+  note becomes a new item, the caret moves into that new item's note, so the user goes on writing its details without
+  a tap.
 - **Focus: German texts** (found building "Notes: Focus with its note", 2026-12-07): the owner checks the German texts
   of the item menu, Focus and the paste question (D-161); the item menu's name is decided ("Aktionen", card B of
   `docs/reviews/2026-12-07-focus-with-note.md`).
