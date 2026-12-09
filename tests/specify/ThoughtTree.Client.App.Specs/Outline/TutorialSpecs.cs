@@ -34,6 +34,18 @@ public sealed class TutorialSpecs
     }
 
     [Scenario]
+    public void A_note_line_away_from_the_level_of_its_item_fails_the_tutorial()
+    {
+        Exception? failure = null;
+
+        "When the app starts for the first time with a tutorial whose note line sits one level below the line 'Try it'"
+            .x(() => failure = Record.Exception(() => Device.FirstStart("Welcome", "  Try it", "    > First line")));
+
+        "Then the tutorial fails to load instead of showing the note line as an item"
+            .x(() => failure.ShouldBeOfType<FormatException>());
+    }
+
+    [Scenario]
     public void D_42_D_197_A_tutorial_item_with_a_note_shows_the_note_s_first_line_under_it()
     {
         Device device = default!;
