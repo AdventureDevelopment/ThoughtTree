@@ -17,7 +17,7 @@
     },
     {
       "source": "NotoSansMath-Regular.ttf",
-      "output": "src/ThoughtTree.Client/wwwroot/fonts/symbols-regular.woff2",
+      "output": "src/ThoughtTree.Client/wwwroot/fonts/noto-sans-math-regular.woff2",
       "axes": {},
       "ranges": [],
       "text": "⋯"
