@@ -370,35 +370,36 @@ Scope and method: see the last line of "How the review ran". Line numbers are th
 - Why: AGENTS.md section 4a. Known kind (see overlap table).
 - Fix: `ClosingTheCaptureSheetSpecs` and a `ClosingTheCaptureSheetScreenSpecs`; the moves to `MovingSpecs` and `IndentingSpecs`; Backspace with the other Backspace scenarios.
 - Effort: S. Protected: yes.
-- Status: Not started: specs and spec helpers on `main` (ADR-035); waits for the owner's own confirmation with card C.
+- Status: Not started: specs on `main`, confirmed with card C on 2026-12-09; open for this branch.
 
 **53-S2 · `CapturingSpecs.cs:37, 52, 145`, `PlacingAroundTheInboxSpecs.cs:18, 33, 48, 63`, `CapturingScreenSpecs.cs:43-90`**
 - What: When steps chain commands ("captures 'New' and closes the sheet", "moves the line up and is done"); the UI scenario at 43 opens, types and closes with a Then after each, and its title joins three behaviours with "and".
 - Why: one behaviour per scenario; the UI path exception covers one path, not separate commands (owner, 2026-12-08). Known kind (see overlap table).
 - Fix: Given steps reach the state, the When does one thing; split the UI scenario into open, capture and close.
 - Effort: M. Protected: yes.
-- Status: Not started: specs and spec helpers on `main` (ADR-035); waits for the owner's own confirmation with card C.
+- Status: Not started: specs on `main`, confirmed with card C on 2026-12-09; open for this branch.
 
 **53-S3 · 71 expected outlines in 20 files of `Client.App.Specs` end in `\n- Inbox`**
 - What: #53 changed every outline assertion on `main` to end with the inbox line; `Texts.TutorialFollowedBy` adds it for the UI specs.
 - Why: each future spec repeats it, and a change of the inbox's title or place edits all of them. Decision: card C.
 - Fix: after card C.
 - Effort: M. Protected: yes.
-- Status: Not started: specs and spec helpers on `main` (ADR-035); waits for the owner's own confirmation with card C.
+- Status: Done with card C: `Device.Outline` without the inbox, `Device.OutlineWithInbox` for the inbox specs; the other expected outlines lost their `
+- Inbox`.
 
 **53-S4 · `CapturingSpecs.cs:30, 45, 60, 105`, `CapturingScreenSpecs.cs:43, 92, 161`, `Support/PhoneCapture.cs` (`ShouldShowCapturedThoughtsAsync`)**
 - What: names say "thought" where they describe ("A_captured_thought_goes_first_inside_the_inbox").
 - Why: ADR-063. Known kind (T2 above).
 - Fix: "item".
 - Effort: S. Protected: yes.
-- Status: Not started: specs and spec helpers on `main` (ADR-035); waits for the owner's own confirmation with card C.
+- Status: Not started: specs on `main`, confirmed with card C on 2026-12-09; open for this branch.
 
 **53-S5 · `Client.Specs/Support/PhoneCapture.cs:30, 47, 57`**
 - What: assertions named `CapturedLineShouldShowTheOutlinesMarkAsync`, `MessageShouldSitAtTheTopAsync`, `CaptureButtonShouldFloatAtTheThumbsCornerAboveAsync` next to `ShouldShow…Async`; missing boxes and viewports throw `InvalidOperationException`.
 - Why: two naming patterns for one kind of helper. Known kind (see overlap table).
 - Fix: `ShouldShowTheOutlinesMarkOnTheCapturedLineAsync`, `ShouldShowTheMessageAtTheTopAsync`, `ShouldFloatTheCaptureButtonAtTheThumbsCornerAboveAsync`; `ShouldNotBeNull` for the boxes.
 - Effort: S. Protected: yes.
-- Status: Not started: specs and spec helpers on `main` (ADR-035); waits for the owner's own confirmation with card C.
+- Status: Not started: specs on `main`, confirmed with card C on 2026-12-09; open for this branch.
 
 **53-S6 · `Client.Specs/Support/OutlinePageScripts.cs` (`MessageTimeOf`), `Phone.cs` (`OpenWithMessageTimeAsync`), `EveryLook.cs` (`OpenWithMessageTimeAsync`, `SaveScreenshotsWithRunningAnimationsAsync`)**
 - What: an init script that sets the token `--message-time` by its literal name sits among the page scripts; opening with a message time is a second `Open…` path in two helpers.
@@ -412,14 +413,14 @@ Scope and method: see the last line of "How the review ran". Line numbers are th
 - Why: a filter by class name runs both; "looked up" names a mechanism, not a behaviour (AGENTS.md section 4a: domain language).
 - Fix: with 53-S1 the application class goes; the Domain steps "When an item is added at the end of the top level", "When an item is added below the inbox".
 - Effort: S. Protected: yes.
-- Status: Not started: specs and spec helpers on `main` (ADR-035); waits for the owner's own confirmation with card C.
+- Status: Not started: specs on `main`, confirmed with card C on 2026-12-09; open for this branch.
 
 **53-S8 · `Client.App.Specs/Support/DeviceCapture.cs:14, 20-25`**
 - What: `CapturedMarkOf` and `LeaveTheCaptureLine` both start from `this.screen.Capture?.Lines ?? []`, and a missing sheet ends in `Single` throwing "Sequence contains no elements".
 - Why: a spec that fails because the sheet did not open reports a LINQ error.
 - Fix: one private `CaptureLines()` that fails with "The capture sheet is not open."
 - Effort: S. Protected: yes.
-- Status: Not started: specs and spec helpers on `main` (ADR-035); waits for the owner's own confirmation with card C.
+- Status: Not started: specs on `main`, confirmed with card C on 2026-12-09; open for this branch.
 
 **53-S9 · `tests/secure/ThoughtTree.Domain.Properties/Outline/InboxProperties.cs:33, 47`**
 - What: `D_68_…` in property names; D-68 is the inbox decision, ADR-066 the rule the properties secure (`[Trait("ADR", "ADR-066")]` is present).
@@ -433,7 +434,7 @@ Scope and method: see the last line of "How the review ran". Line numbers are th
 - Why: two sources for one title; harmless, but the reader of an application spec cannot tell that "Inbox" is the app's text.
 - Fix: a constant `ExampleTitles.Inbox` (or the resource read through `tests/support`) for both.
 - Effort: S. Protected: yes.
-- Status: Not started: specs and spec helpers on `main` (ADR-035); waits for the owner's own confirmation with card C.
+- Status: Done in part with card C: the application specs' inbox title is one constant `InboxTitle` in `Device`; the UI specs keep reading it from the resource.
 
 ### Overlap with earlier reviews (#53)
 
@@ -452,7 +453,9 @@ New kinds: 53-D3 (an architecture rule against two methods in `src/ThoughtTree.D
 
 **Card C: the inbox line in every outline assertion (53-S3)**
 
-Not carried out: the owner's direction of 2026-12-09 came through the coordinator, and the permission check refused the spec changes on it; it waits for the owner's own confirmation. A design within that direction, for the owner to confirm: the device keeps the inbox that ADR-066 creates; `Device.Outline` renders the outline without the top-level inbox, `Device.OutlineWithInbox` all of it for the specs about the inbox; every other expected outline drops its `\n- Inbox`.
+Decision (owner, 2026-12-09, confirmed in the worker session): "There will more things come that hit the tree, like tags and templates. I'd like to only check for the affected parts of the tree when writing specs", "or maybe build a tree that only contains the needed nodes for the feature being build". A spec sets up and asserts only what its feature needs; the inbox, and later tags and templates, shows only in the specs about it; the rule is in AGENTS.md section 4a.
+
+Design, carried out in the commit "spec: outline assertions show only the part of the tree their feature needs": the device keeps the inbox that ADR-066 creates; `Device.Outline` renders the outline without the top-level inbox, `Device.OutlineWithInbox` all of it for the specs about the inbox; every other expected outline dropped its `\n- Inbox`. The UI specs already add the inbox line in one helper (`Texts.TutorialFollowedBy`), so no UI string repeats it; that helper follows the rule when the next UI spec needs a tree without it.
 
 ADR-066 creates the inbox with every tree, so since #53 the application specs' device starts with one, and 71 expected outlines in 20 files end in `\n- Inbox`; the owner approved that change of specs on `main` in #53.
 
