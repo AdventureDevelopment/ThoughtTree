@@ -16,7 +16,7 @@ public sealed class StartingWithTheInboxSpecs
             .x(() => device = Device.FirstStart("Welcome", "Ready"));
 
         "Then the inbox stands last at the top level, after the tutorial"
-            .x(() => device.Outline.ShouldBe("- Welcome\n- Ready\n- Inbox"));
+            .x(() => device.OutlineWithInbox.ShouldBe("- Welcome\n- Ready\n- Inbox"));
     }
 
     [Scenario]

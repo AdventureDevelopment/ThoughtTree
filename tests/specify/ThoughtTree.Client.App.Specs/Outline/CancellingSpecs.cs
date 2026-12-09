@@ -21,7 +21,7 @@ public sealed class CancellingSpecs
             .x(() => device.MoveUp().Indent().Type("Trips").Cancel());
 
         "Then 'Travel' stands last at the top level again, with its title"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n- Reading\n- Travel\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n- Reading\n- Travel"));
     }
 
     [Scenario]
@@ -36,7 +36,7 @@ public sealed class CancellingSpecs
             .x(() => device.Backspace().Cancel());
 
         "Then 'Draft' is nested under 'Ideas' again, with its title"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft"));
     }
 
     [Scenario]
@@ -51,6 +51,6 @@ public sealed class CancellingSpecs
             .x(() => device.MoveUp().Type("Travel").Cancel());
 
         "Then the tree is as it was"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Reading\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- Reading"));
     }
 }

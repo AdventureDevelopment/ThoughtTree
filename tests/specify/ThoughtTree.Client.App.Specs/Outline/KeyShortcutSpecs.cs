@@ -20,7 +20,7 @@ public sealed class KeyShortcutSpecs
             .x(() => device.Type(" "));
 
         "Then the empty line is nested under 'Ideas' and still being edited"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - |\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - |"));
     }
 
     [Scenario]
@@ -35,7 +35,7 @@ public sealed class KeyShortcutSpecs
             .x(() => device.Type("Big "));
 
         "Then the line stays at its level with the space in its title"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Big |\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- Big |"));
     }
 
     [Scenario]
@@ -50,7 +50,7 @@ public sealed class KeyShortcutSpecs
             .x(() => device.Backspace());
 
         "Then the empty line stands at the top level between 'Ideas' and 'Reading'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n- |\n- Reading\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n- |\n- Reading"));
     }
 
     [Scenario]
@@ -67,7 +67,7 @@ public sealed class KeyShortcutSpecs
         "Then the empty line is gone and 'Ideas' is selected"
             .x(() =>
             {
-                device.Outline.ShouldBe("- Ideas\n- Inbox");
+                device.Outline.ShouldBe("- Ideas");
                 device.Selected.ShouldBe("Ideas");
             });
     }
@@ -84,7 +84,7 @@ public sealed class KeyShortcutSpecs
             .x(() => device.Backspace());
 
         "Then 'Draft' stays nested under 'Ideas'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft|\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft|"));
     }
 
     [Scenario]
@@ -99,6 +99,6 @@ public sealed class KeyShortcutSpecs
             .x(() => device.Backspace().Type("Draft").Done());
 
         "Then 'Draft' stands at the top level after 'Ideas'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Draft\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- Draft"));
     }
 }

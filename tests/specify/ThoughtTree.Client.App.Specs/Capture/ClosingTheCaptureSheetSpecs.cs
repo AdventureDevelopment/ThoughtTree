@@ -24,7 +24,7 @@ public sealed class ClosingTheCaptureSheetSpecs
             .x(() => device.CaptureSheet.ShouldBeNull());
 
         "And 'Call Anna' is in the inbox"
-            .x(() => device.Outline.ShouldBe("- Inbox\n  - Call Anna"));
+            .x(() => device.OutlineWithInbox.ShouldBe("- Inbox\n  - Call Anna"));
     }
 
     [Scenario]
@@ -39,7 +39,7 @@ public sealed class ClosingTheCaptureSheetSpecs
             .x(() => device.Cancel());
 
         "Then 'Call Anna' is in the inbox and the sheet is closed"
-            .x(() => (device.Outline, device.CaptureSheet).ShouldBe(("- Inbox\n  - Call Anna", (string?)null)));
+            .x(() => (device.OutlineWithInbox, device.CaptureSheet).ShouldBe(("- Inbox\n  - Call Anna", (string?)null)));
     }
 
     [Scenario]
@@ -54,7 +54,7 @@ public sealed class ClosingTheCaptureSheetSpecs
             .x(() => device.Done());
 
         "Then 'Call Anna' is in the inbox and the sheet is closed"
-            .x(() => (device.Outline, device.CaptureSheet).ShouldBe(("- Inbox\n  - Call Anna", (string?)null)));
+            .x(() => (device.OutlineWithInbox, device.CaptureSheet).ShouldBe(("- Inbox\n  - Call Anna", (string?)null)));
     }
 
     [Scenario]
@@ -69,7 +69,7 @@ public sealed class ClosingTheCaptureSheetSpecs
             .x(() => device.LeaveTheCaptureLine());
 
         "Then 'Call Anna' is in the inbox and the sheet is closed"
-            .x(() => (device.Outline, device.CaptureSheet).ShouldBe(("- Inbox\n  - Call Anna", (string?)null)));
+            .x(() => (device.OutlineWithInbox, device.CaptureSheet).ShouldBe(("- Inbox\n  - Call Anna", (string?)null)));
     }
 
     [Scenario]

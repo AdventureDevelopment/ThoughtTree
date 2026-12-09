@@ -23,7 +23,7 @@ public sealed class ExpandingSpecs
         "Then 'Draft' shows again inside the expanded 'Ideas'"
             .x(() =>
             {
-                device.Outline.ShouldBe("- Ideas\n  - Draft\n- Reading\n- Inbox");
+                device.Outline.ShouldBe("- Ideas\n  - Draft\n- Reading");
                 device.MarkOf("Ideas").ShouldBe(Mark.Expanded);
             });
     }
@@ -42,7 +42,7 @@ public sealed class ExpandingSpecs
         "Then 'Draft' shows, still collapsed"
             .x(() =>
             {
-                device.Outline.ShouldBe("- Ideas\n  - Draft\n- Inbox");
+                device.Outline.ShouldBe("- Ideas\n  - Draft");
                 device.MarkOf("Draft").ShouldBe(Mark.Collapsed);
             });
     }
@@ -59,6 +59,6 @@ public sealed class ExpandingSpecs
             .x(() => device.ExpandAll());
 
         "Then every item shows"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n    - Notes\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n    - Notes"));
     }
 }

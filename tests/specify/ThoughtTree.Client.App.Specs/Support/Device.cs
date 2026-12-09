@@ -6,6 +6,8 @@ namespace ThoughtTree.Client.App.Specs.Support;
 
 public sealed partial class Device
 {
+    private static readonly TitleText InboxTitle = new("Inbox");
+
     private readonly OutlineScreen screen;
 
     public Device()
@@ -15,10 +17,12 @@ public sealed partial class Device
 
     private Device(TutorialTree tutorial)
     {
-        this.screen = new OutlineScreen(new StoppedClock(), new CountingIds(), new TreeStart(tutorial, new TitleText("Inbox")));
+        this.screen = new OutlineScreen(new StoppedClock(), new CountingIds(), new TreeStart(tutorial, InboxTitle));
     }
 
-    public string Outline => OutlineText.Of(Lines(this.screen.Nodes, 0));
+    public string Outline => OutlineText.Of(Lines(this.screen.Nodes.Where(node => node.Title != InboxTitle).ToList(), 0));
+
+    public string OutlineWithInbox => OutlineText.Of(Lines(this.screen.Nodes, 0));
 
     public static Device FirstStart(params string[] tutorialLines)
     {

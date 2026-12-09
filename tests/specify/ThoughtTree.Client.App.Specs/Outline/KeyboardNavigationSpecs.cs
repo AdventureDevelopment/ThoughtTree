@@ -96,7 +96,7 @@ public sealed class KeyboardNavigationSpecs
         "Then the title of 'Reading' is being edited and its field holds the focus"
             .x(() =>
             {
-                device.Outline.ShouldBe("- Ideas\n- Reading|\n- Inbox");
+                device.Outline.ShouldBe("- Ideas\n- Reading|");
                 device.Focused.ShouldBe("Reading");
             });
     }
@@ -113,7 +113,7 @@ public sealed class KeyboardNavigationSpecs
             .x(() => device.PressEnter().ReleaseEnter());
 
         "Then the title of 'Reading' is being edited and no new line was added"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Reading|\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- Reading|"));
     }
 
     [Scenario]
@@ -130,7 +130,7 @@ public sealed class KeyboardNavigationSpecs
         "Then no title is being edited and 'Reading' stays selected"
             .x(() =>
             {
-                device.Outline.ShouldBe("- Ideas\n- Reading\n- Inbox");
+                device.Outline.ShouldBe("- Ideas\n- Reading");
                 device.Selected.ShouldBe("Reading");
             });
     }
@@ -190,7 +190,7 @@ public sealed class KeyboardNavigationSpecs
             .x(() => device.TabFromTitleField().Leave("Ideas"));
 
         "Then 'Ideas' is still being edited"
-            .x(() => device.Outline.ShouldBe("- Ideas|\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas|"));
     }
 
     [Scenario]
@@ -207,7 +207,7 @@ public sealed class KeyboardNavigationSpecs
         "Then the item is called 'Thoughts' and holds the focus"
             .x(() =>
             {
-                device.Outline.ShouldBe("- Thoughts\n- Inbox");
+                device.Outline.ShouldBe("- Thoughts");
                 device.Focused.ShouldBe("Thoughts");
             });
     }
@@ -226,7 +226,7 @@ public sealed class KeyboardNavigationSpecs
         "Then the item is called 'Thoughts', is selected and holds the focus"
             .x(() =>
             {
-                device.Outline.ShouldBe("- Thoughts\n- Inbox");
+                device.Outline.ShouldBe("- Thoughts");
                 device.Selected.ShouldBe("Thoughts");
                 device.Focused.ShouldBe("Thoughts");
             });
@@ -246,7 +246,7 @@ public sealed class KeyboardNavigationSpecs
         "Then the item is called 'Thoughts' and holds the focus"
             .x(() =>
             {
-                device.Outline.ShouldBe("- Thoughts\n- Inbox");
+                device.Outline.ShouldBe("- Thoughts");
                 device.Focused.ShouldBe("Thoughts");
             });
     }
@@ -265,7 +265,7 @@ public sealed class KeyboardNavigationSpecs
         "Then 'Ideas' is collapsed and stays selected"
             .x(() =>
             {
-                device.Outline.ShouldBe("- Ideas\n- Inbox");
+                device.Outline.ShouldBe("- Ideas");
                 device.Selected.ShouldBe("Ideas");
             });
     }
@@ -284,7 +284,7 @@ public sealed class KeyboardNavigationSpecs
         "Then 'Ideas' is expanded and stays selected"
             .x(() =>
             {
-                device.Outline.ShouldBe("- Ideas\n  - Draft\n- Inbox");
+                device.Outline.ShouldBe("- Ideas\n  - Draft");
                 device.Selected.ShouldBe("Ideas");
             });
     }

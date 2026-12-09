@@ -20,7 +20,7 @@ public sealed class AddingItemsSpecs
             .x(() => device.AddHere().Type("Travel").Done());
 
         "Then 'Travel' is the last item of the tree"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Reading\n- Travel\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- Reading\n- Travel"));
     }
 
     [Scenario]
@@ -35,7 +35,7 @@ public sealed class AddingItemsSpecs
             .x(() => device.AddHere().Type("Travel").Done());
 
         "Then 'Travel' stands between 'Ideas' and 'Reading'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Travel\n- Reading\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- Travel\n- Reading"));
     }
 
     [Scenario]
@@ -50,7 +50,7 @@ public sealed class AddingItemsSpecs
             .x(() => device.AddHere().Type("Sketch").Done());
 
         "Then 'Sketch' is the first child of 'Ideas'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Sketch\n  - Draft\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Sketch\n  - Draft"));
     }
 
     [Scenario]
@@ -65,7 +65,7 @@ public sealed class AddingItemsSpecs
             .x(() => device.Type("Ide\nas"));
 
         "Then 'Ideas' keeps its title without the break and an empty new line is being edited below it"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- |\n- Reading\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- |\n- Reading"));
     }
 
     [Scenario]
@@ -80,7 +80,7 @@ public sealed class AddingItemsSpecs
             .x(() => device.Enter());
 
         "Then an empty new line is being edited below 'Draft' at its level"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n  - |\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n  - |"));
     }
 
     [Scenario]
@@ -97,7 +97,7 @@ public sealed class AddingItemsSpecs
         "Then the empty new line below 'Ideas' is being edited and no other line is selected"
             .x(() =>
             {
-                device.Outline.ShouldBe("- Ideas\n- |\n- Reading\n- Inbox");
+                device.Outline.ShouldBe("- Ideas\n- |\n- Reading");
                 device.Selected.ShouldBeNull();
             });
     }
@@ -114,7 +114,7 @@ public sealed class AddingItemsSpecs
             .x(() => device.AddHere().Done());
 
         "Then the tree shows only 'Ideas'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas"));
     }
 
     [Scenario]
@@ -129,7 +129,7 @@ public sealed class AddingItemsSpecs
             .x(() => device.AddHere().Type("Travel").Cancel());
 
         "Then the tree shows only 'Ideas'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas"));
     }
 
     [Scenario]
@@ -144,7 +144,7 @@ public sealed class AddingItemsSpecs
             .x(() => device.AddHere().Type("Travel").Done());
 
         "Then 'Travel' stands between 'Ideas' and 'Reading', and 'Ideas' stays collapsed"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Travel\n- Reading\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n- Travel\n- Reading"));
     }
 
     [Scenario]
@@ -159,7 +159,7 @@ public sealed class AddingItemsSpecs
             .x(() => device.AddHere().Type("Sketch").Done());
 
         "Then 'Sketch' is the child of 'Ideas' after 'Draft'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n  - Sketch\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n  - Sketch"));
     }
 
     [Scenario]
@@ -171,6 +171,6 @@ public sealed class AddingItemsSpecs
             .x(() => device.AddHere().Type("Ideas").Done());
 
         "Then 'Ideas' is the only item of the tree"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas"));
     }
 }

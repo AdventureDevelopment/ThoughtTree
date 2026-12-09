@@ -19,7 +19,7 @@ public sealed class PlacingAroundTheInboxSpecs
             .x(() => device.AddHere().Type("New").Done());
 
         "Then 'New' is the first item inside the inbox"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Inbox\n  - New\n  - Old"));
+            .x(() => device.OutlineWithInbox.ShouldBe("- Ideas\n- Inbox\n  - New\n  - Old"));
     }
 
     [Scenario]
@@ -34,7 +34,7 @@ public sealed class PlacingAroundTheInboxSpecs
             .x(() => device.MoveUp().Done());
 
         "Then the inbox still stands last"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Inbox"));
+            .x(() => device.OutlineWithInbox.ShouldBe("- Ideas\n- Inbox"));
     }
 
     [Scenario]
@@ -49,7 +49,7 @@ public sealed class PlacingAroundTheInboxSpecs
             .x(() => device.Indent().Done());
 
         "Then the inbox still stands last at the top level"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Inbox"));
+            .x(() => device.OutlineWithInbox.ShouldBe("- Ideas\n- Inbox"));
     }
 
     [Scenario]
@@ -64,6 +64,6 @@ public sealed class PlacingAroundTheInboxSpecs
             .x(() => device.MoveDown().Done());
 
         "Then 'Ideas' still stands above the inbox"
-            .x(() => device.Outline.ShouldBe("- Ideas\n- Inbox"));
+            .x(() => device.OutlineWithInbox.ShouldBe("- Ideas\n- Inbox"));
     }
 }

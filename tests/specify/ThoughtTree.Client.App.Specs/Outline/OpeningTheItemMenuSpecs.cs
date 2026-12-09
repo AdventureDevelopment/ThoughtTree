@@ -52,7 +52,7 @@ public sealed class OpeningTheItemMenuSpecs
         "Then 'Ideas and plans' is saved and selected, with the item menu open"
             .x(() =>
             {
-                device.Outline.ShouldBe("- Ideas and plans\n- Reading\n- Inbox");
+                device.Outline.ShouldBe("- Ideas and plans\n- Reading");
                 device.Selected.ShouldBe("Ideas and plans");
                 device.ItemMenu.ShouldBe(ItemMenu.Open);
             });
@@ -72,7 +72,7 @@ public sealed class OpeningTheItemMenuSpecs
         "Then 'Travel' is saved and selected, with the item menu open"
             .x(() =>
             {
-                device.Outline.ShouldBe("- Ideas\n- Travel\n- Inbox");
+                device.Outline.ShouldBe("- Ideas\n- Travel");
                 device.Selected.ShouldBe("Travel");
                 device.ItemMenu.ShouldBe(ItemMenu.Open);
             });

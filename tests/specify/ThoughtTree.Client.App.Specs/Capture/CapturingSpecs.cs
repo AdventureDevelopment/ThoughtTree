@@ -38,7 +38,7 @@ public sealed class CapturingSpecs
             .x(() => device.Capture().Type("New").CloseCapture());
 
         "Then 'New' is the first item inside the inbox"
-            .x(() => device.Outline.ShouldBe("- Inbox\n  - New\n  - Old"));
+            .x(() => device.OutlineWithInbox.ShouldBe("- Inbox\n  - New\n  - Old"));
     }
 
     [Scenario]
@@ -131,7 +131,7 @@ public sealed class CapturingSpecs
             .x(() => device.Capture());
 
         "Then the outline shows the new title, saved"
-            .x(() => device.Outline.ShouldBe("- Ideas for the trip\n- Inbox"));
+            .x(() => device.OutlineWithInbox.ShouldBe("- Ideas for the trip\n- Inbox"));
     }
 
     [Scenario]
@@ -146,6 +146,6 @@ public sealed class CapturingSpecs
             .x(() => device.Type("Call Anna").CloseCapture());
 
         "Then 'Ideas' is being edited again"
-            .x(() => device.Outline.ShouldBe("- Ideas|\n- Inbox\n  - Call Anna"));
+            .x(() => device.OutlineWithInbox.ShouldBe("- Ideas|\n- Inbox\n  - Call Anna"));
     }
 }
