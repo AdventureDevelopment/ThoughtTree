@@ -53,6 +53,9 @@ public static class Projection
             case ItemRestored restored:
                 builder.SetItem(builder[restored.ItemId].AsLive());
                 break;
+            case TreeInboxSet inboxSet:
+                builder.MarkInbox(inboxSet.ItemId);
+                break;
             default:
                 builder.AddAnomaly(AnomalyKind.UnknownEventType, treeEvent, null);
                 break;

@@ -10,6 +10,8 @@ namespace ThoughtTree.Client.Specs.Outline;
 [Collection(SharedBrowser.Name)]
 public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
 {
+    private const string TryItWithANote = TutorialTitles.TryIt;
+
     [Scenario]
     public void D_46_D_69_The_outline_with_the_tutorial_is_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
     {
@@ -204,5 +206,24 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
 
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("outline-marks"));
+    }
+
+    [Scenario]
+    public void D_42_D_197_The_first_line_of_a_note_under_its_item_is_saved_as_screenshots_on_phone_and_tablet_in_light_and_dark()
+    {
+        EveryLook screens = default!;
+
+        "Given the app open on phone and tablet, in light and dark, with the tutorial"
+            .x(async () => screens = await EveryLook.OpenAsync(browser))
+            .Teardown(async () => await screens.CloseAsync());
+
+        "When the user selects the try-it item of 'Notes and Focus'"
+            .x(async () => await screens.DoAsync(phone => phone.SelectAsync(TryItWithANote)));
+
+        "Then it shows the first line of its note under it, ending in an ellipsis"
+            .x(async () => await screens.DoAsync(phone => phone.ShouldShowNoteUnderAsync(TryItWithANote, TutorialTitles.TryItsNoteFirstLine)));
+
+        "And each screen is saved as a screenshot"
+            .x(async () => await screens.SaveScreenshotsAsync("outline-note-line"));
     }
 }

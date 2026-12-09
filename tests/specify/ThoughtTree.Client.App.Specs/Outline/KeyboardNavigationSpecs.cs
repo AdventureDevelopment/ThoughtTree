@@ -74,11 +74,11 @@ public sealed class KeyboardNavigationSpecs
                 device.End();
             });
 
-        "Then the first was 'Ideas' and 'Reading' is selected"
+        "Then the first was 'Ideas' and the inbox, the last line, is selected"
             .x(() =>
             {
                 first.ShouldBe("Ideas");
-                device.Selected.ShouldBe("Reading");
+                device.Selected.ShouldBe("Inbox");
             });
     }
 

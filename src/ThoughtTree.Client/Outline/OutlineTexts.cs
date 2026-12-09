@@ -51,4 +51,16 @@ public sealed class OutlineTexts
     public const string TurnHeadingsIntoThoughts = nameof(TurnHeadingsIntoThoughts);
 
     public const string KeepAsOneNote = nameof(KeepAsOneNote);
+
+    public const string Inbox = nameof(Inbox);
+
+    public const string Capture = nameof(Capture);
+
+    public const string CloseCapture = nameof(CloseCapture);
+
+    public const string CaptureTarget = nameof(CaptureTarget);
+
+    public const string CapturedOne = nameof(CapturedOne);
+
+    public const string CapturedMany = nameof(CapturedMany);
 }

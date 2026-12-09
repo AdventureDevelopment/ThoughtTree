@@ -16,6 +16,8 @@ public readonly record struct TreeName
 
     public string Text => this.text ?? "";
 
+    public bool IsEmpty() => this.Text.Length == 0;
+
     public override string ToString() => this.Text;
 
     internal static TreeName From(Title title) => new(title.Text);

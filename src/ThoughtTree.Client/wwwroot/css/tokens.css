@@ -34,6 +34,8 @@
     --mark-column: 1.5rem;
     --mark-gap: 0.25rem;
     --indent-step: calc((var(--mark-column) + var(--mark-size)) / 2 + var(--mark-gap));
+    --title-start: calc(var(--mark-column) + var(--mark-gap));
+    --first-line-middle: calc(var(--node-height) / 2);
     --node-padding-block: 0.25rem;
     --node-padding-end: 0.75rem;
     --indent-none: 0rem;
@@ -49,6 +51,10 @@
     --layer-menu: 1;
     --layer-sheet: 2;
     --line-height-note: 1.5;
+    --capture-button-size: 3.5rem;
+    --floating-shadow: 0 0.1875rem 0.625rem rgb(42 37 32 / 0.3);
+    --sheet-max-height: 50dvh;
+    --message-time: 4s;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -66,5 +72,6 @@
         --accent-text: #ecb985;
         --selection: #3b2e1e;
         --scrim: rgb(0 0 0 / 0.5);
+        --floating-shadow: 0 0.1875rem 0.625rem rgb(0 0 0 / 0.5);
     }
 }

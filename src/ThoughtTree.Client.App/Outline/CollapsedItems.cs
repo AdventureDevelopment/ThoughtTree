@@ -23,4 +23,13 @@ internal sealed record CollapsedItems
     public Expansion ExpansionOf(ItemId item) => this.items.Contains(item) ? Expansion.Collapsed : Expansion.Expanded;
 
     public Mark MarkOf(Tree tree, ItemId item) => Marks.Of(new ItemCount(tree.ChildrenOf(item).Count), this.ExpansionOf(item));
+
+    public IEnumerable<ItemId> ShownUnder(Tree tree, ItemId? parent) =>
+        tree.ChildrenOf(parent).SelectMany(child => this.ShownChildrenOf(tree, child).Prepend(child));
+
+    private IEnumerable<ItemId> ShownChildrenOf(Tree tree, ItemId item) => this.ExpansionOf(item) switch
+    {
+        Expansion.Expanded => this.ShownUnder(tree, item),
+        Expansion.Collapsed => [],
+    };
 }

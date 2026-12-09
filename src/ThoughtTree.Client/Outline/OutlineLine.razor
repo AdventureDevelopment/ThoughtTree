@@ -23,14 +23,11 @@
                 }
                 @if (this.IsSelected)
                 {
-                    <button type="button" class="item-menu-button" data-testid="@TestIds.ItemMenuButton" tabindex="-1" aria-label="@this.Texts[OutlineTexts.ItemMenu]"
-                            aria-haspopup="menu" aria-expanded="@this.AriaItemMenuExpanded" @onmousedown:stopPropagation @onclick="this.OpenItemMenu" @onclick:stopPropagation>
-                        <BarIcon Shape="BarIconShape.More" />
-                    </button>
+                    <ItemMenuButton Menu="this.ItemMenuOfLine" Tap="TapFocus.MovesToButton" OnOpen="this.OpenItemMenu" />
                 }
                 @if (this.ShowsNote)
                 {
-                    <span class="node-note" id="@this.NoteId" data-testid="@TestIds.NodeNote" dir="auto">@this.Node.Note.Text</span>
+                    <span class="@this.NoteClass" id="@this.NoteId" data-testid="@TestIds.NodeNote" dir="auto">@this.Node.Note.Text</span>
                 }
             </FocusKeepingNode>
             @if (this.ShowsItemMenu)
@@ -53,6 +50,7 @@
                               value="@this.Node.Title.Text" @ref="this.titleInput"
                               @oninput="this.OnTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation @onblur="this.Leave"></textarea>
                 </div>
+                <ItemMenuButton Menu="this.ItemMenuOfLine" Tap="TapFocus.StaysInTitle" OnOpen="this.OpenItemMenu" />
             </div>
             break;
     }

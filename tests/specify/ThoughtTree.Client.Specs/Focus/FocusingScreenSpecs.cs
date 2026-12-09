@@ -84,53 +84,43 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_202_Shift_F10_opens_the_item_menu_and_Escape_closes_it()
+    public void D_202_D_201_Focus_starts_the_title_and_the_note_at_the_outline_s_title_edge_with_the_branch_one_level_in()
+    {
+        EveryLook screens = default!;
+
+        "Given the app open on phone and tablet, in light and dark, with 'Ideas' and its child 'Draft' after the tutorial"
+            .x(async () =>
+            {
+                screens = await EveryLook.OpenAsync(browser);
+                await screens.DoAsync(phone => phone.WriteAsync("Ideas", "  Draft"));
+            })
+            .Teardown(async () => await screens.CloseAsync());
+
+        "When the user focuses 'Ideas'"
+            .x(async () => await screens.DoAsync(phone => phone.FocusOnAsync("Ideas")));
+
+        "Then the title and the note start above the mark of 'Draft', so 'Draft' sits one level in under the title as in the outline"
+            .x(async () => await screens.DoAsync(phone => phone.ShouldStartTitleAndNoteAboveTheMarksOfTheBranchAsync()));
+    }
+
+    [Scenario]
+    public void D_202_D_201_Focus_starts_the_title_and_the_note_at_the_outline_s_title_edge_on_a_phone_in_landscape()
     {
         Phone phone = default!;
 
-        "Given the app open on a phone with 'Ideas' after the tutorial and 'Ideas' selected"
+        "Given the app open on a phone in landscape with 'Ideas' and its child 'Draft' after the tutorial"
             .x(async () =>
             {
-                phone = await Phone.OpenAsync(browser);
-                await phone.WriteAsync("Ideas");
-                await phone.SelectAsync("Ideas");
+                phone = await Phone.OpenOnAsync(browser, Devices.NarrowPhoneInLandscape, Locales.English);
+                await phone.WriteAsync("Ideas", "  Draft");
             })
             .Teardown(async () => await phone.CloseAsync());
 
-        "When the user presses Shift+F10"
-            .x(async () => await phone.PressAsync("Shift+F10"));
+        "When the user focuses 'Ideas'"
+            .x(async () => await phone.FocusOnAsync("Ideas"));
 
-        "Then the item menu shows with Focus and its keyboard focus ring"
-            .x(async () =>
-            {
-                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
-                await phone.ShouldShowARingOnTheFocusEntryAsync();
-            });
-
-        "When the user presses Escape"
-            .x(async () => await phone.PressAsync("Escape"));
-
-        "Then the item menu is closed and 'Ideas' has the focus again"
-            .x(async () =>
-            {
-                await phone.ShouldShowItemMenuClosedAsync();
-                await phone.ShouldSelectAndFocusAsync("Ideas");
-            });
-
-        "When the user presses Shift+F10 and Enter"
-            .x(async () =>
-            {
-                await phone.PressAsync("Shift+F10");
-                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
-                await phone.PressAsync("Enter");
-            });
-
-        "Then the page shows 'Ideas' with its note being written"
-            .x(async () =>
-            {
-                await phone.ShouldShowFocusOnAsync("Ideas");
-                await phone.ShouldWriteTheNoteAsync("");
-            });
+        "Then the title and the note start above the mark of 'Draft', so 'Draft' sits one level in under the title as in the outline"
+            .x(async () => await phone.ShouldStartTitleAndNoteAboveTheMarksOfTheBranchAsync());
     }
 
     [Scenario]
@@ -163,7 +153,7 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
     public void D_197_D_202_Focus_on_the_tutorial_s_try_it_line_shows_its_note_ready_to_write()
     {
         Phone phone = default!;
-        const string tryIt = "Try it: select this thought, then ⋯ › Focus";
+        const string tryIt = TutorialTitles.TryIt;
 
         "Given the app open for the first time on a phone set to English"
             .x(async () => phone = await Phone.OpenAsync(browser))
@@ -173,6 +163,23 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.FocusOnAsync(tryIt));
 
         "Then Focus shows its note, ready to write"
-            .x(async () => await phone.ShouldWriteTheNoteAsync("This is the note of this thought.\nWrite on here, or tap ← to go back."));
+            .x(async () => await phone.ShouldWriteTheNoteAsync(
+                "This is the note of this thought.\nWrite on here, or go back:\n- Tap ← at the top left\n- Press Esc, twice while you write\n- Use the back button of your phone or browser"));
+    }
+
+    [Scenario]
+    public void D_202_Alt_Enter_while_editing_a_title_saves_it_and_opens_Focus()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' and 'Reading' after the tutorial, 'Ideas' being edited and ' and plans' typed"
+            .x(async () => phone = await EditedIdeas.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Alt+Enter"
+            .x(async () => await phone.PressAsync("Alt+Enter"));
+
+        "Then Focus shows 'Ideas and plans'"
+            .x(async () => await phone.ShouldShowFocusOnAsync("Ideas and plans"));
     }
 }

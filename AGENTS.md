@@ -127,6 +127,7 @@ public class Device { /* AddItem, Archive, Undo, Tree, Log */ }
 - Assert outcomes the user or the log shows, not how the code gets there; no mocks of Domain internals.
 - No UI test ids in Domain or application specs; they belong only to UI tests: UI specs under `Client.Specs`, component rules under `Client.Rules` and end-to-end tests [architecture.md section 8].
 - Put a scenario in the class named after what its When step does (review 2026-12-05, S2).
+- A spec sets up and asserts only the part of the tree its feature needs; the inbox, and later tags and templates, shows only in the specs about it (owner, 2026-12-09; card C of `docs/reviews/2026-12-09-tutorial-tree-font-and-note-line.md`).
 - A test text format has one renderer, in `tests/support`; a second project reuses it (review 2026-12-05, S6).
 - When you rename a spec helper, read the step texts of every scenario that calls it (review 2026-12-06, S5).
 - Add specs freely; never edit or delete an existing spec (one on `main`) without the owner's approval [ADR-035, ADR-054]. Specs that the same unmerged pull request adds may change until it merges (section 3).

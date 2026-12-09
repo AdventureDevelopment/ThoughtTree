@@ -11,7 +11,8 @@ public sealed record Tree
         ImmutableDictionary<ItemId, ItemId> firstChild,
         ImmutableDictionary<ItemId, ItemId> nextSibling,
         ImmutableDictionary<ItemId, ItemId> previousSibling,
-        ImmutableList<Anomaly> reports)
+        ImmutableList<Anomaly> reports,
+        ItemId? inbox)
     {
         this.Items = items;
         this.FirstTopLevel = firstTopLevel;
@@ -19,6 +20,7 @@ public sealed record Tree
         this.NextSibling = nextSibling;
         this.PreviousSibling = previousSibling;
         this.Reports = reports;
+        this.Inbox = inbox;
     }
 
     public static Tree Empty { get; } = new(
@@ -27,7 +29,8 @@ public sealed record Tree
         ImmutableDictionary<ItemId, ItemId>.Empty,
         ImmutableDictionary<ItemId, ItemId>.Empty,
         ImmutableDictionary<ItemId, ItemId>.Empty,
-        []);
+        [],
+        null);
 
     public IReadOnlyList<Anomaly> Anomalies => this.Reports;
 
@@ -35,7 +38,9 @@ public sealed record Tree
 
     public IReadOnlyList<ItemId> TopLevelOrder => this.ChildrenOf(null);
 
-    public Title Name => this.TopLevelOrder.Select(this.Get).FirstOrDefault(IsLive)?.Title ?? Title.Empty;
+    public Title Name => this.TopLevelOrder.Where(this.IsNotInbox).Select(this.Get).FirstOrDefault(IsLive)?.Title ?? Title.Empty;
+
+    public ItemId? Inbox { get; }
 
     internal ImmutableDictionary<ItemId, Item> Items { get; }
 
@@ -49,7 +54,24 @@ public sealed record Tree
 
     internal ImmutableList<Anomaly> Reports { get; }
 
-    public IReadOnlyList<ItemId> ChildrenOf(ItemId? parent) => this.SiblingsFrom(this.FirstOf(parent));
+    public IReadOnlyList<ItemId> ChildrenOf(ItemId? parent) => this.ChildrenInboxLast(parent);
+
+    public bool IsInbox(ItemId item) => item == this.Inbox;
+
+    public bool IsInside(ItemId item, ItemId ancestor) => item != ancestor && this.IsSameOrDescendant(item, ancestor);
+
+    public bool IsSameOrDescendant(ItemId candidate, ItemId ancestor)
+    {
+        for (ItemId? current = candidate; current is { } id; current = this.ParentOf(id))
+        {
+            if (id == ancestor)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     public Item? Find(ItemId id) => this.Items.GetValueOrDefault(id);
 
@@ -84,11 +106,43 @@ public sealed record Tree
 
     internal TreeBuilder ToBuilder() => new(this);
 
+    internal ItemId? AboveInboxLast(ItemId item)
+    {
+        if (this.ParentOf(item) is null && this.InboxAtTopLevel() is not null)
+        {
+            return Above(this.ChildrenInboxLast(null), item);
+        }
+
+        return this.PreviousSibling.TryGetValue(item, out var above) ? above : null;
+    }
+
+    private static ItemId? Above(List<ItemId> siblings, ItemId item)
+    {
+        var index = siblings.IndexOf(item);
+        return index > 0 ? siblings[index - 1] : null;
+    }
+
     private static bool IsLive(Item item) => item.Lifecycle switch
     {
         Lifecycle.Live => true,
         Lifecycle.Archived => false,
     };
+
+    private List<ItemId> ChildrenInboxLast(ItemId? parent)
+    {
+        var children = this.SiblingsFrom(this.FirstOf(parent));
+        if (parent is null && this.InboxAtTopLevel() is { } inbox)
+        {
+            children.Remove(inbox);
+            children.Add(inbox);
+        }
+
+        return children;
+    }
+
+    private bool IsNotInbox(ItemId item) => !this.IsInbox(item);
+
+    private ItemId? InboxAtTopLevel() => this.Inbox is { } inbox && this.Find(inbox) is { Parent: null } ? inbox : null;
 
     private ItemId? NextOf(ItemId id) => this.NextSibling.TryGetValue(id, out var next) ? next : null;
 

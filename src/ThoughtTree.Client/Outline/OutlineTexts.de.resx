@@ -49,4 +49,10 @@
   <data name="KeepAsOneNote" xml:space="preserve">
     <value>Als eine Notiz behalten</value>
   </data>
+  <data name="Inbox" xml:space="preserve"><value>📥 Eingang</value></data>
+  <data name="Capture" xml:space="preserve"><value>Festhalten</value></data>
+  <data name="CloseCapture" xml:space="preserve"><value>Schließen</value></data>
+  <data name="CaptureTarget" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="CapturedOne" xml:space="preserve"><value>1 Gedanke in „{0}“ festgehalten</value></data>
+  <data name="CapturedMany" xml:space="preserve"><value>{0} Gedanken in „{1}“ festgehalten</value></data>
 </root>

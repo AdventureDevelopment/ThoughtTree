@@ -1,0 +1,13 @@
+@switch (this.Tap)
+{
+    case TapFocus.MovesToButton:
+        <button type="button" @attributes="this.Attributes" @onmousedown:stopPropagation @onclick="this.OnOpen" @onclick:stopPropagation>
+            <BarIcon Shape="BarIconShape.More" />
+        </button>
+        break;
+    case TapFocus.StaysInTitle:
+        <FocusKeepingButton @attributes="this.Attributes" OnClick="this.OnOpen">
+            <BarIcon Shape="BarIconShape.More" />
+        </FocusKeepingButton>
+        break;
+}

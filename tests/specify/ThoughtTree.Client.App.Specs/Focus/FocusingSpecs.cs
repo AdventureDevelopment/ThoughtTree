@@ -71,4 +71,19 @@ public sealed class FocusingSpecs
         "Then the note shows both lines"
             .x(() => device.Note.ShouldBe("First line\nSecond line"));
     }
+
+    [Scenario]
+    public void D_202_Choosing_Focus_while_editing_a_title_saves_it_and_focuses_its_item()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' and 'Reading', with 'Ideas' being edited to 'Ideas and plans'"
+            .x(() => device.Write("Ideas", "Reading").Edit("Ideas").Type("Ideas and plans"));
+
+        "When the user chooses Focus"
+            .x(() => device.ChooseFocusAt(ScrollOffset.Top));
+
+        "Then Focus shows 'Ideas and plans'"
+            .x(() => device.FocusTitle.ShouldBe("Ideas and plans"));
+    }
 }

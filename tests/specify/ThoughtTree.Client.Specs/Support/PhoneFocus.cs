@@ -36,6 +36,28 @@ public sealed partial class Phone
 
     public async Task ShouldShowNoteUnderAsync(string title, string note) => await Assertions.Expect(this.NoteUnder(title)).ToHaveTextAsync(note);
 
+    public async Task ShouldShowNoteOnOneLineCutWithEllipsisUnderAsync(string title, string text)
+    {
+        await this.ShouldShowNoteUnderAsync(title, text);
+        var note = await this.NoteUnder(title).EvaluateAsync<NoteLine>(OutlinePageScripts.LineOfNote);
+        note.ShouldBe(new NoteLine { Lines = 1, IsCutWithEllipsis = true });
+    }
+
+    public async Task ShouldShowTitleBesideItsMarkAndTheNoteUnderItAsync(string title)
+    {
+        var ids = new { dot = TestIds.MarkDot, arrow = TestIds.MarkArrow, title = TestIds.ItemTitle, note = TestIds.NodeNote };
+        var parts = await this.OwnNode(title).EvaluateAsync<NodeWithNote>(OutlinePageScripts.PartsOfNodeWithNote, ids);
+        parts.ShouldBe(new NodeWithNote { IsTitleBesideMark = true, IsNoteUnderTitle = true });
+    }
+
+    public async Task ShouldStartTitleAndNoteAboveTheMarksOfTheBranchAsync()
+    {
+        var ids = new { title = TestIds.FocusTitle, note = TestIds.Note, branch = TestIds.Branch, mark = TestIds.Mark };
+        var starts = await this.page.EvaluateAsync<StartsOfFocus>(OutlinePageScripts.StartsOfFocus, ids);
+        starts.TitleStart.ShouldBe(starts.BranchMarkStart, WholePixel);
+        starts.NoteStart.ShouldBe(starts.BranchMarkStart, WholePixel);
+    }
+
     public async Task GoBackInTheBrowserAsync() => await this.page.GoBackAsync();
 
     public async Task PasteAsync(string text)
@@ -113,4 +135,27 @@ public sealed partial class Phone
 
     private ILocator ItemMenuEntry(string textKey) =>
         this.page.GetByTestId(TestIds.ItemMenu).GetByRole(AriaRole.Menuitem, new() { Name = Texts.In(this.language, textKey), Exact = true });
+
+    private sealed record NoteLine
+    {
+        public int Lines { get; init; }
+
+        public bool IsCutWithEllipsis { get; init; }
+    }
+
+    private sealed record StartsOfFocus
+    {
+        public double TitleStart { get; init; }
+
+        public double NoteStart { get; init; }
+
+        public double BranchMarkStart { get; init; }
+    }
+
+    private sealed record NodeWithNote
+    {
+        public bool IsTitleBesideMark { get; init; }
+
+        public bool IsNoteUnderTitle { get; init; }
+    }
 }

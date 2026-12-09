@@ -22,7 +22,7 @@ public sealed class TutorialSpecs
     }
 
     [Scenario]
-    public void D_197_A_note_line_of_the_tutorial_becomes_the_note_of_the_item_above_it_not_an_item()
+    public void D_197_A_note_line_of_the_tutorial_is_not_an_item()
     {
         Device device = default!;
 
@@ -31,6 +31,30 @@ public sealed class TutorialSpecs
 
         "Then the outline shows only the items"
             .x(() => device.Outline.ShouldBe("- Welcome\n  - Try it"));
+    }
+
+    [Scenario]
+    public void A_note_line_away_from_the_level_of_its_item_fails_the_tutorial()
+    {
+        Exception? failure = null;
+
+        "When the app starts for the first time with a tutorial whose note line sits one level below the line 'Try it'"
+            .x(() => failure = Record.Exception(() => Device.FirstStart("Welcome", "  Try it", "    > First line")));
+
+        "Then the tutorial fails to load instead of showing the note line as an item"
+            .x(() => failure.ShouldBeOfType<FormatException>());
+    }
+
+    [Scenario]
+    public void D_42_D_197_A_tutorial_item_with_a_note_shows_the_note_s_first_line_under_it()
+    {
+        Device device = default!;
+
+        "When the app starts for the first time with a tutorial whose line 'Try it' has a note of two lines"
+            .x(() => device = Device.FirstStart("Notes and Focus", "  Try it", "  > This is the note of this thought.", "  > Write on here, or tap ← to go back."));
+
+        "Then 'Try it' shows the first line of its note under it, ending in an ellipsis"
+            .x(() => device.NoteShownUnder("Try it").ShouldBe("This is the note of this thought. …"));
     }
 
     [Scenario]
