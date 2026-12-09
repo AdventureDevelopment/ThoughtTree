@@ -1,0 +1,21 @@
+<div class="@this.ToolbarClass" role="toolbar" data-testid="@this.TestId" aria-label="@this.Texts[OutlineTexts.EditingToolbar]">
+    <ReservedSlot For="ReservedFor.TextUndo" />
+    <ReservedSlot For="ReservedFor.TextRedo" />
+    <ToolButton Text="@OutlineTexts.Outdent" Icon="BarIconShape.Outdent" OnClick="this.Outdent" />
+    <ToolButton Text="@OutlineTexts.Indent" Icon="BarIconShape.Indent" OnClick="this.Indent" />
+    @switch (this.Place)
+    {
+        case ToolbarPlace.Outline:
+            <ToolButton Text="@OutlineTexts.MoveUp" Icon="BarIconShape.MoveUp" OnClick="this.MoveUp" />
+            <ToolButton Text="@OutlineTexts.MoveDown" Icon="BarIconShape.MoveDown" OnClick="this.MoveDown" />
+            break;
+        case ToolbarPlace.CaptureSheet:
+            <FreeSlot />
+            <FreeSlot />
+            break;
+    }
+    <ReservedSlot For="ReservedFor.Note" />
+    <ReservedSlot For="ReservedFor.Tag" />
+    <FreeSlot />
+    <ToolButton Text="@OutlineTexts.Done" Icon="BarIconShape.Done" OnClick="this.Done" />
+</div>

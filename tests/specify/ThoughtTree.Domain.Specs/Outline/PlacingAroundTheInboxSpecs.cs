@@ -17,7 +17,7 @@ public sealed class PlacingAroundTheInboxSpecs
             .x(() => tree = Projection.Replay(new Log().Create(1, "ideas", "Ideas").Create(2, "inbox", "Inbox", after: "ideas")
                 .Create(3, "reading", "Reading", after: "inbox").MarkInbox(4, "inbox").Events));
 
-        "When the end of the top level is looked up"
+        "When an item is added at the end of the top level"
             .x(() => place = OutlineCommands.EndOf(tree, null));
 
         "Then it is directly after 'Reading'"
@@ -34,7 +34,7 @@ public sealed class PlacingAroundTheInboxSpecs
             .x(() => tree = Projection.Replay(new Log().Create(1, "ideas", "Ideas").Create(2, "inbox", "Inbox", after: "ideas")
                 .Create(3, "idea", "Idea", parent: "inbox").MarkInbox(4, "inbox").Events));
 
-        "When the place below the inbox is looked up"
+        "When an item is added below the inbox"
             .x(() => place = OutlineCommands.Below(tree, Log.Id("inbox")));
 
         "Then it is the first place inside the inbox"

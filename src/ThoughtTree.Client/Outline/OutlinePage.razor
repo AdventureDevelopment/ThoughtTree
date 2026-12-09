@@ -12,7 +12,7 @@
             <header class="top-bar">
                 <h1 class="tree-name" data-testid="@TestIds.TreeName" dir="auto">@this.Screen.TreeName.Text</h1>
             </header>
-            <ul class="outline note-previews" role="tree" data-testid="@TestIds.Outline" aria-label="@this.Texts[OutlineTexts.Outline]" @ref="this.outline">
+            <ul class="outline" role="tree" data-testid="@TestIds.Outline" aria-label="@this.Texts[OutlineTexts.Outline]" @ref="this.outline">
                 @foreach (var node in this.Screen.Nodes)
                 {
                     <OutlineLine @key="node.Key" Node="node" Level="1" OnAction="Act" OnFocusSelected="this.FocusSelected" />
@@ -51,18 +51,7 @@
             </div>
             break;
         case ScreenMode.Editing:
-            <div class="editing-toolbar" role="toolbar" data-testid="@TestIds.EditingToolbar" aria-label="@this.Texts[OutlineTexts.EditingToolbar]">
-                <ReservedSlot For="ReservedFor.TextUndo" />
-                <ReservedSlot For="ReservedFor.TextRedo" />
-                <ToolButton Text="@OutlineTexts.Outdent" Icon="BarIconShape.Outdent" OnClick="this.Screen.Outdent" />
-                <ToolButton Text="@OutlineTexts.Indent" Icon="BarIconShape.Indent" OnClick="this.Screen.Indent" />
-                <ToolButton Text="@OutlineTexts.MoveUp" Icon="BarIconShape.MoveUp" OnClick="this.Screen.MoveUp" />
-                <ToolButton Text="@OutlineTexts.MoveDown" Icon="BarIconShape.MoveDown" OnClick="this.Screen.MoveDown" />
-                <ReservedSlot For="ReservedFor.Note" />
-                <ReservedSlot For="ReservedFor.Tag" />
-                <FreeSlot />
-                <ToolButton Text="@OutlineTexts.Done" Icon="BarIconShape.Done" OnClick="this.Screen.Done" />
-            </div>
+            <EditingToolbar Place="ToolbarPlace.Outline" OnAction="Act" />
             break;
         case ScreenMode.Writing:
             break;
@@ -76,10 +65,10 @@
         <CaptureButton OnCapture="this.Screen.StartCapture" />
     }
 
-    <div class="message-area" role="status">
+    <div class="capture-message-area" role="status">
         @if (this.ShowsMessage)
         {
-            <p class="message" data-testid="@TestIds.CaptureMessage" dir="auto">@this.MessageText</p>
+            <p class="capture-message" data-testid="@TestIds.CaptureMessage" dir="auto">@this.MessageText</p>
         }
     </div>
 </div>

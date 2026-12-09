@@ -18,11 +18,11 @@ public sealed class TutorialSpecs
             .x(() => device = Device.FirstStart("Welcome", "  Tap a line to select it", "Ready", "  Write your own thoughts"));
 
         "Then the outline shows the tutorial's items, nested as in the tutorial"
-            .x(() => device.Outline.ShouldBe("- Welcome\n  - Tap a line to select it\n- Ready\n  - Write your own thoughts\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Welcome\n  - Tap a line to select it\n- Ready\n  - Write your own thoughts"));
     }
 
     [Scenario]
-    public void D_197_A_note_line_of_the_tutorial_becomes_the_note_of_the_item_above_it_not_an_item()
+    public void D_197_A_note_line_of_the_tutorial_is_not_an_item()
     {
         Device device = default!;
 
@@ -30,7 +30,19 @@ public sealed class TutorialSpecs
             .x(() => device = Device.FirstStart("Welcome", "  Try it", "  > First line", "  > Second line"));
 
         "Then the outline shows only the items"
-            .x(() => device.Outline.ShouldBe("- Welcome\n  - Try it\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Welcome\n  - Try it"));
+    }
+
+    [Scenario]
+    public void A_note_line_away_from_the_level_of_its_item_fails_the_tutorial()
+    {
+        Exception? failure = null;
+
+        "When the app starts for the first time with a tutorial whose note line sits one level below the line 'Try it'"
+            .x(() => failure = Record.Exception(() => Device.FirstStart("Welcome", "  Try it", "    > First line")));
+
+        "Then the tutorial fails to load instead of showing the note line as an item"
+            .x(() => failure.ShouldBeOfType<FormatException>());
     }
 
     [Scenario]
@@ -57,7 +69,7 @@ public sealed class TutorialSpecs
             .x(() => device.Edit("Welcome").Type("Hello").Done());
 
         "Then the item is called 'Hello'"
-            .x(() => device.Outline.ShouldBe("- Hello\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Hello"));
     }
 
     [Scenario]
@@ -72,7 +84,7 @@ public sealed class TutorialSpecs
             .x(() => device.AddHere().Type("Travel").Done());
 
         "Then 'Travel' is the last item of the tree"
-            .x(() => device.Outline.ShouldBe("- Welcome\n- Ready\n- Travel\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Welcome\n- Ready\n- Travel"));
     }
 
     [Scenario]

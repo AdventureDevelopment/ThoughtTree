@@ -78,11 +78,11 @@ public sealed class LeavingFocusSpecs
     }
 
     [Scenario]
-    public void D_42_The_outline_shows_no_whole_notes()
+    public void D_42_The_outline_shows_only_the_first_line_of_a_note_of_two_lines_ending_in_an_ellipsis()
     {
         var device = new Device();
 
-        "Given 'Try it' with the note 'This is the note of this thought.\\nWrite on here, or tap ← to go back.'"
+        "Given 'Try it' with a note of two lines, 'This is the note of this thought.' and 'Write on here, or tap ← to go back.'"
             .x(() => device.Write("Try it").Focus("Try it").TypeInNote("This is the note of this thought.\nWrite on here, or tap ← to go back."));
 
         "When the user goes back to the outline"

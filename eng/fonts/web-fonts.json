@@ -1,5 +1,5 @@
 {
-  "$comment": "Web fonts of the client (ADR-096 proposed, D-37). Sources from github.com/google/fonts, both SIL Open Font License 1.1: ofl/inter/Inter[opsz,wght].ttf (Inter 4.001) and ofl/notosansmath/NotoSansMath-Regular.ttf (Noto Sans Math 3.000). Build with eng/fonts/subset_font.py. Ranges: Basic Latin, Latin-1, Latin Extended-A, general punctuation, currency, arrows, mathematical operators, miscellaneous technical, control pictures, geometric shapes, dingbats; text: the symbols the app's texts use.",
+  "$comment": "Web fonts of the client (ADR-096, D-37). Sources from github.com/google/fonts, both SIL Open Font License 1.1: ofl/inter/Inter[opsz,wght].ttf (Inter 4.001) and ofl/notosansmath/NotoSansMath-Regular.ttf (Noto Sans Math 3.000). Build with eng/fonts/subset_font.py. Ranges: Basic Latin, Latin-1, Latin Extended-A, general punctuation, currency, arrows, mathematical operators, miscellaneous technical, control pictures, geometric shapes, dingbats; text: the symbols the app's texts use.",
   "faces": [
     {
       "source": "Inter[opsz,wght].ttf",
@@ -17,7 +17,7 @@
     },
     {
       "source": "NotoSansMath-Regular.ttf",
-      "output": "src/ThoughtTree.Client/wwwroot/fonts/symbols-regular.woff2",
+      "output": "src/ThoughtTree.Client/wwwroot/fonts/noto-sans-math-regular.woff2",
       "axes": {},
       "ranges": [],
       "text": "⋯"

@@ -27,7 +27,7 @@ public sealed class WritingTheTitleSpecs
             });
 
         "And the outline shows 'Ideas and plans'"
-            .x(() => device.Outline.ShouldBe("- Ideas and plans\n- Inbox"));
+            .x(() => device.Outline.ShouldBe("- Ideas and plans"));
     }
 
     [Scenario]
@@ -64,7 +64,7 @@ public sealed class WritingTheTitleSpecs
             .x(() =>
             {
                 device.FocusTitle.ShouldBe("");
-                device.Outline.ShouldBe("- (untitled)\n  - Draft\n- Inbox");
+                device.Outline.ShouldBe("- (untitled)\n  - Draft");
             });
     }
 }

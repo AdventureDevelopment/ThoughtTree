@@ -4,7 +4,7 @@ internal static class NoteLines
 {
     public const char Break = '\n';
 
-    public const string Continued = " …";
+    public const string MoreFollows = " …";
 
     public static string[] Of(string text) => text.Split(Break);
 

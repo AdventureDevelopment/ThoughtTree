@@ -12,7 +12,7 @@ public sealed partial class Device
 
     public CaptureMessage? Message => this.screen.Message;
 
-    public Mark CapturedMarkOf(string title) => AllNodes(this.screen.Capture?.Lines ?? []).Single(node => node.Title.Text == title).Mark;
+    public Mark CapturedMarkOf(string title) => AllNodes(this.CaptureLines()).Single(node => node.Title.Text == title).Mark;
 
     public Device Capture() => this.Do(this.screen.StartCapture);
 
@@ -20,8 +20,10 @@ public sealed partial class Device
 
     public Device LeaveTheCaptureLine()
     {
-        var field = AllNodes(this.screen.Capture?.Lines ?? []).Single(node => node.State == NodeState.Editing).Key;
+        var field = AllNodes(this.CaptureLines()).Single(node => node.State == NodeState.Editing).Key;
         this.screen.Leave(field);
         return this;
     }
+
+    private IReadOnlyList<OutlineNode> CaptureLines() => this.screen.Capture?.Lines ?? throw new InvalidOperationException("The capture sheet is not open.");
 }

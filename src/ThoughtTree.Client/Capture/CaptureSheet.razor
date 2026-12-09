@@ -2,7 +2,7 @@
 <section class="capture-sheet" role="dialog" aria-label="@this.Texts[OutlineTexts.Capture]" data-testid="@TestIds.CaptureSheet">
     <header class="capture-header">
         <span class="capture-target" data-testid="@TestIds.CaptureTarget" dir="auto">@this.Target</span>
-        <FocusKeepingButton class="capture-close" data-testid="@TestIds.CaptureClose" OnClick="this.Close">@this.Texts[OutlineTexts.Close]</FocusKeepingButton>
+        <FocusKeepingButton class="capture-close" data-testid="@TestIds.CaptureClose" OnClick="this.Close">@this.Texts[OutlineTexts.CloseCapture]</FocusKeepingButton>
     </header>
     <ul class="outline capture-lines" role="tree" aria-label="@this.View.Inbox.Text">
         @foreach (var line in this.View.Lines)
@@ -11,15 +11,4 @@
         }
     </ul>
 </section>
-<div class="editing-toolbar capture-toolbar" role="toolbar" data-testid="@TestIds.CaptureToolbar" aria-label="@this.Texts[OutlineTexts.EditingToolbar]">
-    <ReservedSlot For="ReservedFor.TextUndo" />
-    <ReservedSlot For="ReservedFor.TextRedo" />
-    <ToolButton Text="@OutlineTexts.Outdent" Icon="BarIconShape.Outdent" OnClick="this.Outdent" />
-    <ToolButton Text="@OutlineTexts.Indent" Icon="BarIconShape.Indent" OnClick="this.Indent" />
-    <FreeSlot />
-    <FreeSlot />
-    <ReservedSlot For="ReservedFor.Note" />
-    <ReservedSlot For="ReservedFor.Tag" />
-    <FreeSlot />
-    <ToolButton Text="@OutlineTexts.Done" Icon="BarIconShape.Done" OnClick="this.Done" />
-</div>
+<EditingToolbar Place="ToolbarPlace.CaptureSheet" OnAction="this.OnAction" />

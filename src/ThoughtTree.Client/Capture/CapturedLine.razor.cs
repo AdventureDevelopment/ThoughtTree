@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.Outline;
 
 namespace ThoughtTree.Client.Capture;
 
@@ -17,9 +18,9 @@ public sealed partial class CapturedLine
     [EditorRequired]
     public EventCallback<Action> OnAction { get; set; }
 
-    private int ChildLevel => this.Level + 1;
+    private int ChildLevel => ChildList.LevelBelow(this.Level);
 
-    private string ChildListClass => int.IsEvenInteger(this.ChildLevel) ? "children at-even-level" : "children at-odd-level";
+    private string ChildListClass => ChildList.ClassBelow(this.Level);
 
     private bool ShowsChildren => this.Node.Children.Count > 0;
 }

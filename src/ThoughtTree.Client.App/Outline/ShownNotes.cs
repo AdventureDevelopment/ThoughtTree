@@ -1,6 +1,6 @@
 namespace ThoughtTree.Client.App.Outline;
 
-internal enum ShownNotes
+public enum ShownNotes
 {
     FirstLine,
     Full,

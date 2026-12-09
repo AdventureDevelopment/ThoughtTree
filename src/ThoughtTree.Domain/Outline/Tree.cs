@@ -54,15 +54,17 @@ public sealed record Tree
 
     internal ImmutableList<Anomaly> Reports { get; }
 
-    public IReadOnlyList<ItemId> ChildrenOf(ItemId? parent) => this.ShownChildrenOf(parent);
+    public IReadOnlyList<ItemId> ChildrenOf(ItemId? parent) => this.ChildrenInboxLast(parent);
 
     public bool IsInbox(ItemId item) => item == this.Inbox;
 
-    public bool IsInside(ItemId item, ItemId ancestor)
+    public bool IsInside(ItemId item, ItemId ancestor) => item != ancestor && this.IsSameOrDescendant(item, ancestor);
+
+    public bool IsSameOrDescendant(ItemId candidate, ItemId ancestor)
     {
-        for (var parent = this.ParentOf(item); parent is { } current; parent = this.ParentOf(current))
+        for (ItemId? current = candidate; current is { } id; current = this.ParentOf(id))
         {
-            if (current == ancestor)
+            if (id == ancestor)
             {
                 return true;
             }
@@ -104,16 +106,20 @@ public sealed record Tree
 
     internal TreeBuilder ToBuilder() => new(this);
 
-    internal ItemId? ShownAbove(ItemId item)
+    internal ItemId? AboveInboxLast(ItemId item)
     {
-        if (this.ParentOf(item) is null && this.InboxAtTopLevel() is { } inbox)
+        if (this.ParentOf(item) is null && this.InboxAtTopLevel() is not null)
         {
-            var shown = this.ShownChildrenOf(null);
-            var index = shown.IndexOf(item);
-            return index > 0 ? shown[index - 1] : null;
+            return Above(this.ChildrenInboxLast(null), item);
         }
 
         return this.PreviousSibling.TryGetValue(item, out var above) ? above : null;
+    }
+
+    private static ItemId? Above(List<ItemId> siblings, ItemId item)
+    {
+        var index = siblings.IndexOf(item);
+        return index > 0 ? siblings[index - 1] : null;
     }
 
     private static bool IsLive(Item item) => item.Lifecycle switch
@@ -122,7 +128,7 @@ public sealed record Tree
         Lifecycle.Archived => false,
     };
 
-    private List<ItemId> ShownChildrenOf(ItemId? parent)
+    private List<ItemId> ChildrenInboxLast(ItemId? parent)
     {
         var children = this.SiblingsFrom(this.FirstOf(parent));
         if (parent is null && this.InboxAtTopLevel() is { } inbox)

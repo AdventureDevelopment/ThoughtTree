@@ -2,31 +2,13 @@ namespace ThoughtTree.Domain.Outline;
 
 public static class OutlineCommands
 {
-    public static Place? Indented(Tree tree, Place place, ItemId movingItem) =>
-        place.After is { } above && !tree.IsInbox(movingItem) ? new Place(above, LastOf(SiblingsWithout(tree, above, movingItem))) : null;
+    public static Place.Move Indented { get; } = NotForInbox(IndentedPlace);
 
-    public static Place? Outdented(Tree tree, Place place, ItemId movingItem) =>
-        place.Parent is { } parent && !tree.IsInbox(movingItem) ? new Place(tree.ParentOf(parent), parent) : null;
+    public static Place.Move Outdented { get; } = NotForInbox(OutdentedPlace);
 
-    public static Place? MovedUp(Tree tree, Place place, ItemId movingItem)
-    {
-        if (place.After is not { } above || tree.IsInbox(movingItem))
-        {
-            return null;
-        }
+    public static Place.Move MovedUp { get; } = NotForInbox(MovedUpPlace);
 
-        var siblings = SiblingsWithout(tree, place.Parent, movingItem);
-        var aboveThat = siblings.IndexOf(above) - 1;
-        return place with { After = aboveThat >= 0 ? siblings[aboveThat] : null };
-    }
-
-    public static Place? MovedDown(Tree tree, Place place, ItemId movingItem)
-    {
-        var siblings = SiblingsWithout(tree, place.Parent, movingItem);
-        var below = place.After is { } above ? siblings.IndexOf(above) + 1 : 0;
-        var canPass = below < siblings.Count && !tree.IsInbox(siblings[below]) && !tree.IsInbox(movingItem);
-        return canPass ? place with { After = siblings[below] } : null;
-    }
+    public static Place.Move MovedDown { get; } = NotForInbox(MovedDownPlace);
 
     public static Place FirstChildOf(ItemId item) => new(item, null);
 
@@ -54,6 +36,35 @@ public static class OutlineCommands
 
     public static ItemMoved MoveBack(Stamp stamp, ItemMoved move, Place before) =>
         Move(stamp, move.ItemId, before) with { Reverts = move.EventId };
+
+    private static Place.Move NotForInbox(Place.Move move) =>
+        (tree, place, movingItem) => tree.IsInbox(movingItem) ? null : move(tree, place, movingItem);
+
+    private static Place? IndentedPlace(Tree tree, Place place, ItemId movingItem) =>
+        place.After is { } above ? new Place(above, LastOf(SiblingsWithout(tree, above, movingItem))) : null;
+
+    private static Place? OutdentedPlace(Tree tree, Place place, ItemId movingItem) =>
+        place.Parent is { } parent ? new Place(tree.ParentOf(parent), parent) : null;
+
+    private static Place? MovedUpPlace(Tree tree, Place place, ItemId movingItem)
+    {
+        if (place.After is not { } above)
+        {
+            return null;
+        }
+
+        var siblings = SiblingsWithout(tree, place.Parent, movingItem);
+        var aboveThat = siblings.IndexOf(above) - 1;
+        return place with { After = aboveThat >= 0 ? siblings[aboveThat] : null };
+    }
+
+    private static Place? MovedDownPlace(Tree tree, Place place, ItemId movingItem)
+    {
+        var siblings = SiblingsWithout(tree, place.Parent, movingItem);
+        var below = place.After is { } above ? siblings.IndexOf(above) + 1 : 0;
+        var passesNoInbox = below < siblings.Count && !tree.IsInbox(siblings[below]);
+        return passesNoInbox ? place with { After = siblings[below] } : null;
+    }
 
     private static ItemId? LastOf(List<ItemId> items) => items.Count > 0 ? items[^1] : null;
 

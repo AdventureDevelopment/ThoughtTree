@@ -19,7 +19,7 @@
     font-style: normal;
     font-weight: 400;
     font-display: block;
-    src: url("../fonts/symbols-regular.woff2") format("woff2");
+    src: url("../fonts/noto-sans-math-regular.woff2") format("woff2");
     unicode-range: U+22EF;
 }
 
@@ -108,7 +108,7 @@ button {
 }
 
 .node {
-    --first-line-margin: max(var(--node-padding-block), (var(--node-height) - 1lh) / 2);
+    --first-line-margin: max(var(--node-padding-block), var(--first-line-middle) - 0.5lh);
     display: flex;
     align-items: baseline;
     min-height: var(--node-height);
@@ -119,19 +119,31 @@ button {
 .node:has(> .node-note) {
     display: grid;
     grid-template-columns: var(--mark-column) minmax(0, max-content) auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        "mark title count . menu"
+        "note note note note note";
     align-items: baseline;
 }
 
+.node:has(> .node-note) > .mark-arrow,
+.node:has(> .node-note) > .mark-dot {
+    grid-area: mark;
+}
+
+.node:has(> .node-note) > .node-title {
+    grid-area: title;
+}
+
 .node:has(> .node-note) > .inside-count {
-    grid-column: 3;
+    grid-area: count;
 }
 
 .node:has(> .node-note) > .item-menu-button {
-    grid-column: 5;
+    grid-area: menu;
 }
 
 .node-note {
-    grid-column: 1 / -1;
+    grid-area: note;
     box-sizing: border-box;
     margin-block-end: var(--node-padding-block);
     padding-inline-start: var(--title-start);
@@ -143,7 +155,7 @@ button {
     white-space: pre-wrap;
 }
 
-.note-previews .node-note {
+.note-first-line {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -225,7 +237,8 @@ button {
 
 .line:focus-visible > .node:not(.selected),
 .tool:focus-visible,
-.bar-action:focus-visible {
+.bar-action:focus-visible,
+.capture-close:focus-visible {
     outline: var(--focus-width) solid var(--accent);
     outline-offset: calc(-1 * var(--focus-width));
 }
@@ -238,13 +251,11 @@ button {
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    padding-block-start: calc((var(--node-height) - var(--mark-size)) / 2);
+    padding: calc(var(--first-line-middle) - var(--mark-size) / 2) 0 0;
     width: var(--mark-column);
 }
 
 .mark-arrow {
-    padding-inline: 0;
-    padding-block-end: 0;
     border: 0;
     border-radius: var(--radius);
     background: transparent;
@@ -334,7 +345,7 @@ button {
 .item-menu-button {
     flex: none;
     align-self: flex-start;
-    block-size: var(--node-height);
+    block-size: calc(2 * var(--first-line-middle));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -513,7 +524,8 @@ button {
 }
 
 .back-button:focus-visible,
-.sheet-button:focus-visible {
+.sheet-button:focus-visible,
+.capture-button:focus-visible {
     outline: var(--focus-width) solid var(--accent);
     outline-offset: var(--focus-width);
 }
@@ -657,11 +669,6 @@ button {
     cursor: pointer;
 }
 
-.capture-button:focus-visible {
-    outline: var(--focus-width) solid var(--accent);
-    outline-offset: var(--focus-width);
-}
-
 .capture-sheet {
     position: fixed;
     z-index: var(--layer-sheet);
@@ -707,11 +714,6 @@ button {
     cursor: pointer;
 }
 
-.capture-close:focus-visible {
-    outline: var(--focus-width) solid var(--accent);
-    outline-offset: calc(-1 * var(--focus-width));
-}
-
 .capture-lines {
     flex: 1 1 auto;
 }
@@ -728,7 +730,7 @@ button {
     inset-block-end: 0;
 }
 
-.message-area {
+.capture-message-area {
     position: fixed;
     z-index: var(--layer-sheet);
     inset-inline: 0;
@@ -738,7 +740,7 @@ button {
     pointer-events: none;
 }
 
-.message {
+.capture-message {
     margin: 0;
     padding: var(--space-small) var(--space);
     border-radius: var(--radius);
