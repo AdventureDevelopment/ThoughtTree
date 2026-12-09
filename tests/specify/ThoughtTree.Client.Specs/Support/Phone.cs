@@ -129,6 +129,13 @@ public sealed partial class Phone
     public async Task ShouldShowAsync(string expected) =>
         (await this.LookUntilAsync(this.ShownOutlineAsync, expected)).ShouldBe(expected);
 
+    public async Task ShouldShowLastAsync(string title)
+    {
+        var lastLine = OutlineText.Of([new OutlineTextLine(0, title, false)]);
+        var shown = await this.LookUntilAsync(async () => (await this.ShownOutlineAsync()).Split('\n')[^1], lastLine);
+        shown.ShouldBe(lastLine);
+    }
+
     public async Task ShouldTintTheEditedLineWithTheAccentCaretAsync()
     {
         var line = await this.page.EvaluateAsync<EditedLine>(OutlinePageScripts.EditedLine, PageIds);

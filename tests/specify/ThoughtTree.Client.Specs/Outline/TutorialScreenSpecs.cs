@@ -177,6 +177,32 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_203_The_inbox_is_titled_with_the_capture_sign_in_English()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the last line of the tree is '📥 Inbox'"
+            .x(async () => await phone.ShouldShowLastAsync("📥 Inbox"));
+    }
+
+    [Scenario]
+    public void D_203_The_inbox_is_titled_with_the_capture_sign_in_German()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to German"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.German))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the last line of the tree is '📥 Eingang'"
+            .x(async () => await phone.ShouldShowLastAsync("📥 Eingang"));
+    }
+
+    [Scenario]
     public void D_197_Every_title_of_the_tutorial_fits_on_two_lines_of_a_narrow_phone_in_English()
     {
         Phone phone = default!;
