@@ -58,7 +58,7 @@ public sealed partial class MagicStringRules
     }
 
     internal static IEnumerable<string> SpecHelpers() =>
-        Repository.Files(Path.Combine("tests", "specify"), "*.cs")
+        Repository.Files(Path.Combine("tests", "specify"), "*.cs").Concat(Repository.Files(Path.Combine("tests", "specify"), "*.js"))
             .Where(file => Repository.Relative(file).Split('/').Contains("Support"))
             .Concat(Repository.Files(Path.Combine("tests", "support"), "*.cs"));
 

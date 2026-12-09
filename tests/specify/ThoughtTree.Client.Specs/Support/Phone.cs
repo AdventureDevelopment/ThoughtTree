@@ -26,7 +26,17 @@ public sealed partial class Phone
 
     private static readonly TimeSpan PauseBetweenLooks = TimeSpan.FromMilliseconds(50);
 
-    private static readonly object PageIds = new { item = TestIds.Item, title = TestIds.ItemTitle, node = TestIds.Node, outline = TestIds.Outline, transparent = TransparentColour };
+    private static readonly object OutlineIds = new
+    {
+        item = TestIds.Item,
+        title = TestIds.ItemTitle,
+        node = TestIds.Node,
+        note = TestIds.NodeNote,
+        dot = TestIds.MarkDot,
+        arrow = TestIds.MarkArrow,
+        outline = TestIds.Outline,
+        transparent = TransparentColour,
+    };
 
     private readonly IBrowserContext context;
     private readonly IPage page;
@@ -44,17 +54,13 @@ public sealed partial class Phone
     }
 
     public static async Task<Phone> OpenAsync(BrowserFixture browser, string locale = Locales.English) =>
-        await OpenAsync(browser, await browser.NewContextAsync(Devices.WidePhone, locale), locale);
+        await OpenAsync(browser, Devices.WidePhone, locale, ColorScheme.Light, PageSettings.Default);
 
     public static async Task<Phone> OpenAsync(BrowserFixture browser, Look look) =>
-        await OpenAsync(browser, await browser.NewContextAsync(look.Device, look.Locale, look.ColorScheme), look.Locale);
+        await OpenAsync(browser, look.Device, look.Locale, look.ColorScheme, PageSettings.Default);
 
-    public static async Task<Phone> OpenWithMessageTimeAsync(BrowserFixture browser, Look look, TimeSpan messageTime)
-    {
-        var context = await browser.NewContextAsync(look.Device, look.Locale, look.ColorScheme);
-        await context.AddInitScriptAsync(OutlinePageScripts.MessageTimeOf(messageTime));
-        return await OpenAsync(browser, context, look.Locale);
-    }
+    public static async Task<Phone> OpenWithMessageTimeAsync(BrowserFixture browser, Look look, TimeSpan messageTime) =>
+        await OpenAsync(browser, look.Device, look.Locale, look.ColorScheme, PageSettings.WithMessageTime(messageTime));
 
     public async Task SaveScreenshotAsync(string state, Look look) => await this.SaveScreenshotAsync(state, look, ScreenshotAnimations.Disabled);
 
@@ -138,7 +144,7 @@ public sealed partial class Phone
 
     public async Task ShouldTintTheEditedLineWithTheAccentCaretAsync()
     {
-        var line = await this.page.EvaluateAsync<EditedLine>(OutlinePageScripts.EditedLine, PageIds);
+        var line = await this.page.EvaluateAsync<EditedLine>(OutlinePageScripts.EditedLine, OutlineIds);
         line.LineBackground.ShouldNotBe(line.OutlineBackground);
         line.FieldBackground.ShouldBe(TransparentColour);
         line.FieldBorder.ShouldBe(NoStyle);
@@ -147,18 +153,18 @@ public sealed partial class Phone
     }
 
     public async Task ShouldShowTitleOnLinesAsync(string title, int lines) =>
-        (await this.LookUntilAsync(() => this.page.EvaluateAsync<int?>(OutlinePageScripts.LinesOfTitle, new { ids = PageIds, title }), lines)).ShouldBe(lines);
+        (await this.LookUntilAsync(() => this.page.EvaluateAsync<int?>(OutlinePageScripts.LinesOfTitle, new { ids = OutlineIds, title }), lines)).ShouldBe(lines);
 
     public async Task ShouldShowNoTitleWithLineBreakAsync() =>
-        (await this.page.EvaluateAsync<string[]>(OutlinePageScripts.TitlesWithLineBreak, PageIds)).ShouldBeEmpty();
+        (await this.page.EvaluateAsync<string[]>(OutlinePageScripts.TitlesWithLineBreak, OutlineIds)).ShouldBeEmpty();
 
     public async Task ShouldShowEveryTitleInFullAsync() =>
-        (await this.page.EvaluateAsync<string[]>(OutlinePageScripts.ClippedTitles, PageIds)).ShouldBeEmpty();
+        (await this.page.EvaluateAsync<string[]>(OutlinePageScripts.ClippedTitles, OutlineIds)).ShouldBeEmpty();
 
     public async Task ShouldShowUnderAsync(string parent, string child)
     {
-        var titles = await this.page.EvaluateAsync<string[]?>(OutlinePageScripts.TitlesDirectlyUnder, new { ids = PageIds, title = parent })
-            ?? throw new InvalidOperationException($"No line has the title '{parent}'.");
+        var titles = await this.page.EvaluateAsync<string[]?>(OutlinePageScripts.TitlesDirectlyUnder, new { ids = OutlineIds, title = parent });
+        titles.ShouldNotBeNull(NoItemWithTitle(parent));
         titles.ShouldContain(child);
     }
 
@@ -170,8 +176,8 @@ public sealed partial class Phone
 
     public async Task ShouldMarkSelectedLineOnlyByItsTintAsync(string title)
     {
-        var marks = await this.page.EvaluateAsync<string[]?>(OutlinePageScripts.MarksOfLine, new { ids = PageIds, title })
-            ?? throw new InvalidOperationException($"No line has the title '{title}'.");
+        var marks = await this.page.EvaluateAsync<string[]?>(OutlinePageScripts.MarksOfLine, new { ids = OutlineIds, title });
+        marks.ShouldNotBeNull(NoItemWithTitle(title));
         marks.ShouldAllBe(mark => mark == NoStyle);
         await this.ShouldMarkOnlyAsSelectedAsync(title);
     }
@@ -181,8 +187,8 @@ public sealed partial class Phone
 
     public async Task ShouldTintLineAcrossTheOutlineAsync(string title)
     {
-        var line = await this.page.EvaluateAsync<LineBox?>(OutlinePageScripts.LineOfTitle, new { ids = PageIds, title })
-            ?? throw new InvalidOperationException($"No line has the title '{title}'.");
+        var line = await this.page.EvaluateAsync<LineBox?>(OutlinePageScripts.LineOfTitle, new { ids = OutlineIds, title });
+        line.ShouldNotBeNull(NoItemWithTitle(title));
         line.Start.ShouldBe(0, SubPixel);
         line.Width.ShouldBe(line.OutlineWidth, SubPixel);
         line.Divider.ShouldBe(SolidDivider);
@@ -218,9 +224,10 @@ public sealed partial class Phone
         this.errors.ShouldBeEmpty();
     }
 
-    private static async Task<Phone> OpenAsync(BrowserFixture browser, IBrowserContext context, string locale)
+    private static async Task<Phone> OpenAsync(BrowserFixture browser, string device, string locale, ColorScheme colorScheme, PageSettings settings)
     {
-        await context.AddInitScriptAsync(OutlinePageScripts.Helpers(SubPixel));
+        var context = await browser.NewContextAsync(device, locale, colorScheme);
+        await context.AddInitScriptAsync(OutlinePageScripts.SetupOf(SubPixel, settings));
         var phone = new Phone(context, await context.NewPageAsync(), CultureInfo.GetCultureInfo(locale));
         await phone.page.GotoAsync(browser.Address.ToString());
         await phone.page.GetByTestId(TestIds.Outline).WaitForAsync();
@@ -241,7 +248,7 @@ public sealed partial class Phone
 
     private async Task<SelectionMarks> SelectionMarksAsync()
     {
-        var marked = await this.page.EvaluateAsync<MarkedLines>(OutlinePageScripts.MarkedAsSelected, PageIds);
+        var marked = await this.page.EvaluateAsync<MarkedLines>(OutlinePageScripts.MarkedAsSelected, OutlineIds);
         return new SelectionMarks(string.Join(TitleSeparator, marked.Selected), string.Join(TitleSeparator, marked.Tinted));
     }
 
@@ -262,9 +269,11 @@ public sealed partial class Phone
 
     private async Task<string> ShownOutlineAsync()
     {
-        var lines = await this.page.EvaluateAsync<ShownLine[]>(OutlinePageScripts.ShownLines, PageIds);
+        var lines = await this.page.EvaluateAsync<ShownLine[]>(OutlinePageScripts.ShownLines, OutlineIds);
         return OutlineText.Of(lines.Select(line => new OutlineTextLine(line.Depth, line.Title, line.IsEdited)));
     }
+
+    private static string NoItemWithTitle(string title) => $"No item has the title '{title}'.";
 
     private static bool IsFromToolsOfDebugBuilds(string url) => url.Contains(ToolsOfDebugBuilds, StringComparison.Ordinal);
 

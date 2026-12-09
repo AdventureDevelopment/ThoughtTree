@@ -1,3 +1,4 @@
+using Microsoft.Playwright;
 using ThoughtTree.Client.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
@@ -26,14 +27,10 @@ public sealed partial class Phone
         await OpenOnAsync(browser, Devices.TabletInLandscape, locale);
 
     public static async Task<Phone> OpenOnAsync(BrowserFixture browser, string device, string locale) =>
-        await OpenAsync(browser, await browser.NewContextAsync(device, locale), locale);
+        await OpenAsync(browser, device, locale, ColorScheme.Light, PageSettings.Default);
 
-    public static async Task<Phone> OpenWithTextSizeAsync(BrowserFixture browser, string device, string locale, int textSizePercent)
-    {
-        var context = await browser.NewContextAsync(device, locale);
-        await context.AddInitScriptAsync(OutlinePageScripts.RootTextSizeOf(textSizePercent));
-        return await OpenAsync(browser, context, locale);
-    }
+    public static async Task<Phone> OpenWithTextSizeAsync(BrowserFixture browser, string device, string locale, int textSizePercent) =>
+        await OpenAsync(browser, device, locale, ColorScheme.Light, PageSettings.WithRootTextSize(textSizePercent));
 
     public async Task BarShouldBeOneTouchTargetHighAsync(string bar, string touchTargetToken)
     {

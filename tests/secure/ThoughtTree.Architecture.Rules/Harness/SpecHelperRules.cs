@@ -39,7 +39,7 @@ public sealed partial class SpecHelperRules
     [Fact]
     public void No_three_lines_repeat_between_page_scripts()
     {
-        var scripts = Repository.Files("tests", "*Scripts.cs").Select(file => (Path: Repository.Relative(file), Code: File.ReadAllText(file)));
+        var scripts = Repository.Files("tests", "*Scripts.cs").Concat(Repository.Files("tests", "*.js")).Select(file => (Path: Repository.Relative(file), Code: File.ReadAllText(file)));
 
         ScriptClonesIn(scripts).ShouldBeEmpty("move the repeated lines into the shared page helpers (AGENTS.md section 4a)");
     }
@@ -50,6 +50,14 @@ public sealed partial class SpecHelperRules
         const string script = "class A { const string First = \"\"\"\n  one();\n  two();\n  three();\n  \"\"\"; const string Second = \"\"\"\n  one();\n  two();\n  three();\n  \"\"\"; }";
 
         ScriptClonesIn([("A.cs", script)]).ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public void Three_equal_lines_in_two_functions_of_a_script_file_are_found()
+    {
+        const string script = "function first() {\n  one();\n  two();\n  three();\n}\n\nfunction second() {\n  one();\n  two();\n  three();\n}\n";
+
+        ScriptClonesIn([("a.js", script)]).ShouldNotBeEmpty();
     }
 
     [Fact]
@@ -143,11 +151,14 @@ public sealed partial class SpecHelperRules
 
     private static IEnumerable<string> ScriptClonesIn(IEnumerable<(string Path, string Code)> files)
     {
-        var runs = files.SelectMany(file => RawStringsIn(file.Code).SelectMany((script, index) => RunsIn(script).Select(run => (Script: $"{file.Path}#{index}", Run: run))));
+        var runs = files.SelectMany(file => ScriptsIn(file.Path, file.Code).SelectMany((script, index) => RunsIn(script).Select(run => (Script: $"{file.Path}#{index}", Run: run))));
         return runs.GroupBy(entry => entry.Run, StringComparer.Ordinal)
             .Where(group => group.Select(entry => entry.Script).Distinct().Count() > 1)
             .Select(group => $"{string.Join(", ", group.Select(entry => entry.Script).Distinct())}: {group.Key}");
     }
+
+    private static IEnumerable<string> ScriptsIn(string path, string code) =>
+        path.EndsWith(".js", StringComparison.Ordinal) ? TopLevelFunction().Split(code) : RawStringsIn(code);
 
     private static IEnumerable<string> RawStringsIn(string code) =>
         CSharpSyntaxTree.ParseText(code).GetRoot().DescendantTokens()
@@ -221,4 +232,7 @@ public sealed partial class SpecHelperRules
 
     [GeneratedRegex("^\\$?\"|\"$")]
     private static partial Regex Quotes();
+
+    [GeneratedRegex(@"^(?=function )", RegexOptions.Multiline)]
+    private static partial Regex TopLevelFunction();
 }

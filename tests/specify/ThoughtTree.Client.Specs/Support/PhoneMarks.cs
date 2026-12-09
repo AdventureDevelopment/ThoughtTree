@@ -50,7 +50,7 @@ public sealed partial class Phone
 
     public async Task ShouldStartChildMarkUnderParentTitleAsync(string parent, string child)
     {
-        var place = await this.page.EvaluateAsync<ChildMarkPlace>(OutlinePageScripts.ChildMarkUnderParentTitle, new { ids = PageIds, mark = TestIds.Mark, parent, child });
+        var place = await this.page.EvaluateAsync<ChildMarkPlace>(OutlinePageScripts.ChildMarkUnderParentTitle, new { ids = OutlineIds, mark = TestIds.Mark, parent, child });
         place.MarkStart.ShouldBe(place.TextStart, WholePixel);
     }
 
@@ -97,14 +97,14 @@ public sealed partial class Phone
     private ILocator OwnNode(string title) => this.Line(title).GetByTestId(TestIds.Node).First;
 
     private async Task<InsideCountPlace> InsideCountPlaceAsync(string title) =>
-        await this.page.EvaluateAsync<InsideCountPlace>(OutlinePageScripts.InsideCountPlace, new { ids = PageIds, count = TestIds.InsideCount, menuButton = TestIds.ItemMenuButton, title });
+        await this.page.EvaluateAsync<InsideCountPlace>(OutlinePageScripts.InsideCountPlace, new { ids = OutlineIds, count = TestIds.InsideCount, menuButton = TestIds.ItemMenuButton, title });
 
     private async Task<MarkColumn> MarkColumnAsync(string title) =>
         await this.OwnNode(title).EvaluateAsync<MarkColumn>(OutlinePageScripts.MarkColumn);
 
     private async Task ShouldCentreOnTheFirstLineOfTitleAsync(string part, string title)
     {
-        var place = await this.page.EvaluateAsync<PartAndFirstLine>(OutlinePageScripts.PartAndFirstLine, new { ids = PageIds, part, title });
+        var place = await this.page.EvaluateAsync<PartAndFirstLine>(OutlinePageScripts.PartAndFirstLine, new { ids = OutlineIds, part, title });
         place.PartMiddle.ShouldBe(place.FirstLineMiddle, WholePixel);
     }
 

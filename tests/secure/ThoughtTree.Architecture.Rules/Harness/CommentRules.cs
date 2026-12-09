@@ -66,7 +66,7 @@ public sealed partial class CommentRules
 
     private static IEnumerable<Comment> AllComments() =>
         Repository.Files("src", "*.cs").Concat(Repository.Files("tests", "*.cs"))
-            .Concat(CommentPatternByExtension.Keys.SelectMany(extension => Repository.Files("src", "*" + extension)))
+            .Concat(CommentPatternByExtension.Keys.SelectMany(extension => Repository.Files("src", "*" + extension).Concat(Repository.Files("tests", "*" + extension))))
             .SelectMany(file => CommentsIn(Repository.Relative(file), File.ReadAllText(file)));
 
     private static IEnumerable<Comment> CommentsIn(string file, string code) =>
