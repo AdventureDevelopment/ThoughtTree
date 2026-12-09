@@ -25,7 +25,7 @@ A hierarchical note-taking app for structuring thoughts as an outline tree. It r
 
 ## Build and test
 
-You need the .NET SDK pinned in [global.json](global.json) (10.0.x). From the repository root:
+You need exactly the .NET SDK version pinned in [global.json](global.json) (no roll-forward). From the repository root:
 
 ```bash
 dotnet build ThoughtTree.slnx -warnaserror
