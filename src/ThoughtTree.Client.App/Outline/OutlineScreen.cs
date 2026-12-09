@@ -33,7 +33,7 @@ public sealed class OutlineScreen
 
     public ItemMenu ItemMenu => this.itemMenu;
 
-    public FocusView? Focus => this.focus.Page(item => this.NodeBuilder.Under(item, ShownNotes.Full));
+    public FocusView? Focus => this.focus.Page(item => this.NodesNow().Under(item, ShownNotes.Full));
 
     public ScrollOffset? ScrollToRestore => this.scrollToRestore;
 
@@ -43,7 +43,7 @@ public sealed class OutlineScreen
 
     public TreeName TreeName => TreeName.From(this.tree.Tree.Name);
 
-    public CaptureView? Capture => this.capture is { } session ? new CaptureView(this.TitleOf(session.Inbox), this.NodeBuilder.CapturedUnder(session.Inbox, session)) : null;
+    public CaptureView? Capture => this.capture is { } session ? new CaptureView(this.TitleOf(session.Inbox), this.TreeName, this.NodesNow().CapturedUnder(session.Inbox)) : null;
 
     public CaptureMessage? Message => this.message;
 
@@ -58,15 +58,13 @@ public sealed class OutlineScreen
         },
     };
 
-    public IReadOnlyList<OutlineNode> Nodes => this.NodeBuilder.Under(null, ShownNotes.FirstLine);
+    public IReadOnlyList<OutlineNode> Nodes => this.NodesNow().Under(null, ShownNotes.FirstLine);
 
     public NodeKey? KeyboardNode => this.edited?.Key ?? (this.selected is { } item ? NodeKey.Of(item) : null);
 
     public NodeKey? TabStop => this.KeyboardNode ?? (this.tree.Tree.ChildrenOf(this.Root) is [var first, ..] ? NodeKey.Of(first) : null);
 
     private ItemId? Root => this.focus.Current?.Item;
-
-    private OutlineNodes NodeBuilder => new(this.tree.Tree, this.collapsed, this.edited, this.SelectedWhileBrowsing(), this.capture);
 
     public void Tap(NodeKey node)
     {
@@ -322,7 +320,7 @@ public sealed class OutlineScreen
         }
 
         var returnTo = this.SaveEditedLine();
-        this.SaveOpenFields();
+        this.focus.SaveWriting();
         this.CloseMore();
         this.CloseItemMenu();
         this.message = null;
@@ -340,8 +338,7 @@ public sealed class OutlineScreen
         this.SaveEditedLine();
         var session = this.capture;
         this.capture = null;
-        this.edited = null;
-        this.message = session.Captured.IsEmpty ? null : new CaptureMessage(new ItemCount(session.Captured.Count), this.TitleOf(session.Inbox));
+        this.message = session.MessageIn(this.tree.Tree);
         if (session.ReturnTo is { } item)
         {
             this.selected = item;
@@ -400,9 +397,9 @@ public sealed class OutlineScreen
 
     public void Outdent() => this.MoveEditedLine(OutlineCommands.Outdented);
 
-    public void MoveUp() => this.MoveOutsideCapture(OutlineCommands.MovedUp);
+    public void MoveUp() => this.MoveUnlessCapturing(OutlineCommands.MovedUp);
 
-    public void MoveDown() => this.MoveOutsideCapture(OutlineCommands.MovedDown);
+    public void MoveDown() => this.MoveUnlessCapturing(OutlineCommands.MovedDown);
 
     private static ItemId? At(List<ItemId> order, int index) => index >= 0 && index < order.Count ? order[index] : null;
 
@@ -488,10 +485,9 @@ public sealed class OutlineScreen
     private Place? PlaceAfter(EditedLine line, Place.Move move) =>
         move(this.tree.Tree, line.PlaceIn(this.tree.Tree), line.Item) is { } place && this.KeepsCaptureInInbox(place) ? place : null;
 
-    private bool KeepsCaptureInInbox(Place place) =>
-        this.capture is not { } session || (place.Parent is { } parent && this.tree.Tree.IsSameOrDescendant(parent, session.Inbox));
+    private bool KeepsCaptureInInbox(Place place) => this.capture is not { } session || session.KeepsInInbox(this.tree.Tree, place);
 
-    private void MoveOutsideCapture(Place.Move move)
+    private void MoveUnlessCapturing(Place.Move move)
     {
         if (this.capture is null)
         {
@@ -509,7 +505,7 @@ public sealed class OutlineScreen
         {
             case NewLine newLine when !newLine.Draft.IsEmpty():
                 this.tree.Create(newLine.Item, newLine.Place, newLine.Draft.ToTitle(), Note.Empty);
-                this.Remember(newLine.Item);
+                this.KeepCreated(newLine.Item);
                 return newLine.Item;
             case ExistingLine existing:
                 if (existing.Draft != existing.Original)
@@ -523,12 +519,12 @@ public sealed class OutlineScreen
         }
     }
 
-    private void Remember(ItemId created)
+    private void KeepCreated(ItemId created)
     {
         switch (this.capture)
         {
             case { } session:
-                this.capture = session.With(created);
+                this.capture = session.WithCaptured(created);
                 break;
             case null:
                 this.selected = created;
@@ -537,6 +533,8 @@ public sealed class OutlineScreen
     }
 
     private ItemId? SelectedWhileBrowsing() => this.edited is null ? this.selected : null;
+
+    private OutlineNodes NodesNow() => new(this.tree.Tree, this.collapsed, this.edited, this.SelectedWhileBrowsing(), this.capture);
 
     private ItemId? SelectedAfterSaving()
     {

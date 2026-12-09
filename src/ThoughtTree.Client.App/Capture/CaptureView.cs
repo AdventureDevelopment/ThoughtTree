@@ -2,4 +2,4 @@ using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Capture;
 
-public sealed record CaptureView(TitleText Inbox, IReadOnlyList<OutlineNode> Lines);
+public sealed record CaptureView(TitleText Inbox, TreeName Tree, IReadOnlyList<OutlineNode> Lines);

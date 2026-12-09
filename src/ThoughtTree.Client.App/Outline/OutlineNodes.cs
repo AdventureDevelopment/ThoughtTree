@@ -11,33 +11,15 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, EditedLi
     private readonly ItemId? selected = selected;
     private readonly CaptureSession? capture = capture;
 
-    public List<OutlineNode> Under(ItemId? parent, ShownNotes notes)
+    private enum Sheet
     {
-        var nodes = new List<OutlineNode>();
-        this.AddOutlineLineIfPlacedAt(nodes, new Place(parent, null), notes);
-        foreach (var child in this.tree.ChildrenOf(parent))
-        {
-            nodes.Add(this.NodeOf(this.tree.Get(child), notes));
-            this.AddOutlineLineIfPlacedAt(nodes, new Place(parent, child), notes);
-        }
-
-        return nodes;
+        Outline,
+        Capture,
     }
 
-    public List<OutlineNode> CapturedUnder(ItemId parent, CaptureSession session)
-    {
-        var nodes = new List<OutlineNode>();
-        this.AddNewLineIfPlacedAt(nodes, new Place(parent, null), ShownNotes.FirstLine);
-        foreach (var child in this.tree.ChildrenOf(parent).Where(session.Holds))
-        {
-            var title = TitleText.From(this.tree.Get(child).Title);
-            var inside = new ItemCount(this.tree.ChildrenOf(child).Count);
-            nodes.Add(new OutlineNode(NodeKey.Of(child), title, NoteText.Empty, ShownNotes.FirstLine, NodeState.Plain, inside, Expansion.Expanded, this.CapturedUnder(child, session)));
-            this.AddNewLineIfPlacedAt(nodes, new Place(parent, child), ShownNotes.FirstLine);
-        }
+    public IReadOnlyList<OutlineNode> Under(ItemId? parent, ShownNotes notes) => this.NodesUnder(parent, notes, Sheet.Outline);
 
-        return nodes;
-    }
+    public IReadOnlyList<OutlineNode> CapturedUnder(ItemId parent) => this.NodesUnder(parent, ShownNotes.FirstLine, Sheet.Capture);
 
     private static NoteText NoteOf(Item item, ShownNotes notes) => notes switch
     {
@@ -45,14 +27,27 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, EditedLi
         ShownNotes.Full => NoteText.From(item.Note),
     };
 
-    private OutlineNode NodeOf(Item item, ShownNotes notes)
+    private List<OutlineNode> NodesUnder(ItemId? parent, ShownNotes notes, Sheet sheet)
+    {
+        var nodes = new List<OutlineNode>();
+        this.AddNewLineIfPlacedAt(nodes, new Place(parent, null), notes, sheet);
+        foreach (var child in this.tree.ChildrenOf(parent).Where(child => this.Shows(child, sheet)))
+        {
+            nodes.Add(this.NodeOf(this.tree.Get(child), notes, sheet));
+            this.AddNewLineIfPlacedAt(nodes, new Place(parent, child), notes, sheet);
+        }
+
+        return nodes;
+    }
+
+    private OutlineNode NodeOf(Item item, ShownNotes notes, Sheet sheet)
     {
         var inside = new ItemCount(this.tree.ChildrenOf(item.Id).Count);
         var expansion = this.collapsed.ExpansionOf(item.Id);
         IReadOnlyList<OutlineNode> children = Marks.Of(inside, expansion) switch
         {
             Mark.Collapsed => [],
-            Mark.Dot or Mark.Expanded => this.Under(item.Id, notes),
+            Mark.Dot or Mark.Expanded => this.NodesUnder(item.Id, notes, sheet),
         };
         var (key, title, state) = this.edited is ExistingLine line && line.Item == item.Id
             ? (line.Key, line.Draft, NodeState.Editing)
@@ -60,19 +55,23 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, EditedLi
         return new OutlineNode(key, title, NoteOf(item, notes), notes, state, inside, expansion, children);
     }
 
-    private void AddOutlineLineIfPlacedAt(List<OutlineNode> nodes, Place place, ShownNotes notes)
+    private void AddNewLineIfPlacedAt(List<OutlineNode> nodes, Place place, ShownNotes notes, Sheet sheet)
     {
-        if (this.capture is null)
-        {
-            this.AddNewLineIfPlacedAt(nodes, place, notes);
-        }
-    }
-
-    private void AddNewLineIfPlacedAt(List<OutlineNode> nodes, Place place, ShownNotes notes)
-    {
-        if (this.edited is NewLine line && line.Place == place)
+        if (this.edited is NewLine line && line.Place == place && this.ShowsNewLine(sheet))
         {
             nodes.Add(new OutlineNode(line.Key, line.Draft, NoteText.Empty, notes, NodeState.Editing, ItemCount.None, Expansion.Expanded, []));
         }
     }
+
+    private bool Shows(ItemId item, Sheet sheet) => sheet switch
+    {
+        Sheet.Outline => true,
+        Sheet.Capture => this.capture is { } session && session.Holds(item),
+    };
+
+    private bool ShowsNewLine(Sheet sheet) => sheet switch
+    {
+        Sheet.Outline => this.capture is null,
+        Sheet.Capture => true,
+    };
 }

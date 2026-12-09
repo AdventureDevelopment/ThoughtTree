@@ -39,9 +39,9 @@ public sealed partial class OutlineLine
     [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
 
-    private int ChildLevel => this.Level + 1;
+    private int ChildLevel => ChildList.LevelBelow(this.Level);
 
-    private string ChildListClass => int.IsEvenInteger(this.ChildLevel) ? "children at-even-level" : "children at-odd-level";
+    private string ChildListClass => ChildList.ClassBelow(this.Level);
 
     private bool ShowsChildren => this.Node.Children.Count > 0;
 

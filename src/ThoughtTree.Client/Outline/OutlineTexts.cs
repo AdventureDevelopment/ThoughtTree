@@ -56,7 +56,9 @@ public sealed class OutlineTexts
 
     public const string Capture = nameof(Capture);
 
-    public const string Close = nameof(Close);
+    public const string CloseCapture = nameof(CloseCapture);
+
+    public const string CaptureTarget = nameof(CaptureTarget);
 
     public const string CapturedOne = nameof(CapturedOne);
 
