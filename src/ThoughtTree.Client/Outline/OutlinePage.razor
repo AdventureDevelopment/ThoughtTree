@@ -12,7 +12,7 @@
             <header class="top-bar">
                 <h1 class="tree-name" data-testid="@TestIds.TreeName" dir="auto">@this.Screen.TreeName.Text</h1>
             </header>
-            <ul class="outline" role="tree" data-testid="@TestIds.Outline" aria-label="@this.Texts[OutlineTexts.Outline]" @ref="this.outline">
+            <ul class="outline note-previews" role="tree" data-testid="@TestIds.Outline" aria-label="@this.Texts[OutlineTexts.Outline]" @ref="this.outline">
                 @foreach (var node in this.Screen.Nodes)
                 {
                     <OutlineLine @key="node.Key" Node="node" Level="1" OnAction="Act" OnFocusSelected="this.FocusSelected" />
