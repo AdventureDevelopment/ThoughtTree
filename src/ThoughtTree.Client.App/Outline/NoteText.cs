@@ -22,15 +22,12 @@ public readonly record struct NoteText
 
     internal static NoteText From(Note note) => new(note.Text);
 
-    internal NoteText Preview()
+    internal NoteText FirstLine()
     {
-        var linesWithText = NoteLines.Of(this.Text).Where(line => !string.IsNullOrWhiteSpace(line)).Take(2).ToList();
-        return linesWithText.Count switch
-        {
-            0 => Empty,
-            1 => new(linesWithText[0]),
-            _ => new(linesWithText[0] + NoteLines.Continued),
-        };
+        var linesWithText = NoteLines.Of(this.Text).Where(line => !string.IsNullOrWhiteSpace(line));
+        var firstLine = linesWithText.FirstOrDefault() ?? "";
+        var moreFollows = linesWithText.Skip(1).Any();
+        return new(moreFollows ? firstLine + NoteLines.MoreFollows : firstLine);
     }
 
     internal NoteText WithEmptyLastLine() => this.IsEmpty() ? this : new(this.Text + NoteLines.Break);

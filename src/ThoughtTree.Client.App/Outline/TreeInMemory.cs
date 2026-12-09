@@ -23,8 +23,8 @@ internal sealed class TreeInMemory
 
     public ItemId NewItemId() => new(this.NextId());
 
-    public void Create(ItemId item, Place place, Title title) =>
-        this.Write(this.NewAction(), stamp => OutlineCommands.Create(stamp, item, place, title));
+    public void Create(ItemId item, Place place, Title title, Note note) =>
+        this.Write(this.NewAction(), stamp => OutlineCommands.Create(stamp, item, place, title, note));
 
     public void CreateAll(TutorialTree tutorial) => this.CreateUnder(null, tutorial.TopLevelItems);
 
@@ -62,14 +62,11 @@ internal sealed class TreeInMemory
         foreach (var tutorialItem in items)
         {
             var item = this.NewItemId();
-            this.CreateWithNote(item, new Place(parent, above), tutorialItem.Title.ToTitle(), tutorialItem.Note);
+            this.Create(item, new Place(parent, above), tutorialItem.Title.ToTitle(), tutorialItem.Note.ToNote());
             this.CreateUnder(item, tutorialItem.Children);
             above = item;
         }
     }
-
-    private void CreateWithNote(ItemId item, Place place, Title title, NoteText note) =>
-        this.Write(this.NewAction(), stamp => OutlineCommands.Create(stamp, item, place, title, note.ToNote()));
 
     private TEvent Write<TEvent>(ActionId action, Func<Stamp, TEvent> command)
         where TEvent : TreeEvent

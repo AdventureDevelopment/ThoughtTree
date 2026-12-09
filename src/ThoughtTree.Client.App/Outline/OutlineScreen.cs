@@ -192,8 +192,7 @@ public sealed class OutlineScreen
 
     public void OpenItemMenu()
     {
-        this.SaveOpenFields();
-        if (this.SelectedWhileBrowsing() is not null)
+        if (this.SelectedAfterSaving() is not null)
         {
             this.itemMenu = ItemMenu.Open;
         }
@@ -204,8 +203,7 @@ public sealed class OutlineScreen
     public void FocusSelected(ScrollOffset outlineScroll)
     {
         this.CloseItemMenu();
-        this.SaveOpenFields();
-        if (this.SelectedWhileBrowsing() is not { } item)
+        if (this.SelectedAfterSaving() is not { } item)
         {
             return;
         }
@@ -342,7 +340,7 @@ public sealed class OutlineScreen
 
     private static NoteText NoteOf(Item item, ShownNotes notes) => notes switch
     {
-        ShownNotes.FirstLine => NoteText.From(item.Note).Preview(),
+        ShownNotes.FirstLine => NoteText.From(item.Note).FirstLine(),
         ShownNotes.Full => NoteText.From(item.Note),
     };
 
@@ -436,7 +434,7 @@ public sealed class OutlineScreen
         switch (line)
         {
             case NewLine newLine when !newLine.Draft.IsEmpty():
-                this.tree.Create(newLine.Item, newLine.Place, newLine.Draft.ToTitle());
+                this.tree.Create(newLine.Item, newLine.Place, newLine.Draft.ToTitle(), Note.Empty);
                 this.selected = newLine.Item;
                 return newLine.Item;
             case ExistingLine existing:
@@ -452,6 +450,12 @@ public sealed class OutlineScreen
     }
 
     private ItemId? SelectedWhileBrowsing() => this.edited is null ? this.selected : null;
+
+    private ItemId? SelectedAfterSaving()
+    {
+        this.SaveOpenFields();
+        return this.selected;
+    }
 
     private void Select(ItemId? item)
     {
@@ -531,11 +535,11 @@ public sealed class OutlineScreen
     {
         var current = this.tree.Tree;
         var nodes = new List<OutlineNode>();
-        this.AddNewLineIfPlacedAt(nodes, new Place(parent, null));
+        this.AddNewLineIfPlacedAt(nodes, new Place(parent, null), notes);
         foreach (var child in current.ChildrenOf(parent))
         {
             nodes.Add(this.NodeOf(current.Get(child), notes));
-            this.AddNewLineIfPlacedAt(nodes, new Place(parent, child));
+            this.AddNewLineIfPlacedAt(nodes, new Place(parent, child), notes);
         }
 
         return nodes;
@@ -553,14 +557,14 @@ public sealed class OutlineScreen
         var (key, title, state) = this.edited is ExistingLine line && line.Item == item.Id
             ? (line.Key, line.Draft, NodeState.Editing)
             : (NodeKey.Of(item.Id), TitleText.From(item.Title), this.ShowsSelected(item.Id) ? NodeState.Selected : NodeState.Plain);
-        return new OutlineNode(key, title, NoteOf(item, notes), state, inside, expansion, children);
+        return new OutlineNode(key, title, NoteOf(item, notes), notes, state, inside, expansion, children);
     }
 
-    private void AddNewLineIfPlacedAt(List<OutlineNode> nodes, Place place)
+    private void AddNewLineIfPlacedAt(List<OutlineNode> nodes, Place place, ShownNotes notes)
     {
         if (this.edited is NewLine line && line.Place == place)
         {
-            nodes.Add(new OutlineNode(line.Key, line.Draft, NoteText.Empty, NodeState.Editing, ItemCount.None, Expansion.Expanded, []));
+            nodes.Add(new OutlineNode(line.Key, line.Draft, NoteText.Empty, notes, NodeState.Editing, ItemCount.None, Expansion.Expanded, []));
         }
     }
 

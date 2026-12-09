@@ -59,6 +59,12 @@ public sealed partial class OutlineLine
 
     private string? NoteIdIfShown => this.ShowsNote ? this.NoteId : null;
 
+    private string NoteClass => this.Node.Notes switch
+    {
+        ShownNotes.FirstLine => "node-note note-first-line",
+        ShownNotes.Full => "node-note",
+    };
+
     private int TabIndex => this.Node.Key == this.Screen.TabStop ? 0 : -1;
 
     private string? AriaExpanded => this.Node.Mark switch
@@ -72,7 +78,7 @@ public sealed partial class OutlineLine
 
     private bool ShowsItemMenu => this.IsSelected && this.Screen.ItemMenu is ItemMenu.Open;
 
-    private string AriaItemMenuExpanded => this.ShowsItemMenu ? Aria.True : Aria.False;
+    private ItemMenu ItemMenuOfLine => this.ShowsItemMenu ? ItemMenu.Open : ItemMenu.Closed;
 
     private string AriaSelected => this.Node.State switch
     {
@@ -127,7 +133,7 @@ public sealed partial class OutlineLine
         BrowsingKey.End => this.Act(this.Screen.SelectLast),
         BrowsingKey.Enter => this.Act(this.Screen.PressEnter),
         BrowsingKey.AltEnter => this.ChooseFocus(),
-        BrowsingKey.ContextMenu or BrowsingKey.ShiftF10 => this.Act(this.Screen.OpenItemMenu),
+        BrowsingKey.ContextMenu or BrowsingKey.ShiftF10 => this.OpenItemMenu(),
         BrowsingKey.Other => Task.CompletedTask,
     };
 
@@ -141,7 +147,7 @@ public sealed partial class OutlineLine
         EditingKey.ShiftTab => this.Act(this.Screen.ShiftTabFromTitleField),
         EditingKey.AltEnter => this.ChooseFocus(),
         EditingKey.ContextMenu or EditingKey.ShiftF10 => this.OpenItemMenu(),
-        EditingKey.Enter or EditingKey.Other => Task.CompletedTask,
+        EditingKey.Other => Task.CompletedTask,
     };
 
     private Task Act(Action action) => this.OnAction.InvokeAsync(action);
