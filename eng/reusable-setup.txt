@@ -17,6 +17,7 @@ eng/open-wording.txt
 eng/deploy/
 infra/
 .github/workflows/
+.github/dependabot.yml
 tests/secure/ThoughtTree.Architecture.Rules/
 tests/secure/ThoughtTree.Domain.Properties/Support/
 .claude/commands/
