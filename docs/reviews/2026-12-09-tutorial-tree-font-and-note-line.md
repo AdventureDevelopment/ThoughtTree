@@ -1,6 +1,6 @@
 # Clean-code review of lesson 3 as a tree, Inter and the note's first line (#49, #51, #52), 2026-12-09
 
-TL;DR: carried out in part on `ccr-6bc063de-ardpjs` (2026-12-09): A1 to A5, U1 to U6 and T1 done (U1, U5 and T1 in part, reasons in their status); cards A (a) and B (c) were given to the coordinator and wait for the owner's own confirmation, and with them T2, S1 to S6 and S11 to S14; S7 to S10 go to the queue item "Refactor OutlinePage and OutlinePageScripts"; of step 7, only the check for U5 is added; the #53 section is not carried out here. TL;DR: an independent review of the production code of #49 (squash commit `1d18d8e`), #51 (`a055b03`) and #52 (`aad13ee`) on `main`, with the specifications and spec helpers that changed with them. The changes are small and well specified; most findings are one idea written two or three ways: the item-menu button twice in one component, three ways to place a part on a title's first line, three names for the note's first line, chords derived twice in `PressedKeys`, and the try-it title copied into four spec files. One finding is a rule matter rather than code: the base font ships while ADR-096 is still `Proposed` and ADR-061 says the opposite. 27 findings: 5 in the application layer, 6 in the Client UI, 2 on terms, 14 in specifications and spec helpers. 5 repeat a kind of an earlier review and are marked "known" with the check that would catch them. 15 touch a protected path (T1 in part). 2 need an owner decision first (cards at the end).
+TL;DR: carried out on `ccr-6bc063de-ardpjs` (2026-12-09) after cards A (a), B (c) and C (the owner's direction), all confirmed by the owner 2026-12-09: of #49, #51 and #52 all findings done (U1, U5, T1 and S14 in part), S7 to S10 handed to the queue item "Refactor OutlinePage and OutlinePageScripts"; of #53 all done except 53-A1, A2, A4 and U5 (in part), 53-S2 (open) and 53-A5, U4 and S6 (handed to the same queue item); of step 7, only the check for U5 is added. TL;DR: an independent review of the production code of #49 (squash commit `1d18d8e`), #51 (`a055b03`) and #52 (`aad13ee`) on `main`, with the specifications and spec helpers that changed with them. The changes are small and well specified; most findings are one idea written two or three ways: the item-menu button twice in one component, three ways to place a part on a title's first line, three names for the note's first line, chords derived twice in `PressedKeys`, and the try-it title copied into four spec files. One finding is a rule matter rather than code: the base font ships while ADR-096 is still `Proposed` and ADR-061 says the opposite. 27 findings: 5 in the application layer, 6 in the Client UI, 2 on terms, 14 in specifications and spec helpers. 5 repeat a kind of an earlier review and are marked "known" with the check that would catch them. 15 touch a protected path (T1 in part). 2 need an owner decision first (cards at the end).
 
 Extended to #53 (owner, 2026-12-09; section "#53: capture and the inbox" at the end): capture and the inbox work and are well specified, but the capture state is threaded through `OutlineScreen` (594 of its 600 lines), "same or inside" is written three times, the editing toolbar and the row's level classes are copied, and every outline assertion now ends in "- Inbox". 23 findings (3 Domain, 5 application layer, 5 Client UI, 10 specs), 9 known kinds, 10 protected, 1 decision card (card C).
 
@@ -118,7 +118,7 @@ Extended to #53 (owner, 2026-12-09; section "#53: capture and the inbox" at the 
 - Why: ADR-063: tests say item, "thought" only when quoting a text the user reads. Known kind (see overlap table).
 - Fix: "item" where the text describes (`The_try_it_item_of_lesson_3`), "thought" only inside a quoted title or lesson name.
 - Effort: S. Protected: yes.
-- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
+- Status: Done in 0e641ef and 0b456f2: the try-it steps and the screenshot scenario say "item"; the other named lines of `TutorialScreenSpecs` went with card B.
 
 ## Specifications and spec helpers (`tests/specify`), all protected
 
@@ -127,42 +127,42 @@ Extended to #53 (owner, 2026-12-09; section "#53: capture and the inbox" at the 
 - Why: AGENTS.md section 4a puts a scenario in the class named after its When step; the application specs already have `OpeningTheItemMenuSpecs`. Known kind (see overlap table).
 - Fix: `Outline/OpeningTheItemMenuScreenSpecs` with these four; `OpenWhileEditingIdeasAsync` moves with them (or into `Support/` if Alt+Enter keeps using it).
 - Effort: S. Protected: yes.
-- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
+- Status: Done in 0e641ef: `Outline/OpeningTheItemMenuScreenSpecs` with the four scenarios; the start is `Support/EditedIdeas`. The rule proposed for AGENTS.md is not added.
 
 **S2 · `Client.App.Specs/Focus/FocusingSpecs.cs:80-81`, `Client.App.Specs/Outline/OpeningTheItemMenuSpecs.cs:46-47`**
 - What: the Given step says "' and plans' typed"; the code calls `.Type("Ideas and plans")`, which sets the whole draft.
 - Why: the step and the code disagree on what the user did; the UI twin (`FocusingScreenSpecs.cs:296-303`) types " and plans" after End.
 - Fix: step text "with 'Ideas' being edited to 'Ideas and plans'", or a `Device.TypeAtEnd(" and plans")`.
 - Effort: S. Protected: yes.
-- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
+- Status: Done in 0e641ef: "with 'Ideas' being edited to 'Ideas and plans'".
 
 **S3 · `Client.Specs/Outline/OutlineScreenSpecs.cs:295-315, 317-339`**
 - What: the Given steps say "a title of two lines"; the code writes `ExampleTitles.FourLinesLong`, which shows on two lines only because the title is clamped (`--title-lines`).
 - Why: the reader of the step expects a two-line title; the reader of the code sees four lines.
 - Fix: an `ExampleTitles.TwoLinesOnAPhone` (or rename `FourLinesLong` after what the specs use it for: "longer than two lines"), and the step says "a title cut to two lines".
 - Effort: S. Protected: yes.
-- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
+- Status: Done in 0e641ef: "a title cut to two lines"; `ExampleTitles.FourLinesLong` keeps its name.
 
 **S4 · `Client.App.Specs/Focus/LeavingFocusSpecs.cs:81-93`**
 - What: `D_42_The_outline_shows_no_whole_notes` now asserts the first line with " …"; its title still states the old negative rule. The step texts show `\\n` as literal characters ("'This is the note of this thought.\\nWrite on here…'").
 - Why: the title no longer states the behaviour the Then asserts; escaped line breaks in a sentence make the reader decode them.
 - Fix: `D_42_The_outline_shows_only_the_first_line_of_a_note_of_two_lines_ending_in_an_ellipsis`; step texts "a note of two lines, 'This is the note of this thought.' and '…'".
 - Effort: S. Protected: yes (a spec on `main`).
-- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
+- Status: Done in 0e641ef.
 
 **S5 · `Client.App.Specs/Outline/TutorialSpecs.cs:25-34`**
 - What: `D_197_A_note_line_of_the_tutorial_becomes_the_note_of_the_item_above_it_not_an_item` asserts only "not an item"; that it becomes the note is asserted in `FocusingSpecs.cs:61-73` and `TutorialSpecs.cs:37-46`.
 - Why: the title promises two behaviours, the scenario checks one.
 - Fix: `D_197_A_note_line_of_the_tutorial_is_not_an_item`.
 - Effort: S. Protected: yes.
-- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
+- Status: Done in 0e641ef.
 
 **S6 · `Client.Specs/Outline/TutorialScreenSpecs.cs:96-126`**
 - What: the arrow-key lines are checked only in English (96) and the tap lines only in German (112); the other pairs check both languages.
 - Why: the reader looks for the missing two and finds no reason; the choice is invisible unless the class says it samples.
 - Fix: either both languages for both lines, or one language each with the sampling named in the class (or decided by card B).
 - Effort: S. Protected: yes.
-- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
+- Status: Done by card B in 0b456f2: both scenarios went.
 
 **S7 · `Client.Specs/Support/PhoneFocus.cs:39-58, 139-160` (feeds the queue item)**
 - What: `ShouldShowNoteOnOneLineCutWithEllipsisUnderAsync`, `ShouldShowTitleBesideItsMarkAndTheNoteUnderItAsync` and their records `NoteLine`, `NodeWithNote` check the outline's row but sit in the Focus partial.
@@ -197,28 +197,28 @@ Extended to #53 (owner, 2026-12-09; section "#53: capture and the inbox" at the 
 - Why: the next wording decision (D-197 changed it three times in three days) edits four protected files.
 - Fix: a `TutorialTitles` (and `TutorialNotes`) class in `Client.Specs/Support`, read from `Texts` where the resource can give it.
 - Effort: S. Protected: yes.
-- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
+- Status: Done in 0e641ef: `Support/TutorialTitles`; the application specs build their own tutorials and keep their texts.
 
 **S12 · `Client.App.Specs/Outline/TutorialSpecs.cs:37-46`, `Client.Specs/Outline/TutorialScreenSpecs.cs:193-204`, `OutlineScreenshotSpecs.cs:212-227`**
 - What: "the try-it item shows the first line of its note, ending in ' …'" is asserted in an application spec, a UI spec and the screenshot spec; `TutorialScreenSpecs.cs:206-230` checks the same rule on a second item in two languages.
 - Why: AGENTS.md section 4a: a UI spec checks each entry point's visible outcome once, and the variations of a rule live in the application specs; four scenarios fail together on one change.
 - Fix: keep the application spec and the screenshot spec; drop or merge the UI repeats after card B.
 - Effort: S. Protected: yes (deleting specs on `main` needs the owner).
-- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
+- Status: Done by card B in 0b456f2: the three UI repeats went; the application spec and the screenshot spec stay.
 
 **S13 · `Client.Specs/Outline/OutlineScreenshotSpecs.cs:218-221`**
 - What: the step says "When the user taps the try-it thought"; the code calls `SelectAsync`, which taps only if the item is not yet selected.
 - Why: the step and the code name different actions.
 - Fix: "When the user selects the try-it item", or `TapAsync`.
 - Effort: S. Protected: yes.
-- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
+- Status: Done in 0e641ef: "When the user selects the try-it item".
 
 **S14 · `Client.Specs/Themes/OwnFontScreenSpecs.cs:10, 15-38`; `Client.Specs/Outline/TutorialScreenSpecs.cs:180-251`**
 - What: the class is named after a subject ("own font"), its When step is a first start; the base font is not a theme (ADR-096 keeps theme fonts with ADR-061), yet the class lives in `Themes/`. The D ids in names follow no order (`D_197_D_42_…` next to `D_42_D_197_…` in one file).
 - Why: the class rule of AGENTS.md section 4a; a reader searching D-42's specs by name prefix misses half.
 - Fix: `Starting/FirstStartScreenSpecs` (or the folder the glossary names for start-up); D ids in ascending order in names.
 - Effort: S. Protected: yes.
-- Status: Not started: a spec on `main` (ADR-035); waits for the owner's own confirmation of card B, see the card.
+- Status: Done in part in 0e641ef: `Outline/FirstStartScreenSpecs` (no glossary word names a start-up folder, and the other first-start specs sit in `Outline/`). The order of D ids is not changed: most spec names put the main decision first, so ascending order is a convention for the owner to decide.
 
 ## Overlap with earlier reviews
 
@@ -236,7 +236,7 @@ New kinds that a check could catch before they repeat: S2, S3 and S13 (a step th
 
 **Card A: Inter ships while ADR-096 is `Proposed` (#51)**
 
-Decision: (a), given to the coordinator by the owner, 2026-12-09. Not carried out yet: the worker's permission check refused to set ADR-096 to `Accepted` and to mark ADR-061 on an approval relayed through the coordinator; it waits for the owner's own confirmation.
+Decision: (a), confirmed by the owner 2026-12-09 in the worker session; carried out in 3d2f9ba.
 
 ADR-061 (`Accepted`) says the base font is the device's system font, the first load downloads no font, and fonts load in the background. #51 ships Inter as the base font, preloads it and counts it in the first load, as ADR-096 says; ADR-096's header still reads `status: Proposed`, and #51's description said it "may merge only once the owner accepts it". `OwnFontScreenSpecs` carries `[Trait("ADR", "ADR-096")]`; ADR-061's verify line ("no font requested before the app is usable") has no test that checks it, so nothing failed.
 
@@ -246,7 +246,7 @@ ADR-061 (`Accepted`) says the base font is the device's system font, the first l
 
 **Card B: how far the UI specs pin the tutorial's wording (D-197)**
 
-Decision: (c), given to the coordinator by the owner, 2026-12-09. Not carried out yet: changing specs on `main` on an approval relayed through the coordinator was not attempted after card A's refusal; T2, S1 to S6 and S11 to S14 wait for the owner's own confirmation.
+Decision: (c), confirmed by the owner 2026-12-09 in the worker session; carried out in 0b456f2.
 
 `TutorialScreenSpecs` has 20 scenarios; 14 assert an exact sentence of the tutorial in one or two languages. The wording changed on 2026-12-07, 2026-12-08 and twice on 2026-12-09; #52 needed the owner's approval to change two specs on `main` for it (ADR-035), and the try-it title stands in four spec files (S11).
 
@@ -370,14 +370,14 @@ Scope and method: see the last line of "How the review ran". Line numbers are th
 - Why: AGENTS.md section 4a. Known kind (see overlap table).
 - Fix: `ClosingTheCaptureSheetSpecs` and a `ClosingTheCaptureSheetScreenSpecs`; the moves to `MovingSpecs` and `IndentingSpecs`; Backspace with the other Backspace scenarios.
 - Effort: S. Protected: yes.
-- Status: Not started: specs on `main`, confirmed with card C on 2026-12-09; open for this branch.
+- Status: Done in 0e641ef: the application `PlacingAroundTheInboxSpecs` is gone (which also ends 53-S7's name clash); `ClosingTheCaptureSheetScreenSpecs` holds Escape.
 
 **53-S2 · `CapturingSpecs.cs:37, 52, 145`, `PlacingAroundTheInboxSpecs.cs:18, 33, 48, 63`, `CapturingScreenSpecs.cs:43-90`**
 - What: When steps chain commands ("captures 'New' and closes the sheet", "moves the line up and is done"); the UI scenario at 43 opens, types and closes with a Then after each, and its title joins three behaviours with "and".
 - Why: one behaviour per scenario; the UI path exception covers one path, not separate commands (owner, 2026-12-08). Known kind (see overlap table).
 - Fix: Given steps reach the state, the When does one thing; split the UI scenario into open, capture and close.
 - Effort: M. Protected: yes.
-- Status: Not started: specs on `main`, confirmed with card C on 2026-12-09; open for this branch.
+- Status: Not done: splitting a chained When step changes what its Then can observe while a line is still edited, so each scenario needs its own Given. Open for this branch or a later one.
 
 **53-S3 · 71 expected outlines in 20 files of `Client.App.Specs` end in `\n- Inbox`**
 - What: #53 changed every outline assertion on `main` to end with the inbox line; `Texts.TutorialFollowedBy` adds it for the UI specs.
@@ -392,14 +392,14 @@ Scope and method: see the last line of "How the review ran". Line numbers are th
 - Why: ADR-063. Known kind (T2 above).
 - Fix: "item".
 - Effort: S. Protected: yes.
-- Status: Not started: specs on `main`, confirmed with card C on 2026-12-09; open for this branch.
+- Status: Done in 0e641ef.
 
 **53-S5 · `Client.Specs/Support/PhoneCapture.cs:30, 47, 57`**
 - What: assertions named `CapturedLineShouldShowTheOutlinesMarkAsync`, `MessageShouldSitAtTheTopAsync`, `CaptureButtonShouldFloatAtTheThumbsCornerAboveAsync` next to `ShouldShow…Async`; missing boxes and viewports throw `InvalidOperationException`.
 - Why: two naming patterns for one kind of helper. Known kind (see overlap table).
 - Fix: `ShouldShowTheOutlinesMarkOnTheCapturedLineAsync`, `ShouldShowTheMessageAtTheTopAsync`, `ShouldFloatTheCaptureButtonAtTheThumbsCornerAboveAsync`; `ShouldNotBeNull` for the boxes.
 - Effort: S. Protected: yes.
-- Status: Not started: specs on `main`, confirmed with card C on 2026-12-09; open for this branch.
+- Status: Done in 0e641ef.
 
 **53-S6 · `Client.Specs/Support/OutlinePageScripts.cs` (`MessageTimeOf`), `Phone.cs` (`OpenWithMessageTimeAsync`), `EveryLook.cs` (`OpenWithMessageTimeAsync`, `SaveScreenshotsWithRunningAnimationsAsync`)**
 - What: an init script that sets the token `--message-time` by its literal name sits among the page scripts; opening with a message time is a second `Open…` path in two helpers.
@@ -413,14 +413,14 @@ Scope and method: see the last line of "How the review ran". Line numbers are th
 - Why: a filter by class name runs both; "looked up" names a mechanism, not a behaviour (AGENTS.md section 4a: domain language).
 - Fix: with 53-S1 the application class goes; the Domain steps "When an item is added at the end of the top level", "When an item is added below the inbox".
 - Effort: S. Protected: yes.
-- Status: Not started: specs on `main`, confirmed with card C on 2026-12-09; open for this branch.
+- Status: Done in 0e641ef.
 
 **53-S8 · `Client.App.Specs/Support/DeviceCapture.cs:14, 20-25`**
 - What: `CapturedMarkOf` and `LeaveTheCaptureLine` both start from `this.screen.Capture?.Lines ?? []`, and a missing sheet ends in `Single` throwing "Sequence contains no elements".
 - Why: a spec that fails because the sheet did not open reports a LINQ error.
 - Fix: one private `CaptureLines()` that fails with "The capture sheet is not open."
 - Effort: S. Protected: yes.
-- Status: Not started: specs on `main`, confirmed with card C on 2026-12-09; open for this branch.
+- Status: Done in 0e641ef.
 
 **53-S9 · `tests/secure/ThoughtTree.Domain.Properties/Outline/InboxProperties.cs:33, 47`**
 - What: `D_68_…` in property names; D-68 is the inbox decision, ADR-066 the rule the properties secure (`[Trait("ADR", "ADR-066")]` is present).
