@@ -2,6 +2,8 @@
 
 TL;DR: an independent review of the production code of #49 (squash commit `1d18d8e`), #51 (`a055b03`) and #52 (`aad13ee`) on `main`, with the specifications and spec helpers that changed with them. The changes are small and well specified; most findings are one idea written two or three ways: the item-menu button twice in one component, three ways to place a part on a title's first line, three names for the note's first line, chords derived twice in `PressedKeys`, and the try-it title copied into four spec files. One finding is a rule matter rather than code: the base font ships while ADR-096 is still `Proposed` and ADR-061 says the opposite. 27 findings: 5 in the application layer, 6 in the Client UI, 2 on terms, 14 in specifications and spec helpers. 5 repeat a kind of an earlier review and are marked "known" with the check that would catch them. 15 touch a protected path (T1 in part). 2 need an owner decision first (cards at the end).
 
+Extended to #53 (owner, 2026-12-09; section "#53: capture and the inbox" at the end): capture and the inbox work and are well specified, but the capture state is threaded through `OutlineScreen` (594 of its 600 lines), "same or inside" is written three times, the editing toolbar and the row's level classes are copied, and every outline assertion now ends in "- Inbox". 23 findings (3 Domain, 5 application layer, 5 Client UI, 10 specs), 9 known kinds, 10 protected, 1 decision card (card C).
+
 ## How the review ran
 
 - One reviewer agent that did not build the code read AGENTS.md, `docs/adr/README.md` and the `Accepted` ADRs whose `applies_to` matches the scope, most closely ADR-032, 033, 035, 041, 042, 054, 061, 063, 064 and 065, plus ADR-096 (`Proposed`), the rows D-37, D-42, D-197, D-201 and D-202 of `docs/ux-concept.md` and the glossary of `docs/architecture.md` section 12.
@@ -9,6 +11,7 @@ TL;DR: an independent review of the production code of #49 (squash commit `1d18d
 - Findings were formed first; the earlier files in `docs/reviews/` were read afterwards, and repeats are marked "known (file, finding id)" in the section "Overlap with earlier reviews", with the check proposed for each kind.
 - Findings on `OutlinePageScripts` and the `Phone` helpers are marked "feeds the queue item": the item "Refactor OutlinePage and OutlinePageScripts" (owner, 2026-12-09; on branch `capture-inbox`, #53) can take them up.
 - No code was run or changed. Line numbers are those of `main` at `aad13ee`. "Protected" means the fix edits `tests/specify/**` or `docs/**`, which needs the owner's approval (ADR-035). Effort: S = under an hour, M = a few hours, L = a day or more.
+- #53 was added on the owner's request of 2026-12-09, after this file was written, by the same reviewer: `src/**` of #53 (squash commit `b210e87`, Domain `Outline/`, Client.App `Capture/` and `Outline/`, Client `Capture/`, `Outline/`, `wwwroot/css`, `Program.cs`, `TestIds.cs`) with its specs and tests, read against ADR-066 and D-68, D-203 as well; its findings carry the prefix "53-", its line numbers are those of `b210e87`, and it has its own refactoring order.
 
 ## Refactoring order (value against risk)
 
@@ -219,3 +222,184 @@ ADR-061 (`Accepted`) says the base font is the device's system font, the first l
 - (a) Keep one scenario per approved sentence, as now. Consequence: every wording decision is a protected spec change the owner approves; the specs prove the exact text in both languages. Risk: churn in protected files; repeats like S12 grow.
 - (b) Pin the whole tutorial outline per language in one approved snapshot (`*.verified.txt`, never accepted automatically, ADR-035), and keep scenarios only for structure and behaviour (sections, notes shown, two-line rule, a note opens in Focus). Consequence: one file to review per wording decision; scenario names stop quoting sentences. Risk: a snapshot diff is read less closely than a named scenario.
 - (c) Assert structure and behaviour only, and leave the wording to the review of the `.resx` files. Consequence: fewest spec changes. Risk: a wrong or lost sentence passes every check; the German text has no second reader but the owner.
+
+## #53: capture and the inbox
+
+Scope and method: see the last line of "How the review ran". Line numbers are those of `main` at `b210e87`.
+
+### Refactoring order for #53 (value against risk)
+
+1. 53-D3, 53-D1, 53-D2: one "same or inside" walk, a named inbox-last order, the "inbox does not move" rule in one place (Domain, guarded by `InboxProperties`, the Domain specs and the mutation tests; S each).
+2. 53-A2, 53-A3, 53-A4, 53-A5: one save on capture, a node view instead of a "builder" property, names that say what they do, one plural rule (src; S each).
+3. 53-A1: capture out of `OutlineScreen` into its own type, before the next slice meets the 600-line limit (src; M to L).
+4. 53-U1 to 53-U5: one editing toolbar, the row's level classes once, the sheet from its view, no `!` in markup, shared focus styles (src; S to M). 53-U4 and 53-A5 sit in `OutlinePage` and fit the queue item "Refactor OutlinePage and OutlinePageScripts".
+5. Card C, then 53-S1 to 53-S10 (protected; S to M). 53-S6 fits the same queue item.
+
+### Domain (`src/ThoughtTree.Domain`)
+
+**53-D1 · `src/ThoughtTree.Domain/Outline/Tree.cs:57, 107-139`, `Place.cs:8`**
+- What: `ChildrenOf` now returns `ShownChildrenOf`, the sibling order with the inbox moved last; `ShownAbove` binds `is { } inbox` and never uses it, and builds the whole top-level list to find one neighbour; `Place.Of` takes "after" from this order.
+- Why: "shown" is a word of the view inside the Domain, and `ChildrenOf` no longer says that it differs from the stored sibling pointers; a reader of `Place.Of` must know that ADR-066 ("show the inbox last") changed the order every command sees.
+- Fix: name the order (`ChildrenInboxLast` or a doc-free name the glossary takes, ADR-066), `ChildrenOf` calls it under that name; `InboxAtTopLevel() is not null`; `ShownAbove` reads the neighbour from the same list through one `Above(list, item)`.
+- Effort: S. Protected: no (a glossary entry would be).
+
+**53-D2 · `src/ThoughtTree.Domain/Outline/OutlineCommands.cs:5-35`**
+- What: ADR-066's "the inbox is not moved" is a `tree.IsInbox(movingItem)` guard in `Indented`, `Outdented`, `MovedUp` and `MovedDown`, each written into a different condition; `MovedDown` also refuses to pass the inbox, `EndOf` filters it, `Below` turns into `FirstChildOf` for it; `LastOf` narrows its parameter to `List<ItemId>` for the filtered call.
+- Why: the next move command (Move to…, D-139) must remember the guard; the reader collects one rule from four expressions.
+- Fix: one `Place.Move NotForInbox(Place.Move move)` (or the guard once in the caller that applies a `Place.Move`), the four commands without it; `LastOf(IReadOnlyList<ItemId>)` back.
+- Effort: S. Protected: no.
+
+**53-D3 · `src/ThoughtTree.Domain/Outline/Tree.cs:61-72`, `TreeBuilder.cs:52-62`; `src/ThoughtTree.Client.App/Outline/OutlineScreen.cs:493-494`**
+- What: #53 moves `IsInside` from `OutlineScreen` into `Tree` next to the existing `TreeBuilder.IsSameOrDescendant`: two ancestor walks with two names; `KeepsCaptureInInbox` then writes "same or inside" a third time (`parent == session.Inbox || this.IsInside(parent, session.Inbox)`).
+- Why: one question, three spellings; AGENTS.md section 4b names `IsSameOrDescendant(...)` as the model.
+- Fix: one `Tree.IsSameOrInside(item, ancestor)` (or `IsSameOrDescendant`, one word for both), `IsInside` built on it if still needed, and the builder's walk shared or named the same.
+- Effort: S. Protected: no.
+
+### Application layer (`src/ThoughtTree.Client.App`)
+
+**53-A1 · `src/ThoughtTree.Client.App/Outline/OutlineScreen.cs:46-48, 301, 307-357, 375-390, 405-407, 491-502, 528-539`**
+- What: `OutlineScreen` reaches 594 of the 600 lines `eng/size-limits.txt` allows; capture adds a field read 15 times, so `Done`, `Leave`, Escape, Move up and down, the place rule, `Remember` and the new-line branch each ask "capturing or not".
+- Why: every outline rule now has a capture variant in the same method; the next slice fails `SizeRules`. Known kind (see overlap table).
+- Fix: as `FocusTrail` did for Focus (card C of `2026-12-07-focus-with-note.md`): `CaptureSession` grows into the type that starts, places and closes a capture and holds the message; `OutlineScreen` forwards and asks it once per method.
+- Effort: M to L. Protected: no.
+
+**53-A2 · `OutlineScreen.cs:319-357`**
+- What: `StartCapture` runs `var returnTo = this.SaveEditedLine();` and then `this.SaveOpenFields()`, which saves the edited line again (it finds nothing); `CloseCapture` returns early when nothing is captured, while `Done` checked that already.
+- Why: the reader looks for a case in which the second save does something.
+- Fix: save once (`SaveOpenFields` returns the saved item, or `this.focus.SaveWriting()` alone after the first save); one guard.
+- Effort: S. Protected: no.
+
+**53-A3 · `OutlineScreen.cs:69`, `Outline/OutlineNodes.cs:6-78`**
+- What: the private property `NodeBuilder` builds a new `OutlineNodes` on every read; "builder" is the name of the in-place tool convention (`TreeBuilder`, `BuilderRules`), and this is not one. Inside, `AddOutlineLineIfPlacedAt` means "the new line, unless capturing" next to `AddNewLineIfPlacedAt`; `CapturedUnder` builds an `OutlineNode` by hand (plain, expanded, no note) next to `NodeOf`; both public methods return a mutable `List<OutlineNode>`.
+- Why: three names stop the eye (builder, outline line, new line), and the captured row's state is a second copy of how a node is made.
+- Fix: a method `NodesNow()` or the name `NodeView`; one `AddNewLineIfPlacedAt(nodes, place)` that the capture filter skips; `CapturedUnder` through `NodeOf` with the captured filter; return `IReadOnlyList<OutlineNode>`.
+- Effort: S. Protected: no.
+
+**53-A4 · `OutlineScreen.cs:48, 405-407, 496-502, 528-539`, `Capture/CaptureSession.cs:10-12`**
+- What: `MoveOutsideCapture` moves only when not capturing (it reads as "move out of the capture"); `Remember(created)` adds to the capture or selects; `Message` is the capture's confirmation; `CaptureSession.With(item)` adds a captured item.
+- Why: each name says less than, or other than, what the member does.
+- Fix: `MoveUnlessCapturing`, `KeepCreated` (or two calls at the call site), `CaptureMessage` for the property, `WithCaptured(item)`.
+- Effort: S. Protected: no.
+
+**53-A5 · `src/ThoughtTree.Client/Outline/OutlinePage.razor.cs:41-47`; `tests/specify/ThoughtTree.Client.Specs/Support/Texts.cs` (`CapturedIntoTheInbox`); `Program.cs:17-19`**
+- What: the choice between "one" and "many" captured items is made in the page (`{ Captured.Value: 1 }`) and again in the spec helper (`count == 1`); `Program.cs` builds the inbox title inline (`new TitleText(localizer[OutlineTexts.Inbox].Value)`) next to `TutorialTexts.Tree(...)` for the tutorial.
+- Why: a third plural form (another language, ADR-032) changes two places, one protected; the start of a tree is composed in two styles. Fits the queue item (`OutlinePage`).
+- Fix: one method on `OutlineTexts` (or `CaptureTexts`) that picks the key from an `ItemCount`, used by the page and the helper; `OutlineTexts.InboxTitle(localizer)` like `TutorialTexts.Tree`.
+- Effort: S. Protected: in part (`Texts.cs`).
+
+### Client UI (`src/ThoughtTree.Client`)
+
+**53-U1 · `src/ThoughtTree.Client/Capture/CaptureSheet.razor:14-25`, `Outline/OutlinePage.razor:54-66`**
+- What: the capture sheet repeats the editing toolbar's D-54 slots (text undo and redo, Outdent, Indent, note, tag, Done) and puts `FreeSlot` where Move up and Move down stand.
+- Why: a change to the slots of D-54 (D-200 is open) is made twice and can drift.
+- Fix: one `EditingToolbar` component with a parameter for the tools that act (or for the capture variant), used by both.
+- Effort: S. Protected: no.
+
+**53-U2 · `Capture/CapturedLine.razor.cs:21-25`, `CapturedLine.razor:7-22`; `Outline/OutlineLine.razor.cs:42-46`**
+- What: `ChildLevel`, `ChildListClass` (with the literals `"children at-even-level"`, `"children at-odd-level"`) and `ShowsChildren` are copied from `OutlineLine`, and the `li`/`ul` structure with them.
+- Why: the indentation by level (D-201) lives in two components; `CloneRules` does not see one-line members. Known kind (see overlap table).
+- Fix: a small `TreeLevel` value (level, child level, list class) used by both rows, or `CapturedLine` renders through `OutlineLine` with a read-only state.
+- Effort: S. Protected: no.
+
+**53-U3 · `Capture/CaptureSheet.razor.cs:15-31`**
+- What: the sheet takes its `View` as a parameter and also injects `OutlineScreen` for the tree name and the commands; `Target` joins inbox and tree name with the literal `" · "` and tests `Length == 0` instead of `IsEmpty()`.
+- Why: two sources of state for one component; the order and punctuation of a visible text sit outside the resource files (ADR-032), so a right-to-left language cannot change them. Known kind (see overlap table).
+- Fix: `CaptureView` carries the tree name; a resource format "{0} · {1}"; `IsEmpty()`.
+- Effort: S. Protected: no.
+
+**53-U4 · `Outline/OutlinePage.razor:69-71`**
+- What: `<CaptureSheet View="this.Screen.Capture!" … />` inside `case ScreenMode.Capturing`, while Focus is reached through `case { } focused` on `this.Screen.Focus`.
+- Why: the `!` asks the reader to trust that the mode and the view agree; two patterns for two sheets in one page. Fits the queue item (`OutlinePage`).
+- Fix: switch on `this.Screen.Capture` as on `Focus`, or a named property `CaptureView` in the code-behind that the mode guarantees.
+- Effort: S. Protected: no.
+
+**53-U5 · `wwwroot/css/app.css` (`.capture-button:focus-visible`, `.capture-close:focus-visible`, `.message-area`, `.message`), `tokens.css:53-56`, `OutlineTexts.cs` (`Close`)**
+- What: two new focus rules repeat the outline of the shared focus selector; the message is hidden by a CSS animation of `--message-time`, while `OutlineScreen` keeps the message until the next capture; the class `message`, the area `message-area` and the text key `Close` are generic names for capture parts.
+- Why: copied styles drift (known kind); a state the user no longer sees reads as a leak; generic names collide with the next message or close button (AGENTS.md section 4b: names after the glossary word of the part).
+- Fix: add both selectors to the shared focus rule; `capture-message`, `CloseCapture`; a comment-free way to tie state and display, for example the page clears the message on the next action.
+- Effort: S. Protected: no.
+
+### Specifications and spec helpers (`tests/specify`, `tests/secure`), all protected
+
+**53-S1 · `Client.App.Specs/Capture/CapturingSpecs.cs:75, 90, 138`, `Client.App.Specs/Outline/PlacingAroundTheInboxSpecs.cs:26, 41, 56`, `Client.Specs/Capture/CapturingScreenSpecs.cs:92`**
+- What: scenarios whose When step closes the sheet (138, Escape at 92), presses Backspace (75, 90), moves or indents (PlacingAroundTheInbox) sit in classes named after a topic.
+- Why: AGENTS.md section 4a. Known kind (see overlap table).
+- Fix: `ClosingTheCaptureSheetSpecs` and a `ClosingTheCaptureSheetScreenSpecs`; the moves to `MovingSpecs` and `IndentingSpecs`; Backspace with the other Backspace scenarios.
+- Effort: S. Protected: yes.
+
+**53-S2 · `CapturingSpecs.cs:37, 52, 145`, `PlacingAroundTheInboxSpecs.cs:18, 33, 48, 63`, `CapturingScreenSpecs.cs:43-90`**
+- What: When steps chain commands ("captures 'New' and closes the sheet", "moves the line up and is done"); the UI scenario at 43 opens, types and closes with a Then after each, and its title joins three behaviours with "and".
+- Why: one behaviour per scenario; the UI path exception covers one path, not separate commands (owner, 2026-12-08). Known kind (see overlap table).
+- Fix: Given steps reach the state, the When does one thing; split the UI scenario into open, capture and close.
+- Effort: M. Protected: yes.
+
+**53-S3 · 71 expected outlines in 20 files of `Client.App.Specs` end in `\n- Inbox`**
+- What: #53 changed every outline assertion on `main` to end with the inbox line; `Texts.TutorialFollowedBy` adds it for the UI specs.
+- Why: each future spec repeats it, and a change of the inbox's title or place edits all of them. Decision: card C.
+- Fix: after card C.
+- Effort: M. Protected: yes.
+
+**53-S4 · `CapturingSpecs.cs:30, 45, 60, 105`, `CapturingScreenSpecs.cs:43, 92, 161`, `Support/PhoneCapture.cs` (`ShouldShowCapturedThoughtsAsync`)**
+- What: names say "thought" where they describe ("A_captured_thought_goes_first_inside_the_inbox").
+- Why: ADR-063. Known kind (T2 above).
+- Fix: "item".
+- Effort: S. Protected: yes.
+
+**53-S5 · `Client.Specs/Support/PhoneCapture.cs:30, 47, 57`**
+- What: assertions named `CapturedLineShouldShowTheOutlinesMarkAsync`, `MessageShouldSitAtTheTopAsync`, `CaptureButtonShouldFloatAtTheThumbsCornerAboveAsync` next to `ShouldShow…Async`; missing boxes and viewports throw `InvalidOperationException`.
+- Why: two naming patterns for one kind of helper. Known kind (see overlap table).
+- Fix: `ShouldShowTheOutlinesMarkOnTheCapturedLineAsync`, `ShouldShowTheMessageAtTheTopAsync`, `ShouldFloatTheCaptureButtonAtTheThumbsCornerAboveAsync`; `ShouldNotBeNull` for the boxes.
+- Effort: S. Protected: yes.
+
+**53-S6 · `Client.Specs/Support/OutlinePageScripts.cs` (`MessageTimeOf`), `Phone.cs` (`OpenWithMessageTimeAsync`), `EveryLook.cs` (`OpenWithMessageTimeAsync`, `SaveScreenshotsWithRunningAnimationsAsync`)**
+- What: an init script that sets the token `--message-time` by its literal name sits among the page scripts; opening with a message time is a second `Open…` path in two helpers.
+- Why: a token name as a literal in a script string; feeds the queue item "Refactor OutlinePage and OutlinePageScripts".
+- Fix: the token name from `Support/Tokens.cs`; one `OpenAsync(browser, look, options)` with the message time as an option; the script into the `.js` files of the queue item.
+- Effort: S. Protected: yes.
+
+**53-S7 · `Domain.Specs/Outline/PlacingAroundTheInboxSpecs.cs`, `Client.App.Specs/Outline/PlacingAroundTheInboxSpecs.cs`**
+- What: two classes of the same name in two projects; the Domain one's steps say "When the end of the top level is looked up" and "the place below the inbox is looked up".
+- Why: a filter by class name runs both; "looked up" names a mechanism, not a behaviour (AGENTS.md section 4a: domain language).
+- Fix: with 53-S1 the application class goes; the Domain steps "When an item is added at the end of the top level", "When an item is added below the inbox".
+- Effort: S. Protected: yes.
+
+**53-S8 · `Client.App.Specs/Support/DeviceCapture.cs:14, 20-25`**
+- What: `CapturedMarkOf` and `LeaveTheCaptureLine` both start from `this.screen.Capture?.Lines ?? []`, and a missing sheet ends in `Single` throwing "Sequence contains no elements".
+- Why: a spec that fails because the sheet did not open reports a LINQ error.
+- Fix: one private `CaptureLines()` that fails with "The capture sheet is not open."
+- Effort: S. Protected: yes.
+
+**53-S9 · `tests/secure/ThoughtTree.Domain.Properties/Outline/InboxProperties.cs:33, 47`**
+- What: `D_68_…` in property names; D-68 is the inbox decision, ADR-066 the rule the properties secure (`[Trait("ADR", "ADR-066")]` is present).
+- Why: fine by the rules; noted only because the securing tests elsewhere name `INV-n`, not `D-n`. No change needed unless the owner wants an invariant id for "the inbox is last".
+- Fix: none, or an `INV-n` in the invariant catalogue (owner).
+- Effort: S. Protected: yes.
+
+**53-S10 · `Client.App.Specs/Support/Device.cs:20` (`new TitleText("Inbox")`), `Client.Specs/Support/Texts.cs` (`InboxLine`)**
+- What: the application specs name the inbox with a literal, the UI specs read it from the resource.
+- Why: two sources for one title; harmless, but the reader of an application spec cannot tell that "Inbox" is the app's text.
+- Fix: a constant `ExampleTitles.Inbox` (or the resource read through `tests/support`) for both.
+- Effort: S. Protected: yes.
+
+### Overlap with earlier reviews (#53)
+
+| Finding | Known as | Proposed check from now on |
+| --- | --- | --- |
+| 53-A1 | `2026-12-07-focus-with-note.md`, A1; `2026-12-07-bottom-bar-and-expand-collapse.md`, A1 | `SizeRules` exists and fails at 600; no new check. The next slice should start with 53-A1 rather than raise the limit |
+| 53-U2, 53-U5 | `2026-12-07-focus-with-note.md`, U10; `2026-12-06-editing-state-and-top-bar-fixes.md`, U2, U3 | `CloneRules` for three consecutive equal members in two `.razor.cs` files, and for equal declaration blocks in `app.css` |
+| 53-U3 | `2026-12-07-focus-with-note.md`, U2 | `ComponentRules`: fail on a component that has a `[Parameter]` of a view type from Client.App and also injects `OutlineScreen` |
+| 53-U4 | `2026-12-05-slice-1-outline.md`, A3 (`!`) | `ComponentRules`: fail on the null-forgiving `!` in a `.razor` file |
+| 53-S1 | `2026-12-07-focus-with-note.md`, S1 | the AGENTS.md rule proposed above for UI classes; no check can read a When step |
+| 53-S2 | `2026-12-07-focus-with-note.md`, S2; `2026-12-05-slice-1-outline.md`, S1 | `SpecHelperRules`: fail on a When step text that joins two verbs with " and " (a list of words to start with: closes, is done, presses, types) |
+| 53-S4 | `2026-12-07-focus-with-note.md`, T1; T2 above | as for T2 above |
+| 53-S5 | `2026-12-06-editing-state-and-top-bar-fixes.md`, S2 | `NameRules`: a public `Task` method of a spec helper that asserts starts with `Should` |
+
+New kinds: 53-D3 (an architecture rule against two methods in `src/ThoughtTree.Domain` that walk `Parent` in a loop) and 53-A3 ("Builder" in a name under `src/` only for an `internal sealed` builder type, an extension of `BuilderRules`).
+
+**Card C: the inbox line in every outline assertion (53-S3)**
+
+ADR-066 creates the inbox with every tree, so since #53 the application specs' device starts with one, and 71 expected outlines in 20 files end in `\n- Inbox`; the owner approved that change of specs on `main` in #53.
+
+- (a) Keep it: every outline string shows the whole tree. Consequence: the specs show exactly what the user sees. Risk: each new spec repeats the line, and a change of the inbox's title, place or presence (D-68, a theme for it, ADR-066) edits every one of them, all protected.
+- (b) `Device.Outline` renders the tree without the inbox, and a second property (`OutlineWithInbox`) serves the inbox specs. Consequence: the 71 strings go back to their earlier form; one helper decides what "the outline" means. Risk: a bug that puts an item into or after the inbox passes every spec that reads `Outline`.
+- (c) The device starts without an inbox unless a Given step asks for one (`TreeStart` without an inbox). Consequence: the earlier specs are untouched by later inbox changes. Risk: the specs no longer run on the tree the app creates (ADR-066 "MUST create the inbox when a tree is created"), so an interaction between the inbox and another rule is only seen by the inbox specs.

@@ -151,6 +151,58 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_197_D_203_The_lesson_Capture_first_structure_later_follows_the_Welcome_and_teaches_the_capture_button()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to English"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.English))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the lesson 'Capture first, structure later' holds the line on the capture button"
+            .x(async () => await phone.ShouldShowUnderAsync("2 📥 Capture first, structure later", "📥 catches it wherever you are"));
+    }
+
+    [Scenario]
+    public void D_197_D_203_The_lesson_Capture_first_structure_later_on_a_German_phone_teaches_the_inbox()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to German"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.German))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the lesson 'Erst festhalten, später strukturieren' holds the line on the inbox"
+            .x(async () => await phone.ShouldShowUnderAsync("2 📥 Erst festhalten, später strukturieren", "Der Eingang bewahrt ihn ohne Druck"));
+    }
+
+    [Scenario]
+    public void D_203_The_inbox_is_titled_with_the_capture_sign_in_English()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the last line of the tree is '📥 Inbox'"
+            .x(async () => await phone.ShouldShowLastAsync("📥 Inbox"));
+    }
+
+    [Scenario]
+    public void D_203_The_inbox_is_titled_with_the_capture_sign_in_German()
+    {
+        Phone phone = default!;
+
+        "When the app starts for the first time on a phone set to German"
+            .x(async () => phone = await Phone.OpenAsync(browser, Locales.German))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then the last line of the tree is '📥 Eingang'"
+            .x(async () => await phone.ShouldShowLastAsync("📥 Eingang"));
+    }
+
+    [Scenario]
     public void D_197_Every_title_of_the_tutorial_fits_on_two_lines_of_a_narrow_phone_in_English()
     {
         Phone phone = default!;

@@ -243,7 +243,8 @@ button {
 }
 
 .mark-arrow,
-.mark-dot {
+.mark-dot,
+.captured-mark {
     flex: none;
     align-self: stretch;
     display: flex;
@@ -645,4 +646,120 @@ button {
     border-color: var(--accent);
     background: var(--accent);
     color: var(--on-accent);
+}
+
+.capture-button {
+    position: fixed;
+    z-index: var(--layer-menu);
+    inset-inline-end: var(--space);
+    inset-block-end: calc(var(--bar-height) + env(safe-area-inset-bottom) + var(--space));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--capture-button-size);
+    block-size: var(--capture-button-size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: var(--floating-shadow);
+    cursor: pointer;
+}
+
+.capture-button:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: var(--focus-width);
+}
+
+.capture-sheet {
+    position: fixed;
+    z-index: var(--layer-sheet);
+    inset-inline: 0;
+    inset-block-end: calc(var(--bar-height) + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    max-inline-size: var(--reading-width);
+    max-block-size: var(--sheet-max-height);
+    margin-inline: auto;
+    border-block-start: var(--divider-width) solid var(--divider-strong);
+    border-start-start-radius: var(--radius);
+    border-start-end-radius: var(--radius);
+    background: var(--surface-content);
+}
+
+.capture-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space);
+    padding-inline: var(--space) var(--space-small);
+    border-block-end: var(--divider-width) solid var(--divider);
+    color: var(--text-muted);
+    font-size: var(--text-size-small);
+}
+
+.capture-target {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.capture-close {
+    flex: none;
+    min-block-size: var(--touch-target);
+    padding-inline: var(--space);
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--accent-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.capture-close:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--focus-width));
+}
+
+.capture-lines {
+    flex: 1 1 auto;
+}
+
+.captured {
+    cursor: default;
+}
+
+
+.capture-toolbar {
+    position: fixed;
+    z-index: var(--layer-sheet);
+    inset-inline: 0;
+    inset-block-end: 0;
+}
+
+.message-area {
+    position: fixed;
+    z-index: var(--layer-sheet);
+    inset-inline: 0;
+    inset-block-start: calc(var(--touch-target) + var(--space));
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.message {
+    margin: 0;
+    padding: var(--space-small) var(--space);
+    border-radius: var(--radius);
+    background: var(--text);
+    color: var(--surface);
+    font-size: var(--text-size-small);
+    animation: message-fades var(--message-time) step-end forwards;
+}
+
+@keyframes message-fades {
+    to {
+        visibility: hidden;
+    }
 }

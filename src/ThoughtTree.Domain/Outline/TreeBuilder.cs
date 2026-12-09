@@ -16,6 +16,8 @@ internal sealed class TreeBuilder
 
     private ItemId? firstTopLevel;
 
+    private ItemId? inbox;
+
     internal TreeBuilder(Tree tree)
     {
         this.items = tree.Items.ToBuilder();
@@ -24,6 +26,7 @@ internal sealed class TreeBuilder
         this.nextSibling = tree.NextSibling.ToBuilder();
         this.previousSibling = tree.PreviousSibling.ToBuilder();
         this.reports = tree.Reports.ToBuilder();
+        this.inbox = tree.Inbox;
     }
 
     internal Item this[ItemId id] => this.items[id];
@@ -36,7 +39,10 @@ internal sealed class TreeBuilder
         this.firstChild.ToImmutable(),
         this.nextSibling.ToImmutable(),
         this.previousSibling.ToImmutable(),
-        this.reports.ToImmutable());
+        this.reports.ToImmutable(),
+        this.inbox);
+
+    internal void MarkInbox(ItemId item) => this.inbox = item;
 
     internal void SetItem(Item item) => this.items[item.Id] = item;
 

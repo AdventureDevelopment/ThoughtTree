@@ -11,4 +11,5 @@ public enum BarIconShape
     More,
     Focus,
     Back,
+    Capture,
 }

@@ -8,12 +8,18 @@ public sealed class EveryLook
 
     public static async Task<EveryLook> OpenAsync(BrowserFixture browser) => await OpenAsync(browser, Look.ForPullRequests);
 
-    public static async Task<EveryLook> OpenAsync(BrowserFixture browser, IReadOnlyList<Look> looks)
+    public static async Task<EveryLook> OpenAsync(BrowserFixture browser, IReadOnlyList<Look> looks) =>
+        await OpenEachAsync(looks, look => Phone.OpenAsync(browser, look));
+
+    public static async Task<EveryLook> OpenWithMessageTimeAsync(BrowserFixture browser, TimeSpan messageTime) =>
+        await OpenEachAsync(Look.ForPullRequests, look => Phone.OpenWithMessageTimeAsync(browser, look, messageTime));
+
+    private static async Task<EveryLook> OpenEachAsync(IReadOnlyList<Look> looks, Func<Look, Task<Phone>> open)
     {
         var screens = new List<(Look Look, Phone Phone)>();
         foreach (var look in looks)
         {
-            screens.Add((look, await Phone.OpenAsync(browser, look)));
+            screens.Add((look, await open(look)));
         }
 
         return new EveryLook(screens);
@@ -32,6 +38,14 @@ public sealed class EveryLook
         foreach (var (look, phone) in this.screens)
         {
             await phone.SaveScreenshotAsync(state, look);
+        }
+    }
+
+    public async Task SaveScreenshotsWithRunningAnimationsAsync(string state)
+    {
+        foreach (var (look, phone) in this.screens)
+        {
+            await phone.SaveScreenshotWithRunningAnimationsAsync(state, look);
         }
     }
 

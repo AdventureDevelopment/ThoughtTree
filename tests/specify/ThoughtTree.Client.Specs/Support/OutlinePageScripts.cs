@@ -300,6 +300,9 @@ internal static class OutlinePageScripts
     public static string RootTextSizeOf(int percent) =>
         $"document.addEventListener('DOMContentLoaded', () => document.documentElement.style.fontSize = '{percent}%');";
 
+    public static string MessageTimeOf(TimeSpan time) =>
+        $"document.addEventListener('DOMContentLoaded', () => document.documentElement.style.setProperty('--message-time', '{time.TotalSeconds}s'));";
+
     public const string HoldsFocus = "element => element === document.activeElement";
 
     public const string MoreMenuLook = """

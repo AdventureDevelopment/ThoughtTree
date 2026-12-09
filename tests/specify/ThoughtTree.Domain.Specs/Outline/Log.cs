@@ -62,4 +62,11 @@ internal sealed class Log(string device = "a0000000-0000-0000-0000-000000000001"
         this.Events.Add(new ItemRestored(header.EventId, header.Device, header.Clock, header.Action, Id(item)));
         return this;
     }
+
+    public Log MarkInbox(long time, string item)
+    {
+        var header = this.Next(time);
+        this.Events.Add(new TreeInboxSet(header.EventId, header.Device, header.Clock, header.Action, Id(item)));
+        return this;
+    }
 }
