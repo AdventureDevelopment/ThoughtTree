@@ -10,11 +10,6 @@ Free plan limit the work in progress: read-only jobs (no push) run at any time; 
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
-- **One way to open the app in the UI specs** (found carrying out 53-S6 of
-  `docs/reviews/2026-12-09-tutorial-tree-font-and-note-line.md`, 2026-12-09): `Phone.OpenWithTextSizeAsync`,
-  `Phone.OpenWithMessageTimeAsync` and `EveryLook.OpenWithMessageTimeAsync` share one open path with `PageSettings`;
-  one public `OpenAsync` with the settings as an option changes the calls in `BarSlotScreenSpecs` and
-  `CaptureScreenshotSpecs`, specs on `main` (owner approval, ADR-035).
 - **The full editing toolbar on small phones** (owner, 2026-12-06; D-200, card for the owner): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
