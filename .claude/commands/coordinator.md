@@ -15,12 +15,30 @@ and branch, same permission mode as yours, never plan mode. The three preview sl
 the work in progress (owner, 2026-12-06): read-only workers (no push) may run at any time; start a worker that will
 open a pull request with a preview only if a slot is free by the time it pushes, since merging frees a slot, starting
 does not. Tell the worker: read AGENTS.md and the
-files the item names; work spec first with the refactoring step; commit and push; remove the item from
+files the item names; if the item adds behaviour or state, write its design note first (ADR-097): before the first
+spec, write `docs/design/<date>-<feature>.md`, at most 30 lines, from the template in `docs/design/README.md`, after
+reading the queue entry, the D-n and ADRs it names and the code on `main` the feature will change; fill in the
+measured warning signs 1 to 10 for every existing type it will change, before and as planned after; commit the note
+as the first commit of the branch with the prefix `docs:` and do not push yet; send the note's path to the
+coordinator with send_message and wait; write no spec or code until the coordinator says go; if the coordinator sends
+changes to the plan, update the note and go on; the final note stays in the pull request (otherwise say in one line
+why the design step is skipped); then work spec first with the refactoring step; commit and push; remove the item from
 docs/plan/next-work.md and add anything new it found; if it needs a decision from me (stored, irreversible, ADR, spec or
 reference model change), push the safe work done so far, keep the item in docs/plan/next-work.md marked as waiting for
 that decision, stop and report it as a neutral card (options with consequences and risks, no recommendation); if
 `dotnet` is missing, say so at once and stop before any code change; end with a report of at most 15 lines; send the
 report and any decision cards to the coordinator with send_message (the parent session), then end the turn.
+
+When a worker sends a design note: start one design reviewer session (create_session, same permission mode, never
+plan mode) with `/design-review <path> <branch>`; it is read-only, so it needs no preview slot. When its report
+arrives, archive it. On "go", tell the worker to go on. On design changes without an open decision, send them to the
+worker; it updates the note and goes on. On "restructure first", put it to me as a card (the restructuring, its
+pull request before the feature, or the feature as planned); if I agree, the worker keeps its note in its branch
+and stops, the restructuring goes to the top of docs/plan/next-work.md as its own item from `main`, limited to the
+types the feature will change, with the specs that guard them checked first (`docs/design/README.md`, "Restructure
+first"), and after it merges the worker measures its note again on the new `main` and the design step runs again.
+Put each decision card of the reviewer to me the same way as a worker's. After the feature's pull request merges, the
+clean-code review compares the code with its design note and reports a drift as a finding.
 
 Read worker reports from their messages; check workers with get_session and the newest result events only. Put each
 decision card to me with AskUserQuestion, one at a time, and send my answer back. If a worker is stuck (a permission
@@ -36,3 +54,8 @@ as done or says why not; same rules as any worker. The review's pull request hol
 review" to docs/plan/next-work.md (owner, 2026-12-06). Then tell me in a few short lines what was done, what the review found and what is next, and
 ask before starting the next item. Short lists, no wide tables (I read
 on a phone). Open no other pull request unless I ask.
+
+At the end of each coordinator session, list what was learned in it (what went wrong, what a review missed, what
+worked) and ask me which of it becomes a rule (AGENTS.md or an ADR), a check (architecture rule, analyzer or
+`.editorconfig` setting) or an entry in docs/plan/next-work.md; a lesson not written down where agents read it is
+lost with the session (owner, 2026-12-10).
