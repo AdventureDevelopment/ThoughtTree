@@ -12,7 +12,7 @@ public sealed class OutlineScreen
     private readonly LineEditor editor;
     private ItemId? selected;
     private ItemId? enterPressedOn;
-    private CollapsedItems collapsed = CollapsedItems.None;
+    private readonly Navigator navigator;
     private MoreMenuState more = MoreMenuState.Closed;
     private readonly FocusTrail focus;
     private ItemMenu itemMenu = ItemMenu.Closed;
@@ -26,7 +26,8 @@ public sealed class OutlineScreen
         this.tree.CreateInbox(start.Inbox.ToTitle());
         this.tree.CreateAll(start.Tutorial);
         this.focus = new FocusTrail(this.tree);
-        this.editor = new LineEditor(this.tree, new OutlineScope(created => this.selected = created), this.KeepVisible);
+        this.navigator = new Navigator(this.tree);
+        this.editor = new LineEditor(this.tree, new OutlineScope(created => this.selected = created), this.navigator.Reveal);
     }
 
     public MoreMenu More => this.more.Menu;
@@ -105,47 +106,27 @@ public sealed class OutlineScreen
         }
     }
 
-    public void SelectBelow() => this.SelectInOrder(order => At(order, this.selected is { } item ? order.IndexOf(item) + 1 : 0));
+    public void SelectBelow() => this.Select(this.navigator.Below(this.selected, this.Root));
 
-    public void SelectAbove() => this.SelectInOrder(order => At(order, this.selected is { } item ? order.IndexOf(item) - 1 : order.Count - 1));
+    public void SelectAbove() => this.Select(this.navigator.Above(this.selected, this.Root));
 
-    public void SelectFirst() => this.SelectInOrder(order => At(order, 0));
+    public void SelectFirst() => this.Select(this.navigator.First(this.Root));
 
-    public void SelectLast() => this.SelectInOrder(order => At(order, order.Count - 1));
+    public void SelectLast() => this.Select(this.navigator.Last(this.Root));
 
     public void CollapseOrSelectParent()
     {
-        if (this.SelectedWhileBrowsing() is not { } item)
+        if (this.SelectedWhileBrowsing() is { } item)
         {
-            return;
-        }
-
-        switch (this.MarkOf(item))
-        {
-            case Mark.Expanded:
-                this.Collapse(item);
-                break;
-            case Mark.Dot or Mark.Collapsed:
-                this.Select(this.tree.Tree.ParentOf(item));
-                break;
+            this.Select(this.navigator.CollapseOrParentOf(item));
         }
     }
 
     public void ExpandOrSelectFirstChild()
     {
-        if (this.SelectedWhileBrowsing() is not { } item)
+        if (this.SelectedWhileBrowsing() is { } item)
         {
-            return;
-        }
-
-        switch (this.MarkOf(item))
-        {
-            case Mark.Collapsed:
-                this.collapsed = this.collapsed.Expand(item);
-                break;
-            case Mark.Dot or Mark.Expanded:
-                this.Select(this.tree.Tree.ChildrenOf(item) is [var first, ..] ? first : null);
-                break;
+            this.Select(this.navigator.ExpandOrFirstChildOf(item));
         }
     }
 
@@ -153,17 +134,7 @@ public sealed class OutlineScreen
     {
         var item = this.editor.ItemOf(node);
         this.SaveOpenFields();
-        switch (this.MarkOf(item))
-        {
-            case Mark.Expanded:
-                this.Collapse(item);
-                break;
-            case Mark.Collapsed:
-                this.collapsed = this.collapsed.Expand(item);
-                break;
-            case Mark.Dot:
-                break;
-        }
+        this.selected = this.navigator.Toggle(item, this.selected);
     }
 
     public void OpenMore()
@@ -195,7 +166,7 @@ public sealed class OutlineScreen
     public void AddHere()
     {
         this.SaveOpenFields();
-        this.editor.StartNew(AddHerePlace.Of(this.tree.Tree, this.Root, this.selected, this.collapsed));
+        this.editor.StartNew(this.navigator.AddHerePlace(this.Root, this.selected));
     }
 
     public void OpenItemMenu()
@@ -285,7 +256,7 @@ public sealed class OutlineScreen
         this.CloseItemMenu();
         this.message = null;
         this.capture = new CaptureSession(inbox, returnTo);
-        this.editor.StartNew(this.capture.FirstPlace(this.tree.Tree, this.collapsed), this.capture);
+        this.editor.StartNew(this.capture.FirstPlace(this.tree.Tree, this.navigator.Collapsed), this.capture);
     }
 
     public void CloseCapture()
@@ -324,8 +295,6 @@ public sealed class OutlineScreen
     public void MoveUp() => this.editor.MoveUp();
 
     public void MoveDown() => this.editor.MoveDown();
-
-    private static ItemId? At(List<ItemId> order, int index) => index >= 0 && index < order.Count ? order[index] : null;
 
     private void ShowFocusOn(Item item)
     {
@@ -381,19 +350,11 @@ public sealed class OutlineScreen
         }
     }
 
-    private void KeepVisible(Place place)
-    {
-        if (place.Parent is { } parent)
-        {
-            this.collapsed = this.collapsed.Expand(parent);
-        }
-    }
-
     private TitleText TitleOf(ItemId item) => TitleText.From(this.tree.Tree.Get(item).Title);
 
     private ItemId? SelectedWhileBrowsing() => this.editor.Line is null ? this.selected : null;
 
-    private OutlineNodes NodesNow() => new(this.tree.Tree, this.collapsed, this.editor.Line, this.SelectedWhileBrowsing(), this.capture);
+    private OutlineNodes NodesNow() => new(this.tree.Tree, this.navigator.Collapsed, this.editor.Line, this.SelectedWhileBrowsing(), this.capture);
 
     private ItemId? SelectedAfterSaving()
     {
@@ -409,41 +370,19 @@ public sealed class OutlineScreen
         }
     }
 
-    private void SelectInOrder(Func<List<ItemId>, ItemId?> choose) => this.Select(choose(this.VisibleOrder()));
-
-    private List<ItemId> VisibleOrder() => this.collapsed.ShownUnder(this.tree.Tree, this.Root).ToList();
-
     private bool IsInBranch(ItemId item) => this.Root is not { } root || this.IsInside(item, root);
-
-    private Mark MarkOf(ItemId item) => this.collapsed.MarkOf(this.tree.Tree, item);
-
-    private void Collapse(ItemId item)
-    {
-        this.collapsed = this.collapsed.Collapse(item);
-        if (this.selected is { } selection && this.IsInside(selection, item))
-        {
-            this.selected = item;
-        }
-    }
 
     private void CollapseAll()
     {
         this.editor.Save();
-        var withChildren = this.tree.Tree.VisibleOutline().Select(entry => entry.Item.Id).Where(item => this.tree.Tree.ChildrenOf(item).Count > 0);
-        this.collapsed = this.collapsed.CollapseAll(withChildren);
-        if (this.selected is { } selection)
-        {
-            this.selected = this.TopLevelItemOf(selection);
-        }
+        this.selected = this.navigator.CollapseAll(this.selected, this.Root);
     }
 
     private void ExpandAll()
     {
         this.editor.Save();
-        this.collapsed = CollapsedItems.None;
+        this.navigator.ExpandAll();
     }
-
-    private ItemId TopLevelItemOf(ItemId item) => this.tree.Tree.ParentOf(item) is { } parent && parent != this.Root ? this.TopLevelItemOf(parent) : item;
 
     private bool IsInside(ItemId item, ItemId ancestor) => this.tree.Tree.IsInside(item, ancestor);
 }
