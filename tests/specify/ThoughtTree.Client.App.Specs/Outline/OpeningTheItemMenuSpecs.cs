@@ -77,4 +77,23 @@ public sealed class OpeningTheItemMenuSpecs
                 device.ItemMenu.ShouldBe(ItemMenu.Open);
             });
     }
+
+    [Scenario]
+    public void D_202_Opening_the_item_menu_puts_the_keyboard_on_the_menu()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' selected"
+            .x(() => device.Write("Ideas").SelectItem("Ideas"));
+
+        "When the user opens the item menu"
+            .x(() => device.OpenItemMenu());
+
+        "Then the keyboard is on the item menu of 'Ideas'"
+            .x(() =>
+            {
+                device.Focused.ShouldBe("Ideas");
+                device.KeyboardTarget.ShouldBe(KeyboardTarget.ItemMenu);
+            });
+    }
 }

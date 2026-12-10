@@ -63,6 +63,13 @@ public sealed class OutlineScreen
 
     public NodeKey? KeyboardNode => this.editor.Line?.Key ?? (this.selected is { } item ? NodeKey.Of(item) : null);
 
+    public KeyboardTarget KeyboardTarget => (this.itemMenu, this.editor.Line) switch
+    {
+        (ItemMenu.Open or ItemMenu.Closed, { }) => KeyboardTarget.Title,
+        (ItemMenu.Open, null) => KeyboardTarget.ItemMenu,
+        (ItemMenu.Closed, null) => KeyboardTarget.Line,
+    };
+
     public NodeKey? TabStop => this.KeyboardNode ?? (this.tree.Tree.ChildrenOf(this.Root) is [var first, ..] ? NodeKey.Of(first) : null);
 
     private ItemId? Root => this.focus.Current?.Item;

@@ -95,13 +95,9 @@ public sealed partial class OutlineLine
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (this.ShowsItemMenu)
+        if (this.Screen.KeyboardNode == this.Node.Key)
         {
-            await this.Keyboard.KeepOnAsync(this.focusEntry);
-        }
-        else if (this.Screen.KeyboardNode == this.Node.Key)
-        {
-            await this.Keyboard.KeepOnAsync(this.FocusedElement());
+            await this.Keyboard.KeepOnAsync(this.ElementFor(this.Screen.KeyboardTarget));
         }
         else
         {
@@ -109,10 +105,11 @@ public sealed partial class OutlineLine
         }
     }
 
-    private ElementReference FocusedElement() => this.Node.State switch
+    private ElementReference ElementFor(KeyboardTarget target) => target switch
     {
-        NodeState.Editing => this.titleInput,
-        NodeState.Plain or NodeState.Selected => this.lineElement,
+        KeyboardTarget.Line => this.lineElement,
+        KeyboardTarget.Title => this.titleInput,
+        KeyboardTarget.ItemMenu => this.focusEntry,
     };
 
     private Task Tap() => this.Act(() => this.Screen.Tap(this.Node.Key));

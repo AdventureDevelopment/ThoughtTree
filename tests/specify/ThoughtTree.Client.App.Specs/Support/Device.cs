@@ -33,6 +33,8 @@ public sealed partial class Device
 
     public string? Focused => this.TitleOf(this.screen.KeyboardNode);
 
+    public KeyboardTarget KeyboardTarget => this.screen.KeyboardTarget;
+
     public string TreeName => this.screen.TreeName.Text;
 
     public EventClock? LatestEventClock => this.screen.LatestEventClock;

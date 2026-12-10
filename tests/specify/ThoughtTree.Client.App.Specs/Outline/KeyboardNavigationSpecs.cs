@@ -1,4 +1,5 @@
 using LambdaTale;
+using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Specs.Support;
 
 namespace ThoughtTree.Client.App.Specs.Outline;
@@ -302,5 +303,24 @@ public sealed class KeyboardNavigationSpecs
 
         "Then 'Reading' is selected"
             .x(() => device.Selected.ShouldBe("Reading"));
+    }
+
+    [Scenario]
+    public void Selecting_a_line_puts_the_keyboard_on_that_line()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' and 'Reading', with 'Ideas' selected"
+            .x(() => device.Write("Ideas", "Reading").Tap("Ideas"));
+
+        "When the user goes down"
+            .x(() => device.Down());
+
+        "Then the keyboard is on the line of 'Reading'"
+            .x(() =>
+            {
+                device.Focused.ShouldBe("Reading");
+                device.KeyboardTarget.ShouldBe(KeyboardTarget.Line);
+            });
     }
 }
