@@ -32,7 +32,8 @@ scope filled in:
 - Write `docs/reviews/<date>-<topic>.md` in the style of `docs/reviews/2026-11-26-clean-code.md`: TL;DR, how the review
   ran, refactoring order, then the design findings, then the line findings; per finding an id, `file:line`, what, why,
   fix, effort (S, M, L) and protected path (yes or no); a design finding may name types instead of `file:line` and may
-  have the effort "item" (its own entry in docs/plan/next-work.md); findings that need an owner decision end as neutral cards (options with consequences and risks, no
+  have the effort "item" (too large for the review's pull request; the owner decides whether it becomes an entry in
+  docs/plan/next-work.md); findings that need an owner decision end as neutral cards (options with consequences and risks, no
   recommendation).
 - Change no other file and run no fix. Commit with the prefix `docs:`; if the push is rejected, merge the remote branch
   and push again (no force-push, no rebase).

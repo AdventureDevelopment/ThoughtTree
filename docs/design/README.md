@@ -1,6 +1,6 @@
 # Design notes
 
-TL;DR: before the first spec of a work item that adds behaviour or state, the worker writes a design note here; a read-only design reviewer checks it against `main` for the warning signs below; only a confirmed sign or an open decision reaches the owner. The rules and their reason are in [ADR-097](../adr/ADR-097-design-step-and-two-step-review.md) (Proposed).
+TL;DR: before the first spec of a work item that adds behaviour or state, the worker writes a design note here; a read-only design reviewer checks it against `main` for the warning signs below; a confirmed sign goes back to the worker as a design change; only an open decision or "restructure first" reaches the owner before the first spec. The owner's review of the pull request (ADR-035) stays as it is. The rules and their reason are in [ADR-097](../adr/ADR-097-design-step-and-two-step-review.md) (Proposed).
 
 Terms: **design note** (the worker's plan, one file per feature), **warning sign** (a measured or judged code smell from the list below), **design reviewer** (the read-only agent that checks a design note; prompt in `.claude/commands/design-review.md`). The design reviewer checks the plan before the specs; it is not the owner's design review of D-46, which approves the built screens.
 
@@ -53,7 +53,7 @@ Large class:
 
 Change pattern:
 
-7. Divergent change: the type was changed by the last 3 merged features in a row (git history).
+7. Divergent change: the type's file was changed by the last 3 merged changes under `src/` in a row (git history; the measuring script counts every merged change, the design reviewer discounts pure restructurings).
 8. Repeated switches (shotgun surgery): 3 or more members of one type read the same mode or state.
 9. Middle man: a third or more of the type's members only pass the call on.
 10. Existing members changed: the feature edits 3 or more existing members to add its behaviour (open/closed).

@@ -13,8 +13,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Two read-only reviews: the feature list and the code base** (owner, 2026-12-10; ADR-097): two reviewer sessions
   in parallel, no push of code. One reviews the feature list of this queue, which grew without a design step. The
   other reviews the whole code base on `main` against the warning signs of `docs/design/README.md`, with the
-  measuring script of AGENTS.md section 6; its result is the starting measurement, and the signs it finds are marked
-  as known. It also takes the open card whether `ILineScope`'s three `bool` questions stay or become state types
+  measuring script of AGENTS.md section 6; its result, `docs/reviews/<date>-design-baseline.md`, is the starting
+  measurement, and the signs it finds are marked there as known. It also takes the open card whether `ILineScope`'s three `bool` questions stay or become state types
   (owner, 2026-12-10: to this review, not to the setup of ADR-097). The owner decides their cards; then this queue is rewritten.
 - **Restructure where the next features land** (owner, 2026-12-10; ADR-097): after "Two read-only reviews: the
   feature list and the code base", restructure only the types the next features of the rewritten queue will change,

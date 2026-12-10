@@ -19,7 +19,7 @@ files the item names; if the item adds behaviour or state, write its design note
 spec, write `docs/design/<date>-<feature>.md`, at most 30 lines, from the template in `docs/design/README.md`, after
 reading the queue entry, the D-n and ADRs it names and the code on `main` the feature will change; fill in the
 measured warning signs 1 to 10 for every existing type it will change, before and as planned after; commit the note
-as the first commit of the branch with the prefix `docs:` and do not push yet; send the note's path to the
+as the first commit of the branch with the prefix `docs:` and push the branch (no pull request yet); send the note's path to the
 coordinator with send_message and wait; write no spec or code until the coordinator says go; if the coordinator sends
 changes to the plan, update the note and go on; the final note stays in the pull request (otherwise say in one line
 why the design step is skipped); then work spec first with the refactoring step; commit and push; remove the item from

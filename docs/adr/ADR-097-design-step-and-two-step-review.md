@@ -9,7 +9,7 @@ Owner decision 2026-12-10 (coordinator handover of 2026-12-10, card B); relies o
 - **MUST** write a design note before the first spec of every work item that adds behaviour or state: one file `docs/design/<date>-<feature>.md` of at most 30 lines, from the template in `docs/design/README.md`, with the warning signs measured on `main` for every existing type the feature will change, before and as planned after
 - **MUST** write the design note after the sketch where ADR-064 asks for one, and before any spec
 - **MAY** skip the design step for a change to docs only, to the harness or CI only, a fix without new state, or a pure restructuring; the worker says in one line why it skipped
-- **MUST** have the design note checked against `main` by one read-only design reviewer that did not write it, before the first spec; only a warning sign it confirms as real and an open decision reach the owner, the decision as a neutral card
+- **MUST** have the design note checked against `main` by one read-only design reviewer that did not write it, before the first spec; a warning sign it confirms as real goes to the worker as a design change, and only an open decision or "restructure first" reaches the owner, as a neutral card
 - **MUST** put every new event type or stored format a design note names to the owner as a card
 - **MAY** end the design step with "restructure first": the restructuring is its own pull request before the feature, and changes only the types the feature will change
 - **MUST** check, before a restructuring, which specs and tests guard the types it changes, and add the missing ones first
