@@ -56,11 +56,10 @@ public sealed partial class Phone
     public static async Task<Phone> OpenAsync(BrowserFixture browser, string locale = Locales.English) =>
         await OpenAsync(browser, Devices.WidePhone, locale, ColorScheme.Light, PageSettings.Default);
 
-    public static async Task<Phone> OpenAsync(BrowserFixture browser, Look look) =>
-        await OpenAsync(browser, look.Device, look.Locale, look.ColorScheme, PageSettings.Default);
+    public static async Task<Phone> OpenAsync(BrowserFixture browser, Look look) => await OpenAsync(browser, look, PageSettings.Default);
 
-    public static async Task<Phone> OpenWithMessageTimeAsync(BrowserFixture browser, Look look, TimeSpan messageTime) =>
-        await OpenAsync(browser, look.Device, look.Locale, look.ColorScheme, PageSettings.WithMessageTime(messageTime));
+    public static async Task<Phone> OpenAsync(BrowserFixture browser, Look look, PageSettings settings) =>
+        await OpenAsync(browser, look.Device, look.Locale, look.ColorScheme, settings);
 
     public async Task SaveScreenshotAsync(string state, Look look) => await this.SaveScreenshotAsync(state, look, ScreenshotAnimations.Disabled);
 

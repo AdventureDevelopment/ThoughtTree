@@ -40,7 +40,7 @@ public sealed class CaptureScreenshotSpecs(BrowserFixture browser)
         EveryLook screens = default!;
 
         "Given the app open on phone and tablet, in light and dark, with messages shown for an hour"
-            .x(async () => screens = await EveryLook.OpenWithMessageTimeAsync(browser, TimeSpan.FromHours(1)))
+            .x(async () => screens = await EveryLook.OpenAsync(browser, PageSettings.WithMessageTime(TimeSpan.FromHours(1))))
             .Teardown(async () => await screens.CloseAsync());
 
         "When the user captures 'Call Anna' and closes the sheet"

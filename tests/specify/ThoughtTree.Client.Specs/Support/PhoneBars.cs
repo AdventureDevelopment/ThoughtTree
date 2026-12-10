@@ -27,10 +27,10 @@ public sealed partial class Phone
         await OpenOnAsync(browser, Devices.TabletInLandscape, locale);
 
     public static async Task<Phone> OpenOnAsync(BrowserFixture browser, string device, string locale) =>
-        await OpenAsync(browser, device, locale, ColorScheme.Light, PageSettings.Default);
+        await OpenOnAsync(browser, device, locale, PageSettings.Default);
 
-    public static async Task<Phone> OpenWithTextSizeAsync(BrowserFixture browser, string device, string locale, int textSizePercent) =>
-        await OpenAsync(browser, device, locale, ColorScheme.Light, PageSettings.WithRootTextSize(textSizePercent));
+    public static async Task<Phone> OpenOnAsync(BrowserFixture browser, string device, string locale, PageSettings settings) =>
+        await OpenAsync(browser, device, locale, ColorScheme.Light, settings);
 
     public async Task BarShouldBeOneTouchTargetHighAsync(string bar, string touchTargetToken)
     {
