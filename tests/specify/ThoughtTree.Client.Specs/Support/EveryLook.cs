@@ -8,11 +8,11 @@ public sealed class EveryLook
 
     public static async Task<EveryLook> OpenAsync(BrowserFixture browser) => await OpenAsync(browser, Look.ForPullRequests);
 
+    public static async Task<EveryLook> OpenAsync(BrowserFixture browser, PageSettings settings) =>
+        await OpenEachAsync(Look.ForPullRequests, look => Phone.OpenAsync(browser, look, settings));
+
     public static async Task<EveryLook> OpenAsync(BrowserFixture browser, IReadOnlyList<Look> looks) =>
         await OpenEachAsync(looks, look => Phone.OpenAsync(browser, look));
-
-    public static async Task<EveryLook> OpenWithMessageTimeAsync(BrowserFixture browser, TimeSpan messageTime) =>
-        await OpenEachAsync(Look.ForPullRequests, look => Phone.OpenWithMessageTimeAsync(browser, look, messageTime));
 
     private static async Task<EveryLook> OpenEachAsync(IReadOnlyList<Look> looks, Func<Look, Task<Phone>> open)
     {

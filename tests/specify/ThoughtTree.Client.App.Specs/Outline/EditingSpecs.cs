@@ -1,4 +1,5 @@
 using LambdaTale;
+using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Specs.Support;
 
 namespace ThoughtTree.Client.App.Specs.Outline;
@@ -100,5 +101,24 @@ public sealed class EditingSpecs
 
         "Then the next new line is still being edited"
             .x(() => device.Outline.ShouldBe("- Ideas\n- |"));
+    }
+
+    [Scenario]
+    public void D_91_Editing_a_title_puts_the_keyboard_in_its_title_field()
+    {
+        var device = new Device();
+
+        "Given a tree with the items 'Ideas' and 'Reading', with 'Ideas' selected"
+            .x(() => device.Write("Ideas", "Reading").Tap("Ideas"));
+
+        "When the user taps 'Ideas' again"
+            .x(() => device.Tap("Ideas"));
+
+        "Then the keyboard is in the title field of 'Ideas'"
+            .x(() =>
+            {
+                device.Focused.ShouldBe("Ideas");
+                device.KeyboardTarget.ShouldBe(KeyboardTarget.Title);
+            });
     }
 }

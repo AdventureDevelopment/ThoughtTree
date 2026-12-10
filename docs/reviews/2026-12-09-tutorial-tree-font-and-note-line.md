@@ -1,6 +1,6 @@
 # Clean-code review of lesson 3 as a tree, Inter and the note's first line (#49, #51, #52), 2026-12-09
 
-TL;DR: carried out on `ccr-6bc063de-ardpjs` (2026-12-09) after cards A (a), B (c) and C (the owner's direction), all confirmed by the owner 2026-12-09: of #49, #51 and #52 all findings done (U1, U5, T1 and S14 in part), S7 to S10 handed to the queue item "Refactor OutlinePage and OutlinePageScripts"; of #53 all done except 53-A1, A2, A4 and U5 (in part), 53-S2 (open) and 53-A5, U4 and S6 (handed to the same queue item); of step 7, only the check for U5 is added. TL;DR: an independent review of the production code of #49 (squash commit `1d18d8e`), #51 (`a055b03`) and #52 (`aad13ee`) on `main`, with the specifications and spec helpers that changed with them. The changes are small and well specified; most findings are one idea written two or three ways: the item-menu button twice in one component, three ways to place a part on a title's first line, three names for the note's first line, chords derived twice in `PressedKeys`, and the try-it title copied into four spec files. One finding is a rule matter rather than code: the base font ships while ADR-096 is still `Proposed` and ADR-061 says the opposite. 27 findings: 5 in the application layer, 6 in the Client UI, 2 on terms, 14 in specifications and spec helpers. 5 repeat a kind of an earlier review and are marked "known" with the check that would catch them. 15 touch a protected path (T1 in part). 2 need an owner decision first (cards at the end).
+TL;DR: carried out on `ccr-6bc063de-ardpjs` (2026-12-09) after cards A (a), B (c) and C (the owner's direction), all confirmed by the owner 2026-12-09: of #49, #51 and #52 all findings done (U1, U5, T1 and S14 in part), S7 to S10 done by the queue item "Refactor OutlinePage and OutlinePageScripts" (9c76757); of #53 all done except 53-A2, A4 and U5 (in part) and 53-S2 (open); 53-A5, U4 and S6 done by the same queue item (9c76757, 283d2d6, ef80e07); of step 7, only the check for U5 is added. TL;DR: an independent review of the production code of #49 (squash commit `1d18d8e`), #51 (`a055b03`) and #52 (`aad13ee`) on `main`, with the specifications and spec helpers that changed with them. The changes are small and well specified; most findings are one idea written two or three ways: the item-menu button twice in one component, three ways to place a part on a title's first line, three names for the note's first line, chords derived twice in `PressedKeys`, and the try-it title copied into four spec files. One finding is a rule matter rather than code: the base font ships while ADR-096 is still `Proposed` and ADR-061 says the opposite. 27 findings: 5 in the application layer, 6 in the Client UI, 2 on terms, 14 in specifications and spec helpers. 5 repeat a kind of an earlier review and are marked "known" with the check that would catch them. 15 touch a protected path (T1 in part). 2 need an owner decision first (cards at the end).
 
 Extended to #53 (owner, 2026-12-09; section "#53: capture and the inbox" at the end): capture and the inbox work and are well specified, but the capture state is threaded through `OutlineScreen` (594 of its 600 lines), "same or inside" is written three times, the editing toolbar and the row's level classes are copied, and every outline assertion now ends in "- Inbox". 23 findings (3 Domain, 5 application layer, 5 Client UI, 10 specs), 9 known kinds, 10 protected, 1 decision card (card C).
 
@@ -169,28 +169,28 @@ Extended to #53 (owner, 2026-12-09; section "#53: capture and the inbox" at the 
 - Why: the partials of `Phone` are split by screen part; a reader of the row's helpers looks in `PhoneMarks.cs` or `Phone.cs`.
 - Fix: a partial `PhoneRows.cs` (or `PhoneNotes.cs`) for the row's title and note, with `ShouldShowNoteUnderAsync`.
 - Effort: S. Protected: yes.
-- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts", which points to it (`docs/plan/next-work.md`); not done here.
+- Status: Done in 9c76757 by the queue item: `PhoneRows.cs` holds the row's title and note helpers with `ShouldShowNoteUnderAsync`.
 
 **S8 · `Client.Specs/Support/PhoneFocus.cs:48, 55`, `Phone.cs:29` (feeds the queue item)**
 - What: `Phone.PageIds` is one id object for the page scripts; #52 adds two more, built inline with other property names (`dot`, `arrow`, `note`, `branch`); the scripts read `ids.title` from either.
 - Why: a script's `ids.title` means the outline's title in one call and Focus's title in another; the reader checks the caller to know which.
 - Fix: one ids object per screen part (`RowIds`, `FocusIds`) as named static records next to `PageIds`, passed the same way.
 - Effort: S. Protected: yes.
-- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts", which points to it (`docs/plan/next-work.md`); not done here.
+- Status: Done in 9c76757 by the queue item: `OutlineIds` (with `dot`, `arrow`, `note`) and `FocusIds`.
 
 **S9 · `Client.Specs/Support/OutlinePageScripts.cs:118-166, 338-399` (feeds the queue item)**
 - What: #49, #51 and #52 add eleven scripts; the file now has 412 lines. Inside: `itemOf(itemOf(found).parentElement) === item` in `TitlesDirectlyUnder`; `PartsOfNodeWithNote` defines `box` and then measures the mark without it; `TextsInAnotherFont` calls `getComputedStyle` twice and accepts any family starting with the name (`Inter` matches `Interstate`); `FontIsLoaded` checks `document.fonts.check` and then the same face again.
 - Why: JavaScript in C# strings has no highlighting and no JavaScript check; each of these stops the eye.
 - Fix: with the queue item, into `.js` files; `parentItemOf(element)`, `box` for every part, one `familyOf(element)`, one check per question.
 - Effort: M (with the queue item). Protected: yes.
-- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts", which points to it (`docs/plan/next-work.md`); not done here.
+- Status: Done in 9c76757 by the queue item: the scripts are functions in `Support/Scripts/*.js`; `parentItemOf`, `box` for every part, one `familyOf`, `fontIsLoaded` checks the loaded face only. `SpecHelperRules`, `CommentRules` and the spec-helper part of `MagicStringRules` read the `.js` files; `SizeRules` stays with C# types.
 
 **S10 · `Client.Specs/Support/Phone.cs:148-153`**
 - What: `ShouldShowUnderAsync` throws `InvalidOperationException("No line has the title …")` when the parent is missing and asserts with Shouldly otherwise.
 - Why: two failure styles in one assertion helper; "line" where the helpers say title or item.
 - Fix: `titles.ShouldNotBeNull($"No item has the title '{parent}'.")`, then `ShouldContain`.
 - Effort: S. Protected: yes.
-- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts", which points to it (`docs/plan/next-work.md`); not done here.
+- Status: Done in 9c76757 by the queue item, in all three helpers that threw (`ShouldShowUnderAsync`, `ShouldMarkSelectedLineOnlyByItsTintAsync`, `ShouldTintLineAcrossTheOutlineAsync`).
 
 **S11 · `Client.Specs/Outline/TutorialScreenSpecs.cs:202`, `OutlineScreenshotSpecs.cs:13`, `OutlineScreenSpecs.cs:277`, `Focus/FocusingScreenSpecs.cs:206`**
 - What: the tutorial title "Try it: select this thought, then ⋯ › Focus" is a class constant in one file, a local constant in two and a literal in one; the note's first line "This is the note of this thought. …" is repeated in four files of two projects.
@@ -296,7 +296,7 @@ Scope and method: see the last line of "How the review ran". Line numbers are th
 - Why: every outline rule now has a capture variant in the same method; the next slice fails `SizeRules`. Known kind (see overlap table).
 - Fix: as `FocusTrail` did for Focus (card C of `2026-12-07-focus-with-note.md`): `CaptureSession` grows into the type that starts, places and closes a capture and holds the message; `OutlineScreen` forwards and asks it once per method.
 - Effort: M to L. Protected: no.
-- Status: Done in part in 6986934: `CaptureSession` holds `WithCaptured`, `KeepsInInbox` and `MessageIn`; `OutlineScreen` has 596 lines. The capture's branches in `Done`, `Leave`, `Cancel` and the moves stay, since they need the edited line that `OutlineScreen` owns.
+- Status: Done in 6986934, a41bed0 and cebc6be (the last two on the owner's direction of 2026-12-10, in the queue item "Refactor OutlinePage and OutlinePageScripts"): `LineEditor` owns the edited line and takes an `ILineScope` (`OutlineScope`, or `CaptureSession`, which keeps the line in the inbox, blocks Move up and down, keeps an empty line on Backspace and the text on Cancel); `CaptureSession` starts, keeps and closes a capture; `Navigator` holds the collapsed items and the keyboard moves. `OutlineScreen` asks for the capture once, after Done, Leave, Cancel and Close; it has 388 lines, and its entry in `eng/size-limits.txt` is gone.
 
 **53-A2 · `OutlineScreen.cs:319-357`**
 - What: `StartCapture` runs `var returnTo = this.SaveEditedLine();` and then `this.SaveOpenFields()`, which saves the edited line again (it finds nothing); `CloseCapture` returns early when nothing is captured, while `Done` checked that already.
@@ -324,7 +324,7 @@ Scope and method: see the last line of "How the review ran". Line numbers are th
 - Why: a third plural form (another language, ADR-032) changes two places, one protected; the start of a tree is composed in two styles. Fits the queue item (`OutlinePage`).
 - Fix: one method on `OutlineTexts` (or `CaptureTexts`) that picks the key from an `ItemCount`, used by the page and the helper; `OutlineTexts.InboxTitle(localizer)` like `TutorialTexts.Tree`.
 - Effort: S. Protected: in part (`Texts.cs`).
-- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts", which points to it (`docs/plan/next-work.md`); not done here.
+- Status: Done in 283d2d6 by the queue item: `OutlineTexts.CapturedKeyOf(ItemCount)` for the page and `Texts.CapturedIntoTheInbox`, both texts formatted with (count, inbox); `OutlineTexts.InboxTitle(texts)` in `Program.cs`.
 
 ### Client UI (`src/ThoughtTree.Client`)
 
@@ -354,7 +354,7 @@ Scope and method: see the last line of "How the review ran". Line numbers are th
 - Why: the `!` asks the reader to trust that the mode and the view agree; two patterns for two sheets in one page. Fits the queue item (`OutlinePage`).
 - Fix: switch on `this.Screen.Capture` as on `Focus`, or a named property `CaptureView` in the code-behind that the mode guarantees.
 - Effort: S. Protected: no.
-- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts", which points to it (`docs/plan/next-work.md`); not done here.
+- Status: Done in 283d2d6 by the queue item: a switch on `this.Screen.Capture`, as on `Focus`.
 
 **53-U5 · `wwwroot/css/app.css` (`.capture-button:focus-visible`, `.capture-close:focus-visible`, `.message-area`, `.message`), `tokens.css:53-56`, `OutlineTexts.cs` (`Close`)**
 - What: two new focus rules repeat the outline of the shared focus selector; the message is hidden by a CSS animation of `--message-time`, while `OutlineScreen` keeps the message until the next capture; the class `message`, the area `message-area` and the text key `Close` are generic names for capture parts.
@@ -406,7 +406,7 @@ Scope and method: see the last line of "How the review ran". Line numbers are th
 - Why: a token name as a literal in a script string; feeds the queue item "Refactor OutlinePage and OutlinePageScripts".
 - Fix: the token name from `Support/Tokens.cs`; one `OpenAsync(browser, look, options)` with the message time as an option; the script into the `.js` files of the queue item.
 - Effort: S. Protected: yes.
-- Status: Handed to the queue item "Refactor OutlinePage and OutlinePageScripts", which points to it (`docs/plan/next-work.md`); not done here.
+- Status: Done in 9c76757 and ef80e07 by the queue item: `Tokens.MessageTime`, the script in `Support/Scripts/settings.js`, and one open path with `PageSettings` (`Phone.OpenAsync`, `Phone.OpenOnAsync`, `EveryLook.OpenAsync` with the settings); the owner approved the change of `CaptureScreenshotSpecs` and `BarSlotScreenSpecs` on 2026-12-10.
 
 **53-S7 · `Domain.Specs/Outline/PlacingAroundTheInboxSpecs.cs`, `Client.App.Specs/Outline/PlacingAroundTheInboxSpecs.cs`**
 - What: two classes of the same name in two projects; the Domain one's steps say "When the end of the top level is looked up" and "the place below the inbox is looked up".

@@ -24,9 +24,8 @@ public static class Texts
 
     public static string InboxLine => OutlineText.Of([new OutlineTextLine(0, Of(OutlineTexts.Inbox), false)]);
 
-    public static string CapturedIntoTheInbox(int count) => count == 1
-        ? string.Format(English, CompositeFormat.Parse(Of(OutlineTexts.CapturedOne)), Of(OutlineTexts.Inbox))
-        : string.Format(English, CompositeFormat.Parse(Of(OutlineTexts.CapturedMany)), count, Of(OutlineTexts.Inbox));
+    public static string CapturedIntoTheInbox(int count) =>
+        string.Format(English, CompositeFormat.Parse(Of(OutlineTexts.CapturedKeyOf(new ItemCount(count)))), count, Of(OutlineTexts.Inbox));
 
     public static string TutorialFirstLine => TutorialTree().TopLevelItems[0].Title.Text;
 

@@ -42,8 +42,7 @@ public sealed partial class OutlinePage : IDisposable
 
     private string MessageText => this.Screen.Message switch
     {
-        { Captured.Value: 1 } one => this.Texts[OutlineTexts.CapturedOne, one.Inbox.Text],
-        { } many => this.Texts[OutlineTexts.CapturedMany, many.Captured.Value, many.Inbox.Text],
+        { } message => this.Texts[OutlineTexts.CapturedKeyOf(message.Captured), message.Captured.Value, message.Inbox.Text],
         null => "",
     };
 

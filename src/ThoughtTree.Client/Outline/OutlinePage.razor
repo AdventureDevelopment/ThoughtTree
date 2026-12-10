@@ -54,9 +54,16 @@
             <EditingToolbar Place="ToolbarPlace.Outline" OnAction="Act" />
             break;
         case ScreenMode.Writing:
-            break;
         case ScreenMode.Capturing:
-            <CaptureSheet View="this.Screen.Capture!" OnAction="Act" />
+            break;
+    }
+
+    @switch (this.Screen.Capture)
+    {
+        case { } capture:
+            <CaptureSheet View="capture" OnAction="Act" />
+            break;
+        case null:
             break;
     }
 

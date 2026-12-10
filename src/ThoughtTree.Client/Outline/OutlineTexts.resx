@@ -53,6 +53,6 @@
   <data name="Capture" xml:space="preserve"><value>Capture</value></data>
   <data name="CloseCapture" xml:space="preserve"><value>Close</value></data>
   <data name="CaptureTarget" xml:space="preserve"><value>{0} · {1}</value></data>
-  <data name="CapturedOne" xml:space="preserve"><value>1 thought captured in {0}</value></data>
+  <data name="CapturedOne" xml:space="preserve"><value>{0} thought captured in {1}</value></data>
   <data name="CapturedMany" xml:space="preserve"><value>{0} thoughts captured in {1}</value></data>
 </root>

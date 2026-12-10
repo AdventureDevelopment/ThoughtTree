@@ -196,7 +196,7 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         $"Given the app open on a phone 320 pixels wide set to '{locale}' with the text at {textSizePercent} percent"
-            .x(async () => phone = await Phone.OpenWithTextSizeAsync(browser, Devices.SmallestPhone, locale, textSizePercent))
+            .x(async () => phone = await Phone.OpenOnAsync(browser, Devices.SmallestPhone, locale, PageSettings.WithTextSize(textSizePercent)))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then neither the page nor the bottom bar scrolls sideways"
@@ -267,7 +267,7 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         $"When the app starts on the phone '{device}' set to German with the text at {textSizePercent} percent"
-            .x(async () => phone = await Phone.OpenWithTextSizeAsync(browser, device, Locales.German, textSizePercent))
+            .x(async () => phone = await Phone.OpenOnAsync(browser, device, Locales.German, PageSettings.WithTextSize(textSizePercent)))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the label of Add here stays on one line, whole inside its button and the bottom bar"
@@ -279,7 +279,7 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
 
         $"When the app starts on the phone '{device}' set to German with the text at {textSizePercent} percent"
-            .x(async () => phone = await Phone.OpenWithTextSizeAsync(browser, device, Locales.German, textSizePercent))
+            .x(async () => phone = await Phone.OpenOnAsync(browser, device, Locales.German, PageSettings.WithTextSize(textSizePercent)))
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the plus of Add here is drawn as an icon at least as large as the large symbol size, with lines as thick as the stem of the title text, inside its button"
