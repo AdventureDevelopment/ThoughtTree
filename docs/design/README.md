@@ -1,8 +1,8 @@
 # Design notes
 
-TL;DR: before the first spec of a work item that adds behaviour or state, the worker writes a design note here; a read-only design reviewer checks it against `main` for the warning signs below; a confirmed sign goes back to the worker as a design change; only an open decision or "restructure first" reaches the owner before the first spec. The owner's review of the pull request (ADR-035) stays as it is. The rules and their reason are in [ADR-097](../adr/ADR-097-design-step-and-two-step-review.md) (Proposed).
+TL;DR: before the first spec of a work item that adds behaviour or state, the worker writes a design note here; a read-only design reviewer checks it against `main` for the warning signs below; a confirmed sign goes back to the worker as a design change; only an open decision or "restructure first" reaches the owner before the first spec. The owner's review of the pull request (ADR-035) stays as it is. The rules and their reason are in [ADR-097](../adr/ADR-097-design-step-and-two-step-review.md).
 
-Terms: **design note** (the worker's plan, one file per feature), **warning sign** (a measured or judged code smell from the list below), **design reviewer** (the read-only agent that checks a design note; prompt in `.claude/commands/design-review.md`). The design reviewer checks the plan before the specs; it is not the owner's design review of D-46, which approves the built screens.
+Terms: **design note** (the worker's plan, one file per feature), **warning sign** (a measured or judged code smell from the list below), **design reviewer** (the read-only agent that checks a design note; prompt in `.claude/commands/design-review.md`).
 
 ## Order
 

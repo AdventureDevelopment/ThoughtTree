@@ -1,10 +1,10 @@
 # ADR-097: A design step before a feature's first spec; reviews look at the design first
 
-id: ADR-097 · status: Proposed · kind: constraint
+id: ADR-097 · status: Accepted · kind: constraint
 
 applies_to: `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**`
 
-Owner decision 2026-12-10 (coordinator handover of 2026-12-10, card B); relies on ADR-064 (an HTML sketch before a new screen or visibly new UI part) and ADR-035 (owner review of protected paths).
+Amends D-46 of `docs/ux-concept.md` (the design note comes between the chosen sketch and the UI specification); owner decision 2026-12-10 (coordinator handover of 2026-12-10, card B), accepted by the owner 2026-12-10; relies on ADR-064 (an HTML sketch before a new screen or visibly new UI part) and ADR-035 (owner review of protected paths).
 
 - **MUST** write a design note before the first spec of every work item that adds behaviour or state: one file `docs/design/<date>-<feature>.md` of at most 30 lines, from the template in `docs/design/README.md`, with the warning signs measured on `main` for every existing type the feature will change, before and as planned after
 - **MUST** write the design note after the sketch where ADR-064 asks for one, and before any spec
