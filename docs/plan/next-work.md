@@ -21,10 +21,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **Enter in an empty line of the capture sheet** · `decision` · blocks: the pull request of "D1: one state type for what
-  the outline screen does" (found in D1, 2026-12-12; D-203 decides only Backspace): on `main` Enter in an empty line of
-  the sheet ends the line and leaves the sheet open without one; the D1 branch keeps the line and the sheet open
-  (`CapturingSpecs`, scenario without a D-n until the decision).
 - **The capture sheet's own browser history entry** · `task` (owner, 2026-12-12; card B of the design baseline; D-87):
   the device's back closes the sheet on every page, through `IBrowserPage` with a UI spec, in step with the addresses of
   Focus pages. It replaces the interim of 2026-12-12 (`docs/design/2026-12-12-d1-screen-state.md`): a page change while
