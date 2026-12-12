@@ -9,7 +9,8 @@ Two queues (owner, 2026-12-12; cards A, G and I of `docs/reviews/2026-12-12-feat
 
 - The main queue is one list in order. Each item carries one marker after its title:
   - `task`: work for one worker session; "next" is the first `task` item.
-  - `decision`: the owner decides, no worker starts; the coordinator puts it to the owner as a card. A worker that stops for an owner decision keeps its item and marks it `decision`.
+  - `decision`: the owner decides, no worker starts; the coordinator puts it to the owner as a card. It names the
+    items it blocks as "blocks: <item titles>", or "blocks: nothing" (owner, 2026-12-12). A worker that stops for an owner decision keeps its item and marks it `decision`.
   - `waiting: <trigger>`: skipped until the feature named as its trigger is merged; then it becomes `task` or `decision`.
 - The device queue holds the checks that need an iPhone or iPad; it is worked on only when the owner says such a device is at hand.
 
@@ -55,19 +56,19 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   foundation step 2a").
 - **Spec host hooks to load a state and control time** · `task` (found in slice 1, 2026-12-05; card J of the
   feature-list review; `docs/architecture.md` section 8): needed by slice 2.
-- **The full editing toolbar on small phones** · `decision` (owner, 2026-12-06; D-200): D-54's nine slots
+- **The full editing toolbar on small phones** · `decision` · blocks: "Undo", "Notes: `##` moves the rest into the note" (owner, 2026-12-06; D-200): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
-- **The `\##` escape in titles** · `decision` (owner, 2026-12-07): the open point of D-11's decision of 2026-12-07, with Undo or Markdown in titles.
+- **The `\##` escape in titles** · `decision` · blocks: "Undo" (owner, 2026-12-07): the open point of D-11's decision of 2026-12-07, with Undo or Markdown in titles.
 - **Undo** · `task` (card D of the feature-list review, F4; ADR-059, ADR-067; D-200): quick undo, the ↩ slot and
   Ctrl+Z, before slice 2.
-- **New lessons in an existing tutorial** · `decision` (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
+- **New lessons in an existing tutorial** · `decision` · blocks: "The tutorial through the import format" (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
   release 1 fixes the stored formats; their specs and events follow "The tutorial through the import format".
 - **Slice 2: keep the tree on the device (local store)** · `task` (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
 - **Readable export and import** · `task` (owner, 2026-12-12; card C of the feature-list review; decision 3, D-179,
   D-180, ADR-072): before the owner's own tree goes in, so it survives format changes; before search.
-- **Use ThoughtTree for ThoughtTree** · `decision` (owner, 2026-12-07; goal): the owner moves the product work into
+- **Use ThoughtTree for ThoughtTree** · `decision` · blocks: "The rest of the outline screen" (owner, 2026-12-07; goal): the owner moves the product work into
   ThoughtTree, starting from `docs/ux/owner-product-tree.md`. After "Readable export and import", check with the owner
   what is still missing (likely search and moving the tree between phone and desktop, ADR-074; decision 3's core list
   names the rest, F14 of the feature-list review) and queue it; each slice before is checked against this goal.
@@ -97,7 +98,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Capture: the rest of the sheet** · `task` (found with "Build capture: 📥 and the inbox", 2026-12-08): the empty
   inbox's sentence (D-129), ready now; switching to another tree's inbox in the sheet (D-5) once there are several
   trees, and `@@` in the sheet's toolbar (D-75) with relations, stay in this item until then.
-- **More › Inbox** · `decision` (found with "Build capture: 📥 and the inbox", 2026-12-08; ADR-066, D-68, D-122): the inbox's full
+- **More › Inbox** · `decision` · blocks: nothing (found with "Build capture: 📥 and the inbox", 2026-12-08; ADR-066, D-68, D-122): the inbox's full
   item menu from the global menu, a MUST of ADR-066 the built capture does not meet yet; open the
   item menu of the inbox where it stands (leaving Focus first), or open the inbox in Focus as More › Tags does (D-177),
   which needs ADR-066 changed.
@@ -106,13 +107,13 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   item menu (D-53, D-58) beyond Focus (built, D-202), dragging
   (D-88, D-89), the hand setting (D-52) with More › Settings, mirrored by 📥 in the capture sheet; the keyboard path for moving a line once
   the owner decides it (open question 21 in `docs/ux-concept.md`, deferred 2026-12-05).
-- **Buttons for a selected line** · `decision` (owner, 2026-12-06): outdent, indent, move up and move down also
+- **Buttons for a selected line** · `decision` · blocks: "The rest of the outline screen" (owner, 2026-12-06): outdent, indent, move up and move down also
   while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
   bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
-- **Pasting several lines into a title** · `decision` (found with the editing state, 2026-12-06): a line break in a title acts as
+- **Pasting several lines into a title** · `decision` · blocks: nothing (found with the editing state, 2026-12-06): a line break in a title acts as
   Enter (D-93), so a pasted text of several lines becomes one title without its breaks and a new empty line below it;
   decide whether a paste makes one item per line.
-- **Keyboards on phones: review the UX question** · `decision` (owner, 2026-12-06, pull request #33; D-196): ↑, ↓, Home and End
+- **Keyboards on phones: review the UX question** · `decision` · blocks: nothing (owner, 2026-12-06, pull request #33; D-196): ↑, ↓, Home and End
   keep the browser's default in the tree and may scroll the outline a step; review whether that stays. Tab from the
   title field (found on an Android phone, 2026-12-06): Android hides the on-screen keyboard when the focus leaves the
   field, so a second Tab needs a physical keyboard; phone users tap the toolbar, TalkBack users swipe. Weigh the Tab
@@ -158,20 +159,20 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Rest of the UI specification harness** · `task` (found in slice 1, 2026-12-05; `docs/architecture.md` section 8): the axe
   scan after every step (Deque.AxeCore.Playwright, MPL-2.0, allowed in tests by ADR-050), the keyboard-only rerun,
   WebKit and Firefox in the push gate, the component rules in `Client.Rules`; the screenshots for pull requests are on the preview (ADR-094).
-- **Rest of the clean-code review** · `decision` (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done. Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one
+- **Rest of the clean-code review** · `decision` · blocks: nothing (`docs/reviews/2026-11-26-clean-code.md`): its refactoring order is done. Left outside that order, not protected: T4 (one naming form for securing tests), H3 (one
   public type per file), H4 (spec conventions as a rule, with the extensions that `docs/reviews/2026-12-05-slice-1-outline.md` proposes for S3 and `docs/reviews/2026-12-06-editing-state-and-top-bar-fixes.md` for S4); each sets a convention, so the owner answers its questions
   first.
-- **Screenshots that show what a pull request tests** · `decision` (owner, 2026-12-06; extends ADR-094).
+- **Screenshots that show what a pull request tests** · `decision` · blocks: nothing (owner, 2026-12-06; extends ADR-094).
   Options: caption each screenshot with its scenario name and D-n; take them at a scenario's Then step,
   the specs the pull request changes first; on top of the second, a frame around the element under test (by test id).
-- **Inter italic and the heading's optical size** · `decision` (found with "Inter as the base font", 2026-12-08; D-37, ADR-096): the
+- **Inter italic and the heading's optical size** · `decision` · blocks: nothing (found with "Inter as the base font", 2026-12-08; D-37, ADR-096): the
   app sets some text in italic, which the browser slants from the upright Inter; and Inter's optical size for large
   text (the Focus heading) needs the variable font. The owner decides whether either is worth the extra download.
-- **German texts** · `decision` (found building "Notes: Focus with its note" and with "Lesson 3 as a tree", 2026-12-07;
+- **German texts** · `decision` · blocks: nothing (found building "Notes: Focus with its note" and with "Lesson 3 as a tree", 2026-12-07;
   D-160 rule 7, D-161; F12 of the feature-list review): the owner checks the German texts of the item menu, Focus and
   the paste question; the item menu's name is decided ("Aktionen", card B of `docs/reviews/2026-12-07-focus-with-note.md`);
   lesson 3 says "␣ Leerzeichen" in one line and "␣ Leertaste" in the next, and the owner picks one term.
-- **Check the More popover outdoors** · `decision` (owner, 2026-12-06): look at the More popover (P5, D-201) in bright daylight
+- **Check the More popover outdoors** · `decision` · blocks: nothing (owner, 2026-12-06): look at the More popover (P5, D-201) in bright daylight
   on the owner's phone; if its edge is too weak, fall back to variant P2, a soft shadow in addition to the border (D-201, "Not chosen").
 - **The rest of the tutorial** · `waiting: each lesson's feature` (found with the tutorial as first data, 2026-12-05; D-143, D-197, ADR-074): lessons 2
   and 4 to 8 come with their features, in the outline of D-197 under the top-level item "Tutorial" (D-199); the

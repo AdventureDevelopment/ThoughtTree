@@ -128,7 +128,7 @@ Waiting for (card G): the inbox's theme (themes); the tree list from the name (a
 - (a) Three lists in `docs/plan/next-work.md`: agent work in order, owner decisions with what each blocks, device checks. The coordinator starts workers only from the first; the owner sees the decisions in one place. Risk: a decision list that nobody orders goes stale.
 - (b) Owner decisions move to `docs/architecture.md` section 9 (open decisions) or the open questions of `docs/ux-concept.md`; the queue keeps agent work and points there. One home per decision; risk: `docs/**` needs the owner's review for every move.
 - (c) As it is, one list. No change; workers keep meeting entries they can only turn into cards.
-- **Decision (owner, 2026-12-12):** two queues: the device checks in a list of their own, worked on when an iPhone or iPad is at hand; the main queue stays one list, and each entry carries a marker, `decision` or `task` (with card G's `waiting`). None of (a) to (c) as written.
+- **Decision (owner, 2026-12-12):** two queues: the device checks in a list of their own, worked on when an iPhone or iPad is at hand; the main queue stays one list, and each entry carries a marker, `decision` or `task` (with card G's `waiting`); each `decision` entry names the entries it blocks (confirmed by the owner the same day). None of (a) to (c) as written.
 
 **Card B · ADR-091 alignment and the inbox marking before or after slice 2 (F7)**
 - (a) Before slice 2: the stored events match ADR-091 from the first stored tree. Slice 2 starts later, after an L-sized Domain change that needs the owner's approval of protected specs.
