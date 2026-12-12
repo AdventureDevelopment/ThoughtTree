@@ -1,0 +1,16 @@
+# Step 3 card decisions (owner, 2026-12-12)
+- Feature list card A: two queues. A device queue in its own list, worked on when an iPhone/iPad is at hand. The main queue stays one list; each entry gets a marker: decision or task.
+- Card A addition (offered): decision entries name the tasks they block — owner did not answer; leave out unless confirmed.
+- Feature list card B: (a) ADR-091 alignment (with the inbox marking in the reference model) before slice 2.
+- Feature list card C: (b) own tree after slice 2 plus a readable export/import (export pulled ahead of search).
+- Feature list card D: (c) Undo as its own entry before slice 2.
+- Feature list card E: (b) sketch of capture-to-details (Focus as document) before Notes ##.
+- Feature list card F: (a) tutorial through the readable import format before new lessons.
+- Feature list card G: remove the done entry (#49/#51 review, done in #58); the four entries (inbox theme, tree list, 'Untitled', RTL arrows) stay in the main queue with a third marker 'waiting: <trigger>'; the coordinator skips them until the trigger feature is merged.
+- Feature list card H: (a) 53-A2 and 53-A4 into the OutlineScreen restructuring; 53-U5, 53-S2 and two checks into 'Checks for the repeat findings'.
+- Feature list card I: (c) settle identity from the Chrome and Firefox results with a reopen condition for Safari; step 2a can start; device checks go to the device queue.
+- Feature list card J: (c) split only what blocks: spec host hooks before slice 2 (own entry), Undo (card D); other bundles stay.
+- Design baseline card DA: (a) D1 (one state type for what the outline screen does) now, as its own queue entry; specs first for the two impossible states; D2-D4 fold into it where they fit; its design note decides records vs enum and the StateSwitchRules extension.
+- Design baseline card DB: (b) the capture sheet gets its own browser history entry; back closes the sheet on every page (D-87 everywhere); via IBrowserPage with a UI spec; kept in step with Focus page addresses.
+- Design baseline card DC: goes into D1's design note, with the owner's question whether LineEditor becomes 'dumb' (text and caret only; reports key events; the D1 modes decide; ILineScope goes; one small handler per mode so OutlineScreen does not grow).
+- Design baseline card DD: (b) SizeRules counts partial types whole and covers spec helpers too; Phone (1,079 lines in 8 files) must be split or listed in eng/size-limits.txt with a review; the measuring script counts partials whole too.
