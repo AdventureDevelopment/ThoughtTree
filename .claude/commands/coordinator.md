@@ -10,7 +10,7 @@ First read the newest coordinator handover: `docs/plan/handover-*.md` on main or
 workers, questions open with me) and the top of docs/plan/next-work.md, and ask me what to do. Start no worker and
 change nothing before I answer (owner, 2026-12-08).
 
-Take the item I name (the first item of docs/plan/next-work.md if I say "next"). Start one worker session for it (create_session) on this repository
+Take the item I name; on "next", take the item that the markers in the head of docs/plan/next-work.md give next, and handle `decision`, `waiting` and the device queue as that head says. Start one worker session for it (create_session) on this repository
 and branch, same permission mode as yours, never plan mode. The three preview slots of the Free plan limit
 the work in progress (owner, 2026-12-06): read-only workers (no push) may run at any time; start a worker that will
 open a pull request with a preview only if a slot is free by the time it pushes, since merging frees a slot, starting
@@ -24,8 +24,7 @@ coordinator with send_message and wait; write no spec or code until the coordina
 changes to the plan, update the note and go on; the final note stays in the pull request (otherwise say in one line
 why the design step is skipped); then work spec first with the refactoring step; commit and push; remove the item from
 docs/plan/next-work.md and add anything new it found; if it needs a decision from me (stored, irreversible, ADR, spec or
-reference model change), push the safe work done so far, keep the item in docs/plan/next-work.md marked as waiting for
-that decision, stop and report it as a neutral card (options with consequences and risks, no recommendation); if
+reference model change), push the safe work done so far, keep the item in docs/plan/next-work.md with the marker its head gives for that, stop and report it as a neutral card (options with consequences and risks, no recommendation); if
 `dotnet` is missing, say so at once and stop before any code change; end with a report of at most 15 lines; send the
 report and any decision cards to the coordinator with send_message (the parent session), then end the turn.
 
