@@ -15,35 +15,16 @@ internal sealed class FocusTrail
 
     public int Depth => this.pages.Count;
 
-    public Writing Writing => this.Current?.Writing ?? Writing.Nothing;
-
     public void Open(ItemId item, ScrollOffset returnScroll) =>
-        this.pages = this.pages.Add(FocusedItem.ReadyToWrite(this.tree.Tree.Get(item), returnScroll));
-
-    public void Show(Item item)
-    {
-        this.SaveWriting();
-        this.pages = this.pages.Add(FocusedItem.Shown(item));
-    }
+        this.pages = this.pages.Add(FocusedItem.Of(this.tree.Tree.Get(item), returnScroll));
 
     public int? PagesAbove(ItemId item) => this.pages.FindIndex(page => page.Item == item) is var index and >= 0 ? this.Depth - index - 1 : null;
 
     public FocusedItem Leave(int count)
     {
-        this.SaveWriting();
         var left = this.pages[^count];
         this.pages = this.pages.RemoveRange(this.Depth - count, count);
         return left;
-    }
-
-    public void StartWriting(Writing field) => this.Update(focused => focused with { Writing = field });
-
-    public void LeaveWriting(Writing field)
-    {
-        if (this.Current is { } focused && focused.Writing == field && !focused.IsAskingAboutPaste())
-        {
-            this.SaveWriting();
-        }
     }
 
     public TitleEntry WriteTitle(TitleText draft)
@@ -56,7 +37,6 @@ internal sealed class FocusTrail
                 break;
             case TitleEntry.Confirmed:
                 this.Update(focused => focused with { Title = typed.Text, TitleRevision = focused.TitleRevision.Next() });
-                this.SaveWriting();
                 break;
         }
 
@@ -64,23 +44,23 @@ internal sealed class FocusTrail
     }
 
     public void CancelTitle() =>
-        this.Update(focused => focused with { Title = TitleText.From(this.tree.Tree.Get(focused.Item).Title), Writing = Writing.Nothing });
+        this.Update(focused => focused with { Title = TitleText.From(this.tree.Tree.Get(focused.Item).Title) });
 
-    public void PasteIntoNote() => this.Update(focused => focused with { Paste = PendingPaste.Expected });
-
-    public void WriteNote(NoteText draft)
+    public PendingPaste WriteNote(NoteText draft, PendingPaste paste)
     {
         if (this.Current is not { } focused)
         {
-            return;
+            return paste;
         }
 
         var change = TextChange.Between(focused.Note.Text, draft.Text);
-        if (focused.Paste == PendingPaste.Expected)
+        if (paste == PendingPaste.Expected)
         {
-            this.AskAboutHeadingsIn(change, focused with { Note = draft });
+            this.Replace(focused with { Note = draft });
+            return AskAboutHeadingsIn(change);
         }
-        else if (TypedHeading.In(change) is { } heading)
+
+        if (TypedHeading.In(change) is { } heading)
         {
             this.AddInside(focused.Item, heading.NoteAbove, [heading.Item]);
             this.Replace(focused with { Note = heading.NoteAbove.WithEmptyLastLine() });
@@ -89,30 +69,32 @@ internal sealed class FocusTrail
         {
             this.Replace(focused with { Note = draft });
         }
+
+        return paste;
     }
 
-    public void TurnHeadingsIntoItems()
+    public void TurnHeadingsIntoItems(AskedPaste asked)
     {
-        if (this.Current is { Paste: AskedPaste asked } focused)
+        if (this.Current is { } focused)
         {
             var note = new NoteText(asked.Change.Before + asked.Headings.Lead.Text + asked.Change.After);
             this.AddInside(focused.Item, note, asked.Headings.Items);
-            this.Replace(focused with { Note = note, Paste = PendingPaste.None });
+            this.Replace(focused with { Note = note });
         }
     }
 
-    public void KeepAsOneNote()
+    public void KeepAsOneNote(AskedPaste asked)
     {
-        if (this.Current is { Paste: AskedPaste asked } focused)
+        if (this.Current is { } focused)
         {
             var note = new NoteText(asked.Change.Before + PastedHeadings.AsBoldLines(asked.Change.Inserted).Text + asked.Change.After);
-            this.Replace(focused with { Note = note, Paste = PendingPaste.None });
+            this.Replace(focused with { Note = note });
         }
     }
 
-    public void SaveWriting()
+    public void Save()
     {
-        if (this.Current is not { } focused || focused.Writing is Writing.Nothing)
+        if (this.Current is not { } focused)
         {
             return;
         }
@@ -130,26 +112,26 @@ internal sealed class FocusTrail
             this.tree.ChangeNote(item.Id, note);
         }
 
-        this.Replace(focused with { Note = NoteText.From(note), Writing = Writing.Nothing, Paste = PendingPaste.None });
+        this.Replace(focused with { Note = NoteText.From(note) });
     }
 
-    public FocusView? Page(Func<ItemId, IReadOnlyList<OutlineNode>> branchOf)
+    public FocusView? Page(Func<ItemId, IReadOnlyList<OutlineNode>> branchOf, Writing writing, PendingPaste paste)
     {
         if (this.Current is not { } focused)
         {
             return null;
         }
 
-        var (question, headings) = focused.Paste is AskedPaste asked
+        var (question, headings) = paste is AskedPaste asked
             ? (PasteQuestion.Asked, new ItemCount(asked.Headings.Items.Count))
             : (PasteQuestion.NotAsked, ItemCount.None);
-        return new FocusView(NodeKey.Of(focused.Item), focused.Title, focused.TitleRevision, focused.Note, focused.Writing, question, headings, branchOf(focused.Item));
+        return new FocusView(NodeKey.Of(focused.Item), focused.Title, focused.TitleRevision, focused.Note, writing, question, headings, branchOf(focused.Item));
     }
 
-    private void AskAboutHeadingsIn(TextChange change, FocusedItem pasted)
+    private static PendingPaste AskAboutHeadingsIn(TextChange change)
     {
         var headings = PastedHeadings.Of(change.Inserted);
-        this.Replace(pasted with { Paste = headings.Items.Count > 0 ? new AskedPaste(change, headings) : PendingPaste.None });
+        return headings.Items.Count > 0 ? new AskedPaste(change, headings) : PendingPaste.None;
     }
 
     private void AddInside(ItemId focused, NoteText note, IEnumerable<NewItem> items) =>

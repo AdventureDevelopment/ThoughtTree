@@ -4,34 +4,16 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Capture;
 
-internal sealed class CaptureSession : ILineScope
+internal sealed record CaptureSession(ItemId Inbox, ItemId? ReturnTo)
 {
-    private ImmutableHashSet<ItemId> captured = [];
-
-    public CaptureSession(ItemId inbox, ItemId? returnTo)
-    {
-        this.Inbox = inbox;
-        this.ReturnTo = returnTo;
-    }
-
-    public ItemId Inbox { get; }
-
-    public ItemId? ReturnTo { get; }
+    private ImmutableHashSet<ItemId> Captured { get; init; } = [];
 
     public Place FirstPlace(Tree tree, CollapsedItems collapsed) => AddHerePlace.Of(tree, null, this.Inbox, collapsed);
 
-    public bool Holds(ItemId item) => this.captured.Contains(item);
+    public bool Holds(ItemId item) => this.Captured.Contains(item);
 
-    public bool Allows(Tree tree, Place place) => place.Parent is { } parent && tree.IsSameOrDescendant(parent, this.Inbox);
-
-    public bool AllowsReordering() => false;
-
-    public bool ClosesEmptyLine() => false;
-
-    public bool KeepsTextOnCancel() => true;
-
-    public void Keep(ItemId created) => this.captured = this.captured.Add(created);
+    public CaptureSession WithCaptured(ItemId item) => this with { Captured = this.Captured.Add(item) };
 
     public CaptureMessage? Close(Tree tree) =>
-        this.captured.IsEmpty ? null : new CaptureMessage(new ItemCount(this.captured.Count), TitleText.From(tree.Get(this.Inbox).Title));
+        this.Captured.IsEmpty ? null : new CaptureMessage(new ItemCount(this.Captured.Count), TitleText.From(tree.Get(this.Inbox).Title));
 }

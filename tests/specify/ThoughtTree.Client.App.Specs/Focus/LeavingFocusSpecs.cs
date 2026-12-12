@@ -1,5 +1,7 @@
 using LambdaTale;
+using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Specs.Support;
 
 namespace ThoughtTree.Client.App.Specs.Focus;
@@ -26,6 +28,30 @@ public sealed class LeavingFocusSpecs
                 device.Selected.ShouldBe("Reading");
                 device.ScrollToRestore.ShouldBe(new ScrollOffset(120));
             });
+    }
+
+    [Scenario]
+    public void D_87_Going_back_from_Focus_while_capturing_closes_the_sheet_and_keeps_the_typed_text()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Reading' and the capture sheet with 'Call Anna' typed"
+            .x(() => device.Write("Reading").Focus("Reading").Capture().Type("Call Anna"));
+
+        "When the user goes back"
+            .x(() => device.GoBack());
+
+        "Then the sheet is closed"
+            .x(() => device.CaptureSheet.ShouldBeNull());
+
+        "And 'Call Anna' is in the inbox"
+            .x(() => device.OutlineWithInbox.ShouldBe("- Reading\n- Inbox\n  - Call Anna"));
+
+        "And the message names one item captured into the inbox"
+            .x(() => device.Message.ShouldBe(new CaptureMessage(new ItemCount(1), new TitleText("Inbox"))));
+
+        "And the outline is browsed"
+            .x(() => device.Mode.ShouldBe(ScreenMode.Browsing));
     }
 
     [Scenario]
