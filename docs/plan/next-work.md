@@ -165,7 +165,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   and 4 to 8 come with their features, in the outline of D-197 under the top-level item "Tutorial" (D-199); the
   Welcome's line that thoughts stay on the device and are protected (D-134) with slices 2 and 3, the link to "My
   thoughts" in lesson 9 (D-145) with a second tree; the owner's wording of lessons 1, 3 and 9 in pull request #29.
-- **UX review of keyboards on phones** (owner, 2026-12-06, pull request #33; D-196): ↑, ↓, Home and End
+- **Keyboards on phones: review the UX question** (owner, 2026-12-06, pull request #33; D-196): ↑, ↓, Home and End
   keep the browser's default in the tree and may scroll the outline a step; review whether that stays. Tab from the
   title field (found on an Android phone, 2026-12-06): Android hides the on-screen keyboard when the focus leaves the
   field, so a second Tab needs a physical keyboard; phone users tap the toolbar, TalkBack users swipe. Weigh the Tab
