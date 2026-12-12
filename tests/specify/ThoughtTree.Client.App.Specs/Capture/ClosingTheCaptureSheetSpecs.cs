@@ -134,4 +134,43 @@ public sealed class ClosingTheCaptureSheetSpecs
         "And the message names one item captured into the inbox"
             .x(() => device.Message.ShouldBe(new CaptureMessage(new ItemCount(1), new TitleText("Inbox"))));
     }
+
+    [Scenario]
+    public void D_87_Going_back_from_the_sheet_closes_it_keeps_the_text_and_stays_on_the_Focus_page()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Reading' and the capture sheet with 'Call Anna' typed"
+            .x(() => device.Write("Reading").Focus("Reading").Capture().Type("Call Anna"));
+
+        "When the user goes back from the sheet"
+            .x(() => device.GoBackFromTheSheet());
+
+        "Then the sheet is closed"
+            .x(() => device.CaptureSheet.ShouldBeNull());
+
+        "And 'Call Anna' is in the inbox"
+            .x(() => device.OutlineWithInbox.ShouldBe("- Reading\n- Inbox\n  - Call Anna"));
+
+        "And the message names one item captured into the inbox"
+            .x(() => device.Message.ShouldBe(new CaptureMessage(new ItemCount(1), new TitleText("Inbox"))));
+
+        "And Focus on 'Reading' stays"
+            .x(() => device.FocusTitle.ShouldBe("Reading"));
+    }
+
+    [Scenario]
+    public void D_87_Arriving_at_the_sheets_own_entry_while_capturing_keeps_the_sheet_open()
+    {
+        var device = new Device();
+
+        "Given the capture sheet with 'Call Anna' typed"
+            .x(() => device.Capture().Type("Call Anna"));
+
+        "When the browser arrives at the sheet's own history entry"
+            .x(() => device.GoForwardToTheSheet());
+
+        "Then the sheet still shows 'Call Anna' being typed"
+            .x(() => device.CaptureSheet.ShouldBe("- Call Anna|"));
+    }
 }

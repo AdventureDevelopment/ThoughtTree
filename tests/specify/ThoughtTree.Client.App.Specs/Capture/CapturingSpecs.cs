@@ -103,4 +103,22 @@ public sealed class CapturingSpecs
         "Then the outline shows the new title, saved"
             .x(() => device.OutlineWithInbox.ShouldBe("- Ideas for the trip\n- Inbox"));
     }
+
+    [Scenario]
+    public void D_203_Going_forward_to_the_sheet_after_going_back_opens_an_empty_sheet()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Reading', and 'Call Anna' captured and the sheet closed by going back"
+            .x(() => device.Write("Reading").Focus("Reading").Capture().Type("Call Anna").GoBackFromTheSheet());
+
+        "When the user goes forward to the sheet"
+            .x(() => device.GoForwardToTheSheet());
+
+        "Then the capture sheet shows one empty line being typed"
+            .x(() => device.CaptureSheet.ShouldBe("- |"));
+
+        "And Focus on 'Reading' stays"
+            .x(() => device.FocusTitle.ShouldBe("Reading"));
+    }
 }

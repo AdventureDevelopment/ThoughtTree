@@ -2,6 +2,10 @@ export function goBack() {
     history.back();
 }
 
+export function blazorEntryState() {
+    return history.state?.userState ?? null;
+}
+
 export function focusWithoutRing(element) {
     element.focus({ focusVisible: false });
 }

@@ -5,6 +5,8 @@ namespace ThoughtTree.Client.Specs.Support;
 
 public sealed partial class Phone
 {
+    private const string BlankPage = "about:blank";
+
     private static readonly string[] ClipboardPermissions = ["clipboard-read", "clipboard-write"];
 
     private static readonly object FocusIds = new { title = TestIds.FocusTitle, note = TestIds.Note, branch = TestIds.Branch, mark = TestIds.Mark };
@@ -43,6 +45,14 @@ public sealed partial class Phone
 
     public async Task GoBackInTheBrowserAsync() => await this.page.GoBackAsync();
 
+    public async Task GoForwardInTheBrowserAsync() => await this.page.GoForwardAsync();
+
+    public async Task ReloadAsync()
+    {
+        await this.page.ReloadAsync();
+        await this.page.GetByTestId(TestIds.Outline).WaitForAsync();
+    }
+
     public async Task PasteAsync(string text)
     {
         await this.context.GrantPermissionsAsync(ClipboardPermissions);
@@ -70,6 +80,8 @@ public sealed partial class Phone
 
     public async Task ShouldShowItemMenuClosedAsync() =>
         await Assertions.Expect(this.page.GetByTestId(TestIds.ItemMenu)).ToHaveCountAsync(0);
+
+    public async Task ShouldShowNoAppAsync() => await Assertions.Expect(this.page).ToHaveURLAsync(BlankPage);
 
     public async Task ShouldShowFocusOnAsync(string title) =>
         await Assertions.Expect(this.page.GetByTestId(TestIds.FocusTitle)).ToHaveValueAsync(title);

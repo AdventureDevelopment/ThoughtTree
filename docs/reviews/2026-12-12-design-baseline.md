@@ -121,6 +121,7 @@ D-87 and D-203 name the device's back as one way to close the sheet. On the outl
 - (b) Give the sheet its own history entry, so back closes it on every page. Consequence: D-87 holds everywhere; needs `IBrowserPage` and a UI spec. Risk: a new browser behaviour (history entries) to keep in step with Focus pages' addresses.
 - (c) Leave it to the queue item "Capture: the rest of the sheet". Consequence: no change now. Risk: the reachable state stays until then.
 - **Decision (owner, 2026-12-12):** (b), the sheet gets its own browser history entry, so the device's back closes it on every page (D-87 everywhere), through `IBrowserPage` with a UI spec, kept in step with the addresses of Focus pages.
+- Status: Done by the queue item "The capture sheet's own browser history entry" (`claude/capture-history-88351`, design note `docs/design/2026-12-12-capture-history.md`): back closes the sheet and the page stays; forward after that opens an empty sheet (owner, 2026-12-12, amends D-203); D1's interim rule stays as the arrival at a page entry while capturing.
 
 **Card C: `ILineScope`'s three `bool` questions (`AllowsReordering`, `ClosesEmptyLine`, `KeepsTextOnCancel`) (D3)**
 On `main` each scope answers with constants (outline: true, true, false; capture: false, false, true); the three always move together.

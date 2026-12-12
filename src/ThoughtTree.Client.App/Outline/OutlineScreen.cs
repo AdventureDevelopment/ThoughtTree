@@ -153,8 +153,9 @@ public sealed class OutlineScreen
         this.state = new WritingInFocus(Writing.Note, PendingPaste.None);
     }
 
-    public void ShowFocus(NodeKey? node)
+    public void ShowFocus(NodeKey? node, HistoryEntry entry)
     {
+        this.ArriveAt(entry);
         switch (node is { } key ? this.tree.Tree.Find(this.state.ItemOf(key)) : null)
         {
             case { } item:
@@ -237,6 +238,22 @@ public sealed class OutlineScreen
     public void MoveUp() => this.state = this.state.MoveUp(this.context);
 
     public void MoveDown() => this.state = this.state.MoveDown(this.context);
+
+    private void ArriveAt(HistoryEntry entry)
+    {
+        switch (entry, this.state.Capture)
+        {
+            case (HistoryEntry.Page, { }):
+                this.CloseCapture();
+                break;
+            case (HistoryEntry.Sheet, null):
+                this.StartCapture();
+                break;
+            case (HistoryEntry.Page, null):
+            case (HistoryEntry.Sheet, { }):
+                break;
+        }
+    }
 
     private void ShowFocusOn(Item item)
     {
