@@ -1,6 +1,6 @@
 # Trace of the UX concept, 2026-12-12
 
-TL;DR: of the 203 decisions in `docs/ux-concept.md`, 78 are built, 36 queued, 62 deliberately later, 13 superseded and 14 lost (section 5). The lost ones form eleven ideas (L1 to L11), two of them large: Markdown in titles and notes, which the owner named among the things always wanted, and the three-column layout for tablet and desktop, which release 1 needs and nobody tracks. 48 of the 62 "later" decisions are release 1 core features recorded in decision 3 of `docs/architecture.md` section 9 that still have no queue entry; the list the feature-list review proposed for them (F14) was never written. Six contradictions, eleven untracked open questions, nine cards for the owner, one of them on restructuring the concept.
+TL;DR: of the 203 decisions in `docs/ux-concept.md`, 78 are built, 36 queued, 62 deliberately later, 13 superseded and 14 lost (section 5). The lost ones form eleven ideas (L1 to L11), two of them large: Markdown in titles and notes, which the owner named among the things always wanted, and the three-column layout for tablet and desktop, which release 1 needs and nobody tracks. 48 of the 62 "later" decisions are release 1 core features recorded in decision 3 of `docs/architecture.md` section 9 that still have no queue entry; the list the feature-list review proposed for them (F14) was never written. Six contradictions, eleven untracked open questions, nine cards for the owner, one of them on restructuring the concept. The owner decided all nine on 2026-12-12 (section 6).
 
 ## How the review ran
 
@@ -179,45 +179,63 @@ Of the 62 "later" decisions, 48 belong to release 1 core features without a queu
 - (b) May slip to 1.x behind a release flag (as views and templates do). Release 1 ships plain text; titles and notes stored as Markdown text stay valid later, so no format changes; the tutorial's lesson 3 and D-155's document look are built without formatting first.
 - (c) Rendering only: Markdown shown formatted when reading, written as plain Markdown, no toolbar. Smaller; drops D-61's formatting as you type and D-152's toolbar.
 
+**Decision (owner, 2026-12-12):** (a). Entry "Markdown in titles and notes" after "Focus as a document" in `docs/plan/next-work.md`; its design note decides the note editor first, which the D-30 evaluation left open.
+
 **Card B · Tablet and desktop layout (L2)**
 - (a) Release 1: an entry after "Use ThoughtTree for ThoughtTree", sketch done (`wide-three-columns.html`), design note first (ADR-097). Large; touches navigation state in Client.App.
 - (b) Release 1 ships the phone layout, centred at a reading width on wide screens; three columns in 1.x. Small now; tablet and desktop users get one column; decision 3 and ADR-074 need a note.
 - (c) Decide after the owner has used the preview on the tablet and desktop for a while. No cost now; navigation state may be built in a way that three columns change later.
+
+**Decision (owner, 2026-12-12):** (a). Entry "Tablet and desktop: three columns" after "Use ThoughtTree for ThoughtTree", design note first.
 
 **Card C · Release 1 core features without a queue entry (C6)**
 - (a) A list "Release 1 features not queued yet" in `docs/plan/next-work.md`, one line per feature with its D-n range, as F14 proposed. Visible, unordered; the checkpoint "Use ThoughtTree for ThoughtTree" picks from it.
 - (b) One `waiting:` entry per feature in the main queue. Each has a trigger; the queue grows by about twelve entries.
 - (c) Leave it to the checkpoint. No change; features stay visible only in decision 3 and this review.
 
+**Decision (owner, 2026-12-12):** (b). Thirteen `waiting:` entries at the end of the main queue, one per feature with its D-n (themes, tags, relations and links, the connection map, item history, conflicts, exchange and pairing, several trees, This tree… settings, feedback, the export reminder, removing everything from the device, the tutorial in Easy language); the checkpoint "Use ThoughtTree for ThoughtTree" picks from them.
+
 **Card D · Restructure the UX concept so it stays readable**
 - (a) Keep one file; put a one-page summary like section 1 at the top, add a status column to the decision log (built, queued, later, superseded), and mark superseded rows. Least change; the file stays as long; the status column needs care with every merge.
 - (b) A current-state concept plus an archive: `docs/ux-concept.md` becomes prose per area (capture and inbox, outline, Focus, search, trees and devices, look, connections, words, process) stating what holds now, each paragraph naming its D-n; the full log moves to `docs/ux/decision-log.md` unchanged. Readable; the move is one large docs change for the owner's review; `TestPlacementRules` checks that a D-n in a test name has a row, so it must read the moved log.
 - (c) One file per area under `docs/ux/`, each with its principles, its current decisions and its own short log. Fits how features are built; the principles and terms need one home all files point to; specs and the queue keep naming D-n, so ids must stay unique across files.
+
+**Decision (owner, 2026-12-12):** none of (a) to (c): `docs/ux-concept.md` stays as it is and is kept current through review. Each design note lists the D-n of its feature with their status (template in `docs/design/README.md`), and the design reviewer flags stale or replaced rows (`.claude/commands/design-review.md`, check f); a full trace like this one runs at "Use ThoughtTree for ThoughtTree" and before release 1 (two queue entries). No change to ADR-097 is needed: its rules point to the template and leave the reviewer's checks open. Note (owner, 2026-12-12): Markdown was never lost to the owner; D-30 (the tree libraries) is the example of an idea that slipped.
 
 **Card E · The small lost ideas (L3 to L8)**
 - (a) Add each to the entry named in its handling. No new entries; the entries grow.
 - (b) One entry "Lost outline and Focus details" with all six. One place; mixes outline, Focus and back, and one pull request touches three areas.
 - (c) Record them as later in the concept (a line under each row). No work now; they stay out of the queue.
 
+**Decision (owner, 2026-12-12):** (a), with one exception: L4 (swipes) must land before "Use ThoughtTree for ThoughtTree", and "The rest of the outline screen" comes after it, so the swipes are their own entry "Swipes: a row to Focus, back from the edge" before the checkpoint, the iPhone and iPad check in the device queue. L3 and L7 are in "The rest of the outline screen", L5 in slice 2, L6 in "Focus as a document", L8 in "Focus returns where the user was".
+
 **Card F · The checks (L10, L11)**
 - (a) Contrast and 200 % into "Rest of the UI specification harness"; the Easy-language check into decision 6 ("Done") of release 1. Smallest change; the Easy check needs people outside the project, so it needs a date.
 - (b) Each its own `task` entry, the Easy check in the device queue's style as an owner check. Visible on its own; three more entries.
 - (c) Drop the 200 % check and the Easy check from release 1. Less work; D-43 and D-146 need a note, and WCAG 1.4.4 stays untested.
+
+**Decision (owner, 2026-12-12):** the contrast test of every token pair and the 200 % text check (D-43) go into "Rest of the UI specification harness"; the Easy-language check by readers of the target group (D-146) is nice to have, not required for release 1 (D-146 amended).
 
 **Card G · The beta format-change prompt (L9)**
 - (a) `waiting: Slice 2`, built before the owner's own tree goes in. Protects the owner's tree against format changes the queue already plans; M before own use.
 - (b) Before release 1 only, after the formats are near final; until then the readable export (card C of the feature-list review) is the owner's way to carry a tree over. Less work now; the owner exports and imports by hand at each format change.
 - (c) Not for previews at all: decision 7's "the preview data is not migrated" stands, and D-181 applies only to public betas. No work; the owner's own tree depends on the readable export alone.
 
+**Decision (owner, 2026-12-12):** (c). Not for previews; decision 7 stands (the preview data is not migrated); the owner's own tree relies on the readable export.
+
 **Card H · Which conflict flow stands (C2)**
 - (a) D-127 and D-165 replace D-22 and D-23; those rows are marked as history. Simple flow; no "write a new version" and no context view.
 - (b) Both: the quick keep of D-127 and, from it, the full resolve view of D-23 with context and a new version. Fuller; more UI to sketch and build.
 - (c) Decide when conflicts are built (`waiting: conflicts`). No work now; the two flows stay side by side in the concept.
 
+**Decision (owner, 2026-12-12):** (c). Decided when conflicts are built; both flows stay side by side, which D-22 and D-127 now say, and the queue entry "Conflicts" names it.
+
 **Card I · Stale parts of the concept (C4, C5, U8)**
 - (a) One docs pass: status line, closed open questions removed or marked, D-34 and D-53 marked, comparison idea 39 recorded as an open question or dropped. Small; needs the owner's review (`docs/**`).
 - (b) Fold it into card D's restructuring. One review for both; stays stale until then.
 - (c) Leave it. No work; readers keep meeting closed questions.
+
+**Decision (owner, 2026-12-12):** (a), in this pull request: the status line and the closed open questions 6, 7, 14 and 17 (C4; 13 and 18 already said so), D-34 and D-53 marked (C5), the review of dormant thoughts recorded as open question 22 (U8), "Wording after D-151" widened with D-14, D-18, D-64, D-65, D-85, D-114 and the sketch row of `detail-page.html` (C1), and a `decision` entry "Keyboard path for moving a line" for open question 21 (U1).
 
 ## Appendix: every decision by class
 

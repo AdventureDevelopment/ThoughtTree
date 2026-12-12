@@ -11,7 +11,9 @@ path and its branch.
   code, and judge signs 11 to 14.
 - Check: (a) the measured signs 1 to 10 are correct; (b) signs 11 to 14; (c) the note names every existing type and
   member the feature must touch (read the code paths, not only the note); (d) the planned design breaks no `Accepted`
-  ADR and no rule of AGENTS.md section 4b; (e) every new event type or stored format is named, each as an owner card.
+  ADR and no rule of AGENTS.md section 4b; (e) every new event type or stored format is named, each as an owner card;
+  (f) the note's "UX decisions" lists every D-n of the feature in `docs/ux-concept.md` with its status; flag each row
+  that is stale or that a later decision replaced without a mark, for the worker to mark in its pull request.
 - For every sign at or above its threshold, say whether it is real or a false alarm, with a one-line reason.
 - Outcome, one of three:
   - "go": no real sign and no open decision.
