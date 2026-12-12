@@ -24,7 +24,7 @@ coordinator with send_message and wait; write no spec or code until the coordina
 changes to the plan, update the note and go on; the final note stays in the pull request (otherwise say in one line
 why the design step is skipped); then work spec first with the refactoring step; commit and push; remove the item from
 docs/plan/next-work.md and add anything new it found; if it needs a decision from me (stored, irreversible, ADR, spec or
-reference model change), push the safe work done so far, keep the item in docs/plan/next-work.md marked `decision`, stop and report it as a neutral card (options with consequences and risks, no recommendation); if
+reference model change), push the safe work done so far, keep the item in docs/plan/next-work.md with the marker its head gives for that, stop and report it as a neutral card (options with consequences and risks, no recommendation); if
 `dotnet` is missing, say so at once and stop before any code change; end with a report of at most 15 lines; send the
 report and any decision cards to the coordinator with send_message (the parent session), then end the turn.
 

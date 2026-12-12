@@ -13,7 +13,7 @@ Two queues (owner, 2026-12-12; cards A, G and I of `docs/reviews/2026-12-12-feat
   - `waiting: <trigger>`: skipped until the feature named as its trigger is merged; then it becomes `task` or `decision`.
 - The device queue holds the checks that need an iPhone or iPad; it is worked on only when the owner says such a device is at hand.
 
-The UI slice comes first (owner, 2026-12-05/06): one pull request per item from `main`. The three preview slots of the
+One pull request per item from `main`. The three preview slots of the
 Free plan limit the work in progress: read-only jobs (no push) run at any time; a job that will open a pull request
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
@@ -58,12 +58,12 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **The full editing toolbar on small phones** · `decision` (owner, 2026-12-06; D-200): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
+- **The `\##` escape in titles** · `decision` (owner, 2026-12-07): the open point of D-11's decision of 2026-12-07, with Undo or Markdown in titles.
 - **Undo** · `task` (card D of the feature-list review, F4; ADR-059, ADR-067; D-200): quick undo, the ↩ slot and
   Ctrl+Z, before slice 2.
-- **The `\##` escape in titles** · `decision` (owner, 2026-12-07): the open point of D-11's decision of 2026-12-07, with Undo or Markdown in titles.
 - **New lessons in an existing tutorial** · `decision` (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
-  release 1 fixes the stored formats; then the specs and the events.
+  release 1 fixes the stored formats; their specs and events follow "The tutorial through the import format".
 - **Slice 2: keep the tree on the device (local store)** · `task` (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06).
 - **Readable export and import** · `task` (owner, 2026-12-12; card C of the feature-list review; decision 3, D-179,
   D-180, ADR-072): before the owner's own tree goes in, so it survives format changes; before search.
@@ -94,16 +94,17 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Focus as a document** · `task` (owner, 2026-12-08; D-155, D-202): the rest of D-155's document look after its first step
   in D-202: the thoughts inside as headings, deeper thoughts as smaller headings, ● or ▾ marking them as thoughts, and
   their notes written in place, as "Sketch the path from capture to details" draws it.
-- **Capture: the empty inbox's sentence** · `task` (found with "Build capture: 📥 and the inbox", 2026-12-08; D-129).
+- **Capture: the rest of the sheet** · `task` (found with "Build capture: 📥 and the inbox", 2026-12-08): the empty
+  inbox's sentence (D-129), ready now; switching to another tree's inbox in the sheet (D-5) once there are several
+  trees, and `@@` in the sheet's toolbar (D-75) with relations, stay in this item until then.
 - **More › Inbox** · `decision` (found with "Build capture: 📥 and the inbox", 2026-12-08; ADR-066, D-68, D-122): the inbox's full
   item menu from the global menu, a MUST of ADR-066 the built capture does not meet yet; open the
   item menu of the inbox where it stands (leaving Focus first), or open the inbox in Focus as More › Tags does (D-177),
   which needs ADR-066 changed.
-- **Search on the device** · `task` (decision 3; D-97; feature-list review, F11): after "Use ThoughtTree for ThoughtTree".
 - **The rest of the outline screen** · `task` (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
-  thin): the rest of More (D-52, D-122), the row's ⋯ and
+  thin): Search on the device (decision 3, D-97; after "Readable export and import", card C of the feature-list review), the rest of More (D-52, D-122), the row's ⋯ and
   item menu (D-53, D-58) beyond Focus (built, D-202), dragging
-  (D-88, D-89), the hand setting (D-52), mirrored by 📥 in the capture sheet; the keyboard path for moving a line once
+  (D-88, D-89), the hand setting (D-52) with More › Settings, mirrored by 📥 in the capture sheet; the keyboard path for moving a line once
   the owner decides it (open question 21 in `docs/ux-concept.md`, deferred 2026-12-05).
 - **Buttons for a selected line** · `decision` (owner, 2026-12-06): outdent, indent, move up and move down also
   while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
@@ -176,9 +177,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   and 4 to 8 come with their features, in the outline of D-197 under the top-level item "Tutorial" (D-199); the
   Welcome's line that thoughts stay on the device and are protected (D-134) with slices 2 and 3, the link to "My
   thoughts" in lesson 9 (D-145) with a second tree; the owner's wording of lessons 1, 3 and 9 in pull request #29.
-- **Capture: the rest of the sheet** · `waiting: a second tree; relations` (found with "Build capture: 📥 and the
-  inbox", 2026-12-08): switching to another tree's inbox in the sheet (D-5) with several trees; `@@` in the sheet's
-  toolbar (D-75) with its slot.
 - **The inbox's theme "Inbox"** · `waiting: themes` (owner, 2026-12-08, found with "Build capture: 📥 and the inbox"; ADR-066, D-68,
   D-82): a new inbox starts with the predefined theme "Inbox" by `theme.set`, a MUST of ADR-066 the built inbox does not
   meet yet.
