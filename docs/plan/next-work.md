@@ -58,6 +58,19 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Slice 2: keep the tree on the device (local store)** · `task` (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06), and the place last worked on, so the app opens there: Focus and the scroll position (D-4; L5 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E).
 - **Readable export and import** · `task` (owner, 2026-12-12; card C of the feature-list review; decision 3, D-179,
   D-180, ADR-072): before the owner's own tree goes in, so it survives format changes; before search.
+- **Move to… with the target picker** · `task` (owner, 2026-12-12; moved out of "The rest of the outline screen", card E
+  of `docs/reviews/2026-12-12-ux-concept-trace.md`; D-6, D-9, D-58, D-7, D-91): Move to… in the item menu with the search-first target picker; after "Undo",
+  so after a move the user stays, a message names the target with Undo and Go there, and the next thought goes
+  "↳ Below" the last placed one in one tap (L3). The picker's search follows the matching rules of the search on the
+  device (D-12); whichever of the two comes first builds them. Waits on no decision: neither "Keyboard path for moving
+  a line" nor "Buttons for a selected line" changes Move to…. Before "Use ThoughtTree for ThoughtTree".
+- **Buttons for a selected line** · `decision` · blocks: "Dragging", "The rest of the outline screen" (owner, 2026-12-06): outdent, indent, move up and move down also
+  while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
+  bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
+- **Dragging** · `task` (owner, 2026-12-12; moved out of "The rest of the outline screen", card E of the same
+  review; D-6, D-88, D-89): press and hold lifts a row, drop zones and the accent line, sort mode; Move to… is its
+  accessible alternative (D-6). Waits on "Buttons for a selected line", since D-88 decides what the selected row shows;
+  not on "Keyboard path for moving a line". Before "Use ThoughtTree for ThoughtTree".
 - **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
   of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.
@@ -117,18 +130,13 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   which needs ADR-066 changed.
 - **The rest of the outline screen** · `task` (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
   thin): Search on the device (decision 3, D-97; after "Readable export and import", card C of the feature-list review), the rest of More (D-52, D-122), the row's ⋯ and
-  item menu (D-53, D-58) beyond Focus (built, D-202), dragging
-  (D-88, D-89), the hand setting (D-52) with More › Settings, mirrored by 📥 in the capture sheet; the keyboard path for moving a line once
-  the owner decides it ("Keyboard path for moving a line"). Next to Move to…, after "Undo": after a move the user stays,
-  a message names the target with Undo and Go there, and the next thought goes "↳ Below" the last placed one in one tap
-  (D-7, D-91); the label "Back to selection" above the bar while the selected thought is scrolled out of sight (D-52)
-  (L3 and L7 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E).
+  item menu (D-53, D-58) beyond Focus (built, D-202) and Move to… ("Move to… with the target picker"), the hand setting (D-52) with More › Settings, mirrored by 📥 in the capture sheet; the keyboard path for moving a line once
+  the owner decides it ("Keyboard path for moving a line"); the label "Back to selection" above the bar while the
+  selected thought is scrolled out of sight (D-52; L7 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E).
+  Moving by Move to… and by dragging are entries of their own (owner, 2026-12-12).
 - **Keyboard path for moving a line** · `decision` · blocks: nothing (found in slice 1, deferred by the owner
   2026-12-05; U1 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card I): the options of open question 21 in
   `docs/ux-concept.md`; Tab reaches the editing toolbar's Move up and Move down since D-196.
-- **Buttons for a selected line** · `decision` · blocks: "The rest of the outline screen" (owner, 2026-12-06): outdent, indent, move up and move down also
-  while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
-  bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
 - **Pasting several lines into a title** · `decision` · blocks: nothing (found with the editing state, 2026-12-06): a line break in a title acts as
   Enter (D-93), so a pasted text of several lines becomes one title without its breaks and a new empty line below it;
   decide whether a paste makes one item per line.
