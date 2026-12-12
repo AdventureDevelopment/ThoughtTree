@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Domain.Clock;
@@ -9,16 +8,10 @@ namespace ThoughtTree.Client.App.Outline;
 public sealed class OutlineScreen
 {
     private readonly TreeInMemory tree;
-    private readonly LineEditor editor;
-    private ItemId? selected;
-    private ItemId? enterPressedOn;
     private readonly Navigator navigator;
-    private MoreMenuState more = MoreMenuState.Closed;
     private readonly FocusTrail focus;
-    private ItemMenu itemMenu = ItemMenu.Closed;
-    private ScrollOffset? scrollToRestore;
-    private CaptureSession? capture;
-    private CaptureMessage? message;
+    private readonly ScreenContext context;
+    private ScreenState state = Browsing.With(null);
 
     public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start)
     {
@@ -27,48 +20,34 @@ public sealed class OutlineScreen
         this.tree.CreateAll(start.Tutorial);
         this.focus = new FocusTrail(this.tree);
         this.navigator = new Navigator(this.tree);
-        this.editor = new LineEditor(this.tree, new OutlineScope(created => this.selected = created), this.navigator.Reveal);
+        this.context = new ScreenContext(this.tree, this.navigator, this.focus);
     }
 
-    public MoreMenu More => this.more.Menu;
+    public MoreMenu More => this.state.More.Menu;
 
-    public ItemMenu ItemMenu => this.itemMenu;
+    public ItemMenu ItemMenu => this.state.ItemMenu;
 
-    public FocusView? Focus => this.focus.Page(item => this.NodesNow().Under(item, ShownNotes.Full));
+    public FocusView? Focus => this.focus.Page(item => this.NodesNow().Under(item, ShownNotes.Full), this.state.Writing, this.state.Paste);
 
-    public ScrollOffset? ScrollToRestore => this.scrollToRestore;
+    public ScrollOffset? ScrollToRestore => this.state.ScrollToRestore;
 
-    public MoreEntry? HighlightedMoreEntry => this.more.Highlighted;
+    public MoreEntry? HighlightedMoreEntry => this.state.More.Highlighted;
 
     public EventClock? LatestEventClock => this.tree.LatestClock;
 
     public TreeName TreeName => TreeName.From(this.tree.Tree.Name);
 
-    public CaptureView? Capture => this.capture is { } session ? new CaptureView(this.TitleOf(session.Inbox), this.TreeName, this.NodesNow().CapturedUnder(session.Inbox)) : null;
+    public CaptureView? Capture => this.state.Capture is { } session ? new CaptureView(this.TitleOf(session.Inbox), this.TreeName, this.NodesNow().CapturedUnder(session.Inbox)) : null;
 
-    public CaptureMessage? Message => this.message;
+    public CaptureMessage? Message => this.context.Message;
 
-    public ScreenMode Mode => (this.capture, this.editor.Line) switch
-    {
-        ({ }, _) => ScreenMode.Capturing,
-        (null, { }) => ScreenMode.Editing,
-        (null, null) => this.focus.Writing switch
-        {
-            Writing.Nothing => ScreenMode.Browsing,
-            Writing.Title or Writing.Note => ScreenMode.Writing,
-        },
-    };
+    public ScreenMode Mode => this.state.Mode;
 
     public IReadOnlyList<OutlineNode> Nodes => this.NodesNow().Under(null, ShownNotes.FirstLine);
 
-    public NodeKey? KeyboardNode => this.editor.Line?.Key ?? (this.selected is { } item ? NodeKey.Of(item) : null);
+    public NodeKey? KeyboardNode => this.state.KeyboardNode;
 
-    public KeyboardTarget KeyboardTarget => (this.itemMenu, this.editor.Line) switch
-    {
-        (ItemMenu.Open or ItemMenu.Closed, { }) => KeyboardTarget.Title,
-        (ItemMenu.Open, null) => KeyboardTarget.ItemMenu,
-        (ItemMenu.Closed, null) => KeyboardTarget.Line,
-    };
+    public KeyboardTarget KeyboardTarget => this.state.KeyboardTarget;
 
     public NodeKey? TabStop => this.KeyboardNode ?? (this.tree.Tree.ChildrenOf(this.Root) is [var first, ..] ? NodeKey.Of(first) : null);
 
@@ -76,46 +55,25 @@ public sealed class OutlineScreen
 
     public void Tap(NodeKey node)
     {
-        if (this.editor.IsEdited(node))
+        if (this.state.Edits(node))
         {
             return;
         }
 
-        this.SaveOpenFields();
-        var item = this.editor.ItemOf(node);
-        if (this.selected == item)
-        {
-            this.Open();
-        }
-        else
-        {
-            this.selected = item;
-        }
+        var browsing = this.state.End(this.context);
+        var item = node.ToItem();
+        this.state = browsing.Selection == item ? browsing.Open(this.context) : browsing.Select(item);
     }
 
-    public void Open()
-    {
-        if (this.SelectedWhileBrowsing() is { } item)
-        {
-            this.editor.Open(item);
-        }
-    }
+    public void Open() => this.state = this.state.Open(this.context);
 
-    public void PressEnter() => this.enterPressedOn = this.SelectedWhileBrowsing();
+    public void PressEnter() => this.state = this.state.PressEnter();
 
-    public void ReleaseEnter()
-    {
-        var pressedOn = this.enterPressedOn;
-        this.enterPressedOn = null;
-        if (pressedOn is not null && pressedOn == this.selected)
-        {
-            this.Open();
-        }
-    }
+    public void ReleaseEnter() => this.state = this.state.ReleaseEnter(this.context);
 
-    public void SelectBelow() => this.Select(this.navigator.Below(this.selected, this.Root));
+    public void SelectBelow() => this.Select(this.navigator.Below(this.state.Selected, this.Root));
 
-    public void SelectAbove() => this.Select(this.navigator.Above(this.selected, this.Root));
+    public void SelectAbove() => this.Select(this.navigator.Above(this.state.Selected, this.Root));
 
     public void SelectFirst() => this.Select(this.navigator.First(this.Root));
 
@@ -123,7 +81,7 @@ public sealed class OutlineScreen
 
     public void CollapseOrSelectParent()
     {
-        if (this.SelectedWhileBrowsing() is { } item)
+        if (this.state.Selected is { } item)
         {
             this.Select(this.navigator.CollapseOrParentOf(item));
         }
@@ -131,7 +89,7 @@ public sealed class OutlineScreen
 
     public void ExpandOrSelectFirstChild()
     {
-        if (this.SelectedWhileBrowsing() is { } item)
+        if (this.state.Selected is { } item)
         {
             this.Select(this.navigator.ExpandOrFirstChildOf(item));
         }
@@ -139,69 +97,65 @@ public sealed class OutlineScreen
 
     public void Toggle(NodeKey node)
     {
-        var item = this.editor.ItemOf(node);
-        this.SaveOpenFields();
-        this.selected = this.navigator.Toggle(item, this.selected);
+        var item = this.state.ItemOf(node);
+        var browsing = this.state.End(this.context);
+        this.state = browsing with { Selection = this.navigator.Toggle(item, browsing.Selection) };
     }
 
-    public void OpenMore()
-    {
-        this.SaveOpenFields();
-        this.more = MoreMenuState.Opened;
-    }
+    public void OpenMore() => this.state = new MoreMenuOpen(this.state.End(this.context).Selection, MoreMenuState.Opened);
 
-    public void CloseMore() => this.more = MoreMenuState.Closed;
+    public void CloseMore() => this.state = this.state.CloseMore();
 
-    public void HighlightNextMoreEntry() => this.more = this.more.Next();
+    public void HighlightNextMoreEntry() => this.state = this.state.HighlightNextMoreEntry();
 
-    public void HighlightPreviousMoreEntry() => this.more = this.more.Previous();
+    public void HighlightPreviousMoreEntry() => this.state = this.state.HighlightPreviousMoreEntry();
 
     public void Choose(MoreEntry entry)
     {
-        this.CloseMore();
+        var browsing = this.state.End(this.context);
         switch (entry)
         {
             case MoreEntry.CollapseAll:
-                this.CollapseAll();
+                this.state = browsing with { Selection = this.navigator.CollapseAll(browsing.Selection, this.Root) };
                 break;
             case MoreEntry.ExpandAll:
-                this.ExpandAll();
+                this.navigator.ExpandAll();
+                this.state = browsing;
                 break;
         }
     }
 
     public void AddHere()
     {
-        this.SaveOpenFields();
-        this.editor.StartNew(this.navigator.AddHerePlace(this.Root, this.selected));
+        var browsing = this.state.End(this.context);
+        this.state = EditingLine.New(this.navigator.AddHerePlace(this.Root, browsing.Selection), browsing.Selection, this.context);
     }
 
     public void OpenItemMenu()
     {
-        if (this.SelectedAfterSaving() is not null)
-        {
-            this.itemMenu = ItemMenu.Open;
-        }
+        var browsing = this.state.End(this.context);
+        this.state = browsing.Selection is { } item ? new ItemMenuOpen(item) : browsing;
     }
 
-    public void CloseItemMenu() => this.itemMenu = ItemMenu.Closed;
+    public void CloseItemMenu() => this.state = this.state.CloseItemMenu();
 
     public void FocusSelected(ScrollOffset outlineScroll)
     {
-        this.CloseItemMenu();
-        if (this.SelectedAfterSaving() is not { } item)
+        var browsing = this.state.End(this.context);
+        if (browsing.Selection is not { } item)
         {
+            this.state = browsing;
             return;
         }
 
         var returnScroll = this.focus.Current is null ? outlineScroll : ScrollOffset.Top;
         this.focus.Open(item, returnScroll);
-        this.selected = null;
+        this.state = new WritingInFocus(Writing.Note, PendingPaste.None);
     }
 
     public void ShowFocus(NodeKey? node)
     {
-        switch (node is { } key ? this.tree.Tree.Find(this.editor.ItemOf(key)) : null)
+        switch (node is { } key ? this.tree.Tree.Find(this.state.ItemOf(key)) : null)
         {
             case { } item:
                 this.ShowFocusOn(item);
@@ -212,43 +166,44 @@ public sealed class OutlineScreen
         }
     }
 
-    public void ScrollRestored() => this.scrollToRestore = null;
+    public void ScrollRestored() => this.state = this.state.ScrollRestored();
 
     public void StartWriting(Writing field)
     {
-        if (this.focus.Current is null)
+        if (this.focus.Current is not null)
         {
-            return;
+            this.state = this.state.StartWriting(field, this.context);
         }
-
-        this.editor.Save();
-        this.selected = null;
-        this.focus.StartWriting(field);
     }
 
-    public void LeaveWriting(Writing field) => this.focus.LeaveWriting(field);
+    public void LeaveWriting(Writing field) => this.state = this.state.LeaveWriting(field, this.context);
 
-    public TitleEntry WriteTitle(TitleText draft) => this.focus.WriteTitle(draft);
-
-    public void CancelTitle() => this.focus.CancelTitle();
-
-    public void PasteIntoNote() => this.focus.PasteIntoNote();
-
-    public void WriteNote(NoteText draft) => this.focus.WriteNote(draft);
-
-    public void TurnHeadingsIntoItems() => this.focus.TurnHeadingsIntoItems();
-
-    public void KeepAsOneNote() => this.focus.KeepAsOneNote();
-
-    public void Type(TitleText draft) => this.editor.Type(draft);
-
-    public void Backspace() => this.editor.Backspace();
-
-    public void Done()
+    public TitleEntry WriteTitle(TitleText draft)
     {
-        this.SaveOpenFields();
-        this.CloseEndedCapture();
+        var entry = this.focus.WriteTitle(draft);
+        this.state = entry switch
+        {
+            TitleEntry.Confirmed => this.state.ConfirmTitle(this.context),
+            TitleEntry.Typing => this.state,
+        };
+        return entry;
     }
+
+    public void CancelTitle() => this.state = this.state.CancelTitle(this.context);
+
+    public void PasteIntoNote() => this.state = this.state.PasteIntoNote();
+
+    public void WriteNote(NoteText draft) => this.state = this.state.WriteNote(draft, this.context);
+
+    public void TurnHeadingsIntoItems() => this.state = this.state.TurnHeadingsIntoItems(this.context);
+
+    public void KeepAsOneNote() => this.state = this.state.KeepAsOneNote(this.context);
+
+    public void Type(TitleText draft) => this.state = this.state.Type(draft, this.context);
+
+    public void Backspace() => this.state = this.state.Backspace(this.context);
+
+    public void Done() => this.state = this.state.Done(this.context);
 
     public void StartCapture()
     {
@@ -257,58 +212,39 @@ public sealed class OutlineScreen
             return;
         }
 
-        var returnTo = this.editor.Save();
-        this.focus.SaveWriting();
-        this.CloseMore();
-        this.CloseItemMenu();
-        this.message = null;
-        this.capture = new CaptureSession(inbox, returnTo);
-        this.editor.StartNew(this.capture.FirstPlace(this.tree.Tree, this.navigator.Collapsed), this.capture);
+        var returnTo = this.state.Line?.SavedItem;
+        var browsing = this.state.End(this.context);
+        this.context.Show(null);
+        this.state = CapturingLine.Start(new CaptureSession(inbox, returnTo), browsing.Selection, this.context);
     }
 
-    public void CloseCapture()
-    {
-        if (this.capture is null)
-        {
-            return;
-        }
+    public void CloseCapture() => this.state = this.state.CloseCapture(this.context);
 
-        this.editor.Save();
-        this.CloseEndedCapture();
-    }
+    public void Enter() => this.state = this.state.Enter(this.context);
 
-    public void Enter() => this.editor.Enter();
+    public void TabFromTitleField() => this.state = this.state.TabFromTitleField();
 
-    public void TabFromTitleField() => this.editor.TabFromTitleField();
+    public void ShiftTabFromTitleField() => this.state = this.state.ShiftTabFromTitleField();
 
-    public void ShiftTabFromTitleField() => this.editor.ShiftTabFromTitleField();
+    public void Leave(NodeKey node) => this.state = this.state.Leave(node, this.context);
 
-    public void Leave(NodeKey node)
-    {
-        this.editor.Leave(node);
-        this.CloseEndedCapture();
-    }
+    public void Cancel() => this.state = this.state.Cancel(this.context);
 
-    public void Cancel()
-    {
-        this.editor.Cancel();
-        this.CloseEndedCapture();
-    }
+    public void Indent() => this.state = this.state.Indent(this.context);
 
-    public void Indent() => this.editor.Indent();
+    public void Outdent() => this.state = this.state.Outdent(this.context);
 
-    public void Outdent() => this.editor.Outdent();
+    public void MoveUp() => this.state = this.state.MoveUp(this.context);
 
-    public void MoveUp() => this.editor.MoveUp();
-
-    public void MoveDown() => this.editor.MoveDown();
+    public void MoveDown() => this.state = this.state.MoveDown(this.context);
 
     private void ShowFocusOn(Item item)
     {
         switch (this.focus.PagesAbove(item.Id))
         {
             case null:
-                this.focus.Show(item);
+                this.state = this.state.End(this.context);
+                this.focus.Open(item.Id, ScrollOffset.Top);
                 break;
             case 0:
                 break;
@@ -325,71 +261,22 @@ public sealed class OutlineScreen
             return;
         }
 
-        this.editor.Save();
+        this.state.End(this.context);
         var left = this.focus.Leave(count);
-        this.selected = left.Item;
-        this.CloseItemMenu();
-        if (this.focus.Current is null)
-        {
-            this.scrollToRestore = left.ReturnScroll;
-        }
-    }
-
-    private void SaveOpenFields()
-    {
-        this.editor.Save();
-        this.focus.SaveWriting();
-    }
-
-    private void CloseEndedCapture()
-    {
-        if (this.editor.Line is not null || this.capture is not { } session)
-        {
-            return;
-        }
-
-        this.capture = null;
-        this.message = session.Close(this.tree.Tree);
-        if (session.ReturnTo is { } item)
-        {
-            this.selected = item;
-            this.Open();
-        }
+        this.state = new Browsing(left.Item, null, this.focus.Current is null ? left.ReturnScroll : null);
     }
 
     private TitleText TitleOf(ItemId item) => TitleText.From(this.tree.Tree.Get(item).Title);
 
-    private ItemId? SelectedWhileBrowsing() => this.editor.Line is null ? this.selected : null;
-
-    private OutlineNodes NodesNow() => new(this.tree.Tree, this.navigator.Collapsed, this.editor.Line, this.SelectedWhileBrowsing(), this.capture);
-
-    private ItemId? SelectedAfterSaving()
-    {
-        this.SaveOpenFields();
-        return this.selected;
-    }
+    private OutlineNodes NodesNow() => new(this.tree.Tree, this.navigator.Collapsed, this.state);
 
     private void Select(ItemId? item)
     {
-        if (this.editor.Line is null && item is { } shown && this.IsInBranch(shown))
+        if (item is { } shown && this.IsInBranch(shown))
         {
-            this.selected = shown;
+            this.state = this.state.Select(shown);
         }
     }
 
-    private bool IsInBranch(ItemId item) => this.Root is not { } root || this.IsInside(item, root);
-
-    private void CollapseAll()
-    {
-        this.editor.Save();
-        this.selected = this.navigator.CollapseAll(this.selected, this.Root);
-    }
-
-    private void ExpandAll()
-    {
-        this.editor.Save();
-        this.navigator.ExpandAll();
-    }
-
-    private bool IsInside(ItemId item, ItemId ancestor) => this.tree.Tree.IsInside(item, ancestor);
+    private bool IsInBranch(ItemId item) => this.Root is not { } root || this.tree.Tree.IsInside(item, root);
 }

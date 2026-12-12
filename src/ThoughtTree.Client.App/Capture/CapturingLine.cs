@@ -1,0 +1,52 @@
+using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Domain.Outline;
+
+namespace ThoughtTree.Client.App.Capture;
+
+internal sealed record CapturingLine : LineState
+{
+    private CapturingLine(EditedLine edited, CaptureSession session, ItemId? selectionBehind)
+        : base(edited)
+    {
+        this.Session = session;
+        this.SelectionBehind = selectionBehind;
+    }
+
+    public CaptureSession Session { get; private init; }
+
+    public ItemId? SelectionBehind { get; private init; }
+
+    public override ScreenMode Mode => ScreenMode.Capturing;
+
+    public override CaptureSession? Capture => this.Session;
+
+    public static CapturingLine Start(CaptureSession session, ItemId? selectionBehind, ScreenContext context)
+    {
+        var place = session.FirstPlace(context.Tree.Tree, context.Navigator.Collapsed);
+        return new(new NewLine(context.Tree.NewItemId(), place, TitleText.Empty), session, selectionBehind);
+    }
+
+    public override ScreenState Close(ScreenContext context)
+    {
+        var browsing = this.End(context);
+        return this.Session.ReturnTo is { } item ? EditingLine.Of(item, context) : browsing;
+    }
+
+    public override ScreenState Cancel(ScreenContext context) => this.Close(context);
+
+    public override ScreenState CloseCapture(ScreenContext context) => this.Close(context);
+
+    protected override Browsing Ended(ScreenContext context)
+    {
+        context.Show(this.Session.Close(context.Tree.Tree));
+        return Browsing.With(this.SelectionBehind);
+    }
+
+    protected override LineState Kept(ItemId created) => this with { Session = this.Session.WithCaptured(created) };
+
+    protected override ScreenState EndEmptyNewLine(ScreenContext context) => this;
+
+    protected override ScreenState Reorder(Place.Move move, ScreenContext context) => this;
+
+    protected override bool Allows(Tree tree, Place place) => place.Parent is { } parent && tree.IsSameOrDescendant(parent, this.Session.Inbox);
+}

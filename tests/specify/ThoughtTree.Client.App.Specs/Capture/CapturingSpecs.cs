@@ -103,4 +103,22 @@ public sealed class CapturingSpecs
         "Then the outline shows the new title, saved"
             .x(() => device.OutlineWithInbox.ShouldBe("- Ideas for the trip\n- Inbox"));
     }
+
+    [Scenario]
+    public void D_203_Enter_in_an_empty_line_of_the_sheet_keeps_the_sheet_open_with_that_line()
+    {
+        var device = new Device();
+
+        "Given the capture sheet with its empty line"
+            .x(() => device.Capture());
+
+        "When the user presses Enter"
+            .x(() => device.Enter());
+
+        "Then the sheet is still open"
+            .x(() => device.CaptureSheet.ShouldNotBeNull());
+
+        "And its line is still being written"
+            .x(() => device.Mode.ShouldBe(ScreenMode.Capturing));
+    }
 }

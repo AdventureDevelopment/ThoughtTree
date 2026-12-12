@@ -3,13 +3,11 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, EditedLine? edited, ItemId? selected, CaptureSession? capture)
+internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, ScreenState state)
 {
     private readonly Tree tree = tree;
     private readonly CollapsedItems collapsed = collapsed;
-    private readonly EditedLine? edited = edited;
-    private readonly ItemId? selected = selected;
-    private readonly CaptureSession? capture = capture;
+    private readonly ScreenState state = state;
 
     private enum Sheet
     {
@@ -49,15 +47,15 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, EditedLi
             Mark.Collapsed => [],
             Mark.Dot or Mark.Expanded => this.NodesUnder(item.Id, notes, sheet),
         };
-        var (key, title, state) = this.edited is ExistingLine line && line.Item == item.Id
+        var (key, title, nodeState) = this.state.Line is ExistingLine line && line.Item == item.Id
             ? (line.Key, line.Draft, NodeState.Editing)
-            : (NodeKey.Of(item.Id), TitleText.From(item.Title), this.selected == item.Id ? NodeState.Selected : NodeState.Plain);
-        return new OutlineNode(key, title, NoteOf(item, notes), notes, state, inside, expansion, children);
+            : (NodeKey.Of(item.Id), TitleText.From(item.Title), this.state.Selected == item.Id ? NodeState.Selected : NodeState.Plain);
+        return new OutlineNode(key, title, NoteOf(item, notes), notes, nodeState, inside, expansion, children);
     }
 
     private void AddNewLineIfPlacedAt(List<OutlineNode> nodes, Place place, ShownNotes notes, Sheet sheet)
     {
-        if (this.edited is NewLine line && line.Place == place && this.ShowsNewLine(sheet))
+        if (this.state.Line is NewLine line && line.Place == place && this.ShowsNewLine(sheet))
         {
             nodes.Add(new OutlineNode(line.Key, line.Draft, NoteText.Empty, notes, NodeState.Editing, ItemCount.None, Expansion.Expanded, []));
         }
@@ -66,12 +64,12 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, EditedLi
     private bool Shows(ItemId item, Sheet sheet) => sheet switch
     {
         Sheet.Outline => true,
-        Sheet.Capture => this.capture is { } session && session.Holds(item),
+        Sheet.Capture => this.state.Capture is { } session && session.Holds(item),
     };
 
     private bool ShowsNewLine(Sheet sheet) => sheet switch
     {
-        Sheet.Outline => this.capture is null,
+        Sheet.Outline => this.state.Capture is null,
         Sheet.Capture => true,
     };
 }
