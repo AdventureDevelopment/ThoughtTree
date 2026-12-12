@@ -99,10 +99,12 @@ The owner thinks of undo like a git repository: every change is a commit that is
 
 ## Component library (topic 3)
 
-The library is chosen by a spike (decision D-30).
+**Owner's decision, 2026-12-12 (D-30 card, option A): ThoughtTree builds its own components, the outliner included; no component library. The evidence is in [2026-12-12-component-library-evaluation.md](spikes/2026-12-12-component-library-evaluation.md), which replaced the spike. The criteria below stay the checks every own component must meet.**
+
+The library was to be chosen by a spike (decision D-30); the evaluation compared:
 
 - Candidates: MudBlazor, Fluent UI Blazor, Radzen Blazor (all MIT), and own components; commercial libraries (Telerik, Syncfusion, DevExpress) are excluded by the licence rule (ADR-050)
-- The spike also checks the libraries' tree components (MudTreeView, FluentTreeView, RadzenTree): whether one can carry the outliner or serve as its base
+- The libraries' tree components (MudTreeView, FluentTreeView, RadzenTree): whether one can carry the outliner or serve as its base
 - Criteria:
   - works under the strict Content Security Policy without `unsafe-inline` (ADR-045)
   - accessible: no axe findings, keyboard only, screen readers (ADR-033)
@@ -404,7 +406,7 @@ Store app (for the architecture):
 | D-27 | 2026-11-13 | 2 Undo | Quick undo is derived from the log, without a separate list: this device's own events, newest first, skipping events already reverted; every undo event names the event it reverts (`reverts`), part of the event format from the start; the history shows "reverted by …"; undo therefore survives closing the app | Owner |
 | D-28 | 2026-11-13 | 2 Undo | Quick undo never overwrites a later change from another device or user: when the item was changed since, undo stops, names the later change (device and value) and offers the item's history | Owner, principle 9 |
 | D-29 | 2026-11-13 | 2 Undo | Quick undo has no limit: it reaches back through all of the user's actions on this device; no session needs to be defined; showing what each undo reverses (D-25) protects against surprises | Owner |
-| D-30 | 2026-11-13 | 3 Component library | The component library is chosen by a spike comparing MudBlazor, Fluent UI Blazor, Radzen Blazor and own components against the criteria in section "Component library"; the spike includes the libraries' tree components and whether one can carry the outliner; commercial libraries are out because of ADR-050 | Owner (challenge: tree components exist) |
+| D-30 | 2026-11-13 | 3 Component library | The component library is chosen by a spike comparing MudBlazor, Fluent UI Blazor, Radzen Blazor and own components against the criteria in section "Component library"; the spike includes the libraries' tree components and whether one can carry the outliner; commercial libraries are out because of ADR-050. **Owner's decision, 2026-12-12 (D-30 card, option A): own components, no library; decided on the evaluation in [2026-12-12-component-library-evaluation.md](spikes/2026-12-12-component-library-evaluation.md) instead of the spike; the criteria of section "Component library" stay the checks own components must meet** | Owner (challenge: tree components exist) |
 | D-31 | 2026-11-13 | 3 Component library, 4 Tokens | ThoughtTree has its own calm look, plain and quiet, made for thinking (in the spirit of iA Writer, Bear, Things), not a standard look such as Material or Fluent; a library must be restylable to it | Owner |
 | D-32 | 2026-11-13 | 4 Tokens | MLO is the reference for the look; the first theme is calm; more colourful themes may follow later, so all components use semantic tokens and a theme only swaps the palette behind them | Owner |
 | D-33 | 2026-11-13 | 4 Tokens | The first theme is Paper: warm paper tones with a rust ochre accent (`#9a5e28` light, `#e3a35f` dark); draft token values in section "Design tokens and theming" | Owner, colour comparison |
