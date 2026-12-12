@@ -221,7 +221,7 @@ Of the 62 "later" decisions, 48 belong to release 1 core features without a queu
 - (b) Before release 1 only, after the formats are near final; until then the readable export (card C of the feature-list review) is the owner's way to carry a tree over. Less work now; the owner exports and imports by hand at each format change.
 - (c) Not for previews at all: decision 7's "the preview data is not migrated" stands, and D-181 applies only to public betas. No work; the owner's own tree depends on the readable export alone.
 
-**Decision (owner, 2026-12-12):** (c). Not for previews; decision 7 stands (the preview data is not migrated); the owner's own tree relies on the readable export.
+**Decision (owner, 2026-12-12):** (c). Not for previews; decision 7 stands (the preview data is not migrated); the owner's own tree relies on the readable export. D-181 marked (applies to public betas only).
 
 **Card H · Which conflict flow stands (C2)**
 - (a) D-127 and D-165 replace D-22 and D-23; those rows are marked as history. Simple flow; no "write a new version" and no context view.
