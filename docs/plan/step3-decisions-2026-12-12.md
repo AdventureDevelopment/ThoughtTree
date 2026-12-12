@@ -1,6 +1,6 @@
 # Step 3 card decisions (owner, 2026-12-12)
 - Feature list card A: two queues. A device queue in its own list, worked on when an iPhone/iPad is at hand. The main queue stays one list; each entry gets a marker: decision or task.
-- Card A addition (offered): decision entries name the tasks they block — owner did not answer; leave out unless confirmed.
+- Feature list card A follow-up (confirmed 2026-12-12): each decision entry names the tasks it blocks ("blocks: ...").
 - Feature list card B: (a) ADR-091 alignment (with the inbox marking in the reference model) before slice 2.
 - Feature list card C: (b) own tree after slice 2 plus a readable export/import (export pulled ahead of search).
 - Feature list card D: (c) Undo as its own entry before slice 2.
