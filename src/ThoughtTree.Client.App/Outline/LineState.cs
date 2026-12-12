@@ -56,7 +56,7 @@ internal abstract record LineState : ScreenState
         var (kept, saved) = this.Saved(context);
         return saved is { } item
             ? kept with { Edited = new NewLine(context.Tree.NewItemId(), OutlineCommands.Below(context.Tree.Tree, item), TitleText.Empty) }
-            : kept.EndEmptyNewLine(context);
+            : kept.Close(context);
     }
 
     public override ScreenState TabFromTitleField() => this with { Exit = FieldExit.KeepsEditing };

@@ -116,4 +116,22 @@ public sealed class ClosingTheCaptureSheetSpecs
         "Then 'Ideas' is being edited again"
             .x(() => device.OutlineWithInbox.ShouldBe("- Ideas|\n- Inbox\n  - Call Anna"));
     }
+
+    [Scenario]
+    public void D_203_Enter_in_an_empty_line_of_the_sheet_closes_it_as_Close_does()
+    {
+        var device = new Device();
+
+        "Given the capture sheet with 'Call Anna' captured and its next line empty"
+            .x(() => device.Capture().Type("Call Anna").Enter());
+
+        "When the user presses Enter"
+            .x(() => device.Enter());
+
+        "Then the sheet is closed"
+            .x(() => device.CaptureSheet.ShouldBeNull());
+
+        "And the message names one item captured into the inbox"
+            .x(() => device.Message.ShouldBe(new CaptureMessage(new ItemCount(1), new TitleText("Inbox"))));
+    }
 }
