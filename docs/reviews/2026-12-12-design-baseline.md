@@ -1,6 +1,6 @@
 # Design baseline of the code base (2026-12-12)
 
-TL;DR: the Domain is in good shape; the design debt sits in the screen state of Client.App. `OutlineScreen` carries 7 mutable fields next to three stateful helpers, and nothing keeps their combinations valid: a capture sheet without an edited line and a Focus page over a still edited outline line are both reachable on `main` (run, not only read). The smallest high-value step is one end-of-line path (D2, S); the large one is one state type for what the screen is doing (D1, item, card A). 21 warning signs found, 16 of them real after judgement, all marked known; 7 design findings; 4 cards, card C among them.
+TL;DR: the Domain is in good shape; the design debt sits in the screen state of Client.App. `OutlineScreen` carries 7 mutable fields next to three stateful helpers, and nothing keeps their combinations valid: a capture sheet without an edited line and a Focus page over a still edited outline line are both reachable on `main` (run, not only read). The smallest high-value step is one end-of-line path (D2, S); the large one is one state type for what the screen is doing (D1, item, card A). 21 warning signs found, 16 of them real after judgement, all marked known; 7 design findings; 4 cards, card C among them. The owner decided the 4 cards on 2026-12-12 (marked at each card): D1 now as its own queue entry with D2 to D5 and card C in it, the capture sheet's own history entry, and `SizeRules` counting partial types whole.
 
 ## How the review ran
 
@@ -108,12 +108,14 @@ None outside the design findings above; the line findings of this scope are in t
 - (a) Now, as its own queue item before the next features. Consequence: the next features start on a screen whose states exclude each other by type; `OutlineScreen`, `LineEditor`, `KeyboardTarget`, `ScreenMode` and the specs' helpers change. Risk: L; touches every command of the screen; the two reachable states need specs first.
 - (b) D2 to D4 now (S each); D1 only through "restructure first" when a feature's design note shows it growing. Consequence: small, guarded steps; the representable combinations stay. Risk: each feature that adds a mode keeps adding resets by hand, and the design reviewer must catch it each time.
 - (c) Keep it as it is; the design notes count signs against this baseline. Consequence: no restructuring cost. Risk: the two reachable states stay; `OutlineScreen` is at 387 of 400 lines, so the next feature that adds to it hits `SizeRules`.
+- **Decision (owner, 2026-12-12):** (a), D1 now as its own queue entry; specs first for the two reachable states; D2 to D4 fold into it where they fit; its design note decides between records and an enum, and whether `StateSwitchRules` is extended.
 
 **Card B: the device's back while the capture sheet is open (D2)**
 D-87 and D-203 name the device's back as one way to close the sheet. On the outline it does nothing (the sheet adds no history entry); on a Focus page it leaves the page and leaves the sheet open without a line (run).
 - (a) Fix with D2: leaving a page ends the line and closes an ended capture. Consequence: the sheet closes as Close does, with its message; D2 is then a change of behaviour with a new spec, not a pure restructuring. Risk: back still does nothing on the outline, so D-87 holds only in part.
 - (b) Give the sheet its own history entry, so back closes it on every page. Consequence: D-87 holds everywhere; needs `IBrowserPage` and a UI spec. Risk: a new browser behaviour (history entries) to keep in step with Focus pages' addresses.
 - (c) Leave it to the queue item "Capture: the rest of the sheet". Consequence: no change now. Risk: the reachable state stays until then.
+- **Decision (owner, 2026-12-12):** (b), the sheet gets its own browser history entry, so the device's back closes it on every page (D-87 everywhere), through `IBrowserPage` with a UI spec, kept in step with the addresses of Focus pages.
 
 **Card C: `ILineScope`'s three `bool` questions (`AllowsReordering`, `ClosesEmptyLine`, `KeepsTextOnCancel`) (D3)**
 On `main` each scope answers with constants (outline: true, true, false; capture: false, false, true); the three always move together.
@@ -121,8 +123,10 @@ On `main` each scope answers with constants (outline: true, true, false; capture
 - (b) Three state types, one per dimension (for example `Reordering { Allowed, Blocked }`, `EmptyLine { Closes, Stays }`, `CancelledText { Discarded, Kept }`), switched without a catch-all. Consequence: the state rule of section 4b followed literally; a new value fails the build where it is not handled. Risk: three types for two scopes, and switches of two arms where an `if` stood; by the 2026-12-10 wording they may count as one dimension, since not every combination occurs.
 - (c) One state type for the kind of sheet (`Outline`, `Capture`), and `LineEditor` switches on it. Consequence: matches the 2026-12-10 wording (values that move together are one dimension); `OutlineScope` goes away. Risk: sign 8, the same switch in three or more members of `LineEditor`; a third sheet (for example "More › Inbox") edits each of them.
 - (d) No question at all: each scope does the step itself (`Cancel`, `Backspace on an empty line`, `Reorder` as methods of the scope that get what they need from the editor). Consequence: no `bool` and no switch; each scope's behaviour in one place. Risk: the scope needs a way to save, discard and move the line (callbacks or a wider interface), and the editing rules are spread over three types.
+- **Decision (owner, 2026-12-12):** goes into D1's design note, together with the owner's question whether `LineEditor` becomes "dumb": text and caret only, it reports key events, the modes of D1 decide, `ILineScope` goes, and one small handler per mode keeps `OutlineScreen` from growing.
 
 **Card D: how the size sign counts a partial type (D7)**
 - (a) Sign 1 and the measuring script count a partial type as a whole. Consequence: `Phone` shows at 1,079 lines; design notes see the real size. Risk: a change to `eng/measure/measure_types.py`; only a report, nothing fails.
 - (b) (a), and `SizeRules` also counts partial types whole and covers the spec helpers. Consequence: the 400-line limit holds for helpers too; `Phone` needs an entry in `eng/size-limits.txt` or a split. Risk: the branch check fails on main until D7 or an entry; protected paths.
 - (c) Keep counting per declaration. Consequence: no change. Risk: a type can grow past the limit by adding partial files, unseen by every sign.
+- **Decision (owner, 2026-12-12):** (b), `SizeRules` counts partial types whole and covers the spec helpers too; `Phone` is split or listed in `eng/size-limits.txt` with a review; the measuring script counts partial types whole too.

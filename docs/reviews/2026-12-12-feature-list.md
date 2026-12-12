@@ -1,6 +1,6 @@
 # Review of the feature list in the work queue, 2026-12-12
 
-TL;DR: the queue of `docs/plan/next-work.md` (main at `8e1f56d`) holds 48 entries of three kinds mixed in one list: work for an agent (about 32), decisions only the owner can make (about 12) and checks the owner runs on a borrowed or outdoor device (4). One entry is done, four wait for features that are not queued, the open findings of the latest clean-code review are not queued, and Undo, which three entries wait for, has no entry of its own. Almost every next feature lands in `OutlineScreen` (395 of 400 lines) or the Focus types, so the restructuring should start there. 14 findings, 10 cards for the owner, a proposed queue below.
+TL;DR: the queue of `docs/plan/next-work.md` (main at `8e1f56d`) holds 48 entries of three kinds mixed in one list: work for an agent (about 32), decisions only the owner can make (about 12) and checks the owner runs on a borrowed or outdoor device (4). One entry is done, four wait for features that are not queued, the open findings of the latest clean-code review are not queued, and Undo, which three entries wait for, has no entry of its own. Almost every next feature lands in `OutlineScreen` (395 of 400 lines) or the Focus types, so the restructuring should start there. 14 findings, 10 cards for the owner, a proposed queue below. The owner decided all 10 cards on 2026-12-12 (marked at each card); `docs/plan/next-work.md` is rewritten from the proposed queue and these decisions.
 
 ## How the review ran
 
@@ -128,47 +128,57 @@ Waiting for (card G): the inbox's theme (themes); the tree list from the name (a
 - (a) Three lists in `docs/plan/next-work.md`: agent work in order, owner decisions with what each blocks, device checks. The coordinator starts workers only from the first; the owner sees the decisions in one place. Risk: a decision list that nobody orders goes stale.
 - (b) Owner decisions move to `docs/architecture.md` section 9 (open decisions) or the open questions of `docs/ux-concept.md`; the queue keeps agent work and points there. One home per decision; risk: `docs/**` needs the owner's review for every move.
 - (c) As it is, one list. No change; workers keep meeting entries they can only turn into cards.
+- **Decision (owner, 2026-12-12):** two queues: the device checks in a list of their own, worked on when an iPhone or iPad is at hand; the main queue stays one list, and each entry carries a marker, `decision` or `task` (with card G's `waiting`). None of (a) to (c) as written.
 
 **Card B · ADR-091 alignment and the inbox marking before or after slice 2 (F7)**
 - (a) Before slice 2: the stored events match ADR-091 from the first stored tree. Slice 2 starts later, after an L-sized Domain change that needs the owner's approval of protected specs.
 - (b) After slice 2, as queued: slice 2 comes sooner. Every tree stored before the change is lost when the events change (ADR-085, preview not migrated), the owner's own included.
 - (c) Slice 2 as queued, but "Use ThoughtTree for ThoughtTree" starts only after the alignment. Slice 2 sooner, no loss of the owner's real tree; risk: the owner tries slice 2 with data that will go.
+- **Decision (owner, 2026-12-12):** (a), the alignment with ADR-091, with the inbox marking in the reference model, before slice 2.
 
 **Card C · when the owner's own tree goes in (F7, F14)**
 - (a) After slice 2: real use and feedback early. Format changes until release 1 (ADR-091 events, the payload wrapper of step 2a, encryption) can drop the tree, unless a readable export comes first.
 - (b) After slice 2 plus a readable export (Markdown or JSON, decision 3): the tree survives format changes by export and import. Pulls export (and import back) before search; the import is L.
 - (c) After slice 3 and step 2a: the stored formats are near final. Real use waits for the device session (card I), the longest chain in the queue.
+- **Decision (owner, 2026-12-12):** (b), the owner's own tree after slice 2 plus a readable export and import; the export comes before search.
 
 **Card D · Undo (F4, F5)**
 - (a) Undo as its own entry right after slice 2: the Focus message and D-78 can offer Undo when built; the `\##` escape can be decided with it. Notes `##` comes one entry later.
 - (b) Undo stays in "The rest of the outline screen": Notes and Focus messages ship without Undo, as D-78 decided for its first build, and get it later. D-155's message and D-160 rule 5 hold only after that.
 - (c) Undo before slice 2: everything after it can offer Undo. Slice 2 and the owner's own use come later.
+- **Decision (owner, 2026-12-12):** (c), Undo as its own entry before slice 2.
 
 **Card E · Notes `##` before or after the sketch of the path from capture to details (F6)**
 - (a) `##` first, as queued: the owner tries it on the phone before the sketch, as the entry says. What the sketch decides may change `##`, its message or capture.
 - (b) The sketch first: `##`, the Focus items and capture follow one flow. The sketch is drawn without the experience of `##` on the phone.
+- **Decision (owner, 2026-12-12):** (b), the sketch of the path from capture to details (Focus as a document) before Notes `##`.
 
 **Card F · the tutorial through an import format (F13)**
 - (a) Build it before new lessons, as queued: one parser instead of two, the first piece of the readable import. L; the import's open format points (heading levels, escaping `#`) get decided for the tutorial first.
 - (b) Keep `TutorialTree` until the readable import is built, then switch: no early import. New lessons are built on `TutorialTree` and its lesson keys move later.
 - (c) Drop it: the tutorial keeps its own format. No coupling to the import; two parsers stay.
+- **Decision (owner, 2026-12-12):** (a), the tutorial through the readable import format before new lessons.
 
 **Card G · drop the done entry and park entries that wait for unqueued features (F1, F9)**
 - (a) Remove "Next clean-code review includes #49 and #51" and move the four waiting entries (inbox theme, tree list, "Untitled", right-to-left arrow keys) to a list "Waiting for" with their trigger. The queue shows only startable work; risk: a waiting entry is missed when its feature lands.
 - (b) Remove the done entry and record the four as open points in the ADR or D-n row of the feature they wait for (ADR-060, ADR-010, ADR-091, D-133). One home each; `docs/**` needs the owner's review.
 - (c) Remove only the done entry; the four stay where they are.
+- **Decision (owner, 2026-12-12):** remove the done entry (its review was carried out in #58); the four waiting entries stay in the main queue with a third marker, `waiting: <trigger>`, and the coordinator skips them until the feature they wait for is merged.
 
 **Card H · the open findings of the 2026-12-09 review (F2)**
 - (a) 53-A2 and 53-A4 into the restructuring of `OutlineScreen`; 53-U5, 53-S2 and the two proposed checks into "Checks for the repeat findings". Nothing new in the queue; the restructuring grows.
 - (b) One entry for them, as a design finding moved to the queue by the owner (AGENTS.md section 4 allows only that). Visible on its own; one more entry.
 - (c) Leave them as recorded in the review. Nothing queued; they are found again in the next review.
+- **Decision (owner, 2026-12-12):** (a).
 
 **Card I · the borrowed iPhone or iPad on the critical path (F10)**
 - (a) Keep waiting for a borrowed device; one session runs spike 2, spike 3 and the keyboard check. No cost; step 2a, slice 3 and the final formats wait for the date.
 - (b) The one-month cloud device plan named in the open decision "Safari (iPhone and iPad) support" as fallback. Costs money; the spikes' device runner has to run there, and the keyboard check needs a real touch keyboard.
 - (c) Settle "Identity and signed events" from the Chrome and Firefox results with a condition that a Safari result reopens it. Step 2a can start; risk: a Safari result outside the decision rule reopens identity and the wrapper.
+- **Decision (owner, 2026-12-12):** (c), settle "Identity and signed events" from the Chrome and Firefox results with a condition that a Safari result reopens it; step 2a can start; the device checks go to the device queue (card A).
 
 **Card J · split the large entries (F8, F11)**
 - (a) One entry per feature or check: Undo, Search, the rest of More, the item menu, dragging, the hand setting; each check; each harness part, the spec host hooks before slice 2; ADR-091 in two pull requests. The queue grows by about 15 entries, each one pull request.
 - (b) Keep the bundles; each worker takes the next part and leaves the rest in the entry. Short queue; the order inside a bundle is the worker's choice.
 - (c) Split only what has a dependency: the spec host hooks before slice 2 and Undo (card D); the rest stays bundled.
+- **Decision (owner, 2026-12-12):** (c), split only what blocks: the spec host hooks before slice 2 as their own entry, and Undo (card D); the other bundles stay.
