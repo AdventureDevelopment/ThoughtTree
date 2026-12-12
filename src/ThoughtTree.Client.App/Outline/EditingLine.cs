@@ -4,13 +4,13 @@ namespace ThoughtTree.Client.App.Outline;
 
 internal sealed record EditingLine : LineState
 {
-    private EditingLine(EditedLine edited, ItemId? returnSelection)
+    private EditingLine(EditedLine edited, ItemId? selectionAfterEnding)
         : base(edited)
     {
-        this.ReturnSelection = returnSelection;
+        this.SelectionAfterEnding = selectionAfterEnding;
     }
 
-    public ItemId? ReturnSelection { get; private init; }
+    public ItemId? SelectionAfterEnding { get; private init; }
 
     public override ScreenMode Mode => ScreenMode.Editing;
 
@@ -20,8 +20,8 @@ internal sealed record EditingLine : LineState
         return new(new ExistingLine(item, title), item);
     }
 
-    public static EditingLine New(Place place, ItemId? returnSelection, ScreenContext context) =>
-        new(new NewLine(context.Tree.NewItemId(), place, TitleText.Empty), returnSelection);
+    public static EditingLine New(Place place, ItemId? selectionAfterEnding, ScreenContext context) =>
+        new(NewLine.EmptyAt(place, context.Tree), selectionAfterEnding);
 
     public override ScreenState Close(ScreenContext context) => this.End(context);
 
@@ -31,9 +31,9 @@ internal sealed record EditingLine : LineState
         return this.Ended(context);
     }
 
-    protected override Browsing Ended(ScreenContext context) => Browsing.With(this.ReturnSelection);
+    protected override Browsing Ended(ScreenContext context) => Browsing.With(this.SelectionAfterEnding);
 
-    protected override LineState Kept(ItemId created) => this with { ReturnSelection = created };
+    protected override LineState Kept(ItemId created) => this with { SelectionAfterEnding = created };
 
     protected override ScreenState EndEmptyNewLine(ScreenContext context) => this.Ended(context);
 

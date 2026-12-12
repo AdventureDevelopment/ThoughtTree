@@ -5,25 +5,25 @@ namespace ThoughtTree.Client.App.Capture;
 
 internal sealed record CapturingLine : LineState
 {
-    private CapturingLine(EditedLine edited, CaptureSession session, ItemId? selectionBehind)
+    private CapturingLine(EditedLine edited, CaptureSession session, ItemId? selectionBeforeCapture)
         : base(edited)
     {
         this.Session = session;
-        this.SelectionBehind = selectionBehind;
+        this.SelectionBeforeCapture = selectionBeforeCapture;
     }
 
     public CaptureSession Session { get; private init; }
 
-    public ItemId? SelectionBehind { get; private init; }
+    public ItemId? SelectionBeforeCapture { get; private init; }
 
     public override ScreenMode Mode => ScreenMode.Capturing;
 
     public override CaptureSession? Capture => this.Session;
 
-    public static CapturingLine Start(CaptureSession session, ItemId? selectionBehind, ScreenContext context)
+    public static CapturingLine Start(CaptureSession session, ItemId? selectionBeforeCapture, ScreenContext context)
     {
         var place = session.FirstPlace(context.Tree.Tree, context.Navigator.Collapsed);
-        return new(new NewLine(context.Tree.NewItemId(), place, TitleText.Empty), session, selectionBehind);
+        return new(NewLine.EmptyAt(place, context.Tree), session, selectionBeforeCapture);
     }
 
     public override ScreenState Close(ScreenContext context)
@@ -39,7 +39,7 @@ internal sealed record CapturingLine : LineState
     protected override Browsing Ended(ScreenContext context)
     {
         context.Show(this.Session.Close(context.Tree.Tree));
-        return Browsing.With(this.SelectionBehind);
+        return Browsing.With(this.SelectionBeforeCapture);
     }
 
     protected override LineState Kept(ItemId created) => this with { Session = this.Session.WithCaptured(created) };

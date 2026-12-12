@@ -55,7 +55,7 @@ internal abstract record LineState : ScreenState
     {
         var (kept, saved) = this.Saved(context);
         return saved is { } item
-            ? kept with { Edited = new NewLine(context.Tree.NewItemId(), OutlineCommands.Below(context.Tree.Tree, item), TitleText.Empty) }
+            ? kept with { Edited = NewLine.EmptyAt(OutlineCommands.Below(context.Tree.Tree, item), context.Tree) }
             : kept.Close(context);
     }
 

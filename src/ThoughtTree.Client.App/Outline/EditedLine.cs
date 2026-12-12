@@ -19,7 +19,7 @@ internal abstract record EditedLine
 
     public NodeKey Key => new($"{NodeKey.Of(this.Item)}/{this.Moves}");
 
-    public abstract ItemId? SavedItem { get; }
+    public ItemId? SavedItem => this.CreatedItem ?? this.ExistingItem;
 
     public abstract ItemId? CreatedItem { get; }
 
@@ -34,6 +34,8 @@ internal abstract record EditedLine
     public abstract EditedLine MovedTo(Place place, TreeInMemory tree);
 
     public abstract void UndoMoves(TreeInMemory tree);
+
+    protected EditedLine WithOneMoreMove() => this with { Moves = this.Moves + 1 };
 }
 
 internal sealed record NewLine : EditedLine
@@ -46,9 +48,9 @@ internal sealed record NewLine : EditedLine
 
     public Place Place { get; private init; }
 
-    public override ItemId? SavedItem => this.Draft.IsEmpty() ? null : this.Item;
+    public static NewLine EmptyAt(Place place, TreeInMemory tree) => new(tree.NewItemId(), place, TitleText.Empty);
 
-    public override ItemId? CreatedItem => this.SavedItem;
+    public override ItemId? CreatedItem => this.Draft.IsEmpty() ? null : this.Item;
 
     public override ItemId? ExistingItem => null;
 
@@ -66,7 +68,7 @@ internal sealed record NewLine : EditedLine
         return this.CreatedItem;
     }
 
-    public override EditedLine MovedTo(Place place, TreeInMemory tree) => this with { Place = place, Moves = this.Moves + 1 };
+    public override EditedLine MovedTo(Place place, TreeInMemory tree) => (this with { Place = place }).WithOneMoreMove();
 
     public override void UndoMoves(TreeInMemory tree)
     {
@@ -84,8 +86,6 @@ internal sealed record ExistingLine : EditedLine
     public TitleText Original { get; private init; }
 
     public ImmutableList<MadeMove> MadeMoves { get; private init; } = [];
-
-    public override ItemId? SavedItem => this.Item;
 
     public override ItemId? CreatedItem => null;
 
@@ -108,7 +108,7 @@ internal sealed record ExistingLine : EditedLine
     public override EditedLine MovedTo(Place place, TreeInMemory tree)
     {
         var before = this.PlaceIn(tree.Tree);
-        return this with { MadeMoves = this.MadeMoves.Add(new MadeMove(tree.Move(this.Item, place), before)), Moves = this.Moves + 1 };
+        return (this with { MadeMoves = this.MadeMoves.Add(new MadeMove(tree.Move(this.Item, place), before)) }).WithOneMoreMove();
     }
 
     public override void UndoMoves(TreeInMemory tree)
