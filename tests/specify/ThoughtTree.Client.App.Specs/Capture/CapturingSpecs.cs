@@ -105,7 +105,7 @@ public sealed class CapturingSpecs
     }
 
     [Scenario]
-    public void D_203_Enter_in_an_empty_line_of_the_sheet_keeps_the_sheet_open_with_that_line()
+    public void Enter_in_an_empty_line_of_the_sheet_keeps_the_sheet_open_with_that_line()
     {
         var device = new Device();
 

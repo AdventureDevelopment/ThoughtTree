@@ -17,7 +17,7 @@ internal sealed record EditingLine : LineState
     public static EditingLine Of(ItemId item, ScreenContext context)
     {
         var title = TitleText.From(context.Tree.Tree.Get(item).Title);
-        return new(new ExistingLine(item, title, title, []), item);
+        return new(new ExistingLine(item, title), item);
     }
 
     public static EditingLine New(Place place, ItemId? returnSelection, ScreenContext context) =>
@@ -27,11 +27,7 @@ internal sealed record EditingLine : LineState
 
     public override ScreenState Cancel(ScreenContext context)
     {
-        if (this.Edited is ExistingLine { MadeMoves.IsEmpty: false } line)
-        {
-            context.Tree.MoveBack(line.MadeMoves);
-        }
-
+        this.Edited.UndoMoves(context.Tree);
         return this.Ended(context);
     }
 
@@ -43,5 +39,5 @@ internal sealed record EditingLine : LineState
 
     protected override ScreenState Reorder(Place.Move move, ScreenContext context) => this.Move(move, context);
 
-    protected override bool Allows(Tree tree, Place place) => true;
+    protected override Place? Within(Tree tree, Place place) => place;
 }

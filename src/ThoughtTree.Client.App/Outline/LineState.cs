@@ -48,7 +48,7 @@ internal abstract record LineState : ScreenState
             return this.Outdent(context);
         }
 
-        return this.Edited is NewLine ? this.EndEmptyNewLine(context) : this;
+        return this.Edited.SavedItem is null ? this.EndEmptyNewLine(context) : this;
     }
 
     public override ScreenState Enter(ScreenContext context)
@@ -92,7 +92,7 @@ internal abstract record LineState : ScreenState
 
     protected abstract ScreenState Reorder(Place.Move move, ScreenContext context);
 
-    protected abstract bool Allows(Tree tree, Place place);
+    protected abstract Place? Within(Tree tree, Place place);
 
     protected ScreenState Move(Place.Move move, ScreenContext context)
     {
@@ -102,35 +102,14 @@ internal abstract record LineState : ScreenState
         }
 
         context.Navigator.Reveal(place);
-        switch (this.Edited)
-        {
-            case NewLine newLine:
-                return this with { Edited = newLine with { Place = place, Moves = newLine.Moves + 1 } };
-            case ExistingLine existing:
-                var before = existing.PlaceIn(context.Tree.Tree);
-                return this with { Edited = existing.After(new MadeMove(context.Tree.Move(existing.Item, place), before)) };
-            default:
-                return this;
-        }
+        return this with { Edited = this.Edited.MovedTo(place, context.Tree) };
     }
 
     private (LineState Kept, ItemId? Saved) Saved(ScreenContext context)
     {
-        switch (this.Edited)
-        {
-            case NewLine newLine when !newLine.Draft.IsEmpty():
-                context.Tree.Create(newLine.Item, newLine.Place, newLine.Draft.ToTitle(), Note.Empty);
-                return (this.Kept(newLine.Item), newLine.Item);
-            case ExistingLine existing:
-                if (existing.Draft != existing.Original)
-                {
-                    context.Tree.Rename(existing.Item, existing.Draft.ToTitle());
-                }
-
-                return (this, existing.Item);
-            default:
-                return (this, null);
-        }
+        var created = this.Edited.CreatedItem;
+        var saved = this.Edited.Save(context.Tree);
+        return (created is { } item ? this.Kept(item) : this, saved);
     }
 
     private LineState Drafted(TitleText draft) => this with { Edited = this.Edited with { Draft = draft } };
@@ -144,6 +123,6 @@ internal abstract record LineState : ScreenState
     private Place? PlaceAfter(Place.Move move, ScreenContext context)
     {
         var tree = context.Tree.Tree;
-        return move(tree, this.Edited.PlaceIn(tree), this.Edited.Item) is { } place && this.Allows(tree, place) ? place : null;
+        return move(tree, this.Edited.PlaceIn(tree), this.Edited.Item) is { } place ? this.Within(tree, place) : null;
     }
 }

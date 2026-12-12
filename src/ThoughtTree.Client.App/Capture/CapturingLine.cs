@@ -48,5 +48,5 @@ internal sealed record CapturingLine : LineState
 
     protected override ScreenState Reorder(Place.Move move, ScreenContext context) => this;
 
-    protected override bool Allows(Tree tree, Place place) => place.Parent is { } parent && tree.IsSameOrDescendant(parent, this.Session.Inbox);
+    protected override Place? Within(Tree tree, Place place) => place.Parent is { } parent && tree.IsSameOrDescendant(parent, this.Session.Inbox) ? place : null;
 }

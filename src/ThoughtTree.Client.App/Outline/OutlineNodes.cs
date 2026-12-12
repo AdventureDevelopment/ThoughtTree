@@ -47,7 +47,7 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, ScreenSt
             Mark.Collapsed => [],
             Mark.Dot or Mark.Expanded => this.NodesUnder(item.Id, notes, sheet),
         };
-        var (key, title, nodeState) = this.state.Line is ExistingLine line && line.Item == item.Id
+        var (key, title, nodeState) = this.state.Line is { } line && line.ExistingItem == item.Id
             ? (line.Key, line.Draft, NodeState.Editing)
             : (NodeKey.Of(item.Id), TitleText.From(item.Title), this.state.Selected == item.Id ? NodeState.Selected : NodeState.Plain);
         return new OutlineNode(key, title, NoteOf(item, notes), notes, nodeState, inside, expansion, children);
@@ -55,7 +55,7 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, ScreenSt
 
     private void AddNewLineIfPlacedAt(List<OutlineNode> nodes, Place place, ShownNotes notes, Sheet sheet)
     {
-        if (this.state.Line is NewLine line && line.Place == place && this.ShowsNewLine(sheet))
+        if (this.state.Line is { } line && line.NewPlace == place && this.ShowsNewLine(sheet))
         {
             nodes.Add(new OutlineNode(line.Key, line.Draft, NoteText.Empty, notes, NodeState.Editing, ItemCount.None, Expansion.Expanded, []));
         }
