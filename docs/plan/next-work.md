@@ -21,10 +21,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **The capture sheet's own browser history entry** · `task` (owner, 2026-12-12; card B of the design baseline; D-87):
-  the device's back closes the sheet on every page, through `IBrowserPage` with a UI spec, in step with the addresses of
-  Focus pages. It replaces the interim of 2026-12-12 (`docs/design/2026-12-12-d1-screen-state.md`): a page change while
-  the sheet is open closes it as Close does.
+- **D-30: component library and tree component** · `decision` · blocks: "Focus returns where the user was", "Announcements for indent, outdent and move", "Undo", "Notes: `##` moves the rest into the note", "Focus: `##` in the note", "Focus as a document", "Capture: the rest of the sheet", "The rest of the outline screen" (owner, 2026-12-12; D-30, `docs/ux-concept.md` section "Component library"): D-30 chose the library by a spike comparing MudBlazor, Fluent UI Blazor, Radzen Blazor and own components, including whether MudTreeView, FluentTreeView or RadzenTree can carry the outliner; the spike never ran, and the outline has since been built from own components. The owner decides before more own UI is built: confirm own components, or run the spike first.
 - **Focus returns where the user was** · `task` (found writing the full-width spec, now D-198, 2026-12-06; found with
   "Build capture: 📥 and the inbox", 2026-12-08; D-54, D-131; feature-list review, F12): after Done, a tap on the line
   just written selects it, but the focus check of the specs fails; closing the capture sheet reopens the edited line,

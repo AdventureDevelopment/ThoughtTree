@@ -1,18 +1,30 @@
 using Microsoft.AspNetCore.Components;
+using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Focus;
 
 namespace ThoughtTree.Client.Specs.Support;
 
 public sealed class RecordingBrowserPage : IBrowserPage
 {
+    public HistoryEntry CurrentEntry { get; private set; } = HistoryEntry.Page;
+
     public int BackSteps { get; private set; }
 
     public ScrollOffset Offset { get; private set; } = ScrollOffset.Top;
 
     public int FocusMoves { get; private set; }
 
+    public Task AddSheetEntryAsync()
+    {
+        this.CurrentEntry = HistoryEntry.Sheet;
+        return Task.CompletedTask;
+    }
+
+    public Task LeaveTheSheetEntryOfAReloadAsync() => Task.CompletedTask;
+
     public Task GoBackAsync()
     {
+        this.CurrentEntry = HistoryEntry.Page;
         this.BackSteps++;
         return Task.CompletedTask;
     }

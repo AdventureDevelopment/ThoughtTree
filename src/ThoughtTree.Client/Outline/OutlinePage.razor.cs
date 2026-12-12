@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
+using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Focus;
@@ -51,11 +52,17 @@ public sealed partial class OutlinePage : IDisposable
     protected override void OnInitialized()
     {
         this.Navigation.LocationChanged += this.OnLocationChanged;
-        this.Screen.ShowFocus(FocusAddress.In(this.Navigation.Uri));
+        this.Screen.ShowFocus(FocusAddress.In(this.Navigation.Uri), HistoryEntry.Page);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            await this.Browser.LeaveTheSheetEntryOfAReloadAsync();
+        }
+
+        await this.KeepTheSheetEntryInStepAsync();
         if (this.Screen.Focus is null && this.Screen.ScrollToRestore is { } offset)
         {
             this.Screen.ScrollRestored();
@@ -76,12 +83,19 @@ public sealed partial class OutlinePage : IDisposable
 
     private Task GoBack() => this.Browser.GoBackAsync();
 
+    private Task KeepTheSheetEntryInStepAsync() => SheetHistory.Step(this.Screen.Capture, this.Browser.CurrentEntry) switch
+    {
+        HistoryStep.AddSheetEntry => this.Browser.AddSheetEntryAsync(),
+        HistoryStep.StepBack => this.Browser.GoBackAsync(),
+        HistoryStep.Stay => Task.CompletedTask,
+    };
+
     private Task<ScrollOffset> ShownOutlineScrollAsync() =>
         this.Screen.Focus is null ? this.Browser.ScrollOffsetOfAsync(this.outline) : Task.FromResult(ScrollOffset.Top);
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs changed)
     {
-        this.Screen.ShowFocus(FocusAddress.In(changed.Location));
+        this.Screen.ShowFocus(FocusAddress.In(changed.Location), this.Browser.CurrentEntry);
         _ = this.InvokeAsync(this.StateHasChanged);
     }
 

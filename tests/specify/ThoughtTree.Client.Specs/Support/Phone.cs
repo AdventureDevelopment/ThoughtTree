@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ThoughtTree.Client.Outline;
@@ -278,7 +279,7 @@ public sealed partial class Phone
 
     private void RecordFailure(IResponse response)
     {
-        if (!response.Ok && !IsFromToolsOfDebugBuilds(response.Url))
+        if (!response.Ok && response.Status != (int)HttpStatusCode.NotModified && !IsFromToolsOfDebugBuilds(response.Url))
         {
             this.errors.Add($"{response.Status} {response.Url}");
         }

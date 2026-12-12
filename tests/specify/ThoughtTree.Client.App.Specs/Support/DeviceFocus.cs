@@ -1,3 +1,4 @@
+using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Testing.Outline;
@@ -32,6 +33,8 @@ public sealed partial class Device
 
     public ScreenMode Mode => this.screen.Mode;
 
+    private NodeKey? CurrentPage => this.history.Count > 0 ? this.history.Peek() : null;
+
     public Device OpenItemMenu() => this.Do(this.screen.OpenItemMenu);
 
     public Device CloseItemMenu() => this.Do(this.screen.CloseItemMenu);
@@ -54,7 +57,7 @@ public sealed partial class Device
     public Device GoBack()
     {
         this.history.Pop();
-        this.screen.ShowFocus(this.history.Count > 0 ? this.history.Peek() : null);
+        this.screen.ShowFocus(this.CurrentPage, HistoryEntry.Page);
         return this;
     }
 
