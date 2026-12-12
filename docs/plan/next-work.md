@@ -5,11 +5,21 @@ The queue of work items, first item next. Items have no numbers; refer to an ite
 decisions in `docs/architecture.md` section 9. When an item is done, remove it; add new work you find, with its source
 (AGENTS.md section 4).
 
-The UI slice comes first (owner, 2026-12-05/06): one pull request per item from `main`. The three preview slots of the
+The two reviews and the restructuring that follow the design step come first (owner, 2026-12-10; ADR-097), then the UI slice (owner, 2026-12-05/06): one pull request per item from `main`. The three preview slots of the
 Free plan limit the work in progress: read-only jobs (no push) run at any time; a job that will open a pull request
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
 
+- **Two read-only reviews: the feature list and the code base** (owner, 2026-12-10; ADR-097): two reviewer sessions
+  in parallel, no push of code. One reviews the feature list of this queue, which grew without a design step. The
+  other reviews the whole code base on `main` against the warning signs of `docs/design/README.md`, with the
+  measuring script of AGENTS.md section 6; its result, `docs/reviews/<date>-design-baseline.md`, is the starting
+  measurement, and the signs it finds are marked there as known. It also takes the open card whether `ILineScope`'s three `bool` questions stay or become state types
+  (owner, 2026-12-10: to this review, not to the setup of ADR-097). The owner decides their cards; then this queue is rewritten.
+- **Restructure where the next features land** (owner, 2026-12-10; ADR-097): after "Two read-only reviews: the
+  feature list and the code base", restructure only the types the next features of the rewritten queue will change,
+  each in its own pull request, with the specs that guard them checked first (`docs/design/README.md`, "Restructure
+  first").
 - **The full editing toolbar on small phones** (owner, 2026-12-06; D-200, card for the owner): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
@@ -155,7 +165,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   and 4 to 8 come with their features, in the outline of D-197 under the top-level item "Tutorial" (D-199); the
   Welcome's line that thoughts stay on the device and are protected (D-134) with slices 2 and 3, the link to "My
   thoughts" in lesson 9 (D-145) with a second tree; the owner's wording of lessons 1, 3 and 9 in pull request #29.
-- **UX review of keyboards on phones** (owner, 2026-12-06, pull request #33; D-196): ↑, ↓, Home and End
+- **Keyboards on phones: review the UX question** (owner, 2026-12-06, pull request #33; D-196): ↑, ↓, Home and End
   keep the browser's default in the tree and may scroll the outline a step; review whether that stays. Tab from the
   title field (found on an Android phone, 2026-12-06): Android hides the on-screen keyboard when the focus leaves the
   field, so a second Tab needs a physical keyboard; phone users tap the toolbar, TalkBack users swipe. Weigh the Tab

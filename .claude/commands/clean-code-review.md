@@ -5,12 +5,21 @@ description: Start one independent clean-code review of the merged pull requests
 Start one reviewer session (create_session) on this repository and branch, same permission mode as yours, never plan
 mode. One reviewer at a time; do no review work yourself. Scope: the
 production code (`src/**`) of the merged pull requests the owner picked, with the specifications and tests that changed
-with it (owner, 2026-12-06); changes to the harness, CI, workflows, docs and spikes in those pull requests are context,
-not scope. $ARGUMENTS names those pull requests (or a commit range). Send the reviewer this brief, with the
+with it (owner, 2026-12-06), and every type that code touches, read whole on `main` (ADR-097); changes to the harness,
+CI, workflows, docs and spikes in those pull requests are context, not scope. $ARGUMENTS names those pull requests (or a commit range). Send the reviewer this brief, with the
 scope filled in:
 
 - Read AGENTS.md, `docs/adr/README.md` and every `Accepted` ADR whose `applies_to` matches a file in the scope.
-- Review the code, specifications and tests changed in the scope; read those pull requests' whole diffs and `main` as context.
+- Review in two steps (ADR-097): the design first, then the lines. Read those pull requests' whole diffs and `main` as
+  context.
+- Step 1, design: read every type in the scope whole on `main`, its spec helpers included, and the design notes in
+  `docs/design/` of those pull requests. Measure the warning signs of `docs/design/README.md` (signs 1 to 3 and 7 with
+  the measuring script of AGENTS.md section 6). Ask of each type: how many reasons to change does it have; how many
+  existing members did each feature change to add its behaviour; what does each caller use of it; which combinations
+  of its state can be represented, and which of them should be impossible. Report a drift from a feature's design
+  note as a finding. Earlier decisions and the size-limit exceptions of `eng/size-limits.txt` in scope may be
+  questioned as cards.
+- Step 2, lines: review the code, specifications and tests changed in the scope.
 - Yardstick: the goal of AGENTS.md section 4b, code readable at first glance; report every place where the eye stops
   and wonders, even when no rule names it.
 - Emphasis: clean code (naming, size and responsibility, duplication, dead code, terms of the glossary, ADR-063); names
@@ -21,8 +30,10 @@ scope filled in:
   "known (file, finding id)" instead of writing it again. For each known kind, propose the check (architecture rule,
   analyzer or `.editorconfig` setting) that would catch it from now on, or one short rule for AGENTS.md if no check can.
 - Write `docs/reviews/<date>-<topic>.md` in the style of `docs/reviews/2026-11-26-clean-code.md`: TL;DR, how the review
-  ran, refactoring order, then per finding an id, `file:line`, what, why, fix, effort (S, M, L) and protected path
-  (yes or no); findings that need an owner decision end as neutral cards (options with consequences and risks, no
+  ran, refactoring order, then the design findings, then the line findings; per finding an id, `file:line`, what, why,
+  fix, effort (S, M, L) and protected path (yes or no); a design finding may name types instead of `file:line` and may
+  have the effort "item" (too large for the review's pull request; the owner decides whether it becomes an entry in
+  docs/plan/next-work.md); findings that need an owner decision end as neutral cards (options with consequences and risks, no
   recommendation).
 - Change no other file and run no fix. Commit with the prefix `docs:`; if the push is rejected, merge the remote branch
   and push again (no force-push, no rebase).
