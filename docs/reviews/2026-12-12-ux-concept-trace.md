@@ -235,7 +235,7 @@ Of the 62 "later" decisions, 48 belong to release 1 core features without a queu
 - (b) Fold it into card D's restructuring. One review for both; stays stale until then.
 - (c) Leave it. No work; readers keep meeting closed questions.
 
-**Decision (owner, 2026-12-12):** (a), in this pull request: the status line and the closed open questions 6, 7, 14 and 17 (C4; 13 and 18 already said so), D-34 and D-53 marked (C5), the review of dormant thoughts recorded as open question 22 (U8), "Wording after D-151" widened with D-14, D-18, D-64, D-65, D-85, D-114 and the sketch row of `detail-page.html` (C1), and a `decision` entry "Keyboard path for moving a line" for open question 21 (U1).
+**Decision (owner, 2026-12-12):** (a), in this pull request: the status line and the closed open questions 6, 7, 14 and 17, 14 and 17 each with its open part (C4; 13 and 18 already said so), D-34 and D-53 marked (C5), the review of dormant thoughts recorded as open question 22 (U8), "Wording after D-151" widened with D-14, D-18, D-64, D-65, D-85, D-114 (C1; the sketch row of `detail-page.html` already names D-151, so it is left out), and a `decision` entry "Keyboard path for moving a line" for open question 21, which blocks "The rest of the outline screen" (U1).
 
 ## Appendix: every decision by class
 

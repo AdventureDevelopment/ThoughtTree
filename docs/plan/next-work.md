@@ -82,7 +82,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Use ThoughtTree for ThoughtTree** · `decision` · blocks: "The rest of the outline screen" (owner, 2026-12-07; goal): the owner moves the product work into
   ThoughtTree, starting from `docs/ux/owner-product-tree.md`. After "Readable export and import", check with the owner
   what is still missing (likely search and moving the tree between phone and desktop, ADR-074; the `waiting:` entries
-  of the release 1 features at the end of this queue name the rest) and queue it; each slice before is checked against this goal.
+  of the release 1 features at the end of this queue and decision 3's core list name the rest) and queue it; each slice before is checked against this goal.
 - **Tablet and desktop: three columns** · `task` (owner, 2026-12-12; L2 and card B of
   `docs/reviews/2026-12-12-ux-concept-trace.md`; D-150, D-156, D-157, D-192, ADR-074; sketch `wide-three-columns.html`):
   three columns on wide screens (navigation, outline, details of the selected thought), draggable dividers remembered
@@ -100,8 +100,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   2026-12-08): capture (📥 and the inbox) was built before this sketch; what the sketch decides may change it.
 - **Wording after D-151** · `task` (found planning the Notes slice, 2026-12-07; widened by C1 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card I): D-10, D-14, D-18, D-56, D-60, D-63, D-64, D-65, D-72, D-77,
-  D-78, D-85, D-114, D-121 and D-132 in `docs/ux-concept.md`, and the row of `detail-page.html` in its sketch table,
-  still name "Open", the detail view, the detail page or its strip that D-151 replaced; bring their wording in line with D-151 (owner review, ADR-035).
+  D-78, D-85, D-114, D-121 and D-132 in `docs/ux-concept.md` still name "Open", the detail view, the detail page or its strip that D-151 replaced; bring their wording in line with D-151 (owner review, ADR-035).
 - **Notes: `##` moves the rest into the note** · `task` (owner, 2026-12-07; D-11, D-78, D-200): the split when editing the
   title ends, appended on a new line to an existing note, with the confirmation of D-78 (its "Open" button: see
   "Wording after D-151"); the `##` slot of the editing toolbar and of the capture sheet's toolbar (D-75). The confirmation is a message with a button, the first after the capture message (D-203): a sketch first
@@ -119,8 +118,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/reviews/2026-12-12-ux-concept-trace.md`; D-61, D-62, D-70, D-74, D-152; sketch `note-editing.html`): inline
   Markdown in titles; notes in Markdown, formatted as you type, with the note toolbar (bold, italic, heading, list,
   link, table, `[[`), shown formatted when reading; pasted HTML becomes Markdown, "Paste as plain text" for the
-  exception. The design note decides the note editor first (own or a dependency, ADR-050; D-61's criterion, which the
-  D-30 evaluation left open); with it, the open point of "The `\##` escape in titles". Release 1 core.
+  exception. The design note decides the note editor first (own or a dependency, ADR-050; either meets the criteria of
+  "Component library" in `docs/ux-concept.md`, D-61's among them, which the D-30 evaluation left open); with it, the open point of "The `\##` escape in titles". Release 1 core.
 - **Capture: the rest of the sheet** · `task` (found with "Build capture: 📥 and the inbox", 2026-12-08): the empty
   inbox's sentence (D-129), ready now; switching to another tree's inbox in the sheet (D-5) once there are several
   trees, and `@@` in the sheet's toolbar (D-75) with relations, stay in this item until then.
@@ -128,15 +127,15 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   item menu from the global menu, a MUST of ADR-066 the built capture does not meet yet; open the
   item menu of the inbox where it stands (leaving Focus first), or open the inbox in Focus as More › Tags does (D-177),
   which needs ADR-066 changed.
+- **Keyboard path for moving a line** · `decision` · blocks: "The rest of the outline screen" (found in slice 1, deferred by the owner
+  2026-12-05; U1 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card I): the options of open question 21 in
+  `docs/ux-concept.md`; Tab reaches the editing toolbar's Move up and Move down since D-196.
 - **The rest of the outline screen** · `task` (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
   thin): Search on the device (decision 3, D-97; after "Readable export and import", card C of the feature-list review), the rest of More (D-52, D-122), the row's ⋯ and
   item menu (D-53, D-58) beyond Focus (built, D-202) and Move to… ("Move to… with the target picker"), the hand setting (D-52) with More › Settings, mirrored by 📥 in the capture sheet; the keyboard path for moving a line once
   the owner decides it ("Keyboard path for moving a line"); the label "Back to selection" above the bar while the
   selected thought is scrolled out of sight (D-52; L7 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E).
   Moving by Move to… and by dragging are entries of their own (owner, 2026-12-12).
-- **Keyboard path for moving a line** · `decision` · blocks: nothing (found in slice 1, deferred by the owner
-  2026-12-05; U1 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card I): the options of open question 21 in
-  `docs/ux-concept.md`; Tab reaches the editing toolbar's Move up and Move down since D-196.
 - **Pasting several lines into a title** · `decision` · blocks: nothing (found with the editing state, 2026-12-06): a line break in a title acts as
   Enter (D-93), so a pasted text of several lines becomes one title without its breaks and a new empty line below it;
   decide whether a paste makes one item per line.
@@ -219,10 +218,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   archiving lets a spec reach that state.
 - **Arrow keys in right-to-left reading** · `waiting: a right-to-left language` (owner, 2026-12-06; D-201): with the first right-to-left language,
   ← and → swap for expanding, collapsing and moving to parent or child (ADR-033).
-- **Themes** · `waiting: "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; release 1 core without an entry until then, C6 and card C of `docs/reviews/2026-12-12-ux-concept-trace.md`; decision 3; ADR-060; D-34 to D-36, D-65, D-92).
-- **Tags** · `waiting: "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-082; D-14, D-15, D-90, D-177, D-178;
+- **Themes** · `waiting: the owner's answer to "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; release 1 core without an entry until then, C6 and card C of `docs/reviews/2026-12-12-ux-concept-trace.md`; decision 3; ADR-060; D-34 to D-36, D-65, D-92).
+- **Tags** · `waiting: the owner's answer to "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-082; D-14, D-15, D-90, D-177, D-178;
   open questions 2 and 5 of `docs/ux-concept.md`).
-- **Relations and links** · `waiting: "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-024, ADR-077, ADR-083,
+- **Relations and links** · `waiting: the owner's answer to "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-024, ADR-077, ADR-083,
   ADR-084; D-13, D-114, D-121, D-154, D-175, D-176, D-190, D-191).
 - **The connection map** · `waiting: "Relations and links"` (owner, 2026-12-12; card C of the same review; decision 3; D-168 to D-174).
 - **Item history** · `waiting: "Undo"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-059, ADR-067; D-85).
@@ -233,12 +232,12 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Several trees** · `waiting: "Slice 2: keep the tree on the device (local store)"` (owner, 2026-12-12; card C of the same review; decision 3; D-116, D-117, D-119,
   D-164).
 - **This tree… settings** · `waiting: "Readable export and import"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-079; D-183 to D-185).
-- **Feedback** · `waiting: "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-051, ADR-070; D-123, D-124).
+- **Feedback** · `waiting: the owner's answer to "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-051, ADR-070; D-123, D-124).
 - **The export reminder** · `waiting: "Readable export and import"` (owner, 2026-12-12; card C of the same review; decision 3; D-126).
 - **Remove everything from this device** · `waiting: "Slice 2: keep the tree on the device (local store)"` (owner, 2026-12-12; card C of the same review; decision 3;
   D-189).
 - **The tutorial in Easy language** · `waiting: "The tutorial through the import format"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-032; D-146).
-- **Trace the UX concept before release 1** · `waiting: the last release 1 feature` (owner, 2026-12-12; card D of
+- **Trace the UX concept before release 1** · `waiting: the last of the release 1 feature entries above` (owner, 2026-12-12; card D of
   `docs/reviews/2026-12-12-ux-concept-trace.md`): a full trace as in "Trace the UX concept at the checkpoint", before
   release 1 fixes the stored formats.
 
