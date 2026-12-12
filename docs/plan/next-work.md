@@ -21,17 +21,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **D1: one state type for what the outline screen does** · `task` (owner, 2026-12-12; card A of
-  `docs/reviews/2026-12-12-design-baseline.md`, D1; ADR-097, "Restructure first"): the restructuring of `OutlineScreen`
-  before the next features (owner, 2026-12-10), with D2 to D5 of that review where they fit and 53-A2 and 53-A4 of
-  `docs/reviews/2026-12-09-tutorial-tree-font-and-note-line.md` (card H of the feature-list review). Specs first for
-  the two reachable states of D1. Its design note decides records or an enum, whether `StateSwitchRules` is extended,
-  card C of the design baseline (`ILineScope`'s three questions), and the owner's question whether `LineEditor`
-  becomes "dumb": text and caret only, it reports key events, the modes decide, `ILineScope` goes, one small handler
-  per mode so `OutlineScreen` does not grow.
 - **The capture sheet's own browser history entry** · `task` (owner, 2026-12-12; card B of the design baseline; D-87):
   the device's back closes the sheet on every page, through `IBrowserPage` with a UI spec, in step with the addresses of
-  Focus pages.
+  Focus pages. It replaces the interim of 2026-12-12 (`docs/design/2026-12-12-d1-screen-state.md`): a page change while
+  the sheet is open closes it as Close does.
 - **Focus returns where the user was** · `task` (found writing the full-width spec, now D-198, 2026-12-06; found with
   "Build capture: 📥 and the inbox", 2026-12-08; D-54, D-131; feature-list review, F12): after Done, a tap on the line
   just written selects it, but the focus check of the specs fails; closing the capture sheet reopens the edited line,
