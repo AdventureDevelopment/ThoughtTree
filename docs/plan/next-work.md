@@ -21,17 +21,11 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **Inbox: the arrows take an item out** · `decision` · blocks: nothing (owner, 2026-12-13; D-54, D-75, D-203,
-  ADR-066): the owner could not move an item out of the inbox with the arrows of the editing toolbar. In the outline,
-  ⇤ Outdent takes a direct child of the inbox to the top level, just above the inbox; Move up and Move down stop at
-  the inbox's first and last child, as everywhere (an item moves only among the items of its level); in the capture
-  sheet, Move up and Move down do nothing and ⇤ Outdent stops at the inbox's level. The owner decides which arrows
-  take an item out, and to where. First, then the five entries below in their order (owner, 2026-12-13).
 - **Buttons for a selected line** · `decision` · blocks: "Dragging", "The rest of the outline screen" (owner, 2026-12-06): outdent, indent, move up and move down also
   while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
   bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
-- **Dragging** · `task` (owner, 2026-12-12; moved out of "The rest of the outline screen", card E of the same
-  review; D-6, D-88, D-89): press and hold lifts a row, drop zones and the accent line, sort mode; Move to… is its
+- **Dragging** · `task` (owner, 2026-12-12; moved out of "The rest of the outline screen", card E of
+  `docs/reviews/2026-12-12-ux-concept-trace.md`; D-6, D-88, D-89; owner, 2026-12-13: ⇤ Outdent is enough to empty the inbox until dragging): press and hold lifts a row, drop zones and the accent line, sort mode; Move to… is its
   accessible alternative (D-6). Waits on "Buttons for a selected line", since D-88 decides what the selected row shows;
   not on "Keyboard path for moving a line". Before "Use ThoughtTree for ThoughtTree".
 - **Markdown in titles and notes** · `task` (owner, 2026-12-12; L1 and card A of
