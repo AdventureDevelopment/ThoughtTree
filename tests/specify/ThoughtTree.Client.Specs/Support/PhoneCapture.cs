@@ -7,9 +7,9 @@ public sealed partial class Phone
 {
     private const int TopPartOfTheScreen = 4;
 
-    public async Task TapCaptureAsync() => await this.TapThenWaitForIdleAsync(this.page.GetByTestId(TestIds.CaptureButton));
+    public async Task TapCaptureAsync() => await this.TapThenWaitForNextFrameAsync(this.page.GetByTestId(TestIds.CaptureButton));
 
-    public async Task TapCloseInTheCaptureSheetAsync() => await this.TapThenWaitForIdleAsync(this.page.GetByTestId(TestIds.CaptureClose));
+    public async Task TapCloseInTheCaptureSheetAsync() => await this.TapThenWaitForNextFrameAsync(this.page.GetByTestId(TestIds.CaptureClose));
 
     public async Task ShouldShowTheCaptureSheetForAsync(string target)
     {

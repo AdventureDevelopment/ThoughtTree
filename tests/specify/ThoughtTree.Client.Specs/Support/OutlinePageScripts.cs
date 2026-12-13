@@ -90,7 +90,7 @@ internal static class OutlinePageScripts
 
     public static string MarkColours { get; } = Call(nameof(MarkColours));
 
-    public static string WhenIdle { get; } = Call(nameof(WhenIdle));
+    public static string AfterNextFrame { get; } = Call(nameof(AfterNextFrame));
 
     public static string AdvanceTime { get; } = Call(nameof(AdvanceTime));
 

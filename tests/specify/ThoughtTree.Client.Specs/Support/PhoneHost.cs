@@ -25,11 +25,11 @@ public sealed partial class Phone
         await this.WaitUntilStartedAsync();
     }
 
-    private async Task TapThenWaitForIdleAsync(ILocator target)
+    private async Task TapThenWaitForNextFrameAsync(ILocator target, LocatorTapOptions? options = null)
     {
-        await target.TapAsync();
-        await this.WaitForIdleAsync();
+        await target.TapAsync(options);
+        await this.WaitForNextFrameAsync();
     }
 
-    private async Task WaitForIdleAsync() => await this.page.EvaluateAsync(OutlinePageScripts.WhenIdle);
+    private async Task WaitForNextFrameAsync() => await this.page.EvaluateAsync(OutlinePageScripts.AfterNextFrame);
 }

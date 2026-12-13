@@ -27,7 +27,7 @@ public sealed class SpecHooks
     }
 
     [JSInvokable]
-    public static async Task WhenIdle() => await Task.Yield();
+    public static async Task YieldToTheApp() => await Task.Yield();
 
     [JSInvokable]
     public void AdvanceTime(double seconds) => this.clock.Advance(TimeSpan.FromSeconds(seconds));

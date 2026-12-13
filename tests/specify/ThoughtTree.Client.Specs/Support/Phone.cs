@@ -65,7 +65,7 @@ public sealed partial class Phone
     public async Task SaveScreenshotWithRunningAnimationsAsync(string state, Look look) => await this.SaveScreenshotAsync(state, look, ScreenshotAnimations.Allow);
 
     public async Task TapAsync(string title) =>
-        await this.TapThenWaitForIdleAsync(this.TitleLocator(title));
+        await this.TapThenWaitForNextFrameAsync(this.TitleLocator(title));
 
     public async Task EditAsync(string title)
     {
@@ -77,7 +77,7 @@ public sealed partial class Phone
 
     public async Task WaitUntilShownAsync(string outline) => await this.ShouldShowAsync(outline);
 
-    public async Task TapControlAsync(string textKey) => await this.TapThenWaitForIdleAsync(this.Control(textKey));
+    public async Task TapControlAsync(string textKey) => await this.TapThenWaitForNextFrameAsync(this.Control(textKey));
 
     public async Task TabToControlAsync(string textKey)
     {
@@ -129,13 +129,13 @@ public sealed partial class Phone
     public async Task TypeAsync(string text)
     {
         await this.page.Keyboard.TypeAsync(text);
-        await this.WaitForIdleAsync();
+        await this.WaitForNextFrameAsync();
     }
 
     public async Task PressAsync(string key)
     {
         await this.page.Keyboard.PressAsync(key);
-        await this.WaitForIdleAsync();
+        await this.WaitForNextFrameAsync();
     }
 
     public async Task ShouldShowAsync(string expected) =>
@@ -245,7 +245,7 @@ public sealed partial class Phone
     {
         await this.page.GetByTestId(TestIds.Outline).WaitForAsync();
         await this.page.EvaluateAsync(OutlinePageScripts.FontsLoaded);
-        await this.WaitForIdleAsync();
+        await this.WaitForNextFrameAsync();
     }
 
     private async Task SaveScreenshotAsync(string state, Look look, ScreenshotAnimations animations) =>
@@ -270,7 +270,7 @@ public sealed partial class Phone
         var seen = await look();
         for (var looks = 1; looks < LookUntilShown && !EqualityComparer<T>.Default.Equals(seen, wanted); looks++)
         {
-            await this.WaitForIdleAsync();
+            await this.WaitForNextFrameAsync();
             seen = await look();
         }
 

@@ -6,9 +6,9 @@ namespace ThoughtTree.Client.Specs.Support;
 
 public sealed partial class Phone
 {
-    public async Task TapMoreAsync() => await this.TapThenWaitForIdleAsync(this.page.GetByTestId(TestIds.More));
+    public async Task TapMoreAsync() => await this.TapThenWaitForNextFrameAsync(this.page.GetByTestId(TestIds.More));
 
-    public async Task ChooseInMoreAsync(string textKey) => await this.TapThenWaitForIdleAsync(this.MenuEntry(textKey));
+    public async Task ChooseInMoreAsync(string textKey) => await this.TapThenWaitForNextFrameAsync(this.MenuEntry(textKey));
 
     public async Task ShouldShowMoreEntriesWithMarksLikeTheLineAsync(string title)
     {

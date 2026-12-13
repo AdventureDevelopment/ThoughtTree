@@ -9,9 +9,9 @@ public sealed partial class Phone
     private const string AriaExpanded = "aria-expanded";
     private const double WholePixel = 1;
 
-    public async Task TapArrowOfAsync(string title) => await this.TapThenWaitForIdleAsync(this.OwnNode(title).GetByTestId(TestIds.MarkArrow));
+    public async Task TapArrowOfAsync(string title) => await this.TapThenWaitForNextFrameAsync(this.OwnNode(title).GetByTestId(TestIds.MarkArrow));
 
-    public async Task TapThroughAsync(string title) => await this.TitleLocator(title).TapAsync(new() { Force = true });
+    public async Task TapThroughAsync(string title) => await this.TapThenWaitForNextFrameAsync(this.TitleLocator(title), new() { Force = true });
 
     public async Task ShouldOfferArrowAsync(string title, string textKey) =>
         await Assertions.Expect(this.OwnNode(title).GetByRole(AriaRole.Button, new() { Name = Texts.Of(textKey), Exact = true })).ToBeVisibleAsync();

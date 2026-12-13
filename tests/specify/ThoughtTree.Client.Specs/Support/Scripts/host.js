@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
     pageSettings.stillTokens.forEach(token => document.documentElement.style.setProperty(token, '0s'));
 });
 
-async function whenIdle() {
-    await DotNet.invokeMethodAsync(pageSettings.specHost, 'WhenIdle');
+async function afterNextFrame() {
+    await DotNet.invokeMethodAsync(pageSettings.specHost, 'YieldToTheApp');
     await new Promise(resolve => requestAnimationFrame(resolve));
 }
 
