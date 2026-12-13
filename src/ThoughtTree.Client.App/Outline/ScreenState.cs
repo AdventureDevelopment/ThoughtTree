@@ -22,17 +22,15 @@ internal abstract record ScreenState
 
     public virtual CaptureSession? Capture => null;
 
-    public virtual MoreMenuState More => MoreMenuState.Closed;
+    public virtual MoreMenu More => MoreMenu.Closed;
+
+    public virtual MoreEntry? HighlightedMoreEntry => null;
+
+    public virtual ItemMenu ItemMenu => ItemMenu.Closed;
 
     public virtual ScrollOffset? ScrollToRestore => null;
 
     public virtual PendingPaste Paste => PendingPaste.None;
-
-    public ItemMenu ItemMenu => this.KeyboardTarget switch
-    {
-        KeyboardTarget.ItemMenu => ItemMenu.Open,
-        KeyboardTarget.Line or KeyboardTarget.Title => ItemMenu.Closed,
-    };
 
     public NodeKey? KeyboardNode => this.Line?.Key ?? (this.Selected is { } item ? NodeKey.Of(item) : null);
 

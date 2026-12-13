@@ -23,7 +23,7 @@ public sealed class OutlineScreen
         this.context = new ScreenContext(this.tree, this.navigator, this.focus);
     }
 
-    public MoreMenu More => this.state.More.Menu;
+    public MoreMenu More => this.state.More;
 
     public ItemMenu ItemMenu => this.state.ItemMenu;
 
@@ -31,7 +31,7 @@ public sealed class OutlineScreen
 
     public ScrollOffset? ScrollToRestore => this.state.ScrollToRestore;
 
-    public MoreEntry? HighlightedMoreEntry => this.state.More.Highlighted;
+    public MoreEntry? HighlightedMoreEntry => this.state.HighlightedMoreEntry;
 
     public EventClock? LatestEventClock => this.tree.LatestClock;
 

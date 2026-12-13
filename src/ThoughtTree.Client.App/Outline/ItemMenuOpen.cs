@@ -13,6 +13,8 @@ internal sealed record ItemMenuOpen(ItemId Selection) : ScreenState
 
     public override Writing Writing => Writing.Nothing;
 
+    public override ItemMenu ItemMenu => ItemMenu.Open;
+
     public override Browsing End(ScreenContext context) => Browsing.With(this.Selection);
 
     public override ScreenState CloseItemMenu() => Browsing.With(this.Selection);
