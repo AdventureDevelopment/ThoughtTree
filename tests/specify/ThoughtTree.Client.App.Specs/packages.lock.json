@@ -150,6 +150,7 @@
       "thoughttree.testing": {
         "type": "Project",
         "dependencies": {
+          "ThoughtTree.Client.App": "[1.0.0, )",
           "ThoughtTree.Domain": "[1.0.0, )"
         }
       }

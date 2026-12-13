@@ -4,7 +4,7 @@ namespace ThoughtTree.Client.Specs.Support;
 
 public sealed partial class Phone
 {
-    public async Task TapNoteUnderAsync(string title) => await this.NoteUnder(title).TapAsync();
+    public async Task TapNoteUnderAsync(string title) => await this.TapThenWaitForIdleAsync(this.NoteUnder(title));
 
     public async Task ShouldShowNoteUnderAsync(string title, string note) => await Assertions.Expect(this.NoteUnder(title)).ToHaveTextAsync(note);
 

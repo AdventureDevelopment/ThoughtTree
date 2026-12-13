@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    A spec host is a second WebAssembly app around the components of the app it hosts (HostedAppProject).
+    It brings its own framework files and start page, so those of the hosted app are left out.
+  -->
+  <Target Name="LeaveOutFrameworkOfTheHostedApp" AfterTargets="ResolveReferencedProjectsStaticWebAssets">
+    <ItemGroup>
+      <StaticWebAsset Remove="@(StaticWebAsset)" Condition="'%(SourceId)' == '$(HostedAppProject)' and ($([System.String]::Copy('%(RelativePath)').StartsWith('_framework/')) or $([System.String]::Copy('%(RelativePath)').StartsWith('index')))" />
+      <StaticWebAssetEndpoint Remove="@(StaticWebAssetEndpoint)" Condition="$([System.String]::Copy('%(AssetFile)').Contains('$(HostedAppProject)/obj/')) and ($([System.String]::Copy('%(Identity)').StartsWith('_framework/')) or $([System.String]::Copy('%(Identity)').StartsWith('index')))" />
+    </ItemGroup>
+  </Target>
+</Project>

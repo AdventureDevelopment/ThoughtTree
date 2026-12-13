@@ -2,6 +2,16 @@
   "version": 2,
   "dependencies": {
     "net11.0": {
+      "thoughttree.client.app": {
+        "type": "Project",
+        "dependencies": {
+          "ThoughtTree.Contracts": "[1.0.0, )",
+          "ThoughtTree.Domain": "[1.0.0, )"
+        }
+      },
+      "thoughttree.contracts": {
+        "type": "Project"
+      },
       "thoughttree.domain": {
         "type": "Project"
       }

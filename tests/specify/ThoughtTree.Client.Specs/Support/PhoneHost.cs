@@ -1,0 +1,35 @@
+using System.Globalization;
+using Microsoft.Playwright;
+
+namespace ThoughtTree.Client.Specs.Support;
+
+public sealed partial class Phone
+{
+    public static async Task<Phone> OpenWithTreeAsync(BrowserFixture browser, string tree) =>
+        await OpenAsync(browser, Devices.WidePhone, Locales.English, ColorScheme.Light, PageSettings.Default, tree);
+
+    public async Task LoadAsync(string tree) => await this.StartAgainWithAsync(tree);
+
+    public async Task ResetAsync() => await this.StartAgainWithAsync(null);
+
+    public async Task AdvanceTimeAsync(TimeSpan time) =>
+        await this.page.EvaluateAsync(OutlinePageScripts.AdvanceTime, time.TotalSeconds);
+
+    public async Task ShouldKeepTimeAsync(DateTimeOffset expected) =>
+        DateTimeOffset.Parse(await this.page.EvaluateAsync<string>(OutlinePageScripts.TimeNow), CultureInfo.InvariantCulture).ShouldBe(expected);
+
+    private async Task StartAgainWithAsync(string? tree)
+    {
+        await this.context.AddInitScriptAsync(OutlinePageScripts.LoadedStateOf(tree));
+        await this.page.ReloadAsync();
+        await this.WaitUntilStartedAsync();
+    }
+
+    private async Task TapThenWaitForIdleAsync(ILocator target)
+    {
+        await target.TapAsync();
+        await this.WaitForIdleAsync();
+    }
+
+    private async Task WaitForIdleAsync() => await this.page.EvaluateAsync(OutlinePageScripts.WhenIdle);
+}

@@ -22,9 +22,9 @@ public sealed partial class Phone
         await this.ShouldSelectAndFocusAsync(title);
     }
 
-    public async Task TapItemMenuAsync() => await this.page.GetByTestId(TestIds.ItemMenuButton).TapAsync();
+    public async Task TapItemMenuAsync() => await this.TapThenWaitForIdleAsync(this.page.GetByTestId(TestIds.ItemMenuButton));
 
-    public async Task ChooseInItemMenuAsync(string textKey) => await this.ItemMenuEntry(textKey).TapAsync();
+    public async Task ChooseInItemMenuAsync(string textKey) => await this.TapThenWaitForIdleAsync(this.ItemMenuEntry(textKey));
 
     public async Task FocusOnAsync(string title)
     {
@@ -34,7 +34,7 @@ public sealed partial class Phone
         await this.ShouldShowFocusOnAsync(title);
     }
 
-    public async Task TapFocusTitleAsync() => await this.page.GetByTestId(TestIds.FocusTitle).TapAsync();
+    public async Task TapFocusTitleAsync() => await this.TapThenWaitForIdleAsync(this.page.GetByTestId(TestIds.FocusTitle));
 
     public async Task ShouldStartTitleAndNoteAboveTheMarksOfTheBranchAsync()
     {

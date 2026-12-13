@@ -168,6 +168,15 @@
           "ThoughtTree.Domain": "[1.0.0, )"
         }
       },
+      "thoughttree.client.spechost": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.AspNetCore.Components.WebAssembly": "[11.0.0, )",
+          "ThoughtTree.Client": "[1.0.0, )",
+          "ThoughtTree.Client.App": "[1.0.0, )",
+          "ThoughtTree.Testing": "[1.0.0, )"
+        }
+      },
       "thoughttree.contracts": {
         "type": "Project"
       },
@@ -177,6 +186,7 @@
       "thoughttree.testing": {
         "type": "Project",
         "dependencies": {
+          "ThoughtTree.Client.App": "[1.0.0, )",
           "ThoughtTree.Domain": "[1.0.0, )"
         }
       },

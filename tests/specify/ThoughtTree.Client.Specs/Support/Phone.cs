@@ -21,11 +21,9 @@ public sealed partial class Phone
 
     private const int TabsUntilFocused = 20;
 
-    private const int LookUntilShown = 100;
+    private const int LookUntilShown = 300;
 
     private const string ToolsOfDebugBuilds = "/_framework/dotnet-browser-tools/";
-
-    private static readonly TimeSpan PauseBetweenLooks = TimeSpan.FromMilliseconds(50);
 
     private static readonly object OutlineIds = new
     {
@@ -67,7 +65,7 @@ public sealed partial class Phone
     public async Task SaveScreenshotWithRunningAnimationsAsync(string state, Look look) => await this.SaveScreenshotAsync(state, look, ScreenshotAnimations.Allow);
 
     public async Task TapAsync(string title) =>
-        await this.TitleLocator(title).TapAsync();
+        await this.TapThenWaitForIdleAsync(this.TitleLocator(title));
 
     public async Task EditAsync(string title)
     {
@@ -79,7 +77,7 @@ public sealed partial class Phone
 
     public async Task WaitUntilShownAsync(string outline) => await this.ShouldShowAsync(outline);
 
-    public async Task TapControlAsync(string textKey) => await this.Control(textKey).TapAsync();
+    public async Task TapControlAsync(string textKey) => await this.TapThenWaitForIdleAsync(this.Control(textKey));
 
     public async Task TabToControlAsync(string textKey)
     {
@@ -128,9 +126,17 @@ public sealed partial class Phone
         }
     }
 
-    public async Task TypeAsync(string text) => await this.page.Keyboard.TypeAsync(text);
+    public async Task TypeAsync(string text)
+    {
+        await this.page.Keyboard.TypeAsync(text);
+        await this.WaitForIdleAsync();
+    }
 
-    public async Task PressAsync(string key) => await this.page.Keyboard.PressAsync(key);
+    public async Task PressAsync(string key)
+    {
+        await this.page.Keyboard.PressAsync(key);
+        await this.WaitForIdleAsync();
+    }
 
     public async Task ShouldShowAsync(string expected) =>
         (await this.LookUntilAsync(this.ShownOutlineAsync, expected)).ShouldBe(expected);
@@ -224,15 +230,22 @@ public sealed partial class Phone
         this.errors.ShouldBeEmpty();
     }
 
-    private static async Task<Phone> OpenAsync(BrowserFixture browser, string device, string locale, ColorScheme colorScheme, PageSettings settings)
+    private static async Task<Phone> OpenAsync(BrowserFixture browser, string device, string locale, ColorScheme colorScheme, PageSettings settings, string? tree = null)
     {
         var context = await browser.NewContextAsync(device, locale, colorScheme);
         await context.AddInitScriptAsync(OutlinePageScripts.SetupOf(SubPixel, settings));
+        await context.AddInitScriptAsync(OutlinePageScripts.LoadedStateOf(tree));
         var phone = new Phone(context, await context.NewPageAsync(), CultureInfo.GetCultureInfo(locale));
         await phone.page.GotoAsync(browser.Address.ToString());
-        await phone.page.GetByTestId(TestIds.Outline).WaitForAsync();
-        await phone.page.EvaluateAsync(OutlinePageScripts.FontsLoaded);
+        await phone.WaitUntilStartedAsync();
         return phone;
+    }
+
+    private async Task WaitUntilStartedAsync()
+    {
+        await this.page.GetByTestId(TestIds.Outline).WaitForAsync();
+        await this.page.EvaluateAsync(OutlinePageScripts.FontsLoaded);
+        await this.WaitForIdleAsync();
     }
 
     private async Task SaveScreenshotAsync(string state, Look look, ScreenshotAnimations animations) =>
@@ -257,7 +270,7 @@ public sealed partial class Phone
         var seen = await look();
         for (var looks = 1; looks < LookUntilShown && !EqualityComparer<T>.Default.Equals(seen, wanted); looks++)
         {
-            await this.page.WaitForTimeoutAsync((float)PauseBetweenLooks.TotalMilliseconds);
+            await this.WaitForIdleAsync();
             seen = await look();
         }
 

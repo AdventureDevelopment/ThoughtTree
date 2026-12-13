@@ -8,19 +8,26 @@ using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Outline;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
-builder.RootComponents.Add<Root>("#app");
-builder.RootComponents.Add<HeadOutlet>("head::after");
-
-builder.Services.AddLocalization();
-builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<IIdGenerator, RandomIds>();
-builder.Services.AddSingleton(services => new TreeStart(
-    TutorialTexts.Tree(services.GetRequiredService<IStringLocalizer<TutorialTexts>>()),
-    OutlineTexts.InboxTitle(services.GetRequiredService<IStringLocalizer<OutlineTexts>>())));
-builder.Services.AddSingleton<OutlineScreen>();
-builder.Services.AddSingleton<BrowserPage>();
-builder.Services.AddSingleton<IBrowserPage>(services => services.GetRequiredService<BrowserPage>());
-builder.Services.AddSingleton<IBrowserHistory>(services => services.GetRequiredService<BrowserPage>());
-builder.Services.AddTransient<KeyboardFocus>();
-
+Program.AddServices(builder);
 await builder.Build().RunAsync().ConfigureAwait(false);
+
+public partial class Program
+{
+    public static void AddServices(WebAssemblyHostBuilder builder)
+    {
+        builder.RootComponents.Add<Root>("#app");
+        builder.RootComponents.Add<HeadOutlet>("head::after");
+
+        builder.Services.AddLocalization();
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddSingleton<IIdGenerator, RandomIds>();
+        builder.Services.AddSingleton(services => new TreeStart(
+            TutorialTexts.Tree(services.GetRequiredService<IStringLocalizer<TutorialTexts>>()),
+            OutlineTexts.InboxTitle(services.GetRequiredService<IStringLocalizer<OutlineTexts>>())));
+        builder.Services.AddSingleton<OutlineScreen>();
+        builder.Services.AddSingleton<BrowserPage>();
+        builder.Services.AddSingleton<IBrowserPage>(services => services.GetRequiredService<BrowserPage>());
+        builder.Services.AddSingleton<IBrowserHistory>(services => services.GetRequiredService<BrowserPage>());
+        builder.Services.AddTransient<KeyboardFocus>();
+    }
+}

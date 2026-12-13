@@ -9,7 +9,7 @@ public sealed partial class Phone
     private const string AriaExpanded = "aria-expanded";
     private const double WholePixel = 1;
 
-    public async Task TapArrowOfAsync(string title) => await this.OwnNode(title).GetByTestId(TestIds.MarkArrow).TapAsync();
+    public async Task TapArrowOfAsync(string title) => await this.TapThenWaitForIdleAsync(this.OwnNode(title).GetByTestId(TestIds.MarkArrow));
 
     public async Task TapThroughAsync(string title) => await this.TitleLocator(title).TapAsync(new() { Force = true });
 

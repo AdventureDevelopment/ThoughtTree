@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using ThoughtTree.Client.SpecHost;
 
 namespace ThoughtTree.Client.Specs.Support;
 
@@ -8,6 +9,8 @@ internal static class OutlinePageScripts
     private const string ScriptExtension = ".js";
 
     private const string Namespace = "window.outlinePage";
+
+    private static readonly JsonSerializerOptions WebNames = new(JsonSerializerDefaults.Web);
 
     public static string ShownLines { get; } = Call(nameof(ShownLines));
 
@@ -87,12 +90,27 @@ internal static class OutlinePageScripts
 
     public static string MarkColours { get; } = Call(nameof(MarkColours));
 
+    public static string WhenIdle { get; } = Call(nameof(WhenIdle));
+
+    public static string AdvanceTime { get; } = Call(nameof(AdvanceTime));
+
+    public static string TimeNow { get; } = Call(nameof(TimeNow));
+
     public static string SetupOf(double subPixel, PageSettings settings)
     {
-        var pageSettings = JsonSerializer.Serialize(new { subPixel, rootStyles = settings.RootStyles, rootTokens = settings.RootTokens });
+        var pageSettings = JsonSerializer.Serialize(new
+        {
+            subPixel,
+            rootStyles = settings.RootStyles,
+            rootTokens = settings.RootTokens,
+            stillTokens = Tokens.Motion,
+            specHost = typeof(SpecHooks).Assembly.GetName().Name,
+        });
         var calls = typeof(OutlinePageScripts).GetProperties(BindingFlags.Public | BindingFlags.Static).Select(script => JavaScriptName(script.Name));
         return $"const pageSettings = {pageSettings};\n{string.Join('\n', ScriptFiles())}\n{Namespace} = {{ {string.Join(", ", calls)} }};";
     }
+
+    public static string LoadedStateOf(string? tree) => $"window.specHostState = {JsonSerializer.Serialize(new LoadedState(tree), WebNames)};";
 
     private static string Call(string name) => $"(...values) => {Namespace}.{JavaScriptName(name)}(...values)";
 

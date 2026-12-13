@@ -25,3 +25,4 @@ tests/specify/ThoughtTree.Client.Specs/Support/StaticSiteHost.cs
 tests/specify/ThoughtTree.Client.Specs/Support/BrowserFixture.cs
 eng/fonts/subset_font.py
 eng/measure/
+tests/support/ThoughtTree.Client.SpecHost/HostedApp.targets
