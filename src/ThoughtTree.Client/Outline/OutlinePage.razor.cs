@@ -73,7 +73,7 @@ public sealed partial class OutlinePage : IDisposable
         }
     }
 
-    private static void Act(Action action) => action();
+    private static void RunAndRender(Action action) => action();
 
     private async Task FocusSelected()
     {

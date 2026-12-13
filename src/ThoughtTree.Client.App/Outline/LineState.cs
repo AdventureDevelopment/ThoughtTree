@@ -43,12 +43,12 @@ internal abstract record LineState : ScreenState
             return this;
         }
 
-        if (this.PlaceAfter(OutlineCommands.Outdented, context) is not null)
+        if (this.PlaceAfter(OutlineCommands.Outdented, context) is { } place)
         {
-            return this.Outdent(context);
+            return this.MovedTo(place, context);
         }
 
-        return this.Edited.SavedItem is null ? this.EndEmptyNewLine(context) : this;
+        return this.Edited.IsEmptyNewLine() ? this.EndEmptyNewLine(context) : this;
     }
 
     public override ScreenState Enter(ScreenContext context)
@@ -98,13 +98,7 @@ internal abstract record LineState : ScreenState
 
     protected ScreenState Move(Place.Move move, ScreenContext context)
     {
-        if (this.PlaceAfter(move, context) is not { } place)
-        {
-            return this;
-        }
-
-        context.Navigator.Reveal(place);
-        return this with { Edited = this.Edited.MovedTo(place, context.Tree) };
+        return this.PlaceAfter(move, context) is { } place ? this.MovedTo(place, context) : this;
     }
 
     private (LineState Line, ItemId? Saved) Save(ScreenContext context)
@@ -112,6 +106,12 @@ internal abstract record LineState : ScreenState
         var created = this.Edited.CreatedItem;
         var saved = this.Edited.Save(context.Tree);
         return (created is { } item ? this.WithCreated(item) : this, saved);
+    }
+
+    private LineState MovedTo(Place place, ScreenContext context)
+    {
+        context.Navigator.Reveal(place);
+        return this with { Edited = this.Edited.MovedTo(place, context.Tree) };
     }
 
     private LineState Drafted(TitleText draft) => this with { Edited = this.Edited with { Draft = draft } };

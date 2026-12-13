@@ -8,5 +8,7 @@ public readonly record struct NodeKey(string Value)
 
     internal static NodeKey Of(ItemId item) => new(item.Value);
 
+    internal static NodeKey OfMovedLine(ItemId item, int moves) => new($"{Of(item)}/{moves}");
+
     internal ItemId ToItem() => new(this.Value);
 }

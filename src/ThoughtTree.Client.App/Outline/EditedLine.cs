@@ -15,9 +15,7 @@ internal abstract record EditedLine
 
     public TitleText Draft { get; init; }
 
-    public int Moves { get; init; }
-
-    public NodeKey Key => new($"{NodeKey.Of(this.Item)}/{this.Moves}");
+    public NodeKey Key => NodeKey.OfMovedLine(this.Item, this.Moves);
 
     public ItemId? SavedItem => this.CreatedItem ?? this.ExistingItem;
 
@@ -26,6 +24,12 @@ internal abstract record EditedLine
     public abstract ItemId? ExistingItem { get; }
 
     public abstract Place? NewPlace { get; }
+
+    private int Moves { get; init; }
+
+    public ItemId? ItemAt(NodeKey node) => this.Key == node ? this.Item : null;
+
+    public abstract bool IsEmptyNewLine();
 
     public abstract Place PlaceIn(Tree tree);
 
@@ -55,6 +59,8 @@ internal sealed record NewLine : EditedLine
     public override ItemId? ExistingItem => null;
 
     public override Place? NewPlace => this.Place;
+
+    public override bool IsEmptyNewLine() => this.Draft.IsEmpty();
 
     public override Place PlaceIn(Tree tree) => this.Place;
 
@@ -92,6 +98,8 @@ internal sealed record ExistingLine : EditedLine
     public override ItemId? ExistingItem => this.Item;
 
     public override Place? NewPlace => null;
+
+    public override bool IsEmptyNewLine() => false;
 
     public override Place PlaceIn(Tree tree) => Place.Of(tree, this.Item);
 

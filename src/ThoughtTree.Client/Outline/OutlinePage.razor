@@ -6,7 +6,7 @@
     @switch (this.Screen.Focus)
     {
         case { } focused:
-            <FocusPage View="focused" OnAction="Act" OnFocusSelected="this.FocusSelected" OnBack="this.GoBack" />
+            <FocusPage View="focused" OnAction="RunAndRender" OnFocusSelected="this.FocusSelected" OnBack="this.GoBack" />
             break;
         case null:
             <header class="top-bar">
@@ -15,7 +15,7 @@
             <ul class="outline" role="tree" data-testid="@TestIds.Outline" aria-label="@this.Texts[OutlineTexts.Outline]" @ref="this.outline">
                 @foreach (var node in this.Screen.Nodes)
                 {
-                    <OutlineLine @key="node.Key" Node="node" Level="1" OnAction="Act" OnFocusSelected="this.FocusSelected" />
+                    <OutlineLine @key="node.Key" Node="node" Level="1" OnAction="RunAndRender" OnFocusSelected="this.FocusSelected" />
                 }
             </ul>
             break;
@@ -51,7 +51,7 @@
             </div>
             break;
         case ScreenMode.Editing:
-            <EditingToolbar Place="ToolbarPlace.Outline" OnAction="Act" />
+            <EditingToolbar Place="ToolbarPlace.Outline" OnAction="RunAndRender" />
             break;
         case ScreenMode.Writing:
         case ScreenMode.Capturing:
@@ -61,7 +61,7 @@
     @switch (this.Screen.Capture)
     {
         case { } capture:
-            <CaptureSheet View="capture" OnAction="Act" />
+            <CaptureSheet View="capture" OnAction="RunAndRender" />
             break;
         case null:
             break;

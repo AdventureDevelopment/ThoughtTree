@@ -59,7 +59,16 @@ public sealed record Tree
 
     internal ImmutableList<Anomaly> Reports { get; }
 
-    public IReadOnlyList<ItemId> ChildrenOf(ItemId? parent) => this.LiveChildrenInboxLast(parent);
+    public IReadOnlyList<ItemId> ChildrenOf(ItemId? parent)
+    {
+        var children = this.SiblingsFrom(this.FirstOf(parent)).Where(child => IsLive(this.Items[child])).ToList();
+        if (parent is null && this.InboxAtTopLevel() is { } inbox && children.Remove(inbox))
+        {
+            children.Add(inbox);
+        }
+
+        return children;
+    }
 
     public bool IsInbox(ItemId item) => item == this.Inbox;
 
@@ -106,7 +115,7 @@ public sealed record Tree
 
     internal ItemId? AboveInboxLast(ItemId item)
     {
-        var siblings = this.LiveChildrenInboxLast(this.ParentOf(item));
+        var siblings = this.ChildrenOf(this.ParentOf(item)).ToList();
         var index = siblings.IndexOf(item);
         return index > 0 ? siblings[index - 1] : null;
     }
@@ -118,17 +127,6 @@ public sealed record Tree
         Lifecycle.Live => true,
         Lifecycle.Archived => false,
     };
-
-    private List<ItemId> LiveChildrenInboxLast(ItemId? parent)
-    {
-        var children = this.SiblingsFrom(this.FirstOf(parent)).Where(child => IsLive(this.Items[child])).ToList();
-        if (parent is null && this.InboxAtTopLevel() is { } inbox && children.Remove(inbox))
-        {
-            children.Add(inbox);
-        }
-
-        return children;
-    }
 
     private bool IsNotInbox(ItemId item) => !this.IsInbox(item);
 

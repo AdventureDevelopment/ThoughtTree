@@ -34,9 +34,9 @@ internal abstract record ScreenState
 
     public NodeKey? KeyboardNode => this.Line?.Key ?? (this.Selected is { } item ? NodeKey.Of(item) : null);
 
-    public bool Edits(NodeKey node) => this.Line is { } line && line.Key == node;
+    public bool Edits(NodeKey node) => this.Line?.ItemAt(node) is not null;
 
-    public ItemId ItemOf(NodeKey node) => this.Line is { } line && line.Key == node ? line.Item : node.ToItem();
+    public ItemId ItemOf(NodeKey node) => this.Line?.ItemAt(node) ?? node.ToItem();
 
     public abstract Browsing End(ScreenContext context);
 

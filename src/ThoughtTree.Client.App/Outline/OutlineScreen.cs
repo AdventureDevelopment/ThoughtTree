@@ -223,8 +223,6 @@ public sealed class OutlineScreen
                 this.state = this.state.End(this.context);
                 this.focus.Open(item.Id, ScrollOffset.Top);
                 break;
-            case 0:
-                break;
             case { } count:
                 this.LeavePages(count);
                 break;
