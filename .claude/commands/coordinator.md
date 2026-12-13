@@ -52,7 +52,8 @@ start one worker on the review's branch that carries out the review there: it re
 as done or says why not; same rules as any worker. The review's pull request holds all of it; add no item "Act on the
 review" to docs/plan/next-work.md (owner, 2026-12-06). Then tell me in a few short lines what was done, what the review found and what is next, and
 ask before starting the next item. Short lists, no wide tables (I read
-on a phone). Open no other pull request unless I ask.
+on a phone). Open no other pull request unless I ask. While a feature's pull request waits for my review, open no other pull request into `main`;
+hold it until the feature merges, so the feature's branch needs no update from `main` (owner, 2026-12-13).
 
 At the end of each coordinator session, list what was learned in it (what went wrong, what a review missed, what
 worked) and ask me which of it becomes a rule (AGENTS.md or an ADR), a check (architecture rule, analyzer or
