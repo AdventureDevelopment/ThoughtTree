@@ -25,6 +25,10 @@ scope filled in:
 - Emphasis: clean code (naming, size and responsibility, duplication, dead code, terms of the glossary, ADR-063); names
   of tests and specifications and their rules (AGENTS.md section 4a, ADR-054, ADR-035); refactoring opportunities
   ordered by value and risk; other ideas that make the code easier to maintain.
+- Step 3, rules (owner, 2026-12-13): read AGENTS.md whole against the work in scope and ask of each rule whether it
+  helped, slowed the work without catching anything, repeats another rule or a check, or no longer fits the stage of
+  the product. Propose removing, merging or shortening rules, and lighter owner steps, as cards; a proposed new rule
+  or check names a rule it replaces where it can. Report this as its own section after the line findings.
 - Check each scenario's class against its When step (AGENTS.md section 4a); no check can read what a step means.
 - Form your own findings first. Only then read the earlier files in `docs/reviews/` and mark each repeat as
   "known (file, finding id)" instead of writing it again. For each known kind, propose the check (architecture rule,
