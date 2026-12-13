@@ -1,9 +1,10 @@
 # Coordinator handover, 2026-12-13 (second)
 
-TL;DR: #72 (queue order) waits for the owner's merge. "Dragging" is designed and decided but has no spec or code yet: its worker was stopped by the owner after the go; a new worker continues on `claude/dragging`. No worker runs.
+TL;DR: #73 (preview skip) and then #72 (queue order) wait for the owner's merge. "Dragging" is designed and decided but has no spec or code yet: its worker was stopped by the owner after the go; a new worker continues on `claude/dragging`. No worker runs.
 
 ## Open now
 
+- **#73** `claude/skip-docs-preview`, build only: a pull request whose files all lie in `eng/preview-skip-paths.txt` builds and deploys no preview (owner, 2026-12-13). Merge it first; then #72 takes in main, and its preview build should skip: the live test. Open for the owner: amend ADR-047 ("a preview address per pull request")?
 - **#72** `claude/inbox-arrows`, docs only, no preview: reorders the queue by the owner's decision of 2026-12-13 (Dragging, Markdown, Sketch the path from capture to details, Focus as a document, Buttons for a selected line, Slice 2). Merge it before the next feature's pull request opens (rule of #69).
 - **Dragging**, branch `claude/dragging` (head a5b1f3a, all pushed, no PR): design note `docs/design/2026-12-13-dragging.md` with the design reviewer's changes and all owner decisions; sketch `docs/ux/sketches/dragging.html`, shown at https://claude.ai/artifact/VpAij9wjs85y84dtFdTSwG (version 2). The owner said go on 2026-12-13; the worker was stopped before any spec or code was pushed. A new worker: read the note, merge origin/main, then spec first and code as the note says; queue changes at the end (remove "Dragging", add "Dragging: sort mode", note that Undo adds Undo to the drop message and that Move to… is the accessible alternative not yet built); #72 already lifts its wait on "Buttons for a selected line".
 
