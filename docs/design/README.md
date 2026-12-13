@@ -19,6 +19,7 @@ Skipped for a change to docs only, to the harness or CI only, a fix without new 
 # Design note: <feature>
 
 - Queue entry and sources: <entry title>; D-n; ADR-0xx
+- UX decisions: <each D-n of the feature with its status in `docs/ux-concept.md`: current, revised by D-m, superseded by D-m, or stale (names what a later decision replaced)>
 - Behaviour: <one or two lines: what the user sees>
 - Types that change: <type>: <responsibility it gains>; <lines now / limit>
 - New types: <type>: <one-line purpose>
@@ -36,6 +37,7 @@ Skipped for a change to docs only, to the harness or CI only, a fix without new 
 
 - A new event type or stored format is irreversible once released: name each one, and each becomes an owner card (ADR-097).
 - "Types that change" covers the spec helpers too (`Support/` of a spec project, `tests/support`).
+- "UX decisions" lists every D-n of the feature's rows in `docs/ux-concept.md`, not only those the queue entry names; this keeps the concept current between full traces (card D of `docs/reviews/2026-12-12-ux-concept-trace.md`, owner, 2026-12-12).
 - Measure the cheap signs first (1 to 3 and 7, with the measuring script of AGENTS.md section 6); measure the others by reading the code.
 
 ## Warning signs
