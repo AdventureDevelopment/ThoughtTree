@@ -192,11 +192,11 @@ public sealed class OutlineScreen : IDragTarget
 
     public void Cancel() => this.state = this.state.Cancel(this.context);
 
-    public void Lift(NodeKey row) => this.state = this.state.Lift(row.ToItem(), this.context);
+    public void Lift(NodeKey row) => this.state = this.state.Lift(this.state.ItemOf(row), this.context);
 
     public void Hover(DragPosition position) => this.state = this.state.Hover(position, this.context);
 
-    public void Rest(NodeKey row) => this.state = this.state.Rest(row.ToItem(), this.context);
+    public void Rest(NodeKey row) => this.state = this.state.Rest(this.state.ItemOf(row), this.context);
 
     public void Drop() => this.state = this.state.Drop(this.context);
 

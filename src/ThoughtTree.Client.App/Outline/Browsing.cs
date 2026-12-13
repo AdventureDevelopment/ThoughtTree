@@ -36,7 +36,7 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
 
     public override ScreenState Lift(ItemId item, ScreenContext context)
     {
-        if (context.Tree.Tree.IsInbox(item) || context.Root is not null)
+        if (!OutlineCommands.CanMove(context.Tree.Tree, item) || context.IsOnFocusPage())
         {
             return this;
         }

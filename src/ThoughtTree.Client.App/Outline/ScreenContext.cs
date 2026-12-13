@@ -22,5 +22,7 @@ internal sealed class ScreenContext
 
     public ItemId? Root => this.Focus.Current?.Item;
 
+    public bool IsOnFocusPage() => this.Root is not null;
+
     public void Show(ScreenMessage? message) => this.Message = message;
 }
