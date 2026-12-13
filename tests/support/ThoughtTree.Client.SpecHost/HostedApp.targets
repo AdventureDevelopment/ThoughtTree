@@ -3,10 +3,15 @@
     A spec host is a second WebAssembly app around the components of the app it hosts (HostedAppProject).
     It brings its own framework files and start page, so those of the hosted app are left out.
   -->
+  <PropertyGroup>
+    <HostedAppStartPageAsset>^index(#\[\.\{fingerprint(=\w+)?\}\]\?)?\.html(\.gz|\.br)?$</HostedAppStartPageAsset>
+    <HostedAppStartPageEndpoint>^index(\.\w+)?\.html(\.gz|\.br)?$</HostedAppStartPageEndpoint>
+  </PropertyGroup>
+
   <Target Name="LeaveOutFrameworkOfTheHostedApp" AfterTargets="ResolveReferencedProjectsStaticWebAssets">
     <ItemGroup>
-      <StaticWebAsset Remove="@(StaticWebAsset)" Condition="'%(SourceId)' == '$(HostedAppProject)' and ($([System.String]::Copy('%(RelativePath)').StartsWith('_framework/')) or $([System.String]::Copy('%(RelativePath)').StartsWith('index')))" />
-      <StaticWebAssetEndpoint Remove="@(StaticWebAssetEndpoint)" Condition="$([System.String]::Copy('%(AssetFile)').Contains('$(HostedAppProject)/obj/')) and ($([System.String]::Copy('%(Identity)').StartsWith('_framework/')) or $([System.String]::Copy('%(Identity)').StartsWith('index')))" />
+      <StaticWebAsset Remove="@(StaticWebAsset)" Condition="'%(SourceId)' == '$(HostedAppProject)' and ($([System.String]::Copy('%(RelativePath)').StartsWith('_framework/')) or $([System.Text.RegularExpressions.Regex]::IsMatch('%(RelativePath)', '$(HostedAppStartPageAsset)')))" />
+      <StaticWebAssetEndpoint Remove="@(StaticWebAssetEndpoint)" Condition="$([System.String]::Copy('%(AssetFile)').Replace('\', '/').Contains('$(HostedAppProject)/obj/')) and ($([System.String]::Copy('%(Identity)').StartsWith('_framework/')) or $([System.Text.RegularExpressions.Regex]::IsMatch('%(Identity)', '$(HostedAppStartPageEndpoint)')))" />
     </ItemGroup>
   </Target>
 </Project>
