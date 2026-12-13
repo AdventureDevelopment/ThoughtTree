@@ -32,6 +32,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Size of partial types** · `task` (owner, 2026-12-12; card D of the design baseline, D7): `SizeRules` counts a
   partial type whole and covers the spec helpers; `Phone` is split (D7) or listed in `eng/size-limits.txt` with a
   review; `eng/measure/measure_types.py` counts partial types whole.
+- **Load spec trees instead of typing them** · `task` (measurement of the spec host pull request, 2026-12-13: typing long
+  titles takes about 109 s in four UI spec classes): Given steps get their tree through the spec host's load; step texts
+  stay unchanged.
 - **The full editing toolbar on small phones** · `decision` · blocks: "Undo", "Notes: `##` moves the rest into the note" (owner, 2026-12-06; D-200): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
