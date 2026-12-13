@@ -32,7 +32,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Size of partial types** · `task` (owner, 2026-12-12; card D of the design baseline, D7): `SizeRules` counts a
   partial type whole and covers the spec helpers; `Phone` is split (D7) or listed in `eng/size-limits.txt` with a
   review; `eng/measure/measure_types.py` counts partial types whole.
-- **Bring the Domain in line with ADR-091** · `decision` · blocks: "Archive sketches" (four cards of the design review in `docs/design/2026-12-12-adr-091-domain.md`; found when ADR-091 was accepted, 2026-11-29; before slice 2,
+- **Bring the Domain in line with ADR-091** · `task` (design note `docs/design/2026-12-12-adr-091-domain.md`, owner decisions 2026-12-13; found when ADR-091 was accepted, 2026-11-29; before slice 2,
   card B of the feature-list review): new specs first
   (`tests/specify`; changing existing ones needs the owner's approval, ADR-035), then `item.lifecycle-changed` and
   `tree.lifecycle-changed` in place of `item.deleted` and `item.restored`, and hiding below an archived ancestor; the
