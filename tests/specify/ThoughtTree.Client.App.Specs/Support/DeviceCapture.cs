@@ -18,20 +18,10 @@ public sealed partial class Device
 
     public Device CloseCapture() => this.Do(this.screen.CloseCapture);
 
-    public Device GoBackFromTheSheet() => this.ArriveAt(HistoryEntry.Page);
-
-    public Device GoForwardToTheSheet() => this.ArriveAt(HistoryEntry.Sheet);
-
     public Device LeaveTheCaptureLine()
     {
         var field = AllNodes(this.CaptureLines()).Single(node => node.State == NodeState.Editing).Key;
         this.screen.Leave(field);
-        return this;
-    }
-
-    private Device ArriveAt(HistoryEntry entry)
-    {
-        this.screen.Arrive(this.CurrentPage, entry);
         return this;
     }
 

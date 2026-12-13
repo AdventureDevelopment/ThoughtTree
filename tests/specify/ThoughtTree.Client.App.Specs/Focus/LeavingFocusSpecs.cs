@@ -31,14 +31,14 @@ public sealed class LeavingFocusSpecs
     }
 
     [Scenario]
-    public void D_87_Going_back_from_Focus_while_capturing_closes_the_sheet_and_keeps_the_typed_text()
+    public void D_87_Leaving_a_Focus_page_while_capturing_closes_the_sheet_and_keeps_the_typed_text()
     {
         var device = new Device();
 
         "Given Focus on 'Reading' and the capture sheet with 'Call Anna' typed"
             .x(() => device.Write("Reading").Focus("Reading").Capture().Type("Call Anna"));
 
-        "When the user goes back"
+        "When the page changes while the sheet is open"
             .x(() => device.GoBack());
 
         "Then the sheet is closed"

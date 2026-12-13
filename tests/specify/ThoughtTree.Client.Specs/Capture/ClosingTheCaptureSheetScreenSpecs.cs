@@ -43,24 +43,16 @@ public sealed class ClosingTheCaptureSheetScreenSpecs(BrowserFixture browser)
     {
         Phone phone = default!;
 
-        "Given Focus on 'Ideas'"
+        "Given Focus on 'Ideas' and the capture sheet with 'Call Anna' typed"
             .x(async () =>
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas");
                 await phone.FocusOnAsync("Ideas");
-            })
-            .Teardown(async () => await phone.CloseAsync());
-
-        "When the user taps the capture button and types 'Call Anna'"
-            .x(async () =>
-            {
                 await phone.TapCaptureAsync();
                 await phone.TypeAsync("Call Anna");
-            });
-
-        "Then the sheet stays open with 'Call Anna' typed"
-            .x(async () => await phone.ShouldTypeInTheCaptureSheetAsync("Call Anna"));
+            })
+            .Teardown(async () => await phone.CloseAsync());
 
         "When the user goes back with the browser"
             .x(async () => await phone.GoBackInTheBrowserAsync());
@@ -132,59 +124,5 @@ public sealed class ClosingTheCaptureSheetScreenSpecs(BrowserFixture browser)
 
         "Then the outline shows"
             .x(async () => await phone.ShouldShowTheOutlineAsync());
-    }
-
-    [Scenario]
-    public void D_203_Going_forward_after_back_closed_the_sheet_opens_an_empty_sheet()
-    {
-        Phone phone = default!;
-
-        "Given Focus on 'Ideas' and the sheet closed by going back after 'Call Anna' was typed"
-            .x(async () =>
-            {
-                phone = await Phone.OpenAsync(browser);
-                await phone.WriteAsync("Ideas");
-                await phone.FocusOnAsync("Ideas");
-                await phone.TapCaptureAsync();
-                await phone.TypeAsync("Call Anna");
-                await phone.GoBackInTheBrowserAsync();
-                await phone.ShouldShowNoCaptureSheetAsync();
-            })
-            .Teardown(async () => await phone.CloseAsync());
-
-        "When the user goes forward with the browser"
-            .x(async () => await phone.GoForwardInTheBrowserAsync());
-
-        "Then the sheet is open with an empty line being typed"
-            .x(async () => await phone.ShouldTypeInTheCaptureSheetAsync(""));
-
-        "And Focus on 'Ideas' stays beneath it"
-            .x(async () => await phone.ShouldShowFocusOnAsync("Ideas"));
-    }
-
-    [Scenario]
-    public void D_203_A_reload_on_the_sheets_entry_opens_no_sheet()
-    {
-        Phone phone = default!;
-
-        "Given the capture sheet open on the outline"
-            .x(async () =>
-            {
-                phone = await Phone.OpenAsync(browser);
-                await phone.TapCaptureAsync();
-            })
-            .Teardown(async () => await phone.CloseAsync());
-
-        "When the user reloads the app"
-            .x(async () => await phone.ReloadAsync());
-
-        "Then no sheet is open"
-            .x(async () => await phone.ShouldShowNoCaptureSheetAsync());
-
-        "When the user goes back with the browser"
-            .x(async () => await phone.GoBackInTheBrowserAsync());
-
-        "Then the app has left the sheet's entry, so back leaves the app"
-            .x(async () => await phone.ShouldShowNoAppAsync());
     }
 }

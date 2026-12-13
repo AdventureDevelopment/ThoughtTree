@@ -33,8 +33,6 @@ public sealed partial class Device
 
     public ScreenMode Mode => this.screen.Mode;
 
-    private NodeKey? CurrentPage => this.history.Count > 0 ? this.history.Peek() : null;
-
     public Device OpenItemMenu() => this.Do(this.screen.OpenItemMenu);
 
     public Device CloseItemMenu() => this.Do(this.screen.CloseItemMenu);
@@ -51,13 +49,6 @@ public sealed partial class Device
             this.history.Push(page.Key);
         }
 
-        return this;
-    }
-
-    public Device GoBack()
-    {
-        this.history.Pop();
-        this.screen.Arrive(this.CurrentPage, HistoryEntry.Page);
         return this;
     }
 

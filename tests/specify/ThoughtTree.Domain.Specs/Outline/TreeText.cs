@@ -22,7 +22,7 @@ internal static class TreeText
         {
             foreach (var id in ids)
             {
-                var item = tree.Find(id)!;
+                var item = tree.Get(id);
                 lines.Add($"{depth} {id} parent={item.Parent?.ToString() ?? "-"} '{item.Title}' '{item.Note}'");
                 Walk(tree.ChildrenOf(id), depth + 1);
             }
