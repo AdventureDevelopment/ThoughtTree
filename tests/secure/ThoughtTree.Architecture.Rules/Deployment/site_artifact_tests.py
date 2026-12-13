@@ -474,10 +474,8 @@ class RunOnMain(Base):
 
 
 class PreviewTarget(Base):
-    SITE = {"artifacts": [{"name": "site-sha256-" + "b" * 64, "id": 1}]}
-
-    def target(self, run, pull, artifacts=SITE):
-        answers = {"/actions/runs/7": run, "/pulls/12": pull, "/actions/runs/7/artifacts": artifacts}
+    def target(self, run, pull):
+        answers = {"/actions/runs/7": run, "/pulls/12": pull}
         self.install(FakeGitHub(answers))
         out = io.StringIO()
         args = type("Args", (), dict(run_id="7"))
@@ -509,13 +507,6 @@ class PreviewTarget(Base):
         for prs in ([], [{"number": 12}, {"number": 13}], [{"number": "12"}]):
             with self.subTest(prs=prs):
                 self.assertEqual(self.target(self.preview_run(pull_requests=prs), self.open_pull())["skip"], "true")
-
-    def test_a_run_that_uploaded_no_site_is_skipped(self):
-        for artifacts in ({"artifacts": []}, {"artifacts": [{"name": "other", "id": 1}]},
-                          {"artifacts": [{"name": "site-sha256-" + "b" * 64, "id": 1, "expired": True}]}):
-            with self.subTest(artifacts=artifacts):
-                self.assertEqual(self.target(self.preview_run(), self.open_pull(), artifacts), {"skip": "true"})
-        self.assertIn("built no preview", self.stderr.getvalue())
 
     def test_a_fork_build_run_is_rejected(self):
         with self.assertRaises(SystemExit):

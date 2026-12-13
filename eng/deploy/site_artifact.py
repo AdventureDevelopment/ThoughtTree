@@ -21,9 +21,7 @@ Run with `python3 -I` (isolated: no current directory or environment on the modu
   preview-target --run-id N
       For a successful preview-build run of this repository: the one open pull request it built, if the run built
       the pull request's current head. Prints pull_request=<number> and skip=false, or skip=true when the pull
-      request moved on or closed (a newer run follows), or when the run uploaded no site artifact (the pull request
-      changes nothing that reaches a preview, eng/deploy/preview_source.py). The number comes from the API, never
-      from the artifact.
+      request moved on or closed (a newer run follows). The number comes from the API, never from the artifact.
 
   pull-request-state N
       Prints open or closed.
@@ -166,17 +164,13 @@ def _safe_entries(archive):
     return infos
 
 
-def _site_artifacts(run_id):
-    artifacts = _api(f"/actions/runs/{run_id}/artifacts?per_page=100").get("artifacts", [])
-    return [a for a in artifacts if ARTIFACT_NAME.match(a.get("name", "")) and not a.get("expired")]
-
-
 def fetch(args):
     run_id = _run_id(args.run_id)
     if args.same_run and (run_id != os.environ.get("GITHUB_RUN_ID") or not args.expect_sha256):
         fail("--same-run needs --run-id equal to GITHUB_RUN_ID and --expect-sha256 from the job that built the site")
     run = _check_run(run_id, args.workflow, args.event, args.branch, same_run=args.same_run)
-    sites = _site_artifacts(run_id)
+    artifacts = _api(f"/actions/runs/{run_id}/artifacts?per_page=100").get("artifacts", [])
+    sites = [a for a in artifacts if ARTIFACT_NAME.match(a.get("name", "")) and not a.get("expired")]
     if len(sites) != 1:
         fail(f"run {run_id}: expected exactly one unexpired artifact named site-sha256-<hex>, found {len(sites)} "
              "(artifacts are kept for the retention period stated in infra/README.md)")
@@ -241,10 +235,6 @@ def fetch(args):
 def preview_target(args):
     run_id = _run_id(args.run_id)
     run = _check_run(run_id, ".github/workflows/preview-build.yml", "pull_request", None)
-    if not _site_artifacts(run_id):
-        print(f"::notice::run {run_id} built no preview (the pull request changes nothing that reaches one)", file=sys.stderr)
-        print("skip=true")
-        return
     numbers = [p.get("number") for p in run.get("pull_requests") or []]
     if len(numbers) != 1 or not isinstance(numbers[0], int):
         print(f"::notice::run {run_id} belongs to {len(numbers)} pull requests of this repository; no preview", file=sys.stderr)

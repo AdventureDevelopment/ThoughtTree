@@ -8,7 +8,7 @@
 
 ## How to test the preview
 
-<!-- Short steps the owner follows on a phone in this pull request's preview: what to open, what to do, what to see. The index of previews on the preview site's main address shows this section as plain text. Write "No preview" if there is nothing to try; a pull request that changes only paths of eng/preview-skip-paths.txt gets none. -->
+<!-- Short steps the owner follows on a phone in this pull request's preview: what to open, what to do, what to see. The index of previews on the preview site's main address shows this section as plain text. Write "No preview" if there is nothing to try. -->
 
 ## Kind of change
 
