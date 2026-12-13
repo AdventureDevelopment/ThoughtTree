@@ -208,13 +208,13 @@ What helped here: D1's design note made the state type and its impossible states
 - (b) A note only when the item adds a type, a stored or synced state, an event, or crosses signs 1 to 3; otherwise one line in the pull request. Fewer steps for small items; risk: a design drift in a small item is found only by the clean-code review.
 - (c) No separate design reviewer: the worker writes the note, and the clean-code review checks the drift afterwards. Fastest; risk: a wrong design is built before anyone else reads it.
 - Needs an ADR-097 amendment (owner's).
-- **Decided by the owner, 2026-12-13: (b).** Drafted as ADR-098 (Proposed, amends ADR-097); `docs/design/README.md`, AGENTS.md section 4 and `.claude/commands/coordinator.md` follow it and name it.
+- **Decided by the owner, 2026-12-13: (b).** Drafted as ADR-098 (amends ADR-097), accepted by the owner 2026-12-13; `docs/design/README.md`, AGENTS.md section 4 and `.claude/commands/coordinator.md` follow it and name it.
 
 **Card R2: approving changes to specs on `main` (ADR-035)**
 - (a) As now: the owner approves each protected change in the worker's session before it is made. Safest; the approvals in #68 filled a paragraph of its design note.
 - (b) The owner's review of the pull request is the approval for spec changes that its description lists; the agent stops asking in the session. The reference model, `tests/data/**` and `*.verified.*` stay as now. Less administration; risk: a change the description does not list slips through unless the reviewer reads the diff.
 - Needs an ADR-035 amendment (owner's).
-- **Decided by the owner, 2026-12-13: (b),** with the pull request description listing each spec on `main` that changed and how; the reference model, stored data and snapshots stay as they are. Drafted as ADR-099 (Proposed, amends ADR-035); AGENTS.md section 3, `docs/architecture.md` section 8, `.claude/commands/coordinator.md` and the pull request template (section "Specs on main that changed") follow it.
+- **Decided by the owner, 2026-12-13: (b),** with the pull request description listing each spec on `main` that changed and how; the reference model, stored data and snapshots stay as they are. Drafted as ADR-099 (amends ADR-035), accepted by the owner 2026-12-13; AGENTS.md section 3, `docs/architecture.md` section 8, `.claude/commands/coordinator.md` and the pull request template (section "Specs on main that changed") follow it.
 
 **Card R3: rules that a check already enforces (AGENTS.md section 4b)**
 - (a) As now: each rule spelled out in full next to its check (the state rule is 15 sentences).

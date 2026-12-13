@@ -4,10 +4,12 @@ id: ADR-035 · status: Accepted · kind: constraint
 
 applies_to: `tests/**`, `.github/**`
 
+Amended by ADR-099 (the owner's pull request review approves the spec changes its description lists); owner decision 2026-12-13, accepted by the owner 2026-12-13.
+
 - **MUST NOT** change or delete stored test data in `tests/data/formats` or regression seeds in `tests/data/regression-seeds`; both are append-only
 - **MUST NOT** change the reference model (`tests/secure/ThoughtTree.Domain.Model`) or the invariant catalogue without human approval
 - **MUST NOT** accept new or changed snapshot files (`*.verified.*`) automatically, in CI or by an agent; changes need human approval
-- **MUST NOT** change or delete specs in `tests/specify` without human approval
+- **MUST NOT** change or delete specs in `tests/specify` without human approval (amended by ADR-099: the owner's review of the latest push approves the changes the pull request description lists)
 - **MUST** bring every change to `main` through a pull request; branch protection forbids direct pushes and requires the push gate
 - **MUST** require the owner's review (CODEOWNERS) for changes to `tests/specify/**`, `tests/data/**`, the reference model, `*.verified.*`, `docs/**` and `.github/CODEOWNERS`, and for every change to the reviewer workflow and prompt (`.github/workflows/agent-review*`, `.github/agent-review/**`), the branch protection settings, anything holding secrets and the ADRs (`docs/adr/**`, human decision); an approval counts only for the latest push (new push, new approval)
 - **MAY** let agents change `AGENTS.md`, `CLAUDE.md` and the rest of `.github/**` (pull request template, other CI jobs) without the owner's review, if an independent reviewer agent approves the pull request as a required check; the reviewer runs from the workflow on `main`, never from the pull request, sees only the diff and the rules, and must reject any change that weakens a safeguard, contradicts an ADR or widens agent permissions; until it exists the owner reviews these files too

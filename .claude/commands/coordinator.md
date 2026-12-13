@@ -16,7 +16,7 @@ the work in progress (owner, 2026-12-06): read-only workers (no push) may run at
 open a pull request with a preview only if a slot is free by the time it pushes, since merging frees a slot, starting
 does not. Tell the worker: read AGENTS.md and the
 files the item names; if the item adds a type, a stored or synced state or an event, or makes warning signs 1 to 3
-fire on a type it changes, write its design note first (ADR-097, ADR-098 (Proposed)): before the first
+fire on a type it changes, write its design note first (ADR-097, ADR-098): before the first
 spec, write `docs/design/<date>-<feature>.md`, at most 30 lines, from the template in `docs/design/README.md`, after
 reading the queue entry, the D-n and ADRs it names and the code on `main` the feature will change; fill in the
 measured warning signs 1 to 10 for every existing type it will change, before and as planned after; commit the note
@@ -27,7 +27,7 @@ of the pull request why it needs no note, unless the item is docs, harness or CI
 pure restructuring); then work spec first with the refactoring step; commit and push; remove the item from
 docs/plan/next-work.md and add anything new it found; list each spec on `main` it changed, with how
 ("assertion removed", "step renamed"), in its report for the pull request description, and ask no approval for it
-in the session (ADR-099 (Proposed): my review of the pull request approves the listed ones); if it needs a decision
+in the session (ADR-099: my review of the pull request approves the listed ones); if it needs a decision
 from me (stored, irreversible, ADR or reference model change), push the safe work done so far, keep the item in docs/plan/next-work.md with the marker its head gives for that, stop and report it as a neutral card (options with consequences and risks, no recommendation); if
 `dotnet` is missing, say so at once and stop before any code change; end with a report of at most 15 lines; send the
 report and any decision cards to the coordinator with send_message (the parent session), then end the turn.

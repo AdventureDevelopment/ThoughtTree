@@ -4,7 +4,7 @@
 
 ## Specs on main that changed
 
-<!-- Each spec on `main` this pull request changes or deletes, with how ("assertion removed", "step renamed", "moved to another class"); the owner's review approves only the listed ones (ADR-099, Proposed). Write "None" if there is none. -->
+<!-- Each spec on `main` this pull request changes or deletes, with how ("assertion removed", "step renamed", "moved to another class"); the owner's review approves only the listed ones (ADR-099). Write "None" if there is none. -->
 
 ## How to test the preview
 

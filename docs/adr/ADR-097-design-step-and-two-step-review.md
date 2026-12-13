@@ -6,7 +6,9 @@ applies_to: `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**
 
 Amends D-46 of `docs/ux-concept.md` (the design note comes between the chosen sketch and the UI specification); owner decision 2026-12-10 (coordinator handover of 2026-12-10, card B), accepted by the owner 2026-12-10; relies on ADR-064 (an HTML sketch before a new screen or visibly new UI part) and ADR-035 (owner review of protected paths).
 
-- **MUST** write a design note before the first spec of every work item that adds behaviour or state: one file `docs/design/<date>-<feature>.md` of at most 30 lines, from the template in `docs/design/README.md`, with the warning signs measured on `main` for every existing type the feature will change, before and as planned after
+Amended by ADR-098 (a design note only for a new type, state or event, or when warning signs 1 to 3 fire); owner decision 2026-12-13, accepted by the owner 2026-12-13.
+
+- **MUST** write a design note before the first spec of every work item that adds behaviour or state: one file `docs/design/<date>-<feature>.md` of at most 30 lines, from the template in `docs/design/README.md`, with the warning signs measured on `main` for every existing type the feature will change, before and as planned after (amended by ADR-098: only for a work item that adds a type, a stored or synced state or an event type, or makes warning signs 1 to 3 fire on a type it changes; every other one says in the pull request why it needs no note)
 - **MUST** write the design note after the sketch where ADR-064 asks for one, and before any spec
 - **MAY** skip the design step for a change to docs only, to the harness or CI only, a fix without new state, or a pure restructuring; the worker says in one line why it skipped
 - **MUST** have the design note checked against `main` by one read-only design reviewer that did not write it, before the first spec; a warning sign it confirms as real goes to the worker as a design change, and only an open decision or "restructure first" reaches the owner, as a neutral card
