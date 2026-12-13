@@ -57,7 +57,7 @@ public sealed partial class Device
     public Device GoBack()
     {
         this.history.Pop();
-        this.screen.ShowFocus(this.CurrentPage, HistoryEntry.Page);
+        this.screen.Arrive(this.CurrentPage, HistoryEntry.Page);
         return this;
     }
 

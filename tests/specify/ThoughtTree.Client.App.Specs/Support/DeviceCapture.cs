@@ -31,7 +31,7 @@ public sealed partial class Device
 
     private Device ArriveAt(HistoryEntry entry)
     {
-        this.screen.ShowFocus(this.CurrentPage, entry);
+        this.screen.Arrive(this.CurrentPage, entry);
         return this;
     }
 

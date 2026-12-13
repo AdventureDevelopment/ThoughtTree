@@ -4,7 +4,7 @@ using ThoughtTree.Client.App.Focus;
 
 namespace ThoughtTree.Client.Specs.Support;
 
-public sealed class RecordingBrowserPage : IBrowserPage
+public sealed class RecordingBrowserPage : IBrowserPage, IBrowserHistory
 {
     public HistoryEntry CurrentEntry { get; private set; } = HistoryEntry.Page;
 
@@ -20,7 +20,7 @@ public sealed class RecordingBrowserPage : IBrowserPage
         return Task.CompletedTask;
     }
 
-    public Task LeaveTheSheetEntryOfAReloadAsync() => Task.CompletedTask;
+    public Task LeaveReloadedSheetEntryAsync() => Task.CompletedTask;
 
     public Task GoBackAsync()
     {

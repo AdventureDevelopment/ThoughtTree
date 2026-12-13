@@ -18,7 +18,9 @@ builder.Services.AddSingleton(services => new TreeStart(
     TutorialTexts.Tree(services.GetRequiredService<IStringLocalizer<TutorialTexts>>()),
     OutlineTexts.InboxTitle(services.GetRequiredService<IStringLocalizer<OutlineTexts>>())));
 builder.Services.AddSingleton<OutlineScreen>();
-builder.Services.AddSingleton<IBrowserPage, BrowserPage>();
+builder.Services.AddSingleton<BrowserPage>();
+builder.Services.AddSingleton<IBrowserPage>(services => services.GetRequiredService<BrowserPage>());
+builder.Services.AddSingleton<IBrowserHistory>(services => services.GetRequiredService<BrowserPage>());
 builder.Services.AddTransient<KeyboardFocus>();
 
 await builder.Build().RunAsync().ConfigureAwait(false);

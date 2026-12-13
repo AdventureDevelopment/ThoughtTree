@@ -117,10 +117,10 @@ public sealed class OutlineScreen
 
     public void FocusSelected(ScrollOffset outlineScroll) => this.state = this.state.End(this.context).Focus(outlineScroll, this.context);
 
-    public void ShowFocus(NodeKey? node, HistoryEntry entry)
+    public void Arrive(NodeKey? page, HistoryEntry entry)
     {
         this.ArriveAt(entry);
-        switch (node is { } key ? this.tree.Tree.Find(this.state.ItemOf(key)) : null)
+        switch (page is { } key ? this.tree.Tree.Find(this.state.ItemOf(key)) : null)
         {
             case { } item:
                 this.ShowFocusOn(item);
@@ -202,16 +202,15 @@ public sealed class OutlineScreen
 
     private void ArriveAt(HistoryEntry entry)
     {
-        switch (entry, this.state.Capture)
+        switch (SheetHistory.Arrive(this.state.Capture, entry))
         {
-            case (HistoryEntry.Page, { }):
+            case SheetArrival.CloseSheet:
                 this.CloseCapture();
                 break;
-            case (HistoryEntry.Sheet, null):
+            case SheetArrival.OpenSheet:
                 this.StartCapture();
                 break;
-            case (HistoryEntry.Page, null):
-            case (HistoryEntry.Sheet, { }):
+            case SheetArrival.Stay:
                 break;
         }
     }
