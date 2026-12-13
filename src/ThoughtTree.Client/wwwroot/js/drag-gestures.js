@@ -8,6 +8,7 @@ const framesUntilLifted = 10;
 const clickAfterDropTime = 400;
 const reportEvent = 'dragreport';
 const clickEvent = 'click';
+const pressEvent = 'pointerdown';
 const rowSelector = '[data-key]';
 const ignoredTargets = 'button, textarea, input';
 const liftedClass = 'lifted';
@@ -25,7 +26,7 @@ const reports = {
 };
 
 export function attach(outline) {
-    outline.addEventListener('pointerdown', start => {
+    outline.addEventListener(pressEvent, start => {
         const row = start.target.closest(rowSelector);
         if (start.isPrimary && start.button === 0 && row && outline.contains(row) && !start.target.closest(ignoredTargets)) {
             new Gesture(outline, row, start);
@@ -205,6 +206,8 @@ function swallowNextClick() {
         event.stopPropagation();
         event.preventDefault();
     };
+    const stopSwallowing = () => window.removeEventListener(clickEvent, swallow, { capture: true });
     window.addEventListener(clickEvent, swallow, { capture: true, once: true });
-    setTimeout(() => window.removeEventListener(clickEvent, swallow, { capture: true }), clickAfterDropTime);
+    window.addEventListener(pressEvent, stopSwallowing, { capture: true, once: true });
+    setTimeout(stopSwallowing, clickAfterDropTime);
 }
