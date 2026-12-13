@@ -147,7 +147,7 @@ docs/        architecture, ADRs
 ```
 
 - Where tests of each kind live: Domain specs in `Domain.Specs`; invariants and properties in `Domain.Properties`; use cases in `Client.App.Specs` (Specify); privacy confirmations and language resources as rules in `Client.App.Rules` (Secure); generic component rules (test ids, accessible names, pseudo-localisation) in `Client.Rules`; UI and accessibility specifications in `Client.Specs`; store contract tests in `Server.Contract`
-- `tests/specify/` is protected as a whole: specs may be added, changing or deleting one needs human approval; every runtime scenario of section 6 is covered by at least one spec that names it
+- `tests/specify/` is protected as a whole: specs may be added, changing or deleting one needs human approval, given by the owner's review of a pull request whose description lists it (ADR-099, Proposed); every runtime scenario of section 6 is covered by at least one spec that names it
 - Specs are written with LambdaTale in domain language at every level (Domain, application layer, UI, server); end-to-end tests use LambdaTale too but confirm rather than specify
 
 **Level 2 – Client**
@@ -983,6 +983,8 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-095](adr/ADR-095-new-lessons-in-existing-tutorials.md) | New lessons reach a tutorial that already exists (Proposed) | `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**` |
 | [ADR-096](adr/ADR-096-inter-as-base-font.md) | Inter is the base font, shipped with the app (amends ADR-061) | `src/ThoughtTree.Client*/**`, `eng/fonts/**` |
 | [ADR-097](adr/ADR-097-design-step-and-two-step-review.md) | A design step before a feature's first spec; reviews look at the design first (amends D-46) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
+| [ADR-098](adr/ADR-098-design-note-only-for-new-state.md) | A design note only for a new type, state or event, or when the large-class signs fire (Proposed; amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
+| [ADR-099](adr/ADR-099-spec-changes-approved-in-the-pull-request-review.md) | The owner's pull request review approves the spec changes its description lists (Proposed; amends ADR-035) | `tests/specify/**`, `.github/**`, `.claude/commands/**` |
 
 **Open decisions**
 

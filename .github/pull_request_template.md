@@ -2,6 +2,10 @@
 
 <!-- A one-line TL;DR first, then a short paragraph: the intent and why. Do not list the changes; the diff and the commit messages show them. Link ADR ids (e.g. ADR-064) or the issue. -->
 
+## Specs on main that changed
+
+<!-- Each spec on `main` this pull request changes or deletes, with how ("assertion removed", "step renamed", "moved to another class"); the owner's review approves only the listed ones (ADR-099, Proposed). Write "None" if there is none. -->
+
 ## How to test the preview
 
 <!-- Short steps the owner follows on a phone in this pull request's preview: what to open, what to do, what to see. The index of previews on the preview site's main address shows this section as plain text. Write "No preview" if there is nothing to try. -->
