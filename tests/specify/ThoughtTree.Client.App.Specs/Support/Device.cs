@@ -18,7 +18,7 @@ public sealed partial class Device
 
     private Device(TutorialTree tutorial)
     {
-        this.screen = new OutlineScreen(new StoppedClock(), new CountingIds(), new TreeStart(tutorial, InboxTitle));
+        this.screen = new OutlineScreen(new SpecClock(), new CountingIds(), new TreeStart(tutorial, InboxTitle));
     }
 
     public string Outline => OutlineText.Of(Lines(this.screen.Nodes.Where(node => node.Title != InboxTitle).ToList(), 0));

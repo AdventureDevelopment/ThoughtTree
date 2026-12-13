@@ -1,5 +1,6 @@
 using LambdaTale;
 using ThoughtTree.Client.Specs.Support;
+using ThoughtTree.Testing;
 
 namespace ThoughtTree.Client.Specs.SpecHost;
 
@@ -13,8 +14,6 @@ public sealed class SpecHostSpecs(BrowserFixture browser)
     private const string IdeasShown = "- Ideas\n  - Draft\n- Plans";
 
     private const string Reading = "Reading list";
-
-    private static readonly DateTimeOffset StartOfEveryRun = new(2026, 1, 5, 9, 0, 0, TimeSpan.Zero);
 
     [Scenario]
     public void The_app_starts_with_the_tree_the_spec_loads()
@@ -71,7 +70,7 @@ public sealed class SpecHostSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then its clock reads the start time of every run"
-            .x(async () => await phone.ShouldKeepTimeAsync(StartOfEveryRun));
+            .x(async () => await phone.ShouldKeepTimeAsync(SpecClock.StartOfEveryRun));
     }
 
     [Scenario]
@@ -87,6 +86,6 @@ public sealed class SpecHostSpecs(BrowserFixture browser)
             .x(async () => await phone.AdvanceTimeAsync(TimeSpan.FromMinutes(5)));
 
         "Then the app's clock reads five minutes after the start"
-            .x(async () => await phone.ShouldKeepTimeAsync(StartOfEveryRun.AddMinutes(5)));
+            .x(async () => await phone.ShouldKeepTimeAsync(SpecClock.StartOfEveryRun.AddMinutes(5)));
     }
 }
