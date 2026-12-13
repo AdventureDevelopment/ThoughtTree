@@ -1,5 +1,4 @@
 using Microsoft.JSInterop;
-using ThoughtTree.Testing;
 
 namespace ThoughtTree.Client.SpecHost;
 
@@ -7,18 +6,18 @@ public sealed class SpecHooks
 {
     private const string Attach = "specHost.attach";
 
-    private readonly SpecClock clock;
+    private readonly SpecRun run;
 
-    private SpecHooks(SpecClock clock)
+    private SpecHooks(SpecRun run)
     {
-        this.clock = clock;
+        this.run = run;
     }
 
-    public static async Task AttachAsync(IJSRuntime browser, SpecClock clock)
+    public static async Task AttachAsync(IJSRuntime browser, SpecRun run)
     {
         try
         {
-            await browser.InvokeVoidAsync(Attach, DotNetObjectReference.Create(new SpecHooks(clock))).ConfigureAwait(false);
+            await browser.InvokeVoidAsync(Attach, DotNetObjectReference.Create(new SpecHooks(run))).ConfigureAwait(false);
         }
         catch (JSException missing)
         {
@@ -30,8 +29,11 @@ public sealed class SpecHooks
     public static async Task YieldToTheApp() => await Task.Yield();
 
     [JSInvokable]
-    public void AdvanceTime(double seconds) => this.clock.Advance(TimeSpan.FromSeconds(seconds));
+    public void StartAgainWith(LoadedState state) => this.run.StartAgainWith(state);
 
     [JSInvokable]
-    public DateTimeOffset Now() => this.clock.GetUtcNow();
+    public void AdvanceTime(double seconds) => this.run.Clock.Advance(TimeSpan.FromSeconds(seconds));
+
+    [JSInvokable]
+    public DateTimeOffset Now() => this.run.Clock.GetUtcNow();
 }

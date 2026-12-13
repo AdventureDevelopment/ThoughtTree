@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.JSInterop;
 using ThoughtTree.Client.App;
 using ThoughtTree.Client.App.Outline;
-using ThoughtTree.Testing;
 
 namespace ThoughtTree.Client.SpecHost;
 
@@ -14,14 +13,15 @@ public static class SpecHostProgram
     {
         var builder = WebAssemblyHostBuilder.CreateDefault(args);
         Program.AddServices(builder);
+        SpecRoot.TakeThePlaceOfRoot(builder.RootComponents);
 
-        var clock = new SpecClock();
-        builder.Services.Replace(ServiceDescriptor.Singleton<TimeProvider>(clock));
-        builder.Services.Replace(ServiceDescriptor.Singleton<IIdGenerator, CountingIds>());
-        builder.Services.Replace(ServiceDescriptor.Singleton(LoadedState.StartOf));
+        builder.Services.AddSingleton<SpecRun>();
+        builder.Services.Replace(ServiceDescriptor.Transient<TimeProvider>(services => services.GetRequiredService<SpecRun>().Clock));
+        builder.Services.Replace(ServiceDescriptor.Transient<IIdGenerator>(services => services.GetRequiredService<SpecRun>().Ids));
+        builder.Services.Replace(ServiceDescriptor.Transient(services => services.GetRequiredService<SpecRun>().Screen));
 
         var host = builder.Build();
-        await SpecHooks.AttachAsync(host.Services.GetRequiredService<IJSRuntime>(), clock).ConfigureAwait(false);
+        await SpecHooks.AttachAsync(host.Services.GetRequiredService<IJSRuntime>(), host.Services.GetRequiredService<SpecRun>()).ConfigureAwait(false);
         await host.RunAsync().ConfigureAwait(false);
     }
 }

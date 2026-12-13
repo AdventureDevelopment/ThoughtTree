@@ -10,16 +10,7 @@ public sealed record LoadedState(string? Tree)
 {
     private const string Read = "specHost.loadedState";
 
-    public static TreeStart StartOf(IServiceProvider services)
-    {
-        var loaded = ReadFrom((IJSInProcessRuntime)services.GetRequiredService<IJSRuntime>());
-        var tutorial = services.GetRequiredService<IStringLocalizer<TutorialTexts>>();
-        var outline = services.GetRequiredService<IStringLocalizer<OutlineTexts>>();
-        var tree = loaded.Tree is { } text ? TutorialTree.Parse(text) : TutorialTexts.Tree(tutorial);
-        return new TreeStart(tree, OutlineTexts.InboxTitle(outline));
-    }
-
-    private static LoadedState ReadFrom(IJSInProcessRuntime browser)
+    public static LoadedState ReadFrom(IJSInProcessRuntime browser)
     {
         try
         {
@@ -29,5 +20,13 @@ public sealed record LoadedState(string? Tree)
         {
             throw SpecPageScript.Missing(missing);
         }
+    }
+
+    public TreeStart StartIn(IServiceProvider services)
+    {
+        var tutorial = services.GetRequiredService<IStringLocalizer<TutorialTexts>>();
+        var outline = services.GetRequiredService<IStringLocalizer<OutlineTexts>>();
+        var tree = this.Tree is { } text ? TutorialTree.Parse(text) : TutorialTexts.Tree(tutorial);
+        return new TreeStart(tree, OutlineTexts.InboxTitle(outline));
     }
 }

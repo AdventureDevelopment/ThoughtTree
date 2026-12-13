@@ -55,7 +55,7 @@ public sealed partial class Phone
 
     public async Task PasteAsync(string text)
     {
-        await this.context.GrantPermissionsAsync(ClipboardPermissions);
+        await this.page.Context.GrantPermissionsAsync(ClipboardPermissions);
         await this.page.EvaluateAsync(OutlinePageScripts.WriteClipboard, text);
         await this.PressAsync("ControlOrMeta+V");
     }

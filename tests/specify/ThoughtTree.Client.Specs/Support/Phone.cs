@@ -21,7 +21,7 @@ public sealed partial class Phone
 
     private const int TabsUntilFocused = 20;
 
-    private const int LookUntilShown = 300;
+    private static readonly TimeSpan LookingTime = TimeSpan.FromSeconds(5);
 
     private const string ToolsOfDebugBuilds = "/_framework/dotnet-browser-tools/";
 
@@ -37,19 +37,19 @@ public sealed partial class Phone
         transparent = TransparentColour,
     };
 
-    private readonly IBrowserContext context;
+    private readonly BrowserFixture browser;
     private readonly IPage page;
     private readonly CultureInfo language;
     private readonly List<string> errors = [];
 
-    private Phone(IBrowserContext context, IPage page, CultureInfo language)
+    private Phone(BrowserFixture browser, IPage page, CultureInfo language)
     {
-        this.context = context;
+        this.browser = browser;
         this.page = page;
         this.language = language;
-        page.Console += (_, message) => this.RecordConsoleError(message);
-        page.PageError += (_, error) => this.errors.Add(error);
-        page.Response += (_, response) => this.RecordFailure(response);
+        page.Console += this.RecordConsoleError;
+        page.PageError += this.RecordPageError;
+        page.Response += this.RecordFailure;
     }
 
     public static async Task<Phone> OpenAsync(BrowserFixture browser, string locale = Locales.English) =>
@@ -226,20 +226,36 @@ public sealed partial class Phone
 
     public async Task CloseAsync()
     {
-        await this.context.CloseAsync();
+        this.page.Console -= this.RecordConsoleError;
+        this.page.PageError -= this.RecordPageError;
+        this.page.Response -= this.RecordFailure;
+        await this.browser.GiveBackAsync(this.page, this.errors.Count == 0 ? PageCondition.Usable : PageCondition.Broken);
         this.errors.ShouldBeEmpty();
     }
 
-    private static async Task<Phone> OpenAsync(BrowserFixture browser, string device, string locale, ColorScheme colorScheme, PageSettings settings, string? tree = null)
+    private static async Task<Phone> OpenAsync(BrowserFixture browser, string device, string locale, ColorScheme colorScheme, PageSettings settings, string? tree = null) =>
+        await OpenOnAsync(browser, await browser.LendPageAsync(SetupOf(device, locale, colorScheme, settings)), locale, tree);
+
+    private static async Task<Phone> OpenOnAsync(BrowserFixture browser, LentPage lent, string locale, string? tree)
     {
-        var context = await browser.NewContextAsync(device, locale, colorScheme);
-        await context.AddInitScriptAsync(OutlinePageScripts.SetupOf(SubPixel, settings));
-        await context.AddInitScriptAsync(OutlinePageScripts.LoadedStateOf(tree));
-        var phone = new Phone(context, await context.NewPageAsync(), CultureInfo.GetCultureInfo(locale));
-        await phone.page.GotoAsync(browser.Address.ToString());
-        await phone.WaitUntilStartedAsync();
+        var phone = new Phone(browser, lent.Page, CultureInfo.GetCultureInfo(locale));
+        switch (lent.Start)
+        {
+            case PageStart.Blank:
+                await phone.page.AddInitScriptAsync(OutlinePageScripts.LoadedStateOf(tree));
+                await phone.page.GotoAsync(browser.Address.ToString());
+                await phone.WaitUntilStartedAsync();
+                break;
+            case PageStart.Used:
+                await phone.StartAgainWithAsync(tree);
+                break;
+        }
+
         return phone;
     }
+
+    private static PageSetup SetupOf(string device, string locale, ColorScheme colorScheme, PageSettings settings) =>
+        new(device, locale, colorScheme, OutlinePageScripts.SetupOf(SubPixel, settings));
 
     private async Task WaitUntilStartedAsync()
     {
@@ -267,8 +283,9 @@ public sealed partial class Phone
 
     private async Task<T> LookUntilAsync<T>(Func<Task<T>> look, T wanted)
     {
+        var start = TimeProvider.System.GetTimestamp();
         var seen = await look();
-        for (var looks = 1; looks < LookUntilShown && !EqualityComparer<T>.Default.Equals(seen, wanted); looks++)
+        while (!EqualityComparer<T>.Default.Equals(seen, wanted) && TimeProvider.System.GetElapsedTime(start) < LookingTime)
         {
             await this.WaitForNextFrameAsync();
             seen = await look();
@@ -290,7 +307,9 @@ public sealed partial class Phone
 
     private static bool IsFromToolsOfDebugBuilds(string url) => url.Contains(ToolsOfDebugBuilds, StringComparison.Ordinal);
 
-    private void RecordFailure(IResponse response)
+    private void RecordPageError(object? sender, string error) => this.errors.Add(error);
+
+    private void RecordFailure(object? sender, IResponse response)
     {
         if (!response.Ok && response.Status != (int)HttpStatusCode.NotModified && !IsFromToolsOfDebugBuilds(response.Url))
         {
@@ -298,7 +317,7 @@ public sealed partial class Phone
         }
     }
 
-    private void RecordConsoleError(IConsoleMessage message)
+    private void RecordConsoleError(object? sender, IConsoleMessage message)
     {
         if (message.Type == "error" && !IsFromToolsOfDebugBuilds(message.Location))
         {

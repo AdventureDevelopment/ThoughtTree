@@ -18,10 +18,12 @@ public sealed partial class Phone
     public async Task ShouldKeepTimeAsync(DateTimeOffset expected) =>
         DateTimeOffset.Parse(await this.page.EvaluateAsync<string>(OutlinePageScripts.TimeNow), CultureInfo.InvariantCulture).ShouldBe(expected);
 
+    public static async Task<Phone> OpenWithNoHistoryAsync(BrowserFixture browser) =>
+        await OpenOnAsync(browser, await browser.LendFreshPageAsync(SetupOf(Devices.WidePhone, Locales.English, ColorScheme.Light, PageSettings.Default)), Locales.English, null);
+
     private async Task StartAgainWithAsync(string? tree)
     {
-        await this.context.AddInitScriptAsync(OutlinePageScripts.LoadedStateOf(tree));
-        await this.page.ReloadAsync();
+        await this.page.EvaluateAsync(OutlinePageScripts.StartAgainWith, new { tree });
         await this.WaitUntilStartedAsync();
     }
 
