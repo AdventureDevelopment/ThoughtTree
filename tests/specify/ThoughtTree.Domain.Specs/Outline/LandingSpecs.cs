@@ -24,6 +24,22 @@ public sealed class LandingSpecs
     }
 
     [Scenario]
+    public void D_89_The_top_third_of_a_first_child_lands_the_item_first_inside_its_parent()
+    {
+        Tree tree = default!;
+        Place? place = default!;
+
+        "Given 'Ideas' with the child 'Draft', then 'Reading' and 'Travel'"
+            .x(() => tree = IdeasReadingTravel());
+
+        "When 'Travel' is dragged over the top third of 'Draft'"
+            .x(() => place = OutlineCommands.Landing(tree, Log.Id("travel"), Log.Id("draft"), LandingZone.Above));
+
+        "Then it lands as the first item inside 'Ideas'"
+            .x(() => place.ShouldBe(new Place(Log.Id("ideas"), null)));
+    }
+
+    [Scenario]
     public void D_89_The_middle_of_a_row_lands_the_item_as_its_last_child()
     {
         Tree tree = default!;
