@@ -243,7 +243,7 @@ TL;DR: an independent review of everything the branch adds over `main` in `src/`
 ## Owner decisions on the protected findings, 2026-11-26
 
 - Done now: S8, S9, S10, S11, S12, T11 and C4 (`Title.Text`, `Note.Text`).
-- With the next spec change (`docs/plan/next-work.md`, "Open findings for the next spec and property change"): S3, S4, S5, S6, S7.
+- With the next spec change (`docs/plan/next-work.md`, "Open findings for the next spec and property change"): S3, S4, S5, S6, S7. Done 2026-12-13 with "Bring the Domain in line with ADR-091": S3, S5, S6 (`ProjectorSpecs`, `ProjectorProperties`), S7; S4 not done by the owner's decision of 2026-12-13: the specs' text shows only the live outline, and `CanonicalTree` stays the properties' renderer of the full sibling list.
 - S2 waits for the decision on doc comments; decided by the owner on 2026-12-06 (H1): the summaries go; done 2026-12-06 (`1b60752`).
 - T5: the repeated property is deleted and the one above it renamed `INV_1_any_shuffle_gives_the_same_tree_and_the_same_reports`, since the canonical text holds every report.
 - T9: option (c), a new ADR; ADR-089 accepted by the owner, `PrintingRules` carries its trait.
