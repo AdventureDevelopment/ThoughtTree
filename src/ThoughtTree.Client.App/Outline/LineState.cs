@@ -22,7 +22,7 @@ internal abstract record LineState : ScreenState
 
     public override Writing Writing => Writing.Nothing;
 
-    public override Browsing End(ScreenContext context) => this.Saved(context).Kept.Ended(context);
+    public override Browsing End(ScreenContext context) => this.Save(context).Line.Finish(context);
 
     public override ScreenState Done(ScreenContext context) => this.Close(context);
 
@@ -53,10 +53,10 @@ internal abstract record LineState : ScreenState
 
     public override ScreenState Enter(ScreenContext context)
     {
-        var (kept, saved) = this.Saved(context);
+        var (line, saved) = this.Save(context);
         return saved is { } item
-            ? kept with { Edited = NewLine.EmptyAt(OutlineCommands.Below(context.Tree.Tree, item), context.Tree) }
-            : kept.Close(context);
+            ? line with { Edited = NewLine.EmptyAt(OutlineCommands.Below(context.Tree.Tree, item), context.Tree) }
+            : line.Close(context);
     }
 
     public override ScreenState TabFromTitleField() => this with { Exit = FieldExit.KeepsEditing };
@@ -84,15 +84,17 @@ internal abstract record LineState : ScreenState
 
     public abstract ScreenState Close(ScreenContext context);
 
-    protected abstract Browsing Ended(ScreenContext context);
+    protected abstract Browsing BrowsingAfter();
 
-    protected abstract LineState Kept(ItemId created);
+    protected abstract LineState WithCreated(ItemId created);
 
     protected abstract ScreenState EndEmptyNewLine(ScreenContext context);
 
     protected abstract ScreenState Reorder(Place.Move move, ScreenContext context);
 
     protected abstract Place? Within(Tree tree, Place place);
+
+    protected virtual Browsing Finish(ScreenContext context) => this.BrowsingAfter();
 
     protected ScreenState Move(Place.Move move, ScreenContext context)
     {
@@ -105,11 +107,11 @@ internal abstract record LineState : ScreenState
         return this with { Edited = this.Edited.MovedTo(place, context.Tree) };
     }
 
-    private (LineState Kept, ItemId? Saved) Saved(ScreenContext context)
+    private (LineState Line, ItemId? Saved) Save(ScreenContext context)
     {
         var created = this.Edited.CreatedItem;
         var saved = this.Edited.Save(context.Tree);
-        return (created is { } item ? this.Kept(item) : this, saved);
+        return (created is { } item ? this.WithCreated(item) : this, saved);
     }
 
     private LineState Drafted(TitleText draft) => this with { Edited = this.Edited with { Draft = draft } };

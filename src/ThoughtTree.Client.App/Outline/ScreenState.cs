@@ -42,6 +42,12 @@ internal abstract record ScreenState
 
     public abstract Browsing End(ScreenContext context);
 
+    public ScreenState StartCapture(ItemId inbox, ScreenContext context)
+    {
+        var session = new CaptureSession(inbox, this.Line?.SavedItem);
+        return this.End(context).OpenCaptureSheet(session, context);
+    }
+
     public virtual ScreenState Done(ScreenContext context) => this.End(context);
 
     public virtual ScreenState Open(ScreenContext context) => this;
@@ -88,8 +94,8 @@ internal abstract record ScreenState
 
     public virtual ScreenState StartWriting(Writing field, ScreenContext context)
     {
-        this.End(context);
-        return new WritingInFocus(field, PendingPaste.None);
+        _ = this.End(context);
+        return WritingInFocus.Start(field);
     }
 
     public virtual ScreenState LeaveWriting(Writing field, ScreenContext context) => this;

@@ -15,6 +15,8 @@ internal sealed record WritingInFocus(Writing Field, PendingPaste Pending) : Scr
 
     public override PendingPaste Paste => this.Pending;
 
+    public static WritingInFocus Start(Writing field) => new(field, PendingPaste.None);
+
     public override Browsing End(ScreenContext context)
     {
         context.Focus.Save();

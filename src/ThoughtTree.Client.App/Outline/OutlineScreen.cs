@@ -51,7 +51,7 @@ public sealed class OutlineScreen
 
     public NodeKey? TabStop => this.KeyboardNode ?? (this.tree.Tree.ChildrenOf(this.Root) is [var first, ..] ? NodeKey.Of(first) : null);
 
-    private ItemId? Root => this.focus.Current?.Item;
+    private ItemId? Root => this.context.Root;
 
     public void Tap(NodeKey node)
     {
@@ -60,9 +60,7 @@ public sealed class OutlineScreen
             return;
         }
 
-        var browsing = this.state.End(this.context);
-        var item = node.ToItem();
-        this.state = browsing.Selection == item ? browsing.Open(this.context) : browsing.Select(item);
+        this.state = this.state.End(this.context).Tap(node.ToItem(), this.context);
     }
 
     public void Open() => this.state = this.state.Open(this.context);
@@ -98,11 +96,10 @@ public sealed class OutlineScreen
     public void Toggle(NodeKey node)
     {
         var item = this.state.ItemOf(node);
-        var browsing = this.state.End(this.context);
-        this.state = browsing with { Selection = this.navigator.Toggle(item, browsing.Selection) };
+        this.state = this.state.End(this.context).Toggle(item, this.context);
     }
 
-    public void OpenMore() => this.state = new MoreMenuOpen(this.state.End(this.context).Selection, MoreMenuState.Opened);
+    public void OpenMore() => this.state = this.state.End(this.context).OpenMore();
 
     public void CloseMore() => this.state = this.state.CloseMore();
 
@@ -110,48 +107,15 @@ public sealed class OutlineScreen
 
     public void HighlightPreviousMoreEntry() => this.state = this.state.HighlightPreviousMoreEntry();
 
-    public void Choose(MoreEntry entry)
-    {
-        var browsing = this.state.End(this.context);
-        switch (entry)
-        {
-            case MoreEntry.CollapseAll:
-                this.state = browsing with { Selection = this.navigator.CollapseAll(browsing.Selection, this.Root) };
-                break;
-            case MoreEntry.ExpandAll:
-                this.navigator.ExpandAll();
-                this.state = browsing;
-                break;
-        }
-    }
+    public void Choose(MoreEntry entry) => this.state = this.state.End(this.context).Choose(entry, this.context);
 
-    public void AddHere()
-    {
-        var browsing = this.state.End(this.context);
-        this.state = EditingLine.New(this.navigator.AddHerePlace(this.Root, browsing.Selection), browsing.Selection, this.context);
-    }
+    public void AddHere() => this.state = this.state.End(this.context).AddHere(this.context);
 
-    public void OpenItemMenu()
-    {
-        var browsing = this.state.End(this.context);
-        this.state = browsing.Selection is { } item ? new ItemMenuOpen(item) : browsing;
-    }
+    public void OpenItemMenu() => this.state = this.state.End(this.context).OpenItemMenu();
 
     public void CloseItemMenu() => this.state = this.state.CloseItemMenu();
 
-    public void FocusSelected(ScrollOffset outlineScroll)
-    {
-        var browsing = this.state.End(this.context);
-        if (browsing.Selection is not { } item)
-        {
-            this.state = browsing;
-            return;
-        }
-
-        var returnScroll = this.focus.Current is null ? outlineScroll : ScrollOffset.Top;
-        this.focus.Open(item, returnScroll);
-        this.state = new WritingInFocus(Writing.Note, PendingPaste.None);
-    }
+    public void FocusSelected(ScrollOffset outlineScroll) => this.state = this.state.End(this.context).Focus(outlineScroll, this.context);
 
     public void ShowFocus(NodeKey? node, HistoryEntry entry)
     {
@@ -213,10 +177,7 @@ public sealed class OutlineScreen
             return;
         }
 
-        var returnTo = this.state.Line?.SavedItem;
-        var browsing = this.state.End(this.context);
-        this.context.Show(null);
-        this.state = CapturingLine.Start(new CaptureSession(inbox, returnTo), browsing.Selection, this.context);
+        this.state = this.state.StartCapture(inbox, this.context);
     }
 
     public void CloseCapture() => this.state = this.state.CloseCapture(this.context);
@@ -278,9 +239,9 @@ public sealed class OutlineScreen
             return;
         }
 
-        this.state.End(this.context);
+        var ended = this.state.End(this.context);
         var left = this.focus.Leave(count);
-        this.state = new Browsing(left.Item, null, this.focus.Current is null ? left.ReturnScroll : null);
+        this.state = ended.BackOnPage(left.Item, this.focus.Current is null ? left.ReturnScroll : null);
     }
 
     private TitleText TitleOf(ItemId item) => TitleText.From(this.tree.Tree.Get(item).Title);

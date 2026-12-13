@@ -36,13 +36,15 @@ internal sealed record CapturingLine : LineState
 
     public override ScreenState CloseCapture(ScreenContext context) => this.Close(context);
 
-    protected override Browsing Ended(ScreenContext context)
+    protected override Browsing BrowsingAfter() => Browsing.With(this.SelectionBeforeCapture);
+
+    protected override LineState WithCreated(ItemId created) => this with { Session = this.Session.WithCaptured(created) };
+
+    protected override Browsing Finish(ScreenContext context)
     {
         context.Show(this.Session.Close(context.Tree.Tree));
-        return Browsing.With(this.SelectionBeforeCapture);
+        return this.BrowsingAfter();
     }
-
-    protected override LineState Kept(ItemId created) => this with { Session = this.Session.WithCaptured(created) };
 
     protected override ScreenState EndEmptyNewLine(ScreenContext context) => this;
 
