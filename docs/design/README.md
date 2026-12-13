@@ -1,6 +1,6 @@
 # Design notes
 
-TL;DR: before the first spec of a work item that adds a type, a stored or synced state or an event, or makes warning signs 1 to 3 fire, the worker writes a design note here; a read-only design reviewer checks it against `main` for the warning signs below; a confirmed sign goes back to the worker as a design change; only an open decision or "restructure first" reaches the owner before the first spec. The owner's review of the pull request (ADR-035) stays as it is. The rules and their reason are in [ADR-097](../adr/ADR-097-design-step-and-two-step-review.md), and when a note is needed in [ADR-098](../adr/ADR-098-design-note-only-for-new-state.md) (Proposed).
+TL;DR: before the first spec of a work item that adds a type, a stored or synced state or an event, or makes warning signs 1 to 3 fire on a type it changes, the worker writes a design note here; a read-only design reviewer checks it against `main` for the warning signs below; a confirmed sign goes back to the worker as a design change; only an open decision or "restructure first" reaches the owner before the first spec. The owner's review of the pull request (ADR-035) stays as it is. The rules and their reason are in [ADR-097](../adr/ADR-097-design-step-and-two-step-review.md), and when a note is needed in [ADR-098](../adr/ADR-098-design-note-only-for-new-state.md) (Proposed).
 
 Terms: **design note** (the worker's plan, one file per feature), **warning sign** (a measured or judged code smell from the list below), **design reviewer** (the read-only agent that checks a design note; prompt in `.claude/commands/design-review.md`).
 
@@ -11,7 +11,7 @@ Terms: **design note** (the worker's plan, one file per feature), **warning sign
 3. The design reviewer's check; then "go", design changes to the note, or "restructure first".
 4. The specs, then the code (AGENTS.md section 4).
 
-Needed only for a work item that adds a type, a stored or synced state or an event type, or makes one of warning signs 1 to 3 fire on a type it changes (ADR-098, Proposed); for any other work item the worker says in one line of the pull request why it needs no note.
+Needed only for a work item that adds a type, a stored or synced state or an event type, or makes one of warning signs 1 to 3 fire on a type it changes (ADR-098, Proposed); for any other work item that adds behaviour or state the worker says in one line of the pull request why it needs no note. A change to docs only, to the harness or CI only, a fix without new state or a pure restructuring needs no note (ADR-097).
 
 ## Template
 

@@ -23,7 +23,8 @@ measured warning signs 1 to 10 for every existing type it will change, before an
 as the first commit of the branch with the prefix `docs:` and push the branch (no pull request yet); send the note's path to the
 coordinator with send_message and wait; write no spec or code until the coordinator says go; if the coordinator sends
 changes to the plan, update the note and go on; the final note stays in the pull request (otherwise say in one line
-of the pull request why it needs no note); then work spec first with the refactoring step; commit and push; remove the item from
+of the pull request why it needs no note, unless the item is docs, harness or CI only, a fix without new state or a
+pure restructuring); then work spec first with the refactoring step; commit and push; remove the item from
 docs/plan/next-work.md and add anything new it found; list each spec on `main` it changed, with how
 ("assertion removed", "step renamed"), in its report for the pull request description, and ask no approval for it
 in the session (ADR-099 (Proposed): my review of the pull request approves the listed ones); if it needs a decision

@@ -1,6 +1,6 @@
 # Clean-code review of #59, #62, #63 and #68 (screen state, the sheet's history entry, archive), 2026-12-13
 
-TL;DR: an independent review of the production code of four merged pull requests: #59 (OutlinePage and its page scripts), #62 (D1: one state type for the outline screen), #63 (the capture sheet's own history entry) and #68 (archive by lifecycle events, ADR-091). D1 did what its note promised: no line without its rule, no latch outside its state, `OutlineScreen` down from 387 to 292 lines. What is left is the protocol between the states: `End` both saves and returns the next state, eight commands still build their next state in `OutlineScreen`, and two smaller state types (`MoreMenuState`, `PendingPaste`) keep facts the state type now holds. The Domain change of #68 is small and clean. 24 findings: 5 design, 13 line, 6 in specs (all 6 protected); none needs an owner decision. The rules section has 6 cards, all for the owner. Status 2026-12-13: 21 findings done, L9 and L13 not done (reasons at each), S6 needs no change by R5; the owner decided the six cards the same day (ADR-098 and ADR-099 drafted as Proposed).
+TL;DR: an independent review of the production code of four merged pull requests: #59 (OutlinePage and its page scripts), #62 (D1: one state type for the outline screen), #63 (the capture sheet's own history entry) and #68 (archive by lifecycle events, ADR-091). D1 did what its note promised: no line without its rule, no latch outside its state, `OutlineScreen` down from 387 to 292 lines. What is left is the protocol between the states: `End` both saves and returns the next state, eight commands still build their next state in `OutlineScreen`, and two smaller state types (`MoreMenuState`, `PendingPaste`) keep facts the state type now holds. The Domain change of #68 is small and clean. 24 findings: 5 design, 13 line, 6 in specs (all 6 protected, approved in the review of this pull request, R2 and ADR-099); none needs another owner decision. The rules section has 6 cards, all for the owner. Status 2026-12-13: 21 findings done, L9 and L13 not done (reasons at each), S6 needs no change by R5; the owner decided the six cards the same day (ADR-098 and ADR-099 drafted as Proposed).
 
 ## How the review ran
 
@@ -31,7 +31,7 @@ Sign 3 is reached by `OutlineScreen` (the components' one entry point, judged in
 3. D4 with L8: `PendingPaste` as a closed record, the paste decided in `WritingInFocus`; with the `StateSwitchRules` extension of the overlap section (src and harness; M).
 4. D5: the sheet's history rules in one Client.App type, `ShowFocus` renamed (src plus spec helpers, protected; S to M).
 5. L1, L2, L4 to L7, L9 to L13: small line fixes (src only; S each).
-6. S1 to S6: spec classes, helper names and one split (protected; S each, best in one pull request with the owner's approval).
+6. S1 to S6: spec classes, helper names and one split (protected; S each, best in one pull request; under R2 they are listed in its description and approved by the owner's review, ADR-099).
 
 ## Design findings
 
