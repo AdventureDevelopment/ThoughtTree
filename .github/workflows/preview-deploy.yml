@@ -9,6 +9,8 @@
 # Removal runs when preview-closed.yml (no credentials) finishes for a closed pull request, and nightly or by hand
 # as a fallback. It takes no input from the triggering run: it asks the GitHub API for the state of every preview's
 # pull request, so a run started by any workflow named preview-closed can only remove previews of closed ones.
+# A preview-build run that uploaded no site (its pull request changes only paths of eng/preview-skip-paths.txt) is
+# skipped like a run whose pull request moved on: nothing is deployed and the index is not rebuilt.
 # After each deploy and prune, the main address of the preview site gets an index of the open previews
 # (eng/deploy/preview_index.py): numbers, headings and test sections come from the GitHub API and are shown as
 # escaped plain text, with no link taken from them. Its baseline line links the test site, whose address the
@@ -46,6 +48,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: preview
+    outputs:
+      skip: ${{ steps.target.outputs.skip }}
     permissions:
       contents: read
       actions: read
@@ -137,7 +141,7 @@ jobs:
       cancel-in-progress: false
     if: >-
       always() &&
-      (needs.deploy.result == 'success' || needs.prune.result == 'success') &&
+      ((needs.deploy.result == 'success' && needs.deploy.outputs.skip == 'false') || needs.prune.result == 'success') &&
       (github.event_name != 'workflow_run' ||
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
