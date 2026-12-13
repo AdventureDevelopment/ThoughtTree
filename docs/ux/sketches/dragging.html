@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThoughtTree dragging</title>
+</head>
+<body>
+<!-- Proposed sketch for D-88 (normal mode) and D-89 (variant A), in the tokens of the built outline (tokens.css); not yet chosen by the owner. Where this sketch and docs/ux-concept.md differ, the concept wins. -->
+<style>
+:root{--bg:#efece6;--fg:#2a2520;--muted:#6d645a;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171512;--fg:#ece5da;--muted:#a89e90;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171512;--fg:#ece5da;--muted:#a89e90;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--font);padding-block:20px;padding-inline:16px}
+h1{font-size:20px;margin:0 0 4px}
+.lead{margin:0 0 18px;color:var(--muted);max-width:65ch}
+.frames{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+.ph{position:relative;border-radius:20px;overflow:hidden;background:var(--surface);color:var(--text);border:1px solid var(--divider);display:flex;flex-direction:column;font-size:16px;flex:1 1 260px;max-width:340px;min-width:0}
+.ph.light{--surface:#f7f3ec;--surface-content:#fffdf8;--text:#2a2520;--text-muted:#6d645a;--divider:#e9e1d4;--accent:#9a5e28;--selection:#f3e7d5;--mark-branch:#b07a48;--mark-leaf:#9a8f80;--shadow:0 3px 10px rgb(42 37 32/.3);color-scheme:light}
+.ph.dark{--surface:#1c1915;--surface-content:#23201b;--text:#ece5da;--text-muted:#a89e90;--divider:#363029;--accent:#e3a35f;--selection:#3b2e1e;--mark-branch:#bf8d60;--mark-leaf:#7d7468;--shadow:0 3px 10px rgb(0 0 0/.5);color-scheme:dark}
+.cap{font-size:12px;font-weight:600;padding:0 12px;line-height:36px;border-bottom:1px solid var(--divider)}
+.list{position:relative;flex:1;background:var(--surface-content);padding-bottom:12px}
+.n{position:relative;display:flex;align-items:center;min-height:44px;border-bottom:1px solid var(--divider);padding-inline-start:calc(var(--d,0)*1.4375rem)}
+.m{flex:none;width:1.5rem;text-align:center;font-size:11px;color:var(--mark-branch)}
+.m.leaf{color:var(--mark-leaf)}
+.t{flex:1;padding:4px 12px 4px 4px}
+.kids{color:var(--text-muted);font-size:12px;margin-inline-start:6px}
+.n.home{opacity:.35}
+.n.inside{outline:2px solid var(--accent);outline-offset:-2px;border-radius:6px}
+.n.above::before,.n.below::after{content:"";position:absolute;inset-inline-start:calc(var(--d,0)*1.4375rem + .75rem);inset-inline-end:8px;height:3px;border-radius:2px;background:var(--accent)}
+.n.above::before{top:-2px}
+.n.below::after{bottom:-2px}
+.lifted{position:absolute;inset-inline:18px 6px;display:flex;align-items:center;min-height:44px;background:var(--surface-content);border-radius:8px;box-shadow:var(--shadow);transform:rotate(-1.5deg)}
+.finger{position:absolute;width:34px;height:34px;border-radius:50%;background:rgb(127 127 127/.25);border:1px solid rgb(127 127 127/.5)}
+.msg{position:absolute;top:44px;inset-inline:0;display:flex;justify-content:center}
+.msg span{padding:6px 12px;border-radius:8px;background:var(--text);color:var(--surface);font-size:13px}
+.n.sel{background:var(--selection)}
+.dots{margin-inline-end:12px;color:var(--text-muted)}
+</style>
+
+<h1>Lifting a row (D-88, normal mode)</h1>
+<p class="lead">Press and hold a row for about half a second: a short vibration where available, the row lifts off under the finger (raised with the floating shadow, slightly tilted) and its place stays faint until the drop. The selected row shows only ⋯, no grip. Rows of the moving item's own branch take no landing zone.</p>
+<div class="frames" id="lift"></div>
+
+<h1>Where it lands (D-89, variant A)</h1>
+<p class="lead">The row under the finger is split in thirds. Top third: an accent line above it, starting at that row's indent. Middle: the row is framed, the item lands inside as its last child; a collapsed row opens after a short pause. Bottom third: an accent line below it at that row's depth.</p>
+<div class="frames" id="zones"></div>
+
+<h1>After the drop (D-89)</h1>
+<p class="lead">The item stays where it landed and is selected; a short message at the top names the target and is announced for screen readers. Undo joins the message when Undo is built.</p>
+<div class="frames" id="drop"></div>
+
+<script>
+const rows=[[0,"▽","1 👋 Welcome"],[1,"●","Tap a thought once to select it"],[0,"▽","3 ✍️ Shape thoughts while writing"],[1,"▶","Writing thoughts","+3"],[1,"▽","Changing the order"],[2,"●","2 Second"],[2,"●","1 First"],[0,"▶","9 ✨ Ready?","+3"],[0,"▶","📥 Inbox"]];
+function row(r,i,cls){return `<div class="n ${cls[i]||""}" style="--d:${r[0]}"><span class="m ${r[1]=="●"?"leaf":""}">${r[1]}</span><span class="t">${r[2]}${r[3]?`<span class="kids">${r[3]}</span>`:""}</span>${cls[i]=="sel"?'<span class="dots">⋯</span>':""}</div>`}
+function phone(theme,caption,cls,extra){return `<div class="ph ${theme}"><div class="cap">${caption}</div><div class="list">${rows.map((r,i)=>row(r,i,cls)).join("")}${extra||""}</div></div>`}
+const lifted=(top)=>`<div class="lifted" style="top:${top}px"><span class="m leaf">●</span><span class="t">1 First</span></div><div class="finger" style="top:${top+6}px;inset-inline-end:60px"></div>`;
+for(const theme of ["light","dark"]){
+ document.getElementById("lift").innerHTML+=phone(theme,`${theme}: selected row, only ⋯`,{6:"sel"});
+ document.getElementById("lift").innerHTML+=phone(theme,`${theme}: held, lifted`,{6:"home"},lifted(250));
+ document.getElementById("zones").innerHTML+=phone(theme,`${theme}: top third of "2 Second": above it`,{5:"above",6:"home"},lifted(230));
+ document.getElementById("zones").innerHTML+=phone(theme,`${theme}: middle of "Writing thoughts": inside`,{3:"inside",6:"home"},lifted(180));
+ document.getElementById("zones").innerHTML+=phone(theme,`${theme}: bottom third of "Tap a thought once…": below it`,{1:"below",6:"home"},lifted(96));
+}
+const done=[[0,"▽","1 👋 Welcome"],[1,"●","Tap a thought once to select it"],[0,"▽","3 ✍️ Shape thoughts while writing"],[1,"▶","Writing thoughts","+3"],[1,"▽","Changing the order"],[2,"●","1 First"],[2,"●","2 Second"],[0,"▶","9 ✨ Ready?","+3"],[0,"▶","📥 Inbox"]];
+for(const theme of ["light","dark"]){
+ document.getElementById("drop").innerHTML+=`<div class="ph ${theme}"><div class="cap">${theme}: dropped above "2 Second"</div><div class="list">${done.map((r,i)=>row(r,i,{5:"sel"})).join("")}<div class="msg"><span>Moved to ‘Changing the order’</span></div></div></div>`;
+}
+</script>
+</body>
+</html>
