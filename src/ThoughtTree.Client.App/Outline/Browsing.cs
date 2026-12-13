@@ -41,7 +41,6 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
             return this;
         }
 
-        context.Show(null);
         return Dragging.Lift(item, this.Selection);
     }
 
@@ -74,11 +73,7 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
         return WritingInFocus.Start(Writing.Note);
     }
 
-    public ScreenState OpenCaptureSheet(CaptureSession session, ScreenContext context)
-    {
-        context.Show(null);
-        return CapturingLine.Start(session, this.Selection, context);
-    }
+    public ScreenState OpenCaptureSheet(CaptureSession session, ScreenContext context) => CapturingLine.Start(session, this.Selection, context);
 
     public Browsing BackOnPage(ItemId page, ScrollOffset? restore) => this with { Selection = page, EnterPressedOn = null, Restore = restore };
 
