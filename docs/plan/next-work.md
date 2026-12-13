@@ -21,6 +21,29 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
+- **Dragging** · `task` (owner, 2026-12-12; moved out of "The rest of the outline screen", card E of
+  `docs/reviews/2026-12-12-ux-concept-trace.md`; D-6, D-88, D-89; owner, 2026-12-13: ⇤ Outdent is enough to empty the inbox until dragging): press and hold lifts a row, drop zones and the accent line, sort mode; Move to… is its
+  accessible alternative (D-6). Started before "Buttons for a selected line" (owner, 2026-12-13): press and hold works the same whichever way that
+  decision goes; design note `docs/design/2026-12-13-dragging.md` on `claude/dragging`. Not on "Keyboard path for moving a line". Before "Use ThoughtTree for ThoughtTree".
+- **Markdown in titles and notes** · `task` (owner, 2026-12-12; L1 and card A of
+  `docs/reviews/2026-12-12-ux-concept-trace.md`; D-61, D-62, D-70, D-74, D-152; sketch `note-editing.html`): inline
+  Markdown in titles; notes in Markdown, formatted as you type, with the note toolbar (bold, italic, heading, list,
+  link, table, `[[`), shown formatted when reading; pasted HTML becomes Markdown, "Paste as plain text" for the
+  exception. The design note decides the note editor first (own or a dependency, ADR-050; either meets the criteria of
+  "Component library" in `docs/ux-concept.md`, D-61's among them, which the D-30 evaluation left open); with it, the open point of "The `\##` escape in titles". Release 1 core.
+- **Sketch the path from capture to details** · `task` (owner, 2026-12-07; card E of the feature-list review): before
+  "Notes: `##` moves the rest into the note", think through the flow from capturing a thought to adding its details,
+  Focus as a document included (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`). Note (owner,
+  2026-12-08): capture (📥 and the inbox) was built before this sketch; what the sketch decides may change it.
+- **Focus as a document** · `task` (owner, 2026-12-08; D-155, D-202): the rest of D-155's document look after its first step
+  in D-202: the thoughts inside as headings, deeper thoughts as smaller headings, ● or ▾ marking them as thoughts, and
+  their notes written in place, as "Sketch the path from capture to details" draws it. With it, the breadcrumb above
+  the heading that jumps to any level (D-77) and the focused thought's ⋯ at the end of the 🕘 ↗ ↙ line, which opens its
+  item menu (D-166; L6 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E).
+- **Buttons for a selected line** · `decision` · blocks: "The rest of the outline screen" (owner, 2026-12-06): outdent, indent, move up and move down also
+  while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
+  bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
+- **Slice 2: keep the tree on the device (local store)** · `task` (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06), and the place last worked on, so the app opens there: Focus and the scroll position (D-4; L5 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E); its UI specs load the stored state through the spec host, whose loaded state and reset grow with it (`tests/support/README.md`); the spec helpers wait only for the next animation frame after each tap and key, so slice 2 adds a real idle signal that also waits for pending storage writes (review of the spec host pull request, 2026-12-13).
 - **Focus returns where the user was** · `task` (found writing the full-width spec, now D-198, 2026-12-06; found with
   "Build capture: 📥 and the inbox", 2026-12-08; D-54, D-131; feature-list review, F12): after Done, a tap on the line
   just written selects it, but the focus check of the specs fails; closing the capture sheet reopens the edited line,
@@ -44,7 +67,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **New lessons in an existing tutorial** · `decision` · blocks: "The tutorial through the import format" (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
   release 1 fixes the stored formats; their specs and events follow "The tutorial through the import format".
-- **Slice 2: keep the tree on the device (local store)** · `task` (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06), and the place last worked on, so the app opens there: Focus and the scroll position (D-4; L5 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E); its UI specs load the stored state through the spec host, whose loaded state and reset grow with it (`tests/support/README.md`); the spec helpers wait only for the next animation frame after each tap and key, so slice 2 adds a real idle signal that also waits for pending storage writes (review of the spec host pull request, 2026-12-13).
 - **The format-change prompt in the test environment** · `waiting: "Slice 2: keep the tree on the device (local store)"`
   (owner, 2026-12-13; card G and L9 of `docs/reviews/2026-12-12-ux-concept-trace.md`; D-181, ADR-085): once slice 2 stores data, the coordinator asks the owner
   whether the test environment gets the prompt of D-181 before testers or the owner's own tree use it; per-PR previews
@@ -57,13 +79,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   "↳ Below" the last placed one in one tap (L3). The picker's search follows the matching rules of the search on the
   device (D-12); whichever of the two comes first builds them. Waits on no decision: neither "Keyboard path for moving
   a line" nor "Buttons for a selected line" changes Move to…. Before "Use ThoughtTree for ThoughtTree".
-- **Buttons for a selected line** · `decision` · blocks: "Dragging", "The rest of the outline screen" (owner, 2026-12-06): outdent, indent, move up and move down also
-  while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
-  bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
-- **Dragging** · `task` (owner, 2026-12-12; moved out of "The rest of the outline screen", card E of the same
-  review; D-6, D-88, D-89): press and hold lifts a row, drop zones and the accent line, sort mode; Move to… is its
-  accessible alternative (D-6). Waits on "Buttons for a selected line", since D-88 decides what the selected row shows;
-  not on "Keyboard path for moving a line". Before "Use ThoughtTree for ThoughtTree".
 - **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
   of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.
@@ -87,10 +102,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   heading levels, deeper levels come through nested imports (owner; ADR-072 reads them as nested lists); a title that starts with `#` (lesson 3 teaches
   `##`) needs escaping. Before new lessons, whose lesson keys the format then has to carry
   (ADR-095).
-- **Sketch the path from capture to details** · `task` (owner, 2026-12-07; card E of the feature-list review): before
-  "Notes: `##` moves the rest into the note", think through the flow from capturing a thought to adding its details,
-  Focus as a document included (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`). Note (owner,
-  2026-12-08): capture (📥 and the inbox) was built before this sketch; what the sketch decides may change it.
 - **Wording after D-151** · `task` (found planning the Notes slice, 2026-12-07; widened by C1 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card I): D-10, D-14, D-18, D-56, D-60, D-63, D-64, D-65, D-72, D-77,
   D-78, D-85, D-114, D-121 and D-132 in `docs/ux-concept.md` still name "Open", the detail view, the detail page or its strip that D-151 replaced; bring their wording in line with D-151 (owner review, ADR-035).
@@ -102,17 +113,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   D-155; F5 of the feature-list review): the hint "↵ new thought inside" while a `## ` line is typed, the message with
   Undo after it became a thought (its button waits for the sketch of "Notes: `##` moves the rest into the note", D-78,
   D-99, D-160), and the caret moves into the new item's note, so the user goes on writing its details without a tap.
-- **Focus as a document** · `task` (owner, 2026-12-08; D-155, D-202): the rest of D-155's document look after its first step
-  in D-202: the thoughts inside as headings, deeper thoughts as smaller headings, ● or ▾ marking them as thoughts, and
-  their notes written in place, as "Sketch the path from capture to details" draws it. With it, the breadcrumb above
-  the heading that jumps to any level (D-77) and the focused thought's ⋯ at the end of the 🕘 ↗ ↙ line, which opens its
-  item menu (D-166; L6 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E).
-- **Markdown in titles and notes** · `task` (owner, 2026-12-12; L1 and card A of
-  `docs/reviews/2026-12-12-ux-concept-trace.md`; D-61, D-62, D-70, D-74, D-152; sketch `note-editing.html`): inline
-  Markdown in titles; notes in Markdown, formatted as you type, with the note toolbar (bold, italic, heading, list,
-  link, table, `[[`), shown formatted when reading; pasted HTML becomes Markdown, "Paste as plain text" for the
-  exception. The design note decides the note editor first (own or a dependency, ADR-050; either meets the criteria of
-  "Component library" in `docs/ux-concept.md`, D-61's among them, which the D-30 evaluation left open); with it, the open point of "The `\##` escape in titles". Release 1 core.
 - **Capture: the rest of the sheet** · `task` (found with "Build capture: 📥 and the inbox", 2026-12-08): the empty
   inbox's sentence (D-129), ready now; switching to another tree's inbox in the sheet (D-5) once there are several
   trees, and `@@` in the sheet's toolbar (D-75) with relations, stay in this item until then.

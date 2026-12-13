@@ -14,6 +14,11 @@
 # its site goes through the same checks in preview-deploy.yml (site_artifact.py: required files, size, names;
 # eng/deploy/check-headers.sh: the policy of ADR-045 with a hash, no unsafe-inline, built-in sign-in off).
 #
+# A pull request whose changed files all lie in eng/preview-skip-paths.txt (docs, agent instructions) gets no preview
+# (owner, 2026-12-13): the run only chooses and finishes, uploads no artifact, and preview-deploy.yml deploys nothing
+# for it. The diff is the whole pull request against main, so once a push changes any other file, every later run
+# builds again.
+#
 # Every preview carries a build record at /preview-build.json: the main commit its build was based on, which the
 # index of open previews (eng/deploy/preview_index.py) shows.
 name: preview-build
@@ -49,32 +54,31 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Choose what to publish (the app, or the site of the one spike this pull request changes)
+      - name: Choose what to publish (the app, the site of the one spike this pull request changes, or nothing)
         id: source
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
-          changed=$(git diff --name-only "origin/${BASE_REF}...HEAD")
-          spikes=$(grep -oE '^spikes/[a-z0-9][a-z0-9-]*/' <<<"$changed" | sort -u || true)
-          outside=$(grep -vE '^(spikes/|docs/spikes/)' <<<"$changed" || true)
-          if [ -z "$outside" ] && [ "$(grep -c . <<<"$spikes")" -eq 1 ] && [ -x "${spikes}preview-site.sh" ]; then
-            echo "spike=${spikes%/}" >> "$GITHUB_OUTPUT"
-            echo "Publishing the site of ${spikes%/} (spike preview) instead of the app" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "spike=" >> "$GITHUB_OUTPUT"
-          fi
+          choice=$(git diff --name-only "origin/${BASE_REF}...HEAD" \
+            | python3 -I eng/deploy/preview_source.py choose --skip-paths eng/preview-skip-paths.txt)
+          echo "$choice" >> "$GITHUB_OUTPUT"
+          case "$choice" in
+            *source=spike*) echo "Publishing the site of the changed spike (spike preview) instead of the app" >> "$GITHUB_STEP_SUMMARY" ;;
+            *source=none*) echo "No preview: every changed file is in eng/preview-skip-paths.txt; an earlier preview of this pull request stays until it closes" >> "$GITHUB_STEP_SUMMARY" ;;
+          esac
 
       - name: Set up the .NET SDK from global.json
+        if: steps.source.outputs.source != 'none'
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
       - name: Publish the client app (policy hash filled in, ADR-045)
-        if: steps.source.outputs.spike == ''
+        if: steps.source.outputs.source == 'app'
         run: eng/deploy/publish-client.sh "$RUNNER_TEMP/site"
 
       - name: Save the screenshots of the UI specifications (ADR-064, ADR-094; the push gate checks the specs)
-        if: steps.source.outputs.spike == ''
+        if: steps.source.outputs.source == 'app'
         continue-on-error: true
         run: |
           dotnet build ThoughtTree.slnx --configuration Release
@@ -82,30 +86,33 @@ jobs:
           dotnet test ThoughtTree.slnx --no-build --configuration Release --filter "ADR=ADR-094"
 
       - name: Add the screenshots to the preview site, at /screenshots/index.html
-        if: steps.source.outputs.spike == ''
+        if: steps.source.outputs.source == 'app'
         run: |
           for folder in tests/specify/*/bin/Release/*/screenshots; do
             eng/deploy/add-screenshots.sh "$folder" "$RUNNER_TEMP/site/wwwroot"
           done
 
       - name: Publish the spike's site (its own preview-site.sh, no credentials)
-        if: steps.source.outputs.spike != ''
+        if: steps.source.outputs.source == 'spike'
         env:
           SPIKE: ${{ steps.source.outputs.spike }}
         run: '"$SPIKE/preview-site.sh" "$RUNNER_TEMP/site/wwwroot"'
 
       - name: Record the main commit the build was based on (first parent of the pull request's merge commit)
+        if: steps.source.outputs.source != 'none'
         run: >-
           python3 -I eng/deploy/preview_index.py record-build
           --site "$RUNNER_TEMP/site/wwwroot" --base "$(git rev-parse HEAD^1)"
 
       - name: Digest of the published site
+        if: steps.source.outputs.source != 'none'
         id: site
         run: |
           digest=$(python3 -I eng/deploy/site_artifact.py digest "$RUNNER_TEMP/site/wwwroot")
           echo "sha256=$digest" >> "$GITHUB_OUTPUT"
 
       - name: Upload the site as an artifact (data for preview-deploy.yml)
+        if: steps.source.outputs.source != 'none'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site-sha256-${{ steps.site.outputs.sha256 }}
