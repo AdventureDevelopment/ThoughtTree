@@ -6,7 +6,7 @@
 <title>ThoughtTree dragging</title>
 </head>
 <body>
-<!-- Proposed sketch for D-88 (normal mode) and D-89 (variant A), in the tokens of the built outline (tokens.css); not yet chosen by the owner. Where this sketch and docs/ux-concept.md differ, the concept wins. -->
+<!-- Proposed sketch for D-88 (normal mode) and D-89 (variant A), in the tokens of the built outline (tokens.css); chosen by the owner, 2026-12-13 (card A of docs/design/2026-12-13-dragging.md), with the lifted row in the selected look. Where this sketch and docs/ux-concept.md differ, the concept wins. -->
 <style>
 :root{--bg:#efece6;--fg:#2a2520;--muted:#6d645a;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171512;--fg:#ece5da;--muted:#a89e90;color-scheme:dark}}
@@ -30,7 +30,7 @@ h1{font-size:20px;margin:0 0 4px}
 .n.above::before,.n.below::after{content:"";position:absolute;inset-inline-start:calc(var(--d,0)*1.4375rem + .75rem);inset-inline-end:8px;height:3px;border-radius:2px;background:var(--accent)}
 .n.above::before{top:-2px}
 .n.below::after{bottom:-2px}
-.lifted{position:absolute;inset-inline:18px 6px;display:flex;align-items:center;min-height:44px;background:var(--surface-content);border-radius:8px;box-shadow:var(--shadow);transform:rotate(-1.5deg)}
+.lifted{position:absolute;inset-inline:18px 6px;display:flex;align-items:center;min-height:44px;background:var(--selection);box-shadow:var(--shadow)}
 .finger{position:absolute;width:34px;height:34px;border-radius:50%;background:rgb(127 127 127/.25);border:1px solid rgb(127 127 127/.5)}
 .msg{position:absolute;top:44px;inset-inline:0;display:flex;justify-content:center}
 .msg span{padding:6px 12px;border-radius:8px;background:var(--text);color:var(--surface);font-size:13px}
@@ -39,7 +39,7 @@ h1{font-size:20px;margin:0 0 4px}
 </style>
 
 <h1>Lifting a row (D-88, normal mode)</h1>
-<p class="lead">Press and hold a row for about half a second: a short vibration where available, the row lifts off under the finger (raised with the floating shadow, slightly tilted) and its place stays faint until the drop. The selected row shows only ⋯, no grip. Rows of the moving item's own branch take no landing zone.</p>
+<p class="lead">Press and hold a row for about half a second: a short vibration where available, the row lifts off under the finger in the look of a selected row (selection colour and ⋯; only the floating shadow shows it above the list) and its place stays faint until the drop. The selected row shows only ⋯, no grip. Rows of the moving item's own branch take no landing zone.</p>
 <div class="frames" id="lift"></div>
 
 <h1>Where it lands (D-89, variant A)</h1>
@@ -47,14 +47,14 @@ h1{font-size:20px;margin:0 0 4px}
 <div class="frames" id="zones"></div>
 
 <h1>After the drop (D-89)</h1>
-<p class="lead">The item stays where it landed and is selected; a short message at the top names the target and is announced for screen readers. Undo joins the message when Undo is built.</p>
+<p class="lead">The item stays where it landed and is selected; a short message at the top names the target and is announced for screen readers; it goes away at the next action, like the capture message. Undo joins the message when Undo is built.</p>
 <div class="frames" id="drop"></div>
 
 <script>
 const rows=[[0,"▽","1 👋 Welcome"],[1,"●","Tap a thought once to select it"],[0,"▽","3 ✍️ Shape thoughts while writing"],[1,"▶","Writing thoughts","+3"],[1,"▽","Changing the order"],[2,"●","2 Second"],[2,"●","1 First"],[0,"▶","9 ✨ Ready?","+3"],[0,"▶","📥 Inbox"]];
 function row(r,i,cls){return `<div class="n ${cls[i]||""}" style="--d:${r[0]}"><span class="m ${r[1]=="●"?"leaf":""}">${r[1]}</span><span class="t">${r[2]}${r[3]?`<span class="kids">${r[3]}</span>`:""}</span>${cls[i]=="sel"?'<span class="dots">⋯</span>':""}</div>`}
 function phone(theme,caption,cls,extra){return `<div class="ph ${theme}"><div class="cap">${caption}</div><div class="list">${rows.map((r,i)=>row(r,i,cls)).join("")}${extra||""}</div></div>`}
-const lifted=(top)=>`<div class="lifted" style="top:${top}px"><span class="m leaf">●</span><span class="t">1 First</span></div><div class="finger" style="top:${top+6}px;inset-inline-end:60px"></div>`;
+const lifted=(top)=>`<div class="lifted" style="top:${top}px"><span class="m leaf">●</span><span class="t">1 First</span><span class="dots">⋯</span></div><div class="finger" style="top:${top+6}px;inset-inline-end:60px"></div>`;
 for(const theme of ["light","dark"]){
  document.getElementById("lift").innerHTML+=phone(theme,`${theme}: selected row, only ⋯`,{6:"sel"});
  document.getElementById("lift").innerHTML+=phone(theme,`${theme}: held, lifted`,{6:"home"},lifted(250));
