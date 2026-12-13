@@ -55,7 +55,9 @@ Put its decision cards to me one at a time the same way. Then
 start one worker on the review's branch that carries out the review there: it records my decisions in the review file
 (each card marked with the decision and date), follows the refactoring order and the decisions, and marks each finding
 as done or says why not; same rules as any worker. The review's pull request holds all of it; add no item "Act on the
-review" to docs/plan/next-work.md (owner, 2026-12-06). Then tell me in a few short lines what was done, what the review found and what is next, and
+review" to docs/plan/next-work.md (owner, 2026-12-06), except a design finding of the effort "item" that I move to the
+queue (ADR-097). A kind of finding that comes back in a later review becomes a check (architecture rule, analyzer or
+`.editorconfig` setting) where one can catch it, otherwise one short rule in AGENTS.md, not another finding. Then tell me in a few short lines what was done, what the review found and what is next, and
 ask before starting the next item. Short lists, no wide tables (I read
 on a phone). Open no other pull request unless I ask. While a feature's pull request waits for my review, open no other pull request into `main`;
 hold it until the feature merges, so the feature's branch needs no update from `main` (owner, 2026-12-13).

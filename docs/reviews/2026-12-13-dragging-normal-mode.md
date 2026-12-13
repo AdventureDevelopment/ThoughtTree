@@ -1,6 +1,6 @@
 # Clean-code review of #74 (dragging, normal mode), 2026-12-13
 
-TL;DR: an independent review of the production code of #74 ("feat: drag a row to a new place by press and hold", `5e2d604`), with its specs and spec helpers. The design note held where it mattered: one `NodeState` dimension, a `Dragging` case of `ScreenState`, a closed `DragPosition`, a Domain rule for landing places that the specs cover zone by zone. What is left: the UI spec helper `Phone` (owner focus) is one partial class of 1,325 lines in 10 files that grows 100 to 200 lines per UI feature (card A); the move message does not go away "at the next action" as D-89 says (card B); the drag adapter's route differs from the note; the UI specs of dragging wait on the wall clock and leave rest, edge scrolling and the lifted look unchecked. 16 findings: 4 design, 6 line, 6 in specs and spec helpers (all 6 protected). Two cards for the owner (A, B), three rules cards (R1 to R3).
+TL;DR: an independent review of the production code of #74 ("feat: drag a row to a new place by press and hold", `5e2d604`), with its specs and spec helpers. The design note held where it mattered: one `NodeState` dimension, a `Dragging` case of `ScreenState`, a closed `DragPosition`, a Domain rule for landing places that the specs cover zone by zone. What is left: the UI spec helper `Phone` (owner focus) is one partial class of 1,325 lines in 10 files that grows 100 to 200 lines per UI feature (card A); the move message does not go away "at the next action" as D-89 says (card B); the drag adapter's route differs from the note; the UI specs of dragging wait on the wall clock and leave rest, edge scrolling and the lifted look unchecked. 16 findings: 4 design, 6 line, 6 in specs and spec helpers (all 6 protected). Two cards for the owner (A, B), three rules cards (R1 to R3). Carried out on 2026-12-13 as the owner decided (section "Owner decisions"): 15 findings done, S3 without the floating row's position, S2 not done until the lift answers directly.
 
 ## How the review ran
 
@@ -24,6 +24,15 @@ TL;DR: an independent review of the production code of #74 ("feat: drag a row to
 
 Growth of `Phone` (`git show <merge>:<file> | wc -l` over its partial files): #29 152 lines in 1 file; #39 302; #43 706 in 3; #47 878 in 5; #53 1,062 in 7; #71 1,161 in 9; #74 1,325 in 10.
 
+## Owner decisions (2026-12-13)
+
+- Card A: (a), drivers per screen part held by the phone over a shared page core, each under 400 lines; misplaced members move first.
+- Card B: (a), every command takes the "Moved to" and the capture message away, as D-89 says; the status announcement keeps working.
+- Card R1: the pull request template is named in one bullet of AGENTS.md section 4 ("When you open a pull request"); the description bullet and CLAUDE.md point to it.
+- Card R2: (b), the review bullet of AGENTS.md section 4 keeps its trigger and points to `.claude/commands/coordinator.md` and `.claude/commands/clean-code-review.md`; the steps only the bullet held (the exception for design findings of the effort "item", a returning kind becomes a check) moved into `coordinator.md`.
+- Card R3: (b), section 4a says "`bbv.LambdaTale` on xUnit v2 [ADR-075], version in `Directory.Packages.props`".
+- Event route (D2): no change in this pull request; the queue item "Allow browser callbacks in the adapters" (source #74) follows it.
+
 ## Refactoring order (value against risk)
 
 1. L1, L3, L4, L5, L6: small `src` fixes (no protected path; S each; Domain part under the mutation tests).
@@ -42,6 +51,7 @@ Growth of `Phone` (`git show <merge>:<file> | wc -l` over its partial files): #2
 - Known: `2026-12-12-design-baseline.md`, D7 and card D (decided (b): `SizeRules` counts partial types whole and covers the helpers, `Phone` is split or listed; queue item "Size of partial types", not built). The baseline's order put D7 "with the next UI feature that adds to `Phone`"; #74 was that feature and added 164 lines.
 - Fix: as card A decides; the misplaced members move first under every option.
 - Effort: M (option a) to L (option b). Protected: yes.
+- Status: Done in f0c7a08 as card A (a) decided: `Phone` holds one driver per screen part (`Bars`, `Capture`, `Drag`, `Focus`, `Fonts`, `Marks`, `Messages`, `More`, `Rows`) over the shared `PageCore`; `PageErrors` records the page's errors. The misplaced members moved first (frame waits and scroll queries to `PageCore`; the openers, `SelectAsync`, `PasteAsync`, `ReloadAsync`, back and forward to `Phone`; the status line to `PhoneMessages`), and `Phone.CloseAsync` lets go of the touchscreen through `phone.Drag`. Largest file: `Phone.cs`, 319 lines. Step texts unchanged; step bodies of 22 spec classes call the drivers. The queue item "Size of partial types" now says `Phone` needs no entry; its check is still to build.
 
 **D2 · `DragGestures`, `drag-gestures.js`, `DragReportEventArgs`, `EventHandlers` · the adapter's route differs from the note, and lifting is confirmed by reading the DOM**
 - What: the note says the adapter "reports through a `DotNetObjectReference`"; it reports through a custom Blazor DOM event (`dragreport`, registered in `ThoughtTree.Client.lib.module.js`), because `TestBuildRules` fails `[JSInvokable` anywhere in `src/`. The route is one-way, so after reporting `Lift` the script polls up to 10 frames for the class `lifted` on the row (`drag-gestures.js:65-76, 170-179`) to learn whether .NET lifted it (it refuses the inbox and Focus pages); the class name is a literal in `OutlineLine.razor.cs:96` and in the script's `liftedClass`.
@@ -49,18 +59,21 @@ Growth of `Phone` (`git show <merge>:<file> | wc -l` over its partial files): #2
 - Whether the event route should stay once "Allow browser callbacks in the adapters" (queue, owner) lands: the event route lets Blazor render after `OnDragReport` without `StateHasChanged`, and needs no reference whose lifetime the adapter owns; its cost is only the lift's answer. A callback for `Lift` that returns whether the row lifted would remove the poll and the shared class name; the other seven reports need no answer and can stay events. This is input for that item, not a card.
 - Fix: one line in the note's "New types": "reports through the custom event `dragreport` (`TestBuildRules`); the lift is confirmed by the row's `lifted` class".
 - Effort: S. Protected: yes (`docs/design/`).
+- Status: Done: the note's "New types" line names the custom event and the `lifted` class. The event route stays (owner, 2026-12-13); the queue item "Allow browser callbacks in the adapters" follows this pull request.
 
 **D3 · `Browsing.Lift`, `Browsing.OpenCaptureSheet`, `Dragging.Drop`, `ScreenContext.Show` · the move message does not go away at the next action**
 - What: D-89 (owner, 2026-12-13) says the confirmation "goes away at the next action, like the capture message". Only two members take a message away: `Browsing.Lift` (`Browsing.cs:44`) and `Browsing.OpenCaptureSheet` (`Browsing.cs:79`). After a drop, a tap, an edit, Add here, More or Focus leave "Moved to ‘Ideas’" in the status area. The capture message behaves the same, so "like the capture message" and "at the next action" describe two different behaviours. The specs cover only the new lift (`LiftingSpecs.D_89_Holding_a_row_again_takes_the_message_of_the_last_drop_away`).
 - Why: the decision and the code disagree; with "Undo" (queue), a stale "Moved to" carrying Undo could undo an older move.
 - Fix: as card B decides.
 - Effort: S to M. Protected: yes (specs).
+- Status: Done in acf637a as card B (a) decided: `OutlineScreen` runs each command through `Act`, which takes the message away first; drop and closing the sheet then show theirs. Focus events, blur, the release of Enter, the scroll restore and arrivals at a history entry keep it, so the device's back that closes the sheet keeps its message (D-87). New scenarios in `TappingSpecs` and `KeyboardNavigationSpecs`; no capture spec needed a change. Screen readers: the message stays in the `role="status"` region until the next command, so it is announced as before; a command given before the reader speaks it may cut the announcement off, which no spec can check.
 
 **D4 · `NodeState`, `OutlineLine`, `CapturedLine` · four new values add arms in six places**
 - What: `NodeState` gained `Lifted`, `LandingAbove`, `LandingInside`, `LandingBelow` (one dimension, rightly: the note's alternative shows why). Each value is then handled in `OutlineLine.razor` (the case list), `IsSelected`, `ShowsMenuButton`, `AriaSelected`, `NodeClass` (`OutlineLine.razor.cs:77-100`) and `CapturedLine.razor:8-11`, which lists four states it never shows (the note: "never shown there"). Sign 8 was present before; #74 made it grow by arms only, as the note says.
 - Why: the next state (sort mode's ticked row, D-88) edits the same six places; the capture sheet has to name drag states.
 - Fix: one `NodeLook` per state in the Client (class, `aria-selected`, menu button) from one switch, read by `OutlineLine`; `CapturedLine` asks the node one question (`Node.IsEdited()` as a method, the form AGENTS.md section 4b allows) instead of switching over every state.
 - Effort: S to M. Protected: no.
+- Status: Done in 12be757: `NodeLook` (Client) maps each state to class, `aria-selected` and menu button from one switch; `OutlineLine` and `CapturedLine` ask `OutlineNode.IsEdited()`.
 
 ## Line findings
 
@@ -69,36 +82,42 @@ Growth of `Phone` (`git show <merge>:<file> | wc -l` over its partial files): #2
 - Why: the eye stops at "a `Landing` built from `Landing`" and at "siblings" of the row it lands inside.
 - Fix: `OutlineCommands.LandingPlace(...)`; `ChildrenWithout(tree, parent, movingItem)` for the helper (it takes a parent in every call).
 - Effort: S. Protected: no (the Domain specs call it: protected, listed under ADR-099).
+- Status: Done in 3d0dae8: `LandingPlace`, `ChildrenWithout`; `LandingSpecs` call the new name (step bodies only).
 
 **L2 · `src/ThoughtTree.Client/Outline/OutlinePage.razor:76-79`, `OutlinePage.razor.cs:50-52`, `ScreenMessage.cs:11`, `wwwroot/css/app.css:782-792`, `TestIds.cs:67-69`**
 - What: the status area now shows the move message, but its classes are `capture-message-area` and `capture-message`. `MessageTestId` exists only to give each message its own test id. `ScreenMessage.Show<TShown>(captured, moved)` chooses a value per case, while `ScreenContext.Show(message)` displays one: one verb, two meanings.
 - Why: names after the glossary word of the part (AGENTS.md section 4b); a second member per message kind.
 - Fix: `message-area` and `message`; one test id `Message` for the status line (the specs check its text); `ScreenMessage.Show` renamed after what callers get (for example `TextOf`), with one caller left.
 - Effort: S. Protected: yes (helpers use both test ids; with S1).
+- Status: Done in ec8aec9: `message-area`, `message`, one test id `Message`, `ScreenMessage.TextOf`.
 
 **L3 · `src/ThoughtTree.Client.App/Outline/Browsing.cs:39`**
 - What: `context.Tree.Tree.IsInbox(item) || context.Root is not null` means "the inbox cannot move" and "not on a Focus page"; the second reads as a fact about `Root`, and the first repeats the rule `OutlineCommands.Landing` checks again (`OutlineCommands.cs:21`).
 - Why: two places know that the inbox does not move; a reader has to know that `Root` stands for a Focus page.
 - Fix: a named `ScreenContext.IsOnFocusPage`; one Domain question (`OutlineCommands.CanMove(tree, item)`) that both use.
 - Effort: S. Protected: no.
+- Status: Done in 3d0dae8: `OutlineCommands.CanMove` (used by `LandingPlace`, the move commands and `Browsing.Lift`) and `ScreenContext.IsOnFocusPage()`.
 
 **L4 · `src/ThoughtTree.Client/Outline/OutlineLine.razor.cs:85-89`**
 - What: `AriaSelected` answers `true` for `Lifted`, while the screen has no selection while dragging (`Dragging.Selected => null`; `LiftingSpecs.D_88_Holding_a_row_lifts_it_and_no_row_stays_selected`).
 - Why: a screen reader hears "selected" for a row the app holds as not selected; card A of the note decided the look ("keep the selected look"), not the role.
 - Fix: `Lifted` maps to `false`; the class `selected` keeps the look.
 - Effort: S. Protected: no.
+- Status: Done in 12be757: a lifted row is not `aria-selected`; it keeps the `selected` class.
 
 **L5 · `src/ThoughtTree.Client.App/Outline/OutlineScreen.cs:195, 199`**
 - What: `Lift` and `Rest` turn the key into an item with `row.ToItem()`, while `Toggle` and `Arrive` (98, 123) use `this.state.ItemOf(node)`.
 - Why: two conversions for one kind of key; the reader checks why they differ (they need not: no line is edited while dragging).
 - Fix: `this.state.ItemOf(row)` in both.
 - Effort: S. Protected: no.
+- Status: Done in 3d0dae8.
 
 **L6 · `src/ThoughtTree.Client/wwwroot/js/drag-gestures.js:164-167`, `Outline/DragReportEventArgs.cs:11`**
 - What: the script builds `row: { value: key }` to match how `NodeKey` serializes; a rename of `NodeKey.Value` breaks dragging with no build error (only the UI specs would see it).
 - Why: a C# record's field name is repeated in JavaScript.
 - Fix: the event args carry the key as text (`RowKey`) and convert it once (`NodeKey` from text), so the script sends `{ report, key }`.
 - Effort: S. Protected: no.
+- Status: Done in 12be757: `DragReportEventArgs.Key` is text; the script sends `{ report, key }`.
 
 ## Specifications and spec helpers (`tests/specify`), all protected
 
@@ -106,34 +125,40 @@ Growth of `Phone` (`git show <merge>:<file> | wc -l` over its partial files): #2
 - What: `ShouldAnnounceAsync` and `ShouldAnnounceTheMoveAsync` are the same three statements with another test id; the generic name now means "the capture message".
 - Fix: one `ShouldAnnounceAsync(message)` on the status line (with L2's single test id).
 - Effort: S.
+- Status: Done in ec8aec9: one `ShouldAnnounceAsync`, now on `phone.Messages`.
 
 **S2 · `Client.Specs/Support/PhoneDrag.cs:20, 34-39, 53-63`**
 - What: the drag specs run on the wall clock: `SwipeUpFromAndKeepTheFingerDownAsync` waits a fixed 800 ms (`WaitForTimeoutAsync`, the only one in `tests/`) for a 500 ms hold timer; `HoldAsync` waits for the real timer. On a slow runner a late timer makes "lifts nothing" pass for the wrong reason, and every hold costs half a second.
 - Why: AGENTS.md section 3, no nondeterministic test; the timers live in the browser (ADR-039 allows them in the adapter), so the spec controls them only through the page's clock.
 - Fix: Playwright's page clock (`page.Clock.InstallAsync`, then `RunForAsync` past the hold or rest time) in `PhoneDrag`; `LongerThanAHold` goes.
 - Effort: M.
+- Status: Not done: Playwright's page clock also fakes `requestAnimationFrame`, which the lift's poll for the `lifted` class (D2) and the helpers' frame waits use, so with a paused clock the lift is never confirmed. It becomes possible once the lift answers directly; named in the queue item "Allow browser callbacks in the adapters".
 
 **S3 · `Client.Specs/Outline/DraggingScreenSpecs.cs`, `Support/PhoneDrag.cs:22, 113-114`**
 - What: no UI spec reaches the reports `Rest` (resting opens a collapsed row) or `HoverOutside`, edge scrolling while lifted, or the floating row that follows the finger; `ShouldShowLiftedAsync` checks only the faint place, not the selected look and ⋯ the owner chose (card A of the note).
 - Why: a UI spec checks that each entry point reaches its behaviour once (AGENTS.md section 4a); the Client.App specs check the rules, not the wiring.
 - Fix: one path scenario (hold, rest in the middle of a collapsed row: it opens; drag to the bottom edge: the outline scrolls; drag outside, let go: nothing moved); the lifted look checks the selection tint and ⋯, and the floating row's position after a move. Best after S2.
 - Effort: M.
+- Status: Done in f0c7a08 with two path scenarios: resting in the middle of a collapsed row opens it, dragging outside and letting go moves nothing; dragging to the bottom edge scrolls the outline. The lifted look checks the tint without `aria-selected` and the ⋯. Not done: the floating row's position, since the copy carries no test id (the adapter strips them) and a check would need one. The scenarios found that the click swallowing after a cancel also ate the next tap; fixed in 49bcd1c (a new press ends it).
 
 **S4 · `Client.Specs/Support/RecordingDragGestures.cs`, `Support/RecordingBrowserPage.cs`**
 - What: no file uses either fake; the note says "fake for component rules", and no component rules project exists yet.
 - Why: dead code (AGENTS.md section 4b, "name what needs it").
 - Fix: remove both; the component rules add their fakes when they come.
 - Effort: S.
+- Status: Done in 7cfbd27.
 
 **S5 · `Domain.Specs/Outline/LandingSpecs.cs:188`**
 - What: `The_inbox_has_no_landing_place` means "the inbox itself lands nowhere", and two scenarios above it the inbox is a landing place (`D_89_The_middle_of_the_inbox_lands_the_item_inside_it`).
 - Fix: `A_dragged_inbox_lands_nowhere`.
 - Effort: S.
+- Status: Done in 7cfbd27.
 
 **S6 · `Client.Specs/Outline/DraggingScreenSpecs.cs:14`**
 - What: `D_88_D_89_Holding_a_row_lifts_it_and_dragging_shows_where_it_lands` also drops, moves and announces (lines 50-61); the title names half the path.
 - Fix: `D_88_D_89_Holding_dragging_and_letting_go_moves_a_row_and_announces_it`.
 - Effort: S.
+- Status: Done in 7cfbd27.
 
 Scenario classes against their behaviour (AGENTS.md section 4a): every scenario of `LiftingSpecs`, `DraggingSpecs`, `RestingSpecs`, `DroppingSpecs` and the two drag scenarios of `CancellingSpecs` sits in the class its When step names; `LandingSpecs` and `DraggingScreenSpecs` are named after their feature. No finding.
 
