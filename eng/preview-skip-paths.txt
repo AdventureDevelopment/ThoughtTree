@@ -1,0 +1,10 @@
+# Paths that never reach a preview (owner, 2026-12-13): a pull request whose changed files all match a line here
+# builds and deploys no preview. A line ending in "/" means every file below that folder, any other line one file.
+# Every other path builds the preview, so a new folder gets one until it is listed here. Read by
+# eng/deploy/preview_source.py in .github/workflows/preview-build.yml.
+docs/
+.claude/
+AGENTS.md
+CLAUDE.md
+README.md
+.github/pull_request_template.md
