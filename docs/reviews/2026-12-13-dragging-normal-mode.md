@@ -94,7 +94,7 @@ Growth of `Phone` (`git show <merge>:<file> | wc -l` over its partial files): #2
 - Fix: `this.state.ItemOf(row)` in both.
 - Effort: S. Protected: no.
 
-**L6 · `src/ThoughtTree.Client/wwwroot/js/drag-gestures.js:161-164`, `Outline/DragReportEventArgs.cs:11`**
+**L6 · `src/ThoughtTree.Client/wwwroot/js/drag-gestures.js:164-167`, `Outline/DragReportEventArgs.cs:11`**
 - What: the script builds `row: { value: key }` to match how `NodeKey` serializes; a rename of `NodeKey.Value` breaks dragging with no build error (only the UI specs would see it).
 - Why: a C# record's field name is repeated in JavaScript.
 - Fix: the event args carry the key as text (`RowKey`) and convert it once (`NodeKey` from text), so the script sends `{ report, key }`.
