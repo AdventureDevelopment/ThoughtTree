@@ -21,7 +21,7 @@ public sealed class FirstStartScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then every text on the screen is set in Inter"
-            .x(async () => await phone.ShouldShowEveryTextInAsync(BaseFont));
+            .x(async () => await phone.Fonts.ShouldShowEveryTextInAsync(BaseFont));
     }
 
     [Scenario]
@@ -34,6 +34,6 @@ public sealed class FirstStartScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then every font file comes from the app's own site"
-            .x(async () => await phone.ShouldLoadFontsOnlyFromItsOwnSiteAsync());
+            .x(async () => await phone.Fonts.ShouldLoadFontsOnlyFromItsOwnSiteAsync());
     }
 }

@@ -21,14 +21,14 @@ public sealed class CaptureScreenshotSpecs(BrowserFixture browser)
         "When the user taps the capture button, captures 'Call Anna' and types 'Buy tickets'"
             .x(async () => await screens.DoAsync(async phone =>
             {
-                await phone.TapCaptureAsync();
+                await phone.Capture.TapCaptureAsync();
                 await phone.TypeAsync("Call Anna");
                 await phone.PressAsync("Enter");
                 await phone.TypeAsync("Buy tickets");
             }));
 
         "Then each sheet shows 'Call Anna' as captured"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldShowCapturedItemsAsync("Call Anna")));
+            .x(async () => await screens.DoAsync(phone => phone.Capture.ShouldShowCapturedItemsAsync("Call Anna")));
 
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("capture-sheet"));
@@ -46,13 +46,13 @@ public sealed class CaptureScreenshotSpecs(BrowserFixture browser)
         "When the user captures 'Call Anna' and closes the sheet"
             .x(async () => await screens.DoAsync(async phone =>
             {
-                await phone.TapCaptureAsync();
+                await phone.Capture.TapCaptureAsync();
                 await phone.TypeAsync("Call Anna");
-                await phone.TapCloseInTheCaptureSheetAsync();
+                await phone.Capture.TapCloseInTheCaptureSheetAsync();
             }));
 
         "Then each screen says that one item went into the inbox"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldAnnounceAsync(Texts.CapturedIntoTheInbox(1))));
+            .x(async () => await screens.DoAsync(phone => phone.Messages.ShouldAnnounceAsync(Texts.CapturedIntoTheInbox(1))));
 
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsWithRunningAnimationsAsync("capture-message"));

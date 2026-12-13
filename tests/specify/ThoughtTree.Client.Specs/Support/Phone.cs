@@ -1,56 +1,57 @@
 using System.Globalization;
-using System.Net;
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ThoughtTree.Client.Outline;
 using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
 
-public sealed partial class Phone
+public sealed class Phone
 {
-    private const string TransparentColour = "rgba(0, 0, 0, 0)";
-
-    private const string NoStyle = "none";
-
-    private const string TitleSeparator = ", ";
-
-    private const double SubPixel = 0.5;
-
-    private const string SolidDivider = "solid";
-
     private const int TabsUntilFocused = 20;
 
-    private static readonly TimeSpan LookingTime = TimeSpan.FromSeconds(5);
+    private const string BlankPage = "about:blank";
 
-    private const string ToolsOfDebugBuilds = "/_framework/dotnet-browser-tools/";
-
-    private static readonly object OutlineIds = new
-    {
-        item = TestIds.Item,
-        title = TestIds.ItemTitle,
-        node = TestIds.Node,
-        note = TestIds.NodeNote,
-        dot = TestIds.MarkDot,
-        arrow = TestIds.MarkArrow,
-        outline = TestIds.Outline,
-        transparent = TransparentColour,
-    };
+    private static readonly string[] ClipboardPermissions = ["clipboard-read", "clipboard-write"];
 
     private readonly BrowserFixture browser;
+    private readonly PageCore core;
     private readonly IPage page;
-    private readonly CultureInfo language;
-    private readonly List<string> errors = [];
+    private readonly PageErrors errors;
 
     private Phone(BrowserFixture browser, IPage page, CultureInfo language)
     {
         this.browser = browser;
         this.page = page;
-        this.language = language;
-        page.Console += this.RecordConsoleError;
-        page.PageError += this.RecordPageError;
-        page.Response += this.RecordFailure;
+        this.core = new PageCore(page, language);
+        this.Bars = new PhoneBars(this.core);
+        this.Capture = new PhoneCapture(this.core);
+        this.Drag = new PhoneDrag(this.core);
+        this.Focus = new PhoneFocus(this.core);
+        this.Fonts = new PhoneFonts(this.core);
+        this.Marks = new PhoneMarks(this.core);
+        this.Messages = new PhoneMessages(this.core);
+        this.More = new PhoneMore(this.core);
+        this.Rows = new PhoneRows(this.core);
+        this.errors = new PageErrors(page);
     }
+
+    public PhoneBars Bars { get; }
+
+    public PhoneCapture Capture { get; }
+
+    public PhoneDrag Drag { get; }
+
+    public PhoneFocus Focus { get; }
+
+    public PhoneFonts Fonts { get; }
+
+    public PhoneMarks Marks { get; }
+
+    public PhoneMessages Messages { get; }
+
+    public PhoneMore More { get; }
+
+    public PhoneRows Rows { get; }
 
     public static async Task<Phone> OpenAsync(BrowserFixture browser, string locale = Locales.English) =>
         await OpenAsync(browser, Devices.WidePhone, locale, ColorScheme.Light, PageSettings.Default);
@@ -60,12 +61,32 @@ public sealed partial class Phone
     public static async Task<Phone> OpenAsync(BrowserFixture browser, Look look, PageSettings settings) =>
         await OpenAsync(browser, look.Device, look.Locale, look.ColorScheme, settings);
 
+    public static async Task<Phone> OpenNarrowAsync(BrowserFixture browser, string locale = Locales.English) =>
+        await OpenOnAsync(browser, Devices.NarrowPhone, locale);
+
+    public static async Task<Phone> OpenInLandscapeAsync(BrowserFixture browser, string locale = Locales.English) =>
+        await OpenOnAsync(browser, Devices.NarrowPhoneInLandscape, locale);
+
+    public static async Task<Phone> OpenTabletAsync(BrowserFixture browser, string locale = Locales.English) =>
+        await OpenOnAsync(browser, Devices.TabletInLandscape, locale);
+
+    public static async Task<Phone> OpenOnAsync(BrowserFixture browser, string device, string locale) =>
+        await OpenOnAsync(browser, device, locale, PageSettings.Default);
+
+    public static async Task<Phone> OpenOnAsync(BrowserFixture browser, string device, string locale, PageSettings settings) =>
+        await OpenAsync(browser, device, locale, ColorScheme.Light, settings);
+
+    public static async Task<Phone> OpenWithTreeAsync(BrowserFixture browser, string tree) =>
+        await OpenAsync(browser, Devices.WidePhone, Locales.English, ColorScheme.Light, PageSettings.Default, tree);
+
+    public static async Task<Phone> OpenWithNoHistoryAsync(BrowserFixture browser) =>
+        await OpenOnAsync(browser, await browser.LendFreshPageAsync(SetupOf(Devices.WidePhone, Locales.English, ColorScheme.Light, PageSettings.Default)), Locales.English, null);
+
     public async Task SaveScreenshotAsync(string state, Look look) => await this.SaveScreenshotAsync(state, look, ScreenshotAnimations.Disabled);
 
     public async Task SaveScreenshotWithRunningAnimationsAsync(string state, Look look) => await this.SaveScreenshotAsync(state, look, ScreenshotAnimations.Allow);
 
-    public async Task TapAsync(string title) =>
-        await this.TapThenWaitForNextFrameAsync(this.TitleLocator(title));
+    public async Task TapAsync(string title) => await this.core.TapTitleAsync(title);
 
     public async Task EditAsync(string title)
     {
@@ -73,15 +94,15 @@ public sealed partial class Phone
         await this.TapAsync(title);
     }
 
-    public async Task WaitUntilSelectedAsync(string title) => await this.ShouldSelectAndFocusAsync(title);
+    public async Task WaitUntilSelectedAsync(string title) => await this.core.ShouldSelectAndFocusAsync(title);
 
     public async Task WaitUntilShownAsync(string outline) => await this.ShouldShowAsync(outline);
 
-    public async Task TapControlAsync(string textKey) => await this.TapThenWaitForNextFrameAsync(this.Control(textKey));
+    public async Task TapControlAsync(string textKey) => await this.core.TapThenWaitForNextFrameAsync(this.core.Control(textKey));
 
     public async Task TabToControlAsync(string textKey)
     {
-        var control = this.Control(textKey);
+        var control = this.core.Control(textKey);
         for (var press = 0; press < TabsUntilFocused; press++)
         {
             await this.PressAsync("Tab");
@@ -91,7 +112,7 @@ public sealed partial class Phone
             }
         }
 
-        throw new InvalidOperationException($"Tab did not reach the control '{Texts.In(this.language, textKey)}' in {TabsUntilFocused} presses.");
+        throw new InvalidOperationException($"Tab did not reach the control '{Texts.In(this.core.Language, textKey)}' in {TabsUntilFocused} presses.");
     }
 
     public async Task WriteAsync(params string[] lines)
@@ -129,109 +150,124 @@ public sealed partial class Phone
     public async Task TypeAsync(string text)
     {
         await this.page.Keyboard.TypeAsync(text);
-        await this.WaitForNextFrameAsync();
+        await this.core.WaitForNextFrameAsync();
     }
 
-    public async Task PressAsync(string key)
-    {
-        await this.page.Keyboard.PressAsync(key);
-        await this.WaitForNextFrameAsync();
-    }
+    public async Task PressAsync(string key) => await this.core.PressAsync(key);
 
     public async Task ShouldShowAsync(string expected) =>
-        (await this.LookUntilAsync(this.ShownOutlineAsync, expected)).ShouldBe(expected);
+        (await this.core.LookUntilAsync(this.ShownOutlineAsync, expected)).ShouldBe(expected);
 
     public async Task ShouldShowLastAsync(string title)
     {
         var lastLine = OutlineText.Of([new OutlineTextLine(0, title, false)]);
-        var shown = await this.LookUntilAsync(async () => (await this.ShownOutlineAsync()).Split('\n')[^1], lastLine);
+        var shown = await this.core.LookUntilAsync(async () => (await this.ShownOutlineAsync()).Split('\n')[^1], lastLine);
         shown.ShouldBe(lastLine);
     }
 
-    public async Task ShouldTintTheEditedLineWithTheAccentCaretAsync()
-    {
-        var line = await this.page.EvaluateAsync<EditedLine>(OutlinePageScripts.EditedLine, OutlineIds);
-        line.LineBackground.ShouldNotBe(line.OutlineBackground);
-        line.FieldBackground.ShouldBe(TransparentColour);
-        line.FieldBorder.ShouldBe(NoStyle);
-        line.FieldOutline.ShouldBe(NoStyle);
-        line.Caret.ShouldBe(line.Accent);
-    }
-
-    public async Task ShouldShowTitleOnLinesAsync(string title, int lines) =>
-        (await this.LookUntilAsync(() => this.page.EvaluateAsync<int?>(OutlinePageScripts.LinesOfTitle, new { ids = OutlineIds, title }), lines)).ShouldBe(lines);
-
-    public async Task ShouldShowNoTitleWithLineBreakAsync() =>
-        (await this.page.EvaluateAsync<string[]>(OutlinePageScripts.TitlesWithLineBreak, OutlineIds)).ShouldBeEmpty();
-
-    public async Task ShouldShowEveryTitleInFullAsync() =>
-        (await this.page.EvaluateAsync<string[]>(OutlinePageScripts.ClippedTitles, OutlineIds)).ShouldBeEmpty();
-
     public async Task ShouldShowUnderAsync(string parent, string child)
     {
-        var titles = await this.page.EvaluateAsync<string[]?>(OutlinePageScripts.TitlesDirectlyUnder, new { ids = OutlineIds, title = parent });
-        titles.ShouldNotBeNull(NoItemWithTitle(parent));
+        var titles = await this.page.EvaluateAsync<string[]?>(OutlinePageScripts.TitlesDirectlyUnder, new { ids = PageCore.OutlineIds, title = parent });
+        titles.ShouldNotBeNull(PageCore.NoItemWithTitle(parent));
         titles.ShouldContain(child);
     }
 
     public async Task ShouldMarkOnlyAsSelectedAsync(string title)
     {
-        var onlyThisLine = new SelectionMarks(title, title);
-        (await this.LookUntilAsync(this.SelectionMarksAsync, onlyThisLine)).ShouldBe(onlyThisLine);
+        var onlyThisLine = new PageCore.SelectionMarks(title, title);
+        (await this.core.LookUntilAsync(this.core.SelectionMarksAsync, onlyThisLine)).ShouldBe(onlyThisLine);
     }
 
     public async Task ShouldMarkSelectedLineOnlyByItsTintAsync(string title)
     {
-        var marks = await this.page.EvaluateAsync<string[]?>(OutlinePageScripts.MarksOfLine, new { ids = OutlineIds, title });
-        marks.ShouldNotBeNull(NoItemWithTitle(title));
-        marks.ShouldAllBe(mark => mark == NoStyle);
+        var marks = await this.page.EvaluateAsync<string[]?>(OutlinePageScripts.MarksOfLine, new { ids = PageCore.OutlineIds, title });
+        marks.ShouldNotBeNull(PageCore.NoItemWithTitle(title));
+        marks.ShouldAllBe(mark => mark == PageCore.NoStyle);
         await this.ShouldMarkOnlyAsSelectedAsync(title);
     }
 
     public async Task ShouldNameTheTreeAsync(string name) =>
         await Assertions.Expect(this.page.GetByTestId(TestIds.TreeName)).ToHaveTextAsync(name);
 
-    public async Task ShouldTintLineAcrossTheOutlineAsync(string title)
-    {
-        var line = await this.page.EvaluateAsync<LineBox?>(OutlinePageScripts.LineOfTitle, new { ids = OutlineIds, title });
-        line.ShouldNotBeNull(NoItemWithTitle(title));
-        line.Start.ShouldBe(0, SubPixel);
-        line.Width.ShouldBe(line.OutlineWidth, SubPixel);
-        line.Divider.ShouldBe(SolidDivider);
-        line.LineBackground.ShouldNotBe(line.OutlineBackground);
-    }
-
     public async Task ShouldShowItemAsync(string title) =>
-        await Assertions.Expect(this.TitleLocator(title)).ToBeVisibleAsync();
+        await Assertions.Expect(this.core.TitleLocator(title)).ToBeVisibleAsync();
 
     public async Task ShouldShowFirstItemAsync(string title) =>
         await Assertions.Expect(this.page.GetByTestId(TestIds.ItemTitle).First).ToHaveTextAsync(title);
 
-    public async Task ShouldSelectAndFocusAsync(string title) =>
-        await Assertions.Expect(this.page.GetByRole(AriaRole.Tree).GetByRole(AriaRole.Treeitem, new() { Name = title, Exact = true, Selected = true })).ToBeFocusedAsync();
+    public async Task SelectAsync(string title) => await this.core.SelectAsync(title);
+
+    public async Task ShouldSelectAndFocusAsync(string title) => await this.core.ShouldSelectAndFocusAsync(title);
 
     public async Task ShouldFocusLineAsync(string title) =>
         await Assertions.Expect(this.page.GetByRole(AriaRole.Tree).GetByRole(AriaRole.Treeitem, new() { Name = title, Exact = true })).ToBeFocusedAsync();
 
-    public async Task ShouldFocusControlAsync(string textKey) => await Assertions.Expect(this.Control(textKey)).ToBeFocusedAsync();
+    public async Task ShouldFocusControlAsync(string textKey) => await Assertions.Expect(this.core.Control(textKey)).ToBeFocusedAsync();
 
     public async Task ShouldFocusTitleFieldAsync(string title)
     {
-        var field = this.page.GetByRole(AriaRole.Textbox, new() { Name = Texts.In(this.language, OutlineTexts.Title), Exact = true });
+        var field = this.page.GetByRole(AriaRole.Textbox, new() { Name = Texts.In(this.core.Language, OutlineTexts.Title), Exact = true });
         await Assertions.Expect(field).ToBeFocusedAsync();
         await Assertions.Expect(field).ToHaveValueAsync(title);
     }
 
-    public async Task ShouldOfferAsync(string textKey) => await Assertions.Expect(this.Control(textKey)).ToBeVisibleAsync();
+    public async Task ShouldOfferAsync(string textKey) => await Assertions.Expect(this.core.Control(textKey)).ToBeVisibleAsync();
+
+    public async Task GoBackInTheBrowserAsync() => await this.page.GoBackAsync();
+
+    public async Task GoForwardInTheBrowserAsync() => await this.page.GoForwardAsync();
+
+    public async Task ReloadAsync()
+    {
+        await this.page.ReloadAsync();
+        await this.page.GetByTestId(TestIds.Outline).WaitForAsync();
+    }
+
+    public async Task PasteAsync(string text)
+    {
+        await this.page.Context.GrantPermissionsAsync(ClipboardPermissions);
+        await this.page.EvaluateAsync(OutlinePageScripts.WriteClipboard, text);
+        await this.PressAsync("ControlOrMeta+V");
+    }
+
+    public async Task ScrollTheOutlineToTheEndAsync() =>
+        await this.page.GetByTestId(TestIds.Outline).EvaluateAsync(OutlinePageScripts.ScrollToTheEnd);
+
+    public async Task<double> OutlineScrollOffsetAsync() => await this.core.OutlineScrollOffsetAsync();
+
+    public async Task ShouldShowNoAppAsync() => await Assertions.Expect(this.page).ToHaveURLAsync(BlankPage);
+
+    public async Task ShouldShowTheOutlineAsync() => await Assertions.Expect(this.page.GetByTestId(TestIds.Outline)).ToBeVisibleAsync();
+
+    public async Task LoadAsync(string tree) => await this.StartAgainWithAsync(tree);
+
+    public async Task ResetAsync() => await this.StartAgainWithAsync(null);
+
+    public async Task AdvanceTimeAsync(TimeSpan time) =>
+        await this.page.EvaluateAsync(OutlinePageScripts.AdvanceTime, time.TotalSeconds);
+
+    public async Task ShouldKeepTimeAsync(DateTimeOffset expected) =>
+        DateTimeOffset.Parse(await this.page.EvaluateAsync<string>(OutlinePageScripts.TimeNow), CultureInfo.InvariantCulture).ShouldBe(expected);
 
     public async Task CloseAsync()
     {
-        this.page.Console -= this.RecordConsoleError;
-        this.page.PageError -= this.RecordPageError;
-        this.page.Response -= this.RecordFailure;
-        await this.LetGoOfTheTouchscreenAsync();
-        await this.browser.GiveBackAsync(this.page, this.errors.Count == 0 ? PageCondition.Usable : PageCondition.Broken);
-        this.errors.ShouldBeEmpty();
+        this.errors.StopRecording();
+        await this.Drag.LetGoOfTheTouchscreenAsync();
+        await this.browser.GiveBackAsync(this.page, this.errors.Condition);
+        this.errors.ShouldBeNone();
+    }
+
+    private async Task StartAgainWithAsync(string? tree)
+    {
+        await this.page.EvaluateAsync(OutlinePageScripts.StartAgainWith, new { tree });
+        await this.WaitUntilStartedAsync();
+    }
+
+    private async Task WaitUntilStartedAsync()
+    {
+        await this.page.GetByTestId(TestIds.Outline).WaitForAsync();
+        await this.page.EvaluateAsync(OutlinePageScripts.FontsLoaded);
+        await this.core.WaitForNextFrameAsync();
     }
 
     private static async Task<Phone> OpenAsync(BrowserFixture browser, string device, string locale, ColorScheme colorScheme, PageSettings settings, string? tree = null) =>
@@ -256,14 +292,7 @@ public sealed partial class Phone
     }
 
     private static PageSetup SetupOf(string device, string locale, ColorScheme colorScheme, PageSettings settings) =>
-        new(device, locale, colorScheme, OutlinePageScripts.SetupOf(SubPixel, settings));
-
-    private async Task WaitUntilStartedAsync()
-    {
-        await this.page.GetByTestId(TestIds.Outline).WaitForAsync();
-        await this.page.EvaluateAsync(OutlinePageScripts.FontsLoaded);
-        await this.WaitForNextFrameAsync();
-    }
+        new(device, locale, colorScheme, OutlinePageScripts.SetupOf(PageCore.SubPixel, settings));
 
     private async Task SaveScreenshotAsync(string state, Look look, ScreenshotAnimations animations) =>
         await this.page.ScreenshotAsync(new()
@@ -273,57 +302,10 @@ public sealed partial class Phone
             Caret = ScreenshotCaret.Hide,
         });
 
-    private ILocator TitleLocator(string title) =>
-        this.page.GetByTestId(TestIds.ItemTitle).Filter(new() { HasTextRegex = new Regex($"^{Regex.Escape(title)}$") });
-
-    private async Task<SelectionMarks> SelectionMarksAsync()
-    {
-        var marked = await this.page.EvaluateAsync<MarkedLines>(OutlinePageScripts.MarkedAsSelected, OutlineIds);
-        return new SelectionMarks(string.Join(TitleSeparator, marked.Selected), string.Join(TitleSeparator, marked.Tinted));
-    }
-
-    private async Task<T> LookUntilAsync<T>(Func<Task<T>> look, T wanted)
-    {
-        var start = TimeProvider.System.GetTimestamp();
-        var seen = await look();
-        while (!EqualityComparer<T>.Default.Equals(seen, wanted) && TimeProvider.System.GetElapsedTime(start) < LookingTime)
-        {
-            await this.WaitForNextFrameAsync();
-            seen = await look();
-        }
-
-        return seen;
-    }
-
-    private ILocator Control(string textKey) =>
-        this.page.GetByRole(AriaRole.Button, new() { Name = Texts.In(this.language, textKey), Exact = true });
-
     private async Task<string> ShownOutlineAsync()
     {
-        var lines = await this.page.EvaluateAsync<ShownLine[]>(OutlinePageScripts.ShownLines, OutlineIds);
+        var lines = await this.page.EvaluateAsync<ShownLine[]>(OutlinePageScripts.ShownLines, PageCore.OutlineIds);
         return OutlineText.Of(lines.Select(line => new OutlineTextLine(line.Depth, line.Title, line.IsEdited)));
-    }
-
-    private static string NoItemWithTitle(string title) => $"No item has the title '{title}'.";
-
-    private static bool IsFromToolsOfDebugBuilds(string url) => url.Contains(ToolsOfDebugBuilds, StringComparison.Ordinal);
-
-    private void RecordPageError(object? sender, string error) => this.errors.Add(error);
-
-    private void RecordFailure(object? sender, IResponse response)
-    {
-        if (!response.Ok && response.Status != (int)HttpStatusCode.NotModified && !IsFromToolsOfDebugBuilds(response.Url))
-        {
-            this.errors.Add($"{response.Status} {response.Url}");
-        }
-    }
-
-    private void RecordConsoleError(object? sender, IConsoleMessage message)
-    {
-        if (message.Type == "error" && !IsFromToolsOfDebugBuilds(message.Location))
-        {
-            this.errors.Add(message.Text);
-        }
     }
 
     private sealed record ShownLine
@@ -333,46 +315,5 @@ public sealed partial class Phone
         public string Title { get; init; } = "";
 
         public bool IsEdited { get; init; }
-    }
-
-    private sealed record LineBox
-    {
-        public double Start { get; init; }
-
-        public double Width { get; init; }
-
-        public double OutlineWidth { get; init; }
-
-        public string LineBackground { get; init; } = "";
-
-        public string OutlineBackground { get; init; } = "";
-
-        public string Divider { get; init; } = "";
-    }
-
-    private sealed record EditedLine
-    {
-        public string LineBackground { get; init; } = "";
-
-        public string OutlineBackground { get; init; } = "";
-
-        public string FieldBackground { get; init; } = "";
-
-        public string FieldBorder { get; init; } = "";
-
-        public string FieldOutline { get; init; } = "";
-
-        public string Caret { get; init; } = "";
-
-        public string Accent { get; init; } = "";
-    }
-
-    private sealed record SelectionMarks(string Selected, string Tinted);
-
-    private sealed record MarkedLines
-    {
-        public string[] Selected { get; init; } = [];
-
-        public string[] Tinted { get; init; } = [];
     }
 }

@@ -19,7 +19,7 @@ public sealed class ShowingNotesInsideScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then 'Draft' shows its note under its row"
-            .x(async () => await phone.ShouldShowNoteUnderAsync("Draft", "Sketch it first."));
+            .x(async () => await phone.Rows.ShouldShowNoteUnderAsync("Draft", "Sketch it first."));
     }
 
     [Scenario]
@@ -32,7 +32,7 @@ public sealed class ShowingNotesInsideScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps the note under 'Draft'"
-            .x(async () => await phone.TapNoteUnderAsync("Draft"));
+            .x(async () => await phone.Rows.TapNoteUnderAsync("Draft"));
 
         "Then 'Draft' is selected"
             .x(async () => await phone.ShouldSelectAndFocusAsync("Draft"));
@@ -42,11 +42,11 @@ public sealed class ShowingNotesInsideScreenSpecs(BrowserFixture browser)
     {
         var phone = await Phone.OpenAsync(browser);
         await phone.WriteAsync("Ideas", "  Draft", "  Sketch");
-        await phone.FocusOnAsync("Ideas");
-        await phone.FocusOnAsync("Draft");
+        await phone.Focus.FocusOnAsync("Ideas");
+        await phone.Focus.FocusOnAsync("Draft");
         await phone.TypeAsync("Sketch it first.");
         await phone.GoBackInTheBrowserAsync();
-        await phone.ShouldShowFocusOnAsync("Ideas");
+        await phone.Focus.ShouldShowFocusOnAsync("Ideas");
         await phone.SelectAsync("Sketch");
         return phone;
     }

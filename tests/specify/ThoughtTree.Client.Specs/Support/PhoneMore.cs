@@ -4,22 +4,26 @@ using ThoughtTree.Client.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
 
-public sealed partial class Phone
+public sealed class PhoneMore
 {
-    public async Task TapMoreAsync() => await this.TapThenWaitForNextFrameAsync(this.page.GetByTestId(TestIds.More));
+    private readonly PageCore core;
 
-    public async Task ChooseInMoreAsync(string textKey) => await this.TapThenWaitForNextFrameAsync(this.MenuEntry(textKey));
+    internal PhoneMore(PageCore core) => this.core = core;
+
+    public async Task TapMoreAsync() => await this.core.TapThenWaitForNextFrameAsync(this.core.Page.GetByTestId(TestIds.More));
+
+    public async Task ChooseInMoreAsync(string textKey) => await this.core.TapThenWaitForNextFrameAsync(this.MenuEntry(textKey));
 
     public async Task ShouldShowMoreEntriesWithMarksLikeTheLineAsync(string title)
     {
-        var lineMark = await this.Mark(title).BoundingBoxAsync() ?? throw new InvalidOperationException($"The line '{title}' shows no mark.");
-        var entryMarks = this.page.GetByTestId(TestIds.MoreMenu).GetByTestId(TestIds.Mark);
+        var lineMark = await this.core.Mark(title).BoundingBoxAsync() ?? throw new InvalidOperationException($"The line '{title}' shows no mark.");
+        var entryMarks = this.core.Page.GetByTestId(TestIds.MoreMenu).GetByTestId(TestIds.Mark);
         await Assertions.Expect(entryMarks).ToHaveCountAsync(MoreEntries.All.Count);
         foreach (var entryMark in await entryMarks.AllAsync())
         {
             var box = await entryMark.BoundingBoxAsync() ?? throw new InvalidOperationException("A More entry shows no mark.");
-            box.Width.ShouldBe(lineMark.Width, SubPixel);
-            box.Height.ShouldBe(lineMark.Height, SubPixel);
+            box.Width.ShouldBe(lineMark.Width, PageCore.SubPixel);
+            box.Height.ShouldBe(lineMark.Height, PageCore.SubPixel);
         }
     }
 
@@ -27,8 +31,8 @@ public sealed partial class Phone
 
     public async Task ShouldShowMoreClosedAsync()
     {
-        await Assertions.Expect(this.page.GetByRole(AriaRole.Menu)).ToHaveCountAsync(0);
-        await Assertions.Expect(this.page.GetByTestId(TestIds.More)).ToHaveAttributeAsync(AriaExpanded, Aria.False);
+        await Assertions.Expect(this.core.Page.GetByRole(AriaRole.Menu)).ToHaveCountAsync(0);
+        await Assertions.Expect(this.core.Page.GetByTestId(TestIds.More)).ToHaveAttributeAsync(PageCore.AriaExpanded, Aria.False);
     }
 
     public async Task ShouldShowMoreInTheBarsColourWithAStrongBorderAsync()
@@ -38,39 +42,39 @@ public sealed partial class Phone
         look.Border.ShouldBe(look.StrongDivider);
     }
 
-    public async Task ShouldShowMoreFloatingAboveTheBarAsync() => (await this.MoreMenuLookAsync()).Gap.ShouldBeGreaterThan(SubPixel);
+    public async Task ShouldShowMoreFloatingAboveTheBarAsync() => (await this.MoreMenuLookAsync()).Gap.ShouldBeGreaterThan(PageCore.SubPixel);
 
-    public async Task PreferReducedMotionAsync() => await this.page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+    public async Task PreferReducedMotionAsync() => await this.core.Page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
 
     public async Task ShouldShowMorePressedAsync()
     {
-        var more = this.page.GetByTestId(TestIds.More);
-        await Assertions.Expect(more).ToHaveAttributeAsync(AriaExpanded, Aria.True);
+        var more = this.core.Page.GetByTestId(TestIds.More);
+        await Assertions.Expect(more).ToHaveAttributeAsync(PageCore.AriaExpanded, Aria.True);
         var look = await more.EvaluateAsync<MoreButtonLook>(OutlinePageScripts.MoreButtonLook);
         look.Background.ShouldBe(look.Selection);
     }
 
     public async Task ShouldOpenMoreWithMotionAsync() =>
-        (await this.page.GetByTestId(TestIds.MoreMenu).EvaluateAsync<string>(OutlinePageScripts.AnimationName)).ShouldNotBe(NoStyle);
+        (await this.core.Page.GetByTestId(TestIds.MoreMenu).EvaluateAsync<string>(OutlinePageScripts.AnimationName)).ShouldNotBe(PageCore.NoStyle);
 
     public async Task ShouldOpenMoreWithoutMotionAsync() =>
-        (await this.page.GetByTestId(TestIds.MoreMenu).EvaluateAsync<string>(OutlinePageScripts.AnimationName)).ShouldBe(NoStyle);
+        (await this.core.Page.GetByTestId(TestIds.MoreMenu).EvaluateAsync<string>(OutlinePageScripts.AnimationName)).ShouldBe(PageCore.NoStyle);
 
     public async Task ShouldShowMoreEntriesOneTouchTargetHighWithLabelsAtTheStartAsync()
     {
-        var entries = await this.page.GetByTestId(TestIds.MoreMenu).EvaluateAsync<MenuEntryBox[]>(OutlinePageScripts.MenuEntryBoxes);
+        var entries = await this.core.Page.GetByTestId(TestIds.MoreMenu).EvaluateAsync<MenuEntryBox[]>(OutlinePageScripts.MenuEntryBoxes);
         entries.ShouldNotBeEmpty();
-        entries.ShouldAllBe(entry => entry.Height >= entry.TouchTarget - SubPixel && entry.GapBeforeLabel < entry.GapAfterLabel);
-        entries.ShouldAllBe(entry => Math.Abs(entry.GapBeforeLabel - entries[0].GapBeforeLabel) <= SubPixel);
+        entries.ShouldAllBe(entry => entry.Height >= entry.TouchTarget - PageCore.SubPixel && entry.GapBeforeLabel < entry.GapAfterLabel);
+        entries.ShouldAllBe(entry => Math.Abs(entry.GapBeforeLabel - entries[0].GapBeforeLabel) <= PageCore.SubPixel);
     }
 
-    public async Task ShouldFocusMoreAsync() => await Assertions.Expect(this.page.GetByTestId(TestIds.More)).ToBeFocusedAsync();
+    public async Task ShouldFocusMoreAsync() => await Assertions.Expect(this.core.Page.GetByTestId(TestIds.More)).ToBeFocusedAsync();
 
     private async Task<MoreMenuLook> MoreMenuLookAsync() =>
-        await this.page.EvaluateAsync<MoreMenuLook>(OutlinePageScripts.MoreMenuLook, new { menu = TestIds.MoreMenu, bar = TestIds.BottomBar });
+        await this.core.Page.EvaluateAsync<MoreMenuLook>(OutlinePageScripts.MoreMenuLook, new { menu = TestIds.MoreMenu, bar = TestIds.BottomBar });
 
     private ILocator MenuEntry(string textKey) =>
-        this.page.GetByRole(AriaRole.Menu).GetByRole(AriaRole.Menuitem, new() { Name = Texts.Of(textKey), Exact = true });
+        this.core.Page.GetByRole(AriaRole.Menu).GetByRole(AriaRole.Menuitem, new() { Name = Texts.Of(textKey), Exact = true });
 
     private sealed record MoreMenuLook
     {

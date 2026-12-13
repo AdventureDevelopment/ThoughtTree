@@ -20,12 +20,12 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the bottom bar shows three equal slots, More and then free for Undo and Search, then Add here on its own"
-            .x(async () => await phone.BarShouldShowEqualSlotsThenEndButtonAsync(
+            .x(async () => await phone.Bars.BarShouldShowEqualSlotsThenEndButtonAsync(
                 TestIds.BottomBar,
-                Phone.Holding(OutlineTexts.More),
-                Phone.FreeFor(ReservedFor.Undo),
-                Phone.FreeFor(ReservedFor.Search),
-                Phone.Holding(OutlineTexts.AddHere)));
+                PhoneBars.Holding(OutlineTexts.More),
+                PhoneBars.FreeFor(ReservedFor.Undo),
+                PhoneBars.FreeFor(ReservedFor.Search),
+                PhoneBars.Holding(OutlineTexts.AddHere)));
     }
 
     [Scenario]
@@ -41,18 +41,18 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
 
         "Then the editing toolbar shows nine equal slots, free for text undo and redo, outdent, indent, move up, move down, free for note and tag and an empty slot, then Done on its own"
-            .x(async () => await phone.BarShouldShowEqualSlotsThenEndButtonAsync(
+            .x(async () => await phone.Bars.BarShouldShowEqualSlotsThenEndButtonAsync(
                 TestIds.EditingToolbar,
-                Phone.FreeFor(ReservedFor.TextUndo),
-                Phone.FreeFor(ReservedFor.TextRedo),
-                Phone.Holding(OutlineTexts.Outdent),
-                Phone.Holding(OutlineTexts.Indent),
-                Phone.Holding(OutlineTexts.MoveUp),
-                Phone.Holding(OutlineTexts.MoveDown),
-                Phone.FreeFor(ReservedFor.Note),
-                Phone.FreeFor(ReservedFor.Tag),
-                Phone.EmptySlot,
-                Phone.Holding(OutlineTexts.Done)));
+                PhoneBars.FreeFor(ReservedFor.TextUndo),
+                PhoneBars.FreeFor(ReservedFor.TextRedo),
+                PhoneBars.Holding(OutlineTexts.Outdent),
+                PhoneBars.Holding(OutlineTexts.Indent),
+                PhoneBars.Holding(OutlineTexts.MoveUp),
+                PhoneBars.Holding(OutlineTexts.MoveDown),
+                PhoneBars.FreeFor(ReservedFor.Note),
+                PhoneBars.FreeFor(ReservedFor.Tag),
+                PhoneBars.EmptySlot,
+                PhoneBars.Holding(OutlineTexts.Done)));
     }
 
     [Scenario]
@@ -68,7 +68,7 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
 
         "Then every button of the editing toolbar is at least 24 by 24 pixels"
-            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.EditingToolbar, Accessibility.SmallestTarget));
+            .x(async () => await phone.Bars.ButtonsShouldBeAtLeastAsync(TestIds.EditingToolbar, Accessibility.SmallestTarget));
     }
 
     [Scenario]
@@ -200,22 +200,22 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then neither the page nor the bottom bar scrolls sideways"
-            .x(async () => await phone.BarShouldFitWithoutScrollingAsync(TestIds.BottomBar));
+            .x(async () => await phone.Bars.BarShouldFitWithoutScrollingAsync(TestIds.BottomBar));
 
         "And the label of Add here stays on one line, whole inside its button and the bottom bar"
-            .x(async () => await phone.AddHereLabelShouldStayOnOneLineAndWholeAsync());
+            .x(async () => await phone.Bars.AddHereLabelShouldStayOnOneLineAndWholeAsync());
 
         "And every button of the bottom bar is at least 24 by 24 pixels"
-            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.BottomBar, Accessibility.SmallestTarget));
+            .x(async () => await phone.Bars.ButtonsShouldBeAtLeastAsync(TestIds.BottomBar, Accessibility.SmallestTarget));
 
         "When the user taps Add here"
             .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
 
         "Then neither the page nor the editing toolbar scrolls sideways"
-            .x(async () => await phone.BarShouldFitWithoutScrollingAsync(TestIds.EditingToolbar));
+            .x(async () => await phone.Bars.BarShouldFitWithoutScrollingAsync(TestIds.EditingToolbar));
 
         "And every button of the editing toolbar is at least 24 by 24 pixels"
-            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.EditingToolbar, Accessibility.SmallestTarget));
+            .x(async () => await phone.Bars.ButtonsShouldBeAtLeastAsync(TestIds.EditingToolbar, Accessibility.SmallestTarget));
     }
 
     [Scenario]
@@ -238,10 +238,10 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
 
         "Then every icon of the editing toolbar, Done included, is drawn in the muted text colour, at least 3 to 1 against the bar"
-            .x(async () => await phone.EveryBarIconShouldBeDrawnInAsync(TestIds.EditingToolbar, Tokens.TextMuted));
+            .x(async () => await phone.Bars.EveryBarIconShouldBeDrawnInAsync(TestIds.EditingToolbar, Tokens.TextMuted));
 
         "And every icon of the editing toolbar keeps the size and line weight of the plus of Add here"
-            .x(async () => await phone.EveryBarIconShouldMatchThePlusAsync(TestIds.EditingToolbar));
+            .x(async () => await phone.Bars.EveryBarIconShouldMatchThePlusAsync(TestIds.EditingToolbar));
     }
 
     private void EveryBarIconHasOneSizeAndLineWeight(string device, string locale)
@@ -253,13 +253,13 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the plus of Add here is an icon of the large symbol size, its lines as thick as the stem of the title text"
-            .x(async () => await phone.EveryBarIconShouldMatchThePlusAsync(TestIds.BottomBar));
+            .x(async () => await phone.Bars.EveryBarIconShouldMatchThePlusAsync(TestIds.BottomBar));
 
         "When the user taps Add here"
             .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
 
         "Then every button of the editing toolbar shows an icon of the same size, its lines as thick as the stem of the title text, centred on one line"
-            .x(async () => await phone.EveryBarIconShouldMatchThePlusAsync(TestIds.EditingToolbar));
+            .x(async () => await phone.Bars.EveryBarIconShouldMatchThePlusAsync(TestIds.EditingToolbar));
     }
 
     private void LabelOfAddHereStaysOnOneLine(string device, int textSizePercent)
@@ -271,7 +271,7 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the label of Add here stays on one line, whole inside its button and the bottom bar"
-            .x(async () => await phone.AddHereLabelShouldStayOnOneLineAndWholeAsync());
+            .x(async () => await phone.Bars.AddHereLabelShouldStayOnOneLineAndWholeAsync());
     }
 
     private void PlusOfAddHereIsAnIcon(string device, int textSizePercent)
@@ -283,7 +283,7 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the plus of Add here is drawn as an icon at least as large as the large symbol size, with lines as thick as the stem of the title text, inside its button"
-            .x(async () => await phone.AddHereIconShouldBeAnIconOfItsTokenSizeAsync());
+            .x(async () => await phone.Bars.AddHereIconShouldBeAnIconOfItsTokenSizeAsync());
     }
 
     private void BottomBarIsOneTouchTargetHigh(string device, string touchTargetToken)
@@ -295,10 +295,10 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         $"Then the bottom bar is no higher than one touch target ('{touchTargetToken}') and its divider line"
-            .x(async () => await phone.BarShouldBeOneTouchTargetHighAsync(TestIds.BottomBar, touchTargetToken));
+            .x(async () => await phone.Bars.BarShouldBeOneTouchTargetHighAsync(TestIds.BottomBar, touchTargetToken));
 
         "And its buttons are still at least 24 by 24 pixels"
-            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.BottomBar, Accessibility.SmallestTarget));
+            .x(async () => await phone.Bars.ButtonsShouldBeAtLeastAsync(TestIds.BottomBar, Accessibility.SmallestTarget));
     }
 
     private void EditingToolbarIsOneTouchTargetHigh(string device, string touchTargetToken)
@@ -313,10 +313,10 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
 
         $"Then the editing toolbar is no higher than one touch target ('{touchTargetToken}') and its divider line"
-            .x(async () => await phone.BarShouldBeOneTouchTargetHighAsync(TestIds.EditingToolbar, touchTargetToken));
+            .x(async () => await phone.Bars.BarShouldBeOneTouchTargetHighAsync(TestIds.EditingToolbar, touchTargetToken));
 
         "And its buttons are still at least 24 by 24 pixels"
-            .x(async () => await phone.ButtonsShouldBeAtLeastAsync(TestIds.EditingToolbar, Accessibility.SmallestTarget));
+            .x(async () => await phone.Bars.ButtonsShouldBeAtLeastAsync(TestIds.EditingToolbar, Accessibility.SmallestTarget));
     }
 
     private void EndButtonsStayAtTheThumbsEnd(string device, string locale)
@@ -328,13 +328,13 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then Add here sits whole at the thumb's end of the bottom bar"
-            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.BottomBar));
+            .x(async () => await phone.Bars.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.BottomBar));
 
         "When the user taps Add here"
             .x(async () => await phone.TapControlAsync(OutlineTexts.AddHere));
 
         "Then Done sits whole at the thumb's end of the editing toolbar"
-            .x(async () => await phone.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.EditingToolbar));
+            .x(async () => await phone.Bars.EndButtonShouldSitWholeAtTheThumbsEndAsync(TestIds.EditingToolbar));
     }
 
     private void PlusOfAddHereStaysLarge(string device)
@@ -346,6 +346,6 @@ public sealed class BarSlotScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the plus of Add here is at least the large symbol size and fully inside its button"
-            .x(async () => await phone.AddHereIconShouldBeAtLeastItsTokenSizeAsync());
+            .x(async () => await phone.Bars.AddHereIconShouldBeAtLeastItsTokenSizeAsync());
     }
 }

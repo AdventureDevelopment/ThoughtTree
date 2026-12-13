@@ -19,7 +19,7 @@ public sealed class ClosingTheCaptureSheetScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 phone = await Phone.OpenAsync(browser);
-                await phone.TapCaptureAsync();
+                await phone.Capture.TapCaptureAsync();
                 await phone.TypeAsync("Call Anna");
             })
             .Teardown(async () => await phone.CloseAsync());
@@ -30,12 +30,12 @@ public sealed class ClosingTheCaptureSheetScreenSpecs(BrowserFixture browser)
         "Then the sheet is closed and 'Call Anna' is in the inbox"
             .x(async () =>
             {
-                await phone.ShouldShowNoCaptureSheetAsync();
+                await phone.Capture.ShouldShowNoCaptureSheetAsync();
                 await phone.ShouldShowUnderAsync(Texts.Of(OutlineTexts.Inbox), "Call Anna");
             });
 
         "And a message says that one item went into the inbox"
-            .x(async () => await phone.ShouldAnnounceAsync(Texts.CapturedIntoTheInbox(1)));
+            .x(async () => await phone.Messages.ShouldAnnounceAsync(Texts.CapturedIntoTheInbox(1)));
     }
 
     [Scenario]
@@ -48,8 +48,8 @@ public sealed class ClosingTheCaptureSheetScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas");
-                await phone.FocusOnAsync("Ideas");
-                await phone.TapCaptureAsync();
+                await phone.Focus.FocusOnAsync("Ideas");
+                await phone.Capture.TapCaptureAsync();
                 await phone.TypeAsync("Call Anna");
             })
             .Teardown(async () => await phone.CloseAsync());
@@ -60,12 +60,12 @@ public sealed class ClosingTheCaptureSheetScreenSpecs(BrowserFixture browser)
         "Then the sheet is closed and Focus on 'Ideas' stays"
             .x(async () =>
             {
-                await phone.ShouldShowNoCaptureSheetAsync();
-                await phone.ShouldShowFocusOnAsync("Ideas");
+                await phone.Capture.ShouldShowNoCaptureSheetAsync();
+                await phone.Focus.ShouldShowFocusOnAsync("Ideas");
             });
 
         "And a message says that one item went into the inbox"
-            .x(async () => await phone.ShouldAnnounceAsync(Texts.CapturedIntoTheInbox(1)));
+            .x(async () => await phone.Messages.ShouldAnnounceAsync(Texts.CapturedIntoTheInbox(1)));
     }
 
     [Scenario]
@@ -77,7 +77,7 @@ public sealed class ClosingTheCaptureSheetScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 phone = await Phone.OpenAsync(browser);
-                await phone.TapCaptureAsync();
+                await phone.Capture.TapCaptureAsync();
                 await phone.TypeAsync("Call Anna");
             })
             .Teardown(async () => await phone.CloseAsync());
@@ -88,7 +88,7 @@ public sealed class ClosingTheCaptureSheetScreenSpecs(BrowserFixture browser)
         "Then the sheet is closed and 'Call Anna' is in the inbox on the outline"
             .x(async () =>
             {
-                await phone.ShouldShowNoCaptureSheetAsync();
+                await phone.Capture.ShouldShowNoCaptureSheetAsync();
                 await phone.ShouldShowUnderAsync(Texts.Of(OutlineTexts.Inbox), "Call Anna");
             });
     }
@@ -103,20 +103,20 @@ public sealed class ClosingTheCaptureSheetScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas");
-                await phone.FocusOnAsync("Ideas");
-                await phone.TapCaptureAsync();
+                await phone.Focus.FocusOnAsync("Ideas");
+                await phone.Capture.TapCaptureAsync();
                 await phone.TypeAsync("Call Anna");
             })
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps Close"
-            .x(async () => await phone.TapCloseInTheCaptureSheetAsync());
+            .x(async () => await phone.Capture.TapCloseInTheCaptureSheetAsync());
 
         "Then the sheet is closed and Focus on 'Ideas' stays"
             .x(async () =>
             {
-                await phone.ShouldShowNoCaptureSheetAsync();
-                await phone.ShouldShowFocusOnAsync("Ideas");
+                await phone.Capture.ShouldShowNoCaptureSheetAsync();
+                await phone.Focus.ShouldShowFocusOnAsync("Ideas");
             });
 
         "When the user goes back with the browser"

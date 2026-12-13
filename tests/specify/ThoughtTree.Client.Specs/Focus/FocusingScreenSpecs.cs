@@ -26,27 +26,27 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps the row's ⋯"
-            .x(async () => await phone.TapItemMenuAsync());
+            .x(async () => await phone.Focus.TapItemMenuAsync());
 
         "Then the item menu shows with Focus, without a keyboard focus ring"
             .x(async () =>
             {
-                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
-                await phone.ShouldShowNoRingOnTheFocusEntryAsync();
+                await phone.Focus.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
+                await phone.Focus.ShouldShowNoRingOnTheFocusEntryAsync();
             });
 
         "When the user chooses Focus and types 'First thoughts'"
             .x(async () =>
             {
-                await phone.ChooseInItemMenuAsync(OutlineTexts.Focus);
+                await phone.Focus.ChooseInItemMenuAsync(OutlineTexts.Focus);
                 await phone.TypeAsync("First thoughts");
             });
 
         "Then the page shows 'Ideas' as its title, the note being written, and 'Draft' below"
             .x(async () =>
             {
-                await phone.ShouldShowFocusOnAsync("Ideas");
-                await phone.ShouldWriteTheNoteAsync("First thoughts");
+                await phone.Focus.ShouldShowFocusOnAsync("Ideas");
+                await phone.Focus.ShouldWriteTheNoteAsync("First thoughts");
                 await phone.ShouldShowAsync("- Draft");
             });
     }
@@ -61,7 +61,7 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas");
-                await phone.FocusOnAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
                 await phone.TypeAsync("First");
                 await phone.GoBackInTheBrowserAsync();
                 await phone.ShouldSelectAndFocusAsync("Ideas");
@@ -78,8 +78,8 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
         "Then the note of 'Ideas' reads 'First thoughts'"
             .x(async () =>
             {
-                await phone.ShouldShowFocusOnAsync("Ideas");
-                await phone.ShouldWriteTheNoteAsync("First thoughts");
+                await phone.Focus.ShouldShowFocusOnAsync("Ideas");
+                await phone.Focus.ShouldWriteTheNoteAsync("First thoughts");
             });
     }
 
@@ -97,10 +97,10 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await screens.CloseAsync());
 
         "When the user focuses 'Ideas'"
-            .x(async () => await screens.DoAsync(phone => phone.FocusOnAsync("Ideas")));
+            .x(async () => await screens.DoAsync(phone => phone.Focus.FocusOnAsync("Ideas")));
 
         "Then the title and the note start above the mark of 'Draft', so 'Draft' sits one level in under the title as in the outline"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldStartTitleAndNoteAboveTheMarksOfTheBranchAsync()));
+            .x(async () => await screens.DoAsync(phone => phone.Focus.ShouldStartTitleAndNoteAboveTheMarksOfTheBranchAsync()));
     }
 
     [Scenario]
@@ -117,10 +117,10 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user focuses 'Ideas'"
-            .x(async () => await phone.FocusOnAsync("Ideas"));
+            .x(async () => await phone.Focus.FocusOnAsync("Ideas"));
 
         "Then the title and the note start above the mark of 'Draft', so 'Draft' sits one level in under the title as in the outline"
-            .x(async () => await phone.ShouldStartTitleAndNoteAboveTheMarksOfTheBranchAsync());
+            .x(async () => await phone.Focus.ShouldStartTitleAndNoteAboveTheMarksOfTheBranchAsync());
     }
 
     [Scenario]
@@ -133,20 +133,20 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas");
-                await phone.FocusOnAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
             })
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user erases the title"
             .x(async () =>
             {
-                await phone.TapFocusTitleAsync();
+                await phone.Focus.TapFocusTitleAsync();
                 await phone.PressAsync("ControlOrMeta+A");
                 await phone.PressAsync("Backspace");
             });
 
         "Then the title shows 'Untitled'"
-            .x(async () => await phone.ShouldShowUntitledFocusTitleAsync());
+            .x(async () => await phone.Focus.ShouldShowUntitledFocusTitleAsync());
     }
 
     [Scenario]
@@ -160,10 +160,10 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user chooses ⋯ › Focus on the tutorial's line 'Try it: select this thought, then ⋯ › Focus'"
-            .x(async () => await phone.FocusOnAsync(tryIt));
+            .x(async () => await phone.Focus.FocusOnAsync(tryIt));
 
         "Then Focus shows its note, ready to write"
-            .x(async () => await phone.ShouldWriteTheNoteAsync(
+            .x(async () => await phone.Focus.ShouldWriteTheNoteAsync(
                 "This is the note of this thought.\nWrite on here, or go back:\n- Tap ← at the top left\n- Press Esc, twice while you write\n- Use the back button of your phone or browser"));
     }
 
@@ -180,6 +180,6 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.PressAsync("Alt+Enter"));
 
         "Then Focus shows 'Ideas and plans'"
-            .x(async () => await phone.ShouldShowFocusOnAsync("Ideas and plans"));
+            .x(async () => await phone.Focus.ShouldShowFocusOnAsync("Ideas and plans"));
     }
 }

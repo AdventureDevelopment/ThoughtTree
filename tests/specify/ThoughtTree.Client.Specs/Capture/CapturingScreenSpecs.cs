@@ -20,7 +20,7 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the capture button floats above the bottom bar, at its end"
-            .x(async () => await phone.ShouldFloatTheCaptureButtonAtTheThumbsCornerAboveAsync(TestIds.BottomBar));
+            .x(async () => await phone.Capture.ShouldFloatTheCaptureButtonAtTheThumbsCornerAboveAsync(TestIds.BottomBar));
     }
 
     [Scenario]
@@ -36,7 +36,7 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.TypeLinesAsync("Ideas"));
 
         "Then the capture button floats above the editing toolbar, at its end"
-            .x(async () => await phone.ShouldFloatTheCaptureButtonAtTheThumbsCornerAboveAsync(TestIds.EditingToolbar));
+            .x(async () => await phone.Capture.ShouldFloatTheCaptureButtonAtTheThumbsCornerAboveAsync(TestIds.EditingToolbar));
     }
 
     [Scenario]
@@ -49,13 +49,13 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps the capture button"
-            .x(async () => await phone.TapCaptureAsync());
+            .x(async () => await phone.Capture.TapCaptureAsync());
 
         "Then the capture sheet of the inbox opens with an empty line ready for typing"
             .x(async () =>
             {
-                await phone.ShouldShowTheCaptureSheetForAsync(Texts.Of(OutlineTexts.Inbox) + " · " + Texts.TutorialFirstLine);
-                await phone.ShouldTypeInTheCaptureSheetAsync("");
+                await phone.Capture.ShouldShowTheCaptureSheetForAsync(Texts.Of(OutlineTexts.Inbox) + " · " + Texts.TutorialFirstLine);
+                await phone.Capture.ShouldTypeInTheCaptureSheetAsync("");
             });
 
         "When the user types 'Call Anna', presses Enter and types 'Buy tickets'"
@@ -69,23 +69,23 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
         "Then the sheet shows 'Call Anna' as captured and 'Buy tickets' being typed"
             .x(async () =>
             {
-                await phone.ShouldShowCapturedItemsAsync("Call Anna");
-                await phone.ShouldTypeInTheCaptureSheetAsync("Buy tickets");
+                await phone.Capture.ShouldShowCapturedItemsAsync("Call Anna");
+                await phone.Capture.ShouldTypeInTheCaptureSheetAsync("Buy tickets");
             });
 
         "When the user taps Close"
-            .x(async () => await phone.TapCloseInTheCaptureSheetAsync());
+            .x(async () => await phone.Capture.TapCloseInTheCaptureSheetAsync());
 
         "Then the sheet is closed and both items stand first in the inbox"
             .x(async () =>
             {
-                await phone.ShouldShowNoCaptureSheetAsync();
+                await phone.Capture.ShouldShowNoCaptureSheetAsync();
                 await phone.ShouldShowUnderAsync(Texts.Of(OutlineTexts.Inbox), "Call Anna");
                 await phone.ShouldShowUnderAsync(Texts.Of(OutlineTexts.Inbox), "Buy tickets");
             });
 
         "And a message says that two items went into the inbox"
-            .x(async () => await phone.ShouldAnnounceAsync(Texts.CapturedIntoTheInbox(2)));
+            .x(async () => await phone.Messages.ShouldAnnounceAsync(Texts.CapturedIntoTheInbox(2)));
     }
 
     [Scenario]
@@ -97,16 +97,16 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 phone = await Phone.OpenAsync(browser);
-                await phone.TapCaptureAsync();
+                await phone.Capture.TapCaptureAsync();
                 await phone.TypeAsync("Call Anna");
             })
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps Close"
-            .x(async () => await phone.TapCloseInTheCaptureSheetAsync());
+            .x(async () => await phone.Capture.TapCloseInTheCaptureSheetAsync());
 
         "Then the message stands at the top of the screen, just below the tree's name"
-            .x(async () => await phone.ShouldShowTheMessageAtTheTopAsync());
+            .x(async () => await phone.Messages.ShouldShowTheMessageAtTheTopAsync());
     }
 
     [Scenario]
@@ -118,7 +118,7 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 phone = await Phone.OpenAsync(browser);
-                await phone.TapCaptureAsync();
+                await phone.Capture.TapCaptureAsync();
             })
             .Teardown(async () => await phone.CloseAsync());
 
@@ -126,7 +126,7 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.PressAsync("Backspace"));
 
         "Then the sheet stays open with the empty line ready for typing"
-            .x(async () => await phone.ShouldTypeInTheCaptureSheetAsync(""));
+            .x(async () => await phone.Capture.ShouldTypeInTheCaptureSheetAsync(""));
     }
 
     [Scenario]
@@ -138,7 +138,7 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 phone = await Phone.OpenAsync(browser);
-                await phone.TapCaptureAsync();
+                await phone.Capture.TapCaptureAsync();
             })
             .Teardown(async () => await phone.CloseAsync());
 
@@ -150,7 +150,7 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
             });
 
         "Then the captured line shows the outline's mark and no icon of the toolbar"
-            .x(async () => await phone.ShouldShowTheOutlinesMarkOnTheCapturedLineAsync());
+            .x(async () => await phone.Capture.ShouldShowTheOutlinesMarkOnTheCapturedLineAsync());
     }
 
     [Scenario]
@@ -163,18 +163,18 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas");
-                await phone.FocusOnAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
             })
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps the capture button and types 'Call Anna'"
             .x(async () =>
             {
-                await phone.TapCaptureAsync();
+                await phone.Capture.TapCaptureAsync();
                 await phone.TypeAsync("Call Anna");
             });
 
         "Then the sheet stays open with 'Call Anna' typed"
-            .x(async () => await phone.ShouldTypeInTheCaptureSheetAsync("Call Anna"));
+            .x(async () => await phone.Capture.ShouldTypeInTheCaptureSheetAsync("Call Anna"));
     }
 }

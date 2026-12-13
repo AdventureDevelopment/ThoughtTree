@@ -18,7 +18,7 @@ public sealed class ReloadingScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 phone = await Phone.OpenWithNoHistoryAsync(browser);
-                await phone.TapCaptureAsync();
+                await phone.Capture.TapCaptureAsync();
             })
             .Teardown(async () => await phone.CloseAsync());
 
@@ -26,7 +26,7 @@ public sealed class ReloadingScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.ReloadAsync());
 
         "Then no sheet is open"
-            .x(async () => await phone.ShouldShowNoCaptureSheetAsync());
+            .x(async () => await phone.Capture.ShouldShowNoCaptureSheetAsync());
 
         "When the user goes back with the browser"
             .x(async () => await phone.GoBackInTheBrowserAsync());

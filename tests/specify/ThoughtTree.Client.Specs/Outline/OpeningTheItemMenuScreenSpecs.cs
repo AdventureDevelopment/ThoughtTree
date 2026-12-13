@@ -31,8 +31,8 @@ public sealed class OpeningTheItemMenuScreenSpecs(BrowserFixture browser)
         "Then the item menu shows with Focus and its keyboard focus ring"
             .x(async () =>
             {
-                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
-                await phone.ShouldShowARingOnTheFocusEntryAsync();
+                await phone.Focus.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
+                await phone.Focus.ShouldShowARingOnTheFocusEntryAsync();
             });
 
         "When the user presses Escape"
@@ -41,7 +41,7 @@ public sealed class OpeningTheItemMenuScreenSpecs(BrowserFixture browser)
         "Then the item menu is closed and 'Ideas' has the focus again"
             .x(async () =>
             {
-                await phone.ShouldShowItemMenuClosedAsync();
+                await phone.Focus.ShouldShowItemMenuClosedAsync();
                 await phone.ShouldSelectAndFocusAsync("Ideas");
             });
 
@@ -49,15 +49,15 @@ public sealed class OpeningTheItemMenuScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.PressAsync("Shift+F10");
-                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
+                await phone.Focus.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
                 await phone.PressAsync("Enter");
             });
 
         "Then the page shows 'Ideas' with its note being written"
             .x(async () =>
             {
-                await phone.ShouldShowFocusOnAsync("Ideas");
-                await phone.ShouldWriteTheNoteAsync("");
+                await phone.Focus.ShouldShowFocusOnAsync("Ideas");
+                await phone.Focus.ShouldWriteTheNoteAsync("");
             });
     }
 
@@ -77,7 +77,7 @@ public sealed class OpeningTheItemMenuScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.ShouldShowItemAsync("Ideas and plans");
-                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
+                await phone.Focus.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
             });
     }
 
@@ -97,7 +97,7 @@ public sealed class OpeningTheItemMenuScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.ShouldShowItemAsync("Ideas and plans");
-                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
+                await phone.Focus.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
             });
     }
 
@@ -111,13 +111,13 @@ public sealed class OpeningTheItemMenuScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps ⋯ on the row"
-            .x(async () => await phone.TapItemMenuAsync());
+            .x(async () => await phone.Focus.TapItemMenuAsync());
 
         "Then the item menu of 'Ideas and plans' shows"
             .x(async () =>
             {
                 await phone.ShouldShowItemAsync("Ideas and plans");
-                await phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
+                await phone.Focus.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
             });
     }
 }

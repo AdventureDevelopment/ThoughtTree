@@ -20,7 +20,7 @@ public sealed class PastingScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas");
-                await phone.FocusOnAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
             })
             .Teardown(async () => await phone.CloseAsync());
 
@@ -28,7 +28,7 @@ public sealed class PastingScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.PasteAsync("Why it matters.\n# Where it sticks\nRight after reading.\n# What Mira said"));
 
         "Then the page asks what to do with the headings"
-            .x(async () => await phone.ShouldAskAboutHeadingsAsync());
+            .x(async () => await phone.Focus.ShouldAskAboutHeadingsAsync());
 
         "When the user taps Turn headings into thoughts"
             .x(async () => await phone.TapControlAsync(OutlineTexts.TurnHeadingsIntoThoughts));
@@ -36,7 +36,7 @@ public sealed class PastingScreenSpecs(BrowserFixture browser)
         "Then the note keeps the text before the first heading and both headings are items inside"
             .x(async () =>
             {
-                await phone.ShouldWriteTheNoteAsync("Why it matters.");
+                await phone.Focus.ShouldWriteTheNoteAsync("Why it matters.");
                 await phone.ShouldShowAsync("- Where it sticks\n- What Mira said");
             });
     }

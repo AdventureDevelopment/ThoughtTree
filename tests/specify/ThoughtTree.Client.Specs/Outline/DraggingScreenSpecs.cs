@@ -20,35 +20,35 @@ public sealed class DraggingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user holds 'Travel'"
-            .x(async () => await phone.HoldAsync("Travel"));
+            .x(async () => await phone.Drag.HoldAsync("Travel"));
 
         "Then 'Travel' stays faint at its place"
-            .x(async () => await phone.ShouldShowLiftedAsync("Travel"));
+            .x(async () => await phone.Drag.ShouldShowLiftedAsync("Travel"));
 
         "When the user drags it to the top third of 'Reading'"
-            .x(async () => await phone.DragToTopOfAsync("Reading"));
+            .x(async () => await phone.Drag.DragToTopOfAsync("Reading"));
 
         "Then an accent line shows the landing place above 'Reading'"
-            .x(async () => await phone.ShouldShowTheLandingPlaceAboveAsync("Reading"));
+            .x(async () => await phone.Drag.ShouldShowTheLandingPlaceAboveAsync("Reading"));
 
         "When the user drags it to the middle of 'Reading'"
-            .x(async () => await phone.DragToMiddleOfAsync("Reading"));
+            .x(async () => await phone.Drag.DragToMiddleOfAsync("Reading"));
 
         "Then 'Reading' is framed as the landing place"
-            .x(async () => await phone.ShouldShowTheLandingPlaceInsideAsync("Reading"));
+            .x(async () => await phone.Drag.ShouldShowTheLandingPlaceInsideAsync("Reading"));
 
         "When the user drags it to the bottom third of 'Draft'"
-            .x(async () => await phone.DragToBottomOfAsync("Draft"));
+            .x(async () => await phone.Drag.DragToBottomOfAsync("Draft"));
 
         "Then an accent line shows the landing place below 'Draft' and 'Reading' is unmarked"
             .x(async () =>
             {
-                await phone.ShouldShowTheLandingPlaceBelowAsync("Draft");
-                await phone.ShouldShowUnmarkedAsync("Reading");
+                await phone.Drag.ShouldShowTheLandingPlaceBelowAsync("Draft");
+                await phone.Drag.ShouldShowUnmarkedAsync("Reading");
             });
 
         "When the user lets go"
-            .x(async () => await phone.LetGoAsync());
+            .x(async () => await phone.Drag.LetGoAsync());
 
         "Then 'Travel' stands inside 'Ideas' after 'Draft', selected"
             .x(async () =>
@@ -58,7 +58,7 @@ public sealed class DraggingScreenSpecs(BrowserFixture browser)
             });
 
         "And a message announces that it moved to 'Ideas'"
-            .x(async () => await phone.ShouldAnnounceAsync("Moved to ‘Ideas’"));
+            .x(async () => await phone.Messages.ShouldAnnounceAsync("Moved to ‘Ideas’"));
     }
 
     [Scenario]
@@ -77,7 +77,7 @@ public sealed class DraggingScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.ShouldMarkOnlyAsSelectedAsync("Reading");
-                await phone.ShouldShowUnmarkedAsync("Reading");
+                await phone.Drag.ShouldShowUnmarkedAsync("Reading");
             });
     }
 
@@ -91,17 +91,17 @@ public sealed class DraggingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user swipes up from the first thought and keeps the finger down"
-            .x(async () => await phone.SwipeUpFromAndKeepTheFingerDownAsync(Texts.TutorialFirstLine));
+            .x(async () => await phone.Drag.SwipeUpFromAndKeepTheFingerDownAsync(Texts.TutorialFirstLine));
 
         "Then the outline has scrolled and the first thought is not lifted"
             .x(async () =>
             {
-                await phone.ShouldHaveScrolledTheOutlineAsync();
-                await phone.ShouldShowUnmarkedAsync(Texts.TutorialFirstLine);
+                await phone.Drag.ShouldHaveScrolledTheOutlineAsync();
+                await phone.Drag.ShouldShowUnmarkedAsync(Texts.TutorialFirstLine);
             });
 
         "When the user lifts the finger"
-            .x(async () => await phone.LetGoAsync());
+            .x(async () => await phone.Drag.LetGoAsync());
 
         "Then nothing is selected"
             .x(async () => await phone.ShouldMarkOnlyAsSelectedAsync(""));
@@ -117,30 +117,100 @@ public sealed class DraggingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user presses and holds 'Travel' with the mouse"
-            .x(async () => await phone.HoldWithTheMouseAsync("Travel"));
+            .x(async () => await phone.Drag.HoldWithTheMouseAsync("Travel"));
 
         "Then 'Travel' stays faint at its place"
-            .x(async () => await phone.ShouldShowLiftedAsync("Travel"));
+            .x(async () => await phone.Drag.ShouldShowLiftedAsync("Travel"));
 
         "When the user moves the mouse to the middle of 'Reading'"
-            .x(async () => await phone.DragTheMouseToMiddleOfAsync("Reading"));
+            .x(async () => await phone.Drag.DragTheMouseToMiddleOfAsync("Reading"));
 
         "Then 'Reading' is framed as the landing place"
-            .x(async () => await phone.ShouldShowTheLandingPlaceInsideAsync("Reading"));
+            .x(async () => await phone.Drag.ShouldShowTheLandingPlaceInsideAsync("Reading"));
 
         "When the user presses Escape and releases the mouse"
             .x(async () =>
             {
                 await phone.PressAsync("Escape");
-                await phone.ReleaseTheMouseAsync();
+                await phone.Drag.ReleaseTheMouseAsync();
             });
 
         "Then nothing moved and no row is lifted or marked"
             .x(async () =>
             {
                 await phone.ShouldShowAsync("- Ideas\n  - Draft\n- Reading\n- Travel\n" + Texts.InboxLine);
-                await phone.ShouldShowUnmarkedAsync("Travel");
-                await phone.ShouldShowUnmarkedAsync("Reading");
+                await phone.Drag.ShouldShowUnmarkedAsync("Travel");
+                await phone.Drag.ShouldShowUnmarkedAsync("Reading");
             });
+    }
+
+    [Scenario]
+    public void D_89_Resting_on_a_collapsed_row_opens_it_and_letting_go_outside_moves_nothing()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' collapsed over its child 'Draft', then 'Reading' and 'Travel'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenWithTreeAsync(browser, Tree);
+                await phone.Marks.TapArrowOfAsync("Ideas");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user holds 'Travel'"
+            .x(async () => await phone.Drag.HoldAsync("Travel"));
+
+        "Then 'Travel' stays faint at its place with the selected look and its ⋯"
+            .x(async () => await phone.Drag.ShouldShowLiftedAsync("Travel"));
+
+        "When the user rests in the middle of 'Ideas'"
+            .x(async () => await phone.Drag.DragToMiddleOfAsync("Ideas"));
+
+        "Then 'Ideas' opens and shows 'Draft'"
+            .x(async () => await phone.ShouldShowAsync("- Ideas\n  - Draft\n- Reading\n- Travel\n" + Texts.InboxLine));
+
+        "When the user drags outside the outline and lets go"
+            .x(async () =>
+            {
+                await phone.Drag.DragOutsideTheOutlineAsync();
+                await phone.Drag.LetGoAsync();
+            });
+
+        "Then nothing moved, 'Ideas' stays open and no row is lifted"
+            .x(async () =>
+            {
+                await phone.ShouldShowAsync("- Ideas\n  - Draft\n- Reading\n- Travel\n" + Texts.InboxLine);
+                await phone.Drag.ShouldShowUnmarkedAsync("Travel");
+            });
+    }
+
+    [Scenario]
+    public void D_89_Dragging_to_the_bottom_edge_scrolls_the_outline()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with the tutorial"
+            .x(async () => phone = await Phone.OpenAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user holds the first thought and drags it to the bottom edge of the outline"
+            .x(async () =>
+            {
+                await phone.Drag.HoldAsync(Texts.TutorialFirstLine);
+                await phone.Drag.DragToTheBottomEdgeOfTheOutlineAsync();
+            });
+
+        "Then the outline scrolls"
+            .x(async () => await phone.Drag.ShouldScrollTheOutlineAsync());
+
+        "When the user presses Escape and lifts the finger"
+            .x(async () =>
+            {
+                await phone.PressAsync("Escape");
+                await phone.Drag.LetGoAsync();
+            });
+
+        "Then the first thought stays first"
+            .x(async () => await phone.ShouldShowFirstItemAsync(Texts.TutorialFirstLine));
     }
 }

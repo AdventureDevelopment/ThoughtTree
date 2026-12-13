@@ -19,7 +19,7 @@ public sealed class TypingAHeadingScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas", "  Draft");
-                await phone.FocusOnAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
                 await phone.TypeAsync("We keep what we connect.");
             })
             .Teardown(async () => await phone.CloseAsync());
@@ -36,7 +36,7 @@ public sealed class TypingAHeadingScreenSpecs(BrowserFixture browser)
         "Then 'More' stands on the line where the heading was, and 'Where it sticks' stands first inside"
             .x(async () =>
             {
-                await phone.ShouldWriteTheNoteAsync("We keep what we connect.\nMore");
+                await phone.Focus.ShouldWriteTheNoteAsync("We keep what we connect.\nMore");
                 await phone.ShouldShowAsync("- Where it sticks\n- Draft");
             });
     }

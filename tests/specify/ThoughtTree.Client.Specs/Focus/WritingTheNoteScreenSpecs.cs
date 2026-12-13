@@ -19,7 +19,7 @@ public sealed class WritingTheNoteScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas");
-                await phone.FocusOnAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
                 await phone.TypeAsync("First thoughts");
             })
             .Teardown(async () => await phone.CloseAsync());
@@ -30,8 +30,8 @@ public sealed class WritingTheNoteScreenSpecs(BrowserFixture browser)
         "Then the note keeps 'First thoughts' without the keyboard focus, the bottom bar is back, and ← Back has the focus without a ring"
             .x(async () =>
             {
-                await phone.ShouldShowTheNoteAsync("First thoughts");
-                await phone.ShouldHaveTheKeyboardOnBackWithoutRingAsync();
+                await phone.Focus.ShouldShowTheNoteAsync("First thoughts");
+                await phone.Focus.ShouldHaveTheKeyboardOnBackWithoutRingAsync();
             });
     }
 }

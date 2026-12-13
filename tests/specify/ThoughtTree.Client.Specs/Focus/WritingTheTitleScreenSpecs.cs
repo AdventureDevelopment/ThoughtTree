@@ -19,14 +19,14 @@ public sealed class WritingTheTitleScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas");
-                await phone.FocusOnAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
             })
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps the title, adds ' and plans' and presses Enter"
             .x(async () =>
             {
-                await phone.TapFocusTitleAsync();
+                await phone.Focus.TapFocusTitleAsync();
                 await phone.PressAsync("End");
                 await phone.TypeAsync(" and plans");
                 await phone.PressAsync("Enter");
@@ -35,8 +35,8 @@ public sealed class WritingTheTitleScreenSpecs(BrowserFixture browser)
         "Then the title reads 'Ideas and plans' without a line break, and ← Back has the focus"
             .x(async () =>
             {
-                await phone.ShouldShowFocusOnAsync("Ideas and plans");
-                await phone.ShouldHaveTheKeyboardOnBackAsync();
+                await phone.Focus.ShouldShowFocusOnAsync("Ideas and plans");
+                await phone.Focus.ShouldHaveTheKeyboardOnBackAsync();
             });
     }
 }

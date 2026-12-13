@@ -25,10 +25,10 @@ public sealed class FocusScreenshotSpecs(BrowserFixture browser)
             .Teardown(async () => await screens.CloseAsync());
 
         "When the user taps the row's ⋯"
-            .x(async () => await screens.DoAsync(phone => phone.TapItemMenuAsync()));
+            .x(async () => await screens.DoAsync(phone => phone.Focus.TapItemMenuAsync()));
 
         "Then each item menu shows Focus"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldShowItemMenuWithTheKeyboardOnFocusAsync()));
+            .x(async () => await screens.DoAsync(phone => phone.Focus.ShouldShowItemMenuWithTheKeyboardOnFocusAsync()));
 
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("item-menu"));
@@ -50,14 +50,14 @@ public sealed class FocusScreenshotSpecs(BrowserFixture browser)
         "When the user focuses 'Ideas' and writes two lines in its note"
             .x(async () => await screens.DoAsync(async phone =>
             {
-                await phone.FocusOnAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
                 await phone.TypeAsync("We keep what we connect to something we know.");
                 await phone.PressAsync("Enter");
                 await phone.TypeAsync("Maybe writing a line about it is already a connection.");
             }));
 
         "Then each page shows the note being written"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldWriteTheNoteAsync(
+            .x(async () => await screens.DoAsync(phone => phone.Focus.ShouldWriteTheNoteAsync(
                 "We keep what we connect to something we know.\nMaybe writing a line about it is already a connection.")));
 
         "And each screen is saved as a screenshot"
@@ -76,8 +76,8 @@ public sealed class FocusScreenshotSpecs(BrowserFixture browser)
                 await screens.DoAsync(async phone =>
                 {
                     await phone.WriteAsync("Ideas", "  Draft", "  Sketch");
-                    await phone.FocusOnAsync("Ideas");
-                    await phone.FocusOnAsync("Draft");
+                    await phone.Focus.FocusOnAsync("Ideas");
+                    await phone.Focus.FocusOnAsync("Draft");
                     await phone.TypeAsync("Reading without a question is like walking without a direction.");
                     await phone.PressAsync("Enter");
                     await phone.TypeAsync("Ask one thing before each chapter.");
@@ -89,7 +89,7 @@ public sealed class FocusScreenshotSpecs(BrowserFixture browser)
             .x(async () => await screens.DoAsync(phone => phone.GoBackInTheBrowserAsync()));
 
         "Then each page shows the note under 'Draft'"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldShowNoteUnderAsync(
+            .x(async () => await screens.DoAsync(phone => phone.Rows.ShouldShowNoteUnderAsync(
                 "Draft", "Reading without a question is like walking without a direction.\nAsk one thing before each chapter.")));
 
         "And each screen is saved as a screenshot"

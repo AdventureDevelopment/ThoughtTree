@@ -19,11 +19,11 @@ public sealed class GoingForwardScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas");
-                await phone.FocusOnAsync("Ideas");
-                await phone.TapCaptureAsync();
+                await phone.Focus.FocusOnAsync("Ideas");
+                await phone.Capture.TapCaptureAsync();
                 await phone.TypeAsync("Call Anna");
                 await phone.GoBackInTheBrowserAsync();
-                await phone.ShouldShowNoCaptureSheetAsync();
+                await phone.Capture.ShouldShowNoCaptureSheetAsync();
             })
             .Teardown(async () => await phone.CloseAsync());
 
@@ -31,9 +31,9 @@ public sealed class GoingForwardScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.GoForwardInTheBrowserAsync());
 
         "Then the sheet is open with an empty line being typed"
-            .x(async () => await phone.ShouldTypeInTheCaptureSheetAsync(""));
+            .x(async () => await phone.Capture.ShouldTypeInTheCaptureSheetAsync(""));
 
         "And Focus on 'Ideas' stays beneath it"
-            .x(async () => await phone.ShouldShowFocusOnAsync("Ideas"));
+            .x(async () => await phone.Focus.ShouldShowFocusOnAsync("Ideas"));
     }
 }

@@ -89,7 +89,7 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then every title of the tutorial shows in full, on at most two lines"
-            .x(async () => await phone.ShouldShowEveryTitleInFullAsync());
+            .x(async () => await phone.Rows.ShouldShowEveryTitleInFullAsync());
     }
 
     [Scenario]
@@ -102,6 +102,6 @@ public sealed class TutorialScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then every title of the tutorial shows in full, on at most two lines"
-            .x(async () => await phone.ShouldShowEveryTitleInFullAsync());
+            .x(async () => await phone.Rows.ShouldShowEveryTitleInFullAsync());
     }
 }
