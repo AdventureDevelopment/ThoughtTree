@@ -15,16 +15,20 @@ and branch, same permission mode as yours, never plan mode. The three preview sl
 the work in progress (owner, 2026-12-06): read-only workers (no push) may run at any time; start a worker that will
 open a pull request with a preview only if a slot is free by the time it pushes, since merging frees a slot, starting
 does not. Tell the worker: read AGENTS.md and the
-files the item names; if the item adds behaviour or state, write its design note first (ADR-097): before the first
+files the item names; if the item adds a type, a stored or synced state or an event, or makes warning signs 1 to 3
+fire on a type it changes, write its design note first (ADR-097, ADR-098): before the first
 spec, write `docs/design/<date>-<feature>.md`, at most 30 lines, from the template in `docs/design/README.md`, after
 reading the queue entry, the D-n and ADRs it names and the code on `main` the feature will change; fill in the
 measured warning signs 1 to 10 for every existing type it will change, before and as planned after; commit the note
 as the first commit of the branch with the prefix `docs:` and push the branch (no pull request yet); send the note's path to the
 coordinator with send_message and wait; write no spec or code until the coordinator says go; if the coordinator sends
 changes to the plan, update the note and go on; the final note stays in the pull request (otherwise say in one line
-why the design step is skipped); then work spec first with the refactoring step; commit and push; remove the item from
-docs/plan/next-work.md and add anything new it found; if it needs a decision from me (stored, irreversible, ADR, spec or
-reference model change), push the safe work done so far, keep the item in docs/plan/next-work.md with the marker its head gives for that, stop and report it as a neutral card (options with consequences and risks, no recommendation); if
+of the pull request why it needs no note, unless the item is docs, harness or CI only, a fix without new state or a
+pure restructuring); then work spec first with the refactoring step; commit and push; remove the item from
+docs/plan/next-work.md and add anything new it found; list each spec on `main` it changed, with how
+("assertion removed", "step renamed"), in its report for the pull request description, and ask no approval for it
+in the session (ADR-099: my review of the pull request approves the listed ones); if it needs a decision
+from me (stored, irreversible, ADR or reference model change), push the safe work done so far, keep the item in docs/plan/next-work.md with the marker its head gives for that, stop and report it as a neutral card (options with consequences and risks, no recommendation); if
 `dotnet` is missing, say so at once and stop before any code change; end with a report of at most 15 lines; send the
 report and any decision cards to the coordinator with send_message (the parent session), then end the turn.
 
@@ -42,7 +46,8 @@ clean-code review compares the code with its design note and reports a drift as 
 Read worker reports from their messages; check workers with get_session and the newest result events only. Put each
 decision card to me with AskUserQuestion, one at a time, and send my answer back. If a worker is stuck (a permission
 prompt, a missing tool), tell me instead of retrying. Archive a worker when its item is done. When a worker's item is done, open its
-pull request with `.github/pull_request_template.md`. After a pull request that
+pull request with `.github/pull_request_template.md`, its section "Specs on main that changed" filled from the
+worker's report. After a pull request that
 changes production code (`src/**`) is merged, ask me whether it gets one independent clean-code review; changes outside
 `src/**` (harness, CI, workflows, docs, spikes) do not count, so a pull request without production code gets none
 (owner, 2026-12-06). If I say yes, run /clean-code-review on the pull requests I pick and wait for its report.

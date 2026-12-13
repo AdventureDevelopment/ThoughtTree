@@ -22,7 +22,7 @@ internal abstract record LineState : ScreenState
 
     public override Writing Writing => Writing.Nothing;
 
-    public override Browsing End(ScreenContext context) => this.Saved(context).Kept.Ended(context);
+    public override Browsing End(ScreenContext context) => this.Save(context).Line.Finish(context);
 
     public override ScreenState Done(ScreenContext context) => this.Close(context);
 
@@ -43,20 +43,20 @@ internal abstract record LineState : ScreenState
             return this;
         }
 
-        if (this.PlaceAfter(OutlineCommands.Outdented, context) is not null)
+        if (this.PlaceAfter(OutlineCommands.Outdented, context) is { } place)
         {
-            return this.Outdent(context);
+            return this.MovedTo(place, context);
         }
 
-        return this.Edited.SavedItem is null ? this.EndEmptyNewLine(context) : this;
+        return this.Edited.IsEmptyNewLine() ? this.EndEmptyNewLine(context) : this;
     }
 
     public override ScreenState Enter(ScreenContext context)
     {
-        var (kept, saved) = this.Saved(context);
+        var (line, saved) = this.Save(context);
         return saved is { } item
-            ? kept with { Edited = NewLine.EmptyAt(OutlineCommands.Below(context.Tree.Tree, item), context.Tree) }
-            : kept.Close(context);
+            ? line with { Edited = NewLine.EmptyAt(OutlineCommands.Below(context.Tree.Tree, item), context.Tree) }
+            : line.Close(context);
     }
 
     public override ScreenState TabFromTitleField() => this with { Exit = FieldExit.KeepsEditing };
@@ -84,9 +84,9 @@ internal abstract record LineState : ScreenState
 
     public abstract ScreenState Close(ScreenContext context);
 
-    protected abstract Browsing Ended(ScreenContext context);
+    protected abstract Browsing BrowsingAfter();
 
-    protected abstract LineState Kept(ItemId created);
+    protected abstract LineState WithCreated(ItemId created);
 
     protected abstract ScreenState EndEmptyNewLine(ScreenContext context);
 
@@ -94,22 +94,24 @@ internal abstract record LineState : ScreenState
 
     protected abstract Place? Within(Tree tree, Place place);
 
+    protected virtual Browsing Finish(ScreenContext context) => this.BrowsingAfter();
+
     protected ScreenState Move(Place.Move move, ScreenContext context)
     {
-        if (this.PlaceAfter(move, context) is not { } place)
-        {
-            return this;
-        }
-
-        context.Navigator.Reveal(place);
-        return this with { Edited = this.Edited.MovedTo(place, context.Tree) };
+        return this.PlaceAfter(move, context) is { } place ? this.MovedTo(place, context) : this;
     }
 
-    private (LineState Kept, ItemId? Saved) Saved(ScreenContext context)
+    private (LineState Line, ItemId? Saved) Save(ScreenContext context)
     {
         var created = this.Edited.CreatedItem;
         var saved = this.Edited.Save(context.Tree);
-        return (created is { } item ? this.Kept(item) : this, saved);
+        return (created is { } item ? this.WithCreated(item) : this, saved);
+    }
+
+    private LineState MovedTo(Place place, ScreenContext context)
+    {
+        context.Navigator.Reveal(place);
+        return this with { Edited = this.Edited.MovedTo(place, context.Tree) };
     }
 
     private LineState Drafted(TitleText draft) => this with { Edited = this.Edited with { Draft = draft } };

@@ -9,4 +9,12 @@ public static class SheetHistory
         (null, HistoryEntry.Page) => HistoryStep.Stay,
         (null, HistoryEntry.Sheet) => HistoryStep.StepBack,
     };
+
+    internal static SheetArrival Arrive(CaptureSession? sheet, HistoryEntry arrivedAt) => (sheet, arrivedAt) switch
+    {
+        ({ }, HistoryEntry.Page) => SheetArrival.CloseSheet,
+        ({ }, HistoryEntry.Sheet) => SheetArrival.Stay,
+        (null, HistoryEntry.Page) => SheetArrival.Stay,
+        (null, HistoryEntry.Sheet) => SheetArrival.OpenSheet,
+    };
 }

@@ -22,25 +22,29 @@ internal abstract record ScreenState
 
     public virtual CaptureSession? Capture => null;
 
-    public virtual MoreMenuState More => MoreMenuState.Closed;
+    public virtual MoreMenu More => MoreMenu.Closed;
+
+    public virtual MoreEntry? HighlightedMoreEntry => null;
+
+    public virtual ItemMenu ItemMenu => ItemMenu.Closed;
 
     public virtual ScrollOffset? ScrollToRestore => null;
 
     public virtual PendingPaste Paste => PendingPaste.None;
 
-    public ItemMenu ItemMenu => this.KeyboardTarget switch
-    {
-        KeyboardTarget.ItemMenu => ItemMenu.Open,
-        KeyboardTarget.Line or KeyboardTarget.Title => ItemMenu.Closed,
-    };
-
     public NodeKey? KeyboardNode => this.Line?.Key ?? (this.Selected is { } item ? NodeKey.Of(item) : null);
 
-    public bool Edits(NodeKey node) => this.Line is { } line && line.Key == node;
+    public bool Edits(NodeKey node) => this.Line?.ItemAt(node) is not null;
 
-    public ItemId ItemOf(NodeKey node) => this.Line is { } line && line.Key == node ? line.Item : node.ToItem();
+    public ItemId ItemOf(NodeKey node) => this.Line?.ItemAt(node) ?? node.ToItem();
 
     public abstract Browsing End(ScreenContext context);
+
+    public ScreenState StartCapture(ItemId inbox, ScreenContext context)
+    {
+        var session = new CaptureSession(inbox, this.Line?.SavedItem);
+        return this.End(context).OpenCaptureSheet(session, context);
+    }
 
     public virtual ScreenState Done(ScreenContext context) => this.End(context);
 
@@ -88,8 +92,8 @@ internal abstract record ScreenState
 
     public virtual ScreenState StartWriting(Writing field, ScreenContext context)
     {
-        this.End(context);
-        return new WritingInFocus(field, PendingPaste.None);
+        _ = this.End(context);
+        return WritingInFocus.Start(field);
     }
 
     public virtual ScreenState LeaveWriting(Writing field, ScreenContext context) => this;
@@ -106,7 +110,7 @@ internal abstract record ScreenState
 
     public virtual ScreenState WriteNote(NoteText draft, ScreenContext context)
     {
-        context.Focus.WriteNote(draft, PendingPaste.None);
+        context.Focus.WriteNote(draft);
         return this;
     }
 

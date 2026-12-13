@@ -7,7 +7,7 @@ using ThoughtTree.Client.App.Focus;
 
 namespace ThoughtTree.Client.Adapters;
 
-public sealed partial class BrowserPage : IBrowserPage
+public sealed partial class BrowserPage : IBrowserPage, IBrowserHistory
 {
     private const string Import = "import";
 
@@ -57,7 +57,7 @@ public sealed partial class BrowserPage : IBrowserPage
         return Task.CompletedTask;
     }
 
-    public async Task LeaveTheSheetEntryOfAReloadAsync()
+    public async Task LeaveReloadedSheetEntryAsync()
     {
         switch (EntryOf(await this.ResultOfAsync<string?>(BlazorEntryState, null)))
         {

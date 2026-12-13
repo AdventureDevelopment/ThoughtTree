@@ -48,6 +48,29 @@ public sealed class StateSwitchRules
         offenders.ShouldBeEmpty("branch on a closed record through its members; a switch over its cases needs `_`, which hides a new case (AGENTS.md section 4b)");
     }
 
+    [Fact]
+    public void No_type_test_or_comparison_names_a_case_of_a_closed_record()
+    {
+        var files = Repository.Files("src", "*.cs").Select(file => (Path: Repository.Relative(file), Code: File.ReadAllText(file))).ToList();
+        var codes = files.Select(file => file.Code).ToList();
+        var cases = ClosedRecordCasesIn(codes);
+        var closedRecords = ClosedRecordsIn(codes);
+
+        var offenders = files.SelectMany(file => CaseTestsIn(file.Path, file.Code, cases, closedRecords)).ToList();
+
+        offenders.ShouldBeEmpty("ask a closed record through its members; `is` or `==` with a case stays false for a new case (AGENTS.md section 4b)");
+    }
+
+    [Fact]
+    public void Every_abstract_record_with_only_sealed_cases_in_its_project_is_closed()
+    {
+        var files = Repository.Files("src", "*.cs").Select(file => (Project: ProjectOf(Repository.Relative(file)), Code: File.ReadAllText(file))).ToList();
+
+        var offenders = OpenRecordsWithSealedCases(files).ToList();
+
+        offenders.ShouldBeEmpty("give the abstract record a `private protected` constructor, so its cases are closed (AGENTS.md section 4b)");
+    }
+
     [Theory]
     [InlineData("var light = state switch { Red => 1, _ => 0 };")]
     [InlineData("var light = state switch { Green green => 1, Light => 0 };")]
@@ -61,7 +84,6 @@ public sealed class StateSwitchRules
 
     [Theory]
     [InlineData("abstract record Shape;\nsealed record Circle : Shape;\nvar size = shape switch { Circle => 1, _ => 0 };")]
-    [InlineData("var light = state is Red;")]
     [InlineData("enum Paint { Red, Green }\nvar light = paint switch { Paint.Red => 1, Paint.Green => 0 };")]
     [InlineData("var size = count switch { 0 => 1, _ => 0 };")]
     public void A_switch_over_an_open_record_or_a_type_test_passes(string code)
@@ -69,6 +91,58 @@ public sealed class StateSwitchRules
         var cases = ClosedRecordCasesIn([ClosedRecordDeclaration + code]);
 
         CaseSwitchesIn("A.cs", ClosedRecordDeclaration + code, cases).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("var light = state is Red;")]
+    [InlineData("var light = state is not Green;")]
+    [InlineData("var light = state is Red red && red.On;")]
+    [InlineData("var light = state is { Shown: Green };")]
+    [InlineData("abstract record Lamp { private protected Lamp() { } public sealed record Lit : Lamp; }\nvar on = lamp is Lamp.Lit;")]
+    [InlineData("abstract record Lamp { private protected Lamp() { } public static Lamp Off { get; } = new Dark(); private sealed record Dark : Lamp; }\nvar off = lamp == Lamp.Off;")]
+    [InlineData("abstract record Lamp { private protected Lamp() { } public static Lamp Off { get; } = new Dark(); private sealed record Dark : Lamp; }\nvar on = Lamp.Off != lamp;")]
+    public void A_type_test_or_a_comparison_with_a_case_of_a_closed_record_is_found(string code)
+    {
+        var codes = new[] { ClosedRecordDeclaration + code };
+
+        CaseTestsIn("A.cs", ClosedRecordDeclaration + code, ClosedRecordCasesIn(codes), ClosedRecordsIn(codes)).ShouldNotBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("abstract record Shape;\nsealed record Circle : Shape;\nvar round = shape is Circle;")]
+    [InlineData("var light = state is { } shown;")]
+    [InlineData("var light = state.Mode == Mode.Red;")]
+    [InlineData("var light = question is Question.Red;")]
+    [InlineData("var same = state == other;")]
+    public void A_type_test_of_an_open_record_or_a_comparison_of_other_things_passes(string code)
+    {
+        var codes = new[] { ClosedRecordDeclaration + code };
+
+        CaseTestsIn("A.cs", ClosedRecordDeclaration + code, ClosedRecordCasesIn(codes), ClosedRecordsIn(codes)).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("abstract record Light;\nsealed record Red : Light;\nsealed record Green : Light;")]
+    [InlineData("abstract record Light { protected Light() { } }\nsealed record Red : Light;")]
+    public void An_abstract_record_with_only_sealed_cases_and_no_private_protected_constructor_is_found(string code)
+    {
+        OpenRecordsWithSealedCases([("Project", code)]).ShouldNotBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("abstract record Light { private protected Light() { } }\nsealed record Red : Light;")]
+    [InlineData("abstract record Light;\nsealed record Red : Light;\nrecord Green : Light;")]
+    [InlineData("abstract record Light;")]
+    [InlineData("abstract record Event(string Id);\nsealed record Created(string Id) : Event(Id);")]
+    public void A_closed_record_an_open_one_or_a_positional_one_passes(string code)
+    {
+        OpenRecordsWithSealedCases([("Project", code)]).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void An_abstract_record_with_a_sealed_case_in_another_project_passes()
+    {
+        OpenRecordsWithSealedCases([("One", "abstract record Light;"), ("Two", "sealed record Red : Light;")]).ShouldBeEmpty();
     }
 
     [Theory]
@@ -123,6 +197,51 @@ public sealed class StateSwitchRules
 
         return cases;
     }
+
+    private static HashSet<string> ClosedRecordsIn(IEnumerable<string> codes) =>
+        codes.SelectMany(code => Parse(code).DescendantNodes().OfType<RecordDeclarationSyntax>())
+            .Where(IsClosed)
+            .Select(record => record.Identifier.ValueText)
+            .ToHashSet(StringComparer.Ordinal);
+
+    private static bool IsClosed(RecordDeclarationSyntax record) =>
+        record.Modifiers.Any(SyntaxKind.AbstractKeyword) && record.Members.OfType<ConstructorDeclarationSyntax>().Any(IsPrivateProtected);
+
+    private static IEnumerable<string> OpenRecordsWithSealedCases(IEnumerable<(string Project, string Code)> files)
+    {
+        var records = files.SelectMany(file => Parse(file.Code).DescendantNodes().OfType<RecordDeclarationSyntax>().Select(record => (file.Project, Record: record))).ToList();
+        return records
+            .Where(candidate => candidate.Record.Modifiers.Any(SyntaxKind.AbstractKeyword) && candidate.Record.ParameterList is null && !IsClosed(candidate.Record))
+            .Select(candidate => (candidate.Project, Name: candidate.Record.Identifier.ValueText,
+                Cases: records.Where(derived => BaseNamesOf(derived.Record).Contains(candidate.Record.Identifier.ValueText)).ToList()))
+            .Where(candidate => candidate.Cases.Count > 0 && candidate.Cases.All(derived => derived.Project == candidate.Project && IsSealedOrAbstract(derived.Record)))
+            .Select(candidate => $"{candidate.Project}: {candidate.Name}");
+    }
+
+    private static bool IsSealedOrAbstract(RecordDeclarationSyntax record) =>
+        record.Modifiers.Any(SyntaxKind.SealedKeyword) || record.Modifiers.Any(SyntaxKind.AbstractKeyword);
+
+    private static string ProjectOf(string relativePath) => string.Join('/', relativePath.Split('/', '\\').Take(2));
+
+    private static IEnumerable<string> CaseTestsIn(string file, string code, IReadOnlySet<string> cases, IReadOnlySet<string> closedRecords)
+    {
+        var root = Parse(code);
+        var typeTests = root.DescendantNodes().OfType<IsPatternExpressionSyntax>().Select(test => test.Pattern as SyntaxNode)
+            .Concat(root.DescendantNodes().OfType<BinaryExpressionSyntax>().Where(test => test.IsKind(SyntaxKind.IsExpression)).Select(test => test.Right))
+            .Where(pattern => pattern.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>().Any(name => NamesACase(name, cases) && !IsQualifiedByAnother(name, closedRecords)));
+        var comparisons = root.DescendantNodes().OfType<BinaryExpressionSyntax>()
+            .Where(comparison => comparison.IsKind(SyntaxKind.EqualsExpression) || comparison.IsKind(SyntaxKind.NotEqualsExpression))
+            .Where(comparison => IsAValueOf(comparison.Left, closedRecords) || IsAValueOf(comparison.Right, closedRecords))
+            .Select(comparison => comparison as SyntaxNode);
+
+        return typeTests.Concat(comparisons)
+            .Select(node => $"{file}:{node.GetLocation().GetLineSpan().StartLinePosition.Line + 1}");
+    }
+
+    private static bool IsQualifiedByAnother(IdentifierNameSyntax name, IReadOnlySet<string> closedRecords) =>
+        name.Parent is QualifiedNameSyntax { Left: IdentifierNameSyntax { Identifier.ValueText: var qualifier } } qualified
+        && qualified.Right == name
+        && !closedRecords.Contains(qualifier);
 
     private static bool NamesACase(IdentifierNameSyntax name, IReadOnlySet<string> cases) =>
         cases.Contains(name.Identifier.ValueText) && !IsAMemberName(name);

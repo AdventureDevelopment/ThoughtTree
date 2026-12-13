@@ -46,7 +46,7 @@ internal sealed class TreeBuilder
         this.inbox,
         this.lifecycle);
 
-    internal void SetLifecycle(Lifecycle newLifecycle) => this.lifecycle = newLifecycle;
+    internal void SetLifecycle(Lifecycle lifecycle) => this.lifecycle = lifecycle;
 
     internal void MarkInbox(ItemId item) => this.inbox = item;
 

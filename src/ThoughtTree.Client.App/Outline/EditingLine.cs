@@ -28,14 +28,14 @@ internal sealed record EditingLine : LineState
     public override ScreenState Cancel(ScreenContext context)
     {
         this.Edited.UndoMoves(context.Tree);
-        return this.Ended(context);
+        return this.BrowsingAfter();
     }
 
-    protected override Browsing Ended(ScreenContext context) => Browsing.With(this.SelectionAfterEnding);
+    protected override Browsing BrowsingAfter() => Browsing.With(this.SelectionAfterEnding);
 
-    protected override LineState Kept(ItemId created) => this with { SelectionAfterEnding = created };
+    protected override LineState WithCreated(ItemId created) => this with { SelectionAfterEnding = created };
 
-    protected override ScreenState EndEmptyNewLine(ScreenContext context) => this.Ended(context);
+    protected override ScreenState EndEmptyNewLine(ScreenContext context) => this.BrowsingAfter();
 
     protected override ScreenState Reorder(Place.Move move, ScreenContext context) => this.Move(move, context);
 

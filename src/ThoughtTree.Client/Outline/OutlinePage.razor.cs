@@ -29,6 +29,9 @@ public sealed partial class OutlinePage : IDisposable
     [Inject]
     private IBrowserPage Browser { get; set; } = default!;
 
+    [Inject]
+    private IBrowserHistory History { get; set; } = default!;
+
     private bool IsMoreOpen => this.Screen.More switch
     {
         MoreMenu.Open => true,
@@ -52,14 +55,14 @@ public sealed partial class OutlinePage : IDisposable
     protected override void OnInitialized()
     {
         this.Navigation.LocationChanged += this.OnLocationChanged;
-        this.Screen.ShowFocus(FocusAddress.In(this.Navigation.Uri), HistoryEntry.Page);
+        this.Screen.Arrive(FocusAddress.In(this.Navigation.Uri), HistoryEntry.Page);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            await this.Browser.LeaveTheSheetEntryOfAReloadAsync();
+            await this.History.LeaveReloadedSheetEntryAsync();
         }
 
         await this.KeepTheSheetEntryInStepAsync();
@@ -70,7 +73,7 @@ public sealed partial class OutlinePage : IDisposable
         }
     }
 
-    private static void Act(Action action) => action();
+    private static void RunAndRender(Action action) => action();
 
     private async Task FocusSelected()
     {
@@ -81,12 +84,12 @@ public sealed partial class OutlinePage : IDisposable
         }
     }
 
-    private Task GoBack() => this.Browser.GoBackAsync();
+    private Task GoBack() => this.History.GoBackAsync();
 
-    private Task KeepTheSheetEntryInStepAsync() => SheetHistory.Step(this.Screen.Capture, this.Browser.CurrentEntry) switch
+    private Task KeepTheSheetEntryInStepAsync() => SheetHistory.Step(this.Screen.Capture, this.History.CurrentEntry) switch
     {
-        HistoryStep.AddSheetEntry => this.Browser.AddSheetEntryAsync(),
-        HistoryStep.StepBack => this.Browser.GoBackAsync(),
+        HistoryStep.AddSheetEntry => this.History.AddSheetEntryAsync(),
+        HistoryStep.StepBack => this.History.GoBackAsync(),
         HistoryStep.Stay => Task.CompletedTask,
     };
 
@@ -95,7 +98,7 @@ public sealed partial class OutlinePage : IDisposable
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs changed)
     {
-        this.Screen.ShowFocus(FocusAddress.In(changed.Location), this.Browser.CurrentEntry);
+        this.Screen.Arrive(FocusAddress.In(changed.Location), this.History.CurrentEntry);
         _ = this.InvokeAsync(this.StateHasChanged);
     }
 

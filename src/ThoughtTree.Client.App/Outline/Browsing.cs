@@ -1,3 +1,4 @@
+using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Domain.Outline;
 
@@ -32,4 +33,47 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
     }
 
     public override ScreenState ScrollRestored() => this with { Restore = null };
+
+    public ScreenState Tap(ItemId item, ScreenContext context) => this.Selection == item ? this.Open(context) : this.Select(item);
+
+    public Browsing Toggle(ItemId item, ScreenContext context) => this with { Selection = context.Navigator.Toggle(item, this.Selection) };
+
+    public ScreenState OpenMore() => new MoreMenuOpen(this.Selection, MoreHighlight.First);
+
+    public Browsing Choose(MoreEntry entry, ScreenContext context) => entry switch
+    {
+        MoreEntry.CollapseAll => this with { Selection = context.Navigator.CollapseAll(this.Selection, context.Root) },
+        MoreEntry.ExpandAll => this.ExpandAll(context),
+    };
+
+    public ScreenState AddHere(ScreenContext context) =>
+        EditingLine.New(context.Navigator.AddHerePlace(context.Root, this.Selection), this.Selection, context);
+
+    public ScreenState OpenItemMenu() => this.Selection is { } item ? new ItemMenuOpen(item) : this;
+
+    public ScreenState Focus(ScrollOffset outlineScroll, ScreenContext context)
+    {
+        if (this.Selection is not { } item)
+        {
+            return this;
+        }
+
+        var returnScroll = context.Focus.Current is null ? outlineScroll : ScrollOffset.Top;
+        context.Focus.Open(item, returnScroll);
+        return WritingInFocus.Start(Writing.Note);
+    }
+
+    public ScreenState OpenCaptureSheet(CaptureSession session, ScreenContext context)
+    {
+        context.Show(null);
+        return CapturingLine.Start(session, this.Selection, context);
+    }
+
+    public Browsing BackOnPage(ItemId page, ScrollOffset? restore) => this with { Selection = page, EnterPressedOn = null, Restore = restore };
+
+    private Browsing ExpandAll(ScreenContext context)
+    {
+        context.Navigator.ExpandAll();
+        return this;
+    }
 }

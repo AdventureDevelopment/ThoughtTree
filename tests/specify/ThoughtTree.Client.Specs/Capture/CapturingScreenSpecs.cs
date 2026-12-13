@@ -152,4 +152,29 @@ public sealed class CapturingScreenSpecs(BrowserFixture browser)
         "Then the captured line shows the outline's mark and no icon of the toolbar"
             .x(async () => await phone.ShouldShowTheOutlinesMarkOnTheCapturedLineAsync());
     }
+
+    [Scenario]
+    public void D_87_On_a_Focus_page_the_capture_sheet_stays_open_while_the_user_types()
+    {
+        Phone phone = default!;
+
+        "Given Focus on 'Ideas'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.FocusOnAsync("Ideas");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps the capture button and types 'Call Anna'"
+            .x(async () =>
+            {
+                await phone.TapCaptureAsync();
+                await phone.TypeAsync("Call Anna");
+            });
+
+        "Then the sheet stays open with 'Call Anna' typed"
+            .x(async () => await phone.ShouldTypeInTheCaptureSheetAsync("Call Anna"));
+    }
 }
