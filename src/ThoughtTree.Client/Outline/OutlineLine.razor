@@ -1,62 +1,56 @@
 <li class="line" role="treeitem" data-testid="@TestIds.Item"
     aria-level="@this.Level" aria-selected="@this.AriaSelected" aria-expanded="@this.AriaExpanded" aria-labelledby="@this.TitleId" aria-describedby="@this.NoteIdIfShown"
     tabindex="@this.TabIndex" @ref="this.lineElement" @onkeydown="this.OnLineKey" @onkeydown:stopPropagation @onkeyup="this.OnLineKeyUp" @onkeyup:stopPropagation @oncontextmenu:preventDefault>
-    @switch (this.Node.State)
+    @if (this.IsEdited)
     {
-        case NodeState.Plain:
-        case NodeState.Selected:
-        case NodeState.Lifted:
-        case NodeState.LandingAbove:
-        case NodeState.LandingInside:
-        case NodeState.LandingBelow:
-            <FocusKeepingNode class="@this.NodeClass" data-testid="@TestIds.Node" data-key="@this.Node.Key" OnClick="this.Tap">
-                <NodeMark Mark="this.Node.Mark" OnToggle="this.Toggle" />
-                <span class="node-title" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto">
-                    @if (this.IsUntitled)
-                    {
-                        <span class="untitled">@this.Texts[OutlineTexts.Untitled]</span>
-                    }
-                    else
-                    {
-                        @this.Node.Title.Text
-                    }
-                </span>
-                @if (this.IsCollapsed)
-                {
-                    <span class="inside-count" data-testid="@TestIds.InsideCount">@this.InsideCount</span>
-                }
-                @if (this.ShowsMenuButton)
-                {
-                    <ItemMenuButton Menu="this.ItemMenuOfLine" Tap="TapFocus.MovesToButton" OnOpen="this.OpenItemMenu" />
-                }
-                @if (this.ShowsNote)
-                {
-                    <span class="@this.NoteClass" id="@this.NoteId" data-testid="@TestIds.NodeNote" dir="auto">@this.Node.Note.Text</span>
-                }
-            </FocusKeepingNode>
-            @if (this.ShowsItemMenu)
-            {
-                <div class="menu-backdrop" @onclick="this.CloseItemMenu" @onclick:stopPropagation></div>
-                <div class="item-menu" role="menu" data-testid="@TestIds.ItemMenu" aria-label="@this.Texts[OutlineTexts.ItemMenu]"
-                     @onkeydown="this.OnItemMenuKey" @onkeydown:stopPropagation>
-                    <button type="button" class="menu-entry" role="menuitem" tabindex="-1" @ref="this.focusEntry" @onclick="this.ChooseFocus" @onclick:stopPropagation>
-                        <BarIcon Shape="BarIconShape.Focus" />
-                        <span>@this.Texts[OutlineTexts.Focus]</span>
-                    </button>
-                </div>
-            }
-            break;
-        case NodeState.Editing:
-            <div class="@this.NodeClass" data-testid="@TestIds.Node">
-                <NodeMark Mark="this.Node.Mark" OnToggle="this.Toggle" />
-                <div class="growing-field title-field" data-draft="@this.Node.Title.Text">
-                    <textarea class="growing-input title-input" rows="1" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
-                              value="@this.Node.Title.Text" @ref="this.titleInput"
-                              @oninput="this.OnTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation @onblur="this.Leave"></textarea>
-                </div>
-                <ItemMenuButton Menu="this.ItemMenuOfLine" Tap="TapFocus.StaysInTitle" OnOpen="this.OpenItemMenu" />
+        <div class="@this.NodeClass" data-testid="@TestIds.Node">
+            <NodeMark Mark="this.Node.Mark" OnToggle="this.Toggle" />
+            <div class="growing-field title-field" data-draft="@this.Node.Title.Text">
+                <textarea class="growing-input title-input" rows="1" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
+                          value="@this.Node.Title.Text" @ref="this.titleInput"
+                          @oninput="this.OnTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation @onblur="this.Leave"></textarea>
             </div>
-            break;
+            <ItemMenuButton Menu="this.ItemMenuOfLine" Tap="TapFocus.StaysInTitle" OnOpen="this.OpenItemMenu" />
+        </div>
+    }
+    else
+    {
+        <FocusKeepingNode class="@this.NodeClass" data-testid="@TestIds.Node" data-key="@this.Node.Key" OnClick="this.Tap">
+            <NodeMark Mark="this.Node.Mark" OnToggle="this.Toggle" />
+            <span class="node-title" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto">
+                @if (this.IsUntitled)
+                {
+                    <span class="untitled">@this.Texts[OutlineTexts.Untitled]</span>
+                }
+                else
+                {
+                    @this.Node.Title.Text
+                }
+            </span>
+            @if (this.IsCollapsed)
+            {
+                <span class="inside-count" data-testid="@TestIds.InsideCount">@this.InsideCount</span>
+            }
+            @if (this.ShowsMenuButton)
+            {
+                <ItemMenuButton Menu="this.ItemMenuOfLine" Tap="TapFocus.MovesToButton" OnOpen="this.OpenItemMenu" />
+            }
+            @if (this.ShowsNote)
+            {
+                <span class="@this.NoteClass" id="@this.NoteId" data-testid="@TestIds.NodeNote" dir="auto">@this.Node.Note.Text</span>
+            }
+        </FocusKeepingNode>
+        @if (this.ShowsItemMenu)
+        {
+            <div class="menu-backdrop" @onclick="this.CloseItemMenu" @onclick:stopPropagation></div>
+            <div class="item-menu" role="menu" data-testid="@TestIds.ItemMenu" aria-label="@this.Texts[OutlineTexts.ItemMenu]"
+                 @onkeydown="this.OnItemMenuKey" @onkeydown:stopPropagation>
+                <button type="button" class="menu-entry" role="menuitem" tabindex="-1" @ref="this.focusEntry" @onclick="this.ChooseFocus" @onclick:stopPropagation>
+                    <BarIcon Shape="BarIconShape.Focus" />
+                    <span>@this.Texts[OutlineTexts.Focus]</span>
+                </button>
+            </div>
+        }
     }
     @if (this.ShowsChildren)
     {

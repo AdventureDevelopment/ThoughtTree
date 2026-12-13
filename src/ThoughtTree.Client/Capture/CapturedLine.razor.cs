@@ -18,6 +18,8 @@ public sealed partial class CapturedLine
     [EditorRequired]
     public EventCallback<Action> OnAction { get; set; }
 
+    private bool IsEdited => this.Node.IsEdited();
+
     private int ChildLevel => ChildList.LevelBelow(this.Level);
 
     private string ChildListClass => ChildList.ClassBelow(this.Level);

@@ -162,8 +162,7 @@ class Gesture {
     }
 
     report(report, key) {
-        const row = { value: key ?? '' };
-        this.outline.dispatchEvent(new CustomEvent(reportEvent, { bubbles: true, detail: { report, row } }));
+        this.outline.dispatchEvent(new CustomEvent(reportEvent, { bubbles: true, detail: { report, key: key ?? '' } }));
     }
 }
 
