@@ -12,19 +12,15 @@ TL;DR: an independent five-lens review (correctness against the ADRs, test stren
 
 | Finding | What is open | Taken by |
 | --- | --- | --- |
-| test-strength/L5, adr-correctness/L7, history/L9 | The tie spec checks the order on the comparer, not on the tree; a spec where the device with the lower device id has the higher event id, asserted on the replayed tree, is missing | Next spec change |
-| maintainability/L9 | `Tree.ToOutline` is a test-only rendering in the Domain API (listed in `eng/approved-primitives.txt`); move it to the spec helpers | Next spec change |
-| test-strength/L13 | Some specs name code types or test mechanisms in step texts, or have empty Given or When steps (AGENTS.md section 4a) | Next spec change |
-| test-strength/L12 | The "compared as text, ordinal" spec does not tell ordinal from culture-aware or case-insensitive comparison | Next spec change |
-| maintainability/L8 | The INV-2 property duplicates only the first eight events, mostly creations | Next property change |
 | test-strength/L11, adr-correctness/L10 | The generator never produces negative clocks or cross-device ties at the largest clock; malformed ids (empty, not lowercase GUID text) are still accepted by the projection until intake rejects them (card 6) | INV-13 and intake (step 3) |
-| maintainability/L1 | The spec helper `Log` builds event ids from device and count, so two logs of one device in a scenario collide | Next spec change |
 | adr-correctness/L12, design/L8 | `Tree` and `Item` are records whose generated equality compares the persistent collections by reference, so equal trees can compare unequal | Before the application layer compares trees (step 4) |
 | design/L12 | `VisibleOutline` recurses once per tree level; very deep trees could exhaust the stack | Before the client shell (step 4) |
 | design/L7 | No API gives the highest clock in the local log, which every new event needs (ADR-014) | Command logic |
 | design/L4, design/L5 | Persisted snapshots (the projector holds every applied event and id) and the real cost of the immutable replay on a phone | Client shell (step 4), measured on devices |
 | test-strength/L7 | No stored regression data pins the replay order, although ADR-014 forbids changing it in later versions | Formats and regression seeds (step 3) |
 | adr-correctness/L3, test-strength/L8 | The warning for clocks far ahead (ADR-014) is not built; its threshold is open | Sync step; open decisions "Protection against far-ahead clocks" and "Copied device ids" in architecture.md section 9 |
+
+Done 2026-12-13 with "Bring the Domain in line with ADR-091": test-strength/L5 with adr-correctness/L7 and history/L9 (the tie asserted on the tree), maintainability/L9 (`ToOutline` a spec helper), test-strength/L13, test-strength/L12 (`B…` before `a…`), maintainability/L8 (duplicates from the whole history) and maintainability/L1 (event ids from device, clock and count; two logs of one device collide only when both write at the same clock as their same-numbered event).
 
 Also open from the owner decisions: the text type for titles and notes (decided with INV-11, entries in `eng/approved-primitives.txt`), a glossary term and a sketch for the reports (architecture.md section 9, "Reports of events the projection could not apply").
 

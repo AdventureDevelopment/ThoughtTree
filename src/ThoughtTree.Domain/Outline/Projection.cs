@@ -47,11 +47,11 @@ public static class Projection
             case ItemMoved moved:
                 MoveUnlessImpossible(builder, moved);
                 break;
-            case ItemDeleted deleted:
-                builder.SetItem(builder[deleted.ItemId].AsArchived());
+            case ItemLifecycleChanged lifecycleChanged:
+                builder.SetItem(builder[lifecycleChanged.ItemId].WithLifecycle(lifecycleChanged.Lifecycle));
                 break;
-            case ItemRestored restored:
-                builder.SetItem(builder[restored.ItemId].AsLive());
+            case TreeLifecycleChanged lifecycleChanged:
+                builder.SetLifecycle(lifecycleChanged.Lifecycle);
                 break;
             case TreeInboxSet inboxSet:
                 builder.MarkInbox(inboxSet.ItemId);

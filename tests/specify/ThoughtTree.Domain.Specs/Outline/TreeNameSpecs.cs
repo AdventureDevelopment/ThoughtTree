@@ -46,7 +46,7 @@ public sealed class TreeNameSpecs
         Tree tree = default!;
 
         "Given a log that creates 'Tutorial' and 'Ideas' after it, then archives 'Tutorial'"
-            .x(() => log = new Log().Create(1, "t", "Tutorial").Create(2, "i", "Ideas", after: "t").Delete(3, "t"));
+            .x(() => log = new Log().Create(1, "t", "Tutorial").Create(2, "i", "Ideas", after: "t").Archive(3, "t"));
 
         "When the tree is rebuilt"
             .x(() => tree = Projection.Replay(log.Events));
@@ -62,7 +62,7 @@ public sealed class TreeNameSpecs
         Tree tree = default!;
 
         "Given a log that creates 'Tutorial' and archives it"
-            .x(() => log = new Log().Create(1, "t", "Tutorial").Delete(2, "t"));
+            .x(() => log = new Log().Create(1, "t", "Tutorial").Archive(2, "t"));
 
         "When the tree is rebuilt"
             .x(() => tree = Projection.Replay(log.Events));

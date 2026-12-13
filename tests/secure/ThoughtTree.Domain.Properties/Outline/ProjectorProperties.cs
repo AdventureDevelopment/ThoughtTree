@@ -8,7 +8,7 @@ namespace ThoughtTree.Domain.Properties.Outline;
 
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-002")]
-public sealed class SnapshotProperties
+public sealed class ProjectorProperties
 {
     private static readonly Gen<Projector> EmptyProjectors = Gen.OneOf(
         Gen.Const(Projector.Empty),

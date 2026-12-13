@@ -12,7 +12,8 @@ public sealed record Tree
         ImmutableDictionary<ItemId, ItemId> nextSibling,
         ImmutableDictionary<ItemId, ItemId> previousSibling,
         ImmutableList<Anomaly> reports,
-        ItemId? inbox)
+        ItemId? inbox,
+        Lifecycle lifecycle)
     {
         this.Items = items;
         this.FirstTopLevel = firstTopLevel;
@@ -21,6 +22,7 @@ public sealed record Tree
         this.PreviousSibling = previousSibling;
         this.Reports = reports;
         this.Inbox = inbox;
+        this.Lifecycle = lifecycle;
     }
 
     public static Tree Empty { get; } = new(
@@ -30,7 +32,8 @@ public sealed record Tree
         ImmutableDictionary<ItemId, ItemId>.Empty,
         ImmutableDictionary<ItemId, ItemId>.Empty,
         [],
-        null);
+        null,
+        Lifecycle.Live);
 
     public IReadOnlyList<Anomaly> Anomalies => this.Reports;
 
@@ -38,9 +41,11 @@ public sealed record Tree
 
     public IReadOnlyList<ItemId> TopLevelOrder => this.ChildrenOf(null);
 
-    public Title Name => this.TopLevelOrder.Where(this.IsNotInbox).Select(this.Get).FirstOrDefault(IsLive)?.Title ?? Title.Empty;
+    public Title Name => this.TopLevelOrder.Where(this.IsNotInbox).Select(this.Get).FirstOrDefault()?.Title ?? Title.Empty;
 
     public ItemId? Inbox { get; }
+
+    public Lifecycle Lifecycle { get; }
 
     internal ImmutableDictionary<ItemId, Item> Items { get; }
 
@@ -54,7 +59,7 @@ public sealed record Tree
 
     internal ImmutableList<Anomaly> Reports { get; }
 
-    public IReadOnlyList<ItemId> ChildrenOf(ItemId? parent) => this.ChildrenInboxLast(parent);
+    public IReadOnlyList<ItemId> ChildrenOf(ItemId? parent) => this.LiveChildrenInboxLast(parent);
 
     public bool IsInbox(ItemId item) => item == this.Inbox;
 
@@ -89,18 +94,11 @@ public sealed record Tree
         {
             foreach (var id in ids)
             {
-                var item = this.Items[id];
-                if (IsLive(item))
-                {
-                    result.Add((depth, item));
-                    Walk(this.ChildrenOf(id), depth.Below());
-                }
+                result.Add((depth, this.Items[id]));
+                Walk(this.ChildrenOf(id), depth.Below());
             }
         }
     }
-
-    public string ToOutline() =>
-        string.Join('\n', this.VisibleOutline().Select(entry => new string(' ', entry.Depth.Levels * 2) + "- " + entry.Item.Title));
 
     public override string ToString() => $"Tree with {this.Items.Count} items";
 
@@ -108,19 +106,12 @@ public sealed record Tree
 
     internal ItemId? AboveInboxLast(ItemId item)
     {
-        if (this.ParentOf(item) is null && this.InboxAtTopLevel() is not null)
-        {
-            return Above(this.ChildrenInboxLast(null), item);
-        }
-
-        return this.PreviousSibling.TryGetValue(item, out var above) ? above : null;
-    }
-
-    private static ItemId? Above(List<ItemId> siblings, ItemId item)
-    {
+        var siblings = this.LiveChildrenInboxLast(this.ParentOf(item));
         var index = siblings.IndexOf(item);
         return index > 0 ? siblings[index - 1] : null;
     }
+
+    internal IReadOnlyList<ItemId> StoredChildrenOf(ItemId? parent) => this.SiblingsFrom(this.FirstOf(parent));
 
     private static bool IsLive(Item item) => item.Lifecycle switch
     {
@@ -128,12 +119,11 @@ public sealed record Tree
         Lifecycle.Archived => false,
     };
 
-    private List<ItemId> ChildrenInboxLast(ItemId? parent)
+    private List<ItemId> LiveChildrenInboxLast(ItemId? parent)
     {
-        var children = this.SiblingsFrom(this.FirstOf(parent));
-        if (parent is null && this.InboxAtTopLevel() is { } inbox)
+        var children = this.SiblingsFrom(this.FirstOf(parent)).Where(child => IsLive(this.Items[child])).ToList();
+        if (parent is null && this.InboxAtTopLevel() is { } inbox && children.Remove(inbox))
         {
-            children.Remove(inbox);
             children.Add(inbox);
         }
 

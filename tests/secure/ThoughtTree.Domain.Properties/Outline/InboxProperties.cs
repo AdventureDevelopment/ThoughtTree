@@ -35,7 +35,7 @@ public sealed class InboxProperties
         HistoryWithMarkings.SampleFixed(histories =>
         {
             var tree = Projection.Replay(histories.Events);
-            if (tree.Inbox is { } inbox && tree.Find(inbox) is { Parent: null } inboxItem)
+            if (tree.Inbox is { } inbox && tree.Find(inbox) is { Parent: null, Lifecycle: Lifecycle.Live } inboxItem)
             {
                 tree.TopLevelOrder[^1].ShouldBe(inbox);
                 tree.Name.ShouldBe(NameWithout(tree, inbox), $"inbox {inboxItem.Title}");

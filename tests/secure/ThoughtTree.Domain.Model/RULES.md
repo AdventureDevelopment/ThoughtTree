@@ -1,4 +1,4 @@
-# Reference model: rule list (approved by the owner 2026-11-26)
+# Reference model: rule list (approved by the owner 2026-11-26; archive terms, tree lifecycle and inbox marking approved by the owner 2026-12-13)
 
 The reference model replays a log by exactly these rules and nothing else. Each rule names its source. Malformed ids never reach it: they are rejected at intake (card 6), so it assumes well-formed ids; an empty parent or after means "none" (architecture.md, event table).
 
@@ -12,15 +12,15 @@ The reference model replays a log by exactly these rules and nothing else. Each 
 
 4. `item.created` makes a new item with its title and note; a missing (null) title or note starts as empty text (card 17).
 5. A second creation of an existing item id is not applied and is reported (card 1).
-6. A title, note, move, delete or restore event for an item that does not exist at that point is not applied and is reported (card 2).
+6. A title, note, move, lifecycle or inbox marking event for an item that does not exist at that point is not applied and is reported (card 2).
 7. A title or note change sets the value; a missing (null) value changes nothing (card 17, ADR-016).
-8. A delete marks the item deleted, a restore clears its own mark; deleting a deleted item or restoring a live one changes nothing and is not reported (ADR-005, card 16).
-9. Changes to deleted items apply as usual; an item under a deleted ancestor is hidden, also after its own restore, until the ancestor is restored (card 16, card 10, architecture.md "in a deleted part").
+8. `item.lifecycle-changed` sets the item's lifecycle to live or archived; archiving an archived item or restoring a live one changes nothing and is not reported (ADR-091, card 16).
+9. Changes to archived items apply as usual; an item under an archived ancestor is hidden, also after its own restore, until the ancestor is restored (ADR-091, card 16, card 10).
 
 ## Placement
 
 10. An item is placed directly after the sibling its `afterItemId` names, or first under its parent when `afterItemId` is empty (ADR-004 rule 1).
-11. If that sibling is under another parent at that point, the item goes first; deleted siblings still count as siblings (ADR-004 rules 2 and 3).
+11. If that sibling is under another parent at that point, the item goes first; archived siblings still count as siblings (ADR-004 rules 2 and 3). An item's position is its place in this stored placement order.
 12. A new item whose parent does not exist at that point goes to top level and is reported (ADR-004 rule 5).
 13. A new item whose `afterItemId` does not exist or is the item itself goes first under its parent and is reported (ADR-004 rule 5).
 14. A move whose parent or `afterItemId` does not exist at that point, or whose `afterItemId` is the item itself, is not applied and is reported (ADR-004 rule 4).
@@ -41,7 +41,7 @@ The reference model replays a log by exactly these rules and nothing else. Each 
 20. A move that fails several checks gets one report, from the first failing check in this order: unknown item, unknown parent, unknown `afterItemId` (including the item itself), cycle.
 21. A new item with both an unknown parent and an unknown `afterItemId` gets both reports, unknown parent first.
 22. A repeated event id (rule 1) is dropped without a report; intake reports a different content under a known id (INV-13).
-23. A deleted item counts as existing when it is named as parent or `afterItemId` (ADR-004, ADR-005 tombstones).
+23. An archived item counts as existing when it is named as parent or `afterItemId` (ADR-004, ADR-091).
 24. A move to the place the item already has is applied, without a report.
 25. A new item that names itself as its parent has an unknown parent (rule 12).
 
@@ -49,6 +49,12 @@ The reference model replays a log by exactly these rules and nothing else. Each 
 
 26. Every title and note is replayed in Unicode NFC; in a title each line break becomes one space, in a note one line feed. The line breaks are CR LF (counted as one), CR, LF, U+0085, U+2028, U+2029, vertical tab and form feed (ADR-029; architecture.md section 9, "Text normalisation details (INV-11)").
 27. Before rule 26, each unpaired UTF-16 surrogate in a title or note becomes U+FFFD; text is never rejected for it (owner 2026-11-26; architecture.md section 9, "Unpaired surrogates in text").
+
+## Trees and the inbox (owner decisions 2026-12-13)
+
+28. `tree.lifecycle-changed` sets the tree's lifecycle to live or archived; archiving an archived tree or restoring a live one changes nothing and is not reported; changes to an archived tree apply as usual (ADR-091).
+29. `tree.inbox-set` marks the named item as the tree's inbox; the latest marking in the agreed order wins and the earlier inbox becomes an ordinary item; a marking of an item that does not exist at that point is not applied and is reported (rule 6, ADR-066).
+30. The top level lists its live items in stored placement order, with the inbox moved last while it sits at the top level (ADR-066, ADR-091).
 
 ## Not in the model
 

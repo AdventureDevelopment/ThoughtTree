@@ -26,9 +26,7 @@ public sealed record Item
 
     internal Item WithNote(Note note) => this with { Note = note };
 
-    internal Item AsArchived() => this with { Lifecycle = Lifecycle.Archived };
-
-    internal Item AsLive() => this with { Lifecycle = Lifecycle.Live };
+    internal Item WithLifecycle(Lifecycle lifecycle) => this with { Lifecycle = lifecycle };
 
     internal Item WithParent(ItemId? parent) => this with { Parent = parent };
 }

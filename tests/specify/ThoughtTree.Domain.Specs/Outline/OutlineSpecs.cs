@@ -11,9 +11,6 @@ namespace ThoughtTree.Domain.Specs.Outline;
 [Trait("ADR", "ADR-023")]
 public sealed class OutlineSpecs
 {
-    private const string DeviceA = "a0000000-0000-0000-0000-000000000001";
-    private const string DeviceB = "b0000000-0000-0000-0000-000000000002";
-
     [Scenario]
     public void A_new_item_goes_directly_after_the_sibling_it_names_and_first_when_none_is_named()
     {
@@ -109,9 +106,9 @@ public sealed class OutlineSpecs
         "Given a root item and two devices that each create an item after it with the same clock"
             .x(() =>
             {
-                root = new Log("c0000000-0000-0000-0000-000000000003").Create(1, "root", "Root");
-                logOfDeviceA = new Log(DeviceA).Create(5, "fromA", "FromA", after: "root");
-                logOfDeviceB = new Log(DeviceB).Create(5, "fromB", "FromB", after: "root");
+                root = new Log(Log.Tablet).Create(1, "root", "Root");
+                logOfDeviceA = new Log(Log.Laptop).Create(5, "fromA", "FromA", after: "root");
+                logOfDeviceB = new Log(Log.Phone).Create(5, "fromB", "FromB", after: "root");
             });
 
         "When the tree is rebuilt with device A's events first and again with device B's first"
@@ -130,25 +127,23 @@ public sealed class OutlineSpecs
     }
 
     [Scenario]
-    public void A_deleted_item_is_hidden_with_its_children_but_kept()
+    public void An_archived_item_is_hidden_with_its_children_but_kept()
     {
         Log log = default!;
         Tree tree = default!;
 
-        "Given a log that deletes 'Ideas' which has one child"
+        "Given a log that archives 'Ideas' which has one child"
             .x(() => log = new Log().Create(1, "ideas", "Ideas").Create(2, "draft", "Draft", parent: "ideas")
-                .Delete(3, "ideas"));
+                .Archive(3, "ideas"));
 
         "When the tree is rebuilt"
             .x(() => tree = Projection.Replay(log.Events));
 
-        "Then both items are hidden but still in the tree, with the child still under its parent"
-            .x(() =>
-            {
-                tree.ToOutline().ShouldBeEmpty();
-                tree.AllItems.Count.ShouldBe(2);
-                tree.Find(Log.Id("draft"))!.Parent.ShouldBe(Log.Id("ideas"));
-            });
+        "Then the outline shows neither item"
+            .x(() => tree.ToOutline().ShouldBeEmpty());
+
+        "And the restore view lists 'Ideas'"
+            .x(() => tree.RestoreView().ShouldBe(["Ideas"]));
     }
 
     [Scenario]
@@ -157,15 +152,18 @@ public sealed class OutlineSpecs
         Log log = default!;
         Tree tree = default!;
 
-        "Given a log that deletes and then restores 'Ideas' which has one child"
+        "Given a log that archives and then restores 'Ideas' which has one child"
             .x(() => log = new Log().Create(1, "ideas", "Ideas").Create(2, "draft", "Draft", parent: "ideas")
-                .Delete(3, "ideas").Restore(4, "ideas"));
+                .Archive(3, "ideas").Restore(4, "ideas"));
 
         "When the tree is rebuilt"
             .x(() => tree = Projection.Replay(log.Events));
 
         "Then both items are visible again"
             .x(() => tree.ToOutline().ShouldBe("- Ideas\n  - Draft"));
+
+        "And the restore view is empty"
+            .x(() => tree.RestoreView().ShouldBeEmpty());
     }
 
     [Scenario]
@@ -175,9 +173,9 @@ public sealed class OutlineSpecs
         Tree once = default!;
         Tree twice = default!;
 
-        "Given a log with creates, a rename, a move and a delete"
+        "Given a log with creates, a rename, a move and an archive"
             .x(() => log = new Log().Create(1, "a", "A").Create(2, "b", "B").Rename(3, "a", "A2")
-                .Move(4, "b", "a").Delete(5, "b"));
+                .Move(4, "b", "a").Archive(5, "b"));
 
         "When the tree is rebuilt from the log and from the log with every event repeated"
             .x(() =>
@@ -202,11 +200,11 @@ public sealed class OutlineSpecs
         Tree forward = default!;
         Tree backward = default!;
 
-        "Given two devices that create, rename, move and delete items concurrently"
+        "Given two devices that create, rename, move, archive and restore items concurrently"
             .x(() =>
             {
-                logOfDeviceA = new Log(DeviceA).Create(1, "x", "X").Create(3, "y", "Y", after: "x").Move(6, "y", "x").Delete(8, "x");
-                logOfDeviceB = new Log(DeviceB).Create(2, "z", "Z", after: "x").Rename(4, "x", "X2").ChangeNote(5, "z", "memo").Restore(9, "x");
+                logOfDeviceA = new Log(Log.Laptop).Create(1, "x", "X").Create(3, "y", "Y", after: "x").Move(6, "y", "x").Archive(8, "x");
+                logOfDeviceB = new Log(Log.Phone).Create(2, "z", "Z", after: "x").Rename(4, "x", "X2").ChangeNote(5, "z", "memo").Restore(9, "x");
             });
 
         "When the events are replayed in arrival order and in reverse"
@@ -218,5 +216,49 @@ public sealed class OutlineSpecs
 
         "Then both trees are the same in every item, state and text"
             .x(() => TreeText.Full(backward).ShouldBe(TreeText.Full(forward)));
+    }
+
+    [Scenario]
+    public void INV_1_Two_events_with_the_same_device_and_clock_apply_in_event_id_order_in_any_arrival_order()
+    {
+        Log log = default!;
+        Tree first = default!;
+        Tree second = default!;
+
+        "Given one device that renamed 'Note' twice at the same clock, first to 'One', then to 'Two'"
+            .x(() => log = new Log().Create(1, "n", "Note").Rename(5, "n", "One").Rename(5, "n", "Two"));
+
+        "When the tree is rebuilt with the events in written order and in reverse"
+            .x(() =>
+            {
+                first = Projection.Replay(log.Events);
+                second = Projection.Replay(Enumerable.Reverse(log.Events));
+            });
+
+        "Then both renames apply in event id order, so the later one wins, in both cases"
+            .x(() =>
+            {
+                first.ToOutline().ShouldBe("- Two");
+                TreeText.Full(second).ShouldBe(TreeText.Full(first));
+            });
+    }
+
+    [Scenario]
+    public void INV_5_Two_creations_at_the_same_device_and_clock_both_stay_in_the_tree()
+    {
+        Log log = default!;
+        Tree tree = default!;
+
+        "Given one device that created 'A' and 'B' at the same clock"
+            .x(() => log = new Log().Create(5, "a", "A").Create(5, "b", "B"));
+
+        "When the tree is rebuilt"
+            .x(() => tree = Projection.Replay(log.Events));
+
+        "Then both items are in the outline"
+            .x(() => tree.ToOutline().ShouldBe("- B\n- A"));
+
+        "And nothing is reported"
+            .x(() => tree.Anomalies.ShouldBeEmpty());
     }
 }

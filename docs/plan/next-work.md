@@ -32,18 +32,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Size of partial types** · `task` (owner, 2026-12-12; card D of the design baseline, D7): `SizeRules` counts a
   partial type whole and covers the spec helpers; `Phone` is split (D7) or listed in `eng/size-limits.txt` with a
   review; `eng/measure/measure_types.py` counts partial types whole.
-- **Bring the Domain in line with ADR-091** · `task` (found when ADR-091 was accepted, 2026-11-29; before slice 2,
-  card B of the feature-list review): new specs first
-  (`tests/specify`; changing existing ones needs the owner's approval, ADR-035), then `item.lifecycle-changed` and
-  `tree.lifecycle-changed` in place of `item.deleted` and `item.restored`, and hiding below an archived ancestor; the
-  protected test files and the reference model change with it (owner's approval, ADR-035), the INV-5 check with them; with the events, `Log.Delete`, the step texts, the canonical text (`deleted true`) and `RULES.md` take the archive terms, and the reference model's node names of T4 with them (owner, 2026-11-29, card 1 and T4 of `docs/reviews/2026-11-29-item-10-sweep.md`). With it:
-  the live children in one query (D6 of the design baseline); the open findings for the next spec and property change
-  (`docs/reviews/2026-11-26-domain-core.md`, rows marked "Next spec change" and "Next property change", and S3 to S7 of
-  `docs/reviews/2026-11-26-clean-code.md`; owner, 2026-11-26); then the reference model learns the inbox marking:
-  `RULES.md` reports `tree.inbox-set` as an unknown event type, its rules (ADR-066, and a marking of an unknown item
-  reported as the Domain does) need the owner's approval, then the generators add the marking (found with "Build
-  capture: 📥 and the inbox", 2026-12-08). Content blobs and erasure follow with the payload wrapper ("Rest of
-  foundation step 2a").
 - **Spec host hooks to load a state and control time** · `task` (found in slice 1, 2026-12-05; card J of the
   feature-list review; `docs/architecture.md` section 8): needed by slice 2.
 - **The full editing toolbar on small phones** · `decision` · blocks: "Undo", "Notes: `##` moves the rest into the note" (owner, 2026-12-06; D-200): D-54's nine slots
@@ -148,6 +136,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   title field (found on an Android phone, 2026-12-06): Android hides the on-screen keyboard when the focus leaves the
   field, so a second Tab needs a physical keyboard; phone users tap the toolbar, TalkBack users swipe. Weigh the Tab
   path for keyboard users on tablets and desktops and for accessibility.
+- **Archive and restore commands** · `task` (found with "Bring the Domain in line with ADR-091", 2026-12-13;
+  `docs/design/2026-12-12-adr-091-domain.md`, "Not in this change"; ADR-091, ADR-066): the Domain commands that archive
+  and restore an item and a tree, refusing to archive the inbox; their entry points wait for "Archive sketches" and
+  "Undo".
 - **Archive sketches** · `task` (owner, 2026-11-28; ADR-091, "Archive, content and erasure" in `docs/architecture.md`
   section 9; found by the independent review, 2026-11-28 and 2026-11-29; F12 of the feature-list review): the archived
   trees page (More › Trees › Archived trees…, with restoring a tree, and where a tree is archived: the tree's ⋯ in

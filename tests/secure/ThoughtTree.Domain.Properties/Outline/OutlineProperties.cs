@@ -30,7 +30,9 @@ public sealed class OutlineProperties
         samples.Count(sample => HasTwoEventsOnOneClockOfOneDevice(sample.History)).ShouldBeGreaterThan(samples.Count / 10);
         samples.Count(sample => HasOneClockOnTwoDevices(sample.History)).ShouldBeGreaterThan(samples.Count / 4);
         samples.Count(sample => HasAClockFarAhead(sample.History)).ShouldBeGreaterThan(samples.Count / 4);
-        samples.Count(sample => RestoresADeletedItem(sample.History)).ShouldBeGreaterThan(samples.Count / 4);
+        samples.Count(sample => RestoresAnArchivedItem(sample.History)).ShouldBeGreaterThan(samples.Count / 4);
+        samples.Count(sample => ArchivesTheTree(sample.History)).ShouldBeGreaterThan(samples.Count / 10);
+        samples.Count(sample => MarksAnInbox(sample.History)).ShouldBeGreaterThan(samples.Count / 10);
         foreach (var kind in Enum.GetValues<AnomalyKind>())
         {
             samples.Count(sample => sample.Reports.Any(report => report.Kind == kind)).ShouldBeGreaterThan(samples.Count / 10, kind.ToString());
@@ -43,10 +45,12 @@ public sealed class OutlineProperties
         HistoryGen.HistoryAndShuffle.SampleFixed(histories => CanonicalTree.OfReplay(histories.Shuffled).ShouldBe(CanonicalTree.OfReplay(histories.Events)));
     }
 
+    private const int DuplicatePickRange = 1000;
+
     [Fact]
     public void INV_2_duplicates_are_harmless()
     {
-        Gen.Select(HistoryGen.History, Gen.Int[0, 7].List[0, 12], (history, picks) =>
+        Gen.Select(HistoryGen.History, Gen.Int[0, DuplicatePickRange].List[0, 12], (history, picks) =>
         {
             var withDuplicates = history.ToList();
             foreach (var pick in picks)
@@ -129,14 +133,14 @@ public sealed class OutlineProperties
         {
             Tree tree = Projection.Replay(histories.Shuffled);
             var items = tree.AllItems.ToDictionary(item => item.Id);
-            List<ItemId> listed = [.. tree.TopLevelOrder, .. items.Values.SelectMany(item => tree.ChildrenOf(item.Id))];
+            List<ItemId> listed = [.. tree.StoredChildrenOf(null), .. items.Values.SelectMany(item => tree.StoredChildrenOf(item.Id))];
 
             listed.Count.ShouldBe(items.Count);
             listed.Distinct().Count().ShouldBe(items.Count);
-            tree.TopLevelOrder.ShouldAllBe(id => items[id].Parent == null);
+            tree.StoredChildrenOf(null).ShouldAllBe(id => items[id].Parent == null);
             foreach (Item item in items.Values)
             {
-                tree.ChildrenOf(item.Id).ShouldAllBe(child => items[child].Parent == item.Id);
+                tree.StoredChildrenOf(item.Id).ShouldAllBe(child => items[child].Parent == item.Id);
             }
         });
     }
@@ -180,6 +184,12 @@ public sealed class OutlineProperties
 
     private static bool HasAClockFarAhead(TreeEvent[] history) => history.Any(treeEvent => treeEvent.Clock.Value > 1_000_000_000_000);
 
-    private static bool RestoresADeletedItem(TreeEvent[] history) =>
-        history.OfType<ItemRestored>().Any(restored => history.OfType<ItemDeleted>().Any(deleted => deleted.ItemId == restored.ItemId));
+    private static bool RestoresAnArchivedItem(TreeEvent[] history) =>
+        history.OfType<ItemLifecycleChanged>().Any(restored => restored.Lifecycle == Lifecycle.Live
+            && history.OfType<ItemLifecycleChanged>().Any(archived => archived.Lifecycle == Lifecycle.Archived && archived.ItemId == restored.ItemId));
+
+    private static bool ArchivesTheTree(TreeEvent[] history) =>
+        history.OfType<TreeLifecycleChanged>().Any(changed => changed.Lifecycle == Lifecycle.Archived);
+
+    private static bool MarksAnInbox(TreeEvent[] history) => history.OfType<TreeInboxSet>().Any();
 }

@@ -92,7 +92,7 @@ public static partial class ReferenceModel
 
         public string? Parent { get; set; }
 
-        public bool Deleted { get; set; }
+        public Lifecycle Lifecycle { get; set; } = Lifecycle.Live;
 
         public string Title { get; set; } = "";
 
@@ -107,6 +107,8 @@ public static partial class ReferenceModel
         private readonly Dictionary<string, List<string>> children = new(StringComparer.Ordinal);
         private readonly List<string> topLevel = [];
         private readonly List<Report> reports = [];
+        private Lifecycle treeLifecycle = Lifecycle.Live;
+        private string? inbox;
 
         public void Apply(TreeEvent treeEvent)
         {
@@ -116,33 +118,32 @@ public static partial class ReferenceModel
                     this.Create(creation);
                     break;
                 case ItemTitleChanged titleChange:
-                    if (this.Existing(titleChange, titleChange.ItemId) is { } titled && titleChange.Title is { } title)
+                    if (this.Existing(titleChange, titleChange.ItemId) is { } renamedNode && titleChange.Title is { } title)
                     {
-                        titled.Title = TitleText(title.Text); // R7, R9
+                        renamedNode.Title = TitleText(title.Text); // R7, R9
                     }
 
                     break;
                 case ItemNoteChanged noteChange:
-                    if (this.Existing(noteChange, noteChange.ItemId) is { } noted && noteChange.Note is { } note)
+                    if (this.Existing(noteChange, noteChange.ItemId) is { } notedNode && noteChange.Note is { } note)
                     {
-                        noted.Note = NoteText(note.Text); // R7, R9
+                        notedNode.Note = NoteText(note.Text); // R7, R9
                     }
 
                     break;
                 case ItemMoved move:
                     this.Move(move);
                     break;
-                case ItemDeleted deletion:
-                    if (this.Existing(deletion, deletion.ItemId) is { } deleted)
-                    {
-                        deleted.Deleted = true; // R8
-                    }
-
+                case ItemLifecycleChanged lifecycleChange:
+                    this.Existing(lifecycleChange, lifecycleChange.ItemId)?.Lifecycle = lifecycleChange.Lifecycle; // R8
                     break;
-                case ItemRestored restoration:
-                    if (this.Existing(restoration, restoration.ItemId) is { } restored)
+                case TreeLifecycleChanged treeLifecycleChange:
+                    this.treeLifecycle = treeLifecycleChange.Lifecycle; // R28
+                    break;
+                case TreeInboxSet inboxMarking:
+                    if (this.Existing(inboxMarking, inboxMarking.ItemId) is { } inboxNode)
                     {
-                        restored.Deleted = false; // R8
+                        this.inbox = inboxNode.Id; // R29
                     }
 
                     break;
@@ -166,14 +167,16 @@ public static partial class ReferenceModel
                     "item " + Quote(id)
                     + " parent " + (node.Parent is null ? "none" : Quote(node.Parent))
                     + " position " + position.ToString(CultureInfo.InvariantCulture)
-                    + " deleted " + (node.Deleted ? "true" : "false")
+                    + " archived " + (node.Lifecycle == Lifecycle.Archived ? "true" : "false")
                     + " visible " + (this.IsVisible(node) ? "true" : "false")
                     + " title " + Quote(node.Title)
                     + " note " + Quote(node.Note));
             }
 
+            lines.Add("tree " + (this.treeLifecycle == Lifecycle.Archived ? "archived" : "live"));
+            lines.Add("inbox " + (this.inbox is null ? "none" : Quote(this.inbox)));
             var top = new StringBuilder("top");
-            foreach (var id in this.topLevel)
+            foreach (var id in this.TopLevelShown())
             {
                 top.Append(' ').Append(Quote(id));
             }
@@ -306,12 +309,24 @@ public static partial class ReferenceModel
             return false;
         }
 
+        private List<string> TopLevelShown()
+        {
+            // R30
+            var shown = this.topLevel.Where(id => this.items[id].Lifecycle == Lifecycle.Live).ToList();
+            if (this.inbox is { } inboxId && shown.Remove(inboxId))
+            {
+                shown.Add(inboxId);
+            }
+
+            return shown;
+        }
+
         private bool IsVisible(Node node)
         {
             // R9
             for (var current = node; ; current = this.items[current.Parent])
             {
-                if (current.Deleted)
+                if (current.Lifecycle == Lifecycle.Archived)
                 {
                     return false;
                 }
