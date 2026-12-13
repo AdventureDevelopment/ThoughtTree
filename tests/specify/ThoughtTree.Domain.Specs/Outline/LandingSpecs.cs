@@ -185,7 +185,7 @@ public sealed class LandingSpecs
     }
 
     [Scenario]
-    public void The_inbox_has_no_landing_place()
+    public void A_dragged_inbox_lands_nowhere()
     {
         Tree tree = default!;
         Place? place = default!;

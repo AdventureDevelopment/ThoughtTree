@@ -11,7 +11,7 @@ public sealed class DraggingScreenSpecs(BrowserFixture browser)
     private const string Tree = "Ideas\n  Draft\nReading\nTravel";
 
     [Scenario]
-    public void D_88_D_89_Holding_a_row_lifts_it_and_dragging_shows_where_it_lands()
+    public void D_88_D_89_Holding_dragging_and_letting_go_moves_a_row_and_announces_it()
     {
         Phone phone = default!;
 
