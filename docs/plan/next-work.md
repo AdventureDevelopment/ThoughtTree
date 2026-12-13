@@ -25,9 +25,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/reviews/2026-12-12-ux-concept-trace.md`; D-6, D-88, D-89; owner, 2026-12-13: ⇤ Outdent is enough to empty the inbox until dragging): press and hold lifts a row, drop zones and the accent line, sort mode; Move to… is its
   accessible alternative (D-6). Started before "Buttons for a selected line" (owner, 2026-12-13): press and hold works the same whichever way that
   decision goes; design note `docs/design/2026-12-13-dragging.md` on `claude/dragging`. Not on "Keyboard path for moving a line". Before "Use ThoughtTree for ThoughtTree".
-- **Buttons for a selected line** · `decision` · blocks: "The rest of the outline screen" (owner, 2026-12-06): outdent, indent, move up and move down also
-  while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
-  bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
 - **Markdown in titles and notes** · `task` (owner, 2026-12-12; L1 and card A of
   `docs/reviews/2026-12-12-ux-concept-trace.md`; D-61, D-62, D-70, D-74, D-152; sketch `note-editing.html`): inline
   Markdown in titles; notes in Markdown, formatted as you type, with the note toolbar (bold, italic, heading, list,
@@ -43,6 +40,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   their notes written in place, as "Sketch the path from capture to details" draws it. With it, the breadcrumb above
   the heading that jumps to any level (D-77) and the focused thought's ⋯ at the end of the 🕘 ↗ ↙ line, which opens its
   item menu (D-166; L6 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E).
+- **Buttons for a selected line** · `decision` · blocks: "The rest of the outline screen" (owner, 2026-12-06): outdent, indent, move up and move down also
+  while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
+  bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
 - **Slice 2: keep the tree on the device (local store)** · `task` (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06), and the place last worked on, so the app opens there: Focus and the scroll position (D-4; L5 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E); its UI specs load the stored state through the spec host, whose loaded state and reset grow with it (`tests/support/README.md`); the spec helpers wait only for the next animation frame after each tap and key, so slice 2 adds a real idle signal that also waits for pending storage writes (review of the spec host pull request, 2026-12-13).
 - **Focus returns where the user was** · `task` (found writing the full-width spec, now D-198, 2026-12-06; found with
   "Build capture: 📥 and the inbox", 2026-12-08; D-54, D-131; feature-list review, F12): after Done, a tap on the line
