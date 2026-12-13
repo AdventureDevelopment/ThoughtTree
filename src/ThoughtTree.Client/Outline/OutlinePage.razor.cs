@@ -47,9 +47,7 @@ public sealed partial class OutlinePage : IDisposable
 
     private bool ShowsMessage => this.Screen.Message is not null;
 
-    private string MessageText => this.Screen.Message?.Show(this.CapturedText, this.MovedText) ?? "";
-
-    private string MessageTestId => this.Screen.Message?.Show(_ => TestIds.CaptureMessage, _ => TestIds.MoveMessage) ?? "";
+    private string MessageText => this.Screen.Message?.TextOf(this.CapturedText, this.MovedText) ?? "";
 
     public void Dispose() => this.Navigation.LocationChanged -= this.OnLocationChanged;
 

@@ -58,7 +58,7 @@ public sealed class DraggingScreenSpecs(BrowserFixture browser)
             });
 
         "And a message announces that it moved to 'Ideas'"
-            .x(async () => await phone.ShouldAnnounceTheMoveAsync("Moved to ‘Ideas’"));
+            .x(async () => await phone.ShouldAnnounceAsync("Moved to ‘Ideas’"));
     }
 
     [Scenario]

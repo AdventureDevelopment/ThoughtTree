@@ -38,14 +38,14 @@ public sealed partial class Phone
 
     public async Task ShouldAnnounceAsync(string message)
     {
-        var shown = this.page.GetByRole(AriaRole.Status).GetByTestId(TestIds.CaptureMessage);
+        var shown = this.page.GetByRole(AriaRole.Status).GetByTestId(TestIds.Message);
         await Assertions.Expect(shown).ToHaveTextAsync(message);
         await Assertions.Expect(shown).ToBeVisibleAsync();
     }
 
     public async Task ShouldShowTheMessageAtTheTopAsync()
     {
-        var message = await BoxOfAsync(this.page.GetByTestId(TestIds.CaptureMessage));
+        var message = await BoxOfAsync(this.page.GetByTestId(TestIds.Message));
         var treeName = await BoxOfAsync(this.page.GetByTestId(TestIds.TreeName));
         var viewport = this.page.ViewportSize;
         viewport.ShouldNotBeNull();

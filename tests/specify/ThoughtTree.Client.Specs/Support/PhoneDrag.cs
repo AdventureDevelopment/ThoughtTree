@@ -95,13 +95,6 @@ public sealed partial class Phone
 
     public async Task ShouldHaveScrolledTheOutlineAsync() => (await this.OutlineScrollOffsetAsync()).ShouldBeGreaterThan(0);
 
-    public async Task ShouldAnnounceTheMoveAsync(string message)
-    {
-        var shown = this.page.GetByRole(AriaRole.Status).GetByTestId(TestIds.MoveMessage);
-        await Assertions.Expect(shown).ToHaveTextAsync(message);
-        await Assertions.Expect(shown).ToBeVisibleAsync();
-    }
-
     private async Task LetGoOfTheTouchscreenAsync()
     {
         if (this.touchscreen is { } session)
