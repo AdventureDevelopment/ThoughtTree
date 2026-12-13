@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Under ThoughtTree's own Content Security Policy, MudBlazor 9.15.0 breaks: its theme provider's `<style>` elements and its inline styles are blocked. Its tree has no `tree` or `treeitem` roles and no arrow-key navigation. Fluent UI Blazor 5.1.0 adds the smallest download of the three, and its tree passes axe and the arrow keys. Its providers write inline `style` attributes that the policy blocks, and its tree items sit in shadow DOM. Radzen.Blazor 13.7.0 renders its tree without a policy violation and moves with the arrow keys. It has one critical axe finding and a 16×24 toggle, and it loads a 1 MB icon font by default. It also depends on Microsoft.Extensions.AI, which ADR-071 rules out. None of the three trees carries the outliner's editing in the row (D-2, D-3, D-11, D-14, D-94), or indent, outdent and move. Each would be a view under ThoughtTree's own state model at most. Own components meet the criteria that were checked, and the outliner already runs on them.
+**Owner's decision, 2026-12-12: option A of the card, own components; no library (D-30 in `docs/ux-concept.md`).** Under ThoughtTree's own Content Security Policy, MudBlazor 9.15.0 breaks: its theme provider's `<style>` elements and its inline styles are blocked. Its tree has no `tree` or `treeitem` roles and no arrow-key navigation. Fluent UI Blazor 5.1.0 adds the smallest download of the three, and its tree passes axe and the arrow keys. Its providers write inline `style` attributes that the policy blocks, and its tree items sit in shadow DOM. Radzen.Blazor 13.7.0 renders its tree without a policy violation and moves with the arrow keys. It has one critical axe finding and a 16×24 toggle, and it loads a 1 MB icon font by default. It also depends on Microsoft.Extensions.AI, which ADR-071 rules out. None of the three trees carries the outliner's editing in the row (D-2, D-3, D-11, D-14, D-94), or indent, outdent and move. Each would be a view under ThoughtTree's own state model at most. Own components meet the criteria that were checked, and the outliner already runs on them.
 
 ## How the evaluation ran
 
@@ -107,6 +107,8 @@ What a switch would cost, given D1: `OutlineScreen` keeps its public members, so
 - The note editor of D-61. None of the three libraries offers a Markdown editor that formats as you type, so the note stays our own or another dependency whichever option is chosen. Not evaluated further.
 
 ## Card for the owner: D-30
+
+**Owner's decision, 2026-12-12: option A, confirm own components.**
 
 The evidence above leaves these options. None of the three trees carries the outliner's editing.
 
