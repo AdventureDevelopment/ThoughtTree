@@ -168,6 +168,55 @@ button {
 
 .node:not(.editing) {
     cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.node.lifted {
+    opacity: var(--lifted-opacity);
+}
+
+.node.drag-ghost {
+    position: fixed;
+    z-index: var(--layer-drag);
+    inset-block-start: 0;
+    box-sizing: border-box;
+    margin: 0;
+    opacity: 1;
+    box-shadow: var(--floating-shadow);
+    pointer-events: none;
+}
+
+.node.landing-inside {
+    border-radius: var(--radius);
+    outline: var(--landing-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--landing-width));
+}
+
+.node.landing-above,
+.node.landing-below {
+    position: relative;
+}
+
+.node.landing-above::before,
+.node.landing-below::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(var(--indent) + var(--mark-column) / 2);
+    inset-inline-end: var(--space);
+    height: var(--landing-width);
+    border-radius: var(--landing-width);
+    background: var(--accent);
+    pointer-events: none;
+}
+
+.node.landing-above::before {
+    inset-block-start: calc(-1 * var(--landing-width) / 2);
+}
+
+.node.landing-below::after {
+    inset-block-end: calc(-1 * var(--landing-width) / 2);
 }
 
 /* A textarea does not grow with its text, so a hidden copy of the draft sizes the grid cell both share. */

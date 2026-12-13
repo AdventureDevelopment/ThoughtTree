@@ -1,4 +1,5 @@
 using LambdaTale;
+using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Specs.Support;
 
 namespace ThoughtTree.Client.App.Specs.Outline;
@@ -52,5 +53,42 @@ public sealed class CancellingSpecs
 
         "Then the tree is as it was"
             .x(() => device.Outline.ShouldBe("- Ideas\n- Reading"));
+    }
+
+    [Scenario]
+    public void Escape_while_dragging_puts_the_item_back_and_selects_what_was_selected()
+    {
+        var device = new Device();
+
+        "Given the items 'Ideas', 'Reading' and 'Travel', with 'Ideas' selected and 'Travel' dragged over the middle of 'Ideas'"
+            .x(() => device.Write("Ideas", "Reading", "Travel").Tap("Ideas").Lift("Travel").DragOverMiddleOf("Ideas"));
+
+        "When the user presses Escape"
+            .x(() => device.Cancel());
+
+        "Then nothing moved and nothing is lifted"
+            .x(() =>
+            {
+                device.Outline.ShouldBe("- Ideas\n- Reading\n- Travel");
+                device.Lifted.ShouldBeNull();
+            });
+
+        "And 'Ideas' is selected again"
+            .x(() => device.Selected.ShouldBe("Ideas"));
+    }
+
+    [Scenario]
+    public void D_89_A_row_opened_while_dragging_stays_open_after_Escape()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the child 'Draft' collapsed, then 'Travel', with 'Travel' lifted and resting on the middle of 'Ideas'"
+            .x(() => device.Write("Ideas", "  Draft", "Travel").TapArrowOf("Ideas").Lift("Travel").DragOverMiddleOf("Ideas").RestOn("Ideas"));
+
+        "When the user presses Escape"
+            .x(() => device.Cancel());
+
+        "Then 'Ideas' stays open"
+            .x(() => device.MarkOf("Ideas").ShouldBe(Mark.Expanded));
     }
 }

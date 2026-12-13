@@ -5,4 +5,8 @@ public enum NodeState
     Plain,
     Selected,
     Editing,
+    Lifted,
+    LandingAbove,
+    LandingInside,
+    LandingBelow,
 }

@@ -67,6 +67,8 @@ public sealed class OutlineTexts
 
     public const string CapturedMany = nameof(CapturedMany);
 
+    public const string MovedTo = nameof(MovedTo);
+
     public static string CapturedKeyOf(ItemCount captured) => captured.Value == 1 ? CapturedOne : CapturedMany;
 
     public static TitleText InboxTitle(IStringLocalizer<OutlineTexts> texts) => new(texts[Inbox].Value);

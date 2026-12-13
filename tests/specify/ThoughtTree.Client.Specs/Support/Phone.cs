@@ -229,6 +229,7 @@ public sealed partial class Phone
         this.page.Console -= this.RecordConsoleError;
         this.page.PageError -= this.RecordPageError;
         this.page.Response -= this.RecordFailure;
+        await this.LetGoOfTheTouchscreenAsync();
         await this.browser.GiveBackAsync(this.page, this.errors.Count == 0 ? PageCondition.Usable : PageCondition.Broken);
         this.errors.ShouldBeEmpty();
     }

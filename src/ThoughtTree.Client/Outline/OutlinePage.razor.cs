@@ -32,6 +32,9 @@ public sealed partial class OutlinePage : IDisposable
     [Inject]
     private IBrowserHistory History { get; set; } = default!;
 
+    [Inject]
+    private IDragGestures Gestures { get; set; } = default!;
+
     private bool IsMoreOpen => this.Screen.More switch
     {
         MoreMenu.Open => true,
@@ -40,15 +43,13 @@ public sealed partial class OutlinePage : IDisposable
 
     private string AriaMoreExpanded => this.IsMoreOpen ? Aria.True : Aria.False;
 
-    private bool ShowsCaptureButton => this.Screen.Mode is not ScreenMode.Capturing;
+    private bool ShowsCaptureButton => this.Screen.Mode is not (ScreenMode.Capturing or ScreenMode.Dragging);
 
     private bool ShowsMessage => this.Screen.Message is not null;
 
-    private string MessageText => this.Screen.Message switch
-    {
-        { } message => this.Texts[OutlineTexts.CapturedKeyOf(message.Captured), message.Captured.Value, message.Inbox.Text],
-        null => "",
-    };
+    private string MessageText => this.Screen.Message?.Show(this.CapturedText, this.MovedText) ?? "";
+
+    private string MessageTestId => this.Screen.Message?.Show(_ => TestIds.CaptureMessage, _ => TestIds.MoveMessage) ?? "";
 
     public void Dispose() => this.Navigation.LocationChanged -= this.OnLocationChanged;
 
@@ -66,14 +67,21 @@ public sealed partial class OutlinePage : IDisposable
         }
 
         await this.KeepTheSheetEntryInStepAsync();
-        if (this.Screen.Focus is null && this.Screen.ScrollToRestore is { } offset)
+        if (this.Screen.Focus is null)
         {
-            this.Screen.ScrollRestored();
-            await this.Browser.ScrollToAsync(this.outline, offset);
+            await this.Gestures.AttachAsync(this.outline);
+            await this.RestoreTheOutlineScrollAsync();
         }
     }
 
     private static void RunAndRender(Action action) => action();
+
+    private string CapturedText(CaptureMessage message) =>
+        this.Texts[OutlineTexts.CapturedKeyOf(message.Captured), message.Captured.Value, message.Inbox.Text];
+
+    private string MovedText(MoveMessage message) => this.Texts[OutlineTexts.MovedTo, message.Target.Text];
+
+    private void OnDragReport(DragReportEventArgs reported) => reported.ApplyTo(this.Screen);
 
     private async Task FocusSelected()
     {
@@ -85,6 +93,15 @@ public sealed partial class OutlinePage : IDisposable
     }
 
     private Task GoBack() => this.History.GoBackAsync();
+
+    private async Task RestoreTheOutlineScrollAsync()
+    {
+        if (this.Screen.ScrollToRestore is { } offset)
+        {
+            this.Screen.ScrollRestored();
+            await this.Browser.ScrollToAsync(this.outline, offset);
+        }
+    }
 
     private Task KeepTheSheetEntryInStepAsync() => SheetHistory.Step(this.Screen.Capture, this.History.CurrentEntry) switch
     {

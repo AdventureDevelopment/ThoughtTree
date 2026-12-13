@@ -21,10 +21,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **Dragging** · `task` (owner, 2026-12-12; moved out of "The rest of the outline screen", card E of
-  `docs/reviews/2026-12-12-ux-concept-trace.md`; D-6, D-88, D-89; owner, 2026-12-13: ⇤ Outdent is enough to empty the inbox until dragging): press and hold lifts a row, drop zones and the accent line, sort mode; Move to… is its
-  accessible alternative (D-6). Started before "Buttons for a selected line" (owner, 2026-12-13): press and hold works the same whichever way that
-  decision goes; design note `docs/design/2026-12-13-dragging.md` on `claude/dragging`. Not on "Keyboard path for moving a line". Before "Use ThoughtTree for ThoughtTree".
+- **Dragging: sort mode** · `task` (owner, 2026-12-13: step 2 of "Dragging", whose normal mode was built with
+  `docs/design/2026-12-13-dragging.md`; D-88): the sort mode of D-88, with its band, checkboxes, grips and action bar;
+  a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree".
 - **Markdown in titles and notes** · `task` (owner, 2026-12-12; L1 and card A of
   `docs/reviews/2026-12-12-ux-concept-trace.md`; D-61, D-62, D-70, D-74, D-152; sketch `note-editing.html`): inline
   Markdown in titles; notes in Markdown, formatted as you type, with the note toolbar (bold, italic, heading, list,
@@ -63,7 +62,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   before ↩ ↪ `##` `@@` fill their slots.
 - **The `\##` escape in titles** · `decision` · blocks: "Undo" (owner, 2026-12-07): the open point of D-11's decision of 2026-12-07, with Undo or Markdown in titles.
 - **Undo** · `task` (card D of the feature-list review, F4; ADR-059, ADR-067; D-200): quick undo, the ↩ slot and
-  Ctrl+Z, before slice 2.
+  Ctrl+Z, before slice 2. With it, the message after a drop gets Undo (D-89; `docs/design/2026-12-13-dragging.md`).
 - **New lessons in an existing tutorial** · `decision` · blocks: "The tutorial through the import format" (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
   release 1 fixes the stored formats; their specs and events follow "The tutorial through the import format".
@@ -78,7 +77,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   so after a move the user stays, a message names the target with Undo and Go there, and the next thought goes
   "↳ Below" the last placed one in one tap (L3). The picker's search follows the matching rules of the search on the
   device (D-12); whichever of the two comes first builds them. Waits on no decision: neither "Keyboard path for moving
-  a line" nor "Buttons for a selected line" changes Move to…. Before "Use ThoughtTree for ThoughtTree".
+  a line" nor "Buttons for a selected line" changes Move to…. Move to… is also the accessible alternative to dragging,
+  which was built without it (D-6, ADR-033; `docs/design/2026-12-13-dragging.md`). Before "Use ThoughtTree for ThoughtTree".
 - **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
   of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.

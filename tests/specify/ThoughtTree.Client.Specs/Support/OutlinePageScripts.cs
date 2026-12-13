@@ -92,6 +92,10 @@ internal static class OutlinePageScripts
 
     public static string AfterNextFrame { get; } = Call(nameof(AfterNextFrame));
 
+    public static string LookOfDragRow { get; } = Call(nameof(LookOfDragRow));
+
+    public static string PointsOfRow { get; } = Call(nameof(PointsOfRow));
+
     public static string StartAgainWith { get; } = Call(nameof(StartAgainWith));
 
     public static string AdvanceTime { get; } = Call(nameof(AdvanceTime));

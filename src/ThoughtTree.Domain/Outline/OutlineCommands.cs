@@ -16,6 +16,22 @@ public static class OutlineCommands
 
     public static Place Below(Tree tree, ItemId item) => tree.IsInbox(item) ? FirstChildOf(item) : new(tree.ParentOf(item), item);
 
+    public static Place? Landing(Tree tree, ItemId movingItem, ItemId row, LandingZone zone)
+    {
+        if (tree.IsInbox(movingItem) || tree.IsSameOrDescendant(row, movingItem))
+        {
+            return null;
+        }
+
+        var place = zone switch
+        {
+            LandingZone.Above => new Place(tree.ParentOf(row), ItemAbove(tree, row, movingItem)),
+            LandingZone.Inside => new Place(row, LastOf(SiblingsWithout(tree, row, movingItem))),
+            LandingZone.Below => tree.IsInbox(row) ? null : new Place(tree.ParentOf(row), row),
+        };
+        return place == Place.Of(tree, movingItem) ? null : place;
+    }
+
     public static ItemCreated Create(Stamp stamp, ItemId item, Place place, Title title) =>
         new(stamp.EventId, stamp.Device, stamp.Clock, stamp.Action, item, place.Parent, place.After, title);
 
@@ -64,6 +80,13 @@ public static class OutlineCommands
         var below = place.After is { } above ? siblings.IndexOf(above) + 1 : 0;
         var passesNoInbox = below < siblings.Count && !tree.IsInbox(siblings[below]);
         return passesNoInbox ? place with { After = siblings[below] } : null;
+    }
+
+    private static ItemId? ItemAbove(Tree tree, ItemId row, ItemId movingItem)
+    {
+        var siblings = SiblingsWithout(tree, tree.ParentOf(row), movingItem);
+        var index = siblings.IndexOf(row);
+        return index > 0 ? siblings[index - 1] : null;
     }
 
     private static ItemId? LastOf(List<ItemId> items) => items.Count > 0 ? items[^1] : null;
