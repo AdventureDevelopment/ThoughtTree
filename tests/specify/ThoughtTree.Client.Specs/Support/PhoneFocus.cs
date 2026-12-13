@@ -22,9 +22,9 @@ public sealed partial class Phone
         await this.ShouldSelectAndFocusAsync(title);
     }
 
-    public async Task TapItemMenuAsync() => await this.page.GetByTestId(TestIds.ItemMenuButton).TapAsync();
+    public async Task TapItemMenuAsync() => await this.TapThenWaitForNextFrameAsync(this.page.GetByTestId(TestIds.ItemMenuButton));
 
-    public async Task ChooseInItemMenuAsync(string textKey) => await this.ItemMenuEntry(textKey).TapAsync();
+    public async Task ChooseInItemMenuAsync(string textKey) => await this.TapThenWaitForNextFrameAsync(this.ItemMenuEntry(textKey));
 
     public async Task FocusOnAsync(string title)
     {
@@ -34,7 +34,7 @@ public sealed partial class Phone
         await this.ShouldShowFocusOnAsync(title);
     }
 
-    public async Task TapFocusTitleAsync() => await this.page.GetByTestId(TestIds.FocusTitle).TapAsync();
+    public async Task TapFocusTitleAsync() => await this.TapThenWaitForNextFrameAsync(this.page.GetByTestId(TestIds.FocusTitle));
 
     public async Task ShouldStartTitleAndNoteAboveTheMarksOfTheBranchAsync()
     {
@@ -55,7 +55,7 @@ public sealed partial class Phone
 
     public async Task PasteAsync(string text)
     {
-        await this.context.GrantPermissionsAsync(ClipboardPermissions);
+        await this.page.Context.GrantPermissionsAsync(ClipboardPermissions);
         await this.page.EvaluateAsync(OutlinePageScripts.WriteClipboard, text);
         await this.PressAsync("ControlOrMeta+V");
     }

@@ -32,8 +32,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Size of partial types** · `task` (owner, 2026-12-12; card D of the design baseline, D7): `SizeRules` counts a
   partial type whole and covers the spec helpers; `Phone` is split (D7) or listed in `eng/size-limits.txt` with a
   review; `eng/measure/measure_types.py` counts partial types whole.
-- **Spec host hooks to load a state and control time** · `task` (found in slice 1, 2026-12-05; card J of the
-  feature-list review; `docs/architecture.md` section 8): needed by slice 2.
+- **Load spec trees instead of typing them** · `task` (measurement of the spec host pull request, 2026-12-13: typing long
+  titles takes about 109 s in four UI spec classes): Given steps get their tree through the spec host's load; step texts
+  stay unchanged.
 - **The full editing toolbar on small phones** · `decision` · blocks: "Undo", "Notes: `##` moves the rest into the note" (owner, 2026-12-06; D-200): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
@@ -43,7 +44,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **New lessons in an existing tutorial** · `decision` · blocks: "The tutorial through the import format" (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
   release 1 fixes the stored formats; their specs and events follow "The tutorial through the import format".
-- **Slice 2: keep the tree on the device (local store)** · `task` (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06), and the place last worked on, so the app opens there: Focus and the scroll position (D-4; L5 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E).
+- **Slice 2: keep the tree on the device (local store)** · `task` (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06), and the place last worked on, so the app opens there: Focus and the scroll position (D-4; L5 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E); its UI specs load the stored state through the spec host, whose loaded state and reset grow with it (`tests/support/README.md`); the spec helpers wait only for the next animation frame after each tap and key, so slice 2 adds a real idle signal that also waits for pending storage writes (review of the spec host pull request, 2026-12-13).
 - **The format-change prompt in the test environment** · `waiting: "Slice 2: keep the tree on the device (local store)"`
   (owner, 2026-12-13; card G and L9 of `docs/reviews/2026-12-12-ux-concept-trace.md`; D-181, ADR-085): once slice 2 stores data, the coordinator asks the owner
   whether the test environment gets the prompt of D-181 before testers or the owner's own tree use it; per-PR previews

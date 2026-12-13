@@ -17,7 +17,7 @@ public sealed class ReloadingScreenSpecs(BrowserFixture browser)
         "Given the capture sheet open on the outline"
             .x(async () =>
             {
-                phone = await Phone.OpenAsync(browser);
+                phone = await Phone.OpenWithNoHistoryAsync(browser);
                 await phone.TapCaptureAsync();
             })
             .Teardown(async () => await phone.CloseAsync());

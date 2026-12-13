@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <!-- The spec host: a test build of the client with hooks to load a state and control time (architecture.md section 8). -->
+  <PropertyGroup>
+    <IsTestProject>false</IsTestProject>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <HostedAppProject>ThoughtTree.Client</HostedAppProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\ThoughtTree.Client\ThoughtTree.Client.csproj" />
+    <ProjectReference Include="..\..\..\src\ThoughtTree.Client.App\ThoughtTree.Client.App.csproj" />
+    <ProjectReference Include="..\ThoughtTree.Testing\ThoughtTree.Testing.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\..\src\ThoughtTree.Client\wwwroot\index.html" Link="wwwroot\index.html" />
+  </ItemGroup>
+
+  <Import Project="HostedApp.targets" />
+
+</Project>

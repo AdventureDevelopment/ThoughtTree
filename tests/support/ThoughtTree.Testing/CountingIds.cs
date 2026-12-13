@@ -1,6 +1,6 @@
 using ThoughtTree.Client.App;
 
-namespace ThoughtTree.Client.App.Specs.Support;
+namespace ThoughtTree.Testing;
 
 public sealed class CountingIds : IIdGenerator
 {

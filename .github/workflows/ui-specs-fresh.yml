@@ -1,0 +1,59 @@
+# Nightly leak check of the UI specifications (docs/architecture.md section 8, UI specification tests):
+# the specs run with a fresh browser context and app start per scenario (UI_SPEC_PAGES=fresh), where the
+# branch check reuses one page per page setup. A scenario that fails here but not in the branch check, or the
+# other way round, shows state leaking between scenarios. No secrets, no Azure, no network beyond package
+# restore and the browser download (ADR-035).
+name: ui-specs-fresh
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+
+jobs:
+  specify-fresh:
+    name: "Tests: Specify, a fresh page per scenario"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the .NET SDK from global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
+
+      - name: Restore (locked mode, exact dependency graph)
+        run: dotnet restore --locked-mode
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Install Chromium for the UI specifications, the version each Playwright test project expects
+        run: eng/install-browsers.sh
+
+      - name: "Tests: Specify, a fresh page per scenario"
+        env:
+          UI_SPEC_PAGES: fresh
+        run: dotnet test --no-build --configuration Release --filter "Intent=Specify" --logger "trx;LogFilePrefix=specify-fresh" --results-directory TestResults
+
+      - name: Keep test results of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-fresh
+          path: TestResults
+          retention-days: 7

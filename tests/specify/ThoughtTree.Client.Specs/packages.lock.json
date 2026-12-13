@@ -168,6 +168,15 @@
           "ThoughtTree.Domain": "[1.0.0, )"
         }
       },
+      "thoughttree.client.spechost": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.AspNetCore.Components.WebAssembly": "[11.0.0, )",
+          "ThoughtTree.Client": "[1.0.0, )",
+          "ThoughtTree.Client.App": "[1.0.0, )",
+          "ThoughtTree.Testing": "[1.0.0, )"
+        }
+      },
       "thoughttree.contracts": {
         "type": "Project"
       },
@@ -177,6 +186,8 @@
       "thoughttree.testing": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.Extensions.TimeProvider.Testing": "[11.0.0, )",
+          "ThoughtTree.Client.App": "[1.0.0, )",
           "ThoughtTree.Domain": "[1.0.0, )"
         }
       },
@@ -188,6 +199,12 @@
         "dependencies": {
           "Microsoft.JSInterop.WebAssembly": "11.0.0"
         }
+      },
+      "Microsoft.Extensions.TimeProvider.Testing": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.0, )",
+        "resolved": "11.0.0",
+        "contentHash": "GMXLbXAPI1GrcNQJQCHr0jgH/5fdPAGI4easP0KwMeJ6neSeWFeZcd8PhxDlII8TVXO1UctHl/4OC0sYZS4iuA=="
       }
     }
   }
