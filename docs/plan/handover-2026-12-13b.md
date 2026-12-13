@@ -4,8 +4,8 @@ TL;DR: #72 (queue order) waits for the owner's merge. "Dragging" is designed and
 
 ## Open now
 
-- **#72** `claude/inbox-arrows`, docs only, no preview: reorders the queue by the owner's decision of 2026-12-13 (Buttons for a selected line, Dragging, Markdown, Sketch the path from capture to details, Focus as a document, Slice 2). Merge it before the next feature's pull request opens (rule of #69).
-- **Dragging**, branch `claude/dragging` (head a5b1f3a, all pushed, no PR): design note `docs/design/2026-12-13-dragging.md` with the design reviewer's changes and all owner decisions; sketch `docs/ux/sketches/dragging.html`, shown at https://claude.ai/artifact/VpAij9wjs85y84dtFdTSwG (version 2). The owner said go on 2026-12-13; the worker was stopped before any spec or code was pushed. A new worker: read the note, merge origin/main, then spec first and code as the note says; queue changes at the end (remove "Dragging", add "Dragging: sort mode", note that Undo adds Undo to the drop message and that Move to… is the accessible alternative not yet built); update the "Dragging" entry's wait on "Buttons for a selected line" (lifted by the owner, 2026-12-13).
+- **#72** `claude/inbox-arrows`, docs only, no preview: reorders the queue by the owner's decision of 2026-12-13 (Dragging, Markdown, Sketch the path from capture to details, Focus as a document, Buttons for a selected line, Slice 2). Merge it before the next feature's pull request opens (rule of #69).
+- **Dragging**, branch `claude/dragging` (head a5b1f3a, all pushed, no PR): design note `docs/design/2026-12-13-dragging.md` with the design reviewer's changes and all owner decisions; sketch `docs/ux/sketches/dragging.html`, shown at https://claude.ai/artifact/VpAij9wjs85y84dtFdTSwG (version 2). The owner said go on 2026-12-13; the worker was stopped before any spec or code was pushed. A new worker: read the note, merge origin/main, then spec first and code as the note says; queue changes at the end (remove "Dragging", add "Dragging: sort mode", note that Undo adds Undo to the drop message and that Move to… is the accessible alternative not yet built); #72 already lifts its wait on "Buttons for a selected line".
 
 ## Owner decisions of this conversation (all in commits or PRs)
 
@@ -18,9 +18,10 @@ TL;DR: #72 (queue order) waits for the owner's merge. "Dragging" is designed and
 ## Next
 
 1. Finish "Dragging" (new worker, see above); its PR has a preview and changes `src/**`, so after the merge ask the owner about a clean-code review (R6 (a): after each).
-2. "Buttons for a selected line" (`decision`, sketch first, ADR-064).
-3. "Markdown in titles and notes" (design note decides the note editor first).
-Slice 2 after Focus; "New lessons in an existing tutorial" (ADR-095, still Proposed) is decided with it.
+2. "Markdown in titles and notes" (design note decides the note editor first).
+3. "Sketch the path from capture to details", then "Focus as a document".
+4. "Buttons for a selected line" (`decision`, sketch first, ADR-064).
+Slice 2 after them; "New lessons in an existing tutorial" (ADR-095, still Proposed) is decided with it.
 
 ## Lessons of this conversation, not yet decided by the owner
 
