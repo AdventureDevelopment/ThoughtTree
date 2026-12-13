@@ -26,7 +26,7 @@ internal sealed record WritingInFocus(Writing Field, PendingPaste Pending) : Scr
     public override ScreenState StartWriting(Writing field, ScreenContext context) => this with { Field = field };
 
     public override ScreenState LeaveWriting(Writing field, ScreenContext context) =>
-        field == this.Field && this.Pending is not AskedPaste ? this.End(context) : this;
+        field == this.Field && !this.Pending.WaitsForAnswer() ? this.End(context) : this;
 
     public override ScreenState ConfirmTitle(ScreenContext context) => this.End(context);
 
@@ -38,27 +38,11 @@ internal sealed record WritingInFocus(Writing Field, PendingPaste Pending) : Scr
 
     public override ScreenState PasteIntoNote() => this with { Pending = PendingPaste.Expected };
 
-    public override ScreenState WriteNote(NoteText draft, ScreenContext context) => this with { Pending = context.Focus.WriteNote(draft, this.Pending) };
+    public override ScreenState WriteNote(NoteText draft, ScreenContext context) => this with { Pending = this.Pending.AfterWriting(draft, context.Focus) };
 
-    public override ScreenState TurnHeadingsIntoItems(ScreenContext context)
-    {
-        if (this.Pending is not AskedPaste asked)
-        {
-            return this;
-        }
+    public override ScreenState TurnHeadingsIntoItems(ScreenContext context) => this.Answer(context.Focus.TurnHeadingsIntoItems);
 
-        context.Focus.TurnHeadingsIntoItems(asked);
-        return this with { Pending = PendingPaste.None };
-    }
+    public override ScreenState KeepAsOneNote(ScreenContext context) => this.Answer(context.Focus.KeepAsOneNote);
 
-    public override ScreenState KeepAsOneNote(ScreenContext context)
-    {
-        if (this.Pending is not AskedPaste asked)
-        {
-            return this;
-        }
-
-        context.Focus.KeepAsOneNote(asked);
-        return this with { Pending = PendingPaste.None };
-    }
+    private WritingInFocus Answer(Action<PendingPaste.Asked> answer) => this with { Pending = this.Pending.Answer(answer) };
 }

@@ -110,7 +110,7 @@ internal abstract record ScreenState
 
     public virtual ScreenState WriteNote(NoteText draft, ScreenContext context)
     {
-        context.Focus.WriteNote(draft, PendingPaste.None);
+        context.Focus.WriteNote(draft);
         return this;
     }
 

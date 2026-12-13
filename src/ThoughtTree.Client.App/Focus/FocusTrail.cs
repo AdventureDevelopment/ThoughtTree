@@ -46,21 +46,14 @@ internal sealed class FocusTrail
     public void CancelTitle() =>
         this.Update(focused => focused with { Title = TitleText.From(this.tree.Tree.Get(focused.Item).Title) });
 
-    public PendingPaste WriteNote(NoteText draft, PendingPaste paste)
+    public void WriteNote(NoteText draft)
     {
         if (this.Current is not { } focused)
         {
-            return paste;
+            return;
         }
 
-        var change = TextChange.Between(focused.Note.Text, draft.Text);
-        if (paste == PendingPaste.Expected)
-        {
-            this.Replace(focused with { Note = draft });
-            return AskAboutHeadingsIn(change);
-        }
-
-        if (TypedHeading.In(change) is { } heading)
+        if (TypedHeading.In(TextChange.Between(focused.Note.Text, draft.Text)) is { } heading)
         {
             this.AddInside(focused.Item, heading.NoteAbove, [heading.Item]);
             this.Replace(focused with { Note = heading.NoteAbove.WithEmptyLastLine() });
@@ -69,21 +62,30 @@ internal sealed class FocusTrail
         {
             this.Replace(focused with { Note = draft });
         }
-
-        return paste;
     }
 
-    public void TurnHeadingsIntoItems(AskedPaste asked)
+    public TextChange? Paste(NoteText draft)
+    {
+        if (this.Current is not { } focused)
+        {
+            return null;
+        }
+
+        this.Replace(focused with { Note = draft });
+        return TextChange.Between(focused.Note.Text, draft.Text);
+    }
+
+    public void TurnHeadingsIntoItems(PendingPaste.Asked asked)
     {
         if (this.Current is { } focused)
         {
-            var note = new NoteText(asked.Change.Before + asked.Headings.Lead.Text + asked.Change.After);
-            this.AddInside(focused.Item, note, asked.Headings.Items);
+            var note = new NoteText(asked.Change.Before + asked.Pasted.Lead.Text + asked.Change.After);
+            this.AddInside(focused.Item, note, asked.Pasted.Items);
             this.Replace(focused with { Note = note });
         }
     }
 
-    public void KeepAsOneNote(AskedPaste asked)
+    public void KeepAsOneNote(PendingPaste.Asked asked)
     {
         if (this.Current is { } focused)
         {
@@ -122,16 +124,7 @@ internal sealed class FocusTrail
             return null;
         }
 
-        var (question, headings) = paste is AskedPaste asked
-            ? (PasteQuestion.Asked, new ItemCount(asked.Headings.Items.Count))
-            : (PasteQuestion.NotAsked, ItemCount.None);
-        return new FocusView(NodeKey.Of(focused.Item), focused.Title, focused.TitleRevision, focused.Note, writing, question, headings, branchOf(focused.Item));
-    }
-
-    private static PendingPaste AskAboutHeadingsIn(TextChange change)
-    {
-        var headings = PastedHeadings.Of(change.Inserted);
-        return headings.Items.Count > 0 ? new AskedPaste(change, headings) : PendingPaste.None;
+        return new FocusView(NodeKey.Of(focused.Item), focused.Title, focused.TitleRevision, focused.Note, writing, paste.Question, paste.Headings, branchOf(focused.Item));
     }
 
     private void AddInside(ItemId focused, NoteText note, IEnumerable<NewItem> items) =>
