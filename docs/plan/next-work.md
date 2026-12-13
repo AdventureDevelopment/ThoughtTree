@@ -21,7 +21,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **Allow browser callbacks in the adapters** · `task` (owner, 2026-12-13; #74, D2 and S2 of
+- **Allow browser callbacks in the adapters** · `task` (owner, 2026-12-13, who approves narrowing this gate test, ADR-035; #74, D2 and S2 of
   `docs/reviews/2026-12-13-dragging-normal-mode.md`): narrow the `TestBuildRules` test that fails on `[JSInvokable`
   anywhere in `src/` so it allows it in `ThoughtTree.Client.Adapters`; then `Lift` may answer the drag script directly
   and its poll for the row's `lifted` class goes; with that, the drag UI specs can run on Playwright's page clock (S2).

@@ -77,7 +77,7 @@ Rules read as trigger and action, the way hooks do: when the trigger occurs, do 
 ## 4a. Writing specs with LambdaTale
 
 - Package `bbv.LambdaTale` on xUnit v2 [ADR-075], version in `Directory.Packages.props`.
-- Syntax verified against the README: `[Scenario]` on the method, `using LambdaTale;`, steps as `"Given ...".x(() => ...)`, async steps as `.x(async () => ...)`. Share state through variables declared in the scenario method. Do not use anything not in the README (for example `[Example]`) without checking the docs first.
+- Syntax verified against the package's README (on its NuGet page): `[Scenario]` on the method, `using LambdaTale;`, steps as `"Given ...".x(() => ...)`, async steps as `.x(async () => ...)`. Share state through variables declared in the scenario method. Do not use anything not in the README (for example `[Example]`) without checking the docs first.
 - Location: `tests/specify/ThoughtTree.<Project>.Specs/<Feature>/...Specs.cs`, feature folder named after the glossary [ADR-054]. Tag the class `[Trait("Intent", "Specify")]`, plus `[Trait("ADR", "ADR-0xx")]` for each ADR it secures; name `INV-n` or `D-n` in the scenario title.
 
 ```csharp
