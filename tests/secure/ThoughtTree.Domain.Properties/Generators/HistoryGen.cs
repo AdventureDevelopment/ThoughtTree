@@ -1,6 +1,7 @@
 using CsCheck;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Outline;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Domain.Properties.Generators;
 
@@ -31,9 +32,12 @@ public static class HistoryGen
         Title,
         Note,
         Move,
-        Delete,
+        Archive,
         Restore,
-        DeleteThenRestore,
+        ArchiveThenRestore,
+        ArchiveTree,
+        RestoreTree,
+        MarkInbox,
         UnknownType,
         MissingText,
     }
@@ -42,9 +46,9 @@ public static class HistoryGen
 
     private static readonly Gen<(Kind Kind, int Item, int Parent, int After)> What = Gen.Select(
         Gen.OneOf(
-            Kind.Title, Kind.Note, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move,
-            Kind.Delete, Kind.Delete, Kind.Restore, Kind.DeleteThenRestore, Kind.DeleteThenRestore, Kind.UnknownType,
-            Kind.MissingText),
+            Kind.Title, Kind.Note, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move,
+            Kind.Archive, Kind.Archive, Kind.Restore, Kind.ArchiveThenRestore, Kind.ArchiveThenRestore, Kind.ArchiveTree,
+            Kind.RestoreTree, Kind.MarkInbox, Kind.UnknownType, Kind.MissingText),
         Gen.Int[0, ItemPool - 1],
         Gen.OneOf(Parents),
         Gen.OneOf(Afters));
@@ -103,8 +107,17 @@ public static class HistoryGen
                 case Kind.Move:
                     result.Add(new ItemMoved(EventId(), device, clock, Action(), item, Ref(draft.Parent), Ref(draft.After)));
                     break;
-                case Kind.Delete:
-                    result.Add(new ItemDeleted(EventId(), device, clock, Action(), item));
+                case Kind.Archive:
+                    result.Add(new ItemLifecycleChanged(EventId(), device, clock, Action(), item, Lifecycle.Archived));
+                    break;
+                case Kind.ArchiveTree:
+                    result.Add(new TreeLifecycleChanged(EventId(), device, clock, Action(), Lifecycle.Archived));
+                    break;
+                case Kind.RestoreTree:
+                    result.Add(new TreeLifecycleChanged(EventId(), device, clock, Action(), Lifecycle.Live));
+                    break;
+                case Kind.MarkInbox:
+                    result.Add(new TreeInboxSet(EventId(), device, clock, Action(), item));
                     break;
                 case Kind.UnknownType:
                     result.Add(new FutureEvent(EventId(), device, clock, Action()));
@@ -116,11 +129,11 @@ public static class HistoryGen
                     result.Add(new ItemNoteChanged(EventId(), device, clock, Action(), item, null));
                     break;
                 case Kind.Restore:
-                    result.Add(new ItemRestored(EventId(), device, clock, Action(), item));
+                    result.Add(new ItemLifecycleChanged(EventId(), device, clock, Action(), item, Lifecycle.Live));
                     break;
-                case Kind.DeleteThenRestore:
-                    result.Add(new ItemDeleted(EventId(), device, clock, Action(), item));
-                    result.Add(new ItemRestored(EventId(), device, new EventClock(clock.Value + 1), Action(), item));
+                case Kind.ArchiveThenRestore:
+                    result.Add(new ItemLifecycleChanged(EventId(), device, clock, Action(), item, Lifecycle.Archived));
+                    result.Add(new ItemLifecycleChanged(EventId(), device, new EventClock(clock.Value + 1), Action(), item, Lifecycle.Live));
                     break;
             }
         }
@@ -131,7 +144,4 @@ public static class HistoryGen
     private static ItemId? Ref(int index) => index < 0 ? null : Item(index);
 
     private static bool MissesTitle(int text) => text % 2 == 0;
-
-    public sealed record FutureEvent(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId)
-        : TreeEvent(EventId, DeviceId, Clock, ActionId);
 }

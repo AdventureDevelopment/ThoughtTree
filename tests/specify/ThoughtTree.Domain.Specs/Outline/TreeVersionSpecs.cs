@@ -15,7 +15,7 @@ public sealed class TreeVersionSpecs
         Tree held = default!;
         var before = "";
 
-        "Given a projector with two items and a tree the caller keeps"
+        "Given a device with two items and a tree a screen keeps"
             .x(() =>
             {
                 var log = new Log().Create(1, "a", "A").Create(2, "b", "B", parent: "a");
@@ -24,15 +24,15 @@ public sealed class TreeVersionSpecs
                 before = TreeText.Full(held);
             });
 
-        "When the projector applies a rename, a move, a delete and an unknown change"
+        "When the device applies a rename, a move, an archive and a change to an unknown item"
             .x(() =>
             {
-                var more = new Log("b0000000-0000-0000-0000-000000000002")
-                    .Rename(3, "a", "Renamed").Move(4, "b", null).Delete(5, "a").Rename(6, "missing", "x");
+                var more = new Log(Log.Phone)
+                    .Rename(3, "a", "Renamed").Move(4, "b", null).Archive(5, "a").Rename(6, "missing", "x");
                 projector = projector.TakingOneAtATime(more.Events);
             });
 
-        "Then the kept tree still shows the earlier state, and the projector's tree shows the new one"
+        "Then the kept tree still shows the earlier state, and the device's tree shows the new one"
             .x(() =>
             {
                 TreeText.Full(held).ShouldBe(before);
@@ -48,11 +48,11 @@ public sealed class TreeVersionSpecs
         Projector first = default!;
         Projector second = default!;
 
-        "Given a projector kept after one event"
+        "Given a tree kept after one event"
             .x(() => first = Projector.Empty.Add(new Log().Create(1, "a", "A").Events[0]));
 
-        "When the app keeps a second one after one more event"
-            .x(() => second = first.Add(new Log("b0000000-0000-0000-0000-000000000002").Create(2, "b", "B").Events[0]));
+        "When the device keeps a second one after one more event"
+            .x(() => second = first.Add(new Log(Log.Phone).Create(2, "b", "B").Events[0]));
 
         "Then the first shows one item and the second shows two"
             .x(() =>

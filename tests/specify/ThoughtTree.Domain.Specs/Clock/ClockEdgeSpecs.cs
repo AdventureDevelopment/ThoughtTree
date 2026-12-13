@@ -1,6 +1,5 @@
 using LambdaTale;
 using ThoughtTree.Domain.Clock;
-using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Domain.Specs.Clock;
 
@@ -20,22 +19,5 @@ public sealed class ClockEdgeSpecs
 
         "Then the new event takes the largest clock, and its event id orders it"
             .x(() => stamp.ShouldBe(new EventClock(long.MaxValue)));
-    }
-
-    [Scenario]
-    public void Event_ids_are_compared_as_text_ordinal()
-    {
-        var clock = new EventClock(1);
-        EventKey Key(string id) => new(clock, new EventId(id));
-
-        "Then a digit sorts before a letter, as in ordinal order"
-            .x(() => EventKey.Comparer.Compare(
-                Key("9f000000-0000-0000-0000-000000000001"),
-                Key("a0000000-0000-0000-0000-000000000002")).ShouldBeNegative());
-
-        "And a different last character decides between ids that otherwise match"
-            .x(() => EventKey.Comparer.Compare(
-                Key("a0000000-0000-0000-0000-00000000000a"),
-                Key("a0000000-0000-0000-0000-00000000000b")).ShouldBeNegative());
     }
 }

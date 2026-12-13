@@ -32,7 +32,7 @@ internal static class ReferenceHistories
             }
             else
             {
-                log.Add(new ItemDeleted(EventNumber(index), Laptop, clock, ActionNumber(index), ItemNumber(index * 7919 % created)));
+                log.Add(new ItemLifecycleChanged(EventNumber(index), Laptop, clock, ActionNumber(index), ItemNumber(index * 7919 % created), Lifecycle.Archived));
             }
         }
 

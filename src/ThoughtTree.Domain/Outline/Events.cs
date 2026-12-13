@@ -28,11 +28,12 @@ public sealed record ItemMoved(EventId EventId, DeviceId DeviceId, EventClock Cl
     ItemId ItemId, ItemId? ParentId, ItemId? AfterItemId)
     : ItemEvent(EventId, DeviceId, Clock, ActionId, ItemId);
 
-public sealed record ItemDeleted(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId, ItemId ItemId)
+public sealed record ItemLifecycleChanged(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId,
+    ItemId ItemId, Lifecycle Lifecycle)
     : ItemEvent(EventId, DeviceId, Clock, ActionId, ItemId);
 
-public sealed record ItemRestored(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId, ItemId ItemId)
-    : ItemEvent(EventId, DeviceId, Clock, ActionId, ItemId);
+public sealed record TreeLifecycleChanged(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId, Lifecycle Lifecycle)
+    : TreeEvent(EventId, DeviceId, Clock, ActionId);
 
 public sealed record TreeInboxSet(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId, ItemId ItemId)
     : ItemEvent(EventId, DeviceId, Clock, ActionId, ItemId);

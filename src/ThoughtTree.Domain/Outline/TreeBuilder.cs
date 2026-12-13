@@ -18,6 +18,8 @@ internal sealed class TreeBuilder
 
     private ItemId? inbox;
 
+    private Lifecycle lifecycle;
+
     internal TreeBuilder(Tree tree)
     {
         this.items = tree.Items.ToBuilder();
@@ -27,6 +29,7 @@ internal sealed class TreeBuilder
         this.previousSibling = tree.PreviousSibling.ToBuilder();
         this.reports = tree.Reports.ToBuilder();
         this.inbox = tree.Inbox;
+        this.lifecycle = tree.Lifecycle;
     }
 
     internal Item this[ItemId id] => this.items[id];
@@ -40,7 +43,10 @@ internal sealed class TreeBuilder
         this.nextSibling.ToImmutable(),
         this.previousSibling.ToImmutable(),
         this.reports.ToImmutable(),
-        this.inbox);
+        this.inbox,
+        this.lifecycle);
+
+    internal void SetLifecycle(Lifecycle newLifecycle) => this.lifecycle = newLifecycle;
 
     internal void MarkInbox(ItemId item) => this.inbox = item;
 

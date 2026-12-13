@@ -13,12 +13,14 @@ public static class CanonicalTree
         var lines = new List<string> { $"items {tree.AllItems.Count}" };
         foreach (var item in tree.AllItems.OrderBy(item => item.Id.Value, StringComparer.Ordinal))
         {
-            var siblings = item.Parent is { } parent ? tree.ChildrenOf(parent) : tree.TopLevelOrder;
+            var siblings = tree.StoredChildrenOf(item.Parent);
             lines.Add($"item {Quote(item.Id.Value)} parent {(item.Parent is { } parentId ? Quote(parentId.Value) : "none")} " +
-                $"position {IndexOf(siblings, item.Id)} deleted {Bool(Hiding.IsArchived(item))} visible {Bool(!Hiding.IsHidden(tree, item))} " +
+                $"position {IndexOf(siblings, item.Id)} archived {Bool(Hiding.IsArchived(item))} visible {Bool(!Hiding.IsHidden(tree, item))} " +
                 $"title {Quote(item.Title.Text)} note {Quote(item.Note.Text)}");
         }
 
+        lines.Add($"tree {(tree.Lifecycle == Lifecycle.Archived ? "archived" : "live")}");
+        lines.Add($"inbox {(tree.Inbox is { } inbox ? Quote(inbox.Value) : "none")}");
         lines.Add(string.Concat(tree.TopLevelOrder.Select(id => " " + Quote(id.Value)).Prepend("top")));
         lines.Add($"reports {tree.Anomalies.Count}");
         lines.AddRange(tree.Anomalies.Select(report =>

@@ -1,6 +1,7 @@
 using LambdaTale;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Specs.Outline;
 
 namespace ThoughtTree.Domain.Specs.Clock;
 
@@ -8,9 +9,6 @@ namespace ThoughtTree.Domain.Specs.Clock;
 [Trait("ADR", "ADR-014")]
 public sealed class EventOrderSpecs
 {
-    private const string DeviceA = "3f2a0000-0000-0000-0000-000000000001";
-    private const string DeviceB = "aa000000-0000-0000-0000-000000000002";
-
     private static DateTimeOffset At(long milliseconds) => DateTimeOffset.FromUnixTimeMilliseconds(milliseconds);
 
     [Scenario]
@@ -18,10 +16,7 @@ public sealed class EventOrderSpecs
     {
         EventClock stamp = default!;
 
-        "Given a device whose log holds an event from one second ago"
-            .x(() => { });
-
-        "When the device writes a new event"
+        "When a device writes a new event while its log holds an event from one second ago"
             .x(() => stamp = HybridClock.Next(now: At(10_000), highestInLog: new EventClock(9_000)));
 
         "Then the event carries the current time"
@@ -34,10 +29,7 @@ public sealed class EventOrderSpecs
         EventClock sameTime = default!;
         EventClock ahead = default!;
 
-        "Given a device whose log holds an event stamped with the current time"
-            .x(() => { });
-
-        "When the device writes a new event"
+        "When a device writes a new event while its log holds an event stamped with the current time"
             .x(() => sameTime = HybridClock.Next(now: At(10_000), highestInLog: new EventClock(10_000)));
 
         "And it writes one while the log holds an event from a clock three days ahead"
@@ -55,10 +47,7 @@ public sealed class EventOrderSpecs
     {
         EventClock stamp = default!;
 
-        "Given a device with an empty log"
-            .x(() => { });
-
-        "When the device writes its first event"
+        "When a device with an empty log writes its first event"
             .x(() => stamp = HybridClock.Next(now: At(5), highestInLog: null));
 
         "Then the event carries the current time"
@@ -90,21 +79,39 @@ public sealed class EventOrderSpecs
     [Scenario]
     public void The_device_does_not_decide_the_order_of_events_with_equal_clocks()
     {
-        TreeEvent fromB = default!;
-        TreeEvent fromA = default!;
-        List<TreeEvent> ordered = default!;
+        Log laptop = default!;
+        Log phone = default!;
+        Tree tree = default!;
 
-        "Given an event of device B with event id 'e1' and one of device A with 'e2', both at the same clock"
+        "Given the item 'Note', renamed at the same clock on the laptop with event id 'e2' and on the phone with 'e1'"
             .x(() =>
             {
-                fromB = new ItemDeleted(new EventId("e1"), new DeviceId(DeviceB), new EventClock(7), new ActionId("action"), new ItemId("n"));
-                fromA = new ItemDeleted(new EventId("e2"), new DeviceId(DeviceA), new EventClock(7), new ActionId("action"), new ItemId("n"));
+                laptop = new Log(Log.Laptop).Create(1, "n", "Note").Rename(7, "n", "From the laptop", eventId: "e2");
+                phone = new Log(Log.Phone).Rename(7, "n", "From the phone", eventId: "e1");
             });
 
-        "When the events are put in the agreed order"
-            .x(() => ordered = new[] { fromA, fromB }.OrderBy(EventKey.Of, EventKey.Comparer).ToList());
+        "When the tree is rebuilt"
+            .x(() => tree = Projection.Replay([.. phone.Events, .. laptop.Events]));
 
-        "Then device B's event comes first, because its event id is lower, although device A's id sorts first"
-            .x(() => ordered.ShouldBe([fromB, fromA]));
+        "Then the laptop's rename wins, because its event id is higher, although the laptop's device id sorts first"
+            .x(() => tree.ToOutline().ShouldBe("- From the laptop"));
+    }
+
+    [Scenario]
+    public void Event_ids_are_compared_as_text_ordinal()
+    {
+        Log log = default!;
+        Tree tree = default!;
+
+        "Given the item 'Note', renamed twice at the same clock, with event ids that start with 'a' and with 'B'"
+            .x(() => log = new Log().Create(1, "n", "Note")
+                .Rename(7, "n", "Named by a", eventId: "a0000000-0000-0000-0000-000000000001")
+                .Rename(7, "n", "Named by B", eventId: "B0000000-0000-0000-0000-000000000002"));
+
+        "When the tree is rebuilt"
+            .x(() => tree = Projection.Replay(log.Events));
+
+        "Then the rename with 'a' wins, because an upper-case letter sorts before a lower-case one in ordinal order"
+            .x(() => tree.ToOutline().ShouldBe("- Named by a"));
     }
 }

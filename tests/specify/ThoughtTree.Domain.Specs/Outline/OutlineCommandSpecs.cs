@@ -335,6 +335,23 @@ public sealed class OutlineCommandSpecs
             .x(() => log.Tree.Get(Log.Id("sticks")).Note.ShouldBe(new Note("Right after reading")));
     }
 
+    [Scenario]
+    [Trait("ADR", "ADR-091")]
+    public void D_2_Indenting_passes_over_an_archived_item_above()
+    {
+        Projector log = default!;
+
+        "Given the items 'Ideas', 'Old notes' and 'Sketch', with 'Old notes' archived"
+            .x(() => log = Replay(new Log().Create(1, "ideas", "Ideas").Create(2, "old", "Old notes", after: "ideas")
+                .Create(3, "sketch", "Sketch", after: "old").Archive(4, "old")));
+
+        "When the user indents 'Sketch'"
+            .x(() => log = MoveItem(log, "sketch", OutlineCommands.Indented));
+
+        "Then 'Sketch' is the last child of 'Ideas', the item above it in the outline"
+            .x(() => log.Tree.ToOutline().ShouldBe("- Ideas\n  - Sketch"));
+    }
+
     private static Projector Replay(Log log) => Projector.Empty.AddRange(log.Events);
 
     private static Stamp StampAt(long clock, string name) => new(new EventId(name), Device, new EventClock(clock), new ActionId(name));

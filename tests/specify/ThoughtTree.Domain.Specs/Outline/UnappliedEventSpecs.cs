@@ -1,5 +1,4 @@
 using LambdaTale;
-using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Domain.Specs.Outline;
@@ -18,10 +17,7 @@ public sealed class UnappliedEventSpecs
     {
         Tree tree = default!;
 
-        "Given 'Parent' with child 'Child' under 'Root'"
-            .x(() => { });
-
-        "When the tree is rebuilt from a log that then moves 'Parent' under 'Child'"
+        "When the tree is rebuilt from a log with 'Parent' and its child 'Child' under 'Root', that then moves 'Parent' under 'Child'"
             .x(() => tree = Projection.Replay(new Log().Create(1, "root", "Root")
                 .Create(2, "parent", "Parent", parent: "root").Create(3, "child", "Child", parent: "parent")
                 .Move(4, "parent", "child").Events));
@@ -134,12 +130,8 @@ public sealed class UnappliedEventSpecs
     {
         Tree tree = default!;
 
-        "Given a log with one item and an event of a type this app does not know"
-            .x(() => { });
-
-        "When the tree is rebuilt"
-            .x(() => tree = Projection.Replay([.. new Log().Create(1, "a", "A").Events,
-                new FutureEvent(new EventId("e-future"), new DeviceId("a0000000-0000-0000-0000-000000000001"), new EventClock(2), new ActionId("action-f"))]));
+        "When the tree is rebuilt from a log with one item and an event of a type this app does not know"
+            .x(() => tree = Projection.Replay(new Log().Create(1, "a", "A").Unknown(2).Events));
 
         "Then the tree is unchanged"
             .x(() => tree.ToOutline().ShouldBe("- A"));
@@ -154,9 +146,8 @@ public sealed class UnappliedEventSpecs
         Tree tree = default!;
 
         "When the tree is rebuilt from a log with problems for items 'b' and 'a', in that order, and one unknown event"
-            .x(() => tree = Projection.Replay([.. new Log().Create(1, "a", "A").Create(2, "b", "B")
-                .Move(3, "b", "ghost").Move(4, "a", "ghost").Move(5, "b", null, after: "ghost").Events,
-                new FutureEvent(new EventId("e-future"), new DeviceId("a0000000-0000-0000-0000-000000000001"), new EventClock(6), new ActionId("action-f"))]));
+            .x(() => tree = Projection.Replay(new Log().Create(1, "a", "A").Create(2, "b", "B")
+                .Move(3, "b", "ghost").Move(4, "a", "ghost").Move(5, "b", null, after: "ghost").Unknown(6).Events));
 
         "Then the reports for 'a' come first, then those for 'b' in replay order, then the one without an item"
             .x(() => Reports(tree).ShouldBe(
@@ -168,6 +159,45 @@ public sealed class UnappliedEventSpecs
             ]));
     }
 
-    private sealed record FutureEvent(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId)
-        : TreeEvent(EventId, DeviceId, Clock, ActionId);
+    [Scenario]
+    public void A_second_creation_of_an_existing_item_is_reported_and_not_applied()
+    {
+        Tree tree = default!;
+
+        "When the tree is rebuilt from a log that creates item 'n' twice with different titles"
+            .x(() => tree = Projection.Replay(new Log().Create(1, "n", "First").Create(2, "n", "Second").Events));
+
+        "Then the first creation stands"
+            .x(() => tree.ToOutline().ShouldBe("- First"));
+
+        "And the second is reported for 'n'"
+            .x(() => Reports(tree).ShouldBe([(AnomalyKind.DuplicateCreate, Log.Id("n"))]));
+    }
+
+    [Scenario]
+    public void A_change_to_an_item_that_does_not_exist_yet_is_reported_and_not_applied()
+    {
+        Tree tree = default!;
+
+        "When the tree is rebuilt from a log whose rename comes earlier in the agreed order than the creation"
+            .x(() => tree = Projection.Replay(new Log().Rename(1, "n", "Early").Create(2, "n", "Created").Events));
+
+        "Then the item keeps its created title"
+            .x(() => tree.ToOutline().ShouldBe("- Created"));
+
+        "And the rename is reported for 'n'"
+            .x(() => Reports(tree).ShouldBe([(AnomalyKind.UnknownItem, Log.Id("n"))]));
+    }
+
+    [Scenario]
+    public void A_clean_log_reports_nothing()
+    {
+        Tree tree = default!;
+
+        "When the tree is rebuilt from a log without any problem"
+            .x(() => tree = Projection.Replay(new Log().Create(1, "n", "Note").Rename(2, "n", "Ideas").Events));
+
+        "Then nothing is reported"
+            .x(() => tree.Anomalies.ShouldBeEmpty());
+    }
 }
