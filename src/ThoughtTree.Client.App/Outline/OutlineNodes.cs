@@ -50,10 +50,8 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, ScreenSt
         var note = NoteOf(item, notes);
         return this.state.Line is { } line && line.ExistingItem == item.Id
             ? new OutlineNode(line.Key, line.Draft, note, notes, NodeState.Editing, inside, expansion, children)
-            : new OutlineNode(NodeKey.Of(item.Id), TitleText.From(item.Title), note, notes, this.StateOf(item.Id), inside, expansion, children);
+            : new OutlineNode(NodeKey.Of(item.Id), TitleText.From(item.Title), note, notes, this.state.StateOf(item.Id), inside, expansion, children);
     }
-
-    private NodeState StateOf(ItemId item) => this.state.Selected == item ? NodeState.Selected : NodeState.Plain;
 
     private void AddNewLineIfPlacedAt(List<OutlineNode> nodes, Place place, ShownNotes notes, Listing listing)
     {

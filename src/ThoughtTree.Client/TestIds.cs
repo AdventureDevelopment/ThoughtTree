@@ -65,4 +65,6 @@ public static class TestIds
     public const string CaptureToolbar = "capture-toolbar";
 
     public const string CaptureMessage = "capture-message";
+
+    public const string MoveMessage = "move-message";
 }

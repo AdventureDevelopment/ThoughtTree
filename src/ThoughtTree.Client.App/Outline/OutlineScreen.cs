@@ -5,7 +5,7 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-public sealed class OutlineScreen
+public sealed class OutlineScreen : IDragTarget
 {
     private readonly TreeInMemory tree;
     private readonly Navigator navigator;
@@ -39,7 +39,7 @@ public sealed class OutlineScreen
 
     public CaptureView? Capture => this.state.Capture is { } session ? new CaptureView(this.TitleOf(session.Inbox), this.TreeName, this.NodesNow().CapturedUnder(session.Inbox)) : null;
 
-    public CaptureMessage? Message => this.context.Message;
+    public ScreenMessage? Message => this.context.Message;
 
     public ScreenMode Mode => this.state.Mode;
 
@@ -191,6 +191,14 @@ public sealed class OutlineScreen
     public void Leave(NodeKey node) => this.state = this.state.Leave(node, this.context);
 
     public void Cancel() => this.state = this.state.Cancel(this.context);
+
+    public void Lift(NodeKey row) => this.state = this.state.Lift(row.ToItem(), this.context);
+
+    public void Hover(DragPosition position) => this.state = this.state.Hover(position, this.context);
+
+    public void Rest(NodeKey row) => this.state = this.state.Rest(row.ToItem(), this.context);
+
+    public void Drop() => this.state = this.state.Drop(this.context);
 
     public void Indent() => this.state = this.state.Indent(this.context);
 

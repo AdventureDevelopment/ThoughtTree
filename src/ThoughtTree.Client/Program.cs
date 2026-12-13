@@ -28,6 +28,7 @@ public partial class Program
         builder.Services.AddSingleton<BrowserPage>();
         builder.Services.AddSingleton<IBrowserPage>(services => services.GetRequiredService<BrowserPage>());
         builder.Services.AddSingleton<IBrowserHistory>(services => services.GetRequiredService<BrowserPage>());
+        builder.Services.AddSingleton<IDragGestures, DragGestures>();
         builder.Services.AddTransient<KeyboardFocus>();
     }
 }

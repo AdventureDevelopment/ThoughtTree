@@ -6,4 +6,5 @@ public enum ScreenMode
     Editing,
     Writing,
     Capturing,
+    Dragging,
 }

@@ -5,6 +5,10 @@
         break;
     case NodeState.Plain:
     case NodeState.Selected:
+    case NodeState.Lifted:
+    case NodeState.LandingAbove:
+    case NodeState.LandingInside:
+    case NodeState.LandingBelow:
         <li class="line" role="treeitem" data-testid="@TestIds.CapturedLine" aria-level="@this.Level">
             <div class="node captured">
                 <span class="captured-mark"><MarkDrawing Mark="this.Node.Mark" /></span>

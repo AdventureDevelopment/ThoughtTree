@@ -5,7 +5,11 @@
     {
         case NodeState.Plain:
         case NodeState.Selected:
-            <FocusKeepingNode class="@this.NodeClass" data-testid="@TestIds.Node" OnClick="this.Tap">
+        case NodeState.Lifted:
+        case NodeState.LandingAbove:
+        case NodeState.LandingInside:
+        case NodeState.LandingBelow:
+            <FocusKeepingNode class="@this.NodeClass" data-testid="@TestIds.Node" data-key="@this.Node.Key" OnClick="this.Tap">
                 <NodeMark Mark="this.Node.Mark" OnToggle="this.Toggle" />
                 <span class="node-title" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto">
                     @if (this.IsUntitled)
@@ -21,7 +25,7 @@
                 {
                     <span class="inside-count" data-testid="@TestIds.InsideCount">@this.InsideCount</span>
                 }
-                @if (this.IsSelected)
+                @if (this.ShowsMenuButton)
                 {
                     <ItemMenuButton Menu="this.ItemMenuOfLine" Tap="TapFocus.MovesToButton" OnOpen="this.OpenItemMenu" />
                 }

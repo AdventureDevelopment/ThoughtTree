@@ -34,6 +34,17 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
 
     public override ScreenState ScrollRestored() => this with { Restore = null };
 
+    public override ScreenState Lift(ItemId item, ScreenContext context)
+    {
+        if (context.Tree.Tree.IsInbox(item) || context.Root is not null)
+        {
+            return this;
+        }
+
+        context.Show(null);
+        return Dragging.Lift(item, this.Selection);
+    }
+
     public ScreenState Tap(ItemId item, ScreenContext context) => this.Selection == item ? this.Open(context) : this.Select(item);
 
     public Browsing Toggle(ItemId item, ScreenContext context) => this with { Selection = context.Navigator.Toggle(item, this.Selection) };

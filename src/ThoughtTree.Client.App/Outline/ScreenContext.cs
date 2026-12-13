@@ -1,4 +1,3 @@
-using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Domain.Outline;
 
@@ -19,9 +18,9 @@ internal sealed class ScreenContext
 
     public FocusTrail Focus { get; }
 
-    public CaptureMessage? Message { get; private set; }
+    public ScreenMessage? Message { get; private set; }
 
     public ItemId? Root => this.Focus.Current?.Item;
 
-    public void Show(CaptureMessage? message) => this.Message = message;
+    public void Show(ScreenMessage? message) => this.Message = message;
 }

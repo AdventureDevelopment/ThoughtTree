@@ -55,4 +55,5 @@
   <data name="CaptureTarget" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="CapturedOne" xml:space="preserve"><value>{0} thought captured in {1}</value></data>
   <data name="CapturedMany" xml:space="preserve"><value>{0} thoughts captured in {1}</value></data>
+  <data name="MovedTo" xml:space="preserve"><value>Moved to ‘{0}’</value></data>
 </root>

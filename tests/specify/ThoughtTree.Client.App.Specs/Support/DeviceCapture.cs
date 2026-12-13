@@ -10,7 +10,7 @@ public sealed partial class Device
 
     public string? CaptureSheetInbox => this.screen.Capture?.Inbox.Text;
 
-    public CaptureMessage? Message => this.screen.Message;
+    public ScreenMessage? Message => this.screen.Message;
 
     public Mark CapturedMarkOf(string title) => AllNodes(this.CaptureLines()).Single(node => node.Title.Text == title).Mark;
 

@@ -90,6 +90,16 @@ internal abstract record ScreenState
 
     public virtual ScreenState CloseCapture(ScreenContext context) => this;
 
+    public virtual ScreenState Lift(ItemId item, ScreenContext context) => this;
+
+    public virtual ScreenState Hover(DragPosition position, ScreenContext context) => this;
+
+    public virtual ScreenState Rest(ItemId row, ScreenContext context) => this;
+
+    public virtual ScreenState Drop(ScreenContext context) => this;
+
+    public virtual NodeState StateOf(ItemId item) => this.Selected == item ? NodeState.Selected : NodeState.Plain;
+
     public virtual ScreenState StartWriting(Writing field, ScreenContext context)
     {
         _ = this.End(context);

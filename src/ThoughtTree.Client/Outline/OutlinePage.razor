@@ -12,7 +12,7 @@
             <header class="top-bar">
                 <h1 class="tree-name" data-testid="@TestIds.TreeName" dir="auto">@this.Screen.TreeName.Text</h1>
             </header>
-            <ul class="outline" role="tree" data-testid="@TestIds.Outline" aria-label="@this.Texts[OutlineTexts.Outline]" @ref="this.outline">
+            <ul class="outline" role="tree" data-testid="@TestIds.Outline" aria-label="@this.Texts[OutlineTexts.Outline]" @ref="this.outline" @ondragreport="this.OnDragReport">
                 @foreach (var node in this.Screen.Nodes)
                 {
                     <OutlineLine @key="node.Key" Node="node" Level="1" OnAction="RunAndRender" OnFocusSelected="this.FocusSelected" />
@@ -24,6 +24,7 @@
     @switch (this.Screen.Mode)
     {
         case ScreenMode.Browsing:
+        case ScreenMode.Dragging:
             <div class="bar-area">
                 <nav class="bottom-bar" data-testid="@TestIds.BottomBar">
                     <button type="button" class="bar-action more-button" data-testid="@TestIds.More" aria-haspopup="menu" aria-expanded="@this.AriaMoreExpanded"
@@ -75,7 +76,7 @@
     <div class="capture-message-area" role="status">
         @if (this.ShowsMessage)
         {
-            <p class="capture-message" data-testid="@TestIds.CaptureMessage" dir="auto">@this.MessageText</p>
+            <p class="capture-message" data-testid="@this.MessageTestId" dir="auto">@this.MessageText</p>
         }
     </div>
 </div>

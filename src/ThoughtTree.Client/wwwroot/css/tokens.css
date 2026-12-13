@@ -50,11 +50,14 @@
     --text-size-focus-title: 1.25rem;
     --layer-menu: 1;
     --layer-sheet: 2;
+    --layer-drag: 3;
     --line-height-note: 1.5;
     --capture-button-size: 3.5rem;
     --floating-shadow: 0 0.1875rem 0.625rem rgb(42 37 32 / 0.3);
     --sheet-max-height: 50dvh;
     --message-time: 4s;
+    --lifted-opacity: 0.35;
+    --landing-width: 3px;
 }
 
 @media (prefers-color-scheme: dark) {
