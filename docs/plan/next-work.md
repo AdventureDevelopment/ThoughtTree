@@ -85,7 +85,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Move to… with the target picker** · `task` (owner, 2026-12-12; moved out of "The rest of the outline screen", card E
   of `docs/reviews/2026-12-12-ux-concept-trace.md`; D-6, D-9, D-58, D-7, D-91): Move to… in the item menu with the search-first target picker; after "Undo",
   so after a move the user stays, a message names the target with Undo and Go there, and the next thought goes
-  "↳ Below" the last placed one in one tap (L3). The picker's search follows the matching rules of the search on the
+  "↳ Below" the last placed one in one tap (L3). With the picker comes the link to a thought (`[[`) in the note
+  toolbar's second row (owner, 2026-12-14; decision 8 of `docs/design/2026-12-14-markdown.md`). The picker's search follows the matching rules of the search on the
   device (D-12); whichever of the two comes first builds them. Waits on no decision: neither "Keyboard path for moving
   a line" nor "Buttons for a selected line" changes Move to…. Move to… is also the accessible alternative to dragging,
   which was built without it (D-6, ADR-033; `docs/design/2026-12-13-dragging.md`). Before "Use ThoughtTree for ThoughtTree".
