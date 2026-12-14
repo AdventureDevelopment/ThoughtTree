@@ -10,6 +10,8 @@ public sealed class DraggingScreenSpecs(BrowserFixture browser)
 {
     private const string Tree = "Ideas\n  Draft\nReading\nTravel";
 
+    private static readonly string LongList = string.Join("\n", Enumerable.Range(1, 30).Select(number => $"Item {number}"));
+
     [Scenario]
     public void D_88_D_89_Holding_dragging_and_letting_go_moves_a_row_and_announces_it()
     {
@@ -105,6 +107,64 @@ public sealed class DraggingScreenSpecs(BrowserFixture browser)
 
         "Then nothing is selected"
             .x(async () => await phone.ShouldMarkOnlyAsSelectedAsync(""));
+    }
+
+    [Scenario]
+    public void D_88_D_89_After_the_lift_the_finger_moves_the_row_and_the_outline_does_not_scroll()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with a list longer than the screen"
+            .x(async () => phone = await Phone.OpenWithTreeAsync(browser, LongList))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user holds 'Item 9' with a slightly trembling finger"
+            .x(async () => await phone.Drag.HoldWithATremblingFingerAsync("Item 9"));
+
+        "Then 'Item 9' stays faint at its place"
+            .x(async () => await phone.Drag.ShouldShowLiftedAsync("Item 9"));
+
+        "When the user drags it up step by step to the middle of 'Item 5'"
+            .x(async () => await phone.Drag.DragInStepsToMiddleOfAsync("Item 5"));
+
+        "Then the outline has not scrolled and 'Item 5' is framed as the landing place"
+            .x(async () =>
+            {
+                await phone.Drag.ShouldNotHaveScrolledTheOutlineAsync();
+                await phone.Drag.ShouldShowTheLandingPlaceInsideAsync("Item 5");
+            });
+
+        "And the outline no longer takes the finger for scrolling, even where the browser ignores the app"
+            .x(async () => await phone.Drag.OutlineShouldNotTakeTheFingerForScrollingAsync());
+
+        "When the user lets go"
+            .x(async () => await phone.Drag.LetGoAsync());
+
+        "Then the outline takes the finger for scrolling again"
+            .x(async () => await phone.Drag.OutlineShouldTakeTheFingerForScrollingAsync());
+    }
+
+    [Scenario]
+    public void D_88_Holding_a_row_with_the_finger_leaves_the_long_press_to_the_browser()
+    {
+        Phone phone = default!;
+        var cancelled = true;
+
+        "Given the app open on a phone with 'Ideas' and its child 'Draft', then 'Reading' and 'Travel'"
+            .x(async () => phone = await Phone.OpenWithTreeAsync(browser, Tree))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user holds 'Travel'"
+            .x(async () => await phone.Drag.HoldAsync("Travel"));
+
+        "And the browser signals its long press on 'Travel'"
+            .x(async () => cancelled = await phone.Drag.SignalTheLongPressOnAsync("Travel"));
+
+        "Then the app does not cancel the long press, so the browser keeps the finger on the row"
+            .x(() => cancelled.ShouldBeFalse());
+
+        "And 'Travel' stays faint at its place"
+            .x(async () => await phone.Drag.ShouldShowLiftedAsync("Travel"));
     }
 
     [Scenario]

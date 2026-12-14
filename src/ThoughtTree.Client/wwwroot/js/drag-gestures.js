@@ -9,6 +9,9 @@ const clickAfterDropTime = 400;
 const reportEvent = 'dragreport';
 const clickEvent = 'click';
 const pressEvent = 'pointerdown';
+const mousePointer = 'mouse';
+const scrollProperty = 'overflow-y';
+const scrollLock = 'hidden';
 const rowSelector = '[data-key]';
 const ignoredTargets = 'button, textarea, input';
 const liftedClass = 'lifted';
@@ -38,6 +41,8 @@ class Gesture {
     constructor(outline, row, start) {
         this.outline = outline;
         this.key = row.dataset.key;
+        this.pointer = start.pointerId;
+        this.byTouch = start.pointerType !== mousePointer;
         this.startX = start.clientX;
         this.startY = start.clientY;
         this.x = start.clientX;
@@ -47,10 +52,11 @@ class Gesture {
         this.restTimer = 0;
         this.scrolling = 0;
         this.listeners = {
-            pointermove: event => this.move(event),
-            pointerup: () => this.release(),
-            pointercancel: () => this.end(reports.cancel),
+            pointermove: event => this.ofThisPointer(event) && this.move(event),
+            pointerup: event => this.ofThisPointer(event) && this.release(),
+            pointercancel: event => this.ofThisPointer(event) && this.end(reports.cancel),
             touchmove: event => this.holdStill(event),
+            contextmenu: event => this.leaveTheLongPressToTheBrowser(event),
             keydown: event => this.press(event),
         };
         for (const [type, listener] of Object.entries(this.listeners)) {
@@ -63,6 +69,10 @@ class Gesture {
         return this.ghost !== null;
     }
 
+    ofThisPointer(event) {
+        return event.pointerId === this.pointer;
+    }
+
     async lift() {
         this.report(reports.lift, this.key);
         const row = await liftedRow(this.outline, this.key);
@@ -73,6 +83,7 @@ class Gesture {
         navigator.vibrate?.(vibrationTime);
         this.offsetY = this.startY - row.getBoundingClientRect().top;
         this.ghost = ghostOf(row);
+        this.lockNativeScrolling();
         this.place();
         this.scrolling = requestAnimationFrame(() => this.scrollAtEdges());
     }
@@ -93,6 +104,22 @@ class Gesture {
         if (this.isLifted) {
             event.preventDefault();
         }
+    }
+
+    leaveTheLongPressToTheBrowser(event) {
+        if (this.byTouch) {
+            event.stopPropagation();
+        }
+    }
+
+    lockNativeScrolling() {
+        if (this.byTouch) {
+            this.outline.style.setProperty(scrollProperty, scrollLock);
+        }
+    }
+
+    unlockNativeScrolling() {
+        this.outline.style.removeProperty(scrollProperty);
     }
 
     press(event) {
@@ -125,6 +152,7 @@ class Gesture {
         cancelAnimationFrame(this.scrolling);
         this.ghost?.remove();
         this.ghost = null;
+        this.unlockNativeScrolling();
         for (const [type, listener] of Object.entries(this.listeners)) {
             window.removeEventListener(type, listener, listening);
         }
