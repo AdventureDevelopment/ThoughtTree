@@ -19,11 +19,13 @@ public sealed class PhoneDrag
 
     private const double SwipeStep = 30;
 
-    private const float LongerThanAHold = 800;
-
     private const double EdgeDistance = 8;
 
     private const double TrembleDistance = 3;
+
+    private static readonly TimeSpan PastTheHoldTime = TimeSpan.FromMilliseconds(600);
+
+    private static readonly TimeSpan PastTheRestTime = TimeSpan.FromMilliseconds(700);
 
     private static readonly DragRowLook Lifted = new() { IsFaint = true };
 
@@ -43,19 +45,24 @@ public sealed class PhoneDrag
 
     internal PhoneDrag(PageCore core) => this.core = core;
 
+    internal bool HasReplacedThePageClock { get; private set; }
+
     public async Task HoldAsync(string title)
     {
         var points = await this.PointsOfAsync(title);
-        await this.TouchAsync(TouchStart, new Finger(points.X, points.Middle));
+        await this.WhileThePageClockStandsAsync(PastTheHoldTime, async () => await this.TouchAsync(TouchStart, new Finger(points.X, points.Middle)));
         await this.core.LookUntilAsync(() => this.LookOfDragRowAsync(title), Lifted);
     }
 
     public async Task HoldWithATremblingFingerAsync(string title)
     {
         var points = await this.PointsOfAsync(title);
-        await this.TouchAsync(TouchStart, new Finger(points.X, points.Middle));
-        await this.TouchAsync(TouchMove, new Finger(points.X + TrembleDistance, points.Middle + TrembleDistance));
-        await this.TouchAsync(TouchMove, new Finger(points.X, points.Middle));
+        await this.WhileThePageClockStandsAsync(PastTheHoldTime, async () =>
+        {
+            await this.TouchAsync(TouchStart, new Finger(points.X, points.Middle));
+            await this.TouchAsync(TouchMove, new Finger(points.X + TrembleDistance, points.Middle + TrembleDistance));
+            await this.TouchAsync(TouchMove, new Finger(points.X, points.Middle));
+        });
         await this.core.LookUntilAsync(() => this.LookOfDragRowAsync(title), Lifted);
     }
 
@@ -78,6 +85,13 @@ public sealed class PhoneDrag
 
     public async Task DragToBottomOfAsync(string title) => await this.DragToAsync(title, points => points.Bottom);
 
+    public async Task RestInTheMiddleOfAsync(string title)
+    {
+        var points = await this.PointsOfAsync(title);
+        await this.WhileThePageClockStandsAsync(PastTheRestTime, async () => await this.TouchAsync(TouchMove, new Finger(points.X, points.Middle)));
+        await this.core.WaitForNextFrameAsync();
+    }
+
     public async Task LetGoAsync()
     {
         await this.TouchAsync(TouchEnd, null);
@@ -87,20 +101,22 @@ public sealed class PhoneDrag
     public async Task SwipeUpFromAndKeepTheFingerDownAsync(string title)
     {
         var points = await this.PointsOfAsync(title);
-        await this.TouchAsync(TouchStart, new Finger(points.X, points.Middle));
-        for (var step = 1; step <= SwipeSteps; step++)
+        await this.WhileThePageClockStandsAsync(PastTheHoldTime, async () =>
         {
-            await this.TouchAsync(TouchMove, new Finger(points.X, points.Middle - (step * SwipeStep)));
-        }
-
-        await this.core.Page.WaitForTimeoutAsync(LongerThanAHold);
+            await this.TouchAsync(TouchStart, new Finger(points.X, points.Middle));
+            for (var step = 1; step <= SwipeSteps; step++)
+            {
+                await this.TouchAsync(TouchMove, new Finger(points.X, points.Middle - (step * SwipeStep)));
+            }
+        });
+        await this.core.WaitForNextFrameAsync();
     }
 
     public async Task HoldWithTheMouseAsync(string title)
     {
         var points = await this.PointsOfAsync(title);
         await this.core.Page.Mouse.MoveAsync((float)points.X, (float)points.Middle);
-        await this.core.Page.Mouse.DownAsync();
+        await this.WhileThePageClockStandsAsync(PastTheHoldTime, async () => await this.core.Page.Mouse.DownAsync());
         await this.core.LookUntilAsync(() => this.LookOfDragRowAsync(title), Lifted);
     }
 
@@ -172,6 +188,28 @@ public sealed class PhoneDrag
         if (this.touchscreen is { } session)
         {
             await session.DetachAsync();
+        }
+    }
+
+    private async Task WhileThePageClockStandsAsync(TimeSpan thenRunFor, Func<Task> gesture)
+    {
+        var clock = this.core.Page.Clock;
+        if (!this.HasReplacedThePageClock)
+        {
+            await clock.InstallAsync();
+            this.HasReplacedThePageClock = true;
+        }
+
+        var now = await this.core.Page.EvaluateAsync<long>(OutlinePageScripts.PageClockNow);
+        await clock.PauseAtAsync(DateTimeOffset.FromUnixTimeMilliseconds(now + 1).UtcDateTime);
+        try
+        {
+            await gesture();
+            await clock.RunForAsync((long)thenRunFor.TotalMilliseconds);
+        }
+        finally
+        {
+            await clock.ResumeAsync();
         }
     }
 

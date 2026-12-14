@@ -224,7 +224,7 @@ public sealed class DraggingScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.Drag.ShouldShowLiftedAsync("Travel"));
 
         "When the user rests in the middle of 'Ideas'"
-            .x(async () => await phone.Drag.DragToMiddleOfAsync("Ideas"));
+            .x(async () => await phone.Drag.RestInTheMiddleOfAsync("Ideas"));
 
         "Then 'Ideas' opens and shows 'Draft'"
             .x(async () => await phone.ShouldShowAsync("- Ideas\n  - Draft\n- Reading\n- Travel\n" + Texts.InboxLine));
