@@ -77,7 +77,7 @@ a.item{color:var(--accent-text);text-decoration:none;border-bottom:1px dashed va
 <div class="frames" id="titles"></div>
 
 <h1>2 · Editing a title shows its markers</h1>
-<p class="lead">While a title is edited in its row, it is plain text with its markers, as typed; the title toolbar keeps D-200's slots, no formatting buttons. On a keyboard <span class="kbd">Ctrl+B</span>, <span class="kbd">Ctrl+I</span> and <span class="kbd">Ctrl+K</span> wrap the selected words in <code>**</code>, <code>*</code> or a link. <code>\##</code> keeps two <code>#</code> in the title instead of splitting (the open point of D-11, card 2 of the design note); the row then shows <code>##</code>.</p>
+<p class="lead">While a title is edited in its row, it is plain text with its markers, as typed; the title toolbar keeps D-200's slots, no formatting buttons. On a keyboard <span class="kbd">Ctrl+B</span>, <span class="kbd">Ctrl+I</span> and <span class="kbd">Ctrl+K</span> wrap the selected words in <code>**</code>, <code>*</code> or a link. <code>\##</code> keeps two <code>#</code> in the title instead of splitting (the open point of D-11, settled by decision 2 of the design note, 2026-12-14; a backslash escapes any marker); the row then shows <code>##</code>.</p>
 <div class="frames" id="titleEdit"></div>
 
 <h1>3 · Reading a note in Focus</h1>
@@ -93,11 +93,11 @@ a.item{color:var(--accent-text);text-decoration:none;border-bottom:1px dashed va
 <div class="frames" id="insert"></div>
 
 <h1>6 · A table while writing</h1>
-<p class="lead">Card 3 of the design note: with the cursor outside the table, it shows formatted; with the cursor inside, the table shows as its Markdown text in monospace, pipes faint, so columns stay readable on a phone. In right-to-left reading the table and the toolbar mirror (D-133).</p>
+<p class="lead">Decision 3 of the design note (owner, 2026-12-14, B): while writing, a table shows as its Markdown text lines, in monospace with faint pipes, wherever the cursor is; it is formatted only when reading. Formatting it while the cursor is outside follows later (queue item "Table look while writing a note"). In right-to-left reading the table and the toolbar mirror (D-133).</p>
 <div class="frames" id="table"></div>
 
 <h1>7 · Tablet and desktop</h1>
-<p class="lead">On wide screens the same toolbar sits above the note, only while writing (D-152), all groups visible, no ＋ Insert. Keys: <span class="kbd">Ctrl+B</span> bold, <span class="kbd">Ctrl+I</span> italic, <span class="kbd">Ctrl+K</span> link, <span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Y</span> or <span class="kbd">Ctrl+Shift+Z</span> (Cmd on macOS) text undo and redo inside the note (card 4 of the design note: or app Undo), <span class="kbd">Ctrl+Shift+V</span> paste as plain text (D-62, step 4); <span class="kbd">Escape</span> leaves the note as before. The toolbar is one tab stop; arrow keys move inside it (ADR-033).</p>
+<p class="lead">On wide screens the same toolbar sits above the note, only while writing (D-152), all groups visible, no ＋ Insert. Keys: <span class="kbd">Ctrl+B</span> bold, <span class="kbd">Ctrl+I</span> italic, <span class="kbd">Ctrl+K</span> link, <span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Y</span> or <span class="kbd">Ctrl+Shift+Z</span> (Cmd on macOS) text undo and redo inside the note (decision 4 of the design note; outside the note Ctrl+Z is the app's Undo), <span class="kbd">Ctrl+Shift+V</span> paste as plain text (D-62, step 4); <span class="kbd">Escape</span> leaves the note as before. The toolbar is one tab stop; arrow keys move inside it (ADR-033).</p>
 <div class="frames" id="wide"></div>
 
 <script>
@@ -134,11 +134,16 @@ const insertPop=`<div class="pop" role="menu"><div class="mi"><i>▦</i>Table</d
 document.getElementById("insert").innerHTML=ph("light",page(writeNote,noteTb({insert:true}))+insertPop,"＋ Insert open, light.")+ph("dark",page(writeNote,noteTb({insert:true}))+insertPop,"The same in dark.");
 
 const tableOut=`<div class="note"><p>Two ways to review:</p><table><tr><th>When</th><th>How</th></tr><tr><td>Same day</td><td>Own words</td></tr><tr><td>A week later</td><td>Out loud</td></tr></table><p class="cur">Pick one.<span class="caret"></span></p></div>`;
+const tableRead=`<div class="note"><p>Two ways to review:</p><table><tr><th>When</th><th>How</th></tr><tr><td>Same day</td><td>Own words</td></tr><tr><td>A week later</td><td>Out loud</td></tr></table><p>Pick one.</p></div>`;
+const tableOutText=`<div class="note"><p>Two ways to review:</p><div class="src"><span class="mk">| </span>When        <span class="mk">| </span>How       <span class="mk">|</span>
+<span class="mk">| ----------- | --------- |</span>
+<span class="mk">| </span>Same day    <span class="mk">| </span>Own words <span class="mk">|</span>
+<span class="mk">| </span>A week later<span class="mk">| </span>Out loud  <span class="mk">|</span></div><p class="cur">Pick one.<span class="caret"></span></p></div>`;
 const tableIn=`<div class="note"><p>Two ways to review:</p><div class="src cur"><span class="mk">| </span>When        <span class="mk">| </span>How       <span class="mk">|</span>
 <span class="mk">| ----------- | --------- |</span>
 <span class="mk">| </span>Same day    <span class="mk">| </span>Own words<span class="caret"></span> <span class="mk">|</span>
 <span class="mk">| </span>A week later<span class="mk">| </span>Out loud  <span class="mk">|</span></div><p>Pick one.</p></div>`;
-document.getElementById("table").innerHTML=ph("light",page(tableOut,noteTb()),"Cursor below the table: formatted.")+ph("light",page(tableIn,noteTb()),"Cursor inside: the table's text.")+ph("dark",page(tableIn,noteTb()),"The same in dark.");
+document.getElementById("table").innerHTML=ph("light",page(tableOutText,noteTb()),"Writing, cursor below the table: still its text lines.")+ph("light",page(tableIn,noteTb()),"Writing, cursor inside: the same text lines.")+ph("light",page(tableRead),"Reading: formatted.")+ph("dark",page(tableIn,noteTb()),"Writing, dark.");
 
 const widePage=theme=>topBar+noteTb({above:true,bold:true})+`<div class="pg"><div><p class="head">Why we forget what we read</p>`+writeNote.replace('<li class="cur"><span class="mk">- </span>Once more a <span class="mk">**</span><b>week</b><span class="mk">**</span> later<span class="caret"></span></li>','<li class="cur"><span class="mk">- </span>Once more a <span class="mk">**</span><b>we<span class="caret"></span>ek</b><span class="mk">**</span> later</li>')+`</div></div>`;
 document.getElementById("wide").innerHTML=ph("light",widePage(),"Tablet, light: toolbar above the note while writing.",true)+ph("dark",widePage(),"Tablet, dark.",true);

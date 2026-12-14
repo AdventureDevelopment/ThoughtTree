@@ -28,17 +28,22 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Dragging: sort mode** · `task` (owner, 2026-12-13: step 2 of "Dragging", whose normal mode was built with
   `docs/design/2026-12-13-dragging.md`; D-88): the sort mode of D-88, with its band, checkboxes, grips and action bar;
   a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree".
-- **Markdown: owner cards of the design note** · `decision` · blocks: "Markdown in titles and reading" (owner, 2026-12-14):
-  cards 1 to 4 of `docs/design/2026-12-14-markdown.md` (the note editor, the `\##` escape in titles, a table while
-  writing, the sketch `markdown-titles-and-notes.html`), after the design reviewer's check (ADR-097).
+- **Markdown: the sketch** · `decision` · blocks: "Markdown in titles and reading" (owner, 2026-12-14): decision 4b of
+  `docs/design/2026-12-14-markdown.md`, the sketch `markdown-titles-and-notes.html` (ADR-064); the owner looks at the
+  published sketch first. Decisions 1 to 4 are recorded in the note.
 - **Markdown in titles and reading** · `task` (owner, 2026-12-14, step 2 of the plan in `docs/design/2026-12-14-markdown.md`;
   D-70, D-74): inline Markdown in titles, shown formatted outside editing; notes shown formatted when reading; links
   followed under ADR-052. Release 1 core.
 - **The note editor** · `task` (owner, 2026-12-14, step 3 of the same note; D-61, D-152, D-200): the note written in the
-  editor of card 1, formatted as you type, with D-152's toolbar and keys; a check on the owner's Android phone with
-  Firefox on the preview. Release 1 core.
+  editor of decision 1 (CodeMirror 6 with its static style sheet and the checks of
+  `docs/spikes/2026-12-14-codemirror-csp-firefox.md`), formatted as you type, with D-152's toolbar and the keys of
+  decision 4; tables as text lines while writing (decision 3). Before it is built, a go/no-go check on the owner's
+  Fairphone 5 (Firefox and Chrome for Android, TalkBack). Release 1 core.
 - **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of the same note; D-61, D-62, ADR-052): pasted HTML becomes
   Markdown, "Paste as plain text" and Ctrl+Shift+V. Release 1 core.
+- **Table look while writing a note** · `task` (owner, 2026-12-14; card 3 of `docs/design/2026-12-14-markdown.md`, option A):
+  a table formatted while the cursor is outside it, its Markdown text while inside (sketch frame 6 of
+  `markdown-titles-and-notes.html` shows the text lines of decision 3 B).
 - **Emoji picker in titles and notes** · `task` (owner, 2026-12-14: typed emojis are enough for now): after the Markdown
   steps.
 - **Sketch the path from capture to details** · `task` (owner, 2026-12-07; card E of the feature-list review): before
@@ -72,7 +77,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **The full editing toolbar on small phones** · `decision` · blocks: "Undo", "Notes: `##` moves the rest into the note" (owner, 2026-12-06; D-200): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
-- **The `\##` escape in titles** · `decision` · blocks: "Undo" (owner, 2026-12-07): the open point of D-11's decision of 2026-12-07, with Undo or Markdown in titles; put to the owner as card 2 of `docs/design/2026-12-14-markdown.md`.
 - **Undo** · `task` (card D of the feature-list review, F4; ADR-059, ADR-067; D-200): quick undo, the ↩ slot and
   Ctrl+Z, before slice 2. With it, the message after a drop gets Undo (D-89; `docs/design/2026-12-13-dragging.md`).
 - **New lessons in an existing tutorial** · `decision` · blocks: "The tutorial through the import format" (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
@@ -119,7 +123,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   D-78, D-85, D-114, D-121 and D-132 in `docs/ux-concept.md` still name "Open", the detail view, the detail page or its strip that D-151 replaced; bring their wording in line with D-151 (owner review, ADR-035).
 - **Notes: `##` moves the rest into the note** · `task` (owner, 2026-12-07; D-11, D-78, D-200): the split when editing the
   title ends, appended on a new line to an existing note, with the confirmation of D-78 (its "Open" button: see
-  "Wording after D-151"); the `##` slot of the editing toolbar and of the capture sheet's toolbar (D-75). The confirmation is a message with a button, the first after the capture message (D-203): a sketch first
+  "Wording after D-151"); the `##` slot of the editing toolbar and of the capture sheet's toolbar (D-75); `\##` keeps `##` in the title (decision 2 of `docs/design/2026-12-14-markdown.md`, owner, 2026-12-14). The confirmation is a message with a button, the first after the capture message (D-203): a sketch first
   (ADR-064, D-99, D-160), after "Sketch the path from capture to details". Needs "The full editing toolbar on small phones" decided before `##` fills its slot. With it, lesson 3 shows its approved `##` line (D-197).
 - **Focus: `##` in the note** · `task` (found building "Notes: Focus with its note", 2026-12-07; owner, 2026-12-09;
   D-155; F5 of the feature-list review): the hint "↵ new thought inside" while a `## ` line is typed, the message with
