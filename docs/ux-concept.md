@@ -157,7 +157,7 @@ All text and accent pairs above meet WCAG AA contrast; the contrast unit test (a
 
 How the owner's UX intent reaches the agents, and how the owner checks the result (decision D-46):
 
-- Before: for a new screen or a visibly new part of one, the agent first makes an HTML sketch (as in this concept: variants side by side, real wording, Paper theme); the owner chooses or corrects it; then the agent writes its design note and has it checked by the design reviewer (ADR-097, owner 2026-12-10); only then the agent writes the UI specification and the code
+- Before: for a new screen or a visibly new part of one, the agent first makes an HTML sketch (as in this concept: variants side by side, real wording, Paper theme; built from the running app as AGENTS.md section 4, "When you draw a sketch", says); the owner chooses or corrects it; then the agent writes its design note and has it checked by the design reviewer (ADR-097, owner 2026-12-10); only then the agent writes the UI specification and the code
 - The owner does not approve UI specifications separately beforehand; changes to specifications are reviewed anyway in the pull request, because `tests/specify/**` is a protected path (architecture section 2)
 - After: the pull request shows screenshots generated from the UI specifications, for phone and tablet, light and dark, as the link to `/screenshots/index.html` on its preview (ADR-094, owner 2026-12-06); where a preview has no such page, the preview link stands in for them (ADR-093, owner 2026-12-05)
 - After: the owner tries the feature in the test environment on their own devices, through a link in the pull request
