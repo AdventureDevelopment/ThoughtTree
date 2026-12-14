@@ -1,0 +1,30 @@
+@foreach (var block in this.Blocks)
+{
+    @switch (block.Element)
+    {
+        case BlockElement.Paragraph:
+            <p dir="auto"><FormattedInline Parts="block.Line" /></p>
+            break;
+        case BlockElement.Heading:
+            <HeadingElement Level="block.Level"><FormattedInline Parts="block.Line" /></HeadingElement>
+            break;
+        case BlockElement.BulletList:
+            <ul><FormattedNote Blocks="block.Blocks" /></ul>
+            break;
+        case BlockElement.NumberedList:
+            <ol><FormattedNote Blocks="block.Blocks" /></ol>
+            break;
+        case BlockElement.ListItem:
+            <li dir="auto"><FormattedNote Blocks="block.Blocks" /></li>
+            break;
+        case BlockElement.Quote:
+            <blockquote><FormattedNote Blocks="block.Blocks" /></blockquote>
+            break;
+        case BlockElement.Table:
+            <FormattedTable Rows="block.Rows" />
+            break;
+        case BlockElement.Divider:
+            <hr />
+            break;
+    }
+}

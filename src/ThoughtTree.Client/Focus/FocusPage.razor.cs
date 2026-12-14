@@ -13,6 +13,7 @@ public sealed partial class FocusPage : IAsyncDisposable
     private ElementReference backButton;
     private ElementReference titleInput;
     private ElementReference noteInput;
+    private ElementReference noteReader;
     private ElementReference turnButton;
 
     [Parameter]
@@ -76,7 +77,7 @@ public sealed partial class FocusPage : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        await this.Editor.ShowAsync(new NoteEditorPlace(this.noteInput, this.EditorTexts), this.View.Key, () => this.View.Note);
+        await this.Editor.ShowAsync(new NoteEditorPlace(this.noteInput, this.noteReader, this.View.Key, this.EditorTexts), () => this.View.Note);
         switch (this.KeyboardHolder())
         {
             case { } holder:
@@ -112,7 +113,7 @@ public sealed partial class FocusPage : IAsyncDisposable
 
     private Task OnNoteCommand(NoteCommandEventArgs command) => this.ApplyFormat(command.Command);
 
-    private Task ApplyFormat(FormattingCommand command) => this.Formatting.ApplyAsync(command);
+    private Task ApplyFormat(FormattingCommand command) => this.Formatting.ApplyAsync(command, this.View.Note);
 
     private async Task OnTitleTyped(ChangeEventArgs typed)
     {

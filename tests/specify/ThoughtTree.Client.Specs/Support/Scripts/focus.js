@@ -81,3 +81,7 @@ async function readAndWrittenStructure({ reader, note }) {
     [...testElement(reader).children].forEach(visit);
     return { read, written: editor.structureOf(testElement(note)) };
 }
+
+function activateLikeAScreenReader(element) {
+    element.click();
+}

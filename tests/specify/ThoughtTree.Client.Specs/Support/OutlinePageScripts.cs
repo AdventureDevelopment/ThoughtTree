@@ -56,6 +56,8 @@ internal static class OutlinePageScripts
 
     public static string NoteText { get; } = Call(nameof(NoteText));
 
+    public static string ActivateLikeAScreenReader { get; } = Call(nameof(ActivateLikeAScreenReader));
+
     public static string WrittenLines { get; } = Call(nameof(WrittenLines));
 
     public static string ToolbarPlacement { get; } = Call(nameof(ToolbarPlacement));

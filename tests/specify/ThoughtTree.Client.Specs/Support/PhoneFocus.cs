@@ -14,6 +14,8 @@ public sealed class PhoneFocus
 
     private const string AriaPressed = "aria-pressed";
 
+    private const string AriaHidden = "aria-hidden";
+
     private readonly PageCore core;
 
     internal PhoneFocus(PageCore core) => this.core = core;
@@ -147,6 +149,15 @@ public sealed class PhoneFocus
 
     public async Task TapTheReadNoteAtItsStartAsync() =>
         await this.core.TapThenWaitForNextFrameAsync(this.core.Page.GetByTestId(TestIds.NoteReader), new LocatorTapOptions { Position = new Position { X = 1, Y = 4 }, Force = true });
+
+    public async Task ActivateTheReadNoteAsAScreenReaderAsync()
+    {
+        await this.core.Page.GetByTestId(TestIds.NoteReader).EvaluateAsync(OutlinePageScripts.ActivateLikeAScreenReader);
+        await this.core.WaitForNextFrameAsync();
+    }
+
+    public async Task ShouldShowTheEditorToScreenReadersAsync() =>
+        await Assertions.Expect(this.core.Page.GetByTestId(TestIds.Note)).Not.ToHaveAttributeAsync(AriaHidden, Aria.True);
 
     public async Task ShouldShowTheWrittenLinesAsync(params string[] lines) =>
         (await this.core.LookUntilAsync(this.WrittenLinesAsync, lines)).ShouldBe(lines);
