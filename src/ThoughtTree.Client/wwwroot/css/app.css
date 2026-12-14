@@ -638,6 +638,7 @@ button {
 
 .note-field > .note-reader,
 .note-field > .note-editor {
+    position: relative;
     grid-area: 1 / 1;
     min-inline-size: 0;
 }
@@ -658,6 +659,7 @@ button {
 }
 
 .note-reader {
+    z-index: 1;
     pointer-events: none;
 }
 

@@ -135,7 +135,7 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.PressAsync("Control+z");
-                await phone.PressAsync("Control+Shift+z");
+                await phone.PressAsync("Control+Shift+KeyZ");
             });
 
         "Then the markers are back again and the item 'Ideas' is still there"

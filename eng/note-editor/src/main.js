@@ -13,6 +13,9 @@ const blurred = "Blurred";
 const pasteEvent = "input.paste";
 const shownEvent = "set.shown";
 const linkSelector = "a";
+const fieldSelector = "[data-note-field]";
+const writingAttribute = "data-writing";
+const hiddenAttribute = "aria-hidden";
 const views = new WeakMap();
 
 function report(host, type, detail) {
@@ -24,7 +27,13 @@ function kindOf(update) {
   return update.transactions.some((transaction) => transaction.isUserEvent(pasteEvent)) ? pasted : typed;
 }
 
-function startWritingAtTheEnd(view) {
+function showWriting(host) {
+  host.closest(fieldSelector)?.setAttribute(writingAttribute, "true");
+  host.removeAttribute(hiddenAttribute);
+}
+
+function startWritingAtTheEnd(host, view) {
+  showWriting(host);
   view.dispatch({ selection: EditorSelection.cursor(view.state.doc.length), scrollIntoView: true });
   view.focus();
 }
@@ -47,9 +56,10 @@ export function mount(host, reader, text, texts) {
     },
     (command) => report(host, commandEvent, { command }));
   views.set(host, view);
-  host.addEventListener("focus", () => startWritingAtTheEnd(view));
+  host.addEventListener("focus", () => startWritingAtTheEnd(host, view));
+  host.addEventListener("focusin", () => showWriting(host));
   reader.addEventListener("click", (event) => {
-    if (!event.target.closest(linkSelector)) { startWritingAtTheEnd(view); }
+    if (!event.target.closest(linkSelector)) { startWritingAtTheEnd(host, view); }
   });
   watchKeyboard(host, view);
 }

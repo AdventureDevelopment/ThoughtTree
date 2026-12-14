@@ -75,12 +75,28 @@ public sealed class BrowserFixture : IAsyncLifetime
         return new LentPage(page, PageStart.Blank);
     }
 
+    public const string DesktopBrowserSuffix = ", desktop browser";
+
+    private const string DesktopBrowser = "Desktop Chrome";
+
     private async Task<IPage> NewPageAsync(PageSetup setup)
     {
-        var options = new BrowserNewContextOptions(this.playwright!.Devices[setup.Device]) { Locale = setup.Locale, ColorScheme = setup.ColorScheme };
+        var options = new BrowserNewContextOptions(this.DeviceOptions(setup.Device)) { Locale = setup.Locale, ColorScheme = setup.ColorScheme };
         var context = await this.browser!.NewContextAsync(options);
         await context.AddInitScriptAsync(setup.InitScript);
         return await context.NewPageAsync();
+    }
+
+    private BrowserNewContextOptions DeviceOptions(string device)
+    {
+        if (!device.EndsWith(DesktopBrowserSuffix, StringComparison.Ordinal))
+        {
+            return this.playwright!.Devices[device];
+        }
+
+        var options = this.playwright!.Devices[device[..^DesktopBrowserSuffix.Length]];
+        options.UserAgent = this.playwright.Devices[DesktopBrowser].UserAgent;
+        return options;
     }
 
     private sealed record SharedPage(PageSetup Setup, IPage Page)

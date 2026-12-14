@@ -84,10 +84,10 @@ public sealed class ReadingTheNoteScreenSpecs(BrowserFixture browser)
     {
         Phone phone = default!;
 
-        "Given the app open on a phone with Focus on 'Ideas' whose note says 'First thoughts' and is read"
+        "Given the app open on a tablet with a hardware keyboard with Focus on 'Ideas' whose note says 'First thoughts' and is read"
             .x(async () =>
             {
-                phone = await Phone.OpenAsync(browser);
+                phone = await Phone.OpenTabletWithAHardwareKeyboardAsync(browser);
                 await phone.WriteAsync("Ideas");
                 await phone.Focus.FocusOnAsync("Ideas");
                 await phone.TypeAsync("First thoughts");
@@ -188,10 +188,10 @@ public sealed class ReadingTheNoteScreenSpecs(BrowserFixture browser)
     {
         Phone phone = default!;
 
-        "Given the app open on a phone with Focus on 'Ideas' whose note says 'First' and is read, with the keyboard on the title"
+        "Given the app open on a tablet with a hardware keyboard with Focus on 'Ideas' whose note says 'First' and is read, with the keyboard on the title"
             .x(async () =>
             {
-                phone = await Phone.OpenAsync(browser);
+                phone = await Phone.OpenTabletWithAHardwareKeyboardAsync(browser);
                 await phone.WriteAsync("Ideas");
                 await phone.Focus.FocusOnAsync("Ideas");
                 await phone.TypeAsync("First");
@@ -220,10 +220,10 @@ public sealed class ReadingTheNoteScreenSpecs(BrowserFixture browser)
     {
         Phone phone = default!;
 
-        "Given the app open on a phone with Focus on 'Ideas' whose note says 'First' and is read"
+        "Given the app open on a tablet with a hardware keyboard with Focus on 'Ideas' whose note says 'First' and is read"
             .x(async () =>
             {
-                phone = await Phone.OpenAsync(browser);
+                phone = await Phone.OpenTabletWithAHardwareKeyboardAsync(browser);
                 await phone.WriteAsync("Ideas");
                 await phone.Focus.FocusOnAsync("Ideas");
                 await phone.TypeAsync("First");

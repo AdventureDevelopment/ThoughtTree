@@ -70,6 +70,9 @@ public sealed class Phone
     public static async Task<Phone> OpenTabletAsync(BrowserFixture browser, string locale = Locales.English) =>
         await OpenOnAsync(browser, Devices.TabletInLandscape, locale);
 
+    public static async Task<Phone> OpenTabletWithAHardwareKeyboardAsync(BrowserFixture browser) =>
+        await OpenOnAsync(browser, Devices.TabletWithAHardwareKeyboard, Locales.English);
+
     public static async Task<Phone> OpenOnAsync(BrowserFixture browser, string device, string locale) =>
         await OpenOnAsync(browser, device, locale, PageSettings.Default);
 

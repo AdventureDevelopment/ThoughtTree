@@ -69,6 +69,8 @@ public sealed partial class FocusPage : IAsyncDisposable
         await this.Editor.UnmountAsync();
     }
 
+    private bool WritesTheNote => this.View is { Paste: PasteQuestion.NotAsked, Writing: Writing.Note };
+
     private bool AsksAboutPaste => this.View.Paste is PasteQuestion.Asked;
 
     private string PasteQuestionTitle => this.Texts[OutlineTexts.HeadingsInPaste, this.View.HeadingsInPaste.Value];
@@ -80,6 +82,9 @@ public sealed partial class FocusPage : IAsyncDisposable
         await this.Editor.ShowAsync(new NoteEditorPlace(this.noteInput, this.noteReader, this.View.Key, this.EditorTexts), () => this.View.Note);
         switch (this.KeyboardHolder())
         {
+            case { } editor when this.WritesTheNote:
+                await this.Keyboard.KeepInsideAsync(editor);
+                break;
             case { } holder:
                 await this.Keyboard.KeepOnAsync(holder);
                 break;
