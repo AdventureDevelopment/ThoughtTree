@@ -273,4 +273,50 @@ public sealed class DraggingScreenSpecs(BrowserFixture browser)
         "Then the first thought stays first"
             .x(async () => await phone.ShouldShowFirstItemAsync(Texts.TutorialFirstLine));
     }
+
+    [Scenario]
+    public void D_88_D_89_After_a_reload_the_first_hold_drags_a_row_down()
+    {
+        Phone phone = default!;
+
+        "Given the app freshly reloaded on a phone with the German tutorial"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser, Locales.German);
+                await phone.ReloadAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user holds the thought that can grow into structure"
+            .x(async () => await phone.Drag.HoldAsync(TutorialTitles.GermanGrowsIntoStructure));
+
+        "And drags it down in steps to the bottom of the thought four rows below"
+            .x(async () => await phone.Drag.DragInStepsToBottomOfAsync(TutorialTitles.GermanTapAgainToChange));
+
+        "And lets go"
+            .x(async () => await phone.Drag.LetGoAsync());
+
+        "Then the thought stands after it, inside the thought about selecting"
+            .x(async () => await phone.ShouldShowUnderAsync(TutorialTitles.GermanTapToSelect, TutorialTitles.GermanGrowsIntoStructure));
+    }
+
+    [Scenario]
+    public void D_88_After_a_reload_the_browser_waits_for_the_outline_before_it_takes_a_finger()
+    {
+        Phone phone = default!;
+
+        "Given the app freshly reloaded on a phone with the German tutorial"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser, Locales.German);
+                await phone.ReloadAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then before the first touch the outline can keep a moving finger from the browser"
+            .x(async () => await phone.Drag.OutlineShouldBeAbleToKeepTheFingerAsync());
+
+        "And pulling the page down does not refresh it"
+            .x(async () => await phone.Drag.PageShouldNotPullToRefreshAsync());
+    }
 }

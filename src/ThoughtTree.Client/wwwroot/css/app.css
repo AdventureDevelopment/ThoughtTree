@@ -46,6 +46,7 @@
 html,
 body {
     margin: 0;
+    overscroll-behavior-y: none;
     background: var(--surface);
     color: var(--text);
     font: var(--text-size) / var(--line-height) var(--font);

@@ -8,6 +8,7 @@ const clickAfterDropTime = 400;
 const reportEvent = 'dragreport';
 const clickEvent = 'click';
 const pressEvent = 'pointerdown';
+const fingerMoveEvent = 'touchmove';
 const mousePointer = 'mouse';
 const scrollProperty = 'overflow-y';
 const scrollLock = 'hidden';
@@ -27,12 +28,14 @@ const reports = {
 };
 
 export function attach(outline, lifting) {
+    let gesture = null;
     outline.addEventListener(pressEvent, start => {
         const row = start.target.closest(rowSelector);
         if (start.isPrimary && start.button === 0 && row && outline.contains(row) && !start.target.closest(ignoredTargets)) {
-            new Gesture(outline, lifting, row, start);
+            gesture = new Gesture(outline, lifting, row, start);
         }
     });
+    outline.addEventListener(fingerMoveEvent, event => gesture?.holdStill(event), listening);
 }
 
 class Gesture {
@@ -55,7 +58,6 @@ class Gesture {
             pointermove: event => this.ofThisPointer(event) && this.move(event),
             pointerup: event => this.ofThisPointer(event) && this.release(),
             pointercancel: event => this.ofThisPointer(event) && this.end(reports.cancel),
-            touchmove: event => this.holdStill(event),
             contextmenu: event => this.leaveTheLongPressToTheBrowser(event),
             keydown: event => this.press(event),
         };
