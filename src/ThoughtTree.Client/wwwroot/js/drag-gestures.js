@@ -4,7 +4,6 @@ const restTime = 600;
 const vibrationTime = 15;
 const edgeSize = 48;
 const edgeStep = 6;
-const framesUntilLifted = 10;
 const clickAfterDropTime = 400;
 const reportEvent = 'dragreport';
 const clickEvent = 'click';
@@ -14,11 +13,10 @@ const scrollProperty = 'overflow-y';
 const scrollLock = 'hidden';
 const rowSelector = '[data-key]';
 const ignoredTargets = 'button, textarea, input';
-const liftedClass = 'lifted';
 const ghostClass = 'drag-ghost';
 const listening = { capture: true, passive: false };
+const liftMethod = 'Lift';
 const reports = {
-    lift: 'Lift',
     top: 'HoverTop',
     middle: 'HoverMiddle',
     bottom: 'HoverBottom',
@@ -28,18 +26,19 @@ const reports = {
     cancel: 'Cancel',
 };
 
-export function attach(outline) {
+export function attach(outline, lifting) {
     outline.addEventListener(pressEvent, start => {
         const row = start.target.closest(rowSelector);
         if (start.isPrimary && start.button === 0 && row && outline.contains(row) && !start.target.closest(ignoredTargets)) {
-            new Gesture(outline, row, start);
+            new Gesture(outline, lifting, row, start);
         }
     });
 }
 
 class Gesture {
-    constructor(outline, row, start) {
+    constructor(outline, lifting, row, start) {
         this.outline = outline;
+        this.lifting = lifting;
         this.key = row.dataset.key;
         this.pointer = start.pointerId;
         this.byTouch = start.pointerType !== mousePointer;
@@ -51,6 +50,7 @@ class Gesture {
         this.ghost = null;
         this.restTimer = 0;
         this.scrolling = 0;
+        this.stopped = false;
         this.listeners = {
             pointermove: event => this.ofThisPointer(event) && this.move(event),
             pointerup: event => this.ofThisPointer(event) && this.release(),
@@ -74,12 +74,16 @@ class Gesture {
     }
 
     async lift() {
-        this.report(reports.lift, this.key);
-        const row = await liftedRow(this.outline, this.key);
-        if (!row) {
+        const lifted = await this.lifting.invokeMethodAsync(liftMethod, this.key);
+        if (!lifted) {
             this.stop();
             return;
         }
+        if (this.stopped) {
+            this.report(reports.cancel);
+            return;
+        }
+        const row = this.outline.querySelector(`[data-key="${CSS.escape(this.key)}"]`);
         navigator.vibrate?.(vibrationTime);
         this.offsetY = this.startY - row.getBoundingClientRect().top;
         this.ghost = ghostOf(row);
@@ -147,6 +151,7 @@ class Gesture {
     }
 
     stop() {
+        this.stopped = true;
         clearTimeout(this.holdTimer);
         clearTimeout(this.restTimer);
         cancelAnimationFrame(this.scrolling);
@@ -193,17 +198,6 @@ class Gesture {
     report(report, key) {
         this.outline.dispatchEvent(new CustomEvent(reportEvent, { bubbles: true, detail: { report, key: key ?? '' } }));
     }
-}
-
-async function liftedRow(outline, key) {
-    for (let frame = 0; frame < framesUntilLifted; frame++) {
-        const row = outline.querySelector(`[data-key="${CSS.escape(key)}"]`);
-        if (row?.classList.contains(liftedClass)) {
-            return row;
-        }
-        await new Promise(requestAnimationFrame);
-    }
-    return null;
 }
 
 function thirdOf(row, y) {

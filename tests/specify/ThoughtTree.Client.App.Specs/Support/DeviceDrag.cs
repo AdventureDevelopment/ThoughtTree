@@ -10,11 +10,13 @@ public sealed partial class Device
 
     public bool ShowsNoLandingPlace => !AllNodes(this.screen.Nodes).Any(node => LandingMarks.Contains(node.State));
 
+    public LiftOutcome? LiftAnswer { get; private set; }
+
     public NodeState StateOf(string title) => this.NodeTitled(title).State;
 
     public Device Lift(string title)
     {
-        this.screen.Lift(this.NodeTitled(title).Key);
+        this.LiftAnswer = this.screen.Lift(this.NodeTitled(title).Key);
         return this;
     }
 
