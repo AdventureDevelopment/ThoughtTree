@@ -54,6 +54,20 @@ internal static class OutlinePageScripts
 
     public static string HoldsFocus { get; } = Call(nameof(HoldsFocus));
 
+    public static string NoteText { get; } = Call(nameof(NoteText));
+
+    public static string WrittenLines { get; } = Call(nameof(WrittenLines));
+
+    public static string ToolbarPlacement { get; } = Call(nameof(ToolbarPlacement));
+
+    public static string ReadNoteStructure { get; } = Call(nameof(ReadNoteStructure));
+
+    public static string RecordPolicyViolations { get; } = Call(nameof(RecordPolicyViolations));
+
+    public static string PageStyles { get; } = Call(nameof(PageStyles));
+
+    public static string ReadAndWrittenStructure { get; } = Call(nameof(ReadAndWrittenStructure));
+
     public static string MoreMenuLook { get; } = Call(nameof(MoreMenuLook));
 
     public static string MoreButtonLook { get; } = Call(nameof(MoreButtonLook));

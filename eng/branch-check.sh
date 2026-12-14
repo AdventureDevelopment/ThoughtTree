@@ -8,6 +8,7 @@ export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 
 dotnet restore ThoughtTree.slnx --locked-mode
 dotnet build ThoughtTree.slnx --no-restore --configuration Release -warnaserror
+eng/check-bundles.sh
 if [ -z "${PLAYWRIGHT_BROWSERS_PATH:-}" ]; then
   eng/install-browsers.sh
 fi

@@ -4,3 +4,6 @@
 # Format: the member as PrimitiveRules names it, then "#" and the reason. Changes need the owner's review (CODEOWNERS).
 
 ThoughtTree.Client.App.Outline.TutorialTree.Parse(outline)  # the tutorial's resource text, one line per item; parsed once into items
+ThoughtTree.Client.App.Formatting.InlineText.Text  # the characters of a run of note text as the reader shows them; formats and links are its own cases
+ThoughtTree.Client.App.Formatting.LinkTarget.Href(focusAddress)  # the browser address of the Focus page, built by the UI from the item's key
+ThoughtTree.Client.App.Formatting.LinkTarget.Href:result  # the address the browser opens; a link's target is already parsed into its own type

@@ -7,6 +7,8 @@ public interface IBrowserPage
 {
     public Task FocusWithoutRingAsync(ElementReference element);
 
+    public Task FocusUnlessInsideAsync(ElementReference element);
+
     public Task<ScrollOffset> ScrollOffsetOfAsync(ElementReference element);
 
     public Task ScrollToAsync(ElementReference element, ScrollOffset offset);

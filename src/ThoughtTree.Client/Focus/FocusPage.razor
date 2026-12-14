@@ -1,3 +1,4 @@
+@using ThoughtTree.Client.App.Focus
 <div class="focus-screen" @onkeydown="this.OnPageKey">
     <header class="top-bar focus-top-bar">
         <button type="button" class="back-button" data-testid="@TestIds.Back" aria-label="@this.Texts[OutlineTexts.Back]" @ref="this.backButton" @onclick="this.OnBack">
@@ -6,18 +7,26 @@
         <span class="tree-name" dir="auto">@this.Screen.TreeName.Text</span>
     </header>
     <main class="focus-page" data-testid="@TestIds.FocusPage">
-        <div class="focus-content">
+        <div class="focus-content" data-testid="@TestIds.FocusContent">
             <div class="growing-field focus-title-field" data-draft="@this.View.Title.Text" @key="this.View.TitleRevision">
                 <textarea class="growing-input focus-title-input" rows="1" data-testid="@TestIds.FocusTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
                           placeholder="@this.Texts[OutlineTexts.Untitled]" value="@this.View.Title.Text" @ref="this.titleInput"
                           @onfocus="this.StartWritingTitle" @oninput="this.OnTitleTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation
                           @onblur="this.LeaveTitle"></textarea>
             </div>
-            <div class="growing-field note-field" data-draft="@this.View.Note.Text">
-                <textarea class="growing-input note-input" data-testid="@TestIds.Note" dir="auto" aria-label="@this.Texts[OutlineTexts.Note]"
-                          placeholder="@this.Texts[OutlineTexts.WriteANote]" value="@this.View.Note.Text" @ref="this.noteInput"
-                          @onfocus="this.StartWritingNote" @oninput="this.OnNoteTyped" @onpaste="this.OnPaste" @onkeydown="this.OnNoteKey" @onkeydown:stopPropagation
-                          @onblur="this.LeaveNote"></textarea>
+            <div class="note-field" data-note-field data-writing="@this.WritingNoteMark">
+                <div class="note-editor" data-testid="@TestIds.Note" tabindex="-1" aria-hidden="@this.EditorHidden" @ref="this.noteInput"
+                     @onnoteedit="this.OnNoteEdited" @onnotecommand="this.OnNoteCommand" @onkeydown="this.OnNoteKey" @onkeydown:stopPropagation></div>
+                <div class="note-reader formatted-note" data-testid="@TestIds.NoteReader" dir="auto">
+                    @if (this.HasNote)
+                    {
+                        <FormattedNote Blocks="this.View.FormattedNote" />
+                    }
+                    else
+                    {
+                        <p class="note-placeholder">@this.Texts[OutlineTexts.WriteANote]</p>
+                    }
+                </div>
             </div>
         </div>
         <ul class="outline branch" role="tree" data-testid="@TestIds.Branch" aria-label="@this.View.Title.Text">
@@ -28,14 +37,21 @@
         </ul>
     </main>
 </div>
-@if (this.IsWriting)
+@switch (this.View.Writing)
 {
-    <div class="editing-toolbar" role="toolbar" data-testid="@TestIds.NoteToolbar" aria-label="@this.Texts[OutlineTexts.NoteToolbar]">
-        <ReservedSlot For="ReservedFor.TextUndo" />
-        <ReservedSlot For="ReservedFor.TextRedo" />
-        <FreeSlot />
-        <ToolButton Text="@OutlineTexts.Done" Icon="BarIconShape.Done" OnClick="this.EndWriting" />
-    </div>
+    case Writing.Note:
+        <NoteToolbar Formats="this.Formatting.Formats" OnApply="this.ApplyFormat" OnToggleSecondRow="this.Formatting.ToggleSecondRow" OnDone="this.EndWriting" />
+        break;
+    case Writing.Title:
+        <div class="editing-toolbar" role="toolbar" data-testid="@TestIds.NoteToolbar" aria-label="@this.Texts[OutlineTexts.NoteToolbar]">
+            <ReservedSlot For="ReservedFor.TextUndo" />
+            <ReservedSlot For="ReservedFor.TextRedo" />
+            <FreeSlot />
+            <ToolButton Text="@OutlineTexts.Done" Icon="BarIconShape.Done" OnClick="this.EndWriting" />
+        </div>
+        break;
+    case Writing.Nothing:
+        break;
 }
 @if (this.AsksAboutPaste)
 {

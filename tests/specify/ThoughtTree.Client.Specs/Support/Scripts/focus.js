@@ -3,3 +3,81 @@ function startsOfFocus({ title, note, branch, mark }) {
     const firstMarkInBranch = document.querySelector(`${byTestId(branch)} ${byTestId(mark)}`).getBoundingClientRect();
     return { titleStart: textStart(title), noteStart: textStart(note), branchMarkStart: firstMarkInBranch.left };
 }
+
+async function noteText({ note }) {
+    const editor = await import('./js/note-editor.js');
+    return editor.textOf(testElement(note));
+}
+
+function writtenLines({ note }) {
+    return [...testElement(note).querySelectorAll('.cm-line')].map(line => line.textContent);
+}
+
+function toolbarPlacement({ toolbar, column }) {
+    const bar = testElement(toolbar).getBoundingClientRect();
+    const content = testElement(column).getBoundingClientRect();
+    const tops = new Set([...testElement(toolbar).querySelectorAll('button')]
+        .filter(button => button.getClientRects().length > 0)
+        .map(button => Math.round(button.getBoundingClientRect().top)));
+    return {
+        rowsOfButtons: tops.size,
+        toolbarWidth: bar.width,
+        columnWidth: content.width,
+        toolbarCentre: bar.left + bar.width / 2,
+        columnCentre: content.left + content.width / 2,
+    };
+}
+
+function readNoteStructure({ reader }) {
+    const read = [];
+    const visit = element => {
+        if (/^H[1-6]$/.test(element.tagName)) {
+            read.push(`heading ${element.tagName[1]}: ${element.textContent}`);
+        } else if (element.tagName === 'UL' || element.tagName === 'OL') {
+            read.push(`list of ${[...element.children].filter(child => child.tagName === 'LI').length}`);
+        } else if (element.tagName === 'A') {
+            read.push(`link: ${element.textContent}`);
+        }
+        [...element.children].forEach(visit);
+    };
+    [...testElement(reader).children].forEach(visit);
+    return read;
+}
+
+function recordPolicyViolations() {
+    window.policyViolations = [];
+    document.addEventListener('securitypolicyviolation', event => window.policyViolations.push(`${event.violatedDirective} ${event.blockedURI}`));
+}
+
+async function pageStyles() {
+    const roots = [document];
+    document.querySelectorAll('*').forEach(element => element.shadowRoot && roots.push(element.shadowRoot));
+    const listedSheets = ['css/tokens.css', 'css/codemirror.css', 'css/app.css'].map(path => new URL(path, document.baseURI).href);
+    const recorded = globalThis[Symbol.for('static-style-mod')] ?? [];
+    const sheet = await (await fetch(new URL('css/codemirror.css', document.baseURI))).text();
+    const sheetRules = new Set(sheet.split('\n'));
+    return {
+        violations: window.policyViolations ?? ['violations were not recorded'],
+        styleElements: roots.flatMap(root => [...root.querySelectorAll('style')].map(style => style.outerHTML.slice(0, 80))),
+        adoptedSheets: roots.filter(root => root.adoptedStyleSheets?.length > 0).map(root => root.nodeName),
+        unlistedSheets: roots.flatMap(root => [...root.querySelectorAll('link[rel=stylesheet]')].map(link => link.href)).filter(href => !listedSheets.includes(href)),
+        missingRules: recorded.flatMap(module => module.rules).filter(rule => !sheetRules.has(rule)),
+        recordedModules: recorded.length,
+    };
+}
+
+async function readAndWrittenStructure({ reader, note }) {
+    const editor = await import('./js/note-editor.js');
+    const names = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'P', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'TABLE', 'HR', 'STRONG', 'EM', 'S', 'CODE', 'A']);
+    const read = [];
+    const visit = element => {
+        if (names.has(element.tagName)) {
+            read.push(element.tagName.toLowerCase());
+        } else if (element.classList.contains('picture-placeholder')) {
+            read.push('picture');
+        }
+        [...element.children].forEach(visit);
+    };
+    [...testElement(reader).children].forEach(visit);
+    return { read, written: editor.structureOf(testElement(note)) };
+}

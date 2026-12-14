@@ -1,11 +1,18 @@
 using Microsoft.Playwright;
+using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
 
 public sealed class PhoneFocus
 {
-    private static readonly object FocusIds = new { title = TestIds.FocusTitle, note = TestIds.Note, branch = TestIds.Branch, mark = TestIds.Mark };
+    private static readonly object FocusIds = new { title = TestIds.FocusTitle, note = TestIds.NoteReader, branch = TestIds.Branch, mark = TestIds.Mark };
+
+    private const string EditableContent = "[contenteditable=\"true\"]";
+
+    private const string SelectOneBack = "Shift+ArrowLeft";
+
+    private const string AriaPressed = "aria-pressed";
 
     private readonly PageCore core;
 
@@ -21,6 +28,7 @@ public sealed class PhoneFocus
         await this.TapItemMenuAsync();
         await this.ChooseInItemMenuAsync(OutlineTexts.Focus);
         await this.ShouldShowFocusOnAsync(title);
+        await Assertions.Expect(this.NoteContent()).ToBeFocusedAsync();
     }
 
     public async Task TapFocusTitleAsync() => await this.core.TapThenWaitForNextFrameAsync(this.core.Page.GetByTestId(TestIds.FocusTitle));
@@ -52,17 +60,19 @@ public sealed class PhoneFocus
 
     public async Task ShouldWriteTheNoteAsync(string note)
     {
-        await Assertions.Expect(this.Note()).ToBeFocusedAsync();
-        await Assertions.Expect(this.Note()).ToHaveValueAsync(note);
+        await Assertions.Expect(this.NoteContent()).ToBeFocusedAsync();
+        (await this.core.LookUntilAsync(this.WrittenNoteAsync, note)).ShouldBe(note);
         await Assertions.Expect(this.core.Page.GetByTestId(TestIds.NoteToolbar)).ToBeVisibleAsync();
     }
 
     public async Task ShouldShowTheNoteAsync(string note)
     {
-        await Assertions.Expect(this.Note()).ToHaveValueAsync(note);
-        await Assertions.Expect(this.Note()).Not.ToBeFocusedAsync();
+        await Assertions.Expect(this.core.Page.GetByTestId(TestIds.NoteReader)).ToHaveTextAsync(note);
+        await Assertions.Expect(this.NoteContent()).Not.ToBeFocusedAsync();
         await Assertions.Expect(this.core.Page.GetByTestId(TestIds.BottomBar)).ToBeVisibleAsync();
     }
+
+    public async Task<string> WrittenNoteAsync() => await this.core.Page.EvaluateAsync<string>(OutlinePageScripts.NoteText, new { note = TestIds.Note });
 
     public async Task ShouldHaveTheKeyboardOnBackAsync() => await Assertions.Expect(this.core.Page.GetByTestId(TestIds.Back)).ToBeFocusedAsync();
 
@@ -85,10 +95,138 @@ public sealed class PhoneFocus
     public async Task ShouldShowOutlineScrolledToAsync(double offset) =>
         (await this.core.LookUntilAsync(this.core.OutlineScrollOffsetAsync, offset)).ShouldBe(offset, PageCore.SubPixel);
 
-    private ILocator Note() => this.core.Page.GetByTestId(TestIds.Note);
+    public async Task SelectBackAsync(int characters)
+    {
+        for (var step = 0; step < characters; step++)
+        {
+            await this.core.PressAsync(SelectOneBack);
+        }
+    }
+
+    public async Task TapToolAsync(FormattingCommand command) => await this.core.TapThenWaitForNextFrameAsync(this.Tool(command));
+
+    public async Task TapMoreFormattingAsync() => await this.core.TapThenWaitForNextFrameAsync(this.core.Page.GetByTestId(TestIds.MoreFormatting));
+
+    public async Task ShouldShowToolPressedAsync(FormattingCommand command) =>
+        await Assertions.Expect(this.Tool(command)).ToHaveAttributeAsync(AriaPressed, Aria.True);
+
+    public async Task ShouldShowTheSecondToolbarRowClosedAsync()
+    {
+        await Assertions.Expect(this.core.Page.GetByTestId(TestIds.MoreFormatting)).ToHaveAttributeAsync(PageCore.AriaExpanded, Aria.False);
+        await Assertions.Expect(this.Tool(FormattingCommand.Bold)).ToBeVisibleAsync();
+        await Assertions.Expect(this.Tool(FormattingCommand.Strikethrough)).ToBeHiddenAsync();
+    }
+
+    public async Task ShouldShowTheSecondToolbarRowOpenAsync()
+    {
+        await Assertions.Expect(this.core.Page.GetByTestId(TestIds.MoreFormatting)).ToHaveAttributeAsync(PageCore.AriaExpanded, Aria.True);
+        await Assertions.Expect(this.Tool(FormattingCommand.Strikethrough)).ToBeVisibleAsync();
+    }
+
+    public async Task ShouldShowTheToolbarInOneRowAlignedWithTheNoteAsync()
+    {
+        await Assertions.Expect(this.core.Page.GetByTestId(TestIds.MoreFormatting)).ToBeHiddenAsync();
+        await Assertions.Expect(this.Tool(FormattingCommand.Strikethrough)).ToBeVisibleAsync();
+        var placement = await this.core.Page.EvaluateAsync<ToolbarPlacement>(OutlinePageScripts.ToolbarPlacement, new { toolbar = TestIds.NoteToolbar, column = TestIds.FocusContent });
+        placement.RowsOfButtons.ShouldBe(1);
+        placement.ToolbarWidth.ShouldBe(placement.ColumnWidth, PageCore.WholePixel);
+        placement.ToolbarCentre.ShouldBe(placement.ColumnCentre, PageCore.WholePixel);
+    }
+
+    public async Task ShouldReadTheNoteAsAsync(params string[] structure) =>
+        (await this.core.Page.EvaluateAsync<string[]>(OutlinePageScripts.ReadNoteStructure, new { reader = TestIds.NoteReader })).ShouldBe(structure);
+
+    public async Task ShouldOpenTheLinkInANewTabAsync(string name)
+    {
+        var link = this.ReadLink(name);
+        await Assertions.Expect(link).ToHaveAttributeAsync("target", "_blank");
+        await Assertions.Expect(link).ToHaveAttributeAsync("rel", "noopener noreferrer");
+    }
+
+    public async Task TapLinkAsync(string name) => await this.core.TapThenWaitForNextFrameAsync(this.ReadLink(name));
+
+    public async Task TapTheReadNoteAtItsStartAsync() =>
+        await this.core.TapThenWaitForNextFrameAsync(this.core.Page.GetByTestId(TestIds.NoteReader), new LocatorTapOptions { Position = new Position { X = 1, Y = 4 }, Force = true });
+
+    public async Task ShouldShowTheWrittenLinesAsync(params string[] lines) =>
+        (await this.core.LookUntilAsync(this.WrittenLinesAsync, lines)).ShouldBe(lines);
+
+    public async Task<IReadOnlyList<string>> StructuresThatDisagreeAsync(Func<string, Task> writeNote)
+    {
+        var disagreeing = new List<string>();
+        foreach (var sample in MarkdownSamples.All)
+        {
+            await writeNote(sample);
+            var structure = await this.core.Page.EvaluateAsync<NoteStructure>(OutlinePageScripts.ReadAndWrittenStructure, new { reader = TestIds.NoteReader, note = TestIds.Note });
+            if (!structure.Read.SequenceEqual(structure.Written))
+            {
+                disagreeing.Add($"{sample}: read {string.Join(' ', structure.Read)}, written {string.Join(' ', structure.Written)}");
+            }
+        }
+
+        return disagreeing;
+    }
+
+    public async Task RecordPolicyViolationsAsync() => await this.core.Page.EvaluateAsync(OutlinePageScripts.RecordPolicyViolations);
+
+    public async Task ShouldHaveOnlyTheStaticStylesAsync()
+    {
+        var styles = await this.core.Page.EvaluateAsync<PageStyles>(OutlinePageScripts.PageStyles);
+        styles.ShouldSatisfyAllConditions(
+            () => styles.Violations.ShouldBeEmpty(),
+            () => styles.StyleElements.ShouldBeEmpty(),
+            () => styles.AdoptedSheets.ShouldBeEmpty(),
+            () => styles.UnlistedSheets.ShouldBeEmpty(),
+            () => styles.MissingRules.ShouldBeEmpty(),
+            () => styles.RecordedModules.ShouldBeGreaterThan(0));
+    }
+
+    private async Task<string[]> WrittenLinesAsync() =>
+        await this.core.Page.EvaluateAsync<string[]>(OutlinePageScripts.WrittenLines, new { note = TestIds.Note });
+
+    private ILocator Tool(FormattingCommand command) => this.core.Page.GetByTestId(TestIds.NoteTool(command));
+
+    private ILocator ReadLink(string name) => this.core.Page.GetByTestId(TestIds.NoteReader).GetByRole(AriaRole.Link, new() { Name = name, Exact = true });
+
+    private ILocator NoteContent() => this.core.Page.GetByTestId(TestIds.Note).Locator(EditableContent);
 
     private ILocator ItemMenuEntry(string textKey) =>
         this.core.Page.GetByTestId(TestIds.ItemMenu).GetByRole(AriaRole.Menuitem, new() { Name = Texts.In(this.core.Language, textKey), Exact = true });
+
+    private sealed record ToolbarPlacement
+    {
+        public int RowsOfButtons { get; init; }
+
+        public double ToolbarWidth { get; init; }
+
+        public double ColumnWidth { get; init; }
+
+        public double ToolbarCentre { get; init; }
+
+        public double ColumnCentre { get; init; }
+    }
+
+    private sealed record NoteStructure
+    {
+        public string[] Read { get; init; } = [];
+
+        public string[] Written { get; init; } = [];
+    }
+
+    private sealed record PageStyles
+    {
+        public string[] Violations { get; init; } = [];
+
+        public string[] StyleElements { get; init; } = [];
+
+        public string[] AdoptedSheets { get; init; } = [];
+
+        public string[] UnlistedSheets { get; init; } = [];
+
+        public string[] MissingRules { get; init; } = [];
+
+        public int RecordedModules { get; init; }
+    }
 
     private sealed record StartsOfFocus
     {

@@ -25,7 +25,8 @@ public sealed class KeyboardFocus
     {
         if (this.holder is not { } held || held.Id != element.Id)
         {
-            await this.MoveToAsync(element);
+            this.holder = element;
+            await this.browser.FocusUnlessInsideAsync(element);
         }
     }
 

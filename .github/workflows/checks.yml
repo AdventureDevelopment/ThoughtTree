@@ -39,6 +39,9 @@ jobs:
       - name: Build with warnings as errors, analyzers and banned APIs (ADR-027, ADR-034, ADR-039)
         run: dotnet build ThoughtTree.slnx --no-restore --configuration Release -warnaserror
 
+      - name: Rebuild the committed JavaScript bundles from their lock files (ADR-050)
+        run: eng/check-bundles.sh
+
       - name: Install Chromium for the UI specifications, the version each Playwright test project expects
         run: eng/install-browsers.sh
 

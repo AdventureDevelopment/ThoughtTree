@@ -2,12 +2,13 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Outline;
 
 namespace ThoughtTree.Client.Focus;
 
-public sealed partial class FocusPage
+public sealed partial class FocusPage : IAsyncDisposable
 {
     private ElementReference backButton;
     private ElementReference titleInput;
@@ -39,7 +40,33 @@ public sealed partial class FocusPage
     [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
 
-    private bool IsWriting => this.Screen.Mode is ScreenMode.Writing;
+    [Inject]
+    private NoteFormatting Formatting { get; set; } = default!;
+
+    [Inject]
+    private INoteEditorView Editor { get; set; } = default!;
+
+    private bool HasNote => !this.View.Note.IsEmpty();
+
+    private string WritingNoteMark => this.View.Writing switch
+    {
+        Writing.Note => Aria.True,
+        Writing.Title or Writing.Nothing => Aria.False,
+    };
+
+    private string? EditorHidden => this.View.Writing switch
+    {
+        Writing.Note => null,
+        Writing.Title or Writing.Nothing => Aria.True,
+    };
+
+    private NoteEditorTexts EditorTexts => new(this.Texts[OutlineTexts.Note], this.Texts[OutlineTexts.WriteANote], this.Texts[OutlineTexts.Picture]);
+
+    public async ValueTask DisposeAsync()
+    {
+        this.Formatting.StopWriting();
+        await this.Editor.UnmountAsync();
+    }
 
     private bool AsksAboutPaste => this.View.Paste is PasteQuestion.Asked;
 
@@ -49,6 +76,7 @@ public sealed partial class FocusPage
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        await this.Editor.ShowAsync(new NoteEditorPlace(this.noteInput, this.EditorTexts), this.View.Key, () => this.View.Note);
         switch (this.KeyboardHolder())
         {
             case { } holder:
@@ -78,11 +106,13 @@ public sealed partial class FocusPage
 
     private Task StartWritingTitle() => this.Act(() => this.Screen.StartWriting(Writing.Title));
 
-    private Task StartWritingNote() => this.Act(() => this.Screen.StartWriting(Writing.Note));
-
     private Task LeaveTitle() => this.Act(() => this.Screen.LeaveWriting(Writing.Title));
 
-    private Task LeaveNote() => this.Act(() => this.Screen.LeaveWriting(Writing.Note));
+    private Task OnNoteEdited(NoteEditEventArgs edited) => this.Act(() => edited.ApplyTo(this.Screen, this.Formatting, this.Editor));
+
+    private Task OnNoteCommand(NoteCommandEventArgs command) => this.ApplyFormat(command.Command);
+
+    private Task ApplyFormat(FormattingCommand command) => this.Formatting.ApplyAsync(command);
 
     private async Task OnTitleTyped(ChangeEventArgs typed)
     {
@@ -97,10 +127,6 @@ public sealed partial class FocusPage
                 break;
         }
     }
-
-    private Task OnNoteTyped(ChangeEventArgs typed) => this.Act(() => this.Screen.WriteNote(new NoteText(typed.Value?.ToString() ?? "")));
-
-    private Task OnPaste() => this.Act(this.Screen.PasteIntoNote);
 
     private Task TurnHeadingsIntoItems() => this.Act(this.Screen.TurnHeadingsIntoItems);
 
