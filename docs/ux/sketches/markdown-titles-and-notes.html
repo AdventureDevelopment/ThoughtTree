@@ -45,7 +45,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 <div class="frames" id="writing"></div>
 
 <h1>4b · The expand button and the second row</h1>
-<p class="lead">Decision 8 of the design note (owner, 2026-12-14): B, the expandable toolbar. The expand button is the first of the row. Closed, it shows ▶ (the outline's mark for a closed item, <code>CollapsedMark</code>), <code>aria-expanded="false"</code>, accessible name "More formatting"; open, it shows ▽ (the mark for an open item, <code>ExpandedMark</code>) on the selection tint, <code>aria-expanded="true"</code>, and the second row appears above the keyboard with ↪ text redo, S, code, H, 1., ❝, table, link to a web page, link to a thought and divider. The open row takes one bar height (<code>--bar-height</code>, 44 px on a phone) from the note: the last line of the same note drops out of view. ✓ Done stays at the thumb's end. Not chosen: A, one scrolling row (D-152 as first sketched), and C, a scrolling row with the most used buttons first. Dashed outlines mark the expand button, the second row and ⇤ ⇥ as proposed.</p>
+<p class="lead">Decision 8 of the design note (owner, 2026-12-14): B, the expandable toolbar. The expand button is the first of the row. Closed, it shows ▶ (the outline's mark for a closed item, <code>CollapsedMark</code>), <code>aria-expanded="false"</code>, accessible name "More formatting"; open, it shows ▽ (the mark for an open item, <code>ExpandedMark</code>) on the selection tint, <code>aria-expanded="true"</code>, and the second row appears above the keyboard with ↪ text redo, S, code, H, 1., ❝, table, link to a web page, link to a thought and divider. The open row takes one bar height (<code>--bar-height</code>, 44 px on a phone) from the note: the last line of the same note drops out of view. ✓ Done stays at the thumb's end. Not chosen: A, one scrolling row (D-152 as first sketched), and C, a scrolling row with the most used buttons first. The expand button, the second row and ⇤ ⇥ are proposed; dashed outlines mark the second row and ⇤ ⇥ (the expand button has none, so its own look shows). The second row starts closed each time writing starts (owner, 2026-12-14). Not decided: how the expand button sets itself apart from the formatting buttons, so it does not read as a command. Two options, both with tokens only: <b>X</b>, a tab: its own surface (<code>--divider</code> closed, <code>--selection</code> open), square edges, full bar height, a strong divider (<code>--divider-strong</code>) and a gap after it, muted glyph; <b>Y</b>, a round chip: smaller (<code>--touch-target-compact</code>), circular, outlined with <code>--divider-strong</code> (accent when open), a wider gap after it. Frame 4 shows X.</p>
 <div class="frames" id="variants"></div>
 
 <h1>5 · Inserting</h1>
@@ -89,6 +89,10 @@ const proposed=`
 .note-tools .tool.marked-new{outline:2px dashed var(--accent);outline-offset:-4px}
 .note-tools.two-rows{flex-wrap:wrap}
 .note-tools .expand-tool[aria-expanded=true]{background:var(--selection)}
+.note-tools .expand-tool.look-x{min-inline-size:var(--touch-target);border-radius:0;background:var(--divider);border-inline-end:var(--divider-width) solid var(--divider-strong);margin-inline-end:var(--space-small);color:var(--text-muted)}
+.note-tools .expand-tool.look-x[aria-expanded=true]{background:var(--selection)}
+.note-tools .expand-tool.look-y{align-self:center;min-inline-size:var(--touch-target-compact);min-block-size:var(--touch-target-compact);border-radius:50%;border:var(--divider-width) solid var(--divider-strong);margin-inline-end:var(--space)}
+.note-tools .expand-tool.look-y[aria-expanded=true]{background:var(--selection);border-color:var(--accent)}
 .note-tools .expand-tool .mark{inline-size:var(--mark-size);block-size:var(--mark-size)}
 .note-tools .two-rows-outline .tool{}
 .note-tools .second-row{display:flex;justify-content:space-between;flex-basis:100%;order:3;border-block-start:var(--divider-width) solid var(--divider);outline:2px dashed var(--accent);outline-offset:-3px}
@@ -126,13 +130,13 @@ function noteToolbar(opts={}){
  const insert=opts.above?[glyph("▦",{group:true}),glyph("🔗"),glyph("[["),glyph("―")].join(""):glyph("＋ Insert",{group:true,pressed:opts.insert});
  return `<div class="editing-toolbar note-tools${opts.above?" above":""}" role="toolbar" aria-label="Note">${glyph("↩")}${glyph("↪")}<div class="scroller">${opts.scrolled?lists:text+lists}${insert}</div><button type="button" class="tool" aria-label="Done">${barIcon("done")}</button></div>`;
 }
-function variantToolbar(kind,open){
+function variantToolbar(kind,open,look){
  const outdent=`<button type="button" class="tool marked-new" aria-label="Outdent list line">${barIcon("outdent")}</button>`;
  const indent=`<button type="button" class="tool marked-new" aria-label="Indent list line">${barIcon("indent")}</button>`;
  const done=`<button type="button" class="tool" aria-label="Done">${barIcon("done")}</button>`;
  if(kind==="B"){
-  const more=`<button type="button" class="tool expand-tool marked-new" aria-label="More formatting" aria-expanded="${open}">${svg(open?marks.open:marks.closed,"mark "+(open?"expanded":"collapsed")+"-mark")}</button>`;
-  const first=`${more}<div class="scroller" style="mask-image:none">${glyph("↩",{group:true})}${glyph("<b>B</b>",{group:true})}${glyph("<i>I</i>")}${glyph("•",{group:true,pressed:true})}${outdent}${indent}</div>${done}`;
+  const more=`<button type="button" class="tool expand-tool look-${look||"x"}" aria-label="More formatting" aria-expanded="${open}">${svg(open?marks.open:marks.closed,"mark "+(open?"expanded":"collapsed")+"-mark")}</button>`;
+  const first=`${more}<div class="scroller" style="mask-image:none">${glyph("↩")}${glyph("<b>B</b>",{group:true})}${glyph("<i>I</i>")}${glyph("•",{group:true,pressed:true})}${outdent}${indent}</div>${done}`;
   const second=open?`<div class="second-row">${[glyph("↪"),glyph("<s>S</s>"),glyph("&lt;/&gt;"),glyph("H"),glyph("1."),glyph("❝"),glyph("▦"),glyph("🔗"),glyph("[["),glyph("―")].join("")}</div>`:"";
   return `<div class="editing-toolbar note-tools two-rows" role="toolbar" aria-label="Note">${first}${second}</div>`;
  }
@@ -146,7 +150,7 @@ function focusScreen(noteHtml,opts={}){
  const top=`<header class="top-bar focus-top-bar"><button type="button" class="back-button" aria-label="Back">${barIcon("back")}</button><span class="tree-name" dir="auto">My thoughts</span></header>`;
  const toolsAbove=opts.writing&&opts.wide?noteToolbar({above:true,bold:opts.bold,markNew:true}):"";
  const content=`<main class="focus-page"><div class="focus-content"><div class="growing-field focus-title-field"><textarea class="growing-input focus-title-input" rows="1" dir="auto" aria-label="Title">Why we forget what we read</textarea></div><div class="note-field"><div class="note-input formatted-note" dir="auto">${noteHtml}</div></div></div>${opts.writing&&!opts.wide?"":branch}</main>`;
- const below=opts.writing?(opts.wide?"":(opts.variant?variantToolbar(opts.variant,opts.open):noteToolbar(opts))):bottomBar+captureButton;
+ const below=opts.writing?(opts.wide?"":(opts.variant?variantToolbar(opts.variant,opts.open,opts.look):noteToolbar(opts))):bottomBar+captureButton;
  return `<div class="screen"><div class="focus-screen">${top}${toolsAbove}${content}</div>${below}${opts.extra||""}</div>`;
 }
 function frame(theme,html,caption,wide){
@@ -179,16 +183,20 @@ document.getElementById("reading").innerHTML=frame("light",focusScreen(readNote)
 const writeNote=`<p>We keep what we <strong>connect</strong> to something we know.</p><ul><li>Right after reading, in <em>my own words</em></li><li><span class="cursor-line"><span class="marker">- </span>Once more a <span class="marker">**</span><strong>week</strong><span class="marker">**</span> later<span class="caret"></span></span></li></ul><p>See <a href="#">the talk on reading</a>.</p>`;
 const nestedNote=`<p>We keep what we <strong>connect</strong> to something we know.</p><ul><li>Right after reading, in <em>my own words</em><ul><li><span class="cursor-line"><span class="marker">  - </span>Out loud counts too<span class="caret"></span></span></li></ul></li><li>Once more a <strong>week</strong> later</li></ul>`;
 document.getElementById("writing").innerHTML=
- frame("light",focusScreen(writeNote,{writing:true,variant:"B",open:false}),"Writing, light: the cursor's line shows its markers faintly.")+
+ frame("light",focusScreen(writeNote,{writing:true,variant:"B",open:false}),"Writing, light: the cursor's line shows its markers faintly (expand button as option X of frame 4b).")+
  frame("dark",focusScreen(writeNote,{writing:true,variant:"B",open:false}),"Writing, dark.")+
  frame("light",focusScreen(nestedNote,{writing:true,variant:"B",open:false}),"Cursor on a nested list line: ⇥ indented it under the one above (a nested list in the Markdown), ⇤ brings it back; both in the first row.");
 
 const longNote=`<p>We keep what we <strong>connect</strong> to something we know.</p><ul><li>Right after reading, in <em>my own words</em></li><li><span class="cursor-line"><span class="marker">- </span>Once more a week later<span class="caret"></span></span></li><li>Out loud, to someone</li></ul><p>See <a href="#">the talk on reading</a>.</p><p>What I forget first are the reasons, not the facts.</p><p>Maybe writing a line about it is already a connection.</p>`;
 document.getElementById("variants").innerHTML=
- frame("light",focusScreen(longNote,{writing:true,variant:"B",open:false}),"Closed, light: ▶ More formatting, aria-expanded=false.")+
- frame("light",focusScreen(longNote,{writing:true,variant:"B",open:true}),"Open, light: ▽ on the selection tint, aria-expanded=true; the second row; the note's last line drops out of view.")+
- frame("dark",focusScreen(longNote,{writing:true,variant:"B",open:false}),"Closed, dark.")+
- frame("dark",focusScreen(longNote,{writing:true,variant:"B",open:true}),"Open, dark.");
+ frame("light",focusScreen(longNote,{writing:true,variant:"B",open:false,look:"x"}),"X closed, light: its own surface, square edges, a strong divider after it.")+
+ frame("light",focusScreen(longNote,{writing:true,variant:"B",open:true,look:"x"}),"X open, light: ▽ on the selection tint; the second row; the note's last line drops out of view.")+
+ frame("light",focusScreen(longNote,{writing:true,variant:"B",open:false,look:"y"}),"Y closed, light: a round outlined button, smaller, with a gap after it.")+
+ frame("light",focusScreen(longNote,{writing:true,variant:"B",open:true,look:"y"}),"Y open, light: ▽ on the selection tint, accent outline.")+
+ frame("dark",focusScreen(longNote,{writing:true,variant:"B",open:false,look:"x"}),"X closed, dark.")+
+ frame("dark",focusScreen(longNote,{writing:true,variant:"B",open:true,look:"x"}),"X open, dark.")+
+ frame("dark",focusScreen(longNote,{writing:true,variant:"B",open:false,look:"y"}),"Y closed, dark.")+
+ frame("dark",focusScreen(longNote,{writing:true,variant:"B",open:true,look:"y"}),"Y open, dark.");
 const insertMenu=`<div class="item-menu insert-menu" role="menu" aria-label="Insert">${["▦ Table","🔗 Link to a web page","[[ Link to a thought","― Divider"].map(entry=>`<button type="button" class="menu-entry" role="menuitem"><span aria-hidden="true">${entry.split(" ")[0]}</span><span>${entry.split(" ").slice(1).join(" ")}</span></button>`).join("")}</div>`;
 document.getElementById("insert").innerHTML=
  frame("light",focusScreen(writeNote,{writing:true,variant:"B",open:true}),"The second row holds table, web link, link to a thought and divider.")+
