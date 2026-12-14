@@ -31,7 +31,9 @@ pure restructuring); then work spec first with the refactoring step; commit and 
 each decision the coordinator relays in one line; if one problem holds you 15 minutes without progress, push the safe
 work, stop and report what you tried and the options you see, and wait (owner, 2026-12-14); where no headless browser
 can test a behaviour (for example where the caret lands with an Android keyboard), say so in one line of the report
-and put it into the preview steps for me; remove the item from
+and put it into the preview steps for me; run the inner loop locally, then push and let CI run the full branch check instead of
+long local runs; a feature with touch gestures gets a Firefox for Android step in the preview steps, since no spec
+covers that browser; spike code goes into its own pull request, so a docs pull request stays without a preview; remove the item from
 docs/plan/next-work.md and add anything new it found; list each spec on `main` it changed, with how
 ("assertion removed", "step renamed"), in its report for the pull request description, and ask no approval for it
 in the session (ADR-099: my review of the pull request approves the listed ones); if it needs a decision
@@ -50,6 +52,7 @@ first"), and after it merges the worker measures its note again on the new `main
 Put each decision card of the reviewer to me the same way as a worker's. After the feature's pull request merges, the
 clean-code review compares the code with its design note and reports a drift as a finding.
 
+Never start a worker prompt with "/" (it does not run as a command there); name the command file to follow instead.
 Send a worker each of my answers with priority "now" and check that it confirms it. A throwaway spike for me to try on
 my devices goes into a draft pull request marked "do not merge", only for its preview, and is closed after my go or
 no-go (owner, 2026-12-14). Read worker reports from their messages; check workers with get_session and the newest result events only. Put each
