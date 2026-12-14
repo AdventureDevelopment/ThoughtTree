@@ -95,7 +95,7 @@ Cost of keeping in step, measured where marked, otherwise estimated:
 - Firefox for Android and Chrome for Android: only the desktop engines ran; the owner's phone probe of card 1 stays.
 - Whether a browser will one day apply `style-src` to constructed sheets; with the static sheet it no longer matters.
 - Blazor WebAssembly under Trusted Types.
-- Which CodeMirror modules the full editor of step 3 mounts (search, tooltips, the table look of card 3); the build step must load that configuration.
+- Which CodeMirror modules the full editor of step 2 mounts (search, tooltips, the table look of card 3); the build step must load that configuration.
 
 ## Sources
 

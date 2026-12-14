@@ -75,7 +75,7 @@ ADR-045 allows no `unsafe-inline` styles or scripts and no `unsafe-eval` (only B
 
 ## What stays unknown
 
-- Firefox for Android and Safari on iOS with each editor's input method handling: a go/no-go check on the owner's Android phone and tablet before step 3 is built (decision 1 of the design note), and on the device queue for iOS.
+- Firefox for Android and Safari on iOS with each editor's input method handling: a go/no-go check on the owner's Android phone and tablet as step 1, before the editor is built (decision 1 of the design note), and on the device queue for iOS.
 - Screen readers on CodeMirror's hidden markers, and whether bold or a list is announced.
 - Whether the shadow root keeps `KeyboardFocus` and the UI spec helpers simple. Playwright's locators pierce open shadow roots; the focus goes through the adapter.
 
