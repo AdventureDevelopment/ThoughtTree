@@ -41,15 +41,15 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 <div class="frames" id="reading"></div>
 
 <h1>4 · Writing a note: formatted as you type</h1>
-<p class="lead">The note looks finished while you write; markers show faintly only on the line with the cursor (D-61, note-editing.html variant B). The toolbar of D-152 above the keyboard: text undo and redo keep their slots (D-200), then text (B, I, S, code), headings (H opens levels; a heading becomes a thought inside, D-155), lists (•, 1., quote, and ⇤ ⇥ to outdent and indent a list line, nesting the list in the Markdown; owner, 2026-12-14), then ＋ Insert; it scrolls sideways, ✓ stays at the thumb's end. The list group is reached by scrolling the toolbar (third and fourth phone); it does not scroll into view by itself (owner, 2026-12-14). A button shows as pressed where the cursor stands in that format.</p>
+<p class="lead">The note looks finished while you write; markers show faintly only on the line with the cursor (D-61, note-editing.html variant B). On the phone the toolbar above the keyboard has two rows, the second shown on demand (decision 8 of the design note, owner, 2026-12-14; frame 4b): the first row holds the expand button, ↩ text undo, B, I, •, ⇤ ⇥ (outdent and indent a list line, nesting the list in the Markdown) and ✓ at the thumb's end, so the list buttons need no scrolling. A button shows as pressed where the cursor stands in that format.</p>
 <div class="frames" id="writing"></div>
 
-<h1>4b · The note toolbar on the phone: three variants to compare</h1>
-<p class="lead">Not decided (owner, 2026-12-14): the owner compares before choosing. <b>A</b>, scrolling row (D-152, as in frame 4): one row in D-152's order that scrolls sideways; ⇤ ⇥ need a scroll. <b>B</b>, expandable two rows: one row with the most used buttons (↩, B, I, •, ⇤, ⇥, ⌃ More formatting, ✓); ⌃ opens a second row with the rest (↪, S, code, H, 1., ❝, table, web link, link to a thought, divider). The open second row takes one bar height (<code>--bar-height</code>, 44 px on a phone) from the note, as the frames with the same note show. <b>C</b>, scrolling row with the most used buttons first: ↩ ↪ B I • ⇤ ⇥ visible without scrolling, then S, code, H, 1., ❝, ＋ Insert. All three are proposed; dashed outlines mark what B adds.</p>
+<h1>4b · The expand button and the second row</h1>
+<p class="lead">Decision 8 of the design note (owner, 2026-12-14): B, the expandable toolbar. The expand button is the first of the row. Closed, it shows ▶ (the outline's mark for a closed item, <code>CollapsedMark</code>), <code>aria-expanded="false"</code>, accessible name "More formatting"; open, it shows ▽ (the mark for an open item, <code>ExpandedMark</code>) on the selection tint, <code>aria-expanded="true"</code>, and the second row appears above the keyboard with ↪ text redo, S, code, H, 1., ❝, table, link to a web page, link to a thought and divider. The open row takes one bar height (<code>--bar-height</code>, 44 px on a phone) from the note: the last line of the same note drops out of view. ✓ Done stays at the thumb's end. Not chosen: A, one scrolling row (D-152 as first sketched), and C, a scrolling row with the most used buttons first. Dashed outlines mark the expand button, the second row and ⇤ ⇥ as proposed.</p>
 <div class="frames" id="variants"></div>
 
-<h1>5 · ＋ Insert</h1>
-<p class="lead">The rarer entries of D-152 in a popover above the bar: table, link to a web page, link to another thought (opens the target picker, D-9; typing <code>[[</code> opens it too), divider.</p>
+<h1>5 · Inserting</h1>
+<p class="lead">On the phone the rarer entries of D-152 sit in the second row (frame 4b) instead of a ＋ Insert popover: table, link to a web page, link to another thought (opens the target picker, D-9; typing <code>[[</code> opens it too), divider.</p>
 <div class="frames" id="insert"></div>
 
 <h1>6 · A table while writing</h1>
@@ -57,7 +57,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 <div class="frames" id="table"></div>
 
 <h1>7 · Tablet and desktop</h1>
-<p class="lead">On wide screens the same toolbar sits above the note, only while writing (D-152), all groups visible, no ＋ Insert. Keys: <span class="kbd">Ctrl+B</span> bold, <span class="kbd">Ctrl+I</span> italic, <span class="kbd">Ctrl+K</span> link (notes only), <span class="kbd">Ctrl+]</span> / <span class="kbd">Ctrl+[</span> indent and outdent a list line (Tab moves the focus, as in a title, D-196), <span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Y</span> or <span class="kbd">Ctrl+Shift+Z</span> (Cmd on macOS) text undo and redo inside the note (decision 4 of the design note; outside the note Ctrl+Z is the app's Undo), <span class="kbd">Ctrl+Shift+V</span> paste as plain text (D-62, step 4); <span class="kbd">Escape</span> leaves the note as before. The toolbar is one tab stop; arrow keys move inside it (ADR-033).</p>
+<p class="lead">On wide screens the same toolbar sits above the note, only while writing (D-152), all buttons in one row, no expand button. Keys: <span class="kbd">Ctrl+B</span> bold, <span class="kbd">Ctrl+I</span> italic, <span class="kbd">Ctrl+K</span> link (notes only), <span class="kbd">Ctrl+]</span> / <span class="kbd">Ctrl+[</span> indent and outdent a list line (Tab moves the focus, as in a title, D-196), <span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Y</span> or <span class="kbd">Ctrl+Shift+Z</span> (Cmd on macOS) text undo and redo inside the note (decision 4 of the design note; outside the note Ctrl+Z is the app's Undo), <span class="kbd">Ctrl+Shift+V</span> paste as plain text (D-62, step 4); <span class="kbd">Escape</span> leaves the note as before. The toolbar is one tab stop; arrow keys move inside it (ADR-033).</p>
 <div class="frames" id="wide"></div>
 
 <script>
@@ -88,6 +88,9 @@ const proposed=`
 .note-tools .scroller{display:flex;flex:1;min-inline-size:0;overflow:hidden;mask-image:linear-gradient(to right,#000 85%,transparent)}
 .note-tools .tool.marked-new{outline:2px dashed var(--accent);outline-offset:-4px}
 .note-tools.two-rows{flex-wrap:wrap}
+.note-tools .expand-tool[aria-expanded=true]{background:var(--selection)}
+.note-tools .expand-tool .mark{inline-size:var(--mark-size);block-size:var(--mark-size)}
+.note-tools .two-rows-outline .tool{}
 .note-tools .second-row{display:flex;justify-content:space-between;flex-basis:100%;order:3;border-block-start:var(--divider-width) solid var(--divider);outline:2px dashed var(--accent);outline-offset:-3px}
 .note-tools.above{border-block-start:0;border-block-end:var(--divider-width) solid var(--divider)}
 .note-tools.above .scroller{mask-image:none}
@@ -124,12 +127,12 @@ function noteToolbar(opts={}){
  return `<div class="editing-toolbar note-tools${opts.above?" above":""}" role="toolbar" aria-label="Note">${glyph("↩")}${glyph("↪")}<div class="scroller">${opts.scrolled?lists:text+lists}${insert}</div><button type="button" class="tool" aria-label="Done">${barIcon("done")}</button></div>`;
 }
 function variantToolbar(kind,open){
- const outdent=`<button type="button" class="tool" aria-label="Outdent list line">${barIcon("outdent")}</button>`;
- const indent=`<button type="button" class="tool" aria-label="Indent list line">${barIcon("indent")}</button>`;
+ const outdent=`<button type="button" class="tool marked-new" aria-label="Outdent list line">${barIcon("outdent")}</button>`;
+ const indent=`<button type="button" class="tool marked-new" aria-label="Indent list line">${barIcon("indent")}</button>`;
  const done=`<button type="button" class="tool" aria-label="Done">${barIcon("done")}</button>`;
  if(kind==="B"){
-  const more=`<button type="button" class="tool marked-new" aria-label="More formatting" aria-expanded="${open}"${open?' aria-pressed="true"':""}><span aria-hidden="true">⌃</span></button>`;
-  const first=`<div class="scroller" style="mask-image:none">${glyph("↩")}${glyph("<b>B</b>",{group:true})}${glyph("<i>I</i>")}${glyph("•",{group:true,pressed:true})}${outdent}${indent}</div>${more}${done}`;
+  const more=`<button type="button" class="tool expand-tool marked-new" aria-label="More formatting" aria-expanded="${open}">${svg(open?marks.open:marks.closed,"mark "+(open?"expanded":"collapsed")+"-mark")}</button>`;
+  const first=`${more}<div class="scroller" style="mask-image:none">${glyph("↩",{group:true})}${glyph("<b>B</b>",{group:true})}${glyph("<i>I</i>")}${glyph("•",{group:true,pressed:true})}${outdent}${indent}</div>${done}`;
   const second=open?`<div class="second-row">${[glyph("↪"),glyph("<s>S</s>"),glyph("&lt;/&gt;"),glyph("H"),glyph("1."),glyph("❝"),glyph("▦"),glyph("🔗"),glyph("[["),glyph("―")].join("")}</div>`:"";
   return `<div class="editing-toolbar note-tools two-rows" role="toolbar" aria-label="Note">${first}${second}</div>`;
  }
@@ -176,24 +179,20 @@ document.getElementById("reading").innerHTML=frame("light",focusScreen(readNote)
 const writeNote=`<p>We keep what we <strong>connect</strong> to something we know.</p><ul><li>Right after reading, in <em>my own words</em></li><li><span class="cursor-line"><span class="marker">- </span>Once more a <span class="marker">**</span><strong>week</strong><span class="marker">**</span> later<span class="caret"></span></span></li></ul><p>See <a href="#">the talk on reading</a>.</p>`;
 const nestedNote=`<p>We keep what we <strong>connect</strong> to something we know.</p><ul><li>Right after reading, in <em>my own words</em><ul><li><span class="cursor-line"><span class="marker">  - </span>Out loud counts too<span class="caret"></span></span></li></ul></li><li>Once more a <strong>week</strong> later</li></ul>`;
 document.getElementById("writing").innerHTML=
- frame("light",focusScreen(writeNote,{writing:true,list:true}),"Writing, light: the cursor's line shows its markers faintly.")+
- frame("dark",focusScreen(writeNote,{writing:true,list:true}),"Writing, dark.")+
- frame("light",focusScreen(nestedNote,{writing:true,list:true,scrolled:true,markNew:true}),"Cursor on a nested list line, the toolbar scrolled to the lists: • 1. ❝ ⇤ ⇥. ⇥ indented the line under the one above (a nested list in the Markdown), ⇤ brings it back. The dashed outline marks ⇤ ⇥ as proposed.")+
- frame("dark",focusScreen(nestedNote,{writing:true,list:true,scrolled:true,markNew:true}),"The same in dark.");
+ frame("light",focusScreen(writeNote,{writing:true,variant:"B",open:false}),"Writing, light: the cursor's line shows its markers faintly.")+
+ frame("dark",focusScreen(writeNote,{writing:true,variant:"B",open:false}),"Writing, dark.")+
+ frame("light",focusScreen(nestedNote,{writing:true,variant:"B",open:false}),"Cursor on a nested list line: ⇥ indented it under the one above (a nested list in the Markdown), ⇤ brings it back; both in the first row.");
 
 const longNote=`<p>We keep what we <strong>connect</strong> to something we know.</p><ul><li>Right after reading, in <em>my own words</em></li><li><span class="cursor-line"><span class="marker">- </span>Once more a week later<span class="caret"></span></span></li><li>Out loud, to someone</li></ul><p>See <a href="#">the talk on reading</a>.</p><p>What I forget first are the reasons, not the facts.</p><p>Maybe writing a line about it is already a connection.</p>`;
 document.getElementById("variants").innerHTML=
- frame("light",focusScreen(longNote,{writing:true,list:true}),"A, scrolling row (as frame 4): ⇤ ⇥ out of view until the row is scrolled.")+
- frame("light",focusScreen(longNote,{writing:true,variant:"B",open:false}),"B, closed: the most used buttons, ⌃ for more.")+
- frame("light",focusScreen(longNote,{writing:true,variant:"B",open:true}),"B, open: the second row; the note shows one line less (one bar height).")+
- frame("dark",focusScreen(longNote,{writing:true,variant:"B",open:false}),"B, closed, dark.")+
- frame("dark",focusScreen(longNote,{writing:true,variant:"B",open:true}),"B, open, dark.")+
- frame("light",focusScreen(longNote,{writing:true,variant:"C"}),"C, scrolling row, most used first: ⇤ ⇥ visible without scrolling.")+
- frame("dark",focusScreen(longNote,{writing:true,variant:"C"}),"C, dark.");
+ frame("light",focusScreen(longNote,{writing:true,variant:"B",open:false}),"Closed, light: ▶ More formatting, aria-expanded=false.")+
+ frame("light",focusScreen(longNote,{writing:true,variant:"B",open:true}),"Open, light: ▽ on the selection tint, aria-expanded=true; the second row; the note's last line drops out of view.")+
+ frame("dark",focusScreen(longNote,{writing:true,variant:"B",open:false}),"Closed, dark.")+
+ frame("dark",focusScreen(longNote,{writing:true,variant:"B",open:true}),"Open, dark.");
 const insertMenu=`<div class="item-menu insert-menu" role="menu" aria-label="Insert">${["▦ Table","🔗 Link to a web page","[[ Link to a thought","― Divider"].map(entry=>`<button type="button" class="menu-entry" role="menuitem"><span aria-hidden="true">${entry.split(" ")[0]}</span><span>${entry.split(" ").slice(1).join(" ")}</span></button>`).join("")}</div>`;
 document.getElementById("insert").innerHTML=
- frame("light",focusScreen(writeNote,{writing:true,insert:true,extra:insertMenu}),"＋ Insert open, light.")+
- frame("dark",focusScreen(writeNote,{writing:true,insert:true,extra:insertMenu}),"The same in dark.");
+ frame("light",focusScreen(writeNote,{writing:true,variant:"B",open:true}),"The second row holds table, web link, link to a thought and divider.")+
+ frame("dark",focusScreen(writeNote,{writing:true,variant:"B",open:true}),"The same in dark.");
 
 const tableText=(cursorInside)=>`<p>Two ways to review:</p><div class="source${cursorInside?" cursor-line":""}"><span class="marker">| </span>When         <span class="marker">| </span>How       <span class="marker">|</span>
 <span class="marker">| ------------ | --------- |</span>
@@ -201,10 +200,10 @@ const tableText=(cursorInside)=>`<p>Two ways to review:</p><div class="source${c
 <span class="marker">| </span>A week later <span class="marker">| </span>Out loud  <span class="marker">|</span></div>`+(cursorInside?`<p>Pick one.</p>`:`<p><span class="cursor-line">Pick one.<span class="caret"></span></span></p>`);
 const tableRead=`<p>Two ways to review:</p><table><tr><th>When</th><th>How</th></tr><tr><td>Same day</td><td>Own words</td></tr><tr><td>A week later</td><td>Out loud</td></tr></table><p>Pick one.</p>`;
 document.getElementById("table").innerHTML=
- frame("light",focusScreen(tableText(false),{writing:true}),"Writing, cursor below the table: still its text lines.")+
- frame("light",focusScreen(tableText(true),{writing:true}),"Writing, cursor inside: the same text lines.")+
+ frame("light",focusScreen(tableText(false),{writing:true,variant:"B",open:false}),"Writing, cursor below the table: still its text lines.")+
+ frame("light",focusScreen(tableText(true),{writing:true,variant:"B",open:false}),"Writing, cursor inside: the same text lines.")+
  frame("light",focusScreen(tableRead),"Reading: formatted.")+
- frame("dark",focusScreen(tableText(true),{writing:true}),"Writing, dark.");
+ frame("dark",focusScreen(tableText(true),{writing:true,variant:"B",open:false}),"Writing, dark.");
 
 const wideNote=writeNote.replace('<strong>week</strong>','<strong>we<span class="caret"></span>ek</strong>').replace(' later<span class="caret"></span>',' later');
 document.getElementById("wide").innerHTML=
