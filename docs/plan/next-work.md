@@ -28,12 +28,19 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Dragging: sort mode** · `task` (owner, 2026-12-13: step 2 of "Dragging", whose normal mode was built with
   `docs/design/2026-12-13-dragging.md`; D-88): the sort mode of D-88, with its band, checkboxes, grips and action bar;
   a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree".
-- **Markdown in titles and notes** · `task` (owner, 2026-12-12; L1 and card A of
-  `docs/reviews/2026-12-12-ux-concept-trace.md`; D-61, D-62, D-70, D-74, D-152; sketch `note-editing.html`): inline
-  Markdown in titles; notes in Markdown, formatted as you type, with the note toolbar (bold, italic, heading, list,
-  link, table, `[[`), shown formatted when reading; pasted HTML becomes Markdown, "Paste as plain text" for the
-  exception. The design note decides the note editor first (own or a dependency, ADR-050; either meets the criteria of
-  "Component library" in `docs/ux-concept.md`, D-61's among them, which the D-30 evaluation left open); with it, the open point of "The `\##` escape in titles". Release 1 core.
+- **Markdown: owner cards of the design note** · `decision` · blocks: "Markdown in titles and reading" (owner, 2026-12-14):
+  cards 1 to 4 of `docs/design/2026-12-14-markdown.md` (the note editor, the `\##` escape in titles, a table while
+  writing, the sketch `markdown-titles-and-notes.html`), after the design reviewer's check (ADR-097).
+- **Markdown in titles and reading** · `task` (owner, 2026-12-14, step 2 of the plan in `docs/design/2026-12-14-markdown.md`;
+  D-70, D-74): inline Markdown in titles, shown formatted outside editing; notes shown formatted when reading; links
+  followed under ADR-052. Release 1 core.
+- **The note editor** · `task` (owner, 2026-12-14, step 3 of the same note; D-61, D-152, D-200): the note written in the
+  editor of card 1, formatted as you type, with D-152's toolbar and keys; a check on the owner's Android phone with
+  Firefox on the preview. Release 1 core.
+- **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of the same note; D-61, D-62, ADR-052): pasted HTML becomes
+  Markdown, "Paste as plain text" and Ctrl+Shift+V. Release 1 core.
+- **Emoji picker in titles and notes** · `task` (owner, 2026-12-14: typed emojis are enough for now): after the Markdown
+  steps.
 - **Sketch the path from capture to details** · `task` (owner, 2026-12-07; card E of the feature-list review): before
   "Notes: `##` moves the rest into the note", think through the flow from capturing a thought to adding its details,
   Focus as a document included (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`). Note (owner,
@@ -65,7 +72,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **The full editing toolbar on small phones** · `decision` · blocks: "Undo", "Notes: `##` moves the rest into the note" (owner, 2026-12-06; D-200): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
-- **The `\##` escape in titles** · `decision` · blocks: "Undo" (owner, 2026-12-07): the open point of D-11's decision of 2026-12-07, with Undo or Markdown in titles.
+- **The `\##` escape in titles** · `decision` · blocks: "Undo" (owner, 2026-12-07): the open point of D-11's decision of 2026-12-07, with Undo or Markdown in titles; put to the owner as card 2 of `docs/design/2026-12-14-markdown.md`.
 - **Undo** · `task` (card D of the feature-list review, F4; ADR-059, ADR-067; D-200): quick undo, the ↩ slot and
   Ctrl+Z, before slice 2. With it, the message after a drop gets Undo (D-89; `docs/design/2026-12-13-dragging.md`).
 - **New lessons in an existing tutorial** · `decision` · blocks: "The tutorial through the import format" (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same

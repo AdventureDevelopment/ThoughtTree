@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Markdown in titles and notes</title>
+</head>
+<body>
+<!-- Sketch for the queue item "Markdown in titles and notes" (owner, 2026-12-14), design note docs/design/2026-12-14-markdown.md. Builds on note-editing.html (variant B, D-61) and focus-with-note.html; decisions D-61, D-62, D-70, D-74, D-152, D-155, D-200. Frames 1 to 3 are step 2 (titles and reading), 4 to 7 step 3 (the note editor). Tokens of the built app (tokens.css). Where this sketch and docs/ux-concept.md differ, the concept wins. -->
+<style>
+:root{--bg:#efece6;--fg:#2a2520;--muted:#6d645a;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171512;--fg:#ece5da;--muted:#a89e90;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171512;--fg:#ece5da;--muted:#a89e90;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--font);padding-block:20px;padding-inline:16px}
+h1{font-size:20px;margin:28px 0 4px}
+h1:first-of-type{margin-top:0}
+.lead{margin:0 0 14px;color:var(--muted);max-width:68ch}
+.frames{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;align-items:flex-start}
+.cap{font-size:13px;color:var(--muted);margin:6px 2px 0;max-width:320px}
+.fr{flex:1 1 280px;max-width:340px;min-width:0}
+.fr.wide{flex:1 1 560px;max-width:720px}
+.ph{position:relative;height:560px;border-radius:20px;overflow:hidden;background:var(--surface);color:var(--text);border:1px solid var(--divider);display:flex;flex-direction:column;font-size:16px;line-height:1.4}
+.wide .ph{height:440px;border-radius:14px}
+.light{--surface:#f7f3ec;--surface-content:#fffdf8;--text:#2a2520;--text-muted:#6d645a;--text-faint:#b3a999;--divider:#e9e1d4;--divider-strong:#908578;--accent:#9a5e28;--on-accent:#fff;--accent-text:#84511f;--selection:#f3e7d5;--code-surface:#f0e9dd;--mark-branch:#b07a48;--mark-leaf:#9a8f80;color-scheme:light}
+.dark{--surface:#1c1915;--surface-content:#23201b;--text:#ece5da;--text-muted:#a89e90;--text-faint:#6b6358;--divider:#363029;--divider-strong:#7a7166;--accent:#e3a35f;--on-accent:#2a160d;--accent-text:#ecb985;--selection:#3b2e1e;--code-surface:#2e2a25;--mark-branch:#bf8d60;--mark-leaf:#7d7468;color-scheme:dark}
+.top{display:flex;align-items:center;gap:12px;padding-inline:12px;min-height:44px;border-bottom:1px solid var(--divider);font-size:12px;font-weight:600}
+.top .name{color:var(--text-muted);font-weight:400}
+.back{flex:none;width:44px;height:44px;border-radius:8px;background:var(--selection);color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+.list,.pg{flex:1;overflow:hidden;background:var(--surface-content)}
+.pg{padding:12px 16px 0}
+.wide .pg>div{max-width:40rem;margin-inline:auto}
+.n{display:flex;align-items:center;min-height:44px;border-bottom:1px solid var(--divider);padding-inline-start:calc(var(--d,0)*1.4375rem)}
+.n.sel{background:var(--selection)}
+.tw{flex:none;width:1.5rem;align-self:stretch;display:flex;align-items:center;justify-content:center}
+.tw svg{width:.875rem;height:.875rem;display:block;overflow:visible}
+.mk-accent{color:var(--mark-branch)}.mk-muted{color:var(--mark-leaf)}
+.t{flex:1;min-width:0;padding-block:4px;padding-inline-start:4px;padding-inline-end:12px}
+.field{flex:1;min-width:0;margin-inline-end:8px;padding:6px 8px;border-radius:8px;background:var(--surface-content);outline:2px solid var(--accent);font-size:16px}
+.kids{color:var(--text-muted);font-size:12px;margin-inline-start:6px}
+.bar{display:flex;justify-content:flex-end;padding:4px;border-top:1px solid var(--divider);background:var(--surface)}
+.bar span{display:flex;flex-direction:column;align-items:center;min-width:44px;padding-inline:12px;color:var(--text-muted)}
+.bar small{font-size:12px}
+.bar .more{margin-inline-end:auto}
+code{font-family:var(--mono);font-size:.875em;background:var(--code-surface);border-radius:4px;padding:0 3px}
+a.l{color:var(--accent-text);text-decoration:underline;text-underline-offset:2px}
+a.item{color:var(--accent-text);text-decoration:none;border-bottom:1px dashed var(--accent-text)}
+.head{font-size:1.25rem;font-weight:400;line-height:1.3;margin:0 0 10px}
+.note{line-height:1.55;margin:0 0 12px}
+.note p{margin:0 0 8px}
+.note ul,.note ol{margin:0 0 8px;padding-inline-start:22px}
+.note blockquote{margin:0 0 8px;padding-inline-start:10px;border-inline-start:3px solid var(--divider-strong);color:var(--text-muted)}
+.note hr{border:none;border-top:1px solid var(--divider-strong);margin:10px 0}
+.note table{border-collapse:collapse;font-size:14px;margin:0 0 8px}
+.note td,.note th{text-align:start;padding:4px 10px 4px 0;border-bottom:1px solid var(--divider)}
+.mk{color:var(--text-faint)}
+.cur{background:var(--selection);border-radius:4px;margin-inline:-4px;padding-inline:4px}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--accent);vertical-align:text-bottom;margin-inline-start:1px}
+.src{font-family:var(--mono);font-size:13px;white-space:pre;color:var(--text)}
+.sep{border-top:1px solid var(--divider);margin-inline:-16px}
+.tb{display:flex;align-items:center;gap:2px;padding:4px;border-top:1px solid var(--divider);background:var(--surface);color:var(--text-muted);font-size:15px}
+.tb .scroll{display:flex;gap:2px;overflow:hidden;flex:1;min-width:0;mask-image:linear-gradient(to right,#000 85%,transparent)}
+.tb span{flex:none;min-width:34px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.tb .grp{border-inline-start:1px solid var(--divider);margin-inline-start:4px;padding-inline-start:4px}
+.tb .on{background:var(--selection);color:var(--accent-text)}
+.tb .done{color:var(--accent-text);font-weight:700}
+.tb.fit span{flex:1 1 0;min-width:0}
+.tb.above{border-top:none;border-bottom:1px solid var(--divider)}
+.keys{height:150px;background:var(--divider);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text-muted)}
+.pop{position:absolute;inset-inline-end:56px;bottom:196px;min-width:12rem;background:var(--surface);border:1px solid var(--divider-strong);border-radius:12px;padding:4px 0}
+.mi{display:flex;align-items:center;gap:12px;min-height:44px;padding-inline:16px}
+.mi i{font-style:normal;width:22px;text-align:center;color:var(--accent-text)}
+.kbd{font-family:var(--mono);font-size:13px;border:1px solid var(--muted);border-radius:4px;padding:0 4px}
+</style>
+
+<h1>1 · Titles with inline Markdown, reading</h1>
+<p class="lead">A title shows its bold, italic, code and links formatted, with no markers (D-70). A tap on a link in a selected row follows it; a tap elsewhere on the row selects or edits as before. A link to another thought (<code>[[…]]</code>, step 3) reads like a link with a dashed line. Example content only.</p>
+<div class="frames" id="titles"></div>
+
+<h1>2 · Editing a title shows its markers</h1>
+<p class="lead">While a title is edited in its row, it is plain text with its markers, as typed; the title toolbar keeps D-200's slots, no formatting buttons. On a keyboard <span class="kbd">Ctrl+B</span>, <span class="kbd">Ctrl+I</span> and <span class="kbd">Ctrl+K</span> wrap the selected words in <code>**</code>, <code>*</code> or a link. <code>\##</code> keeps two <code>#</code> in the title instead of splitting (the open point of D-11, card 2 of the design note); the row then shows <code>##</code>.</p>
+<div class="frames" id="titleEdit"></div>
+
+<h1>3 · Reading a note in Focus</h1>
+<p class="lead">The note is shown formatted (D-74): paragraphs, emphasis, code, lists, quotes, tables, dividers and links that can be followed. A tap on the text starts writing at that place, as before. Links only with <code>https:</code>, <code>http:</code>, <code>mailto:</code> and <code>item:</code>; any other link shows as plain text (ADR-052).</p>
+<div class="frames" id="reading"></div>
+
+<h1>4 · Writing a note: formatted as you type</h1>
+<p class="lead">The note looks finished while you write; markers show faintly only on the line with the cursor (D-61, note-editing.html variant B). The toolbar of D-152 above the keyboard: text undo and redo keep their slots (D-200), then text (B, I, S, code), headings (H opens levels; a heading becomes a thought inside, D-155), lists (•, 1., quote), then ＋ Insert; it scrolls sideways, ✓ stays at the thumb's end. A button shows as pressed where the cursor stands in that format.</p>
+<div class="frames" id="writing"></div>
+
+<h1>5 · ＋ Insert</h1>
+<p class="lead">The rarer entries of D-152 in a popover above the bar: table, link to a web page, link to another thought (opens the target picker, D-9; typing <code>[[</code> opens it too), divider.</p>
+<div class="frames" id="insert"></div>
+
+<h1>6 · A table while writing</h1>
+<p class="lead">Card 3 of the design note: with the cursor outside the table, it shows formatted; with the cursor inside, the table shows as its Markdown text in monospace, pipes faint, so columns stay readable on a phone.</p>
+<div class="frames" id="table"></div>
+
+<h1>7 · Tablet and desktop</h1>
+<p class="lead">On wide screens the same toolbar sits above the note, only while writing (D-152), all groups visible, no ＋ Insert. Keys: <span class="kbd">Ctrl+B</span> bold, <span class="kbd">Ctrl+I</span> italic, <span class="kbd">Ctrl+K</span> link, <span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Y</span> text undo and redo, <span class="kbd">Ctrl+Shift+V</span> paste as plain text (D-62, step 4); <span class="kbd">Escape</span> leaves the note as before. The toolbar is one tab stop; arrow keys move inside it (ADR-033).</p>
+<div class="frames" id="wide"></div>
+
+<script>
+const mark={
+ closed:`<span class="tw mk-accent"><svg viewBox="0 0 18 18" fill="currentColor" fill-opacity="0.75" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M4 2l11 7-11 7z"/></svg></span>`,
+ open:`<span class="tw mk-accent"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M2 4h14l-7 11z"/></svg></span>`,
+ leaf:`<span class="tw mk-muted"><svg viewBox="0 0 18 18" fill="currentColor"><circle cx="9" cy="9" r="2.6"/></svg></span>`};
+const row=(d,k,title,opts={})=>`<div class="n${opts.sel?" sel":""}" style="--d:${d}">${mark[k]}${opts.edit?`<span class="field">${title}<span class="caret"></span></span>`:`<span class="t">${title}</span>`}</div>`;
+const cap=t=>`<p class="cap">${t}</p>`;
+const ph=(theme,inner,c,wide)=>`<div class="fr${wide?" wide":""}"><div class="ph ${theme}">${inner}</div>${c?cap(c):""}</div>`;
+const bar=`<div class="bar"><span class="more">⋯<small>More</small></span><span>＋<small>Add here</small></span></div>`;
+const titleTb=`<div class="tb fit"><span>↩</span><span>↪</span><span>⇤</span><span>⇥</span><span>↑</span><span>↓</span><span>##</span><span>@@</span><span></span><span class="done">✓</span></div><div class="keys">keyboard</div>`;
+const outline=(edit)=>`<div class="top">My thoughts</div><div class="list">`+
+ row(0,"open","💡 Ideas")+
+ (edit?row(1,"leaf","Read **slowly**, then *write*",{edit:true}):row(1,"leaf","Read <b>slowly</b>, then <i>write</i>",{sel:true}))+
+ row(1,"leaf","Try <code>git bisect</code> on the bug")+
+ row(1,"closed","Notes from <a class=\"l\">the reading talk</a><span class=\"kids\">+3</span>")+
+ row(1,"leaf","See <a class=\"item\">Why we forget what we read</a>")+
+ row(0,"closed","📚 Reading list")+`</div>`+(edit?titleTb:bar);
+document.getElementById("titles").innerHTML=ph("light",outline(false),"Phone, light.")+ph("dark",outline(false),"Phone, dark.");
+document.getElementById("titleEdit").innerHTML=ph("light",outline(true),"Editing: the markers as typed.")+ph("dark",outline(true),"The same in dark.");
+
+const topBar=`<div class="top"><span class="back" aria-label="Back">←</span><span class="name">My thoughts</span></div>`;
+const branch=`<div class="sep"></div><div class="list" style="margin-inline:-16px">`+row(1,"leaf","What Mira said")+`</div>`;
+const readNote=`<div class="note"><p>We keep what we <b>connect</b> to something we know.</p><ul><li>Right after reading, in <i>my own words</i></li><li>Once more a week later</li></ul><blockquote>Writing is thinking.</blockquote><p>See <a class="l">the reading talk</a> and <a class="item">What helps me remember</a>.</p></div>`;
+const page=(note,tb)=>topBar+`<div class="pg"><div><p class="head">Why we forget what we read</p>`+note+(tb?"":branch)+`</div></div>`+(tb||bar);
+document.getElementById("reading").innerHTML=ph("light",page(readNote),"Reading, light.")+ph("dark",page(readNote),"Reading, dark.");
+
+const noteTb=(opts={})=>`<div class="tb${opts.above?" above":""}"><span>↩</span><span>↪</span><div class="scroll"><span class="grp${opts.bold?" on":""}"><b>B</b></span><span><i>I</i></span><span><s>S</s></span><span><code>&lt;/&gt;</code></span><span class="grp">H</span><span class="grp${opts.list?" on":""}">•</span><span>1.</span><span>❝</span>`+(opts.above?`<span class="grp">▦</span><span>🔗</span><span>[[</span><span>―</span>`:`<span class="grp${opts.insert?" on":""}">＋ Insert</span>`)+`</div><span class="done">✓</span></div>`+(opts.above?"":`<div class="keys">keyboard</div>`);
+const writeNote=`<div class="note"><p>We keep what we <b>connect</b> to something we know.</p><ul><li>Right after reading, in <i>my own words</i></li><li class="cur"><span class="mk">- </span>Once more a <span class="mk">**</span><b>week</b><span class="mk">**</span> later<span class="caret"></span></li></ul><p>See <a class="l">the reading talk</a>.</p></div>`;
+document.getElementById("writing").innerHTML=ph("light",page(writeNote,noteTb({list:true})),"Writing, light: the cursor's line shows its markers faintly.")+ph("dark",page(writeNote,noteTb({list:true})),"Writing, dark.");
+
+const insertPop=`<div class="pop" role="menu"><div class="mi"><i>▦</i>Table</div><div class="mi"><i>🔗</i>Link to a web page</div><div class="mi"><i>[[</i>Link to a thought</div><div class="mi"><i>―</i>Divider</div></div>`;
+document.getElementById("insert").innerHTML=ph("light",page(writeNote,noteTb({insert:true}))+insertPop,"＋ Insert open, light.")+ph("dark",page(writeNote,noteTb({insert:true}))+insertPop,"The same in dark.");
+
+const tableOut=`<div class="note"><p>Two ways to review:</p><table><tr><th>When</th><th>How</th></tr><tr><td>Same day</td><td>Own words</td></tr><tr><td>A week later</td><td>Out loud</td></tr></table><p class="cur">Pick one.<span class="caret"></span></p></div>`;
+const tableIn=`<div class="note"><p>Two ways to review:</p><div class="src cur"><span class="mk">| </span>When        <span class="mk">| </span>How       <span class="mk">|</span>
+<span class="mk">| ----------- | --------- |</span>
+<span class="mk">| </span>Same day    <span class="mk">| </span>Own words<span class="caret"></span> <span class="mk">|</span>
+<span class="mk">| </span>A week later<span class="mk">| </span>Out loud  <span class="mk">|</span></div><p>Pick one.</p></div>`;
+document.getElementById("table").innerHTML=ph("light",page(tableOut,noteTb()),"Cursor below the table: formatted.")+ph("light",page(tableIn,noteTb()),"Cursor inside: the table's text.")+ph("dark",page(tableIn,noteTb()),"The same in dark.");
+
+const widePage=theme=>topBar+noteTb({above:true,bold:true})+`<div class="pg"><div><p class="head">Why we forget what we read</p>`+writeNote.replace('<li class="cur"><span class="mk">- </span>Once more a <span class="mk">**</span><b>week</b><span class="mk">**</span> later<span class="caret"></span></li>','<li class="cur"><span class="mk">- </span>Once more a <span class="mk">**</span><b>we<span class="caret"></span>ek</b><span class="mk">**</span> later</li>')+`</div></div>`;
+document.getElementById("wide").innerHTML=ph("light",widePage(),"Tablet, light: toolbar above the note while writing.",true)+ph("dark",widePage(),"Tablet, dark.",true);
+</script>
+</body>
+</html>
