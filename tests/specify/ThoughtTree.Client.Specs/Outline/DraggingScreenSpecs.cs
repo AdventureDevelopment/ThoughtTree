@@ -301,7 +301,7 @@ public sealed class DraggingScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_88_After_a_reload_the_browser_waits_for_the_outline_before_it_takes_a_finger()
+    public void D_88_After_a_reload_the_page_pulls_to_refresh_only_while_no_row_is_lifted()
     {
         Phone phone = default!;
 
@@ -316,7 +316,19 @@ public sealed class DraggingScreenSpecs(BrowserFixture browser)
         "Then before the first touch the outline can keep a moving finger from the browser"
             .x(async () => await phone.Drag.OutlineShouldBeAbleToKeepTheFingerAsync());
 
-        "And pulling the page down does not refresh it"
+        "And pulling the page down refreshes it"
+            .x(async () => await phone.Drag.PageShouldPullToRefreshAsync());
+
+        "When the user holds the thought that can grow into structure"
+            .x(async () => await phone.Drag.HoldAsync(TutorialTitles.GermanGrowsIntoStructure));
+
+        "Then pulling the page down does not refresh it"
             .x(async () => await phone.Drag.PageShouldNotPullToRefreshAsync());
+
+        "When the user lets go"
+            .x(async () => await phone.Drag.LetGoAsync());
+
+        "Then pulling the page down refreshes it again"
+            .x(async () => await phone.Drag.PageShouldPullToRefreshAsync());
     }
 }

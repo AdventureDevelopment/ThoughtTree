@@ -39,6 +39,11 @@
     }
 }
 
+html.dragging,
+html.dragging body {
+    overscroll-behavior-y: none;
+}
+
 #blazor-error-ui {
     display: none;
 }
@@ -46,7 +51,6 @@
 html,
 body {
     margin: 0;
-    overscroll-behavior-y: none;
     background: var(--surface);
     color: var(--text);
     font: var(--text-size) / var(--line-height) var(--font);

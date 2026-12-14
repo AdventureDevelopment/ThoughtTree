@@ -15,6 +15,7 @@ const scrollLock = 'hidden';
 const rowSelector = '[data-key]';
 const ignoredTargets = 'button, textarea, input';
 const ghostClass = 'drag-ghost';
+const draggingClass = 'dragging';
 const listening = { capture: true, passive: false };
 const liftMethod = 'Lift';
 const reports = {
@@ -121,11 +122,13 @@ class Gesture {
     lockNativeScrolling() {
         if (this.byTouch) {
             this.outline.style.setProperty(scrollProperty, scrollLock);
+            document.documentElement.classList.add(draggingClass);
         }
     }
 
     unlockNativeScrolling() {
         this.outline.style.removeProperty(scrollProperty);
+        document.documentElement.classList.remove(draggingClass);
     }
 
     press(event) {

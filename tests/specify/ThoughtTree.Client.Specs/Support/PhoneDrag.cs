@@ -187,8 +187,11 @@ public sealed class PhoneDrag
         listeners.ShouldContain(listener => listener.Type == FingerMoveEvent && !listener.Passive);
     }
 
+    public async Task PageShouldPullToRefreshAsync() =>
+        (await this.core.LookUntilAsync(this.PagePullsToRefreshAsync, true)).ShouldBeTrue();
+
     public async Task PageShouldNotPullToRefreshAsync() =>
-        (await this.core.Page.EvaluateAsync<bool>(OutlinePageScripts.PullsToRefresh)).ShouldBeFalse();
+        (await this.core.LookUntilAsync(this.PagePullsToRefreshAsync, false)).ShouldBeFalse();
 
     internal async Task LetGoOfTheTouchscreenAsync()
     {
@@ -222,6 +225,9 @@ public sealed class PhoneDrag
 
     private async Task<bool> OutlineTakesTheFingerForScrollingAsync() =>
         await this.core.Page.GetByTestId(TestIds.Outline).EvaluateAsync<bool>(OutlinePageScripts.TakesTheFingerForScrolling);
+
+    private async Task<bool> PagePullsToRefreshAsync() =>
+        await this.core.Page.EvaluateAsync<bool>(OutlinePageScripts.PullsToRefresh);
 
     private async Task ShouldLookAsync(string title, DragRowLook expected) =>
         (await this.core.LookUntilAsync(() => this.LookOfDragRowAsync(title), expected)).ShouldBe(expected);
