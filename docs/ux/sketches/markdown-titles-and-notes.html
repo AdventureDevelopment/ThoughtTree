@@ -73,15 +73,15 @@ a.item{color:var(--accent-text);text-decoration:none;border-bottom:1px dashed va
 </style>
 
 <h1>1 · Titles with inline Markdown, reading</h1>
-<p class="lead">A title shows its bold, italic, code and links formatted, with no markers (D-70). A tap on a link in a selected row follows it; a tap elsewhere on the row selects or edits as before. A link to another thought (<code>[[…]]</code>, step 3) reads like a link with a dashed line. Example content only.</p>
+<p class="lead">A title shows its bold, italic, strikethrough and code formatted, with no markers (D-70). No links in titles (owner, 2026-12-14, decision 6 of the design note): <code>[text](address)</code> stays typed text; a link belongs in the note, and the note's first line under the row shows its text. The item menu (⋯) offers "Open link" right after Focus when the note holds a link, and opens the note's first link in a new browser tab. Example content only.</p>
 <div class="frames" id="titles"></div>
 
 <h1>2 · Editing a title shows its markers</h1>
-<p class="lead">Titles and notes differ on purpose while editing (owner, 2026-12-14, decision 5 of the design note): a title being edited is the plain field it is today, every marker shown as typed, at full strength, with no formatting; leaving it formats it again (frame 1). A note formats as you type (frame 4). The title field keeps its own behaviours: Enter, Backspace in an empty title, a leading space, <code>##</code>, <code>@@</code>, dragging. the title toolbar keeps D-200's slots, no formatting buttons. On a keyboard <span class="kbd">Ctrl+B</span>, <span class="kbd">Ctrl+I</span> and <span class="kbd">Ctrl+K</span> wrap the selected words in <code>**</code>, <code>*</code> or a link. <code>\##</code> keeps two <code>#</code> in the title instead of splitting (the open point of D-11, settled by decision 2 of the design note, 2026-12-14; a backslash escapes any marker); the row then shows <code>##</code>.</p>
+<p class="lead">Titles and notes differ on purpose while editing (owner, 2026-12-14, decision 5 of the design note): a title being edited is the plain field it is today, every marker shown as typed, at full strength, with no formatting; leaving it formats it again (frame 1). A note formats as you type (frame 4). The title field keeps its own behaviours: Enter, Backspace in an empty title, a leading space, <code>##</code>, <code>@@</code>, dragging. the title toolbar keeps D-200's slots, no formatting buttons. On a keyboard <span class="kbd">Ctrl+B</span> and <span class="kbd">Ctrl+I</span> wrap the selected words in <code>**</code> or <code>*</code>; no link in a title. <code>\##</code> keeps two <code>#</code> in the title instead of splitting (the open point of D-11, settled by decision 2 of the design note, 2026-12-14; a backslash escapes any marker); the row then shows <code>##</code>.</p>
 <div class="frames" id="titleEdit"></div>
 
 <h1>3 · Reading a note in Focus</h1>
-<p class="lead">The note is shown formatted (D-74): paragraphs, emphasis, code, lists, quotes, tables, dividers and links that can be followed. A tap on the text starts writing at that place, as before. Links only with <code>https:</code>, <code>http:</code>, <code>mailto:</code> and <code>item:</code>; any other link shows as plain text (ADR-052). A picture written as <code>![…](…)</code> shows as a placeholder with its address, never loaded (ADR-052); while writing too, except on the cursor's line.</p>
+<p class="lead">The note is shown formatted (D-74): paragraphs, emphasis, code, lists, quotes, tables, dividers and links, which open in a new browser tab, never in place. A tap on the text starts writing at that place, as before. Links only with <code>https:</code>, <code>http:</code>, <code>mailto:</code> and <code>item:</code>; any other link shows as plain text (ADR-052). A picture written as <code>![…](…)</code> shows as a placeholder with its address, never loaded (ADR-052); while writing too, except on the cursor's line.</p>
 <div class="frames" id="reading"></div>
 
 <h1>4 · Writing a note: formatted as you type</h1>
@@ -97,7 +97,7 @@ a.item{color:var(--accent-text);text-decoration:none;border-bottom:1px dashed va
 <div class="frames" id="table"></div>
 
 <h1>7 · Tablet and desktop</h1>
-<p class="lead">On wide screens the same toolbar sits above the note, only while writing (D-152), all groups visible, no ＋ Insert. Keys: <span class="kbd">Ctrl+B</span> bold, <span class="kbd">Ctrl+I</span> italic, <span class="kbd">Ctrl+K</span> link, <span class="kbd">Ctrl+]</span> / <span class="kbd">Ctrl+[</span> indent and outdent a list line (Tab moves the focus, as in a title, D-196), <span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Y</span> or <span class="kbd">Ctrl+Shift+Z</span> (Cmd on macOS) text undo and redo inside the note (decision 4 of the design note; outside the note Ctrl+Z is the app's Undo), <span class="kbd">Ctrl+Shift+V</span> paste as plain text (D-62, step 4); <span class="kbd">Escape</span> leaves the note as before. The toolbar is one tab stop; arrow keys move inside it (ADR-033).</p>
+<p class="lead">On wide screens the same toolbar sits above the note, only while writing (D-152), all groups visible, no ＋ Insert. Keys: <span class="kbd">Ctrl+B</span> bold, <span class="kbd">Ctrl+I</span> italic, <span class="kbd">Ctrl+K</span> link (notes only), <span class="kbd">Ctrl+]</span> / <span class="kbd">Ctrl+[</span> indent and outdent a list line (Tab moves the focus, as in a title, D-196), <span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Y</span> or <span class="kbd">Ctrl+Shift+Z</span> (Cmd on macOS) text undo and redo inside the note (decision 4 of the design note; outside the note Ctrl+Z is the app's Undo), <span class="kbd">Ctrl+Shift+V</span> paste as plain text (D-62, step 4); <span class="kbd">Escape</span> leaves the note as before. The toolbar is one tab stop; arrow keys move inside it (ADR-033).</p>
 <div class="frames" id="wide"></div>
 
 <script>
@@ -114,10 +114,11 @@ const outline=(edit)=>`<div class="top">My thoughts</div><div class="list">`+
  row(0,"open","💡 Ideas")+
  (edit?row(1,"leaf","Read **slowly**, then *write*",{edit:true}):row(1,"leaf","Read <b>slowly</b>, then <i>write</i>",{sel:true}))+
  row(1,"leaf","Try <code>git bisect</code> on the bug")+
- row(1,"closed","Notes from <a class=\"l\">the reading talk</a><span class=\"kids\">+3</span>")+
- row(1,"leaf","See <a class=\"item\">Why we forget what we read</a>")+
+ row(1,"closed","Notes from the reading talk<span class=\"kids\">+3</span>")+
+ row(1,"leaf","Slides: [the talk](https://example.org/talk)")+
  row(0,"closed","📚 Reading list")+`</div>`+(edit?titleTb:bar);
-document.getElementById("titles").innerHTML=ph("light",outline(false),"Phone, light.")+ph("dark",outline(false),"Phone, dark.");
+const menuPop=`<div class="pop" role="menu" style="top:136px;bottom:auto;inset-inline-end:8px"><div class="mi"><i>⤢</i>Focus</div><div class="mi"><i>↗</i>Open link</div></div>`;
+document.getElementById("titles").innerHTML=ph("light",outline(false),"Phone, light: the Slides row's title keeps its link as typed text.")+ph("dark",outline(false),"Phone, dark.")+ph("light",outline(false)+menuPop,"⋯ on a row whose note holds a link: Open link after Focus, opening the note's first link in a new tab.");
 document.getElementById("titleEdit").innerHTML=ph("light",outline(true),"Editing: plain text, every marker as typed; no bold, no italics.")+ph("light",outline(false),"Left the field: formatted again.")+ph("dark",outline(true),"Editing, dark.");
 
 const topBar=`<div class="top"><span class="back" aria-label="Back">←</span><span class="name">My thoughts</span></div>`;
