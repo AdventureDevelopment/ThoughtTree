@@ -1,0 +1,3 @@
+# Folders whose build.mjs writes a committed bundle. eng/check-bundles.sh installs each folder's locked packages and
+# rebuilds the bundle with --check, which fails on any byte of difference from the committed file.
+eng/note-editor
