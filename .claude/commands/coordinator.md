@@ -52,6 +52,9 @@ first"), and after it merges the worker measures its note again on the new `main
 Put each decision card of the reviewer to me the same way as a worker's. After the feature's pull request merges, the
 clean-code review compares the code with its design note and reports a drift as a finding.
 
+Give side jobs (charts, measurements, lookups across files) to a worker too; do none yourself. Claim that a change
+makes something faster only with a measurement. Give all times in Swiss time. A pull request that touches only paths
+outside `.github/CODEOWNERS` (such as `.claude/`) gets me as reviewer by hand (owner, 2026-12-14).
 Never start a worker prompt with "/" (it does not run as a command there); name the command file to follow instead.
 Send a worker each of my answers with priority "now" and check that it confirms it. A throwaway spike for me to try on
 my devices goes into a draft pull request marked "do not merge", only for its preview, and is closed after my go or
