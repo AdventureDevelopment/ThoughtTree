@@ -2,6 +2,8 @@
 
 ## TL;DR
 
+Later on 2026-12-14: the owner chose CodeMirror 6 (decision 1 of `docs/design/2026-12-14-markdown.md`), and `2026-12-14-codemirror-csp-firefox.md` replaced the shadow-root route below with a static style sheet built with the bundle and mounted in the page; the shadow-root statements in this report record what was measured first.
+
 The evaluation of D-30 left the note editor of D-61 open (`2026-12-12-component-library-evaluation.md`, section "What stays unknown"). It compares five editors against the criteria of "Component library" in `docs/ux-concept.md`. CodeMirror 6 is the only one that edits the Markdown text itself and can show the markers faintly on the cursor's line only. That is D-61 as written, and it took about ten lines in the probe. It adds the least JavaScript of the libraries (table 1), and it runs under ThoughtTree's style policy once it is mounted in an open shadow root (table 2). ProseMirror, TipTap, Milkdown and Lexical edit a document model and write Markdown back through a serializer. That serializer rewrote text the user did not touch (`- ` became `* ` with ProseMirror), and none of them shows markers. An own editor over a `textarea` adds no JavaScript and keeps the browser's own touch, input method and screen reader behaviour. It cannot format as you type, so D-61 would not be met. The design note `docs/design/2026-12-14-markdown.md` takes CodeMirror 6 for writing and its own C# parser for reading and titles. Its card 1 puts the choice to the owner.
 
 ## How the evaluation ran
@@ -73,7 +75,7 @@ ADR-045 allows no `unsafe-inline` styles or scripts and no `unsafe-eval` (only B
 
 ## What stays unknown
 
-- Firefox for Android and Safari on iOS with each editor's input method handling: a check on the owner's Android phone on the preview of step 3, and on the device queue for iOS.
+- Firefox for Android and Safari on iOS with each editor's input method handling: a go/no-go check on the owner's Android phone and tablet before step 3 is built (decision 1 of the design note), and on the device queue for iOS.
 - Screen readers on CodeMirror's hidden markers, and whether bold or a list is announced.
 - Whether the shadow root keeps `KeyboardFocus` and the UI spec helpers simple. Playwright's locators pierce open shadow roots; the focus goes through the adapter.
 

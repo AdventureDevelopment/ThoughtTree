@@ -33,8 +33,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   decision 4; tables as text lines while writing (decision 3). Before it is built, a go/no-go check on the owner's
   Fairphone 5 (Firefox and Chrome for Android, TalkBack) and tablet (on-screen and hardware keyboard). Release 1 core.
 - **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of the same note; D-61, D-62, ADR-052): pasted HTML becomes
-  Markdown, "Paste as plain text" and Ctrl+Shift+V. Release 1 core.
-- **Table look while writing a note** · `task` (owner, 2026-12-14; card 3 of `docs/design/2026-12-14-markdown.md`, option A):
+  Markdown, "Paste as plain text" and Ctrl+Shift+V; copying gives Markdown as plain text and HTML (D-61). Release 1 core.
+- **Table look while writing a note** · `task` (owner, 2026-12-14; decision 3 of `docs/design/2026-12-14-markdown.md`, the later part (A)):
   a table formatted while the cursor is outside it, its Markdown text while inside (sketch frame 6 of
   `markdown-titles-and-notes.html` shows the text lines of decision 3 B).
 - **Emoji picker in titles and notes** · `task` (owner, 2026-12-14: typed emojis are enough for now): after the Markdown
