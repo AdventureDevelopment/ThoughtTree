@@ -1,0 +1,156 @@
+.spike-page {
+    max-inline-size: 48rem;
+    margin-inline: auto;
+}
+
+.spike-top-bar {
+    min-block-size: var(--bar-height);
+}
+
+.spike-title {
+    margin: var(--space-small) var(--space) var(--space-small);
+    font-size: var(--text-size-focus-title);
+    font-weight: var(--font-weight-strong);
+}
+
+.spike-note {
+    background: var(--surface-content);
+}
+
+.spike-panel {
+    padding: var(--space);
+    color: var(--text-muted);
+    font-size: var(--text-size-small);
+    overflow-wrap: anywhere;
+}
+
+.spike-panel p {
+    margin: 0 0 var(--space-small);
+}
+
+.note-tools {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    padding-inline: var(--space-small);
+    background: var(--surface);
+    border-block-end: var(--divider-width) solid var(--divider);
+    z-index: 1;
+}
+
+.note-tools[hidden] {
+    display: none;
+}
+
+.note-tools[data-place="above"] {
+    position: sticky;
+    inset-block-start: 0;
+}
+
+.note-tools[data-place="keyboard"] {
+    position: fixed;
+    inset-inline: 0;
+    border-block-end: 0;
+    border-block-start: var(--divider-width) solid var(--divider);
+}
+
+.note-tools .tool {
+    flex: none;
+    min-inline-size: 2.125rem;
+    min-block-size: var(--bar-height);
+    padding-inline: var(--space-small);
+    font-size: 0.9375rem;
+}
+
+.note-tools .tool[aria-pressed="true"],
+.note-tools .expand-tool[aria-expanded="true"] {
+    background: var(--selection);
+    color: var(--accent-text);
+}
+
+.note-tools .tool[aria-disabled="true"] {
+    opacity: 0.4;
+}
+
+.note-tools .expand-divider {
+    flex: none;
+    inline-size: var(--divider-width);
+    align-self: center;
+    block-size: calc(var(--bar-height) - 2 * var(--space-small));
+    margin-inline: var(--space-small);
+    background: var(--divider);
+}
+
+.note-tools .mark {
+    inline-size: var(--mark-size);
+    block-size: var(--mark-size);
+    fill: currentColor;
+}
+
+.note-tools .expand-tool[aria-expanded="true"] .collapsed-mark,
+.note-tools .expand-tool[aria-expanded="false"] .expanded-mark {
+    display: none;
+}
+
+.note-tools .row-gap {
+    flex: 1 1 0;
+}
+
+.note-tools .bar-icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+}
+
+.note-tools[data-rows="one"] .first-row,
+.note-tools[data-rows="one"] .second-row {
+    display: contents;
+}
+
+.note-tools[data-rows="one"] .expand-tool,
+.note-tools[data-rows="one"] .expand-divider {
+    display: none;
+}
+
+.note-tools[data-rows="one"] [data-command="undo"] { order: 1; }
+.note-tools[data-rows="one"] [data-command="redo"] { order: 2; }
+.note-tools[data-rows="one"] [data-command="bold"] { order: 3; }
+.note-tools[data-rows="one"] [data-command="italic"] { order: 4; }
+.note-tools[data-rows="one"] [data-command="strike"] { order: 5; }
+.note-tools[data-rows="one"] [data-command="code"] { order: 6; }
+.note-tools[data-rows="one"] [data-command="heading"] { order: 7; }
+.note-tools[data-rows="one"] [data-command="bullet"] { order: 8; }
+.note-tools[data-rows="one"] [data-command="numbered"] { order: 9; }
+.note-tools[data-rows="one"] [data-command="outdent"] { order: 10; }
+.note-tools[data-rows="one"] [data-command="indent"] { order: 11; }
+.note-tools[data-rows="one"] [data-command="link"] { order: 12; }
+.note-tools[data-rows="one"] .row-gap { order: 13; }
+.note-tools[data-rows="one"] .done-tool { order: 14; }
+
+.note-tools[data-rows="two"] {
+    flex-direction: column;
+}
+
+.note-tools[data-rows="two"] .first-row,
+.note-tools[data-rows="two"] .second-row {
+    display: flex;
+    align-items: center;
+}
+
+.note-tools[data-rows="two"] .second-row {
+    justify-content: space-between;
+    border-block-start: var(--divider-width) solid var(--divider);
+}
+
+.note-tools[data-rows="two"][data-expanded="false"] .second-row {
+    display: none;
+}
+
+.spike-reset {
+    min-block-size: var(--touch-target-compact);
+    padding-inline: var(--space);
+    border: var(--divider-width) solid var(--divider-strong);
+    border-radius: var(--radius);
+    background: var(--surface-content);
+    color: var(--text);
+    font: inherit;
+}

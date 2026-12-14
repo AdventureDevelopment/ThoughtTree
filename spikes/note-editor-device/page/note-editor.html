@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Note editor device check</title>
+    <script src="csp-watch.js"></script>
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/app.css" />
+    <link rel="stylesheet" href="codemirror.css" />
+    <link rel="stylesheet" href="note-editor.css" />
+    <script type="module" src="note-editor.js"></script>
+</head>
+<body>
+    <header class="top-bar focus-top-bar spike-top-bar">
+        <span class="tree-name">Note editor device check (spike)</span>
+    </header>
+    <main class="focus-page spike-page">
+        <h1 class="spike-title" dir="auto">Why we forget what we read</h1>
+        <div class="note-tools" id="note-toolbar" role="toolbar" aria-label="Note formatting" data-rows="one" data-expanded="false" data-place="above" hidden>
+            <div class="first-row">
+                <button type="button" class="tool expand-tool" data-expand aria-label="More formatting" aria-expanded="false">
+                    <svg class="mark collapsed-mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2l11 7-11 7z"></path></svg>
+                    <svg class="mark expanded-mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg>
+                </button>
+                <span class="expand-divider" aria-hidden="true"></span>
+                <button type="button" class="tool" data-command="undo" aria-label="Undo typing" aria-disabled="true"><span aria-hidden="true">↩</span></button>
+                <button type="button" class="tool" data-command="bold" aria-label="Bold" aria-pressed="false"><b aria-hidden="true">B</b></button>
+                <button type="button" class="tool" data-command="italic" aria-label="Italic" aria-pressed="false"><i aria-hidden="true">I</i></button>
+                <button type="button" class="tool" data-command="bullet" aria-label="Bulleted list"><span aria-hidden="true">•</span></button>
+                <button type="button" class="tool" data-command="outdent" aria-label="Outdent list line" aria-disabled="true">
+                    <svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 12H9M13 8l-4 4 4 4"></path></svg>
+                </button>
+                <button type="button" class="tool" data-command="indent" aria-label="Indent list line" aria-disabled="true">
+                    <svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 12h10M11 8l4 4-4 4"></path></svg>
+                </button>
+                <span class="row-gap" aria-hidden="true"></span>
+                <button type="button" class="tool done-tool" data-done aria-label="Done">
+                    <svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                </button>
+            </div>
+            <div class="second-row">
+                <button type="button" class="tool" data-command="redo" aria-label="Redo typing" aria-disabled="true"><span aria-hidden="true">↪</span></button>
+                <button type="button" class="tool" data-command="strike" aria-label="Strikethrough" aria-pressed="false"><s aria-hidden="true">S</s></button>
+                <button type="button" class="tool" data-command="code" aria-label="Code" aria-pressed="false"><span aria-hidden="true">&lt;/&gt;</span></button>
+                <button type="button" class="tool" data-command="heading" aria-label="Heading" aria-pressed="false"><span aria-hidden="true">H</span></button>
+                <button type="button" class="tool" data-command="numbered" aria-label="Numbered list"><span aria-hidden="true">1.</span></button>
+                <button type="button" class="tool" data-command="link" aria-label="Web link"><span aria-hidden="true">🔗</span></button>
+            </div>
+        </div>
+        <div class="note-field spike-note" id="note-editor"></div>
+        <section class="spike-panel" aria-label="Device check">
+            <p><button type="button" class="spike-reset" id="reset-note">Reset note</button></p>
+            <p><strong id="csp-count">0 CSP violations</strong> <span id="csp-list"></span></p>
+            <p id="style-count"></p>
+            <p id="toolbar-state"></p>
+            <p id="user-agent"></p>
+        </section>
+    </main>
+</body>
+</html>

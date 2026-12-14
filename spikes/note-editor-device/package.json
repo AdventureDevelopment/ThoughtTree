@@ -1,0 +1,14 @@
+{
+  "name": "note-editor-device-spike",
+  "private": true,
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@codemirror/view": "6.44.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-markdown": "6.5.3",
+    "@lezer/markdown": "1.8.3",
+    "esbuild": "0.28.2"
+  }
+}
