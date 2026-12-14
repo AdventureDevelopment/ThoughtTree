@@ -39,6 +39,11 @@
     }
 }
 
+html.dragging,
+html.dragging body {
+    overscroll-behavior-y: none;
+}
+
 #blazor-error-ui {
     display: none;
 }

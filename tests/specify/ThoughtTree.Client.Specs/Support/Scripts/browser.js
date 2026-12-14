@@ -21,3 +21,7 @@ function scrollOffset(element) {
 function takesTheFingerForScrolling(element) {
     return getComputedStyle(element).overflowY !== 'hidden';
 }
+
+function pullsToRefresh() {
+    return getComputedStyle(document.documentElement).overscrollBehaviorY !== 'none';
+}

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Playwright;
 using ThoughtTree.Client.Outline;
 
@@ -15,15 +16,23 @@ public sealed class PhoneDrag
 
     private const string NoFingerDown = "No finger is on the screen.";
 
+    private const string NodeIdField = "nodeId";
+
+    private const string FingerMoveEvent = "touchmove";
+
     private const int SwipeSteps = 6;
 
     private const double SwipeStep = 30;
 
-    private const float LongerThanAHold = 800;
-
     private const double EdgeDistance = 8;
 
     private const double TrembleDistance = 3;
+
+    private static readonly TimeSpan PastTheHoldTime = TimeSpan.FromMilliseconds(600);
+
+    private static readonly TimeSpan PastTheRestTime = TimeSpan.FromMilliseconds(700);
+
+    private static readonly JsonSerializerOptions WebNames = new(JsonSerializerDefaults.Web);
 
     private static readonly DragRowLook Lifted = new() { IsFaint = true };
 
@@ -43,40 +52,43 @@ public sealed class PhoneDrag
 
     internal PhoneDrag(PageCore core) => this.core = core;
 
+    internal bool HasReplacedThePageClock { get; private set; }
+
     public async Task HoldAsync(string title)
     {
         var points = await this.PointsOfAsync(title);
-        await this.TouchAsync(TouchStart, new Finger(points.X, points.Middle));
+        await this.WhileThePageClockStandsAsync(PastTheHoldTime, async () => await this.TouchAsync(TouchStart, new Finger(points.X, points.Middle)));
         await this.core.LookUntilAsync(() => this.LookOfDragRowAsync(title), Lifted);
     }
 
     public async Task HoldWithATremblingFingerAsync(string title)
     {
         var points = await this.PointsOfAsync(title);
-        await this.TouchAsync(TouchStart, new Finger(points.X, points.Middle));
-        await this.TouchAsync(TouchMove, new Finger(points.X + TrembleDistance, points.Middle + TrembleDistance));
-        await this.TouchAsync(TouchMove, new Finger(points.X, points.Middle));
+        await this.WhileThePageClockStandsAsync(PastTheHoldTime, async () =>
+        {
+            await this.TouchAsync(TouchStart, new Finger(points.X, points.Middle));
+            await this.TouchAsync(TouchMove, new Finger(points.X + TrembleDistance, points.Middle + TrembleDistance));
+            await this.TouchAsync(TouchMove, new Finger(points.X, points.Middle));
+        });
         await this.core.LookUntilAsync(() => this.LookOfDragRowAsync(title), Lifted);
     }
 
-    public async Task DragInStepsToMiddleOfAsync(string title)
-    {
-        var from = this.finger ?? throw new InvalidOperationException(NoFingerDown);
-        var points = await this.PointsOfAsync(title);
-        for (var step = 1; step <= SwipeSteps; step++)
-        {
-            var share = (double)step / SwipeSteps;
-            await this.TouchAsync(TouchMove, new Finger(from.FromLeft + ((points.X - from.FromLeft) * share), from.FromTop + ((points.Middle - from.FromTop) * share)));
-        }
+    public async Task DragInStepsToMiddleOfAsync(string title) => await this.DragInStepsToAsync(title, points => points.Middle);
 
-        await this.core.WaitForNextFrameAsync();
-    }
+    public async Task DragInStepsToBottomOfAsync(string title) => await this.DragInStepsToAsync(title, points => points.Bottom);
 
     public async Task DragToTopOfAsync(string title) => await this.DragToAsync(title, points => points.Top);
 
     public async Task DragToMiddleOfAsync(string title) => await this.DragToAsync(title, points => points.Middle);
 
     public async Task DragToBottomOfAsync(string title) => await this.DragToAsync(title, points => points.Bottom);
+
+    public async Task RestInTheMiddleOfAsync(string title)
+    {
+        var points = await this.PointsOfAsync(title);
+        await this.WhileThePageClockStandsAsync(PastTheRestTime, async () => await this.TouchAsync(TouchMove, new Finger(points.X, points.Middle)));
+        await this.core.WaitForNextFrameAsync();
+    }
 
     public async Task LetGoAsync()
     {
@@ -87,20 +99,22 @@ public sealed class PhoneDrag
     public async Task SwipeUpFromAndKeepTheFingerDownAsync(string title)
     {
         var points = await this.PointsOfAsync(title);
-        await this.TouchAsync(TouchStart, new Finger(points.X, points.Middle));
-        for (var step = 1; step <= SwipeSteps; step++)
+        await this.WhileThePageClockStandsAsync(PastTheHoldTime, async () =>
         {
-            await this.TouchAsync(TouchMove, new Finger(points.X, points.Middle - (step * SwipeStep)));
-        }
-
-        await this.core.Page.WaitForTimeoutAsync(LongerThanAHold);
+            await this.TouchAsync(TouchStart, new Finger(points.X, points.Middle));
+            for (var step = 1; step <= SwipeSteps; step++)
+            {
+                await this.TouchAsync(TouchMove, new Finger(points.X, points.Middle - (step * SwipeStep)));
+            }
+        });
+        await this.core.WaitForNextFrameAsync();
     }
 
     public async Task HoldWithTheMouseAsync(string title)
     {
         var points = await this.PointsOfAsync(title);
         await this.core.Page.Mouse.MoveAsync((float)points.X, (float)points.Middle);
-        await this.core.Page.Mouse.DownAsync();
+        await this.WhileThePageClockStandsAsync(PastTheHoldTime, async () => await this.core.Page.Mouse.DownAsync());
         await this.core.LookUntilAsync(() => this.LookOfDragRowAsync(title), Lifted);
     }
 
@@ -167,6 +181,18 @@ public sealed class PhoneDrag
     public async Task ShouldScrollTheOutlineAsync() =>
         (await this.core.LookUntilAsync(async () => await this.core.OutlineScrollOffsetAsync() > 0, true)).ShouldBeTrue();
 
+    public async Task OutlineShouldBeAbleToKeepTheFingerAsync()
+    {
+        var listeners = await this.ListenersOfTheOutlineAsync();
+        listeners.ShouldContain(listener => listener.Type == FingerMoveEvent && !listener.Passive);
+    }
+
+    public async Task PageShouldPullToRefreshAsync() =>
+        (await this.core.LookUntilAsync(this.PagePullsToRefreshAsync, true)).ShouldBeTrue();
+
+    public async Task PageShouldNotPullToRefreshAsync() =>
+        (await this.core.LookUntilAsync(this.PagePullsToRefreshAsync, false)).ShouldBeFalse();
+
     internal async Task LetGoOfTheTouchscreenAsync()
     {
         if (this.touchscreen is { } session)
@@ -175,8 +201,33 @@ public sealed class PhoneDrag
         }
     }
 
+    private async Task WhileThePageClockStandsAsync(TimeSpan thenRunFor, Func<Task> gesture)
+    {
+        var clock = this.core.Page.Clock;
+        if (!this.HasReplacedThePageClock)
+        {
+            await clock.InstallAsync();
+            this.HasReplacedThePageClock = true;
+        }
+
+        var now = await this.core.Page.EvaluateAsync<long>(OutlinePageScripts.PageClockNow);
+        await clock.PauseAtAsync(DateTimeOffset.FromUnixTimeMilliseconds(now + 1).UtcDateTime);
+        try
+        {
+            await gesture();
+            await clock.RunForAsync((long)thenRunFor.TotalMilliseconds);
+        }
+        finally
+        {
+            await clock.ResumeAsync();
+        }
+    }
+
     private async Task<bool> OutlineTakesTheFingerForScrollingAsync() =>
         await this.core.Page.GetByTestId(TestIds.Outline).EvaluateAsync<bool>(OutlinePageScripts.TakesTheFingerForScrolling);
+
+    private async Task<bool> PagePullsToRefreshAsync() =>
+        await this.core.Page.EvaluateAsync<bool>(OutlinePageScripts.PullsToRefresh);
 
     private async Task ShouldLookAsync(string title, DragRowLook expected) =>
         (await this.core.LookUntilAsync(() => this.LookOfDragRowAsync(title), expected)).ShouldBe(expected);
@@ -188,12 +239,44 @@ public sealed class PhoneDrag
         await this.core.WaitForNextFrameAsync();
     }
 
+    private async Task DragInStepsToAsync(string title, Func<RowPoints, double> height)
+    {
+        var from = this.finger ?? throw new InvalidOperationException(NoFingerDown);
+        var points = await this.PointsOfAsync(title);
+        for (var step = 1; step <= SwipeSteps; step++)
+        {
+            var share = (double)step / SwipeSteps;
+            await this.TouchAsync(TouchMove, new Finger(from.FromLeft + ((points.X - from.FromLeft) * share), from.FromTop + ((height(points) - from.FromTop) * share)));
+        }
+
+        await this.core.WaitForNextFrameAsync();
+    }
+
     private async Task TouchAsync(string type, Finger? touched)
     {
         this.finger = touched;
         object[] points = touched is { } point ? [new Dictionary<string, object> { ["x"] = point.FromLeft, ["y"] = point.FromTop }] : [];
+        var session = await this.TouchscreenAsync();
+        await session.SendAsync(TouchEvent, new Dictionary<string, object> { ["type"] = type, ["touchPoints"] = points });
+    }
+
+    private async Task<ICDPSession> TouchscreenAsync() =>
         this.touchscreen ??= await this.core.Page.Context.NewCDPSessionAsync(this.core.Page);
-        await this.touchscreen.SendAsync(TouchEvent, new Dictionary<string, object> { ["type"] = type, ["touchPoints"] = points });
+
+    private async Task<IReadOnlyList<PageListener>> ListenersOfTheOutlineAsync()
+    {
+        var session = await this.TouchscreenAsync();
+        var document = await AskAsync<DocumentAnswer>(session, "DOM.getDocument", []);
+        var outline = await AskAsync<NodeAnswer>(session, "DOM.querySelector", new() { [NodeIdField] = document.Root.NodeId, ["selector"] = $"[data-testid='{TestIds.Outline}']" });
+        var resolved = await AskAsync<ResolvedNodeAnswer>(session, "DOM.resolveNode", new() { [NodeIdField] = outline.NodeId });
+        var listened = await AskAsync<ListenersAnswer>(session, "DOMDebugger.getEventListeners", new() { ["objectId"] = resolved.Object.ObjectId });
+        return listened.Listeners;
+    }
+
+    private static async Task<TAnswer> AskAsync<TAnswer>(ICDPSession session, string method, Dictionary<string, object> arguments)
+    {
+        var answer = await session.SendAsync(method, arguments) ?? throw new InvalidOperationException(method);
+        return answer.Deserialize<TAnswer>(WebNames) ?? throw new InvalidOperationException(method);
     }
 
     private async Task<RowPoints> PointsOfAsync(string title)
@@ -207,6 +290,18 @@ public sealed class PhoneDrag
         await this.core.Page.EvaluateAsync<DragRowLook?>(OutlinePageScripts.LookOfDragRow, new { ids = PageCore.OutlineIds, title });
 
     private sealed record Finger(double FromLeft, double FromTop);
+
+    private sealed record DocumentAnswer(NodeAnswer Root);
+
+    private sealed record NodeAnswer(int NodeId);
+
+    private sealed record ResolvedNodeAnswer(RemoteObject Object);
+
+    private sealed record RemoteObject(string ObjectId);
+
+    private sealed record ListenersAnswer(IReadOnlyList<PageListener> Listeners);
+
+    private sealed record PageListener(string Type, bool Passive);
 
     private sealed record RowPoints
     {

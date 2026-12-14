@@ -253,7 +253,7 @@ public sealed class Phone
     {
         this.errors.StopRecording();
         await this.Drag.LetGoOfTheTouchscreenAsync();
-        await this.browser.GiveBackAsync(this.page, this.errors.Condition);
+        await this.browser.GiveBackAsync(this.page, this.Drag.HasReplacedThePageClock ? PageCondition.OnThePageClock : this.errors.Condition);
         this.errors.ShouldBeNone();
     }
 

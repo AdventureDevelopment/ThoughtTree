@@ -2,7 +2,7 @@ namespace ThoughtTree.Client.App.Outline;
 
 public interface IDragTarget
 {
-    public void Lift(NodeKey row);
+    public LiftOutcome Lift(NodeKey row);
 
     public void Hover(DragPosition position);
 

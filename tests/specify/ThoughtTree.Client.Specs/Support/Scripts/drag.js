@@ -39,3 +39,7 @@ function cancelsTheLongPress({ ids, title }) {
         return longPress.defaultPrevented;
     });
 }
+
+function pageClockNow() {
+    return Math.floor(Date.now());
+}

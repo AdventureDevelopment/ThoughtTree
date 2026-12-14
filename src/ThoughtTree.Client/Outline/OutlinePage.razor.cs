@@ -67,7 +67,7 @@ public sealed partial class OutlinePage : IDisposable
         await this.KeepTheSheetEntryInStepAsync();
         if (this.Screen.Focus is null)
         {
-            await this.Gestures.AttachAsync(this.outline);
+            await this.Gestures.AttachAsync(this.outline, this.Lift);
             await this.RestoreTheOutlineScrollAsync();
         }
     }
@@ -80,6 +80,13 @@ public sealed partial class OutlinePage : IDisposable
     private string MovedText(MoveMessage message) => this.Texts[OutlineTexts.MovedTo, message.Target.Text];
 
     private void OnDragReport(DragReportEventArgs reported) => reported.ApplyTo(this.Screen);
+
+    private LiftOutcome Lift(NodeKey row)
+    {
+        var outcome = this.Screen.Lift(row);
+        this.StateHasChanged();
+        return outcome;
+    }
 
     private async Task FocusSelected()
     {
