@@ -24,20 +24,20 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps the arrow of 'Ideas'"
-            .x(async () => await phone.TapArrowOfAsync("Ideas"));
+            .x(async () => await phone.Marks.TapArrowOfAsync("Ideas"));
 
         "Then the children of 'Ideas' are hidden and '+2' shows after its title"
             .x(async () =>
             {
                 await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas"));
-                await phone.ShouldShowInsideCountAsync("Ideas", "+2");
+                await phone.Marks.ShouldShowInsideCountAsync("Ideas", "+2");
             });
 
         "And the arrow of 'Ideas' offers Expand and the line is announced as collapsed"
             .x(async () =>
             {
-                await phone.ShouldOfferArrowAsync("Ideas", OutlineTexts.Expand);
-                await phone.ShouldAnnounceCollapsedAsync("Ideas");
+                await phone.Marks.ShouldOfferArrowAsync("Ideas", OutlineTexts.Expand);
+                await phone.Marks.ShouldAnnounceCollapsedAsync("Ideas");
             });
     }
 
@@ -54,7 +54,7 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.WriteAsync("Ideas"));
 
         "Then 'Ideas' shows a dot and no arrow"
-            .x(async () => await phone.ShouldShowDotAndNoArrowAsync("Ideas"));
+            .x(async () => await phone.Marks.ShouldShowDotAndNoArrowAsync("Ideas"));
     }
 
     [Scenario]
@@ -71,10 +71,10 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps the arrow of 'Notes'"
-            .x(async () => await phone.TapArrowOfAsync("Notes"));
+            .x(async () => await phone.Marks.TapArrowOfAsync("Notes"));
 
         "Then the open 'Ideas', the closed 'Notes' and the childless 'Draft' show marks of the same size"
-            .x(async () => await phone.ShouldShowMarksOfOneSizeAsync("Ideas", "Notes", "Draft"));
+            .x(async () => await phone.Marks.ShouldShowMarksOfOneSizeAsync("Ideas", "Notes", "Draft"));
     }
 
     [Scenario]
@@ -91,14 +91,14 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps the arrow of 'Notes'"
-            .x(async () => await phone.TapArrowOfAsync("Notes"));
+            .x(async () => await phone.Marks.TapArrowOfAsync("Notes"));
 
         "Then the marks of the open 'Ideas', the closed 'Notes' and the childless 'Draft' each take a column of the mark column width"
             .x(async () =>
             {
-                await phone.ShouldShowMarkColumnOfItsTokenWidthAsync("Ideas");
-                await phone.ShouldShowMarkColumnOfItsTokenWidthAsync("Notes");
-                await phone.ShouldShowMarkColumnOfItsTokenWidthAsync("Draft");
+                await phone.Marks.ShouldShowMarkColumnOfItsTokenWidthAsync("Ideas");
+                await phone.Marks.ShouldShowMarkColumnOfItsTokenWidthAsync("Notes");
+                await phone.Marks.ShouldShowMarkColumnOfItsTokenWidthAsync("Draft");
             });
     }
 
@@ -115,7 +115,7 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.WriteAsync(ExampleTitles.FourLinesLong, "  Draft"));
 
         "Then the arrow of that line can be tapped over the full height of its row and at least 24 pixels wide"
-            .x(async () => await phone.ShouldOfferArrowTapAreaOverTheFullRowAsync(ExampleTitles.FourLinesLong));
+            .x(async () => await phone.Marks.ShouldOfferArrowTapAreaOverTheFullRowAsync(ExampleTitles.FourLinesLong));
     }
 
     [Scenario]
@@ -132,13 +132,13 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps the arrow of that line"
-            .x(async () => await phone.TapArrowOfAsync("Ideas"));
+            .x(async () => await phone.Marks.TapArrowOfAsync("Ideas"));
 
         "Then '+1' follows the one-line title directly"
             .x(async () =>
             {
-                await phone.ShouldShowTitleOnLinesAsync("Ideas", 1);
-                await phone.ShouldShowInsideCountRightAfterTheTitleAsync("Ideas");
+                await phone.Rows.ShouldShowTitleOnLinesAsync("Ideas", 1);
+                await phone.Marks.ShouldShowInsideCountRightAfterTheTitleAsync("Ideas");
             });
     }
 
@@ -153,13 +153,13 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps the arrow of that line"
-            .x(async () => await phone.TapArrowOfAsync(line));
+            .x(async () => await phone.Marks.TapArrowOfAsync(line));
 
         "Then the count follows the one-line title directly"
             .x(async () =>
             {
-                await phone.ShouldShowTitleOnLinesAsync(line, 1);
-                await phone.ShouldShowInsideCountRightAfterTheTitleAsync(line);
+                await phone.Rows.ShouldShowTitleOnLinesAsync(line, 1);
+                await phone.Marks.ShouldShowInsideCountRightAfterTheTitleAsync(line);
             });
     }
 
@@ -177,13 +177,13 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps the arrow of that line"
-            .x(async () => await phone.TapArrowOfAsync(ExampleTitles.FourLinesLong));
+            .x(async () => await phone.Marks.TapArrowOfAsync(ExampleTitles.FourLinesLong));
 
         "Then the title shows on two lines and '+1' sits at the end of the row"
             .x(async () =>
             {
-                await phone.ShouldShowTitleOnLinesAsync(ExampleTitles.FourLinesLong, 2);
-                await phone.ShouldShowInsideCountAtTheEndOfTheRowAsync(ExampleTitles.FourLinesLong);
+                await phone.Rows.ShouldShowTitleOnLinesAsync(ExampleTitles.FourLinesLong, 2);
+                await phone.Marks.ShouldShowInsideCountAtTheEndOfTheRowAsync(ExampleTitles.FourLinesLong);
             });
     }
 
@@ -198,13 +198,13 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps the arrow of that line"
-            .x(async () => await phone.TapArrowOfAsync(line));
+            .x(async () => await phone.Marks.TapArrowOfAsync(line));
 
         "Then the title shows on two lines and the count sits at the end of the row"
             .x(async () =>
             {
-                await phone.ShouldShowTitleOnLinesAsync(line, 2);
-                await phone.ShouldShowInsideCountAtTheEndOfTheRowAsync(line);
+                await phone.Rows.ShouldShowTitleOnLinesAsync(line, 2);
+                await phone.Marks.ShouldShowInsideCountAtTheEndOfTheRowAsync(line);
             });
     }
 
@@ -221,7 +221,7 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.WriteAsync("Ideas"));
 
         "Then the dot of 'Ideas' is drawn in the light colour for lines without children"
-            .x(async () => await phone.ShouldDrawMarkInTheLeafColourAsync("Ideas"));
+            .x(async () => await phone.Marks.ShouldDrawMarkInTheLeafColourAsync("Ideas"));
     }
 
     [Scenario]
@@ -256,7 +256,7 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n  - Draft"));
-                await phone.ShouldAnnounceExpandedAsync("Ideas");
+                await phone.Marks.ShouldAnnounceExpandedAsync("Ideas");
             });
     }
 
@@ -277,13 +277,13 @@ public sealed class CollapsingScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps the arrow of 'Ideas'"
-            .x(async () => await phone.TapArrowOfAsync("Ideas"));
+            .x(async () => await phone.Marks.TapArrowOfAsync("Ideas"));
 
         "Then 'Reading list' is saved and 'Ideas' is collapsed"
             .x(async () =>
             {
                 await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n- Reading list"));
-                await phone.ShouldShowInsideCountAsync("Ideas", "+1");
+                await phone.Marks.ShouldShowInsideCountAsync("Ideas", "+1");
             });
     }
 }

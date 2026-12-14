@@ -152,16 +152,16 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
         "When the user chooses Collapse all in More and then taps More again"
             .x(async () => await screens.DoAsync(async phone =>
             {
-                await phone.TapMoreAsync();
-                await phone.ChooseInMoreAsync(OutlineTexts.CollapseAll);
-                await phone.TapMoreAsync();
+                await phone.More.TapMoreAsync();
+                await phone.More.ChooseInMoreAsync(OutlineTexts.CollapseAll);
+                await phone.More.TapMoreAsync();
             }));
 
         "Then 'Ideas' shows '+2' and More offers Collapse all with the focus"
             .x(async () => await screens.DoAsync(async phone =>
             {
-                await phone.ShouldShowInsideCountAsync("Ideas", "+2");
-                await phone.ShouldFocusMenuEntryAsync(OutlineTexts.CollapseAll);
+                await phone.Marks.ShouldShowInsideCountAsync("Ideas", "+2");
+                await phone.More.ShouldFocusMenuEntryAsync(OutlineTexts.CollapseAll);
             }));
 
         "And each screen is saved as a screenshot"
@@ -179,10 +179,10 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
             .Teardown(async () => await screens.CloseAsync());
 
         "When the user taps the arrow of the Welcome's line 'This tree explains itself'"
-            .x(async () => await screens.DoAsync(phone => phone.TapArrowOfAsync(tryEverything)));
+            .x(async () => await screens.DoAsync(phone => phone.Marks.TapArrowOfAsync(tryEverything)));
 
         "Then that line is closed with '+2', next to open lines and lines without children"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldShowInsideCountAsync(tryEverything, "+2")));
+            .x(async () => await screens.DoAsync(phone => phone.Marks.ShouldShowInsideCountAsync(tryEverything, "+2")));
 
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("outline-marks"));
@@ -199,10 +199,10 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
             .Teardown(async () => await screens.CloseAsync());
 
         "When the user taps the arrow of the Welcome's line 'Dieser Baum erklärt sich selbst'"
-            .x(async () => await screens.DoAsync(phone => phone.TapArrowOfAsync(tryEverything)));
+            .x(async () => await screens.DoAsync(phone => phone.Marks.TapArrowOfAsync(tryEverything)));
 
         "Then that line is closed with '+2', next to open lines and lines without children"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldShowInsideCountAsync(tryEverything, "+2")));
+            .x(async () => await screens.DoAsync(phone => phone.Marks.ShouldShowInsideCountAsync(tryEverything, "+2")));
 
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("outline-marks"));
@@ -221,7 +221,7 @@ public sealed class OutlineScreenshotSpecs(BrowserFixture browser)
             .x(async () => await screens.DoAsync(phone => phone.SelectAsync(TryItWithANote)));
 
         "Then it shows the first line of its note under it, ending in an ellipsis"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldShowNoteUnderAsync(TryItWithANote, TutorialTitles.TryItsNoteFirstLine)));
+            .x(async () => await screens.DoAsync(phone => phone.Rows.ShouldShowNoteUnderAsync(TryItWithANote, TutorialTitles.TryItsNoteFirstLine)));
 
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("outline-note-line"));

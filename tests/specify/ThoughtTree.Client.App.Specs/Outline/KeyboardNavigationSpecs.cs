@@ -323,4 +323,19 @@ public sealed class KeyboardNavigationSpecs
                 device.KeyboardTarget.ShouldBe(KeyboardTarget.Line);
             });
     }
+
+    [Scenario]
+    public void D_89_Moving_the_selection_with_the_arrow_keys_takes_the_message_of_the_last_drop_away()
+    {
+        var device = new Device();
+
+        "Given the items 'Ideas', 'Reading' and 'Travel', with 'Travel' dropped inside 'Ideas'"
+            .x(() => device.Write("Ideas", "Reading", "Travel").Lift("Travel").DragOverMiddleOf("Ideas").Drop());
+
+        "When the user presses arrow down"
+            .x(() => device.Down());
+
+        "Then no message is shown"
+            .x(() => device.Message.ShouldBeNull());
+    }
 }

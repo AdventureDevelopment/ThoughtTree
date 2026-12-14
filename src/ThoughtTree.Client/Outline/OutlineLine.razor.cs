@@ -49,13 +49,15 @@ public sealed partial class OutlineLine
 
     private string InsideCount => InsideCountSign + this.Node.Inside.Value.ToString(CultureInfo.InvariantCulture);
 
+    private bool IsEdited => this.Node.IsEdited();
+
     private bool IsUntitled => this.Node.Title.IsEmpty();
 
     private string TitleId => $"title-{this.Node.Key}";
 
     private string NoteId => $"note-{this.Node.Key}";
 
-    private bool ShowsNote => this.Node.State is not NodeState.Editing && !this.Node.Note.IsEmpty();
+    private bool ShowsNote => !this.IsEdited && !this.Node.Note.IsEmpty();
 
     private string? NoteIdIfShown => this.ShowsNote ? this.NoteId : null;
 
@@ -76,28 +78,17 @@ public sealed partial class OutlineLine
 
     private bool IsSelected => this.Node.State is NodeState.Selected;
 
-    private bool ShowsMenuButton => this.Node.State is NodeState.Selected or NodeState.Lifted;
+    private NodeLook Look => NodeLook.Of(this.Node.State);
+
+    private bool ShowsMenuButton => this.Look.ShowsMenuButton;
 
     private bool ShowsItemMenu => this.IsSelected && this.Screen.ItemMenu is ItemMenu.Open;
 
     private ItemMenu ItemMenuOfLine => this.ShowsItemMenu ? ItemMenu.Open : ItemMenu.Closed;
 
-    private string AriaSelected => this.Node.State switch
-    {
-        NodeState.Plain or NodeState.LandingAbove or NodeState.LandingInside or NodeState.LandingBelow => Aria.False,
-        NodeState.Selected or NodeState.Editing or NodeState.Lifted => Aria.True,
-    };
+    private string AriaSelected => this.Look.AriaSelected;
 
-    private string NodeClass => this.Node.State switch
-    {
-        NodeState.Plain => "node",
-        NodeState.Selected => "node selected",
-        NodeState.Editing => "node editing",
-        NodeState.Lifted => "node selected lifted",
-        NodeState.LandingAbove => "node landing-above",
-        NodeState.LandingInside => "node landing-inside",
-        NodeState.LandingBelow => "node landing-below",
-    };
+    private string NodeClass => this.Look.Class;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

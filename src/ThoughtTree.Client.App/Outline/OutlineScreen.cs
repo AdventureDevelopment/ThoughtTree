@@ -53,69 +53,49 @@ public sealed class OutlineScreen : IDragTarget
 
     private ItemId? Root => this.context.Root;
 
-    public void Tap(NodeKey node)
-    {
-        if (this.state.Edits(node))
-        {
-            return;
-        }
+    public void Tap(NodeKey node) => this.Act(() => this.state.Edits(node) ? this.state : this.state.End(this.context).Tap(node.ToItem(), this.context));
 
-        this.state = this.state.End(this.context).Tap(node.ToItem(), this.context);
-    }
+    public void Open() => this.Act(() => this.state.Open(this.context));
 
-    public void Open() => this.state = this.state.Open(this.context);
-
-    public void PressEnter() => this.state = this.state.PressEnter();
+    public void PressEnter() => this.Act(() => this.state.PressEnter());
 
     public void ReleaseEnter() => this.state = this.state.ReleaseEnter(this.context);
 
-    public void SelectBelow() => this.Select(this.navigator.Below(this.state.Selected, this.Root));
+    public void SelectBelow() => this.Act(() => this.Selecting(this.navigator.Below(this.state.Selected, this.Root)));
 
-    public void SelectAbove() => this.Select(this.navigator.Above(this.state.Selected, this.Root));
+    public void SelectAbove() => this.Act(() => this.Selecting(this.navigator.Above(this.state.Selected, this.Root)));
 
-    public void SelectFirst() => this.Select(this.navigator.First(this.Root));
+    public void SelectFirst() => this.Act(() => this.Selecting(this.navigator.First(this.Root)));
 
-    public void SelectLast() => this.Select(this.navigator.Last(this.Root));
+    public void SelectLast() => this.Act(() => this.Selecting(this.navigator.Last(this.Root)));
 
-    public void CollapseOrSelectParent()
-    {
-        if (this.state.Selected is { } item)
-        {
-            this.Select(this.navigator.CollapseOrParentOf(item));
-        }
-    }
+    public void CollapseOrSelectParent() => this.Act(() => this.state.Selected is { } item ? this.Selecting(this.navigator.CollapseOrParentOf(item)) : this.state);
 
-    public void ExpandOrSelectFirstChild()
-    {
-        if (this.state.Selected is { } item)
-        {
-            this.Select(this.navigator.ExpandOrFirstChildOf(item));
-        }
-    }
+    public void ExpandOrSelectFirstChild() => this.Act(() => this.state.Selected is { } item ? this.Selecting(this.navigator.ExpandOrFirstChildOf(item)) : this.state);
 
     public void Toggle(NodeKey node)
     {
         var item = this.state.ItemOf(node);
-        this.state = this.state.End(this.context).Toggle(item, this.context);
+        this.Act(() => this.state.End(this.context).Toggle(item, this.context));
     }
 
-    public void OpenMore() => this.state = this.state.End(this.context).OpenMore();
+    public void OpenMore() => this.Act(() => this.state.End(this.context).OpenMore());
 
-    public void CloseMore() => this.state = this.state.CloseMore();
+    public void CloseMore() => this.Act(() => this.state.CloseMore());
 
-    public void HighlightNextMoreEntry() => this.state = this.state.HighlightNextMoreEntry();
+    public void HighlightNextMoreEntry() => this.Act(() => this.state.HighlightNextMoreEntry());
 
-    public void HighlightPreviousMoreEntry() => this.state = this.state.HighlightPreviousMoreEntry();
+    public void HighlightPreviousMoreEntry() => this.Act(() => this.state.HighlightPreviousMoreEntry());
 
-    public void Choose(MoreEntry entry) => this.state = this.state.End(this.context).Choose(entry, this.context);
+    public void Choose(MoreEntry entry) => this.Act(() => this.state.End(this.context).Choose(entry, this.context));
 
-    public void AddHere() => this.state = this.state.End(this.context).AddHere(this.context);
+    public void AddHere() => this.Act(() => this.state.End(this.context).AddHere(this.context));
 
-    public void OpenItemMenu() => this.state = this.state.End(this.context).OpenItemMenu();
+    public void OpenItemMenu() => this.Act(() => this.state.End(this.context).OpenItemMenu());
 
-    public void CloseItemMenu() => this.state = this.state.CloseItemMenu();
+    public void CloseItemMenu() => this.Act(() => this.state.CloseItemMenu());
 
-    public void FocusSelected(ScrollOffset outlineScroll) => this.state = this.state.End(this.context).Focus(outlineScroll, this.context);
+    public void FocusSelected(ScrollOffset outlineScroll) => this.Act(() => this.state.End(this.context).Focus(outlineScroll, this.context));
 
     public void Arrive(NodeKey? page, HistoryEntry entry)
     {
@@ -146,67 +126,65 @@ public sealed class OutlineScreen : IDragTarget
     public TitleEntry WriteTitle(TitleText draft)
     {
         var entry = this.focus.WriteTitle(draft);
-        this.state = entry switch
+        this.Act(() => entry switch
         {
             TitleEntry.Confirmed => this.state.ConfirmTitle(this.context),
             TitleEntry.Typing => this.state,
-        };
+        });
         return entry;
     }
 
-    public void CancelTitle() => this.state = this.state.CancelTitle(this.context);
+    public void CancelTitle() => this.Act(() => this.state.CancelTitle(this.context));
 
-    public void PasteIntoNote() => this.state = this.state.PasteIntoNote();
+    public void PasteIntoNote() => this.Act(() => this.state.PasteIntoNote());
 
-    public void WriteNote(NoteText draft) => this.state = this.state.WriteNote(draft, this.context);
+    public void WriteNote(NoteText draft) => this.Act(() => this.state.WriteNote(draft, this.context));
 
-    public void TurnHeadingsIntoItems() => this.state = this.state.TurnHeadingsIntoItems(this.context);
+    public void TurnHeadingsIntoItems() => this.Act(() => this.state.TurnHeadingsIntoItems(this.context));
 
-    public void KeepAsOneNote() => this.state = this.state.KeepAsOneNote(this.context);
+    public void KeepAsOneNote() => this.Act(() => this.state.KeepAsOneNote(this.context));
 
-    public void Type(TitleText draft) => this.state = this.state.Type(draft, this.context);
+    public void Type(TitleText draft) => this.Act(() => this.state.Type(draft, this.context));
 
-    public void Backspace() => this.state = this.state.Backspace(this.context);
+    public void Backspace() => this.Act(() => this.state.Backspace(this.context));
 
-    public void Done() => this.state = this.state.Done(this.context);
+    public void Done() => this.Act(() => this.state.Done(this.context));
 
     public void StartCapture()
     {
-        if (this.tree.Tree.Inbox is not { } inbox)
+        if (this.tree.Tree.Inbox is { } inbox)
         {
-            return;
+            this.Act(() => this.state.StartCapture(inbox, this.context));
         }
-
-        this.state = this.state.StartCapture(inbox, this.context);
     }
 
-    public void CloseCapture() => this.state = this.state.CloseCapture(this.context);
+    public void CloseCapture() => this.Act(() => this.state.CloseCapture(this.context));
 
-    public void Enter() => this.state = this.state.Enter(this.context);
+    public void Enter() => this.Act(() => this.state.Enter(this.context));
 
-    public void TabFromTitleField() => this.state = this.state.TabFromTitleField();
+    public void TabFromTitleField() => this.Act(() => this.state.TabFromTitleField());
 
-    public void ShiftTabFromTitleField() => this.state = this.state.ShiftTabFromTitleField();
+    public void ShiftTabFromTitleField() => this.Act(() => this.state.ShiftTabFromTitleField());
 
     public void Leave(NodeKey node) => this.state = this.state.Leave(node, this.context);
 
-    public void Cancel() => this.state = this.state.Cancel(this.context);
+    public void Cancel() => this.Act(() => this.state.Cancel(this.context));
 
-    public void Lift(NodeKey row) => this.state = this.state.Lift(row.ToItem(), this.context);
+    public void Lift(NodeKey row) => this.Act(() => this.state.Lift(this.state.ItemOf(row), this.context));
 
-    public void Hover(DragPosition position) => this.state = this.state.Hover(position, this.context);
+    public void Hover(DragPosition position) => this.Act(() => this.state.Hover(position, this.context));
 
-    public void Rest(NodeKey row) => this.state = this.state.Rest(row.ToItem(), this.context);
+    public void Rest(NodeKey row) => this.Act(() => this.state.Rest(this.state.ItemOf(row), this.context));
 
-    public void Drop() => this.state = this.state.Drop(this.context);
+    public void Drop() => this.Act(() => this.state.Drop(this.context));
 
-    public void Indent() => this.state = this.state.Indent(this.context);
+    public void Indent() => this.Act(() => this.state.Indent(this.context));
 
-    public void Outdent() => this.state = this.state.Outdent(this.context);
+    public void Outdent() => this.Act(() => this.state.Outdent(this.context));
 
-    public void MoveUp() => this.state = this.state.MoveUp(this.context);
+    public void MoveUp() => this.Act(() => this.state.MoveUp(this.context));
 
-    public void MoveDown() => this.state = this.state.MoveDown(this.context);
+    public void MoveDown() => this.Act(() => this.state.MoveDown(this.context));
 
     private void ArriveAt(HistoryEntry entry)
     {
@@ -249,17 +227,17 @@ public sealed class OutlineScreen : IDragTarget
         this.state = ended.BackOnPage(left.Item, this.focus.Current is null ? left.ReturnScroll : null);
     }
 
+    private void Act(Func<ScreenState> command)
+    {
+        this.context.Show(null);
+        this.state = command();
+    }
+
     private TitleText TitleOf(ItemId item) => TitleText.From(this.tree.Tree.Get(item).Title);
 
     private OutlineNodes NodesNow() => new(this.tree.Tree, this.navigator.Collapsed, this.state);
 
-    private void Select(ItemId? item)
-    {
-        if (item is { } shown && this.IsInBranch(shown))
-        {
-            this.state = this.state.Select(shown);
-        }
-    }
+    private ScreenState Selecting(ItemId? item) => item is { } shown && this.IsInBranch(shown) ? this.state.Select(shown) : this.state;
 
     private bool IsInBranch(ItemId item) => this.Root is not { } root || this.tree.Tree.IsInside(item, root);
 }

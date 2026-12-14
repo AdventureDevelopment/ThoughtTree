@@ -7,7 +7,9 @@ public sealed class DragReportEventArgs : EventArgs
 {
     public DragReport Report { get; set; }
 
-    public NodeKey Row { get; set; }
+    public string Key { get; set; } = "";
+
+    private NodeKey Row => new(this.Key);
 
     public void ApplyTo(IDragTarget target)
     {

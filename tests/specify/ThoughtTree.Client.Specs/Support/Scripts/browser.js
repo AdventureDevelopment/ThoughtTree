@@ -17,3 +17,7 @@ function scrollToTheEnd(element) {
 function scrollOffset(element) {
     return element.scrollTop;
 }
+
+function takesTheFingerForScrolling(element) {
+    return getComputedStyle(element).overflowY !== 'hidden';
+}

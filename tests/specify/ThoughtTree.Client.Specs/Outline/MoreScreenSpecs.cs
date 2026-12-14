@@ -26,16 +26,16 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
         "When the user taps More and chooses Collapse all"
             .x(async () =>
             {
-                await phone.TapMoreAsync();
-                await phone.ChooseInMoreAsync(OutlineTexts.CollapseAll);
+                await phone.More.TapMoreAsync();
+                await phone.More.ChooseInMoreAsync(OutlineTexts.CollapseAll);
             });
 
         "Then only the top-level lines show, More is closed, and 'Ideas' shows '+1'"
             .x(async () =>
             {
                 await phone.ShouldShowAsync($"- {Texts.TutorialFirstLine}\n- Ideas\n{Texts.InboxLine}");
-                await phone.ShouldShowMoreClosedAsync();
-                await phone.ShouldShowInsideCountAsync("Ideas", "+1");
+                await phone.More.ShouldShowMoreClosedAsync();
+                await phone.Marks.ShouldShowInsideCountAsync("Ideas", "+1");
             });
     }
 
@@ -49,23 +49,23 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas", "  Draft");
-                await phone.TapMoreAsync();
-                await phone.ChooseInMoreAsync(OutlineTexts.CollapseAll);
+                await phone.More.TapMoreAsync();
+                await phone.More.ChooseInMoreAsync(OutlineTexts.CollapseAll);
             })
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps More and chooses Expand all"
             .x(async () =>
             {
-                await phone.TapMoreAsync();
-                await phone.ChooseInMoreAsync(OutlineTexts.ExpandAll);
+                await phone.More.TapMoreAsync();
+                await phone.More.ChooseInMoreAsync(OutlineTexts.ExpandAll);
             });
 
         "Then every line shows again"
             .x(async () =>
             {
                 await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n  - Draft"));
-                await phone.ShouldShowNoInsideCountAsync("Ideas");
+                await phone.Marks.ShouldShowNoInsideCountAsync("Ideas");
             });
     }
 
@@ -86,13 +86,13 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
             });
 
         "Then Collapse all has the focus"
-            .x(async () => await phone.ShouldFocusMenuEntryAsync(OutlineTexts.CollapseAll));
+            .x(async () => await phone.More.ShouldFocusMenuEntryAsync(OutlineTexts.CollapseAll));
 
         "When the user presses the down arrow key"
             .x(async () => await phone.PressAsync("ArrowDown"));
 
         "Then Expand all has the focus"
-            .x(async () => await phone.ShouldFocusMenuEntryAsync(OutlineTexts.ExpandAll));
+            .x(async () => await phone.More.ShouldFocusMenuEntryAsync(OutlineTexts.ExpandAll));
 
         "When the user presses Escape"
             .x(async () => await phone.PressAsync("Escape"));
@@ -100,8 +100,8 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
         "Then More is closed and has the focus again"
             .x(async () =>
             {
-                await phone.ShouldShowMoreClosedAsync();
-                await phone.ShouldFocusMoreAsync();
+                await phone.More.ShouldShowMoreClosedAsync();
+                await phone.More.ShouldFocusMoreAsync();
             });
     }
 
@@ -114,16 +114,16 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 phone = await Phone.OpenAsync(browser);
-                await phone.TapMoreAsync();
-                await phone.ShouldFocusMenuEntryAsync(OutlineTexts.CollapseAll);
+                await phone.More.TapMoreAsync();
+                await phone.More.ShouldFocusMenuEntryAsync(OutlineTexts.CollapseAll);
             })
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps outside More, on the first line of the tutorial"
-            .x(async () => await phone.TapThroughAsync(Texts.TutorialFirstLine));
+            .x(async () => await phone.Marks.TapThroughAsync(Texts.TutorialFirstLine));
 
         "Then More is closed"
-            .x(async () => await phone.ShouldShowMoreClosedAsync());
+            .x(async () => await phone.More.ShouldShowMoreClosedAsync());
     }
 
     [Scenario]
@@ -136,10 +136,10 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps More"
-            .x(async () => await phone.TapMoreAsync());
+            .x(async () => await phone.More.TapMoreAsync());
 
         "Then its menu has the bottom bar's colour and a border in the strong divider colour"
-            .x(async () => await phone.ShouldShowMoreInTheBarsColourWithAStrongBorderAsync());
+            .x(async () => await phone.More.ShouldShowMoreInTheBarsColourWithAStrongBorderAsync());
     }
 
     [Scenario]
@@ -152,10 +152,10 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps More"
-            .x(async () => await phone.TapMoreAsync());
+            .x(async () => await phone.More.TapMoreAsync());
 
         "Then its menu floats above the bottom bar with a gap between them"
-            .x(async () => await phone.ShouldShowMoreFloatingAboveTheBarAsync());
+            .x(async () => await phone.More.ShouldShowMoreFloatingAboveTheBarAsync());
     }
 
     [Scenario]
@@ -168,10 +168,10 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps More"
-            .x(async () => await phone.TapMoreAsync());
+            .x(async () => await phone.More.TapMoreAsync());
 
         "Then More shows the selection tint and is announced as expanded"
-            .x(async () => await phone.ShouldShowMorePressedAsync());
+            .x(async () => await phone.More.ShouldShowMorePressedAsync());
     }
 
     [Scenario]
@@ -184,10 +184,10 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps More"
-            .x(async () => await phone.TapMoreAsync());
+            .x(async () => await phone.More.TapMoreAsync());
 
         "Then its menu opens with a short fade"
-            .x(async () => await phone.ShouldOpenMoreWithMotionAsync());
+            .x(async () => await phone.More.ShouldOpenMoreWithMotionAsync());
     }
 
     [Scenario]
@@ -199,15 +199,15 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 phone = await Phone.OpenAsync(browser);
-                await phone.PreferReducedMotionAsync();
+                await phone.More.PreferReducedMotionAsync();
             })
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps More"
-            .x(async () => await phone.TapMoreAsync());
+            .x(async () => await phone.More.TapMoreAsync());
 
         "Then its menu opens without any motion"
-            .x(async () => await phone.ShouldOpenMoreWithoutMotionAsync());
+            .x(async () => await phone.More.ShouldOpenMoreWithoutMotionAsync());
     }
 
     [Scenario]
@@ -220,10 +220,10 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps More"
-            .x(async () => await phone.TapMoreAsync());
+            .x(async () => await phone.More.TapMoreAsync());
 
         "Then each entry is at least one touch target high and the labels line up at the start"
-            .x(async () => await phone.ShouldShowMoreEntriesOneTouchTargetHighWithLabelsAtTheStartAsync());
+            .x(async () => await phone.More.ShouldShowMoreEntriesOneTouchTargetHighWithLabelsAtTheStartAsync());
     }
 
     [Scenario]
@@ -240,10 +240,10 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps More"
-            .x(async () => await phone.TapMoreAsync());
+            .x(async () => await phone.More.TapMoreAsync());
 
         "Then each entry shows a mark of the same size as the mark of 'Ideas'"
-            .x(async () => await phone.ShouldShowMoreEntriesWithMarksLikeTheLineAsync("Ideas"));
+            .x(async () => await phone.More.ShouldShowMoreEntriesWithMarksLikeTheLineAsync("Ideas"));
     }
 
     [Scenario]
@@ -263,6 +263,6 @@ public sealed class MoreScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the icon of More is drawn in the muted text colour, at least 3 to 1 against the bar"
-            .x(async () => await phone.IconOfMoreShouldBeDrawnInAsync(Tokens.TextMuted));
+            .x(async () => await phone.Bars.IconOfMoreShouldBeDrawnInAsync(Tokens.TextMuted));
     }
 }

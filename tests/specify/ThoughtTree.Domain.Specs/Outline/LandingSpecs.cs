@@ -17,7 +17,7 @@ public sealed class LandingSpecs
             .x(() => tree = IdeasReadingTravel());
 
         "When 'Travel' is dragged over the top third of 'Reading'"
-            .x(() => place = OutlineCommands.Landing(tree, Log.Id("travel"), Log.Id("reading"), LandingZone.Above));
+            .x(() => place = OutlineCommands.LandingPlace(tree, Log.Id("travel"), Log.Id("reading"), LandingZone.Above));
 
         "Then it lands directly after 'Ideas' at the top level"
             .x(() => place.ShouldBe(new Place(null, Log.Id("ideas"))));
@@ -33,7 +33,7 @@ public sealed class LandingSpecs
             .x(() => tree = IdeasReadingTravel());
 
         "When 'Travel' is dragged over the top third of 'Draft'"
-            .x(() => place = OutlineCommands.Landing(tree, Log.Id("travel"), Log.Id("draft"), LandingZone.Above));
+            .x(() => place = OutlineCommands.LandingPlace(tree, Log.Id("travel"), Log.Id("draft"), LandingZone.Above));
 
         "Then it lands as the first item inside 'Ideas'"
             .x(() => place.ShouldBe(new Place(Log.Id("ideas"), null)));
@@ -49,7 +49,7 @@ public sealed class LandingSpecs
             .x(() => tree = IdeasReadingTravel());
 
         "When 'Travel' is dragged over the middle of 'Ideas'"
-            .x(() => place = OutlineCommands.Landing(tree, Log.Id("travel"), Log.Id("ideas"), LandingZone.Inside));
+            .x(() => place = OutlineCommands.LandingPlace(tree, Log.Id("travel"), Log.Id("ideas"), LandingZone.Inside));
 
         "Then it lands inside 'Ideas' after 'Draft'"
             .x(() => place.ShouldBe(new Place(Log.Id("ideas"), Log.Id("draft"))));
@@ -65,7 +65,7 @@ public sealed class LandingSpecs
             .x(() => tree = IdeasReadingTravel());
 
         "When 'Travel' is dragged over the bottom third of 'Draft'"
-            .x(() => place = OutlineCommands.Landing(tree, Log.Id("travel"), Log.Id("draft"), LandingZone.Below));
+            .x(() => place = OutlineCommands.LandingPlace(tree, Log.Id("travel"), Log.Id("draft"), LandingZone.Below));
 
         "Then it lands inside 'Ideas' directly after 'Draft'"
             .x(() => place.ShouldBe(new Place(Log.Id("ideas"), Log.Id("draft"))));
@@ -82,7 +82,7 @@ public sealed class LandingSpecs
                 .Create(3, "sketch", "Sketch", parent: "ideas", after: "draft").Events));
 
         "When 'Draft' is dragged over the middle of 'Ideas'"
-            .x(() => place = OutlineCommands.Landing(tree, Log.Id("draft"), Log.Id("ideas"), LandingZone.Inside));
+            .x(() => place = OutlineCommands.LandingPlace(tree, Log.Id("draft"), Log.Id("ideas"), LandingZone.Inside));
 
         "Then it lands inside 'Ideas' after 'Sketch'"
             .x(() => place.ShouldBe(new Place(Log.Id("ideas"), Log.Id("sketch"))));
@@ -98,7 +98,7 @@ public sealed class LandingSpecs
             .x(() => tree = IdeasReadingTravel());
 
         "When 'Reading' is dragged over the top third of 'Travel'"
-            .x(() => place = OutlineCommands.Landing(tree, Log.Id("reading"), Log.Id("travel"), LandingZone.Above));
+            .x(() => place = OutlineCommands.LandingPlace(tree, Log.Id("reading"), Log.Id("travel"), LandingZone.Above));
 
         "Then there is no place to land on"
             .x(() => place.ShouldBeNull());
@@ -114,7 +114,7 @@ public sealed class LandingSpecs
             .x(() => tree = IdeasReadingTravel());
 
         "When 'Ideas' is dragged over the bottom third of its child 'Draft'"
-            .x(() => place = OutlineCommands.Landing(tree, Log.Id("ideas"), Log.Id("draft"), LandingZone.Below));
+            .x(() => place = OutlineCommands.LandingPlace(tree, Log.Id("ideas"), Log.Id("draft"), LandingZone.Below));
 
         "Then there is no place to land on"
             .x(() => place.ShouldBeNull());
@@ -130,7 +130,7 @@ public sealed class LandingSpecs
             .x(() => tree = IdeasReadingTravel());
 
         "When 'Reading' is dragged over its own middle"
-            .x(() => place = OutlineCommands.Landing(tree, Log.Id("reading"), Log.Id("reading"), LandingZone.Inside));
+            .x(() => place = OutlineCommands.LandingPlace(tree, Log.Id("reading"), Log.Id("reading"), LandingZone.Inside));
 
         "Then there is no place to land on"
             .x(() => place.ShouldBeNull());
@@ -146,7 +146,7 @@ public sealed class LandingSpecs
             .x(() => tree = IdeasReadingAndInbox());
 
         "When 'Ideas' is dragged over the bottom third of the inbox"
-            .x(() => place = OutlineCommands.Landing(tree, Log.Id("ideas"), Log.Id("inbox"), LandingZone.Below));
+            .x(() => place = OutlineCommands.LandingPlace(tree, Log.Id("ideas"), Log.Id("inbox"), LandingZone.Below));
 
         "Then there is no place to land on"
             .x(() => place.ShouldBeNull());
@@ -162,7 +162,7 @@ public sealed class LandingSpecs
             .x(() => tree = IdeasReadingAndInbox());
 
         "When 'Ideas' is dragged over the top third of the inbox"
-            .x(() => place = OutlineCommands.Landing(tree, Log.Id("ideas"), Log.Id("inbox"), LandingZone.Above));
+            .x(() => place = OutlineCommands.LandingPlace(tree, Log.Id("ideas"), Log.Id("inbox"), LandingZone.Above));
 
         "Then it lands directly after 'Reading'"
             .x(() => place.ShouldBe(new Place(null, Log.Id("reading"))));
@@ -178,14 +178,14 @@ public sealed class LandingSpecs
             .x(() => tree = IdeasReadingAndInbox());
 
         "When 'Ideas' is dragged over the middle of the inbox"
-            .x(() => place = OutlineCommands.Landing(tree, Log.Id("ideas"), Log.Id("inbox"), LandingZone.Inside));
+            .x(() => place = OutlineCommands.LandingPlace(tree, Log.Id("ideas"), Log.Id("inbox"), LandingZone.Inside));
 
         "Then it lands as the first item inside the inbox"
             .x(() => place.ShouldBe(new Place(Log.Id("inbox"), null)));
     }
 
     [Scenario]
-    public void The_inbox_has_no_landing_place()
+    public void A_dragged_inbox_lands_nowhere()
     {
         Tree tree = default!;
         Place? place = default!;
@@ -194,7 +194,7 @@ public sealed class LandingSpecs
             .x(() => tree = IdeasReadingAndInbox());
 
         "When the inbox is dragged over the top third of 'Ideas'"
-            .x(() => place = OutlineCommands.Landing(tree, Log.Id("inbox"), Log.Id("ideas"), LandingZone.Above));
+            .x(() => place = OutlineCommands.LandingPlace(tree, Log.Id("inbox"), Log.Id("ideas"), LandingZone.Above));
 
         "Then there is no place to land on"
             .x(() => place.ShouldBeNull());

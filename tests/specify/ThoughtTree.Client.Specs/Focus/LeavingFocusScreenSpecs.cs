@@ -23,7 +23,7 @@ public sealed class LeavingFocusScreenSpecs(BrowserFixture browser)
                 await phone.WriteAsync("Ideas");
                 await phone.ScrollTheOutlineToTheEndAsync();
                 scrolledTo = await phone.OutlineScrollOffsetAsync();
-                await phone.FocusOnAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
             })
             .Teardown(async () => await phone.CloseAsync());
 
@@ -34,7 +34,7 @@ public sealed class LeavingFocusScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.ShouldSelectAndFocusAsync("Ideas");
-                await phone.ShouldShowOutlineScrolledToAsync(scrolledTo);
+                await phone.Focus.ShouldShowOutlineScrolledToAsync(scrolledTo);
             });
     }
 
@@ -48,7 +48,7 @@ public sealed class LeavingFocusScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas");
-                await phone.FocusOnAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
                 await phone.TypeAsync("First thoughts");
             })
             .Teardown(async () => await phone.CloseAsync());
@@ -58,12 +58,12 @@ public sealed class LeavingFocusScreenSpecs(BrowserFixture browser)
             {
                 await phone.GoBackInTheBrowserAsync();
                 await phone.ShouldSelectAndFocusAsync("Ideas");
-                await phone.TapItemMenuAsync();
-                await phone.ChooseInItemMenuAsync(OutlineTexts.Focus);
+                await phone.Focus.TapItemMenuAsync();
+                await phone.Focus.ChooseInItemMenuAsync(OutlineTexts.Focus);
             });
 
         "Then the note reads 'First thoughts'"
-            .x(async () => await phone.ShouldWriteTheNoteAsync("First thoughts"));
+            .x(async () => await phone.Focus.ShouldWriteTheNoteAsync("First thoughts"));
     }
 
     [Scenario]
@@ -76,7 +76,7 @@ public sealed class LeavingFocusScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenAsync(browser);
                 await phone.WriteAsync("Ideas");
-                await phone.FocusOnAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
                 await phone.TypeAsync("First thoughts");
             })
             .Teardown(async () => await phone.CloseAsync());
@@ -87,8 +87,8 @@ public sealed class LeavingFocusScreenSpecs(BrowserFixture browser)
         "Then the note keeps 'First thoughts', the bottom bar is back, and ← Back has the focus"
             .x(async () =>
             {
-                await phone.ShouldShowTheNoteAsync("First thoughts");
-                await phone.ShouldHaveTheKeyboardOnBackAsync();
+                await phone.Focus.ShouldShowTheNoteAsync("First thoughts");
+                await phone.Focus.ShouldHaveTheKeyboardOnBackAsync();
             });
 
         "When the user presses Escape again"
@@ -113,7 +113,7 @@ public sealed class LeavingFocusScreenSpecs(BrowserFixture browser)
             {
                 phone = await Phone.OpenNarrowAsync(browser);
                 await phone.WriteAsync("Try it");
-                await phone.FocusOnAsync("Try it");
+                await phone.Focus.FocusOnAsync("Try it");
                 await phone.TypeAsync(longFirstLine);
             })
             .Teardown(async () => await phone.CloseAsync());
@@ -122,6 +122,6 @@ public sealed class LeavingFocusScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.TapControlAsync(OutlineTexts.Back));
 
         "Then 'Try it' shows its note on one line under it, cut with an ellipsis"
-            .x(async () => await phone.ShouldShowNoteOnOneLineCutWithEllipsisUnderAsync("Try it", longFirstLine));
+            .x(async () => await phone.Rows.ShouldShowNoteOnOneLineCutWithEllipsisUnderAsync("Try it", longFirstLine));
     }
 }

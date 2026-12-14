@@ -3,7 +3,7 @@ using ThoughtTree.Client.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
 
-public sealed partial class Phone
+public sealed class PhoneBars
 {
     public const string EmptySlot = "empty";
 
@@ -17,25 +17,14 @@ public sealed partial class Phone
 
     public static string Holding(string textKey) => Texts.Of(textKey);
 
-    public static async Task<Phone> OpenNarrowAsync(BrowserFixture browser, string locale = Locales.English) =>
-        await OpenOnAsync(browser, Devices.NarrowPhone, locale);
+    private readonly PageCore core;
 
-    public static async Task<Phone> OpenInLandscapeAsync(BrowserFixture browser, string locale = Locales.English) =>
-        await OpenOnAsync(browser, Devices.NarrowPhoneInLandscape, locale);
-
-    public static async Task<Phone> OpenTabletAsync(BrowserFixture browser, string locale = Locales.English) =>
-        await OpenOnAsync(browser, Devices.TabletInLandscape, locale);
-
-    public static async Task<Phone> OpenOnAsync(BrowserFixture browser, string device, string locale) =>
-        await OpenOnAsync(browser, device, locale, PageSettings.Default);
-
-    public static async Task<Phone> OpenOnAsync(BrowserFixture browser, string device, string locale, PageSettings settings) =>
-        await OpenAsync(browser, device, locale, ColorScheme.Light, settings);
+    internal PhoneBars(PageCore core) => this.core = core;
 
     public async Task BarShouldBeOneTouchTargetHighAsync(string bar, string touchTargetToken)
     {
-        var height = await this.page.EvaluateAsync<BarHeight>(OutlinePageScripts.HeightOfBar, new { bar, touchTarget = touchTargetToken });
-        height.Shown.ShouldBeLessThanOrEqualTo(height.TouchTargetWithDivider + SubPixel);
+        var height = await this.core.Page.EvaluateAsync<BarHeight>(OutlinePageScripts.HeightOfBar, new { bar, touchTarget = touchTargetToken });
+        height.Shown.ShouldBeLessThanOrEqualTo(height.TouchTargetWithDivider + PageCore.SubPixel);
     }
 
     public async Task BarShouldShowEqualSlotsThenEndButtonAsync(string bar, params string[] slots)
@@ -48,42 +37,42 @@ public sealed partial class Phone
 
     public async Task EndButtonShouldSitWholeAtTheThumbsEndAsync(string bar)
     {
-        var endButton = await this.page.EvaluateAsync<EndButton>(OutlinePageScripts.EndButtonOfBar, bar);
-        endButton.Gap.ShouldBe(0, SubPixel);
+        var endButton = await this.core.Page.EvaluateAsync<EndButton>(OutlinePageScripts.EndButtonOfBar, bar);
+        endButton.Gap.ShouldBe(0, PageCore.SubPixel);
         endButton.IsWhole.ShouldBeTrue();
     }
 
     public async Task BarShouldFitWithoutScrollingAsync(string bar)
     {
-        var overflow = await this.page.EvaluateAsync<SidewaysOverflow>(OutlinePageScripts.SidewaysOverflow, bar);
-        overflow.Page.ShouldBe(0, SubPixel);
-        overflow.Bar.ShouldBe(0, SubPixel);
+        var overflow = await this.core.Page.EvaluateAsync<SidewaysOverflow>(OutlinePageScripts.SidewaysOverflow, bar);
+        overflow.Page.ShouldBe(0, PageCore.SubPixel);
+        overflow.Bar.ShouldBe(0, PageCore.SubPixel);
     }
 
     public async Task AddHereIconShouldBeAtLeastItsTokenSizeAsync()
     {
         var icon = await this.AddHereIconAsync();
-        icon.Size.ShouldBeGreaterThanOrEqualTo(icon.TokenSize - SubPixel);
+        icon.Size.ShouldBeGreaterThanOrEqualTo(icon.TokenSize - PageCore.SubPixel);
         icon.IsInside.ShouldBeTrue();
     }
 
     public async Task AddHereIconShouldBeAnIconOfItsTokenSizeAsync()
     {
         var icon = await this.AddHereIconAsync();
-        icon.Size.ShouldBeGreaterThanOrEqualTo(icon.TokenSize - SubPixel);
+        icon.Size.ShouldBeGreaterThanOrEqualTo(icon.TokenSize - PageCore.SubPixel);
         icon.Stroke.ShouldBe(await this.StemOfTitleTextAsync(), QuarterPixel);
         icon.IsInside.ShouldBeTrue();
     }
 
     public async Task EveryBarIconShouldMatchThePlusAsync(string bar)
     {
-        var icons = await this.page.EvaluateAsync<IconBox[]>(OutlinePageScripts.IconsOfBar, new { bar, iconId = TestIds.BarIcon });
+        var icons = await this.core.Page.EvaluateAsync<IconBox[]>(OutlinePageScripts.IconsOfBar, new { bar, iconId = TestIds.BarIcon });
         icons.ShouldNotBeEmpty();
         icons.ShouldAllBe(icon => icon.IsIcon);
-        icons.ShouldAllBe(icon => Math.Abs(icon.Width - icon.TokenSize) < SubPixel && Math.Abs(icon.Height - icon.TokenSize) < SubPixel);
+        icons.ShouldAllBe(icon => Math.Abs(icon.Width - icon.TokenSize) < PageCore.SubPixel && Math.Abs(icon.Height - icon.TokenSize) < PageCore.SubPixel);
         var stem = await this.StemOfTitleTextAsync();
-        icons.ShouldAllBe(icon => Math.Abs(icon.Stroke - icon.TokenStroke) < SubPixel && Math.Abs(icon.Stroke - stem) <= QuarterPixel);
-        icons.ShouldAllBe(icon => Math.Abs(icon.Middle - icons[0].Middle) < SubPixel);
+        icons.ShouldAllBe(icon => Math.Abs(icon.Stroke - icon.TokenStroke) < PageCore.SubPixel && Math.Abs(icon.Stroke - stem) <= QuarterPixel);
+        icons.ShouldAllBe(icon => Math.Abs(icon.Middle - icons[0].Middle) < PageCore.SubPixel);
     }
 
     public async Task EveryBarIconShouldBeDrawnInAsync(string bar, string colourToken) =>
@@ -94,7 +83,7 @@ public sealed partial class Phone
 
     public async Task AddHereLabelShouldStayOnOneLineAndWholeAsync()
     {
-        var label = await this.page.EvaluateAsync<LabelInBar>(
+        var label = await this.core.Page.EvaluateAsync<LabelInBar>(
             OutlinePageScripts.LabelInItsBar,
             new { labelId = TestIds.BarLabel, bars = new[] { TestIds.BottomBar } });
         label.Lines.ShouldBe(1);
@@ -110,7 +99,7 @@ public sealed partial class Phone
 
     private async Task EveryIconShouldBeDrawnInAsync(string bar, string part, string colourToken)
     {
-        var colours = await this.page.EvaluateAsync<IconColours>(
+        var colours = await this.core.Page.EvaluateAsync<IconColours>(
             OutlinePageScripts.IconColoursOfBar,
             new { bar, part, iconId = TestIds.BarIcon, colourToken });
         colours.Icons.ShouldNotBeEmpty();
@@ -119,13 +108,13 @@ public sealed partial class Phone
     }
 
     private async Task<double> StemOfTitleTextAsync() =>
-        await this.page.EvaluateAsync<double>(OutlinePageScripts.StemOfText, TestIds.ItemTitle);
+        await this.core.Page.EvaluateAsync<double>(OutlinePageScripts.StemOfText, TestIds.ItemTitle);
 
     private async Task<EndIcon> AddHereIconAsync() =>
-        await this.page.EvaluateAsync<EndIcon>(OutlinePageScripts.IconOfEndButton, new { bar = TestIds.BottomBar, iconId = TestIds.BarIcon });
+        await this.core.Page.EvaluateAsync<EndIcon>(OutlinePageScripts.IconOfEndButton, new { bar = TestIds.BottomBar, iconId = TestIds.BarIcon });
 
     private async Task<Slot[]> SlotsOfAsync(string bar) =>
-        await this.page.EvaluateAsync<Slot[]>(OutlinePageScripts.SlotsOfBar, bar);
+        await this.core.Page.EvaluateAsync<Slot[]>(OutlinePageScripts.SlotsOfBar, bar);
 
     private sealed record Slot
     {

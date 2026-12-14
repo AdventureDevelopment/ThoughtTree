@@ -96,6 +96,10 @@ internal static class OutlinePageScripts
 
     public static string PointsOfRow { get; } = Call(nameof(PointsOfRow));
 
+    public static string CancelsTheLongPress { get; } = Call(nameof(CancelsTheLongPress));
+
+    public static string TakesTheFingerForScrolling { get; } = Call(nameof(TakesTheFingerForScrolling));
+
     public static string StartAgainWith { get; } = Call(nameof(StartAgainWith));
 
     public static string AdvanceTime { get; } = Call(nameof(AdvanceTime));

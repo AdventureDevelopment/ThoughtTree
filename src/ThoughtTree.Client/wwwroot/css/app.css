@@ -779,7 +779,7 @@ button {
     inset-block-end: 0;
 }
 
-.capture-message-area {
+.message-area {
     position: fixed;
     z-index: var(--layer-sheet);
     inset-inline: 0;
@@ -789,7 +789,7 @@ button {
     pointer-events: none;
 }
 
-.capture-message {
+.message {
     margin: 0;
     padding: var(--space-small) var(--space);
     border-radius: var(--radius);

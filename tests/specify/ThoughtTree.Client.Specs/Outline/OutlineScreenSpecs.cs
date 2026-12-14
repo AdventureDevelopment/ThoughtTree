@@ -137,10 +137,10 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas|\n- Reading")));
 
         "And its line is tinted, with the caret in the accent colour and no box around the title"
-            .x(async () => await phone.ShouldTintTheEditedLineWithTheAccentCaretAsync());
+            .x(async () => await phone.Rows.ShouldTintTheEditedLineWithTheAccentCaretAsync());
 
         "And its title takes one line"
-            .x(async () => await phone.ShouldShowTitleOnLinesAsync("Ideas", 1));
+            .x(async () => await phone.Rows.ShouldShowTitleOnLinesAsync("Ideas", 1));
     }
 
     [Scenario]
@@ -157,7 +157,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then its title takes two lines"
-            .x(async () => await phone.ShouldShowTitleOnLinesAsync(ExampleTitles.FourLinesLong, 2));
+            .x(async () => await phone.Rows.ShouldShowTitleOnLinesAsync(ExampleTitles.FourLinesLong, 2));
 
         "When the user taps it twice"
             .x(async () =>
@@ -170,7 +170,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy($"- {ExampleTitles.FourLinesLong}|\n- Reading")));
 
         "And it still takes two lines"
-            .x(async () => await phone.ShouldShowTitleOnLinesAsync(ExampleTitles.FourLinesLong, 2));
+            .x(async () => await phone.Rows.ShouldShowTitleOnLinesAsync(ExampleTitles.FourLinesLong, 2));
     }
 
     [Scenario]
@@ -189,7 +189,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.ShouldShowAsync(Texts.TutorialFollowedBy($"- {ExampleTitles.FourLinesLong}\n- Reading|"));
-                await phone.ShouldShowNoTitleWithLineBreakAsync();
+                await phone.Rows.ShouldShowNoTitleWithLineBreakAsync();
             });
     }
 
@@ -241,7 +241,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.ShouldSelectAndFocusAsync("Draft"));
 
         "And its line, divider and tint span the full width of the outline"
-            .x(async () => await phone.ShouldTintLineAcrossTheOutlineAsync("Draft"));
+            .x(async () => await phone.Rows.ShouldTintLineAcrossTheOutlineAsync("Draft"));
     }
 
     [Scenario]
@@ -254,7 +254,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await screens.CloseAsync());
 
         "Then the mark of the Welcome's first line starts under the first character of the Welcome's title"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldStartChildMarkUnderParentTitleAsync("1 👋 Welcome", "ThoughtTree catches a thought the moment it comes")));
+            .x(async () => await screens.DoAsync(phone => phone.Marks.ShouldStartChildMarkUnderParentTitleAsync("1 👋 Welcome", "ThoughtTree catches a thought the moment it comes")));
     }
 
     [Scenario]
@@ -267,7 +267,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await screens.CloseAsync());
 
         "Then the mark of the Welcome's first line starts under the first character of the Welcome's title"
-            .x(async () => await screens.DoAsync(phone => phone.ShouldStartChildMarkUnderParentTitleAsync("1 👋 Willkommen", "ThoughtTree fängt einen Gedanken ein, sobald er kommt")));
+            .x(async () => await screens.DoAsync(phone => phone.Marks.ShouldStartChildMarkUnderParentTitleAsync("1 👋 Willkommen", "ThoughtTree fängt einen Gedanken ein, sobald er kommt")));
     }
 
     [Scenario]
@@ -286,8 +286,8 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
         "Then its title stays beside its mark, on two lines, with the first line of its note under it"
             .x(async () =>
             {
-                await phone.ShouldShowTitleOnLinesAsync(tryIt, 2);
-                await phone.ShouldShowTitleBesideItsMarkAndTheNoteUnderItAsync(tryIt);
+                await phone.Rows.ShouldShowTitleOnLinesAsync(tryIt, 2);
+                await phone.Rows.ShouldShowTitleBesideItsMarkAndTheNoteUnderItAsync(tryIt);
             });
     }
 
@@ -307,9 +307,9 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
         "Then the mark of each is centred on the first line of its title"
             .x(async () =>
             {
-                await phone.ShouldShowTitleOnLinesAsync(ExampleTitles.FourLinesLong, 2);
-                await phone.ShouldCentreMarkOnTheFirstLineOfTitleAsync(ExampleTitles.FourLinesLong);
-                await phone.ShouldCentreMarkOnTheFirstLineOfTitleAsync("Reading");
+                await phone.Rows.ShouldShowTitleOnLinesAsync(ExampleTitles.FourLinesLong, 2);
+                await phone.Marks.ShouldCentreMarkOnTheFirstLineOfTitleAsync(ExampleTitles.FourLinesLong);
+                await phone.Marks.ShouldCentreMarkOnTheFirstLineOfTitleAsync("Reading");
             });
     }
 
@@ -333,7 +333,7 @@ public sealed class OutlineScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.ShouldSelectAndFocusAsync(ExampleTitles.FourLinesLong);
-                await phone.ShouldCentreItemMenuButtonOnTheFirstLineOfTitleAsync(ExampleTitles.FourLinesLong);
+                await phone.Marks.ShouldCentreItemMenuButtonOnTheFirstLineOfTitleAsync(ExampleTitles.FourLinesLong);
             });
     }
 }

@@ -12,7 +12,7 @@ internal sealed record Landing(ItemId Row, LandingZone Zone, Place Place)
             return On(tree.ChildrenOf(row)[0], LandingZone.Above, lifted, context);
         }
 
-        return OutlineCommands.Landing(tree, lifted, row, zone) is { } place ? new Landing(row, zone, place) : null;
+        return OutlineCommands.LandingPlace(tree, lifted, row, zone) is { } place ? new Landing(row, zone, place) : null;
     }
 
     public bool IsInside(ItemId row) => this.Row == row && this.Zone is LandingZone.Inside;

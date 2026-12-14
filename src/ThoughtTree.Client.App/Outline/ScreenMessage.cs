@@ -8,5 +8,5 @@ public abstract record ScreenMessage
     {
     }
 
-    public abstract TShown Show<TShown>(Func<CaptureMessage, TShown> captured, Func<MoveMessage, TShown> moved);
+    public abstract TShown TextOf<TShown>(Func<CaptureMessage, TShown> captured, Func<MoveMessage, TShown> moved);
 }

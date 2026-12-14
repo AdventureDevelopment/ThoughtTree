@@ -28,3 +28,14 @@ function pointsOfRow({ ids, title }) {
         };
     });
 }
+
+function cancelsTheLongPress({ ids, title }) {
+    return readNodeOfTitle(ids, title, node => {
+        const box = node.getBoundingClientRect();
+        const clientX = box.left + box.width / 2;
+        const clientY = box.top + box.height / 2;
+        const longPress = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX, clientY });
+        document.elementFromPoint(clientX, clientY).dispatchEvent(longPress);
+        return longPress.defaultPrevented;
+    });
+}
