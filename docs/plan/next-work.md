@@ -28,9 +28,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Dragging: sort mode** · `task` (owner, 2026-12-13: step 2 of "Dragging", whose normal mode was built with
   `docs/design/2026-12-13-dragging.md`; D-88): the sort mode of D-88, with its band, checkboxes, grips and action bar;
   a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree".
-- **Markdown: the sketch** · `decision` · blocks: "Markdown in titles and reading" (owner, 2026-12-14): decision 4b of
-  `docs/design/2026-12-14-markdown.md`, the sketch `markdown-titles-and-notes.html` (ADR-064); the owner looks at the
-  published sketch first. Decisions 1 to 6 are recorded in the note.
 - **Markdown in titles and reading** · `task` (owner, 2026-12-14, step 2 of the plan in `docs/design/2026-12-14-markdown.md`;
   D-70, D-74): inline Markdown in titles, shown formatted outside editing, no links in titles (decision 6); notes shown
   formatted when reading; web links open in a new tab under ADR-052; "Open link" in the item menu after Focus. Release 1 core.
