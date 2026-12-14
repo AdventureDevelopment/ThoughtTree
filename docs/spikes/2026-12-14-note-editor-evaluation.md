@@ -40,13 +40,26 @@ The JavaScript does not change with AOT, unlike the .NET parts. `@codemirror/lan
 
 CodeMirror's marker plugin: with the cursor at the end, the first line read `Hello bold and it`; with the cursor on it, `Hello **bold** and *it*`.
 
+## Table 2b: ADR-045, the strict Content Security Policy
+
+ADR-045 allows no `unsafe-inline` styles or scripts and no `unsafe-eval` (only Blazor's `wasm-unsafe-eval`). It also allows nothing loaded from third parties and no remote pictures from Markdown (with ADR-052: a placeholder with the address). How it was checked: (1) Probe pages served with `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'` as HTTP header, counting `securitypolicyviolation` events, with a note that contains `![pic](https://example.com/a.png)`. (2) A search of each minified bundle for `eval(`, `new Function` and `setAttribute("style"` (none found in any bundle) and for addresses (only comment or error-message URLs: `w3.org`, `github.com`, `prosemirror.net`, `lexical.dev`, none fetched). (3) The `<style>` elements and `adoptedStyleSheets` after mounting. `style` properties set through the CSSOM (`element.style.x = …`) are not blocked by `style-src` and were not counted as violations.
+
+| Editor | Inline styles | Scripts, eval | Third parties | Remote picture in the note | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| CodeMirror 6 in an open shadow root | none: styles through `adoptedStyleSheets` (probe); mounted in the page instead, style-mod adds a `<style>` element that the policy blocks | no `eval` or `new Function` | none loaded | not loaded: the note stays text, the picture is its Markdown text; a placeholder would be our own widget | works under the policy, in a shadow root |
+| ProseMirror with `prosemirror-markdown` | none | none | none | the default schema renders `<img src>`: the probe tried to load it and the policy blocked it (1 `img-src` violation) | works only with the image node replaced by a placeholder node (our own code) |
+| TipTap, `injectCSS: false` | none; with the default `injectCSS` a `<style>` element is blocked | none | none | starter kit has no image node: the picture is dropped and saved as `pic`, its address lost | works under the policy; loses the picture's Markdown (ADR-029) unless an image node with a placeholder is added |
+| Milkdown | none | none | none | the CommonMark preset renders `<img src>`: blocked by the policy (1 violation) | works only with its image node replaced |
+| Lexical | none | none | none | kept as text, nothing loaded | works under the policy |
+| Own `textarea` | none | none | none | text | works under the policy |
+
 ## Table 3: criteria of "Component library" and D-61
 
 | Criterion | CodeMirror 6 | ProseMirror or TipTap | Milkdown | Lexical | Own `textarea` |
 | --- | --- | --- | --- | --- | --- |
 | Formats as you type, markers faint on the cursor's line (D-61) | meets (probe) | partly: formats, never shows markers | partly: as ProseMirror | partly: formats, no markers | fails: plain text; an overlay can colour markers but not change sizes |
 | Markdown is the stored text (ADR-029) | meets: the document is the Markdown text | partly: model serialized back; rewrites untouched text, drops syntax its schema lacks | partly: remark round trip | partly: transformers round trip | meets |
-| Strict CSP (ADR-045) | meets in a shadow root (probe) | meets (TipTap with `injectCSS: false`) | meets (probe) | meets (probe) | meets |
+| Strict CSP (ADR-045, table 2b) | meets in a shadow root (probe) | partly: ProseMirror needs its image node replaced; TipTap needs `injectCSS: false` and drops pictures | partly: image node replaced | meets (probe) | meets |
 | Touch, Firefox for Android | not tested; documented mobile and Android input method support, an active issue tracker | not tested; long-standing Android input method issues reported | as ProseMirror | not tested; many Android input method issues in its tracker | meets: the browser's own field |
 | Screen reader | not tested; `role=textbox` and `aria-multiline` (probe); reads the markers on the cursor's line | not tested; semantic HTML (lists, `strong`) inside the editable area | as ProseMirror | not tested; semantic HTML | meets: native field; reads all markers |
 | Keyboard paths | meets: own keymap (Ctrl+B, Ctrl+I, Ctrl+K, undo) | meets | meets | meets | partly: keys through our handlers |
