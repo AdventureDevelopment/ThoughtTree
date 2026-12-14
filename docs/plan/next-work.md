@@ -33,7 +33,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   published sketch first. Decisions 1 to 6 are recorded in the note.
 - **Markdown in titles and reading** · `task` (owner, 2026-12-14, step 2 of the plan in `docs/design/2026-12-14-markdown.md`;
   D-70, D-74): inline Markdown in titles, shown formatted outside editing, no links in titles (decision 6); notes shown
-  formatted when reading; links open in a new tab under ADR-052; "Open link" in the item menu after Focus. Release 1 core.
+  formatted when reading; web links open in a new tab under ADR-052; "Open link" in the item menu after Focus. Release 1 core.
 - **The note editor** · `task` (owner, 2026-12-14, step 3 of the same note; D-61, D-152, D-200): the note written in the
   editor of decision 1 (CodeMirror 6 with its static style sheet and the checks of
   `docs/spikes/2026-12-14-codemirror-csp-firefox.md`), formatted as you type, with D-152's toolbar and the keys of
