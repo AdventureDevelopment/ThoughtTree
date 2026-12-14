@@ -224,7 +224,7 @@ public sealed class DraggingScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.Drag.ShouldShowLiftedAsync("Travel"));
 
         "When the user rests in the middle of 'Ideas'"
-            .x(async () => await phone.Drag.DragToMiddleOfAsync("Ideas"));
+            .x(async () => await phone.Drag.RestInTheMiddleOfAsync("Ideas"));
 
         "Then 'Ideas' opens and shows 'Draft'"
             .x(async () => await phone.ShouldShowAsync("- Ideas\n  - Draft\n- Reading\n- Travel\n" + Texts.InboxLine));
@@ -272,5 +272,63 @@ public sealed class DraggingScreenSpecs(BrowserFixture browser)
 
         "Then the first thought stays first"
             .x(async () => await phone.ShouldShowFirstItemAsync(Texts.TutorialFirstLine));
+    }
+
+    [Scenario]
+    public void D_88_D_89_After_a_reload_the_first_hold_drags_a_row_down()
+    {
+        Phone phone = default!;
+
+        "Given the app freshly reloaded on a phone with the German tutorial"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser, Locales.German);
+                await phone.ReloadAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user holds the thought that can grow into structure"
+            .x(async () => await phone.Drag.HoldAsync(TutorialTitles.GermanGrowsIntoStructure));
+
+        "And drags it down in steps to the bottom of the thought four rows below"
+            .x(async () => await phone.Drag.DragInStepsToBottomOfAsync(TutorialTitles.GermanTapAgainToChange));
+
+        "And lets go"
+            .x(async () => await phone.Drag.LetGoAsync());
+
+        "Then the thought stands after it, inside the thought about selecting"
+            .x(async () => await phone.ShouldShowUnderAsync(TutorialTitles.GermanTapToSelect, TutorialTitles.GermanGrowsIntoStructure));
+    }
+
+    [Scenario]
+    public void D_88_After_a_reload_the_page_pulls_to_refresh_only_while_no_row_is_lifted()
+    {
+        Phone phone = default!;
+
+        "Given the app freshly reloaded on a phone with the German tutorial"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser, Locales.German);
+                await phone.ReloadAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "Then before the first touch the outline can keep a moving finger from the browser"
+            .x(async () => await phone.Drag.OutlineShouldBeAbleToKeepTheFingerAsync());
+
+        "And pulling the page down refreshes it"
+            .x(async () => await phone.Drag.PageShouldPullToRefreshAsync());
+
+        "When the user holds the thought that can grow into structure"
+            .x(async () => await phone.Drag.HoldAsync(TutorialTitles.GermanGrowsIntoStructure));
+
+        "Then pulling the page down does not refresh it"
+            .x(async () => await phone.Drag.PageShouldNotPullToRefreshAsync());
+
+        "When the user lets go"
+            .x(async () => await phone.Drag.LetGoAsync());
+
+        "Then pulling the page down refreshes it again"
+            .x(async () => await phone.Drag.PageShouldPullToRefreshAsync());
     }
 }

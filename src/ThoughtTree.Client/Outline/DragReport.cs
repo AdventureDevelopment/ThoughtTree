@@ -5,7 +5,6 @@ namespace ThoughtTree.Client.Outline;
 [JsonConverter(typeof(JsonStringEnumConverter<DragReport>))]
 public enum DragReport
 {
-    Lift,
     HoverTop,
     HoverMiddle,
     HoverBottom,

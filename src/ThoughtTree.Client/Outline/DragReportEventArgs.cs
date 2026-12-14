@@ -15,7 +15,6 @@ public sealed class DragReportEventArgs : EventArgs
     {
         Action report = this.Report switch
         {
-            DragReport.Lift => () => target.Lift(this.Row),
             DragReport.HoverTop => () => target.Hover(DragPosition.OverTopOf(this.Row)),
             DragReport.HoverMiddle => () => target.Hover(DragPosition.OverMiddleOf(this.Row)),
             DragReport.HoverBottom => () => target.Hover(DragPosition.OverBottomOf(this.Row)),

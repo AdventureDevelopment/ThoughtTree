@@ -51,6 +51,37 @@ public sealed class LiftingSpecs
     }
 
     [Scenario]
+    public void Holding_a_row_answers_the_hold_that_the_row_lifted()
+    {
+        var device = new Device();
+
+        "Given the items 'Ideas' and 'Reading'"
+            .x(() => device.Write("Ideas", "Reading"));
+
+        "When the user holds 'Reading'"
+            .x(() => device.Lift("Reading"));
+
+        "Then the hold is answered with the row lifted"
+            .x(() => device.LiftAnswer.ShouldBe(LiftOutcome.Lifted));
+    }
+
+    [Scenario]
+    [Trait("ADR", "ADR-066")]
+    public void Holding_the_inbox_answers_the_hold_that_nothing_lifted()
+    {
+        var device = new Device();
+
+        "Given the item 'Ideas' and the inbox"
+            .x(() => device.Write("Ideas"));
+
+        "When the user holds the inbox"
+            .x(() => device.Lift("Inbox"));
+
+        "Then the hold is answered with nothing lifted"
+            .x(() => device.LiftAnswer.ShouldBe(LiftOutcome.Refused));
+    }
+
+    [Scenario]
     public void D_155_Holding_a_row_while_a_title_is_edited_lifts_nothing()
     {
         var device = new Device();

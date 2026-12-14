@@ -100,6 +100,10 @@ internal static class OutlinePageScripts
 
     public static string TakesTheFingerForScrolling { get; } = Call(nameof(TakesTheFingerForScrolling));
 
+    public static string PullsToRefresh { get; } = Call(nameof(PullsToRefresh));
+
+    public static string PageClockNow { get; } = Call(nameof(PageClockNow));
+
     public static string StartAgainWith { get; } = Call(nameof(StartAgainWith));
 
     public static string AdvanceTime { get; } = Call(nameof(AdvanceTime));

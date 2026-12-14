@@ -18,6 +18,7 @@ public enum PageCondition
 {
     Usable,
     Broken,
+    OnThePageClock,
 }
 
 public sealed record PageSetup(string Device, string Locale, ColorScheme ColorScheme, string InitScript);

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
+using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.Adapters;
 
@@ -16,6 +17,7 @@ public sealed partial class DragGestures : IDragGestures
     private readonly ILogger<DragGestures> log;
     private IJSObjectReference? module;
     private string? attachedOutline;
+    private DotNetObjectReference<DragLifting>? lifting;
 
     public DragGestures(IJSRuntime javaScript, ILogger<DragGestures> log)
     {
@@ -23,7 +25,7 @@ public sealed partial class DragGestures : IDragGestures
         this.log = log;
     }
 
-    public async Task AttachAsync(ElementReference outline)
+    public async Task AttachAsync(ElementReference outline, Func<NodeKey, LiftOutcome> lift)
     {
         if (outline.Id == this.attachedOutline)
         {
@@ -31,10 +33,12 @@ public sealed partial class DragGestures : IDragGestures
         }
 
         this.attachedOutline = outline.Id;
+        this.lifting?.Dispose();
+        this.lifting = DotNetObjectReference.Create(new DragLifting(lift));
         try
         {
             this.module ??= await this.javaScript.InvokeAsync<IJSObjectReference>(Import, ModulePath);
-            await this.module.InvokeVoidAsync(Attach, outline);
+            await this.module.InvokeVoidAsync(Attach, outline, this.lifting);
         }
         catch (JSException failure)
         {
