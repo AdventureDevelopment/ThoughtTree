@@ -24,14 +24,19 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Dragging: sort mode** · `task` (owner, 2026-12-13: step 2 of "Dragging", whose normal mode was built with
   `docs/design/2026-12-13-dragging.md`; D-88): the sort mode of D-88, with its band, checkboxes, grips and action bar;
   a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree".
-- **Markdown in titles and reading** · `task` (owner, 2026-12-14, step 2 of the plan in `docs/design/2026-12-14-markdown.md`;
-  D-70, D-74): inline Markdown in titles, shown formatted outside editing, no links in titles (decision 6); notes shown
-  formatted when reading; web links open in a new tab under ADR-052; "Open link" in the item menu after Focus. Release 1 core.
-- **The note editor** · `task` (owner, 2026-12-14, step 3 of the same note; D-61, D-152, D-200): the note written in the
-  editor of decision 1 (CodeMirror 6 with its static style sheet and the checks of
+- **Markdown: device check of the note editor** · `task` (owner, 2026-12-14, risk first: step 1 of the plan in
+  `docs/design/2026-12-14-markdown.md`; decision 1): a small spike build of the CodeMirror 6 note editor (static style
+  sheet, under the strict policy of ADR-045) on a preview, which the owner tries on the Fairphone 5 (Firefox and Chrome
+  for Android, TalkBack) and on the tablet with on-screen and hardware keyboard; go/no-go before the editor is built, a
+  no-go returns to decision 1.
+- **The note editor** · `task` (owner, 2026-12-14, step 2 of the same note; D-61, D-74, D-152, D-200): the note written in
+  the editor of decision 1 (CodeMirror 6 with its static style sheet and the checks of
   `docs/spikes/2026-12-14-codemirror-csp-firefox.md`), formatted as you type, with D-152's toolbar and the keys of
-  decision 4; tables as text lines while writing (decision 3). Before it is built, a go/no-go check on the owner's
-  Fairphone 5 (Firefox and Chrome for Android, TalkBack) and tablet (on-screen and hardware keyboard). Release 1 core.
+  decision 4; tables as text lines while writing (decision 3); the note read formatted in Focus, web links in a new tab
+  under ADR-052, with the reader it needs (pieces per step in the note). After the device check's go. Release 1 core.
+- **Markdown in titles and reading** · `task` (owner, 2026-12-14, step 3 of the same note; D-70, D-74): inline Markdown
+  in titles, shown formatted outside editing, no links in titles (decision 6); the note's first line under a row
+  formatted (decision 7); "Open link" in the item menu after Focus. Release 1 core.
 - **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of the same note; D-61, D-62, ADR-052): pasted HTML becomes
   Markdown, "Paste as plain text" and Ctrl+Shift+V; copying gives Markdown as plain text and HTML (D-61). Release 1 core.
 - **Table look while writing a note** · `task` (owner, 2026-12-14; decision 3 of `docs/design/2026-12-14-markdown.md`, the later part (A)):
