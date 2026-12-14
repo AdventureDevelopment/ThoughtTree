@@ -81,7 +81,7 @@ a.item{color:var(--accent-text);text-decoration:none;border-bottom:1px dashed va
 <div class="frames" id="titleEdit"></div>
 
 <h1>3 · Reading a note in Focus</h1>
-<p class="lead">The note is shown formatted (D-74): paragraphs, emphasis, code, lists, quotes, tables, dividers and links that can be followed. A tap on the text starts writing at that place, as before. Links only with <code>https:</code>, <code>http:</code>, <code>mailto:</code> and <code>item:</code>; any other link shows as plain text (ADR-052).</p>
+<p class="lead">The note is shown formatted (D-74): paragraphs, emphasis, code, lists, quotes, tables, dividers and links that can be followed. A tap on the text starts writing at that place, as before. Links only with <code>https:</code>, <code>http:</code>, <code>mailto:</code> and <code>item:</code>; any other link shows as plain text (ADR-052). A picture written as <code>![…](…)</code> shows as a link with its address, never loaded.</p>
 <div class="frames" id="reading"></div>
 
 <h1>4 · Writing a note: formatted as you type</h1>
@@ -93,11 +93,11 @@ a.item{color:var(--accent-text);text-decoration:none;border-bottom:1px dashed va
 <div class="frames" id="insert"></div>
 
 <h1>6 · A table while writing</h1>
-<p class="lead">Card 3 of the design note: with the cursor outside the table, it shows formatted; with the cursor inside, the table shows as its Markdown text in monospace, pipes faint, so columns stay readable on a phone.</p>
+<p class="lead">Card 3 of the design note: with the cursor outside the table, it shows formatted; with the cursor inside, the table shows as its Markdown text in monospace, pipes faint, so columns stay readable on a phone. In right-to-left reading the table and the toolbar mirror (D-133).</p>
 <div class="frames" id="table"></div>
 
 <h1>7 · Tablet and desktop</h1>
-<p class="lead">On wide screens the same toolbar sits above the note, only while writing (D-152), all groups visible, no ＋ Insert. Keys: <span class="kbd">Ctrl+B</span> bold, <span class="kbd">Ctrl+I</span> italic, <span class="kbd">Ctrl+K</span> link, <span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Y</span> text undo and redo, <span class="kbd">Ctrl+Shift+V</span> paste as plain text (D-62, step 4); <span class="kbd">Escape</span> leaves the note as before. The toolbar is one tab stop; arrow keys move inside it (ADR-033).</p>
+<p class="lead">On wide screens the same toolbar sits above the note, only while writing (D-152), all groups visible, no ＋ Insert. Keys: <span class="kbd">Ctrl+B</span> bold, <span class="kbd">Ctrl+I</span> italic, <span class="kbd">Ctrl+K</span> link, <span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Y</span> or <span class="kbd">Ctrl+Shift+Z</span> (Cmd on macOS) text undo and redo inside the note (card 4 of the design note: or app Undo), <span class="kbd">Ctrl+Shift+V</span> paste as plain text (D-62, step 4); <span class="kbd">Escape</span> leaves the note as before. The toolbar is one tab stop; arrow keys move inside it (ADR-033).</p>
 <div class="frames" id="wide"></div>
 
 <script>
