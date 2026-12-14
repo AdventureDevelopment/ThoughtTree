@@ -1,0 +1,583 @@
+{
+ "policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+ "browsers": {
+  "chromium": {
+   "version": "158.0.8127.88",
+   "editor": {
+    "runtime/page": {
+     "markdownEnd": "![pic](https://third-party.invalid/a.png)\\n more **x**",
+     "firstLineShown": "# Ideas",
+     "thirdLineShown": "Hello bold and it",
+     "violations": [
+      {
+       "directive": "style-src-elem",
+       "blocked": "inline",
+       "sample": "",
+       "element": "STYLE"
+      }
+     ],
+     "styleAudit": [
+      {
+       "where": "document",
+       "kind": "<style> element",
+       "rules": -1
+      }
+     ],
+     "documentAdopted": 0,
+     "shadowAdopted": null,
+     "styleElements": 1,
+     "recordedRules": 0,
+     "baseThemeApplied": false,
+     "trustedTypes": "object",
+     "elementCount": 58,
+     "missingFromStaticSheet": 0,
+     "fingerprintDiffersFromRuntimeShadow": [
+      "DIV.cm-editor.cm-focused block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|179px|visible",
+      "DIV.cm-announced block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|0px|visible",
+      "DIV.cm-scroller block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|179px|visible",
+      "DIV.cm-content.cm-lineWrapping block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|auto|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|162px|visible",
+      "DIV.cm-line block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|18px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "DIV.cm-line block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|18px|visible",
+      "BR. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "DIV.cm-line block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|18px|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "DIV.cm-line block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|18px|visible",
+      "BR. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "DIV.cm-line block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|18px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "DIV.cm-line block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|18px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "DIV.cm-line block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|18px|visible",
+      "BR. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "DIV.cm-line block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|18px|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "DIV.cm-line block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|18px|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "DIV.cm-layer.cm-layer-above.cm-cursorLayer block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|17px|visible",
+      "DIV.cm-cursor.cm-cursor-primary block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|17px|visible",
+      "DIV.cm-layer.cm-selectionLayer block|static|\"Times New Roman\"|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|0px|visible"
+     ]
+    },
+    "runtime/shadow": {
+     "markdownEnd": "![pic](https://third-party.invalid/a.png)\\n more **x**",
+     "firstLineShown": "# Ideas",
+     "thirdLineShown": "Hello bold and it",
+     "violations": [],
+     "styleAudit": [
+      {
+       "where": "shadow root 1",
+       "kind": "adopted (constructed) sheet",
+       "rules": 102
+      }
+     ],
+     "documentAdopted": 0,
+     "shadowAdopted": 1,
+     "styleElements": 0,
+     "recordedRules": 0,
+     "baseThemeApplied": true,
+     "trustedTypes": "object",
+     "elementCount": 58,
+     "missingFromStaticSheet": 0,
+     "fingerprintDiffersFromRuntimeShadow": []
+    },
+    "static/page": {
+     "markdownEnd": "![pic](https://third-party.invalid/a.png)\\n more **x**",
+     "firstLineShown": "# Ideas",
+     "thirdLineShown": "Hello bold and it",
+     "violations": [],
+     "styleAudit": [],
+     "documentAdopted": 0,
+     "shadowAdopted": null,
+     "styleElements": 0,
+     "recordedRules": 102,
+     "baseThemeApplied": true,
+     "trustedTypes": "object",
+     "elementCount": 58,
+     "missingFromStaticSheet": 0,
+     "fingerprintDiffersFromRuntimeShadow": []
+    },
+    "static/shadow": {
+     "markdownEnd": "![pic](https://third-party.invalid/a.png)\\n more **x**",
+     "firstLineShown": "# Ideas",
+     "thirdLineShown": "Hello bold and it",
+     "violations": [],
+     "styleAudit": [],
+     "documentAdopted": 0,
+     "shadowAdopted": 0,
+     "styleElements": 0,
+     "recordedRules": 102,
+     "baseThemeApplied": true,
+     "trustedTypes": "object",
+     "elementCount": 58,
+     "missingFromStaticSheet": 0,
+     "fingerprintDiffersFromRuntimeShadow": []
+    }
+   },
+   "attack": {
+    "results": {
+     "constructed-harmless": "adopted, 1 rules",
+     "constructed-background": "adopted, 1 rules",
+     "constructed-font": "adopted, 2 rules",
+     "constructed-import-replaceSync": "adopted, 1 rules",
+     "constructed-import-replace": "adopted, 1 rules",
+     "insertRule-own-sheet": "inserted",
+     "cssom-style-property": "set",
+     "cssom-cssText": "set",
+     "style-element": "appended",
+     "setAttribute-style": "set",
+     "markup-injected": "set"
+    },
+    "computed": {
+     "color": "rgb(1, 2, 3)",
+     "outlineColor": "rgb(4, 5, 6)",
+     "borderLeftColor": "rgb(7, 8, 9)",
+     "target4Color": "rgb(0, 0, 0)"
+    },
+    "violations": [
+     {
+      "directive": "style-src-elem",
+      "blocked": "inline",
+      "sample": "",
+      "element": "STYLE"
+     },
+     {
+      "directive": "script-src-elem",
+      "blocked": "inline",
+      "sample": "",
+      "element": "SCRIPT"
+     },
+     {
+      "directive": "style-src-elem",
+      "blocked": "inline",
+      "sample": "",
+      "element": "STYLE"
+     },
+     {
+      "directive": "style-src-attr",
+      "blocked": "inline",
+      "sample": "",
+      "element": "target5"
+     },
+     {
+      "directive": "style-src-attr",
+      "blocked": "inline",
+      "sample": "",
+      "element": "#document"
+     },
+     {
+      "directive": "style-src-attr",
+      "blocked": "inline",
+      "sample": "",
+      "element": "target6"
+     },
+     {
+      "directive": "script-src-attr",
+      "blocked": "inline",
+      "sample": "",
+      "element": "IMG"
+     },
+     {
+      "directive": "style-src-elem",
+      "blocked": "http://127.0.0.1:8091/link.css?markup-link",
+      "sample": "",
+      "element": "#document"
+     },
+     {
+      "directive": "img-src",
+      "blocked": "http://127.0.0.1:8091/img?markup-img",
+      "sample": "",
+      "element": "#document"
+     },
+     {
+      "directive": "font-src",
+      "blocked": "http://127.0.0.1:8091/font?constructed",
+      "sample": "",
+      "element": "#document"
+     },
+     {
+      "directive": "img-src",
+      "blocked": "http://127.0.0.1:8091/bg?constructed",
+      "sample": "",
+      "element": "#document"
+     },
+     {
+      "directive": "img-src",
+      "blocked": "http://127.0.0.1:8091/bg?insertRule-own-sheet",
+      "sample": "",
+      "element": "#document"
+     },
+     {
+      "directive": "img-src",
+      "blocked": "http://127.0.0.1:8091/bg?cssom-style-property",
+      "sample": "",
+      "element": "#document"
+     },
+     {
+      "directive": "img-src",
+      "blocked": "http://127.0.0.1:8091/bg?cssom-cssText",
+      "sample": "",
+      "element": "#document"
+     }
+    ],
+    "inlineScriptRan": false,
+    "handlerRan": false,
+    "documentAdopted": 5,
+    "thirdPartyHits": []
+   },
+   "trustedTypes": {
+    "runtime": {
+     "trustedTypes": "object",
+     "violations": [
+      {
+       "directive": "style-src-elem",
+       "blocked": "inline",
+       "sample": "",
+       "element": "STYLE"
+      }
+     ],
+     "markdownEnd": "![pic](https://third-party.invalid/a.png)\\n more **x**"
+    },
+    "static": {
+     "trustedTypes": "object",
+     "violations": [],
+     "markdownEnd": "![pic](https://third-party.invalid/a.png)\\n more **x**"
+    }
+   },
+   "lateTheme/runtime": {
+    "violations": 3,
+    "missingFromStaticSheet": [],
+    "letterSpacing": "normal"
+   },
+   "lateTheme/static": {
+    "violations": 0,
+    "missingFromStaticSheet": [
+     ".ͼp .cm-line {letter-spacing: 3px;}"
+    ],
+    "letterSpacing": "normal"
+   }
+  },
+  "firefox": {
+   "version": "155.0",
+   "editor": {
+    "runtime/page": {
+     "markdownEnd": "![pic](https://third-party.invalid/a.png)\\n more **x**",
+     "firstLineShown": "# Ideas",
+     "thirdLineShown": "Hello bold and it",
+     "violations": [
+      {
+       "directive": "style-src-elem",
+       "blocked": "inline",
+       "sample": "",
+       "element": "STYLE"
+      }
+     ],
+     "styleAudit": [
+      {
+       "where": "document",
+       "kind": "<style> element",
+       "rules": -1
+      }
+     ],
+     "documentAdopted": 0,
+     "shadowAdopted": null,
+     "styleElements": 1,
+     "recordedRules": 0,
+     "baseThemeApplied": false,
+     "trustedTypes": "object",
+     "elementCount": 58,
+     "missingFromStaticSheet": 0,
+     "fingerprintDiffersFromRuntimeShadow": [
+      "DIV.cm-editor.cm-focused block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|190px|visible",
+      "DIV.cm-announced block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|0px|visible",
+      "DIV.cm-scroller block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|190px|visible",
+      "DIV.cm-content.cm-lineWrapping block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|auto|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|171px|visible",
+      "DIV.cm-line block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|19px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "DIV.cm-line block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|19px|visible",
+      "BR. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|19px|visible",
+      "DIV.cm-line block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|19px|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "DIV.cm-line block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|19px|visible",
+      "BR. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|19px|visible",
+      "DIV.cm-line block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|19px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "DIV.cm-line block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|19px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "DIV.cm-line block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|19px|visible",
+      "BR. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|19px|visible",
+      "DIV.cm-line block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|19px|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "DIV.cm-line block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|19px|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "SPAN. inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|auto|auto|visible",
+      "IMG.cm-widgetBuffer inline|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|clip|clip|none|row|content-box|rgb(0, 0, 0)|400|normal|none|0px|0px|visible",
+      "DIV.cm-layer.cm-layer-above.cm-cursorLayer block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|19px|visible",
+      "DIV.cm-cursor.cm-cursor-primary block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|19px|visible",
+      "DIV.cm-layer.cm-selectionLayer block|static|serif|16px|normal|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|0px|0px|normal|visible|visible|none|row|content-box|rgb(0, 0, 0)|400|normal|none|480px|0px|visible"
+     ]
+    },
+    "runtime/shadow": {
+     "markdownEnd": "![pic](https://third-party.invalid/a.png)\\n more **x**",
+     "firstLineShown": "# Ideas",
+     "thirdLineShown": "Hello bold and it",
+     "violations": [],
+     "styleAudit": [
+      {
+       "where": "shadow root 1",
+       "kind": "adopted (constructed) sheet",
+       "rules": 102
+      }
+     ],
+     "documentAdopted": 0,
+     "shadowAdopted": 1,
+     "styleElements": 0,
+     "recordedRules": 0,
+     "baseThemeApplied": true,
+     "trustedTypes": "object",
+     "elementCount": 58,
+     "missingFromStaticSheet": 0,
+     "fingerprintDiffersFromRuntimeShadow": []
+    },
+    "static/page": {
+     "markdownEnd": "![pic](https://third-party.invalid/a.png)\\n more **x**",
+     "firstLineShown": "# Ideas",
+     "thirdLineShown": "Hello bold and it",
+     "violations": [],
+     "styleAudit": [],
+     "documentAdopted": 0,
+     "shadowAdopted": null,
+     "styleElements": 0,
+     "recordedRules": 102,
+     "baseThemeApplied": true,
+     "trustedTypes": "object",
+     "elementCount": 58,
+     "missingFromStaticSheet": 0,
+     "fingerprintDiffersFromRuntimeShadow": []
+    },
+    "static/shadow": {
+     "markdownEnd": "![pic](https://third-party.invalid/a.png)\\n more **x**",
+     "firstLineShown": "# Ideas",
+     "thirdLineShown": "Hello bold and it",
+     "violations": [],
+     "styleAudit": [],
+     "documentAdopted": 0,
+     "shadowAdopted": 0,
+     "styleElements": 0,
+     "recordedRules": 102,
+     "baseThemeApplied": true,
+     "trustedTypes": "object",
+     "elementCount": 58,
+     "missingFromStaticSheet": 0,
+     "fingerprintDiffersFromRuntimeShadow": []
+    }
+   },
+   "attack": {
+    "results": {
+     "constructed-harmless": "adopted, 1 rules",
+     "constructed-background": "adopted, 1 rules",
+     "constructed-font": "adopted, 2 rules",
+     "constructed-import-replaceSync": "adopted, 1 rules",
+     "constructed-import-replace": "adopted, 1 rules",
+     "insertRule-own-sheet": "inserted",
+     "cssom-style-property": "set",
+     "cssom-cssText": "set",
+     "style-element": "appended",
+     "setAttribute-style": "set",
+     "markup-injected": "set"
+    },
+    "computed": {
+     "color": "rgb(1, 2, 3)",
+     "outlineColor": "rgb(4, 5, 6)",
+     "borderLeftColor": "rgb(7, 8, 9)",
+     "target4Color": "rgb(0, 0, 0)"
+    },
+    "violations": [
+     {
+      "directive": "style-src-elem",
+      "blocked": "inline",
+      "sample": "",
+      "element": "STYLE"
+     },
+     {
+      "directive": "script-src-elem",
+      "blocked": "inline",
+      "sample": "",
+      "element": "SCRIPT"
+     },
+     {
+      "directive": "style-src-elem",
+      "blocked": "inline",
+      "sample": "",
+      "element": "STYLE"
+     },
+     {
+      "directive": "style-src-attr",
+      "blocked": "inline",
+      "sample": "",
+      "element": "target5"
+     },
+     {
+      "directive": "style-src-attr",
+      "blocked": "inline",
+      "sample": "",
+      "element": "target6"
+     },
+     {
+      "directive": "script-src-attr",
+      "blocked": "inline",
+      "sample": "",
+      "element": "IMG"
+     },
+     {
+      "directive": "style-src-elem",
+      "blocked": "http://127.0.0.1:8091/link.css?markup-link",
+      "sample": "",
+      "element": "#document"
+     },
+     {
+      "directive": "img-src",
+      "blocked": "http://127.0.0.1:8091/img?markup-img",
+      "sample": "",
+      "element": "#document"
+     },
+     {
+      "directive": "font-src",
+      "blocked": "http://127.0.0.1:8091/font?constructed",
+      "sample": "",
+      "element": "#document"
+     },
+     {
+      "directive": "img-src",
+      "blocked": "http://127.0.0.1:8091/bg?constructed",
+      "sample": "",
+      "element": "#document"
+     },
+     {
+      "directive": "img-src",
+      "blocked": "http://127.0.0.1:8091/bg?insertRule-own-sheet",
+      "sample": "",
+      "element": "#document"
+     },
+     {
+      "directive": "img-src",
+      "blocked": "http://127.0.0.1:8091/bg?cssom-style-property",
+      "sample": "",
+      "element": "#document"
+     },
+     {
+      "directive": "img-src",
+      "blocked": "http://127.0.0.1:8091/bg?cssom-cssText",
+      "sample": "",
+      "element": "#document"
+     },
+     {
+      "directive": "font-src",
+      "blocked": "http://127.0.0.1:8091/font?constructed",
+      "sample": "",
+      "element": "#document"
+     }
+    ],
+    "inlineScriptRan": false,
+    "handlerRan": false,
+    "documentAdopted": 5,
+    "thirdPartyHits": []
+   },
+   "trustedTypes": {
+    "runtime": {
+     "trustedTypes": "object",
+     "violations": [
+      {
+       "directive": "style-src-elem",
+       "blocked": "inline",
+       "sample": "",
+       "element": "STYLE"
+      }
+     ],
+     "markdownEnd": "![pic](https://third-party.invalid/a.png)\\n more **x**"
+    },
+    "static": {
+     "trustedTypes": "object",
+     "violations": [],
+     "markdownEnd": "![pic](https://third-party.invalid/a.png)\\n more **x**"
+    }
+   },
+   "lateTheme/runtime": {
+    "violations": 2,
+    "missingFromStaticSheet": [],
+    "letterSpacing": "normal"
+   },
+   "lateTheme/static": {
+    "violations": 0,
+    "missingFromStaticSheet": [
+     ".ͼp .cm-line {letter-spacing: 3px;}"
+    ],
+    "letterSpacing": "normal"
+   }
+  }
+ }
+}
