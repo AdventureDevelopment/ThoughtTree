@@ -45,7 +45,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 <div class="frames" id="writing"></div>
 
 <h1>4b · The expand button and the second row</h1>
-<p class="lead">Decision 8 of the design note (owner, 2026-12-14): B, the expandable toolbar. The expand button is the first of the row. Closed, it shows ▶ (the outline's mark for a closed item, <code>CollapsedMark</code>), <code>aria-expanded="false"</code>, accessible name "More formatting"; open, it shows ▽ (the mark for an open item, <code>ExpandedMark</code>) on the selection tint, <code>aria-expanded="true"</code>, and the second row appears above the keyboard with ↪ text redo, S, code, H, 1., ❝, table, link to a web page, link to a thought and divider. The open row takes one bar height (<code>--bar-height</code>, 44 px on a phone) from the note: the last line of the same note drops out of view. ✓ Done stays at the thumb's end. Not chosen: A, one scrolling row (D-152 as first sketched), and C, a scrolling row with the most used buttons first. The expand button, the second row and ⇤ ⇥ are proposed; dashed outlines mark the second row and ⇤ ⇥ (the expand button has none, so its own look shows). The second row starts closed each time writing starts (owner, 2026-12-14). The expand button is drawn like the other toolbar buttons (same shape, no surface or outline of its own) and is set apart by the toolbar's group separator after it, the same thin line as between ↩ and B (<code>--divider-width</code> in <code>--divider</code>, <code>--space-small</code> on each side): look Z, proposed, not decided (owner, 2026-12-14). The earlier looks X (own surface) and Y (round chip) are no longer drawn.</p>
+<p class="lead">Decision 8 of the design note (owner, 2026-12-14): B, the expandable toolbar. The expand button is the first of the row. Closed, it shows ▶ (the outline's mark for a closed item, <code>CollapsedMark</code>), <code>aria-expanded="false"</code>, accessible name "More formatting"; open, it shows ▽ (the mark for an open item, <code>ExpandedMark</code>) on the selection tint, <code>aria-expanded="true"</code>, and the second row appears above the keyboard with ↪ text redo, S, code, H, 1., ❝, table, link to a web page, link to a thought and divider. The open row takes one bar height (<code>--bar-height</code>, 44 px on a phone) from the note: the last line of the same note drops out of view. ✓ Done stays at the thumb's end. Not chosen: A, one scrolling row (D-152 as first sketched), and C, a scrolling row with the most used buttons first. The expand button, the second row and ⇤ ⇥ are proposed; dashed outlines mark the second row and ⇤ ⇥ (the expand button has none, so its own look shows). The second row starts closed each time writing starts (owner, 2026-12-14). The expand button is drawn like the other toolbar buttons (same shape, no surface or outline of its own); after it comes the toolbar's one divider, a straight thin vertical line (<code>--divider-width</code> in <code>--divider</code>, square ends, no surface). The other buttons follow each other without group separators, here and on wide screens (owner, 2026-12-14, decision 8).</p>
 <div class="frames" id="variants"></div>
 
 <h1>5 · Inserting</h1>
@@ -82,7 +82,7 @@ const proposed=`
 .formatted-note .source{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.8125rem;white-space:pre;margin:0 0 var(--space-small)}
 .note-tools{overflow:hidden}
 .note-tools .tool{flex:none;min-inline-size:2.125rem;min-block-size:var(--bar-height);font-size:0.9375rem}
-.note-tools .group-start{margin-inline-start:var(--space-small);border-inline-start:var(--divider-width) solid var(--divider);padding-inline-start:var(--space-small)}
+.note-tools .expand-divider{flex:none;inline-size:var(--divider-width);align-self:center;block-size:calc(var(--bar-height) - 2 * var(--space-small));margin-inline:var(--space-small);background:var(--divider);border-radius:0}
 .note-tools .tool[aria-pressed=true]{background:var(--selection);color:var(--accent-text)}
 .note-tools .tool[aria-disabled=true]{opacity:0.4}
 .note-tools .scroller{display:flex;flex:1;min-inline-size:0;overflow:hidden;mask-image:linear-gradient(to right,#000 85%,transparent)}
@@ -132,7 +132,7 @@ function variantToolbar(kind,open,look){
  const done=`<button type="button" class="tool" aria-label="Done">${barIcon("done")}</button>`;
  if(kind==="B"){
   const more=`<button type="button" class="tool expand-tool" aria-label="More formatting" aria-expanded="${open}">${svg(open?marks.open:marks.closed,"mark "+(open?"expanded":"collapsed")+"-mark")}</button>`;
-  const first=`${more}<div class="scroller" style="mask-image:none">${glyph("↩",{group:true})}${glyph("<b>B</b>",{group:true})}${glyph("<i>I</i>")}${glyph("•",{group:true,pressed:true})}${outdent}${indent}</div>${done}`;
+  const first=`${more}<span class="expand-divider" aria-hidden="true"></span><div class="scroller" style="mask-image:none">${glyph("↩")}${glyph("<b>B</b>",{group:true})}${glyph("<i>I</i>")}${glyph("•",{group:true,pressed:true})}${outdent}${indent}</div>${done}`;
   const second=open?`<div class="second-row">${[glyph("↪"),glyph("<s>S</s>"),glyph("&lt;/&gt;"),glyph("H"),glyph("1."),glyph("❝"),glyph("▦"),glyph("🔗"),glyph("[["),glyph("―")].join("")}</div>`:"";
   return `<div class="editing-toolbar note-tools two-rows" role="toolbar" aria-label="Note">${first}${second}</div>`;
  }
@@ -185,7 +185,7 @@ document.getElementById("writing").innerHTML=
 
 const longNote=`<p>We keep what we <strong>connect</strong> to something we know.</p><ul><li>Right after reading, in <em>my own words</em></li><li><span class="cursor-line"><span class="marker">- </span>Once more a week later<span class="caret"></span></span></li><li>Out loud, to someone</li></ul><p>See <a href="#">the talk on reading</a>.</p><p>What I forget first are the reasons, not the facts.</p><p>Maybe writing a line about it is already a connection.</p>`;
 document.getElementById("variants").innerHTML=
- frame("light",focusScreen(longNote,{writing:true,variant:"B",open:false}),"Closed, light: ▶ like the other buttons, then the group separator.")+
+ frame("light",focusScreen(longNote,{writing:true,variant:"B",open:false}),"Closed, light: ▶ like the other buttons, then the one divider.")+
  frame("light",focusScreen(longNote,{writing:true,variant:"B",open:true}),"Open, light: ▽ on the selection tint, like a pressed button; the second row; the note's last line drops out of view.")+
  frame("dark",focusScreen(longNote,{writing:true,variant:"B",open:false}),"Closed, dark.")+
  frame("dark",focusScreen(longNote,{writing:true,variant:"B",open:true}),"Open, dark.");
@@ -207,7 +207,7 @@ document.getElementById("table").innerHTML=
 
 const wideNote=writeNote.replace('<strong>week</strong>','<strong>we<span class="caret"></span>ek</strong>').replace(' later<span class="caret"></span>',' later');
 document.getElementById("wide").innerHTML=
- frame("light",focusScreen(wideNote,{writing:true,wide:true,bold:true}),"Tablet, light: the toolbar above the note while writing, all groups visible.",true)+
+ frame("light",focusScreen(wideNote,{writing:true,wide:true,bold:true}),"Tablet, light: the toolbar above the note while writing, all buttons in one row, no separators.",true)+
  frame("dark",focusScreen(wideNote,{writing:true,wide:true,bold:true}),"Tablet, dark.",true);
 </script>
 </body>
