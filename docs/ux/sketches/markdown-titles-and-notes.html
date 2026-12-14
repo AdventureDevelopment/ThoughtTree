@@ -60,7 +60,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 <div class="frames" id="table"></div>
 
 <h1>7 · Tablet and desktop</h1>
-<p class="lead">With a hardware keyboard on a tablet, and on desktop, the toolbar sits above the note, only while writing (D-152), all buttons in one row, no expand button. On a tablet writing with the on-screen keyboard, the note toolbar behaves as on the phone: the expandable toolbar above the keyboard (owner, 2026-12-14, decision 8). Which one shows is a guess from the browser: the on-screen keyboard is assumed when the visible viewport shrinks as the note takes the focus (<code>visualViewport</code>, and <code>navigator.virtualKeyboard</code> in Chromium); a floating or split keyboard that does not shrink it gets the toolbar above the note. Keys: <span class="kbd">Ctrl+B</span> bold, <span class="kbd">Ctrl+I</span> italic, <span class="kbd">Ctrl+K</span> link (notes only), <span class="kbd">Ctrl+]</span> / <span class="kbd">Ctrl+[</span> indent and outdent a list line (Tab moves the focus, as in a title, D-196), <span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Y</span> or <span class="kbd">Ctrl+Shift+Z</span> (Cmd on macOS) text undo and redo inside the note (decision 4 of the design note; outside the note Ctrl+Z is the app's Undo), <span class="kbd">Ctrl+Shift+V</span> paste as plain text (D-62, step 4); <span class="kbd">Escape</span> leaves the note as before. The toolbar is one tab stop; arrow keys move inside it (ADR-033).</p>
+<p class="lead">With a hardware keyboard on a tablet, and on desktop, the toolbar sits above the note, only while writing (D-152), all buttons in one row, no expand button. With the on-screen keyboard the note toolbar sits above the keyboard and shows all buttons in one row when they fit; the expand button and its divider appear only when they do not fit the width, and then the second row holds the rest (owner, 2026-12-14, decision 8). The rule measures the available width, not the device: a phone, a small tablet or a split screen expand; a tablet in portrait likely fits one row. Which one shows is a guess from the browser: the on-screen keyboard is assumed when the visible viewport shrinks as the note takes the focus (<code>visualViewport</code>, and <code>navigator.virtualKeyboard</code> in Chromium); a floating or split keyboard that does not shrink it gets the toolbar above the note. Keys: <span class="kbd">Ctrl+B</span> bold, <span class="kbd">Ctrl+I</span> italic, <span class="kbd">Ctrl+K</span> link (notes only), <span class="kbd">Ctrl+]</span> / <span class="kbd">Ctrl+[</span> indent and outdent a list line (Tab moves the focus, as in a title, D-196), <span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Y</span> or <span class="kbd">Ctrl+Shift+Z</span> (Cmd on macOS) text undo and redo inside the note (decision 4 of the design note; outside the note Ctrl+Z is the app's Undo), <span class="kbd">Ctrl+Shift+V</span> paste as plain text (D-62, step 4); <span class="kbd">Escape</span> leaves the note as before. The toolbar is one tab stop; arrow keys move inside it (ADR-033).</p>
 <div class="frames" id="wide"></div>
 
 <script>
@@ -127,7 +127,7 @@ function noteToolbar(opts={}){
  const lists=[glyph("•",{group:true,pressed:opts.list}),glyph("1."),glyph("❝"),`<button type="button" class="tool${opts.markNew?" marked-new":""}" aria-label="Outdent list line">${barIcon("outdent")}</button>`,`<button type="button" class="tool${opts.markNew?" marked-new":""}" aria-label="Indent list line">${barIcon("indent")}</button>`].join("");
  const text=[glyph("<b>B</b>",{group:true,pressed:opts.bold}),glyph("<i>I</i>"),glyph("<s>S</s>"),glyph("&lt;/&gt;"),glyph("H",{group:true})].join("");
  const insert=opts.above?[glyph("▦",{group:true}),glyph("🔗"),glyph("[["),glyph("―")].join(""):glyph("＋ Insert",{group:true,pressed:opts.insert});
- return `<div class="editing-toolbar note-tools${opts.above?" above":""}" role="toolbar" aria-label="Note">${glyph("↩")}${glyph("↪")}<div class="scroller">${opts.scrolled?lists:text+lists}${insert}</div><button type="button" class="tool" aria-label="Done">${barIcon("done")}</button></div>`;
+ return `<div class="editing-toolbar note-tools${opts.above&&!opts.fullRow?" above":""}" role="toolbar" aria-label="Note">${glyph("↩")}${glyph("↪")}<div class="scroller"${opts.fullRow?' style="mask-image:none"':""}>${opts.scrolled?lists:text+lists}${insert}</div><button type="button" class="tool" aria-label="Done">${barIcon("done")}</button></div>`;
 }
 function variantToolbar(kind,open,look){
  const outdent=`<button type="button" class="tool marked-new" aria-label="Outdent list line">${barIcon("outdent")}</button>`;
@@ -149,7 +149,7 @@ function focusScreen(noteHtml,opts={}){
  const top=`<header class="top-bar focus-top-bar"><button type="button" class="back-button" aria-label="Back">${barIcon("back")}</button><span class="tree-name" dir="auto">My thoughts</span></header>`;
  const toolsAbove=opts.writing&&opts.wide?noteToolbar({above:true,bold:opts.bold,markNew:true}):"";
  const content=`<main class="focus-page"><div class="focus-content"><div class="growing-field focus-title-field"><textarea class="growing-input focus-title-input" rows="1" dir="auto" aria-label="Title">Why we forget what we read</textarea></div><div class="note-field"><div class="note-input formatted-note" dir="auto">${noteHtml}</div></div></div>${opts.writing&&!opts.wide?"":branch}</main>`;
- const below=opts.writing?(opts.wide?"":(opts.variant?variantToolbar(opts.variant,opts.open,opts.look):noteToolbar(opts))):bottomBar+captureButton;
+ const below=opts.writing?(opts.wide?"":opts.fullRow?noteToolbar({above:true,fullRow:true}):(opts.variant?variantToolbar(opts.variant,opts.open,opts.look):noteToolbar(opts))):bottomBar+captureButton;
  return `<div class="screen"><div class="focus-screen">${top}${toolsAbove}${content}</div>${below}${opts.extra||""}</div>`;
 }
 function frame(theme,html,caption,wide){
@@ -210,7 +210,7 @@ document.getElementById("table").innerHTML=
 
 const wideNote=writeNote.replace('<strong>week</strong>','<strong>we<span class="caret"></span>ek</strong>').replace(' later<span class="caret"></span>',' later');
 document.getElementById("wide").innerHTML=
- frame("light",focusScreen(wideNote,{writing:true,variant:"B",open:false}),"Tablet with the on-screen keyboard, light: the expandable toolbar above the keyboard, as on the phone.",true)+
+ frame("light",focusScreen(wideNote,{writing:true,fullRow:true}),"Tablet with the on-screen keyboard, light: the toolbar above the keyboard; all buttons fit one row, so no expand button.",true)+
  frame("light",focusScreen(wideNote,{writing:true,wide:true,bold:true}),"Tablet with a hardware keyboard (and desktop), light: the toolbar above the note, all buttons in one row, no separators.",true)+
  frame("dark",focusScreen(wideNote,{writing:true,wide:true,bold:true}),"Hardware keyboard, dark.",true);
 </script>
