@@ -21,10 +21,17 @@ spec, write `docs/design/<date>-<feature>.md`, at most 30 lines, from the templa
 reading the queue entry, the D-n and ADRs it names and the code on `main` the feature will change; fill in the
 measured warning signs 1 to 10 for every existing type it will change, before and as planned after; commit the note
 as the first commit of the branch with the prefix `docs:` and push the branch (no pull request yet); send the note's path to the
-coordinator with send_message and wait; write no spec or code until the coordinator says go; if the coordinator sends
+coordinator with send_message and wait; write no spec or code until the coordinator says go; the same holds for a
+design change found later while building (a new type or state): push it to the note, report it and write no spec or
+code that needs it until the coordinator says go; name in the note each ADR verify line that covers a file it adds,
+from a library or generated, and ask before the build when one would fail; if the coordinator sends
 changes to the plan, update the note and go on; the final note stays in the pull request (otherwise say in one line
 of the pull request why it needs no note, unless the item is docs, harness or CI only, a fix without new state or a
-pure restructuring); then work spec first with the refactoring step; commit and push; remove the item from
+pure restructuring); then work spec first with the refactoring step; commit and push each green step, never hold work uncommitted; confirm
+each decision the coordinator relays in one line; if one problem holds you 15 minutes without progress, push the safe
+work, stop and report what you tried and the options you see, and wait (owner, 2026-12-14); where no headless browser
+can test a behaviour (for example where the caret lands with an Android keyboard), say so in one line of the report
+and put it into the preview steps for me; remove the item from
 docs/plan/next-work.md and add anything new it found; list each spec on `main` it changed, with how
 ("assertion removed", "step renamed"), in its report for the pull request description, and ask no approval for it
 in the session (ADR-099: my review of the pull request approves the listed ones); if it needs a decision
@@ -43,7 +50,9 @@ first"), and after it merges the worker measures its note again on the new `main
 Put each decision card of the reviewer to me the same way as a worker's. After the feature's pull request merges, the
 clean-code review compares the code with its design note and reports a drift as a finding.
 
-Read worker reports from their messages; check workers with get_session and the newest result events only. Put each
+Send a worker each of my answers with priority "now" and check that it confirms it. A throwaway spike for me to try on
+my devices goes into a draft pull request marked "do not merge", only for its preview, and is closed after my go or
+no-go (owner, 2026-12-14). Read worker reports from their messages; check workers with get_session and the newest result events only. Put each
 decision card to me with AskUserQuestion, one at a time, and send my answer back. If a worker is stuck (a permission
 prompt, a missing tool), tell me instead of retrying. Archive a worker when its item is done. When a worker's item is done, open its
 pull request with `.github/pull_request_template.md`, its section "Specs on main that changed" filled from the
