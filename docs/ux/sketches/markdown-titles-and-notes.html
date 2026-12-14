@@ -44,6 +44,10 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 <p class="lead">The note looks finished while you write; markers show faintly only on the line with the cursor (D-61, note-editing.html variant B). The toolbar of D-152 above the keyboard: text undo and redo keep their slots (D-200), then text (B, I, S, code), headings (H opens levels; a heading becomes a thought inside, D-155), lists (•, 1., quote, and ⇤ ⇥ to outdent and indent a list line, nesting the list in the Markdown; owner, 2026-12-14), then ＋ Insert; it scrolls sideways, ✓ stays at the thumb's end. The list group is reached by scrolling the toolbar (third and fourth phone); it does not scroll into view by itself (owner, 2026-12-14). A button shows as pressed where the cursor stands in that format.</p>
 <div class="frames" id="writing"></div>
 
+<h1>4b · The note toolbar on the phone: three variants to compare</h1>
+<p class="lead">Not decided (owner, 2026-12-14): the owner compares before choosing. <b>A</b>, scrolling row (D-152, as in frame 4): one row in D-152's order that scrolls sideways; ⇤ ⇥ need a scroll. <b>B</b>, expandable two rows: one row with the most used buttons (↩, B, I, •, ⇤, ⇥, ⌃ More formatting, ✓); ⌃ opens a second row with the rest (↪, S, code, H, 1., ❝, table, web link, link to a thought, divider). The open second row takes one bar height (<code>--bar-height</code>, 44 px on a phone) from the note, as the frames with the same note show. <b>C</b>, scrolling row with the most used buttons first: ↩ ↪ B I • ⇤ ⇥ visible without scrolling, then S, code, H, 1., ❝, ＋ Insert. All three are proposed; dashed outlines mark what B adds.</p>
+<div class="frames" id="variants"></div>
+
 <h1>5 · ＋ Insert</h1>
 <p class="lead">The rarer entries of D-152 in a popover above the bar: table, link to a web page, link to another thought (opens the target picker, D-9; typing <code>[[</code> opens it too), divider.</p>
 <div class="frames" id="insert"></div>
@@ -83,6 +87,8 @@ const proposed=`
 .note-tools .tool[aria-disabled=true]{opacity:0.4}
 .note-tools .scroller{display:flex;flex:1;min-inline-size:0;overflow:hidden;mask-image:linear-gradient(to right,#000 85%,transparent)}
 .note-tools .tool.marked-new{outline:2px dashed var(--accent);outline-offset:-4px}
+.note-tools.two-rows{flex-wrap:wrap}
+.note-tools .second-row{display:flex;justify-content:space-between;flex-basis:100%;order:3;border-block-start:var(--divider-width) solid var(--divider);outline:2px dashed var(--accent);outline-offset:-3px}
 .note-tools.above{border-block-start:0;border-block-end:var(--divider-width) solid var(--divider)}
 .note-tools.above .scroller{mask-image:none}
 .item-menu.open-here{inset-block-start:calc(var(--node-height) * 2)}
@@ -117,12 +123,27 @@ function noteToolbar(opts={}){
  const insert=opts.above?[glyph("▦",{group:true}),glyph("🔗"),glyph("[["),glyph("―")].join(""):glyph("＋ Insert",{group:true,pressed:opts.insert});
  return `<div class="editing-toolbar note-tools${opts.above?" above":""}" role="toolbar" aria-label="Note">${glyph("↩")}${glyph("↪")}<div class="scroller">${opts.scrolled?lists:text+lists}${insert}</div><button type="button" class="tool" aria-label="Done">${barIcon("done")}</button></div>`;
 }
+function variantToolbar(kind,open){
+ const outdent=`<button type="button" class="tool" aria-label="Outdent list line">${barIcon("outdent")}</button>`;
+ const indent=`<button type="button" class="tool" aria-label="Indent list line">${barIcon("indent")}</button>`;
+ const done=`<button type="button" class="tool" aria-label="Done">${barIcon("done")}</button>`;
+ if(kind==="B"){
+  const more=`<button type="button" class="tool marked-new" aria-label="More formatting" aria-expanded="${open}"${open?' aria-pressed="true"':""}><span aria-hidden="true">⌃</span></button>`;
+  const first=`<div class="scroller" style="mask-image:none">${glyph("↩")}${glyph("<b>B</b>",{group:true})}${glyph("<i>I</i>")}${glyph("•",{group:true,pressed:true})}${outdent}${indent}</div>${more}${done}`;
+  const second=open?`<div class="second-row">${[glyph("↪"),glyph("<s>S</s>"),glyph("&lt;/&gt;"),glyph("H"),glyph("1."),glyph("❝"),glyph("▦"),glyph("🔗"),glyph("[["),glyph("―")].join("")}</div>`:"";
+  return `<div class="editing-toolbar note-tools two-rows" role="toolbar" aria-label="Note">${first}${second}</div>`;
+ }
+ const items=kind==="C"
+  ?[glyph("↩"),glyph("↪"),glyph("<b>B</b>",{group:true}),glyph("<i>I</i>"),glyph("•",{group:true,pressed:true}),outdent,indent,glyph("<s>S</s>",{group:true}),glyph("&lt;/&gt;"),glyph("H",{group:true}),glyph("1.",{group:true}),glyph("❝"),glyph("＋ Insert",{group:true})]
+  :null;
+ return `<div class="editing-toolbar note-tools" role="toolbar" aria-label="Note">${items[0]}${items[1]}<div class="scroller">${items.slice(2).join("")}</div>${done}</div>`;
+}
 const branch=`<ul class="outline branch" role="tree" aria-label="Why we forget what we read">${[{title:"What Mira said"},{title:"What helps me remember",children:[{title:"x"}],collapsed:true,inside:2}].map(item=>line(1,item)).join("")}</ul>`;
 function focusScreen(noteHtml,opts={}){
  const top=`<header class="top-bar focus-top-bar"><button type="button" class="back-button" aria-label="Back">${barIcon("back")}</button><span class="tree-name" dir="auto">My thoughts</span></header>`;
  const toolsAbove=opts.writing&&opts.wide?noteToolbar({above:true,bold:opts.bold,markNew:true}):"";
  const content=`<main class="focus-page"><div class="focus-content"><div class="growing-field focus-title-field"><textarea class="growing-input focus-title-input" rows="1" dir="auto" aria-label="Title">Why we forget what we read</textarea></div><div class="note-field"><div class="note-input formatted-note" dir="auto">${noteHtml}</div></div></div>${opts.writing&&!opts.wide?"":branch}</main>`;
- const below=opts.writing?(opts.wide?"":noteToolbar(opts)):bottomBar+captureButton;
+ const below=opts.writing?(opts.wide?"":(opts.variant?variantToolbar(opts.variant,opts.open):noteToolbar(opts))):bottomBar+captureButton;
  return `<div class="screen"><div class="focus-screen">${top}${toolsAbove}${content}</div>${below}${opts.extra||""}</div>`;
 }
 function frame(theme,html,caption,wide){
@@ -160,6 +181,15 @@ document.getElementById("writing").innerHTML=
  frame("light",focusScreen(nestedNote,{writing:true,list:true,scrolled:true,markNew:true}),"Cursor on a nested list line, the toolbar scrolled to the lists: • 1. ❝ ⇤ ⇥. ⇥ indented the line under the one above (a nested list in the Markdown), ⇤ brings it back. The dashed outline marks ⇤ ⇥ as proposed.")+
  frame("dark",focusScreen(nestedNote,{writing:true,list:true,scrolled:true,markNew:true}),"The same in dark.");
 
+const longNote=`<p>We keep what we <strong>connect</strong> to something we know.</p><ul><li>Right after reading, in <em>my own words</em></li><li><span class="cursor-line"><span class="marker">- </span>Once more a week later<span class="caret"></span></span></li><li>Out loud, to someone</li></ul><p>See <a href="#">the talk on reading</a>.</p><p>What I forget first are the reasons, not the facts.</p><p>Maybe writing a line about it is already a connection.</p>`;
+document.getElementById("variants").innerHTML=
+ frame("light",focusScreen(longNote,{writing:true,list:true}),"A, scrolling row (as frame 4): ⇤ ⇥ out of view until the row is scrolled.")+
+ frame("light",focusScreen(longNote,{writing:true,variant:"B",open:false}),"B, closed: the most used buttons, ⌃ for more.")+
+ frame("light",focusScreen(longNote,{writing:true,variant:"B",open:true}),"B, open: the second row; the note shows one line less (one bar height).")+
+ frame("dark",focusScreen(longNote,{writing:true,variant:"B",open:false}),"B, closed, dark.")+
+ frame("dark",focusScreen(longNote,{writing:true,variant:"B",open:true}),"B, open, dark.")+
+ frame("light",focusScreen(longNote,{writing:true,variant:"C"}),"C, scrolling row, most used first: ⇤ ⇥ visible without scrolling.")+
+ frame("dark",focusScreen(longNote,{writing:true,variant:"C"}),"C, dark.");
 const insertMenu=`<div class="item-menu insert-menu" role="menu" aria-label="Insert">${["▦ Table","🔗 Link to a web page","[[ Link to a thought","― Divider"].map(entry=>`<button type="button" class="menu-entry" role="menuitem"><span aria-hidden="true">${entry.split(" ")[0]}</span><span>${entry.split(" ").slice(1).join(" ")}</span></button>`).join("")}</div>`;
 document.getElementById("insert").innerHTML=
  frame("light",focusScreen(writeNote,{writing:true,insert:true,extra:insertMenu}),"＋ Insert open, light.")+
