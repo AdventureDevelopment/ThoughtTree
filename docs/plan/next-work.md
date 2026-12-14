@@ -38,7 +38,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   editor of decision 1 (CodeMirror 6 with its static style sheet and the checks of
   `docs/spikes/2026-12-14-codemirror-csp-firefox.md`), formatted as you type, with D-152's toolbar and the keys of
   decision 4; tables as text lines while writing (decision 3). Before it is built, a go/no-go check on the owner's
-  Fairphone 5 (Firefox and Chrome for Android, TalkBack). Release 1 core.
+  Fairphone 5 (Firefox and Chrome for Android, TalkBack) and tablet (on-screen and hardware keyboard). Release 1 core.
 - **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of the same note; D-61, D-62, ADR-052): pasted HTML becomes
   Markdown, "Paste as plain text" and Ctrl+Shift+V. Release 1 core.
 - **Table look while writing a note** · `task` (owner, 2026-12-14; card 3 of `docs/design/2026-12-14-markdown.md`, option A):
