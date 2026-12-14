@@ -1,0 +1,44 @@
+using ThoughtTree.Client.App.Outline;
+
+namespace ThoughtTree.Client.App.Formatting;
+
+public abstract record LinkTarget
+{
+    private const string ItemScheme = "item:";
+
+    private static readonly string[] WebSchemes = [Uri.UriSchemeHttps, Uri.UriSchemeHttp, Uri.UriSchemeMailto];
+
+    private protected LinkTarget()
+    {
+    }
+
+    public abstract LinkOpening Opening { get; }
+
+    public abstract string Href(Func<NodeKey, string> focusAddress);
+
+    internal static LinkTarget? Parse(string address)
+    {
+        if (address.StartsWith(ItemScheme, StringComparison.Ordinal) && address[ItemScheme.Length..] is { Length: > 0 } key && !key.Any(char.IsWhiteSpace))
+        {
+            return new ItemLink(new NodeKey(key));
+        }
+
+        return Uri.TryCreate(address, UriKind.Absolute, out var web) && WebSchemes.Contains(web.Scheme, StringComparer.Ordinal) && web.OriginalString == address
+            ? new WebLink(web)
+            : null;
+    }
+
+    private sealed record WebLink(Uri Address) : LinkTarget
+    {
+        public override LinkOpening Opening => LinkOpening.NewTab;
+
+        public override string Href(Func<NodeKey, string> focusAddress) => this.Address.OriginalString;
+    }
+
+    private sealed record ItemLink(NodeKey Key) : LinkTarget
+    {
+        public override LinkOpening Opening => LinkOpening.SameTab;
+
+        public override string Href(Func<NodeKey, string> focusAddress) => focusAddress(this.Key);
+    }
+}

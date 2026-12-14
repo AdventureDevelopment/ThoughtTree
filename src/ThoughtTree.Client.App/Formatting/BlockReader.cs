@@ -1,0 +1,167 @@
+using ThoughtTree.Client.App.Outline;
+
+namespace ThoughtTree.Client.App.Formatting;
+
+internal sealed class BlockReader
+{
+    private readonly IReadOnlyList<string> lines;
+    private readonly List<NoteBlock> blocks = [];
+    private int index;
+
+    private BlockReader(IReadOnlyList<string> lines)
+    {
+        this.lines = lines;
+    }
+
+    public static IReadOnlyList<NoteBlock> Read(IReadOnlyList<string> lines)
+    {
+        var reader = new BlockReader(lines);
+        reader.ReadAll();
+        return reader.blocks;
+    }
+
+    private static bool StartsBlock(string line) =>
+        MarkdownLines.Heading().IsMatch(line) || MarkdownLines.Divider().IsMatch(line) || MarkdownLines.Quote().IsMatch(line) || StartsListInParagraph(line);
+
+    private static bool StartsListInParagraph(string line) =>
+        MarkdownLines.ListItem().Match(line) is { Success: true } item
+        && item.Length < line.Length
+        && (!item.Groups[MarkdownLines.Number].Success || item.Groups[MarkdownLines.Number].Value == "1");
+
+    private static TableRow Row(string line) => new(MarkdownLines.Cells(line).Select(InlineReader.Read).ToList());
+
+    private string Line => this.lines[this.index];
+
+    private void ReadAll()
+    {
+        while (this.index < this.lines.Count)
+        {
+            if (MarkdownLines.IsBlank(this.Line))
+            {
+                this.index++;
+            }
+            else if (MarkdownLines.Divider().IsMatch(this.Line))
+            {
+                this.blocks.Add(NoteBlock.Divider);
+                this.index++;
+            }
+            else if (MarkdownLines.Heading().Match(this.Line) is { Success: true } heading)
+            {
+                var level = new HeadingLevel(heading.Groups[MarkdownLines.Marker].Length);
+                this.blocks.Add(NoteBlock.Heading(level, InlineReader.Read(heading.Groups[MarkdownLines.Content].Value)));
+                this.index++;
+            }
+            else if (MarkdownLines.Quote().IsMatch(this.Line))
+            {
+                this.ReadQuote();
+            }
+            else if (MarkdownLines.ListItem().IsMatch(this.Line))
+            {
+                this.ReadList();
+            }
+            else if (this.index + 1 < this.lines.Count && this.Line.Contains('|', StringComparison.Ordinal) && this.IsTableStart())
+            {
+                this.ReadTable();
+            }
+            else
+            {
+                this.ReadParagraph();
+            }
+        }
+    }
+
+    private bool IsTableStart() =>
+        MarkdownLines.TableDelimiter().IsMatch(this.lines[this.index + 1])
+        && MarkdownLines.Cells(this.lines[this.index + 1]).Count == MarkdownLines.Cells(this.Line).Count;
+
+    private void ReadParagraph()
+    {
+        var paragraph = new List<string> { this.Line.Trim() };
+        this.index++;
+        while (this.index < this.lines.Count && !MarkdownLines.IsBlank(this.Line) && !StartsBlock(this.Line))
+        {
+            paragraph.Add(this.Line.Trim());
+            this.index++;
+        }
+
+        this.blocks.Add(NoteBlock.Paragraph(InlineReader.Read(string.Join(NoteLines.Break, paragraph))));
+    }
+
+    private void ReadQuote()
+    {
+        var quoted = new List<string>();
+        while (this.index < this.lines.Count && MarkdownLines.Quote().Match(this.Line) is { Success: true } marker)
+        {
+            quoted.Add(this.Line[marker.Length..]);
+            this.index++;
+        }
+
+        this.blocks.Add(NoteBlock.Quote(Read(quoted)));
+    }
+
+    private void ReadList()
+    {
+        var first = MarkdownLines.ListItem().Match(this.Line);
+        var numbered = first.Groups[MarkdownLines.Number].Success;
+        var items = new List<IReadOnlyList<NoteBlock>>();
+        while (this.index < this.lines.Count && MarkdownLines.ListItem().Match(this.Line) is { Success: true } item && item.Groups[MarkdownLines.Number].Success == numbered)
+        {
+            items.Add(Read(this.ItemLines(item)));
+        }
+
+        this.blocks.Add(numbered ? NoteBlock.NumberedList(items) : NoteBlock.BulletList(items));
+    }
+
+    private List<string> ItemLines(System.Text.RegularExpressions.Match item)
+    {
+        var contentIndent = item.Length;
+        var itemLines = new List<string> { this.Line[item.Length..] };
+        this.index++;
+        while (this.index < this.lines.Count)
+        {
+            var line = this.Line;
+            var indent = line.Length - line.TrimStart(' ').Length;
+            if (MarkdownLines.IsBlank(line))
+            {
+                var next = this.index + 1 < this.lines.Count ? this.lines[this.index + 1] : "";
+                if (next.Length - next.TrimStart(' ').Length < contentIndent || MarkdownLines.IsBlank(next))
+                {
+                    break;
+                }
+
+                itemLines.Add("");
+            }
+            else if (indent >= contentIndent)
+            {
+                itemLines.Add(line[contentIndent..]);
+            }
+            else if (MarkdownLines.ListItem().IsMatch(line) || StartsBlock(line) || MarkdownLines.IsBlank(itemLines[^1]))
+            {
+                break;
+            }
+            else
+            {
+                itemLines.Add(line.TrimStart(' '));
+            }
+
+            this.index++;
+        }
+
+        return itemLines;
+    }
+
+    private void ReadTable()
+    {
+        var rows = new List<TableRow> { Row(this.Line) };
+        var columns = MarkdownLines.Cells(this.Line).Count;
+        this.index += 2;
+        while (this.index < this.lines.Count && !MarkdownLines.IsBlank(this.Line) && this.Line.Contains('|', StringComparison.Ordinal) && !StartsBlock(this.Line))
+        {
+            var cells = MarkdownLines.Cells(this.Line).Concat(Enumerable.Repeat("", columns)).Take(columns);
+            rows.Add(new TableRow(cells.Select(InlineReader.Read).ToList()));
+            this.index++;
+        }
+
+        this.blocks.Add(NoteBlock.Table(rows));
+    }
+}
