@@ -901,7 +901,7 @@ button {
         border-inline: var(--divider-width) solid var(--divider-strong);
     }
 
-    :root:not([data-on-screen-keyboard]):has(.focus-page) .capture-button {
+    :root:not([data-on-screen-keyboard]:has(.note-toolbar)):has(.focus-page) .capture-button {
         inset-inline-end: calc((100% - var(--column-width)) / 2 + var(--space));
     }
 }
@@ -978,7 +978,7 @@ button {
     cursor: pointer;
 }
 
-:root[data-on-screen-keyboard] .capture-button {
+:root[data-on-screen-keyboard]:has(.note-toolbar) .capture-button {
     position-anchor: --note-toolbar;
     inset-inline-end: calc(anchor(end, 0) + var(--space));
     inset-block-end: calc(anchor(start, calc(var(--bar-height) + env(safe-area-inset-bottom))) + var(--space));

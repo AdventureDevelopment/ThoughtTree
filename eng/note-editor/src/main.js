@@ -1,7 +1,6 @@
 import { EditorSelection, Transaction } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
 import { createEditor, undo, redo } from "./editor.js";
-import { watchKeyboard } from "./keyboard.js";
 
 const editEvent = "noteedit";
 const commandEvent = "notecommand";
@@ -75,7 +74,6 @@ export function mount(host, reader, text, texts) {
   reader.addEventListener("click", (event) => {
     if (!event.target.closest(linkSelector)) { startWritingWhereTapped(host, view, event); }
   });
-  watchKeyboard(host, view);
 }
 
 function changedPart(before, after) {

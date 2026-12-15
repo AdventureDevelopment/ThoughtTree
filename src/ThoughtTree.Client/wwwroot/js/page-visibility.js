@@ -1,5 +1,6 @@
 const keyboardThreshold = 120;
 const settleTime = 350;
+const keyboardAttribute = 'data-on-screen-keyboard';
 const leftMethod = 'Left';
 const returnedMethod = 'Returned';
 const textFields = ['TEXTAREA', 'INPUT'];
@@ -25,6 +26,7 @@ function lookAtTheKeyboard() {
     const active = document.activeElement;
     typedIn = takesTyping(active) ? active : null;
     keyboardUp = typedIn !== null && full - viewportHeight() > keyboardThreshold;
+    document.documentElement.toggleAttribute(keyboardAttribute, keyboardUp);
 }
 
 async function keyboardCameBack() {
@@ -55,6 +57,7 @@ export function watch(reportTo) {
         listening = true;
         (viewport ?? window).addEventListener('resize', lookAtTheKeyboard);
         document.addEventListener('focusin', () => { lookAtTheKeyboard(); setTimeout(lookAtTheKeyboard, settleTime); });
+        document.addEventListener('focusout', () => document.documentElement.removeAttribute(keyboardAttribute));
         document.addEventListener('visibilitychange', onVisibilityChange);
         lookAtTheKeyboard();
     }
