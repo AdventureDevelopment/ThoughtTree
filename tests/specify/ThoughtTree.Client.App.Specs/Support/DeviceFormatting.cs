@@ -14,7 +14,7 @@ public sealed partial class Device
 
     public string NoteWithSelection => Marked(this.Note ?? "", this.editor.Selection);
 
-    public SecondRow SecondToolbarRow => this.formatting.Formats.Row;
+    public SecondRow SecondToolbarRow => this.formatting.Toolbar.SecondRow;
 
     public Device WriteNoteWithSelection(string marked)
     {
@@ -30,9 +30,9 @@ public sealed partial class Device
 
     public Task TapFormatAsync(FormattingCommand command) => this.formatting.ApplyAsync(command, new NoteText(this.Note ?? ""));
 
-    public bool ShowsFormatPressed(FormattingCommand command) => this.formatting.Formats.PressOf(command) is ToolPress.Pressed;
+    public bool ShowsFormatPressed(FormattingCommand command) => this.formatting.Toolbar.PressOf(command) is ToolPress.Pressed;
 
-    public bool ShowsFormatAvailable(FormattingCommand command) => this.formatting.Formats.IsAvailable(command);
+    public bool ShowsFormatAvailable(FormattingCommand command) => this.formatting.Toolbar.IsAvailable(command);
 
     public Device ToggleSecondToolbarRow() => this.Do(this.formatting.ToggleSecondRow);
 

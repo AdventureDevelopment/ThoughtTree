@@ -7,4 +7,6 @@ public sealed record EditorChange(TextPosition From, TextPosition To, NoteText I
 {
     internal static EditorChange Of(string before, TextChange change, TextRange selection) =>
         new(new TextPosition(change.Before.Length), new TextPosition(before.Length - change.After.Length), new NoteText(change.Inserted), selection);
+
+    internal static EditorChange Replacing(string text, string changed, TextRange selection) => Of(text, TextChange.Between(text, changed), selection);
 }

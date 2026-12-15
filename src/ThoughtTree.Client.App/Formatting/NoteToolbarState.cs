@@ -3,42 +3,42 @@ using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Formatting;
 
-public abstract record EditorFormats
+public abstract record NoteToolbarState
 {
-    private protected EditorFormats()
+    private protected NoteToolbarState()
     {
     }
 
-    public static EditorFormats NotWriting { get; } = new NotWritingNote();
+    public static NoteToolbarState NotWriting { get; } = new NotWritingNote();
 
-    public abstract SecondRow Row { get; }
+    public abstract SecondRow SecondRow { get; }
 
     public abstract ToolPress PressOf(FormattingCommand command);
 
     public abstract bool IsAvailable(FormattingCommand command);
 
-    internal abstract EditorFormats Reported(NoteText text, TextRange selection);
+    internal abstract NoteToolbarState Reported(NoteText text, TextRange selection);
 
-    internal abstract EditorFormats WithSecondRowToggled();
+    internal abstract NoteToolbarState WithSecondRowToggled();
 
     internal abstract EditorChange? Change(ToolUse use, MarkerCommand marker, NoteText note);
 
-    private sealed record NotWritingNote : EditorFormats
+    private sealed record NotWritingNote : NoteToolbarState
     {
-        public override SecondRow Row => SecondRow.Closed;
+        public override SecondRow SecondRow => SecondRow.Closed;
 
         public override ToolPress PressOf(FormattingCommand command) => ToolUse.Of(command).PressIn(ImmutableHashSet<FormattingCommand>.Empty);
 
         public override bool IsAvailable(FormattingCommand command) => false;
 
-        internal override EditorFormats Reported(NoteText text, TextRange selection) => new InNote(text, selection, SecondRow.Closed);
+        internal override NoteToolbarState Reported(NoteText text, TextRange selection) => new InNote(text, selection, SecondRow.Closed);
 
-        internal override EditorFormats WithSecondRowToggled() => this;
+        internal override NoteToolbarState WithSecondRowToggled() => this;
 
         internal override EditorChange? Change(ToolUse use, MarkerCommand marker, NoteText note) => null;
     }
 
-    private sealed record InNote : EditorFormats
+    private sealed record InNote : NoteToolbarState
     {
         private readonly TextRange selection;
         private readonly SecondRow row;
@@ -56,15 +56,15 @@ public abstract record EditorFormats
             this.active = active;
         }
 
-        public override SecondRow Row => this.row;
+        public override SecondRow SecondRow => this.row;
 
         public override ToolPress PressOf(FormattingCommand command) => ToolUse.Of(command).PressIn(this.active);
 
         public override bool IsAvailable(FormattingCommand command) => ToolUse.Of(command).IsAvailableIn(this.active);
 
-        internal override EditorFormats Reported(NoteText text, TextRange selection) => new InNote(text, selection, this.row);
+        internal override NoteToolbarState Reported(NoteText text, TextRange selection) => new InNote(text, selection, this.row);
 
-        internal override EditorFormats WithSecondRowToggled() => new InNote(this.selection, this.row switch
+        internal override NoteToolbarState WithSecondRowToggled() => new InNote(this.selection, this.row switch
         {
             SecondRow.Open => SecondRow.Closed,
             SecondRow.Closed => SecondRow.Open,

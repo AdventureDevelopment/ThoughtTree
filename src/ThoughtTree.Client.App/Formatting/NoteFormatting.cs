@@ -8,13 +8,13 @@ public sealed class NoteFormatting
 
     public NoteFormatting(INoteEditor editor) => this.editor = editor;
 
-    public EditorFormats Formats { get; private set; } = EditorFormats.NotWriting;
+    public NoteToolbarState Toolbar { get; private set; } = NoteToolbarState.NotWriting;
 
-    public void Report(NoteText text, TextRange selection) => this.Formats = this.Formats.Reported(text, selection);
+    public void Report(NoteText text, TextRange selection) => this.Toolbar = this.Toolbar.Reported(text, selection);
 
-    public void StopWriting() => this.Formats = EditorFormats.NotWriting;
+    public void StopWriting() => this.Toolbar = NoteToolbarState.NotWriting;
 
-    public void ToggleSecondRow() => this.Formats = this.Formats.WithSecondRowToggled();
+    public void ToggleSecondRow() => this.Toolbar = this.Toolbar.WithSecondRowToggled();
 
-    public Task ApplyAsync(FormattingCommand command, NoteText note) => ToolUse.Of(command).ApplyAsync(this.editor, this.Formats, note);
+    public Task ApplyAsync(FormattingCommand command, NoteText note) => ToolUse.Of(command).ApplyAsync(this.editor, this.Toolbar, note);
 }

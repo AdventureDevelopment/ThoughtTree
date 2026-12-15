@@ -31,7 +31,7 @@ internal abstract record ToolUse
 
     public abstract bool IsAvailableIn(IReadOnlySet<FormattingCommand> active);
 
-    public abstract Task ApplyAsync(INoteEditor editor, EditorFormats formats, NoteText note);
+    public abstract Task ApplyAsync(INoteEditor editor, NoteToolbarState formats, NoteText note);
 
     private sealed record TypingHistory(Func<INoteEditor, Task> Step) : ToolUse
     {
@@ -39,7 +39,7 @@ internal abstract record ToolUse
 
         public override bool IsAvailableIn(IReadOnlySet<FormattingCommand> active) => true;
 
-        public override Task ApplyAsync(INoteEditor editor, EditorFormats formats, NoteText note) => this.Step(editor);
+        public override Task ApplyAsync(INoteEditor editor, NoteToolbarState formats, NoteText note) => this.Step(editor);
     }
 
     private abstract record Marking : ToolUse
@@ -51,7 +51,7 @@ internal abstract record ToolUse
 
         public MarkerCommand Marker { get; }
 
-        public override Task ApplyAsync(INoteEditor editor, EditorFormats formats, NoteText note) =>
+        public override Task ApplyAsync(INoteEditor editor, NoteToolbarState formats, NoteText note) =>
             formats.Change(this, this.Marker, note) is { } change ? editor.ChangeAsync(change) : Task.CompletedTask;
     }
 

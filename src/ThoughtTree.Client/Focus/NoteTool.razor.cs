@@ -17,7 +17,7 @@ public sealed partial class NoteTool
 
     [Parameter]
     [EditorRequired]
-    public EditorFormats Formats { get; set; } = EditorFormats.NotWriting;
+    public NoteToolbarState Toolbar { get; set; } = NoteToolbarState.NotWriting;
 
     [Inject]
     private IStringLocalizer<NoteToolbarTexts> Texts { get; set; } = default!;
@@ -26,14 +26,14 @@ public sealed partial class NoteTool
 
     private string Label => this.Texts[NoteToolbarTexts.KeyOf(this.Command)];
 
-    private string? Pressed => this.Formats.PressOf(this.Command) switch
+    private string? Pressed => this.Toolbar.PressOf(this.Command) switch
     {
         ToolPress.Pressed => Aria.True,
         ToolPress.NotPressed => Aria.False,
         ToolPress.NotAToggle => null,
     };
 
-    private string? Unavailable => this.Formats.IsAvailable(this.Command) ? null : Aria.True;
+    private string? Unavailable => this.Toolbar.IsAvailable(this.Command) ? null : Aria.True;
 
     private Task Apply() => this.OnApply.InvokeAsync(this.Command);
 }

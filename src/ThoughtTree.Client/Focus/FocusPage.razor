@@ -40,7 +40,7 @@
 @switch (this.View.Writing)
 {
     case Writing.Note:
-        <NoteToolbar Formats="this.Formatting.Formats" OnApply="this.ApplyFormat" OnToggleSecondRow="this.Formatting.ToggleSecondRow" OnDone="this.EndWriting" />
+        <NoteToolbar Toolbar="this.Formatting.Toolbar" OnApply="this.ApplyFormat" OnToggleSecondRow="this.Formatting.ToggleSecondRow" OnDone="this.EndWriting" />
         break;
     case Writing.Title:
         <div class="editing-toolbar" role="toolbar" data-testid="@TestIds.NoteToolbar" aria-label="@this.Texts[OutlineTexts.NoteToolbar]">

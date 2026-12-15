@@ -39,7 +39,7 @@ internal sealed record NoteLine(int Start, string Text)
 
     public bool IsListLine() => this.ListItem.Success;
 
-    public bool IsNumbered() => this.ListItem.Groups[MarkdownLines.Number].Success;
+    public ListKind ListKind() => this.ListItem.Groups[MarkdownLines.Number].Success ? Formatting.ListKind.Numbered : Formatting.ListKind.Bulleted;
 
     public int ContentStart()
     {

@@ -5,25 +5,25 @@
                 <svg class="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="@this.ExpandDrawing" /></svg>
             </FocusKeepingButton>
             <span class="expand-divider" aria-hidden="true"></span>
-            <NoteTool Command="FormattingCommand.Undo" Formats="this.Formats" OnApply="this.Apply" />
-            <NoteTool Command="FormattingCommand.Bold" Formats="this.Formats" OnApply="this.Apply" />
-            <NoteTool Command="FormattingCommand.Italic" Formats="this.Formats" OnApply="this.Apply" />
-            <NoteTool Command="FormattingCommand.BulletList" Formats="this.Formats" OnApply="this.Apply" />
-            <NoteTool Command="FormattingCommand.Outdent" Formats="this.Formats" OnApply="this.Apply" />
-            <NoteTool Command="FormattingCommand.Indent" Formats="this.Formats" OnApply="this.Apply" />
+            <NoteTool Command="FormattingCommand.Undo" Toolbar="this.Toolbar" OnApply="this.Apply" />
+            <NoteTool Command="FormattingCommand.Bold" Toolbar="this.Toolbar" OnApply="this.Apply" />
+            <NoteTool Command="FormattingCommand.Italic" Toolbar="this.Toolbar" OnApply="this.Apply" />
+            <NoteTool Command="FormattingCommand.BulletList" Toolbar="this.Toolbar" OnApply="this.Apply" />
+            <NoteTool Command="FormattingCommand.Outdent" Toolbar="this.Toolbar" OnApply="this.Apply" />
+            <NoteTool Command="FormattingCommand.Indent" Toolbar="this.Toolbar" OnApply="this.Apply" />
             <span class="row-gap" aria-hidden="true"></span>
             <ToolButton Text="@OutlineTexts.Done" Icon="BarIconShape.Done" OnClick="this.OnDone" />
         </div>
         <div class="note-toolbar-row second-row">
-            <NoteTool Command="FormattingCommand.Redo" Formats="this.Formats" OnApply="this.Apply" />
-            <NoteTool Command="FormattingCommand.Strikethrough" Formats="this.Formats" OnApply="this.Apply" />
-            <NoteTool Command="FormattingCommand.Code" Formats="this.Formats" OnApply="this.Apply" />
-            <NoteTool Command="FormattingCommand.Heading" Formats="this.Formats" OnApply="this.Apply" />
-            <NoteTool Command="FormattingCommand.NumberedList" Formats="this.Formats" OnApply="this.Apply" />
-            <NoteTool Command="FormattingCommand.Quote" Formats="this.Formats" OnApply="this.Apply" />
-            <NoteTool Command="FormattingCommand.Table" Formats="this.Formats" OnApply="this.Apply" />
-            <NoteTool Command="FormattingCommand.WebLink" Formats="this.Formats" OnApply="this.Apply" />
-            <NoteTool Command="FormattingCommand.Divider" Formats="this.Formats" OnApply="this.Apply" />
+            <NoteTool Command="FormattingCommand.Redo" Toolbar="this.Toolbar" OnApply="this.Apply" />
+            <NoteTool Command="FormattingCommand.Strikethrough" Toolbar="this.Toolbar" OnApply="this.Apply" />
+            <NoteTool Command="FormattingCommand.Code" Toolbar="this.Toolbar" OnApply="this.Apply" />
+            <NoteTool Command="FormattingCommand.Heading" Toolbar="this.Toolbar" OnApply="this.Apply" />
+            <NoteTool Command="FormattingCommand.NumberedList" Toolbar="this.Toolbar" OnApply="this.Apply" />
+            <NoteTool Command="FormattingCommand.Quote" Toolbar="this.Toolbar" OnApply="this.Apply" />
+            <NoteTool Command="FormattingCommand.Table" Toolbar="this.Toolbar" OnApply="this.Apply" />
+            <NoteTool Command="FormattingCommand.WebLink" Toolbar="this.Toolbar" OnApply="this.Apply" />
+            <NoteTool Command="FormattingCommand.Divider" Toolbar="this.Toolbar" OnApply="this.Apply" />
         </div>
     </div>
 </div>
