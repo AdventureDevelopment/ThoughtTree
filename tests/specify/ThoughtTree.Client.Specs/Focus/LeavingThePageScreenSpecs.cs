@@ -64,4 +64,37 @@ public sealed class LeavingThePageScreenSpecs(BrowserFixture browser)
         "Then the note 'First thoughts' is still written"
             .x(async () => await tablet.Focus.ShouldWriteTheNoteAsync("First thoughts"));
     }
+
+    [Scenario]
+    public void D_202_Back_in_the_app_without_the_on_screen_keyboard_the_Focus_title_is_saved_and_the_keyboard_focus_is_on_Back()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with Focus on 'Ideas' and ' and plans' typed into its title with the on-screen keyboard"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
+                await phone.Focus.TapFocusTitleAsync();
+                await phone.PressAsync("End");
+                await phone.OpenTheOnScreenKeyboardAsync();
+                await phone.TypeAsync(" and plans");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user switches to another app and back, and the on-screen keyboard stays closed"
+            .x(async () =>
+            {
+                await phone.SwitchToAnotherAppAsync();
+                await phone.SwitchBackToTheAppAsync();
+            });
+
+        "Then Focus shows the title 'Ideas and plans' and the keyboard focus is on Back"
+            .x(async () =>
+            {
+                await phone.Focus.ShouldShowFocusOnAsync("Ideas and plans");
+                await phone.Focus.ShouldHaveTheKeyboardOnBackAsync();
+            });
+    }
 }

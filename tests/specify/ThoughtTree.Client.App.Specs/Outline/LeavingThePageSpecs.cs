@@ -80,4 +80,34 @@ public sealed class LeavingThePageSpecs
         "Then there is one item 'Plans B'"
             .x(() => device.Outline.ShouldBe("- Ideas\n- Plans B"));
     }
+
+    [Scenario]
+    public void D_94_Cancelling_after_the_page_left_undoes_only_the_typing_since_then()
+    {
+        var device = new Device();
+
+        "Given the item 'Ideas' renamed to 'Ideas and plans', the page left once, and 'Ideas, plans' typed"
+            .x(() => device.Write("Ideas").Edit("Ideas").Type("Ideas and plans").LeavePage().Type("Ideas, plans"));
+
+        "When the user cancels the typing"
+            .x(() => device.Cancel());
+
+        "Then the item has the name it had when the page left"
+            .x(() => device.Outline.ShouldBe("- Ideas and plans"));
+    }
+
+    [Scenario]
+    public void D_94_Cancelling_after_the_page_left_keeps_the_moves_made_before()
+    {
+        var device = new Device();
+
+        "Given the items 'Ideas' and 'Plans', with 'Plans' indented while edited, and the page left once"
+            .x(() => device.Write("Ideas", "Plans").Edit("Plans").Indent().LeavePage());
+
+        "When the user cancels the typing"
+            .x(() => device.Cancel());
+
+        "Then 'Plans' stays inside 'Ideas'"
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Plans"));
+    }
 }

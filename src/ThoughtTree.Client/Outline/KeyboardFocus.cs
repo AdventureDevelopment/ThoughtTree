@@ -40,9 +40,9 @@ public sealed class KeyboardFocus
 
     public void Release() => this.holder = null;
 
-    public async Task LeaveOntoAsync(ElementReference left, ElementReference onto)
+    public async Task LeaveOntoAsync(ElementReference onto, params ElementReference[] left)
     {
         this.Release();
-        await this.browser.MoveFocusOutOfAsync(left, onto);
+        await this.browser.MoveFocusOntoAsync(onto, left);
     }
 }

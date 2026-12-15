@@ -123,7 +123,7 @@ internal sealed record ExistingLine : EditedLine
     public override EditedLine Stored(TreeInMemory tree)
     {
         _ = this.Save(tree);
-        return this with { Original = this.Draft };
+        return this with { Original = this.Draft, MadeMoves = [] };
     }
 
     public override EditedLine MovedTo(Place place, TreeInMemory tree)

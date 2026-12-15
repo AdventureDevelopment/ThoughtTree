@@ -1,4 +1,5 @@
 using LambdaTale;
+using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Specs.Support;
 
@@ -44,5 +45,8 @@ public sealed class LeavingThePageSpecs
                 device.CaptureSheet.ShouldBeNull();
                 device.OutlineWithInbox.ShouldBe("- Inbox\n  - Call Anna");
             });
+
+        "And the confirmation counts one captured thought"
+            .x(() => device.Message.ShouldBe(new CaptureMessage(new ItemCount(1), new TitleText("Inbox"))));
     }
 }

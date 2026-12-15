@@ -89,7 +89,7 @@ public sealed partial class FocusPage : IAsyncDisposable
                 await this.Keyboard.KeepOnAsync(holder);
                 break;
             case null:
-                await this.Keyboard.LeaveOntoAsync(this.noteInput, this.backButton);
+                await this.Keyboard.LeaveOntoAsync(this.backButton, this.titleInput, this.noteInput);
                 break;
         }
     }

@@ -16,9 +16,9 @@ export function focusUnlessInside(element) {
     }
 }
 
-export function moveFocusOutOf(left, next) {
-    if (left.contains(document.activeElement)) {
-        focusWithoutRing(next);
+export function moveFocusOnto(onto, left) {
+    if (left.some(element => element.contains(document.activeElement))) {
+        focusWithoutRing(onto);
     }
 }
 
