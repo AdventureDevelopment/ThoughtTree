@@ -20,6 +20,8 @@ internal sealed record CollapsedItems
 
     public CollapsedItems Expand(ItemId item) => new(this.items.Remove(item));
 
+    public CollapsedItems ExpandAll(IEnumerable<ItemId> items) => new(this.items.Except(items));
+
     public Expansion ExpansionOf(ItemId item) => this.items.Contains(item) ? Expansion.Collapsed : Expansion.Expanded;
 
     public Mark MarkOf(Tree tree, ItemId item) => Marks.Of(new ItemCount(tree.ChildrenOf(item).Count), this.ExpansionOf(item));

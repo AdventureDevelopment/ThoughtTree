@@ -95,6 +95,40 @@ public sealed class CollapsingSpecs
     }
 
     [Scenario]
+    public void D_79_Collapse_all_in_Focus_collapses_every_item_with_children_inside_the_focused_item()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the child 'Draft' that has the child 'Notes', and Focus on 'Ideas'"
+            .x(() => device.Write("Ideas", "  Draft", "    Notes").Focus("Ideas"));
+
+        "When the user chooses Collapse all"
+            .x(() => device.CollapseAll());
+
+        "Then the branch shows only 'Draft', collapsed"
+            .x(() =>
+            {
+                device.Branch.ShouldBe("- Draft");
+                device.MarkOf("Draft").ShouldBe(Mark.Collapsed);
+            });
+    }
+
+    [Scenario]
+    public void D_79_Collapse_all_in_Focus_leaves_the_items_outside_the_focused_item_as_they_were()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the child 'Draft' that has the child 'Notes', 'Reading' with the child 'Article', and Focus on 'Ideas'"
+            .x(() => device.Write("Ideas", "  Draft", "    Notes", "Reading", "  Article").Focus("Ideas"));
+
+        "When the user chooses Collapse all and goes back to the outline"
+            .x(() => device.CollapseAll().GoBack());
+
+        "Then only 'Draft' is collapsed"
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n- Reading\n  - Article"));
+    }
+
+    [Scenario]
     public void D_201_Collapse_all_selects_the_top_level_item_around_the_selected_line()
     {
         var device = new Device();

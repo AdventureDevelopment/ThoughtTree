@@ -61,4 +61,22 @@ public sealed class ExpandingSpecs
         "Then every item shows"
             .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n    - Notes"));
     }
+
+    [Scenario]
+    public void D_79_Expand_all_in_Focus_expands_only_the_items_inside_the_focused_item()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the child 'Draft' that has the child 'Notes', and 'Reading' with the child 'Article', all collapsed but 'Ideas'"
+            .x(() => device.Write("Ideas", "  Draft", "    Notes", "Reading", "  Article").CollapseAll().TapArrowOf("Ideas"));
+
+        "And Focus on 'Ideas'"
+            .x(() => device.Focus("Ideas"));
+
+        "When the user chooses Expand all and goes back to the outline"
+            .x(() => device.ExpandAll().GoBack());
+
+        "Then 'Notes' shows inside 'Draft' and 'Reading' stays collapsed"
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n    - Notes\n- Reading"));
+    }
 }
