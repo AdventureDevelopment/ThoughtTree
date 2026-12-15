@@ -258,6 +258,7 @@ Signs 8 and 10 by reading: `FormattingCommand` is switched over in five places (
 - (a) Keep as built: an enum `Element`, every field on every value, private factories. Consequence: the components and the test renderer stay plain switches over the enum, checked for completeness by the build; `Target!`, the address in `Text` and `HeadingLevel.None` stay, and a reader of a field must know which kinds fill it. Risk: a new kind (a link to a thought with its title, a sound note) adds a field every kind carries.
 - (b) Closed records with abstract members, as AGENTS.md section 4b asks for states with data, and one renderer interface per tree (`TResult Accept<TResult>(IInlineVisitor<TResult>)`). Consequence: no nullable fields, no reused `Text`; the Razor components render through a visitor written in C# (`RenderFragment` per case), so part of the markup moves out of `.razor` files, against the spirit of `ComponentRules`; `NoteMarkup` becomes a second visitor. Risk: more types (about 15) for a reader that is mostly data.
 - (c) Closed records, and `StateSwitchRules` allows a `switch` over their cases in `src/ThoughtTree.Client/**` components only. Consequence: fields as in (b), markup stays in `.razor`. Risk: C# does not check a type-pattern switch for completeness, so a new case renders nothing until a spec notices; an analyzer or a rule that lists every case per switch would be needed.
+- **Decided by the owner, 2026-12-15: (d), not listed above.** `InlineText` and `NoteBlock` become closed records in Client.App (an abstract record with a `private protected` constructor, one sealed record per kind), so no kind has a field it does not use: no nullable link target, no picture address in `Text`, no `HeadingLevel.None`. In Client each kind gets its own small `.razor` component holding only its markup, with its typed record as a parameter; one visitor in C# only picks the component per kind and writes no HTML, and Blazor's `DynamicComponent` renders it. A new kind fails the build through an abstract `Accept` over a visitor interface. Parameter names are given with `nameof`, and a UI spec renders every kind once, so a wrong parameter name fails.
 
 ## Overlap with earlier reviews
 
@@ -283,20 +284,24 @@ What helped: `StateSwitchRules` and the exhaustive switches: no `FormattingComma
 - (b) Drop the length limit and keep the template. Consequence: no check; reviewers read longer notes. Risk: notes grow into specs.
 - (c) One note per pull request, older notes frozen and linked. Consequence: each step measured on its own `main`. Risk: decisions spread over several files.
 - ADR-097 is the owner's to change.
+- **Decided by the owner, 2026-12-15: (c).** One design note per pull request; a merged note is frozen and the next one names it; each note is measured on its own `main`; the 30-line limit stays. Recorded as ADR-100 (amends ADR-097).
 
 **Card R2 · owner decisions recorded twice (design notes and `docs/ux-concept.md`)**
 - #80's notes number owner decisions 1 to 13; parts of them are copied into the rows of D-54, D-79, D-94 and D-152, and specs name `Decision_n` (S3). AGENTS.md section 4b says to write a decision's history once.
 - (a) A UI decision goes into its D-row (amended or new) when the owner makes it, and the note only names the D-n. Consequence: specs name D-n; one place to read. Risk: rows grow longer (D-152 already holds six owner amendments).
 - (b) The note keeps numbered decisions; specs may name `Decision_<note>_<n>`, and `TestPlacementRules` checks it. Consequence: no copying. Risk: two kinds of UI decision ids.
 - (c) As built. Risk: the two records drift.
+- **Decided by the owner, 2026-12-15: (a), eased by rewriting the row.** A UI decision goes into its D-row when it is made, and the design note only names the D-n. The row states only the rule as it stands, rewritten on each change, with the latest owner date; the history stays in the note and git. Specs name D-n, not `Decision_n`. Rule in AGENTS.md section 4 and `docs/design/README.md`; carried out for #80's decisions 1 to 13.
 
 **Card R3 · the inner loop "seconds, ... including UI specs in headless Chromium" (AGENTS.md section 4, "Before every commit")**
 - The same file's table gives 4 to 7 minutes for the UI specs (section 6). A worker on #80 cannot meet both.
 - (a) The inner loop runs the UI spec classes of the area (`--filter "FullyQualifiedName~Focus"`), the full UI run before each push. Consequence: the words match the time. Risk: a UI break in another area shows only at the push.
 - (b) Keep the words, drop "seconds". Consequence: a slower commit loop, as practised.
+- **Decided by the owner, 2026-12-15: (a).** The inner loop before each commit runs the UI spec classes of the area being changed; all UI specs run before each push (AGENTS.md sections 4 and 6, `docs/architecture.md` section 8).
 
 **Card R4 · provenance in AGENTS.md rules**
 - About 40 rules end in a source mark such as "(review 2026-12-07, Focus with its note, S4)" or "(owner, 2026-12-06)"; section 4b asks for a decision's history to be written once. The marks lengthen the file the agents read first (214 lines) and do not change what a rule asks.
 - (a) Drop the marks; `git log -S` and the reviews hold the source. Consequence: shorter rules. Risk: the reason behind an odd rule is one search away.
 - (b) Keep one mark per rule as an id only ("[R-12]"), with a table of sources in `docs/`. Consequence: rules read cleanly and stay traceable. Risk: one more table to keep current.
 - (c) As built.
+- **Decided by the owner, 2026-12-15: (a).** The source marks are dropped from the rules of AGENTS.md; the rule texts and the ADR ids in brackets stay. No check or doc pointed to a mark.
