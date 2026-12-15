@@ -946,7 +946,8 @@ button {
 
 :root[data-on-screen-keyboard] .capture-button {
     position-anchor: --note-toolbar;
-    inset-block-end: calc(anchor(start, var(--bar-height) + env(safe-area-inset-bottom)) + var(--space));
+    inset-inline-end: calc(anchor(end, 0) + var(--space));
+    inset-block-end: calc(anchor(start, calc(var(--bar-height) + env(safe-area-inset-bottom))) + var(--space));
 }
 
 @supports not (anchor-name: --note-toolbar) {

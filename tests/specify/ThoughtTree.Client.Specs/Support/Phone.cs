@@ -13,6 +13,10 @@ public sealed class Phone
 
     private const int OnScreenKeyboardHeight = 320;
 
+    private const int WideTabletWidth = 2000;
+
+    private const int WideTabletHeight = 1200;
+
     private static readonly TimeSpan PastTheKeyboardSettleTime = TimeSpan.FromMilliseconds(400);
 
     private static readonly string[] ClipboardPermissions = ["clipboard-read", "clipboard-write"];
@@ -74,6 +78,14 @@ public sealed class Phone
 
     public static async Task<Phone> OpenTabletAsync(BrowserFixture browser, string locale = Locales.English) =>
         await OpenOnAsync(browser, Devices.TabletInLandscape, locale);
+
+    public static async Task<Phone> OpenWideTabletAsync(BrowserFixture browser)
+    {
+        var tablet = await OpenTabletAsync(browser);
+        await tablet.page.SetViewportSizeAsync(WideTabletWidth, WideTabletHeight);
+        await tablet.core.WaitForNextFrameAsync();
+        return tablet;
+    }
 
     public static async Task<Phone> OpenTabletWithAHardwareKeyboardAsync(BrowserFixture browser) =>
         await OpenOnAsync(browser, Devices.TabletWithAHardwareKeyboard, Locales.English);

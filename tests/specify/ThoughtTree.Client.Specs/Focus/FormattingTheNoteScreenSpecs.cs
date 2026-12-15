@@ -270,8 +270,32 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
         "When the user taps ▶"
             .x(async () => await phone.Focus.TapMoreFormattingAsync());
 
-        "Then the capture button covers no button of the toolbar's two rows"
-            .x(async () => await phone.Capture.ShouldLeaveTheNoteToolbarUncoveredAsync());
+        "Then the toolbar shows its second row"
+            .x(async () => await phone.Focus.ShouldShowTheSecondToolbarRowOpenAsync());
+
+        "And the capture button sits just above both rows, in their corner, covering none of their buttons"
+            .x(async () => await phone.Capture.ShouldSitJustAboveTheNoteToolbarInItsCornerAsync());
+    }
+
+    [Scenario]
+    public void D_54_D_157_On_a_wide_tablet_the_capture_button_sits_just_above_the_note_toolbar_in_its_corner()
+    {
+        Phone tablet = default!;
+
+        "Given the app open on a wide tablet with Focus on 'Ideas' while writing its note"
+            .x(async () =>
+            {
+                tablet = await Phone.OpenWideTabletAsync(browser);
+                await tablet.WriteAsync("Ideas");
+                await tablet.Focus.FocusOnAsync("Ideas");
+            })
+            .Teardown(async () => await tablet.CloseAsync());
+
+        "When the on-screen keyboard opens"
+            .x(async () => await tablet.OpenTheOnScreenKeyboardAsync());
+
+        "Then the capture button sits just above the note toolbar, in its corner, covering none of its buttons"
+            .x(async () => await tablet.Capture.ShouldSitJustAboveTheNoteToolbarInItsCornerAsync());
     }
 
     [Scenario]

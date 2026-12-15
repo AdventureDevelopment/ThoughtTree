@@ -37,9 +37,14 @@ public sealed class PhoneCapture
         await Assertions.Expect(line.GetByTestId(TestIds.BarIcon)).ToHaveCountAsync(0);
     }
 
-    public async Task ShouldLeaveTheNoteToolbarUncoveredAsync()
+    public async Task ShouldSitJustAboveTheNoteToolbarInItsCornerAsync()
     {
-        await Assertions.Expect(this.core.Page.GetByTestId(TestIds.MoreFormatting)).ToHaveAttributeAsync(PageCore.AriaExpanded, Aria.True);
+        var button = await PageCore.BoxOfAsync(this.core.Page.GetByTestId(TestIds.CaptureButton));
+        var toolbar = await PageCore.BoxOfAsync(this.core.Page.GetByTestId(TestIds.NoteToolbar));
+        var gapAbove = toolbar.Y - ((double)button.Y + button.Height);
+        gapAbove.ShouldBeInRange(-PageCore.SubPixel, button.Height);
+        var gapAtTheEnd = (double)toolbar.X + toolbar.Width - (button.X + button.Width);
+        gapAtTheEnd.ShouldBeInRange(-PageCore.SubPixel, button.Width);
         var covered = await this.core.Page.EvaluateAsync<string[]>(OutlinePageScripts.ButtonsUnderCaptureButton, new { capture = TestIds.CaptureButton, toolbar = TestIds.NoteToolbar });
         covered.ShouldBeEmpty();
     }
