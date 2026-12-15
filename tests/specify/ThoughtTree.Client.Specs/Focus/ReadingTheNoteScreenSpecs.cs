@@ -11,6 +11,21 @@ namespace ThoughtTree.Client.Specs.Focus;
 [Collection(SharedBrowser.Name)]
 public sealed class ReadingTheNoteScreenSpecs(BrowserFixture browser)
 {
+    private const string EveryKindNote = "Plain **strong***emphasis*~~struck~~`code` [web](https://example.org) [item](item:ideas) ![a sketch](sketch.png)\nnext line\n\n- bullet\n\n1. number\n\n> quoted\n\n| a | b |\n| --- | --- |\n| c | d |\n\n---";
+
+    private static readonly string[] EveryKindWords = ["Title", "Plain strongemphasisstruckcode web item", "sketch.png", "next line", "bullet", "number", "quoted", "a", "d"];
+
+    private static readonly string[] EveryKindElements =
+    [
+        "h1",
+        "p", "strong", "em", "s", "code", "a", "a", "span", "br",
+        "ul", "li", "p",
+        "ol", "li", "p",
+        "blockquote", "p",
+        "table", "thead", "tr", "th", "th", "tbody", "tr", "td", "td",
+        "hr",
+    ];
+
     private const string FormattedNote = "- Own words\n  - out loud\n- Later\n\n1. Read\n2. Write\n\nSee [the talk](https://example.org/talk) and **this**.";
 
     [Scenario]
@@ -279,5 +294,36 @@ public sealed class ReadingTheNoteScreenSpecs(BrowserFixture browser)
 
         "Then the note is written with ' thoughts' at its end"
             .x(async () => await phone.Focus.ShouldWriteTheNoteAsync("First thoughts"));
+    }
+
+    [Scenario]
+    public void D_74_The_reading_view_shows_every_kind_of_block_and_text_format()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with Focus on 'Ideas'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user types a heading, pastes every other kind of block and text format below it, and taps Done"
+            .x(async () =>
+            {
+                await phone.TypeAsync("# Title");
+                await phone.PressAsync("Enter");
+                await phone.PressAsync("Enter");
+                await phone.PasteAsync(EveryKindNote);
+                await phone.TapControlAsync(OutlineTexts.Done);
+            });
+
+        "Then the reading view shows a heading, a paragraph with every format and a line break, both lists, a quote, a table and a divider"
+            .x(async () => await phone.Focus.ShouldReadTheNoteElementsAsync(EveryKindElements));
+
+        "And it shows the words of each"
+            .x(async () => await phone.Focus.ShouldReadTheNoteWordsAsync(EveryKindWords));
     }
 }

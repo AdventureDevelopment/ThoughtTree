@@ -137,3 +137,8 @@ async function readAndWrittenStructure({ reader, note }) {
 function activateLikeAScreenReader(element) {
     element.click();
 }
+
+function readNoteParts({ reader }) {
+    const read = testElement(reader);
+    return { elements: [...read.querySelectorAll(AnyElement)].map(element => element.tagName.toLowerCase()), text: read.textContent };
+}

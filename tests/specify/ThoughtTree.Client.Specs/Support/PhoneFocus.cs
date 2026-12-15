@@ -182,6 +182,15 @@ public sealed class PhoneFocus
     public async Task ShouldReadTheNoteAsAsync(params string[] structure) =>
         (await this.core.Page.EvaluateAsync<string[]>(OutlinePageScripts.ReadNoteStructure, new { reader = TestIds.NoteReader })).ShouldBe(structure);
 
+    public async Task ShouldReadTheNoteElementsAsync(IReadOnlyList<string> elements) =>
+        (await this.ReadNotePartsAsync()).Elements.ShouldBe(elements);
+
+    public async Task ShouldReadTheNoteWordsAsync(IReadOnlyList<string> words)
+    {
+        var text = (await this.ReadNotePartsAsync()).Text;
+        words.ShouldAllBe(word => text.Contains(word, StringComparison.Ordinal));
+    }
+
     public async Task ShouldOfferScreenReadersOnlyTheReadNoteAsync(string tree) =>
         await Assertions.Expect(this.core.Page.GetByTestId(TestIds.Note).Locator(ParentElement)).ToMatchAriaSnapshotAsync(tree);
 
@@ -336,4 +345,7 @@ public sealed class PhoneFocus
 
         public double BranchMarkStart { get; init; }
     }
+
+    private async Task<ReadNoteParts> ReadNotePartsAsync() =>
+        await this.core.Page.EvaluateAsync<ReadNoteParts>(OutlinePageScripts.ReadNoteParts, new { reader = TestIds.NoteReader });
 }
