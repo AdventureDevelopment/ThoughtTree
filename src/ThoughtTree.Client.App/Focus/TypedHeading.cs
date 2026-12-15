@@ -1,3 +1,4 @@
+using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Focus;

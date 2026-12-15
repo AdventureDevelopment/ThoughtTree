@@ -11,4 +11,6 @@ public static class Devices
     public const string SmallestPhone = "iPhone SE";
 
     public const string TabletInLandscape = "Galaxy Tab S4 landscape";
+
+    public const string TabletWithAHardwareKeyboard = TabletInLandscape + BrowserFixture.DesktopBrowserSuffix;
 }

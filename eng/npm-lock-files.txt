@@ -1,0 +1,5 @@
+# Folders with an npm lock file (package.json, package-lock.json, licences.json). DeployToolRules checks each: exact
+# versions, sha512 integrity hashes from the npm registry, and every licence on the ADR-050 list or recorded with the
+# owner's dated approval in the folder's licences.json. Installed only with npm ci --ignore-scripts.
+eng/deploy
+eng/note-editor

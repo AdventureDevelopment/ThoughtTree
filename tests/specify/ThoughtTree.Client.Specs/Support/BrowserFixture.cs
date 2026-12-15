@@ -33,6 +33,8 @@ public sealed class BrowserFixture : IAsyncLifetime
             case PageCondition.Usable when shared is not null:
                 await page.Context.ClearPermissionsAsync();
                 await page.EmulateMediaAsync(new() { Media = Media.Null, ReducedMotion = ReducedMotion.Null });
+                var deviceViewport = this.DeviceOptions(shared.Setup.Device).ViewportSize!;
+                await page.SetViewportSizeAsync(deviceViewport.Width, deviceViewport.Height);
                 shared.Lent = false;
                 break;
             case PageCondition.Usable:
@@ -75,12 +77,28 @@ public sealed class BrowserFixture : IAsyncLifetime
         return new LentPage(page, PageStart.Blank);
     }
 
+    public const string DesktopBrowserSuffix = ", desktop browser";
+
+    private const string DesktopBrowser = "Desktop Chrome";
+
     private async Task<IPage> NewPageAsync(PageSetup setup)
     {
-        var options = new BrowserNewContextOptions(this.playwright!.Devices[setup.Device]) { Locale = setup.Locale, ColorScheme = setup.ColorScheme };
+        var options = new BrowserNewContextOptions(this.DeviceOptions(setup.Device)) { Locale = setup.Locale, ColorScheme = setup.ColorScheme };
         var context = await this.browser!.NewContextAsync(options);
         await context.AddInitScriptAsync(setup.InitScript);
         return await context.NewPageAsync();
+    }
+
+    private BrowserNewContextOptions DeviceOptions(string device)
+    {
+        if (!device.EndsWith(DesktopBrowserSuffix, StringComparison.Ordinal))
+        {
+            return this.playwright!.Devices[device];
+        }
+
+        var options = this.playwright!.Devices[device[..^DesktopBrowserSuffix.Length]];
+        options.UserAgent = this.playwright.Devices[DesktopBrowser].UserAgent;
+        return options;
     }
 
     private sealed record SharedPage(PageSetup Setup, IPage Page)

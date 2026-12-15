@@ -1,3 +1,5 @@
+using ThoughtTree.Client.App.Formatting;
+
 namespace ThoughtTree.Client;
 
 public static class TestIds
@@ -50,6 +52,14 @@ public static class TestIds
 
     public const string NoteToolbar = "note-toolbar";
 
+    public const string NoteReader = "note-reader";
+
+    public const string FocusContent = "focus-content";
+
+    public const string MoreFormatting = "more-formatting";
+
+    public const string PicturePlaceholder = "picture-placeholder";
+
     public const string PasteSheet = "paste-sheet";
 
     public const string CaptureButton = "capture-button";
@@ -65,4 +75,6 @@ public static class TestIds
     public const string CaptureToolbar = "capture-toolbar";
 
     public const string Message = "message";
+
+    public static string NoteTool(FormattingCommand command) => "note-tool-" + command.ToString().ToLowerInvariant();
 }

@@ -24,19 +24,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Dragging: sort mode** · `task` (owner, 2026-12-13: step 2 of "Dragging", whose normal mode was built with
   `docs/design/2026-12-13-dragging.md`; D-88): the sort mode of D-88, with its band, checkboxes, grips and action bar;
   a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree".
-- **Markdown: device check of the note editor** · `task` (owner, 2026-12-14, risk first: step 1 of the plan in
-  `docs/design/2026-12-14-markdown.md`; decision 1): a small spike build of the CodeMirror 6 note editor (static style
-  sheet, under the strict policy of ADR-045) on a preview, which the owner tries on the Fairphone 5 (Firefox and Chrome
-  for Android, TalkBack) and on the tablet with on-screen and hardware keyboard; go/no-go before the editor is built, a
-  no-go returns to decision 1.
-- **The note editor** · `task` (owner, 2026-12-14, step 2 of the same note; D-61, D-74, D-152, D-200): the note written in
-  the editor of decision 1 (CodeMirror 6 with its static style sheet and the checks of
-  `docs/spikes/2026-12-14-codemirror-csp-firefox.md`), formatted as you type, with D-152's toolbar and the keys of
-  decision 4; tables as text lines while writing (decision 3); the note read formatted in Focus, web links in a new tab
-  under ADR-052, with the reader it needs (pieces per step in the note). After the device check's go. Release 1 core.
 - **Markdown in titles and reading** · `task` (owner, 2026-12-14, step 3 of the same note; D-70, D-74): inline Markdown
   in titles, shown formatted outside editing, no links in titles (decision 6); the note's first line under a row
-  formatted (decision 7); "Open link" in the item menu after Focus. Release 1 core.
+  formatted (decision 7); "Open link" in the item menu after Focus; Ctrl+B and Ctrl+I in the title (decision 4; the note
+  got them in step 2, found building "The note editor", 2026-12-14). Release 1 core.
 - **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of the same note; D-61, D-62, ADR-052): pasted HTML becomes
   Markdown, "Paste as plain text" and Ctrl+Shift+V; copying gives Markdown as plain text and HTML (D-61). Release 1 core.
 - **Table look while writing a note** · `task` (owner, 2026-12-14; decision 3 of `docs/design/2026-12-14-markdown.md`, the later part (A)):
@@ -89,7 +80,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Move to… with the target picker** · `task` (owner, 2026-12-12; moved out of "The rest of the outline screen", card E
   of `docs/reviews/2026-12-12-ux-concept-trace.md`; D-6, D-9, D-58, D-7, D-91): Move to… in the item menu with the search-first target picker; after "Undo",
   so after a move the user stays, a message names the target with Undo and Go there, and the next thought goes
-  "↳ Below" the last placed one in one tap (L3). The picker's search follows the matching rules of the search on the
+  "↳ Below" the last placed one in one tap (L3). With the picker comes the link to a thought (`[[`) in the note
+  toolbar's second row (owner, 2026-12-14; decision 8 of `docs/design/2026-12-14-markdown.md`). The picker's search follows the matching rules of the search on the
   device (D-12); whichever of the two comes first builds them. Waits on no decision: neither "Keyboard path for moving
   a line" nor "Buttons for a selected line" changes Move to…. Move to… is also the accessible alternative to dragging,
   which was built without it (D-6, ADR-033; `docs/design/2026-12-13-dragging.md`). Before "Use ThoughtTree for ThoughtTree".
@@ -109,7 +101,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/reviews/2026-12-12-ux-concept-trace.md`; D-150, D-156, D-157, D-192, ADR-074; sketch `wide-three-columns.html`):
   three columns on wide screens (navigation, outline, details of the selected thought), draggable dividers remembered
   per device, the bar under the middle column, a keyboard shortcut for each bar button, the navigation column listing
-  places only. Design note first (ADR-097); it touches navigation state in Client.App (open question 14 of `docs/ux-concept.md`).
+  places only; it replaces D-202's centred Focus column of 2026-12-15 (sketch `focus-centred.html`). Design note first (ADR-097); it touches navigation state in Client.App (open question 14 of `docs/ux-concept.md`).
 - **The tutorial through the import format** · `task` (owner, 2026-12-08; D-197, D-155; card F of the feature-list
   review): the tutorial comes in through the readable import (for example Markdown headings with their notes, D-155, ADR-072)
   instead of its own indented outline and parser (`TutorialTree`). Found while looking at it: Markdown reaches six

@@ -11,12 +11,21 @@ public sealed class Phone
 
     private const string BlankPage = "about:blank";
 
+    private const int OnScreenKeyboardHeight = 320;
+
+    private const int WideTabletWidth = 2000;
+
+    private const int WideTabletHeight = 1200;
+
+    private static readonly TimeSpan PastTheKeyboardSettleTime = TimeSpan.FromMilliseconds(400);
+
     private static readonly string[] ClipboardPermissions = ["clipboard-read", "clipboard-write"];
 
     private readonly BrowserFixture browser;
     private readonly PageCore core;
     private readonly IPage page;
     private readonly PageErrors errors;
+    private bool keyboardOpen;
 
     private Phone(BrowserFixture browser, IPage page, CultureInfo language)
     {
@@ -69,6 +78,17 @@ public sealed class Phone
 
     public static async Task<Phone> OpenTabletAsync(BrowserFixture browser, string locale = Locales.English) =>
         await OpenOnAsync(browser, Devices.TabletInLandscape, locale);
+
+    public static async Task<Phone> OpenWideTabletAsync(BrowserFixture browser)
+    {
+        var tablet = await OpenTabletAsync(browser);
+        await tablet.page.SetViewportSizeAsync(WideTabletWidth, WideTabletHeight);
+        await tablet.core.WaitForNextFrameAsync();
+        return tablet;
+    }
+
+    public static async Task<Phone> OpenTabletWithAHardwareKeyboardAsync(BrowserFixture browser) =>
+        await OpenOnAsync(browser, Devices.TabletWithAHardwareKeyboard, Locales.English);
 
     public static async Task<Phone> OpenOnAsync(BrowserFixture browser, string device, string locale) =>
         await OpenOnAsync(browser, device, locale, PageSettings.Default);
@@ -154,6 +174,33 @@ public sealed class Phone
     }
 
     public async Task PressAsync(string key) => await this.core.PressAsync(key);
+
+    public async Task OpenTheOnScreenKeyboardAsync()
+    {
+        var viewport = this.page.ViewportSize!;
+        await this.page.SetViewportSizeAsync(viewport.Width, viewport.Height - OnScreenKeyboardHeight);
+        this.keyboardOpen = true;
+        await this.core.LookUntilAsync(async () => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardPlaced), true);
+    }
+
+    public async Task SwitchToAnotherAppAsync()
+    {
+        await this.page.EvaluateAsync(OutlinePageScripts.ShowPageAs, new { hidden = true });
+        if (this.keyboardOpen)
+        {
+            var viewport = this.page.ViewportSize!;
+            await this.page.SetViewportSizeAsync(viewport.Width, viewport.Height + OnScreenKeyboardHeight);
+            this.keyboardOpen = false;
+        }
+
+        await this.core.WaitForNextFrameAsync();
+    }
+
+    public async Task SwitchBackToTheAppAsync()
+    {
+        await this.core.WhileThePageClockStandsAsync(PastTheKeyboardSettleTime, async () => await this.page.EvaluateAsync(OutlinePageScripts.ShowPageAs, new { hidden = false }));
+        await this.core.WaitForNextFrameAsync();
+    }
 
     public async Task ShouldShowAsync(string expected) =>
         (await this.core.LookUntilAsync(this.ShownOutlineAsync, expected)).ShouldBe(expected);
@@ -253,7 +300,7 @@ public sealed class Phone
     {
         this.errors.StopRecording();
         await this.Drag.LetGoOfTheTouchscreenAsync();
-        await this.browser.GiveBackAsync(this.page, this.Drag.HasReplacedThePageClock ? PageCondition.OnThePageClock : this.errors.Condition);
+        await this.browser.GiveBackAsync(this.page, this.core.HasReplacedThePageClock ? PageCondition.OnThePageClock : this.errors.Condition);
         this.errors.ShouldBeNone();
     }
 

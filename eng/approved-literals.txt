@@ -1,2 +1,4 @@
 # Files under src/ that may repeat a string literal (AGENTS.md section 4b, MagicStringRules). One path per line, from
 # the repository root, each with the reason in the line above it.
+# Generated CodeMirror bundle, minified by eng/note-editor/build.mjs and byte-checked by eng/check-bundles.sh: not our source
+src/ThoughtTree.Client/wwwroot/js/note-editor.js

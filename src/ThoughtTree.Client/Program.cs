@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using ThoughtTree.Client;
 using ThoughtTree.Client.Adapters;
 using ThoughtTree.Client.App;
+using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Outline;
 
@@ -29,6 +30,11 @@ public partial class Program
         builder.Services.AddSingleton<IBrowserPage>(services => services.GetRequiredService<BrowserPage>());
         builder.Services.AddSingleton<IBrowserHistory>(services => services.GetRequiredService<BrowserPage>());
         builder.Services.AddSingleton<IDragGestures, DragGestures>();
+        builder.Services.AddSingleton<NoteEditor>();
+        builder.Services.AddSingleton<INoteEditor>(services => services.GetRequiredService<NoteEditor>());
+        builder.Services.AddSingleton<INoteEditorView>(services => services.GetRequiredService<NoteEditor>());
+        builder.Services.AddSingleton<NoteFormatting>();
+        builder.Services.AddSingleton<IPageVisibility, PageVisibilityEvents>();
         builder.Services.AddTransient<KeyboardFocus>();
     }
 }

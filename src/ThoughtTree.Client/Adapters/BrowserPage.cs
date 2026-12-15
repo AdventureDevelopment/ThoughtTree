@@ -17,6 +17,10 @@ public sealed partial class BrowserPage : IBrowserPage, IBrowserHistory
 
     private const string FocusWithoutRing = "focusWithoutRing";
 
+    private const string FocusUnlessInside = "focusUnlessInside";
+
+    private const string MoveFocusOnto = "moveFocusOnto";
+
     private const string ScrollOffsetOf = "scrollOffsetOf";
 
     private const string ScrollTo = "scrollTo";
@@ -76,6 +80,10 @@ public sealed partial class BrowserPage : IBrowserPage, IBrowserHistory
     }
 
     public Task FocusWithoutRingAsync(ElementReference element) => this.CallAsync(FocusWithoutRing, element);
+
+    public Task FocusUnlessInsideAsync(ElementReference element) => this.CallAsync(FocusUnlessInside, element);
+
+    public Task MoveFocusOntoAsync(ElementReference onto, IReadOnlyList<ElementReference> left) => this.CallAsync(MoveFocusOnto, onto, left);
 
     public async Task<ScrollOffset> ScrollOffsetOfAsync(ElementReference element) =>
         new(await this.ResultOfAsync(ScrollOffsetOf, ScrollOffset.Top.Pixels, element));

@@ -79,7 +79,7 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
 
     private Browsing ExpandAll(ScreenContext context)
     {
-        context.Navigator.ExpandAll();
+        context.Navigator.ExpandAll(context.Root);
         return this;
     }
 }

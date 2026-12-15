@@ -55,12 +55,12 @@ internal sealed class Navigator
 
     public ItemId? CollapseAll(ItemId? selected, ItemId? root)
     {
-        var withChildren = this.tree.Tree.VisibleOutline().Select(entry => entry.Item.Id).Where(item => this.tree.Tree.ChildrenOf(item).Count > 0);
+        var withChildren = this.ItemsInView(root).Where(item => this.tree.Tree.ChildrenOf(item).Count > 0);
         this.Collapsed = this.Collapsed.CollapseAll(withChildren);
         return selected is { } selection ? this.TopLevelItemOf(selection, root) : null;
     }
 
-    public void ExpandAll() => this.Collapsed = CollapsedItems.None;
+    public void ExpandAll(ItemId? root) => this.Collapsed = root is null ? CollapsedItems.None : this.Collapsed.ExpandAll(this.ItemsInView(root));
 
     private static ItemId? At(List<ItemId> order, int index) => index >= 0 && index < order.Count ? order[index] : null;
 
@@ -77,6 +77,11 @@ internal sealed class Navigator
         this.Expand(item);
         return item;
     }
+
+    private IEnumerable<ItemId> ItemsInView(ItemId? root) =>
+        this.tree.Tree.VisibleOutline().Select(entry => entry.Item.Id).Where(item => this.IsInView(item, root));
+
+    private bool IsInView(ItemId item, ItemId? root) => root is not { } focused || this.tree.Tree.IsInside(item, focused);
 
     private bool Hides(ItemId item, ItemId inside) => this.Collapsed.ExpansionOf(item) is Expansion.Collapsed && this.tree.Tree.IsInside(inside, item);
 

@@ -47,6 +47,7 @@
     --focus-width: 2px;
     --motion-short: 150ms;
     --reading-width: 40rem;
+    --column-width: calc(var(--reading-width) + var(--title-start) + var(--space));
     --text-size-focus-title: 1.25rem;
     --layer-menu: 1;
     --layer-sheet: 2;

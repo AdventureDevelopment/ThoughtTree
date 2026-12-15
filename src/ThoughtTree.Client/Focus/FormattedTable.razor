@@ -1,0 +1,21 @@
+<table>
+    <thead>
+        <tr>
+            @foreach (var cell in this.Header.Cells)
+            {
+                <th dir="auto"><FormattedInline Parts="cell" /></th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in this.Body)
+        {
+            <tr>
+                @foreach (var cell in row.Cells)
+                {
+                    <td dir="auto"><FormattedInline Parts="cell" /></td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>

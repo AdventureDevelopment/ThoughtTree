@@ -27,3 +27,4 @@ tests/specify/ThoughtTree.Client.Specs/Support/PageReuse.cs
 eng/fonts/subset_font.py
 eng/measure/
 tests/support/ThoughtTree.Client.SpecHost/HostedApp.targets
+eng/check-bundles.sh

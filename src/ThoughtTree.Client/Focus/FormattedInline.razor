@@ -1,0 +1,30 @@
+@foreach (var part in this.Parts)
+{
+    @switch (part.Element)
+    {
+        case InlineElement.Text:
+            @part.Text
+            break;
+        case InlineElement.Strong:
+            <strong><FormattedInline Parts="part.Parts" /></strong>
+            break;
+        case InlineElement.Emphasis:
+            <em><FormattedInline Parts="part.Parts" /></em>
+            break;
+        case InlineElement.Strikethrough:
+            <s><FormattedInline Parts="part.Parts" /></s>
+            break;
+        case InlineElement.Code:
+            <code>@part.Text</code>
+            break;
+        case InlineElement.Link:
+            <FormattedLink Link="part" />
+            break;
+        case InlineElement.Picture:
+            <span class="picture-placeholder" data-testid="@TestIds.PicturePlaceholder">@this.PictureText(part)</span>
+            break;
+        case InlineElement.LineBreak:
+            <br />
+            break;
+    }
+}

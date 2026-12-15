@@ -1,3 +1,4 @@
+using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Focus;
@@ -10,4 +11,7 @@ public sealed record FocusView(
     Writing Writing,
     PasteQuestion Paste,
     ItemCount HeadingsInPaste,
-    IReadOnlyList<OutlineNode> Branch);
+    IReadOnlyList<OutlineNode> Branch)
+{
+    public IReadOnlyList<NoteBlock> FormattedNote => MarkdownReader.Blocks(this.Note);
+}

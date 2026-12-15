@@ -84,6 +84,19 @@ Cost of keeping in step, measured where marked, otherwise estimated:
 | Rule over the shipped bundle: fails on `CSSStyleSheet`, `replaceSync`, `insertRule`, `adoptedStyleSheets`, `createElement("style")`, `setAttribute("style")` outside an approved file; reports `style.cssText`, `innerHTML`, `eval`, `new Function` | style injection APIs coming in with a library update | yes (`bundle-rule.mjs`) | style-mod bundle fails (2, 1, 4 and 1 hits); static bundle passes; both have 5 `style.cssText` (CodeMirror's own CSSOM positioning, not governed by `style-src`, its `url()` still held by `img-src`) and no `innerHTML`, `eval` or `new Function` |
 | Trusted Types (`require-trusted-types-for 'script'`) | script sinks (`innerHTML`, `eval`, script URLs), not styles | measured, not proposed for the policy | `window.trustedTypes` exists in both browsers; CodeMirror ran with 0 Trusted Types violations in both; style-mod's `<style>` still reported only as `style-src-elem`. Blazor under Trusted Types was not tested, and adding it changes ADR-045's policy (owner) |
 
+## Device check on the owner's devices (owner, 2026-12-14)
+
+Step 1 of `docs/design/2026-12-14-markdown.md`: the spike build `spikes/note-editor-device/` (pull request #79, closed unmerged) on its preview, with this report's static sheet under the app's policy. Result: **go for CodeMirror 6** (decision 1).
+
+| Device and browser | Result |
+| --- | --- |
+| Fairphone 5, Firefox and Chrome for Android | 0 policy violations in both; typing with autocorrect as the selected keyboard does it; markers faint only on the cursor's line; long-press selection handles and the copy menu work; the toolbar sits above the on-screen keyboard, ▶ opens the second row; ⇤ ⇥ on a list line, bold, undo and redo work |
+| Fairphone 5, TalkBack | reads the button names and the note text; on the cursor's line it reads the markers (they are text being edited), on other lines not; it announces headings; it does not announce bold (as TalkBack does elsewhere) and does not say "list" in the editor (the lines are text), but reads the list lines; moving by characters and by lines works |
+| Tablet, on-screen keyboard | one toolbar row above the keyboard; the toolbar spanned the full width while the note was a centred column, which looked small and odd. **Decided by the owner, 2026-12-14: on the tablet the toolbar is aligned with the note column and centred with it** |
+| Tablet, hardware keyboard | not checked (no keyboard at hand); checked on the preview of step 2 instead |
+| Desktop Chromium and Firefox | the keys of decision 4 passed in the spike's checks (`spikes/note-editor-device/check.mjs`) |
+
+
 ## What changes for the design note
 
 - The editor needs no shadow root: with the static sheet it runs under the policy in the page. The open question of the evaluation ("whether the shadow root keeps `KeyboardFocus` and the UI spec helpers simple") falls away.
@@ -92,7 +105,7 @@ Cost of keeping in step, measured where marked, otherwise estimated:
 ## What stays unknown
 
 - WebKit and Safari: not run (missing system libraries in this container).
-- Firefox for Android and Chrome for Android: only the desktop engines ran; the owner's phone probe of card 1 stays.
+- Firefox for Android and Chrome for Android: checked on the owner's phone on 2026-12-14 (section "Device check on the owner's devices").
 - Whether a browser will one day apply `style-src` to constructed sheets; with the static sheet it no longer matters.
 - Blazor WebAssembly under Trusted Types.
 - Which CodeMirror modules the full editor of step 2 mounts (search, tooltips, the table look of card 3); the build step must load that configuration.

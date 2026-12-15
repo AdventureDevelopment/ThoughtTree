@@ -4,6 +4,8 @@ id: ADR-033 · status: Accepted · kind: constraint
 
 applies_to: `src/ThoughtTree.Client*/**`
 
+Verify line changed by the owner 2026-12-14: the grep leaves out the generated wwwroot/css/codemirror.css (design note, section 'Changes while building step 2').
+
 - **MUST** aim for WCAG 2.2, level AA: meet every automatically checkable criterion, and treat the rest through specs, keyboard-only runs and user feedback
 - **MUST** make every component usable with screen readers and keyboard only
 - **MUST** offer an alternative (menu or keyboard command) for every drag or gesture
@@ -16,7 +18,7 @@ applies_to: `src/ThoughtTree.Client*/**`
 verify:
 
 ```bash
-grep -rE '(margin|padding|border)-(left|right)|(^|[^-])(left|right):|float:|text-align: *(left|right)' --include=*.css --include=*.razor src/ThoughtTree.Client | wc -l   # expect 0
+grep -rE '(margin|padding|border)-(left|right)|(^|[^-])(left|right):|float:|text-align: *(left|right)' --include=*.css --include=*.razor --exclude=codemirror.css src/ThoughtTree.Client | wc -l   # expect 0
 dotnet test --filter "ADR=ADR-033"
 ```
 
