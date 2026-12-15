@@ -1,3 +1,8 @@
+const NoteEditorModule = './js/note-editor.js';
+const CodeMirrorSheet = 'css/codemirror.css';
+const ListTags = ['UL', 'OL'];
+const LinkTag = 'A';
+
 function startsOfFocus({ title, note, branch, mark }) {
     const textStart = id => textStartOf(testElement(id));
     const firstMarkInBranch = document.querySelector(`${byTestId(branch)} ${byTestId(mark)}`).getBoundingClientRect();
@@ -5,7 +10,7 @@ function startsOfFocus({ title, note, branch, mark }) {
 }
 
 async function noteText({ note }) {
-    const editor = await import('./js/note-editor.js');
+    const editor = await import(NoteEditorModule);
     return editor.textOf(testElement(note));
 }
 
@@ -33,9 +38,9 @@ function readNoteStructure({ reader }) {
     const visit = element => {
         if (/^H[1-6]$/.test(element.tagName)) {
             read.push(`heading ${element.tagName[1]}: ${element.textContent}`);
-        } else if (element.tagName === 'UL' || element.tagName === 'OL') {
+        } else if (ListTags.includes(element.tagName)) {
             read.push(`list of ${[...element.children].filter(child => child.tagName === 'LI').length}`);
-        } else if (element.tagName === 'A') {
+        } else if (element.tagName === LinkTag) {
             read.push(`link: ${element.textContent}`);
         }
         [...element.children].forEach(visit);
@@ -52,9 +57,9 @@ function recordPolicyViolations() {
 async function pageStyles() {
     const roots = [document];
     document.querySelectorAll('*').forEach(element => element.shadowRoot && roots.push(element.shadowRoot));
-    const listedSheets = ['css/tokens.css', 'css/codemirror.css', 'css/app.css'].map(path => new URL(path, document.baseURI).href);
+    const listedSheets = ['css/tokens.css', CodeMirrorSheet, 'css/app.css'].map(path => new URL(path, document.baseURI).href);
     const recorded = globalThis[Symbol.for('static-style-mod')] ?? [];
-    const sheet = await (await fetch(new URL('css/codemirror.css', document.baseURI))).text();
+    const sheet = await (await fetch(new URL(CodeMirrorSheet, document.baseURI))).text();
     const sheetRules = new Set(sheet.split('\n'));
     return {
         violations: window.policyViolations ?? ['violations were not recorded'],
@@ -67,8 +72,8 @@ async function pageStyles() {
 }
 
 async function readAndWrittenStructure({ reader, note }) {
-    const editor = await import('./js/note-editor.js');
-    const names = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'P', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'TABLE', 'HR', 'STRONG', 'EM', 'S', 'CODE', 'A']);
+    const editor = await import(NoteEditorModule);
+    const names = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'P', ...ListTags, 'LI', 'BLOCKQUOTE', 'TABLE', 'HR', 'STRONG', 'EM', 'S', 'CODE', LinkTag]);
     const read = [];
     const visit = element => {
         if (names.has(element.tagName)) {

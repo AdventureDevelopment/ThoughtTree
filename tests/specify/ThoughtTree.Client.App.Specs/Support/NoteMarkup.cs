@@ -27,7 +27,7 @@ public static class NoteMarkup
                 markup.Append("<p>").Append(Line(block.Line)).Append("</p>");
                 break;
             case BlockElement.Heading:
-                markup.Append("<h" + Level(block) + ">").Append(Line(block.Line)).Append("</h" + Level(block) + ">");
+                markup.Append("<h").Append(Level(block)).Append('>').Append(Line(block.Line)).Append("</h").Append(Level(block)).Append('>');
                 break;
             case BlockElement.BulletList:
                 markup.Append("<ul>").Append(Of(block.Blocks)).Append("</ul>");
