@@ -25,14 +25,14 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/design/2026-12-13-dragging.md`; D-88): the sort mode of D-88, with its band, checkboxes, grips and action bar;
   a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree".
 - **Markdown in titles and reading** · `task` (owner, 2026-12-14, step 3 of the same note; D-70, D-74): inline Markdown
-  in titles, shown formatted outside editing, no links in titles (decision 6); the note's first line under a row
-  formatted (decision 7); "Open link" in the item menu after Focus; Ctrl+B and Ctrl+I in the title (decision 4; the note
+  in titles, shown formatted outside editing, no links in titles (D-70); the note's first line under a row
+  formatted (D-42); "Open link" in the item menu after Focus; Ctrl+B and Ctrl+I in the title (D-152; the note
   got them in step 2, found building "The note editor", 2026-12-14). Release 1 core.
 - **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of the same note; D-61, D-62, ADR-052): pasted HTML becomes
   Markdown, "Paste as plain text" and Ctrl+Shift+V; copying gives Markdown as plain text and HTML (D-61). Release 1 core.
-- **Table look while writing a note** · `task` (owner, 2026-12-14; decision 3 of `docs/design/2026-12-14-markdown.md`, the later part (A)):
+- **Table look while writing a note** · `task` (owner, 2026-12-14; D-152):
   a table formatted while the cursor is outside it, its Markdown text while inside (sketch frame 6 of
-  `markdown-titles-and-notes.html` shows the text lines of decision 3 B).
+  `markdown-titles-and-notes.html` shows the text lines of D-152).
 - **Emoji picker in titles and notes** · `task` (owner, 2026-12-14: typed emojis are enough for now): after the Markdown
   steps.
 - **Sketch the path from capture to details** · `task` (owner, 2026-12-07; card E of the feature-list review): before
@@ -81,7 +81,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   of `docs/reviews/2026-12-12-ux-concept-trace.md`; D-6, D-9, D-58, D-7, D-91): Move to… in the item menu with the search-first target picker; after "Undo",
   so after a move the user stays, a message names the target with Undo and Go there, and the next thought goes
   "↳ Below" the last placed one in one tap (L3). With the picker comes the link to a thought (`[[`) in the note
-  toolbar's second row (owner, 2026-12-14; decision 8 of `docs/design/2026-12-14-markdown.md`). The picker's search follows the matching rules of the search on the
+  toolbar's second row (owner, 2026-12-14; D-152). The picker's search follows the matching rules of the search on the
   device (D-12); whichever of the two comes first builds them. Waits on no decision: neither "Keyboard path for moving
   a line" nor "Buttons for a selected line" changes Move to…. Move to… is also the accessible alternative to dragging,
   which was built without it (D-6, ADR-033; `docs/design/2026-12-13-dragging.md`). Before "Use ThoughtTree for ThoughtTree".
@@ -113,7 +113,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   D-78, D-85, D-114, D-121 and D-132 in `docs/ux-concept.md` still name "Open", the detail view, the detail page or its strip that D-151 replaced; bring their wording in line with D-151 (owner review, ADR-035).
 - **Notes: `##` moves the rest into the note** · `task` (owner, 2026-12-07; D-11, D-78, D-200): the split when editing the
   title ends, appended on a new line to an existing note, with the confirmation of D-78 (its "Open" button: see
-  "Wording after D-151"); the `##` slot of the editing toolbar and of the capture sheet's toolbar (D-75); `\##` keeps `##` in the title (decision 2 of `docs/design/2026-12-14-markdown.md`, owner, 2026-12-14). The confirmation is a message with a button, the first after the capture message (D-203): a sketch first
+  "Wording after D-151"); the `##` slot of the editing toolbar and of the capture sheet's toolbar (D-75); `\##` keeps `##` in the title (D-11). The confirmation is a message with a button, the first after the capture message (D-203): a sketch first
   (ADR-064, D-99, D-160), after "Sketch the path from capture to details". Needs "The full editing toolbar on small phones" decided before `##` fills its slot. With it, lesson 3 shows its approved `##` line (D-197).
 - **Focus: `##` in the note** · `task` (found building "Notes: Focus with its note", 2026-12-07; owner, 2026-12-09;
   D-155; F5 of the feature-list review): the hint "↵ new thought inside" while a `## ` line is typed, the message with
