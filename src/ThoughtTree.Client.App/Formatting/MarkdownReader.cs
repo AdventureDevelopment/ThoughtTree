@@ -12,7 +12,7 @@ internal static class MarkdownReader
         var active = new HashSet<FormattingCommand>();
         foreach (var span in line.Spans().Where(span => span.Encloses(selection.From, selection.To)))
         {
-            active.UnionWith(CommandFor(span.Style));
+            active.Add(CommandFor(span.Style));
         }
 
         if (line.QuoteMark.Success)
@@ -33,13 +33,12 @@ internal static class MarkdownReader
         return active;
     }
 
-    private static IEnumerable<FormattingCommand> CommandFor(InlineElement style) => style switch
+    private static FormattingCommand CommandFor(SpanStyle style) => style switch
     {
-        InlineElement.Strong => [FormattingCommand.Bold],
-        InlineElement.Emphasis => [FormattingCommand.Italic],
-        InlineElement.Strikethrough => [FormattingCommand.Strikethrough],
-        InlineElement.Code => [FormattingCommand.Code],
-        InlineElement.Link => [FormattingCommand.WebLink],
-        InlineElement.Text or InlineElement.Picture or InlineElement.LineBreak => [],
+        SpanStyle.Strong => FormattingCommand.Bold,
+        SpanStyle.Emphasis => FormattingCommand.Italic,
+        SpanStyle.Strikethrough => FormattingCommand.Strikethrough,
+        SpanStyle.Code => FormattingCommand.Code,
+        SpanStyle.Link => FormattingCommand.WebLink,
     };
 }

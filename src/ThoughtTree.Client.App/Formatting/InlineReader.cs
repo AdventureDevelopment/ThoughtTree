@@ -6,7 +6,7 @@ internal sealed class InlineReader
 {
     private const char Backslash = '\\';
     private const char Backtick = '`';
-    private const char LineBreak = '\n';
+    private const char LineFeed = '\n';
     private const char OpenBracket = '[';
     private const char CloseBracket = ']';
     private const char Bang = '!';
@@ -83,7 +83,7 @@ internal sealed class InlineReader
                 case Backtick:
                     this.ReadCode();
                     break;
-                case LineBreak:
+                case LineFeed:
                     this.ReadLineBreak();
                     break;
                 case Bang when this.At(this.position + 1) == OpenBracket:
@@ -114,7 +114,7 @@ internal sealed class InlineReader
     {
         if (this.pending.Length > 0)
         {
-            this.runs.Add(new FinishedRun(InlineText.Plain(this.pending.ToString())));
+            this.runs.Add(new FinishedRun(new InlineText.Plain(this.pending.ToString())));
             this.pending.Clear();
         }
     }
@@ -155,10 +155,10 @@ internal sealed class InlineReader
             var closing = this.RunLength(found, Backtick);
             if (closing == length)
             {
-                var content = this.text[(start + length)..found].Replace(LineBreak, ' ');
+                var content = this.text[(start + length)..found].Replace(LineFeed, ' ');
                 var trimmed = content.Length > 2 && content[0] == ' ' && content[^1] == ' ' && content.Trim().Length > 0 ? content[1..^1] : content;
-                this.Add(new FinishedRun(InlineText.Code(trimmed)));
-                this.spans.Add(new FormatSpan(InlineElement.Code, this.offset + start, this.offset + found + length, length, length));
+                this.Add(new FinishedRun(new InlineText.Code(trimmed)));
+                this.spans.Add(new FormatSpan(SpanStyle.Code, this.offset + start, this.offset + found + length, length, length));
                 this.position = found + length;
                 return;
             }
@@ -188,7 +188,7 @@ internal sealed class InlineReader
             this.pending.Length--;
         }
 
-        this.Add(new FinishedRun(InlineText.LineBreak));
+        this.Add(new FinishedRun(new InlineText.LineBreak()));
         this.position++;
         while (this.At(this.position) == ' ' && this.position < this.text.Length)
         {
@@ -213,7 +213,7 @@ internal sealed class InlineReader
 
     private void Open(BracketKind kind, string opening)
     {
-        this.Add(new FinishedRun(InlineText.Plain(opening)));
+        this.Add(new FinishedRun(new InlineText.Plain(opening)));
         this.brackets.Add(new Bracket(this.runs.Count - 1, kind, this.position, BracketState.Active));
         this.position += opening.Length;
     }
@@ -243,7 +243,7 @@ internal sealed class InlineReader
         switch (opener.Kind)
         {
             case BracketKind.Picture:
-                this.runs.Add(new FinishedRun(InlineText.Picture(inside, destination.Address)));
+                this.runs.Add(new FinishedRun(new InlineText.Picture(inside, destination.Address)));
                 break;
             case BracketKind.Link:
                 this.AddLink(inside, destination.Address, opener.Start, closeAt, end);
@@ -257,8 +257,8 @@ internal sealed class InlineReader
     {
         if (LinkTarget.Parse(address) is { } target)
         {
-            this.runs.Add(new FinishedRun(InlineText.Link(inside.Count == 0 ? [InlineText.Plain(address)] : inside, target)));
-            this.spans.Add(new FormatSpan(InlineElement.Link, this.offset + start, this.offset + end, 1, end - closeAt));
+            this.runs.Add(new FinishedRun(new InlineText.Link(inside.Count == 0 ? [new InlineText.Plain(address)] : inside, target)));
+            this.spans.Add(new FormatSpan(SpanStyle.Link, this.offset + start, this.offset + end, 1, end - closeAt));
             for (var index = 0; index < this.brackets.Count; index++)
             {
                 this.brackets[index] = this.brackets[index].AfterLink();

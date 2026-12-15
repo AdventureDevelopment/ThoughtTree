@@ -45,13 +45,13 @@ internal sealed class BlockReader
             }
             else if (MarkdownLines.Divider().IsMatch(this.Line))
             {
-                this.blocks.Add(NoteBlock.Divider);
+                this.blocks.Add(new NoteBlock.Divider());
                 this.index++;
             }
             else if (MarkdownLines.Heading().Match(this.Line) is { Success: true } heading)
             {
                 var level = new HeadingLevel(heading.Groups[MarkdownLines.Marker].Length);
-                this.blocks.Add(NoteBlock.Heading(level, InlineReader.Read(heading.Groups[MarkdownLines.Content].Value)));
+                this.blocks.Add(new NoteBlock.Heading(level, InlineReader.Read(heading.Groups[MarkdownLines.Content].Value)));
                 this.index++;
             }
             else if (MarkdownLines.Quote().IsMatch(this.Line))
@@ -87,7 +87,7 @@ internal sealed class BlockReader
             this.index++;
         }
 
-        this.blocks.Add(NoteBlock.Paragraph(InlineReader.Read(string.Join(NoteLines.Break, paragraph))));
+        this.blocks.Add(new NoteBlock.Paragraph(InlineReader.Read(string.Join(NoteLines.Break, paragraph))));
     }
 
     private void ReadQuote()
@@ -99,20 +99,20 @@ internal sealed class BlockReader
             this.index++;
         }
 
-        this.blocks.Add(NoteBlock.Quote(Read(quoted)));
+        this.blocks.Add(new NoteBlock.Quote(Read(quoted)));
     }
 
     private void ReadList()
     {
         var first = MarkdownLines.ListItem().Match(this.Line);
         var numbered = first.Groups[MarkdownLines.Number].Success;
-        var items = new List<IReadOnlyList<NoteBlock>>();
+        var items = new List<ListItem>();
         while (this.index < this.lines.Count && MarkdownLines.ListItem().Match(this.Line) is { Success: true } item && item.Groups[MarkdownLines.Number].Success == numbered)
         {
-            items.Add(Read(this.ItemLines(item)));
+            items.Add(new ListItem(Read(this.ItemLines(item))));
         }
 
-        this.blocks.Add(numbered ? NoteBlock.NumberedList(items) : NoteBlock.BulletList(items));
+        this.blocks.Add(numbered ? new NoteBlock.NumberedList(items) : new NoteBlock.BulletList(items));
     }
 
     private List<string> ItemLines(Match item)
@@ -165,6 +165,6 @@ internal sealed class BlockReader
             this.index++;
         }
 
-        this.blocks.Add(NoteBlock.Table(rows));
+        this.blocks.Add(new NoteBlock.Table(rows));
     }
 }

@@ -23,7 +23,7 @@ internal sealed class DelimiterRun : InlineRun
 
     public override DelimiterRun? Delimiters => this.Count > 0 ? this : null;
 
-    public override InlineText AsInline() => InlineText.Plain(new string(this.Delimiter, this.Count));
+    public override InlineText AsInline() => new InlineText.Plain(new string(this.Delimiter, this.Count));
 
     public bool CanOpen() => this.role switch
     {

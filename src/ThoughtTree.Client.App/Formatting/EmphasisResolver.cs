@@ -11,11 +11,11 @@ internal sealed class EmphasisResolver(List<InlineRun> runs, List<FormatSpan> sp
     public static List<InlineText> Merge(IEnumerable<InlineText> parts)
     {
         var merged = new List<InlineText>();
-        foreach (var part in parts.Where(part => !part.IsText() || part.Text.Length > 0))
+        foreach (var part in parts.Where(part => part.PlainWords is not { Length: 0 }))
         {
-            if (part.IsText() && merged.Count > 0 && merged[^1].IsText())
+            if (part.PlainWords is { } words && merged.Count > 0 && merged[^1].PlainWords is { } before)
             {
-                merged[^1] = InlineText.Plain(merged[^1].Text + part.Text);
+                merged[^1] = new InlineText.Plain(before + words);
             }
             else
             {
@@ -81,14 +81,14 @@ internal sealed class EmphasisResolver(List<InlineRun> runs, List<FormatSpan> sp
 
     private sealed record Opener(int Index, DelimiterRun Run);
 
-    private sealed record Wrapping(int Used, InlineElement Style, Func<IReadOnlyList<InlineText>, InlineText> Build)
+    private sealed record Wrapping(int Used, SpanStyle Style, Func<IReadOnlyList<InlineText>, InlineText> Build)
     {
         private const int Double = 2;
         private const int Single = 1;
 
         public static Wrapping Of(DelimiterRun opening, DelimiterRun closing) =>
-            opening.Delimiter == Tilde ? new Wrapping(Double, InlineElement.Strikethrough, InlineText.Strikethrough)
-            : Math.Min(opening.Count, closing.Count) >= Double ? new Wrapping(Double, InlineElement.Strong, InlineText.Strong)
-            : new Wrapping(Single, InlineElement.Emphasis, InlineText.Emphasis);
+            opening.Delimiter == Tilde ? new Wrapping(Double, SpanStyle.Strikethrough, parts => new InlineText.Strikethrough(parts))
+            : Math.Min(opening.Count, closing.Count) >= Double ? new Wrapping(Double, SpanStyle.Strong, parts => new InlineText.Strong(parts))
+            : new Wrapping(Single, SpanStyle.Emphasis, parts => new InlineText.Emphasis(parts));
     }
 }

@@ -18,10 +18,10 @@ internal static class MarkerInsertion
 
     public static EditorChange For(MarkerCommand command, string text, TextRange selection) => command switch
     {
-        MarkerCommand.Bold => ToggleInline(text, selection, InlineElement.Strong, "**"),
-        MarkerCommand.Italic => ToggleInline(text, selection, InlineElement.Emphasis, "*"),
-        MarkerCommand.Strikethrough => ToggleInline(text, selection, InlineElement.Strikethrough, "~~"),
-        MarkerCommand.Code => ToggleInline(text, selection, InlineElement.Code, "`"),
+        MarkerCommand.Bold => ToggleInline(text, selection, SpanStyle.Strong, "**"),
+        MarkerCommand.Italic => ToggleInline(text, selection, SpanStyle.Emphasis, "*"),
+        MarkerCommand.Strikethrough => ToggleInline(text, selection, SpanStyle.Strikethrough, "~~"),
+        MarkerCommand.Code => ToggleInline(text, selection, SpanStyle.Code, "`"),
         MarkerCommand.Heading => LineEdits.Apply(text, selection, [NoteLine.At(text, selection.From)], ToggleHeading),
         MarkerCommand.Quote => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), ToggleQuote),
         MarkerCommand.BulletList => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), line => ToggleList(line, ListKind.Bulleted, BulletMarker)),
@@ -33,7 +33,7 @@ internal static class MarkerInsertion
         MarkerCommand.Table => InsertBlock(text, selection, TableRows, FirstCellOffset),
     };
 
-    private static EditorChange ToggleInline(string text, TextRange selection, InlineElement style, string marker)
+    private static EditorChange ToggleInline(string text, TextRange selection, SpanStyle style, string marker)
     {
         var line = NoteLine.At(text, selection.From);
         if (line.Spans().FirstOrDefault(span => span.Style == style && span.Encloses(selection.From, selection.To)) is { } span)
