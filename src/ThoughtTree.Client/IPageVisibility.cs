@@ -4,7 +4,7 @@ namespace ThoughtTree.Client;
 
 public interface IPageVisibility
 {
-    public Task WatchAsync(Func<Task> left, Func<KeyboardReturn, Task> returned);
+    public Task WatchAsync(Func<Task> hidden, Func<KeyboardReturn, Task> returned);
 
     public Task UnwatchAsync();
 }

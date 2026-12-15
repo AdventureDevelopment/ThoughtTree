@@ -80,7 +80,7 @@ public sealed partial class OutlinePage : IAsyncDisposable
         }
     }
 
-    private static void RunAndRender(Action action) => action();
+    private static void Run(Action action) => action();
 
     private string CapturedText(CaptureMessage message) =>
         this.Texts[OutlineTexts.CapturedKeyOf(message.Captured), message.Captured.Value, message.Inbox.Text];

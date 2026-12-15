@@ -9,7 +9,7 @@ public interface IBrowserPage
 
     public Task FocusUnlessInsideAsync(ElementReference element);
 
-    public Task MoveFocusOntoAsync(ElementReference onto, IReadOnlyList<ElementReference> left);
+    public Task MoveFocusOntoAsync(ElementReference onto, IReadOnlyList<ElementReference> from);
 
     public Task<ScrollOffset> ScrollOffsetOfAsync(ElementReference element);
 

@@ -12,7 +12,7 @@ public sealed partial class FocusPage : IAsyncDisposable
 {
     private ElementReference backButton;
     private ElementReference titleInput;
-    private ElementReference noteInput;
+    private ElementReference noteEditor;
     private ElementReference noteReader;
     private ElementReference turnButton;
 
@@ -63,12 +63,6 @@ public sealed partial class FocusPage : IAsyncDisposable
 
     private NoteEditorTexts EditorTexts => new(this.Texts[OutlineTexts.Note], this.Texts[OutlineTexts.WriteANote], this.Texts[OutlineTexts.Picture]);
 
-    public async ValueTask DisposeAsync()
-    {
-        this.Formatting.StopWriting();
-        await this.Editor.UnmountAsync();
-    }
-
     private bool WritesTheNote => this.View is { Paste: PasteQuestion.NotAsked, Writing: Writing.Note };
 
     private bool AsksAboutPaste => this.View.Paste is PasteQuestion.Asked;
@@ -77,9 +71,15 @@ public sealed partial class FocusPage : IAsyncDisposable
 
     private string PasteQuestionText => this.Texts[OutlineTexts.HeadingsBecomeThoughts, this.View.Title.Text];
 
+    public async ValueTask DisposeAsync()
+    {
+        this.Formatting.StopWriting();
+        await this.Editor.UnmountAsync();
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        await this.Editor.ShowAsync(new NoteEditorPlace(this.noteInput, this.noteReader, this.View.Key, this.EditorTexts), () => this.View.Note);
+        await this.Editor.ShowAsync(new NoteEditorPlace(this.noteEditor, this.noteReader, this.View.Key, this.EditorTexts), () => this.View.Note);
         switch (this.KeyboardHolder())
         {
             case { } editor when this.WritesTheNote:
@@ -89,7 +89,7 @@ public sealed partial class FocusPage : IAsyncDisposable
                 await this.Keyboard.KeepOnAsync(holder);
                 break;
             case null:
-                await this.Keyboard.LeaveOntoAsync(this.backButton, this.titleInput, this.noteInput);
+                await this.Keyboard.LeaveOntoAsync(this.backButton, this.titleInput, this.noteEditor);
                 break;
         }
     }
@@ -103,7 +103,7 @@ public sealed partial class FocusPage : IAsyncDisposable
     private ElementReference? KeyboardHolder() => (this.View.Paste, this.View.Writing) switch
     {
         (PasteQuestion.Asked, _) => this.turnButton,
-        (PasteQuestion.NotAsked, Writing.Note) => this.noteInput,
+        (PasteQuestion.NotAsked, Writing.Note) => this.noteEditor,
         (PasteQuestion.NotAsked, Writing.Title) => this.titleInput,
         (PasteQuestion.NotAsked, Writing.Nothing) => null,
     };
