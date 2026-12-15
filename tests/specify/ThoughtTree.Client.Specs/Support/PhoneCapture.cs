@@ -1,4 +1,5 @@
 using Microsoft.Playwright;
+using Shouldly;
 using ThoughtTree.Client.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
@@ -34,6 +35,13 @@ public sealed class PhoneCapture
         var line = this.CaptureSheet().GetByTestId(TestIds.CapturedLine);
         await Assertions.Expect(line.GetByTestId(TestIds.Mark)).ToBeVisibleAsync();
         await Assertions.Expect(line.GetByTestId(TestIds.BarIcon)).ToHaveCountAsync(0);
+    }
+
+    public async Task ShouldLeaveTheNoteToolbarUncoveredAsync()
+    {
+        await Assertions.Expect(this.core.Page.GetByTestId(TestIds.MoreFormatting)).ToHaveAttributeAsync(PageCore.AriaExpanded, Aria.True);
+        var covered = await this.core.Page.EvaluateAsync<string[]>(OutlinePageScripts.ButtonsUnderCaptureButton, new { capture = TestIds.CaptureButton, toolbar = TestIds.NoteToolbar });
+        covered.ShouldBeEmpty();
     }
 
     public async Task ShouldShowNoCaptureSheetAsync() => await Assertions.Expect(this.CaptureSheet()).ToHaveCountAsync(0);

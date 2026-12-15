@@ -253,6 +253,28 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_54_With_the_second_toolbar_row_open_the_capture_button_stays_above_the_toolbar()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with Focus on 'Ideas' while writing its note with the on-screen keyboard"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
+                await phone.OpenTheOnScreenKeyboardAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps ▶"
+            .x(async () => await phone.Focus.TapMoreFormattingAsync());
+
+        "Then the capture button covers no button of the toolbar's two rows"
+            .x(async () => await phone.Capture.ShouldLeaveTheNoteToolbarUncoveredAsync());
+    }
+
+    [Scenario]
     public void Decision_8_On_a_tablet_the_toolbar_shows_one_row_aligned_and_centred_with_the_note_column()
     {
         Phone tablet = default!;

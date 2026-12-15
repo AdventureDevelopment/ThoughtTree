@@ -2,6 +2,7 @@ const NoteEditorModule = './js/note-editor.js';
 const CodeMirrorSheet = 'css/codemirror.css';
 const ListTags = ['UL', 'OL'];
 const LinkTag = 'A';
+const ButtonTag = 'button';
 
 function startsOfFocus({ title, note, branch, mark }) {
     const textStart = id => textStartOf(testElement(id));
@@ -21,7 +22,7 @@ function writtenLines({ note }) {
 function toolbarPlacement({ toolbar, column }) {
     const bar = testElement(toolbar).getBoundingClientRect();
     const content = testElement(column).getBoundingClientRect();
-    const tops = new Set([...testElement(toolbar).querySelectorAll('button')]
+    const tops = new Set([...testElement(toolbar).querySelectorAll(ButtonTag)]
         .filter(button => button.getClientRects().length > 0)
         .map(button => Math.round(button.getBoundingClientRect().top)));
     return {
@@ -31,6 +32,18 @@ function toolbarPlacement({ toolbar, column }) {
         toolbarCentre: bar.left + bar.width / 2,
         columnCentre: content.left + content.width / 2,
     };
+}
+
+function buttonsUnderCaptureButton({ capture, toolbar }) {
+    const button = testElement(capture).getBoundingClientRect();
+    const overlaps = rect => rect.left < button.right && button.left < rect.right && rect.top < button.bottom && button.top < rect.bottom;
+    return [...testElement(toolbar).querySelectorAll(ButtonTag)]
+        .filter(tool => tool.getClientRects().length > 0 && overlaps(tool.getBoundingClientRect()))
+        .map(tool => tool.getAttribute('aria-label') ?? tool.textContent);
+}
+
+function onScreenKeyboardShown() {
+    return document.documentElement.hasAttribute('data-on-screen-keyboard');
 }
 
 function readNoteStructure({ reader }) {

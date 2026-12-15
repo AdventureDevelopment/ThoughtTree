@@ -757,6 +757,7 @@ button {
 
 .note-toolbar-place {
     container: note-toolbar / inline-size;
+    anchor-name: --note-toolbar;
     box-sizing: border-box;
     inline-size: 100%;
     max-inline-size: calc(var(--reading-width) + var(--title-start) + var(--space));
@@ -946,6 +947,17 @@ button {
     color: var(--on-accent);
     box-shadow: var(--floating-shadow);
     cursor: pointer;
+}
+
+:root[data-on-screen-keyboard] .capture-button {
+    position-anchor: --note-toolbar;
+    inset-block-end: calc(anchor(start, var(--bar-height) + env(safe-area-inset-bottom)) + var(--space));
+}
+
+@supports not (anchor-name: --note-toolbar) {
+    :root[data-on-screen-keyboard]:has(.note-toolbar[data-second-row="open"]) .capture-button {
+        inset-block-end: calc(2 * var(--bar-height) + var(--divider-width) + env(safe-area-inset-bottom) + var(--space));
+    }
 }
 
 .capture-sheet {

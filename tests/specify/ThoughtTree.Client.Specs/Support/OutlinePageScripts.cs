@@ -62,6 +62,10 @@ internal static class OutlinePageScripts
 
     public static string ToolbarPlacement { get; } = Call(nameof(ToolbarPlacement));
 
+    public static string ButtonsUnderCaptureButton { get; } = Call(nameof(ButtonsUnderCaptureButton));
+
+    public static string OnScreenKeyboardShown { get; } = Call(nameof(OnScreenKeyboardShown));
+
     public static string ReadNoteStructure { get; } = Call(nameof(ReadNoteStructure));
 
     public static string RecordPolicyViolations { get; } = Call(nameof(RecordPolicyViolations));

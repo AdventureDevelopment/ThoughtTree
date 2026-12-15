@@ -11,6 +11,8 @@ public sealed class Phone
 
     private const string BlankPage = "about:blank";
 
+    private const int OnScreenKeyboardHeight = 320;
+
     private static readonly string[] ClipboardPermissions = ["clipboard-read", "clipboard-write"];
 
     private readonly BrowserFixture browser;
@@ -157,6 +159,13 @@ public sealed class Phone
     }
 
     public async Task PressAsync(string key) => await this.core.PressAsync(key);
+
+    public async Task OpenTheOnScreenKeyboardAsync()
+    {
+        var viewport = this.page.ViewportSize!;
+        await this.page.SetViewportSizeAsync(viewport.Width, viewport.Height - OnScreenKeyboardHeight);
+        await this.core.LookUntilAsync(async () => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardShown), true);
+    }
 
     public async Task ShouldShowAsync(string expected) =>
         (await this.core.LookUntilAsync(this.ShownOutlineAsync, expected)).ShouldBe(expected);

@@ -33,6 +33,8 @@ public sealed class BrowserFixture : IAsyncLifetime
             case PageCondition.Usable when shared is not null:
                 await page.Context.ClearPermissionsAsync();
                 await page.EmulateMediaAsync(new() { Media = Media.Null, ReducedMotion = ReducedMotion.Null });
+                var deviceViewport = this.DeviceOptions(shared.Setup.Device).ViewportSize!;
+                await page.SetViewportSizeAsync(deviceViewport.Width, deviceViewport.Height);
                 shared.Lent = false;
                 break;
             case PageCondition.Usable:
