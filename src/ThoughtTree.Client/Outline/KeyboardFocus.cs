@@ -42,7 +42,11 @@ public sealed class KeyboardFocus
 
     public async Task LeaveOntoAsync(ElementReference onto, params ElementReference[] left)
     {
+        var lastHolder = this.holder;
         this.Release();
-        await this.browser.MoveFocusOntoAsync(onto, left);
+        if (lastHolder is { } held && left.Any(element => element.Id == held.Id))
+        {
+            await this.browser.MoveFocusOntoAsync(onto, left);
+        }
     }
 }
