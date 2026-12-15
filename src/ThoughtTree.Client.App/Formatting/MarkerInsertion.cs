@@ -4,7 +4,6 @@ namespace ThoughtTree.Client.App.Formatting;
 
 internal static class MarkerInsertion
 {
-    private const string HeadingMarker = "## ";
     private const string QuoteMarker = "> ";
     private const string BulletMarker = "- ";
     private const string NumberEnd = ". ";
@@ -51,7 +50,7 @@ internal static class MarkerInsertion
     private static LineEdit ToggleHeading(NoteLine line, int number) =>
         MarkdownLines.Heading().Match(line.Text) is { Success: true } heading
             ? new LineEdit(line.Start, heading.Groups[MarkdownLines.Content].Success ? heading.Groups[MarkdownLines.Content].Index : heading.Length, "")
-            : new LineEdit(line.Start, 0, HeadingMarker);
+            : new LineEdit(line.Start, 0, MarkdownHeading.TypedMarker);
 
     private static LineEdit ToggleQuote(NoteLine line, int number) =>
         MarkdownLines.Quote().Match(line.Text) is { Success: true } quote

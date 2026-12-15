@@ -29,6 +29,11 @@ internal static partial class MarkdownLines
 
     public static bool IsBlank(string line) => line.Trim().Length == 0;
 
+    public static (int Level, string Title)? TitledHeading(string line) =>
+        Heading().Match(line) is { Success: true } heading && heading.Groups[Content] is { Success: true, Length: > 0 } title
+            ? (heading.Groups[Marker].Length, title.Value)
+            : null;
+
     public static int IndentOf(string line) => line.Length - line.TrimStart(' ').Length;
 
     public static IReadOnlyList<string> Cells(string line)

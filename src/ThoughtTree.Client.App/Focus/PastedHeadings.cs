@@ -5,15 +5,17 @@ namespace ThoughtTree.Client.App.Focus;
 
 internal sealed record PastedHeadings(NoteText Lead, IReadOnlyList<NewItem> Items)
 {
+    private const string BoldMarker = "**";
+
     public static PastedHeadings Of(string pasted)
     {
         var lead = new List<string>();
         var sections = new List<Section>();
         foreach (var line in NoteLines.Of(pasted))
         {
-            if (MarkdownHeading.Pasted().Match(line) is { Success: true } heading)
+            if (MarkdownLines.TitledHeading(line) is { } heading)
             {
-                sections.Add(new Section(heading.Groups[MarkdownHeading.Marks].Length, new TitleText(heading.Groups[MarkdownHeading.Title].Value.Trim())));
+                sections.Add(new Section(heading.Level, new TitleText(heading.Title)));
             }
             else if (sections is [.., var current])
             {
@@ -28,7 +30,9 @@ internal sealed record PastedHeadings(NoteText Lead, IReadOnlyList<NewItem> Item
         return new(new NoteText(NoteLines.Joined(lead)), ItemsOf(sections));
     }
 
-    public static NoteText AsBoldLines(string text) => new(MarkdownHeading.Pasted().Replace(text, MarkdownHeading.AsBoldLine));
+    public static NoteText AsBoldLines(string text) => new(string.Join(NoteLines.Break, NoteLines.Of(text).Select(AsBoldLine)));
+
+    private static string AsBoldLine(string line) => MarkdownLines.TitledHeading(line) is { } heading ? BoldMarker + heading.Title + BoldMarker : line;
 
     private static List<NewItem> ItemsOf(List<Section> sections)
     {
