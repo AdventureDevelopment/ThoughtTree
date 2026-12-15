@@ -30,7 +30,7 @@ public sealed partial class Device
 
     public Task TapFormatAsync(FormattingCommand command) => this.formatting.ApplyAsync(command, new NoteText(this.Note ?? ""));
 
-    public bool ShowsFormatPressed(FormattingCommand command) => this.formatting.Formats.IsPressed(command);
+    public bool ShowsFormatPressed(FormattingCommand command) => this.formatting.Formats.PressOf(command) is ToolPress.Pressed;
 
     public bool ShowsFormatAvailable(FormattingCommand command) => this.formatting.Formats.IsAvailable(command);
 

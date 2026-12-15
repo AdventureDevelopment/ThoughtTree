@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Formatting;
@@ -12,7 +13,7 @@ public abstract record EditorFormats
 
     public abstract SecondRow Row { get; }
 
-    public abstract bool IsPressed(FormattingCommand command);
+    public abstract ToolPress PressOf(FormattingCommand command);
 
     public abstract bool IsAvailable(FormattingCommand command);
 
@@ -20,13 +21,13 @@ public abstract record EditorFormats
 
     internal abstract EditorFormats WithSecondRowToggled();
 
-    internal abstract EditorChange? Change(FormattingCommand command, NoteText note);
+    internal abstract EditorChange? Change(ToolUse use, MarkerCommand marker, NoteText note);
 
     private sealed record NotWritingNote : EditorFormats
     {
         public override SecondRow Row => SecondRow.Closed;
 
-        public override bool IsPressed(FormattingCommand command) => false;
+        public override ToolPress PressOf(FormattingCommand command) => ToolUse.Of(command).PressIn(ImmutableHashSet<FormattingCommand>.Empty);
 
         public override bool IsAvailable(FormattingCommand command) => false;
 
@@ -34,7 +35,7 @@ public abstract record EditorFormats
 
         internal override EditorFormats WithSecondRowToggled() => this;
 
-        internal override EditorChange? Change(FormattingCommand command, NoteText note) => null;
+        internal override EditorChange? Change(ToolUse use, MarkerCommand marker, NoteText note) => null;
     }
 
     private sealed record InNote : EditorFormats
@@ -57,15 +58,9 @@ public abstract record EditorFormats
 
         public override SecondRow Row => this.row;
 
-        public override bool IsPressed(FormattingCommand command) => this.active.Contains(command);
+        public override ToolPress PressOf(FormattingCommand command) => ToolUse.Of(command).PressIn(this.active);
 
-        public override bool IsAvailable(FormattingCommand command) => command switch
-        {
-            FormattingCommand.Indent or FormattingCommand.Outdent => this.IsPressed(FormattingCommand.BulletList) || this.IsPressed(FormattingCommand.NumberedList),
-            FormattingCommand.Undo or FormattingCommand.Redo or FormattingCommand.Bold or FormattingCommand.Italic or FormattingCommand.Strikethrough
-                or FormattingCommand.Code or FormattingCommand.Heading or FormattingCommand.BulletList or FormattingCommand.NumberedList
-                or FormattingCommand.Quote or FormattingCommand.Table or FormattingCommand.WebLink or FormattingCommand.Divider => true,
-        };
+        public override bool IsAvailable(FormattingCommand command) => ToolUse.Of(command).IsAvailableIn(this.active);
 
         internal override EditorFormats Reported(NoteText text, TextRange selection) => new InNote(text, selection, this.row);
 
@@ -75,7 +70,7 @@ public abstract record EditorFormats
             SecondRow.Closed => SecondRow.Open,
         }, this.active);
 
-        internal override EditorChange? Change(FormattingCommand command, NoteText note) =>
-            this.IsAvailable(command) ? MarkerInsertion.For(command, note.Text, this.selection) : null;
+        internal override EditorChange? Change(ToolUse use, MarkerCommand marker, NoteText note) =>
+            use.IsAvailableIn(this.active) ? MarkerInsertion.For(marker, note.Text, this.selection) : null;
     }
 }

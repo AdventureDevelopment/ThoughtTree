@@ -24,7 +24,10 @@ public sealed partial class NoteToolbar
     public EditorFormats Formats { get; set; } = EditorFormats.NotWriting;
 
     [Inject]
-    private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
+    private IStringLocalizer<NoteToolbarTexts> Texts { get; set; } = default!;
+
+    [Inject]
+    private IStringLocalizer<OutlineTexts> PageTexts { get; set; } = default!;
 
     private string SecondRowMark => this.Formats.Row switch
     {

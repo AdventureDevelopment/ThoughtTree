@@ -12,22 +12,21 @@ internal static class MarkerInsertion
     private const string TableRows = "|  |  |\n| --- | --- |\n|  |  |";
     private const string EmptyLineBefore = "\n\n";
 
-    public static EditorChange For(FormattingCommand command, string text, TextRange selection) => command switch
+    public static EditorChange For(MarkerCommand command, string text, TextRange selection) => command switch
     {
-        FormattingCommand.Bold => ToggleInline(text, selection, InlineElement.Strong, "**"),
-        FormattingCommand.Italic => ToggleInline(text, selection, InlineElement.Emphasis, "*"),
-        FormattingCommand.Strikethrough => ToggleInline(text, selection, InlineElement.Strikethrough, "~~"),
-        FormattingCommand.Code => ToggleInline(text, selection, InlineElement.Code, "`"),
-        FormattingCommand.Heading => LineEdits.Apply(text, selection, [NoteLine.At(text, selection.From)], ToggleHeading),
-        FormattingCommand.Quote => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), ToggleQuote),
-        FormattingCommand.BulletList => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), (line, _) => ToggleList(line, BulletMarker)),
-        FormattingCommand.NumberedList => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), (line, number) => ToggleList(line, $"{number}{NumberEnd}")),
-        FormattingCommand.Indent => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), (line, _) => ListIndent.Indent(text, line)),
-        FormattingCommand.Outdent => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), (line, _) => ListIndent.Outdent(text, line)),
-        FormattingCommand.WebLink => Link(text, selection),
-        FormattingCommand.Divider => InsertBlock(text, selection, DividerLine, DividerLine.Length),
-        FormattingCommand.Table => InsertBlock(text, selection, TableRows, 2),
-        FormattingCommand.Undo or FormattingCommand.Redo => throw new ArgumentOutOfRangeException(nameof(command), command, "undo and redo of typing belong to the editor"),
+        MarkerCommand.Bold => ToggleInline(text, selection, InlineElement.Strong, "**"),
+        MarkerCommand.Italic => ToggleInline(text, selection, InlineElement.Emphasis, "*"),
+        MarkerCommand.Strikethrough => ToggleInline(text, selection, InlineElement.Strikethrough, "~~"),
+        MarkerCommand.Code => ToggleInline(text, selection, InlineElement.Code, "`"),
+        MarkerCommand.Heading => LineEdits.Apply(text, selection, [NoteLine.At(text, selection.From)], ToggleHeading),
+        MarkerCommand.Quote => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), ToggleQuote),
+        MarkerCommand.BulletList => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), (line, _) => ToggleList(line, BulletMarker)),
+        MarkerCommand.NumberedList => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), (line, number) => ToggleList(line, $"{number}{NumberEnd}")),
+        MarkerCommand.Indent => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), (line, _) => ListIndent.Indent(text, line)),
+        MarkerCommand.Outdent => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), (line, _) => ListIndent.Outdent(text, line)),
+        MarkerCommand.WebLink => Link(text, selection),
+        MarkerCommand.Divider => InsertBlock(text, selection, DividerLine, DividerLine.Length),
+        MarkerCommand.Table => InsertBlock(text, selection, TableRows, 2),
     };
 
     private static EditorChange ToggleInline(string text, TextRange selection, InlineElement style, string marker)
