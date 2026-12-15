@@ -101,7 +101,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/reviews/2026-12-12-ux-concept-trace.md`; D-150, D-156, D-157, D-192, ADR-074; sketch `wide-three-columns.html`):
   three columns on wide screens (navigation, outline, details of the selected thought), draggable dividers remembered
   per device, the bar under the middle column, a keyboard shortcut for each bar button, the navigation column listing
-  places only. Design note first (ADR-097); it touches navigation state in Client.App (open question 14 of `docs/ux-concept.md`).
+  places only; it replaces D-202's centred Focus column of 2026-12-15 (sketch `focus-centred.html`). Design note first (ADR-097); it touches navigation state in Client.App (open question 14 of `docs/ux-concept.md`).
 - **The tutorial through the import format** · `task` (owner, 2026-12-08; D-197, D-155; card F of the feature-list
   review): the tutorial comes in through the readable import (for example Markdown headings with their notes, D-155, ADR-072)
   instead of its own indented outline and parser (`TutorialTree`). Found while looking at it: Markdown reaches six
