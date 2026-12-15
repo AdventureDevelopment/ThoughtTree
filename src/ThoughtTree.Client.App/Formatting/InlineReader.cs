@@ -12,20 +12,36 @@ internal sealed class InlineReader
     private const char Bang = '!';
     private const char Star = '*';
     private const char Underscore = '_';
-    private const char Tilde = '~';
+    private const int StrikethroughLength = 2;
+    private const string LinkBracket = "[";
+    private const string PictureBracket = "![";
 
     private readonly string text;
     private readonly int offset;
     private readonly List<InlineRun> runs = [];
-    private readonly List<(int Run, bool IsPicture, int Start, bool Active)> brackets = [];
+    private readonly List<Bracket> brackets = [];
     private readonly List<FormatSpan> spans = [];
     private readonly StringBuilder pending = new();
+    private readonly EmphasisResolver emphasis;
     private int position;
 
     private InlineReader(string text, int offset)
     {
         this.text = text;
         this.offset = offset;
+        this.emphasis = new EmphasisResolver(this.runs, this.spans, offset);
+    }
+
+    private enum BracketKind
+    {
+        Link,
+        Picture,
+    }
+
+    private enum BracketState
+    {
+        Active,
+        Inactive,
     }
 
     public static IReadOnlyList<InlineText> Read(string text) => Parse(text, 0).Parts;
@@ -39,22 +55,19 @@ internal sealed class InlineReader
 
     private static bool IsPunctuation(char character) => char.IsPunctuation(character) || char.IsSymbol(character);
 
-    private static List<InlineText> Merge(IEnumerable<InlineText> parts)
+    private static DelimiterRole RoleOf(char delimiter, char before, char after)
     {
-        var merged = new List<InlineText>();
-        foreach (var part in parts.Where(part => !part.IsText() || part.Text.Length > 0))
+        var leftFlanking = !char.IsWhiteSpace(after) && (!IsPunctuation(after) || char.IsWhiteSpace(before) || IsPunctuation(before));
+        var rightFlanking = !char.IsWhiteSpace(before) && (!IsPunctuation(before) || char.IsWhiteSpace(after) || IsPunctuation(after));
+        var opens = delimiter == Underscore ? leftFlanking && (!rightFlanking || IsPunctuation(before)) : leftFlanking;
+        var closes = delimiter == Underscore ? rightFlanking && (!leftFlanking || IsPunctuation(after)) : rightFlanking;
+        return (opens, closes) switch
         {
-            if (part.IsText() && merged.Count > 0 && merged[^1].IsText())
-            {
-                merged[^1] = InlineText.Plain(merged[^1].Text + part.Text);
-            }
-            else
-            {
-                merged.Add(part);
-            }
-        }
-
-        return merged;
+            (true, true) => DelimiterRole.OpensAndCloses,
+            (true, false) => DelimiterRole.Opens,
+            (false, true) => DelimiterRole.Closes,
+            (false, false) => DelimiterRole.Neither,
+        };
     }
 
     private void ReadAll()
@@ -74,15 +87,15 @@ internal sealed class InlineReader
                     this.ReadLineBreak();
                     break;
                 case Bang when this.At(this.position + 1) == OpenBracket:
-                    this.OpenBracketAt(isPicture: true);
+                    this.Open(BracketKind.Picture, PictureBracket);
                     break;
                 case OpenBracket:
-                    this.OpenBracketAt(isPicture: false);
+                    this.Open(BracketKind.Link, LinkBracket);
                     break;
                 case CloseBracket:
                     this.CloseBracketAt();
                     break;
-                case Star or Underscore or Tilde:
+                case Star or Underscore or EmphasisResolver.Tilde:
                     this.ReadDelimiters(character);
                     break;
                 default:
@@ -101,7 +114,7 @@ internal sealed class InlineReader
     {
         if (this.pending.Length > 0)
         {
-            this.runs.Add(InlineRun.Literal(this.pending.ToString()));
+            this.runs.Add(new FinishedRun(InlineText.Plain(this.pending.ToString())));
             this.pending.Clear();
         }
     }
@@ -144,7 +157,7 @@ internal sealed class InlineReader
             {
                 var content = this.text[(start + length)..found].Replace(LineBreak, ' ');
                 var trimmed = content.Length > 2 && content[0] == ' ' && content[^1] == ' ' && content.Trim().Length > 0 ? content[1..^1] : content;
-                this.Add(InlineRun.Finished(InlineText.Code(trimmed)));
+                this.Add(new FinishedRun(InlineText.Code(trimmed)));
                 this.spans.Add(new FormatSpan(InlineElement.Code, this.offset + start, this.offset + found + length, length, length));
                 this.position = found + length;
                 return;
@@ -175,7 +188,7 @@ internal sealed class InlineReader
             this.pending.Length--;
         }
 
-        this.Add(InlineRun.Finished(InlineText.LineBreak));
+        this.Add(new FinishedRun(InlineText.LineBreak));
         this.position++;
         while (this.At(this.position) == ' ' && this.position < this.text.Length)
         {
@@ -188,27 +201,21 @@ internal sealed class InlineReader
         var start = this.position;
         var count = this.RunLength(start, delimiter);
         this.position += count;
-        if (delimiter == Tilde && count != 2)
+        if (delimiter == EmphasisResolver.Tilde && count != StrikethroughLength)
         {
             this.pending.Append(delimiter, count);
             return;
         }
 
-        var before = start == 0 ? ' ' : this.text[start - 1];
-        var after = this.At(start + count);
-        var leftFlanking = !char.IsWhiteSpace(after) && (!IsPunctuation(after) || char.IsWhiteSpace(before) || IsPunctuation(before));
-        var rightFlanking = !char.IsWhiteSpace(before) && (!IsPunctuation(before) || char.IsWhiteSpace(after) || IsPunctuation(after));
-        var canOpen = delimiter == Underscore ? leftFlanking && (!rightFlanking || IsPunctuation(before)) : leftFlanking;
-        var canClose = delimiter == Underscore ? rightFlanking && (!leftFlanking || IsPunctuation(after)) : rightFlanking;
-        this.Add(InlineRun.DelimiterRun(delimiter, count, start, canOpen, canClose));
+        var role = RoleOf(delimiter, this.At(start - 1), this.At(start + count));
+        this.Add(new DelimiterRun(delimiter, count, start, role));
     }
 
-    private void OpenBracketAt(bool isPicture)
+    private void Open(BracketKind kind, string opening)
     {
-        var length = isPicture ? 2 : 1;
-        this.Add(InlineRun.Literal(this.text.Substring(this.position, length)));
-        this.brackets.Add((this.runs.Count - 1, isPicture, this.position, true));
-        this.position += length;
+        this.Add(new FinishedRun(InlineText.Plain(opening)));
+        this.brackets.Add(new Bracket(this.runs.Count - 1, kind, this.position, BracketState.Active));
+        this.position += opening.Length;
     }
 
     private void CloseBracketAt()
@@ -223,7 +230,7 @@ internal sealed class InlineReader
 
         var opener = this.brackets[^1];
         this.brackets.RemoveAt(this.brackets.Count - 1);
-        if (!opener.Active || this.Destination(this.position) is not { } destination)
+        if (!opener.IsActive() || LinkDestination.At(this.text, this.position) is not { } destination)
         {
             this.pending.Append(CloseBracket);
             return;
@@ -233,13 +240,14 @@ internal sealed class InlineReader
         var inside = this.Finish(opener.Run + 1);
         this.runs.RemoveRange(opener.Run, this.runs.Count - opener.Run);
         var end = destination.End;
-        if (opener.IsPicture)
+        switch (opener.Kind)
         {
-            this.runs.Add(InlineRun.Finished(InlineText.Picture(inside, destination.Address)));
-        }
-        else
-        {
-            this.AddLink(inside, destination.Address, opener.Start, closeAt, end);
+            case BracketKind.Picture:
+                this.runs.Add(new FinishedRun(InlineText.Picture(inside, destination.Address)));
+                break;
+            case BracketKind.Link:
+                this.AddLink(inside, destination.Address, opener.Start, closeAt, end);
+                break;
         }
 
         this.position = end;
@@ -249,118 +257,40 @@ internal sealed class InlineReader
     {
         if (LinkTarget.Parse(address) is { } target)
         {
-            this.runs.Add(InlineRun.Finished(InlineText.Link(inside.Count == 0 ? [InlineText.Plain(address)] : inside, target)));
+            this.runs.Add(new FinishedRun(InlineText.Link(inside.Count == 0 ? [InlineText.Plain(address)] : inside, target)));
             this.spans.Add(new FormatSpan(InlineElement.Link, this.offset + start, this.offset + end, 1, end - closeAt));
             for (var index = 0; index < this.brackets.Count; index++)
             {
-                this.brackets[index] = this.brackets[index] with { Active = this.brackets[index].IsPicture };
+                this.brackets[index] = this.brackets[index].AfterLink();
             }
 
             return;
         }
 
-        this.runs.AddRange(inside.Select(InlineRun.Finished));
-    }
-
-    private (string Address, int End)? Destination(int start)
-    {
-        if (this.At(start) != '(' || start >= this.text.Length)
-        {
-            return null;
-        }
-
-        var close = this.text.IndexOf(')', start + 1);
-        if (close < 0)
-        {
-            return null;
-        }
-
-        var inside = this.text[(start + 1)..close];
-        var depth = 0;
-        var end = start + 1;
-        for (; end < this.text.Length; end++)
-        {
-            var character = this.text[end];
-            if (character == '(')
-            {
-                depth++;
-            }
-            else if (character == ')')
-            {
-                if (depth == 0)
-                {
-                    break;
-                }
-
-                depth--;
-            }
-            else if (char.IsWhiteSpace(character))
-            {
-                return null;
-            }
-        }
-
-        if (end >= this.text.Length || inside.Length == 0)
-        {
-            return null;
-        }
-
-        return (this.text[(start + 1)..end], end + 1);
+        this.runs.AddRange(inside.Select(part => new FinishedRun(part)));
     }
 
     private List<InlineText> Finish(int first)
     {
         this.FlushText();
-        this.ProcessEmphasis(first);
-        return Merge(this.runs.Skip(first).Select(run => run.AsInline()));
+        return this.emphasis.Finish(first);
     }
 
-    private void ProcessEmphasis(int first)
+    private sealed record Bracket(int Run, BracketKind Kind, int Start, BracketState State)
     {
-        for (var closer = first; closer < this.runs.Count; closer++)
+        public bool IsActive() => this.State switch
         {
-            while (this.runs[closer] is { CanClose: true } closing && closing.IsDelimiter() && this.OpenerFor(closing, first, closer) is { } opener)
-            {
-                closer = this.Wrap(opener, closer);
-            }
-        }
-    }
+            BracketState.Active => true,
+            BracketState.Inactive => false,
+        };
 
-    private int? OpenerFor(InlineRun closing, int first, int closer)
-    {
-        for (var index = closer - 1; index >= first; index--)
+        public Bracket AfterLink() => this with
         {
-            var opening = this.runs[index];
-            if (!opening.IsDelimiter() || opening.Delimiter != closing.Delimiter || !opening.CanOpen)
+            State = this.Kind switch
             {
-                continue;
-            }
-
-            var multipleOfThree = (opening.CanClose || closing.CanOpen) && (opening.OriginalCount + closing.OriginalCount) % 3 == 0
-                && !(opening.OriginalCount % 3 == 0 && closing.OriginalCount % 3 == 0);
-            if (closing.Delimiter == Tilde ? opening.Count == closing.Count : !multipleOfThree)
-            {
-                return index;
-            }
-        }
-
-        return null;
-    }
-
-    private int Wrap(int opener, int closer)
-    {
-        var opening = this.runs[opener];
-        var closing = this.runs[closer];
-        var used = opening.Delimiter == Tilde ? 2 : Math.Min(2, Math.Min(opening.Count, closing.Count));
-        var style = opening.Delimiter == Tilde ? InlineElement.Strikethrough : used == 2 ? InlineElement.Strong : InlineElement.Emphasis;
-        Func<IReadOnlyList<InlineText>, InlineText> styled = opening.Delimiter == Tilde ? InlineText.Strikethrough : used == 2 ? InlineText.Strong : InlineText.Emphasis;
-        var inner = this.runs.Skip(opener + 1).Take(closer - opener - 1).Select(run => run.AsInline()).ToList();
-        opening.Count -= used;
-        this.spans.Add(new FormatSpan(style, this.offset + opening.Start + opening.Count, this.offset + closing.Start + used, used, used));
-        closing.Count -= used;
-        closing.Start += used;
-        this.runs.RemoveRange(opener + 1, closer - opener - 1);
-        this.runs.Insert(opener + 1, InlineRun.Finished(styled(Merge(inner))));
-        return opener + 2;
+                BracketKind.Picture => this.State,
+                BracketKind.Link => BracketState.Inactive,
+            },
+        };
     }
 }

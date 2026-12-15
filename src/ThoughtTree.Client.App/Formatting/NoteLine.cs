@@ -9,7 +9,15 @@ internal sealed record NoteLine(int Start, string Text)
 
     public Match ListItem => MarkdownLines.ListItem().Match(this.Text);
 
-    public int Indent => this.Text.Length - this.Text.TrimStart(' ').Length;
+    public int Indent => MarkdownLines.IndentOf(this.Text);
+
+    public Match QuoteMark => MarkdownLines.Quote().Match(this.Text);
+
+    public Match ListMark => MarkdownLines.ListItem().Match(this.Unquoted);
+
+    public Match HeadingMark => MarkdownLines.Heading().Match(this.Unquoted);
+
+    private string Unquoted => this.Text[this.QuoteMark.Length..];
 
     public static IReadOnlyList<NoteLine> Of(string text)
     {
@@ -35,16 +43,13 @@ internal sealed record NoteLine(int Start, string Text)
 
     public int ContentStart()
     {
-        var quote = MarkdownLines.Quote().Match(this.Text);
-        var rest = this.Text[quote.Length..];
-        var list = MarkdownLines.ListItem().Match(rest);
-        if (list.Success)
+        var quote = this.QuoteMark.Length;
+        if (this.ListMark is { Success: true } list)
         {
-            return quote.Length + list.Length;
+            return quote + list.Length;
         }
 
-        var heading = MarkdownLines.Heading().Match(rest);
-        return heading.Success && heading.Groups[MarkdownLines.Content].Success ? quote.Length + heading.Groups[MarkdownLines.Content].Index : quote.Length;
+        return this.HeadingMark.Groups[MarkdownLines.Content] is { Success: true } content ? quote + content.Index : quote;
     }
 
     public IReadOnlyList<FormatSpan> Spans()

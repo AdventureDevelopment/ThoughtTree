@@ -1,9 +1,12 @@
+using System.Text.RegularExpressions;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Formatting;
 
 internal sealed class BlockReader
 {
+    private const string FirstNumber = "1";
+
     private readonly IReadOnlyList<string> lines;
     private readonly List<NoteBlock> blocks = [];
     private int index;
@@ -26,7 +29,7 @@ internal sealed class BlockReader
     private static bool StartsListInParagraph(string line) =>
         MarkdownLines.ListItem().Match(line) is { Success: true } item
         && item.Length < line.Length
-        && (!item.Groups[MarkdownLines.Number].Success || item.Groups[MarkdownLines.Number].Value == "1");
+        && (!item.Groups[MarkdownLines.Number].Success || item.Groups[MarkdownLines.Number].Value == FirstNumber);
 
     private static TableRow Row(string line) => new(MarkdownLines.Cells(line).Select(InlineReader.Read).ToList());
 
@@ -112,7 +115,7 @@ internal sealed class BlockReader
         this.blocks.Add(numbered ? NoteBlock.NumberedList(items) : NoteBlock.BulletList(items));
     }
 
-    private List<string> ItemLines(System.Text.RegularExpressions.Match item)
+    private List<string> ItemLines(Match item)
     {
         var contentIndent = item.Length;
         var itemLines = new List<string> { this.Line[item.Length..] };
@@ -120,11 +123,11 @@ internal sealed class BlockReader
         while (this.index < this.lines.Count)
         {
             var line = this.Line;
-            var indent = line.Length - line.TrimStart(' ').Length;
+            var indent = MarkdownLines.IndentOf(line);
             if (MarkdownLines.IsBlank(line))
             {
                 var next = this.index + 1 < this.lines.Count ? this.lines[this.index + 1] : "";
-                if (next.Length - next.TrimStart(' ').Length < contentIndent || MarkdownLines.IsBlank(next))
+                if (MarkdownLines.IndentOf(next) < contentIndent || MarkdownLines.IsBlank(next))
                 {
                     break;
                 }

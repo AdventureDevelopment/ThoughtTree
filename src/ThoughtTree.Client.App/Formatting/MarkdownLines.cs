@@ -29,6 +29,8 @@ internal static partial class MarkdownLines
 
     public static bool IsBlank(string line) => line.Trim().Length == 0;
 
+    public static int IndentOf(string line) => line.Length - line.TrimStart(' ').Length;
+
     public static IReadOnlyList<string> Cells(string line)
     {
         var trimmed = line.Trim();

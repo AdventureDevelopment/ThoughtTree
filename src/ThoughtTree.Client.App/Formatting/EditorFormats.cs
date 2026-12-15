@@ -44,7 +44,7 @@ public abstract record EditorFormats
         private readonly IReadOnlySet<FormattingCommand> active;
 
         public InNote(NoteText note, TextRange selection, SecondRow row)
-            : this(selection, row, CursorFormats.At(note.Text, selection))
+            : this(selection, row, MarkdownReader.FormatsAt(note.Text, selection))
         {
         }
 
