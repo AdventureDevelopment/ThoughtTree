@@ -18,5 +18,5 @@ public sealed class VisibilityReport
     public Task Left() => this.hidden();
 
     [JSInvokable]
-    public Task Returned(bool keyboardCameBack) => this.returned(keyboardCameBack ? KeyboardReturn.Usable : KeyboardReturn.Closed);
+    public Task Returned(bool keyboardUsable) => this.returned(keyboardUsable ? KeyboardReturn.Usable : KeyboardReturn.Closed);
 }

@@ -29,7 +29,7 @@ function lookAtTheKeyboard() {
     document.documentElement.toggleAttribute(keyboardAttribute, keyboardUp);
 }
 
-async function keyboardCameBack() {
+async function keyboardUsable() {
     const field = typedInWhenHidden;
     typedInWhenHidden = null;
     if (field === null || !field.isConnected) {
@@ -46,8 +46,8 @@ async function onVisibilityChange() {
         typedInWhenHidden = keyboardUp ? typedIn : null;
         await receiver?.invokeMethodAsync(leftMethod);
     } else {
-        const cameBack = await keyboardCameBack();
-        await receiver?.invokeMethodAsync(returnedMethod, cameBack);
+        const usable = await keyboardUsable();
+        await receiver?.invokeMethodAsync(returnedMethod, usable);
     }
 }
 
