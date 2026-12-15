@@ -1,4 +1,4 @@
-using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client;
 

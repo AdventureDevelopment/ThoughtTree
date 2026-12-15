@@ -37,7 +37,7 @@ public sealed class LeavingThePageSpecs
             .x(() => device.Capture().Type("Call Anna").LeavePage());
 
         "When the user returns and the on-screen keyboard stays closed"
-            .x(() => device.ReturnToPage(ThoughtTree.Client.App.Focus.KeyboardReturn.Closed));
+            .x(() => device.ReturnToPage(KeyboardReturn.Closed));
 
         "Then the sheet is closed and 'Call Anna' is inside the inbox"
             .x(() =>
