@@ -68,6 +68,8 @@ internal static class OutlinePageScripts
 
     public static string ReaderTakesTouchOn { get; } = Call(nameof(ReaderTakesTouchOn));
 
+    public static string ShowPageAs { get; } = Call(nameof(ShowPageAs));
+
     public static string ReadNoteStructure { get; } = Call(nameof(ReadNoteStructure));
 
     public static string RecordPolicyViolations { get; } = Call(nameof(RecordPolicyViolations));

@@ -13,6 +13,8 @@ public sealed class Phone
 
     private const int OnScreenKeyboardHeight = 320;
 
+    private static readonly TimeSpan PastTheKeyboardSettleTime = TimeSpan.FromMilliseconds(400);
+
     private static readonly string[] ClipboardPermissions = ["clipboard-read", "clipboard-write"];
 
     private readonly BrowserFixture browser;
@@ -164,7 +166,25 @@ public sealed class Phone
     {
         var viewport = this.page.ViewportSize!;
         await this.page.SetViewportSizeAsync(viewport.Width, viewport.Height - OnScreenKeyboardHeight);
-        await this.core.LookUntilAsync(async () => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardShown), true);
+        await this.core.LookUntilAsync(this.ShowsTheOnScreenKeyboardAsync, true);
+    }
+
+    public async Task SwitchToAnotherAppAsync()
+    {
+        await this.page.EvaluateAsync(OutlinePageScripts.ShowPageAs, new { hidden = true });
+        if (await this.ShowsTheOnScreenKeyboardAsync())
+        {
+            var viewport = this.page.ViewportSize!;
+            await this.page.SetViewportSizeAsync(viewport.Width, viewport.Height + OnScreenKeyboardHeight);
+        }
+
+        await this.core.WaitForNextFrameAsync();
+    }
+
+    public async Task SwitchBackToTheAppAsync()
+    {
+        await this.core.WhileThePageClockStandsAsync(PastTheKeyboardSettleTime, async () => await this.page.EvaluateAsync(OutlinePageScripts.ShowPageAs, new { hidden = false }));
+        await this.core.WaitForNextFrameAsync();
     }
 
     public async Task ShouldShowAsync(string expected) =>
@@ -265,9 +285,11 @@ public sealed class Phone
     {
         this.errors.StopRecording();
         await this.Drag.LetGoOfTheTouchscreenAsync();
-        await this.browser.GiveBackAsync(this.page, this.Drag.HasReplacedThePageClock ? PageCondition.OnThePageClock : this.errors.Condition);
+        await this.browser.GiveBackAsync(this.page, this.core.HasReplacedThePageClock ? PageCondition.OnThePageClock : this.errors.Condition);
         this.errors.ShouldBeNone();
     }
+
+    private async Task<bool> ShowsTheOnScreenKeyboardAsync() => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardShown);
 
     private async Task StartAgainWithAsync(string? tree)
     {

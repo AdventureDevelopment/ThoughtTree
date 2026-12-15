@@ -14,10 +14,14 @@ function rememberFullHeight(view) {
   }
 }
 
+let keptUp = false;
+let upWhenHidden = false;
+
 function place(view) {
   const full = fullHeights.get(orientation()) ?? viewportHeight();
   const shown = view.hasFocus && full - viewportHeight() > keyboardThreshold;
   document.documentElement.toggleAttribute(keyboardAttribute, shown);
+  if (view.hasFocus && !document.hidden) { keptUp = shown; }
 }
 
 let watched = null;
@@ -27,6 +31,15 @@ function onResize() {
 }
 
 (viewport ?? window).addEventListener("resize", onResize);
+document.addEventListener("visibilitychange", () => { if (document.hidden) { upWhenHidden = keptUp; } });
+
+export async function keyboardCameBack(view) {
+  if (!upWhenHidden) { return true; }
+  view.focus();
+  await new Promise((resolve) => setTimeout(resolve, settleTime));
+  place(view);
+  return document.documentElement.hasAttribute(keyboardAttribute);
+}
 
 export function watchKeyboard(host, view) {
   watched = view;

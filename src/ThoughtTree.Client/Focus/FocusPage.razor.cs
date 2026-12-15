@@ -47,6 +47,9 @@ public sealed partial class FocusPage : IAsyncDisposable
     [Inject]
     private INoteEditorView Editor { get; set; } = default!;
 
+    [Inject]
+    private IPageVisibility Visibility { get; set; } = default!;
+
     private bool HasNote => !this.View.Note.IsEmpty();
 
     private string WritingNoteMark => this.View.Writing switch
@@ -66,6 +69,7 @@ public sealed partial class FocusPage : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         this.Formatting.StopWriting();
+        await this.Visibility.UnwatchAsync();
         await this.Editor.UnmountAsync();
     }
 
@@ -79,6 +83,11 @@ public sealed partial class FocusPage : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            await this.Visibility.WatchAsync(this.OnPageVisibilityChanged);
+        }
+
         await this.Editor.ShowAsync(new NoteEditorPlace(this.noteInput, this.noteReader, this.View.Key, this.EditorTexts), () => this.View.Note);
         switch (this.KeyboardHolder())
         {
@@ -145,6 +154,23 @@ public sealed partial class FocusPage : IAsyncDisposable
     private Task OnPageKey(KeyboardEventArgs pressed) => OnEscape(pressed, this.OnBack.InvokeAsync);
 
     private Task OnSheetKey(KeyboardEventArgs pressed) => OnEscape(pressed, this.KeepAsOneNote);
+
+    private Task OnPageVisibilityChanged(PageVisibility visibility) => visibility switch
+    {
+        PageVisibility.Hidden => this.InvokeAsync(() => this.Act(this.Screen.LeavePage)),
+        PageVisibility.Visible => this.InvokeAsync(this.ReturnToPage),
+    };
+
+    private async Task ReturnToPage()
+    {
+        var wroteTheNote = this.WritesTheNote;
+        var keyboard = await this.Editor.ReopenKeyboardAsync();
+        await this.Act(() => this.Screen.ReturnToPage(keyboard));
+        if (wroteTheNote && !this.WritesTheNote)
+        {
+            await this.Keyboard.MoveWithoutRingAsync(this.backButton);
+        }
+    }
 
     private async Task CancelTitle()
     {
