@@ -755,7 +755,7 @@ button {
     anchor-name: --note-toolbar;
     box-sizing: border-box;
     inline-size: 100%;
-    max-inline-size: calc(var(--reading-width) + var(--title-start) + var(--space));
+    max-inline-size: var(--column-width);
     padding-block-end: env(safe-area-inset-bottom);
     border-block-start: var(--divider-width) solid var(--divider);
     background: var(--surface);
@@ -870,6 +870,40 @@ button {
     --indent: var(--indent-step);
     --indent-of-odd-level: var(--indent-step);
     --indent-of-even-level: var(--indent-step);
+}
+
+@media (min-width: 48rem) {
+    .focus-page {
+        display: flex;
+        flex-direction: column;
+        background: var(--surface);
+    }
+
+    .focus-content,
+    .focus-page > .branch {
+        box-sizing: border-box;
+        inline-size: 100%;
+        max-inline-size: var(--column-width);
+        margin-inline: auto;
+        border-inline: var(--divider-width) solid var(--divider-strong);
+        background: var(--surface-content);
+    }
+
+    .focus-page > .branch {
+        flex-grow: 1;
+    }
+
+    .note-toolbar-place {
+        margin-inline: auto;
+    }
+
+    .note-toolbar {
+        border-inline: var(--divider-width) solid var(--divider-strong);
+    }
+
+    :root:not([data-on-screen-keyboard]):has(.focus-page) .capture-button {
+        inset-inline-end: calc((100% - var(--column-width)) / 2 + var(--space));
+    }
 }
 
 .sheet-backdrop {

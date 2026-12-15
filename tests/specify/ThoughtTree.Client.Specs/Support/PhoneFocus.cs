@@ -137,6 +137,43 @@ public sealed class PhoneFocus
         placement.ToolbarCentre.ShouldBe(placement.ColumnCentre, PageCore.WholePixel);
     }
 
+    public async Task ShouldSitCentredInABorderedColumnAsync()
+    {
+        var column = await this.FocusColumnAsync();
+        column.Content.Left.ShouldBeGreaterThan(column.Page.Left + column.DividerWidth);
+        (column.Content.Left - column.Page.Left).ShouldBe(column.Page.Right - column.Content.Right, PageCore.WholePixel);
+        column.Branch.Left.ShouldBe(column.Content.Left, PageCore.WholePixel);
+        column.Branch.Right.ShouldBe(column.Content.Right, PageCore.WholePixel);
+        column.ShouldDrawTheColumnBordersOf(column.Content);
+        column.ShouldDrawTheColumnBordersOf(column.Branch);
+    }
+
+    public async Task ShouldShowTheNoteToolbarInTheColumnAsync()
+    {
+        var column = await this.FocusColumnAsync();
+        var toolbar = column.Toolbar.ShouldNotBeNull();
+        toolbar.Left.ShouldBe(column.Content.Left, PageCore.WholePixel);
+        toolbar.Right.ShouldBe(column.Content.Right, PageCore.WholePixel);
+        column.ShouldDrawTheColumnBordersOf(toolbar);
+    }
+
+    public async Task ShouldShowTheCaptureButtonInTheColumnsCornerAsync()
+    {
+        var column = await this.FocusColumnAsync();
+        var capture = column.Capture.ShouldNotBeNull();
+        var gapAtTheEnd = column.Content.Right - capture.Right;
+        gapAtTheEnd.ShouldBeInRange(-PageCore.SubPixel, capture.Right - capture.Left);
+    }
+
+    public async Task ShouldFillTheScreenWithoutColumnBordersAsync()
+    {
+        var column = await this.FocusColumnAsync();
+        column.Content.Left.ShouldBe(column.Page.Left, PageCore.WholePixel);
+        column.Branch.Right.ShouldBe(column.Page.Right, PageCore.WholePixel);
+        column.Content.BorderWidths.ShouldAllBe(width => width == 0);
+        column.Branch.BorderWidths.ShouldAllBe(width => width == 0);
+    }
+
     public async Task ShouldReadTheNoteAsAsync(params string[] structure) =>
         (await this.core.Page.EvaluateAsync<string[]>(OutlinePageScripts.ReadNoteStructure, new { reader = TestIds.NoteReader })).ShouldBe(structure);
 
@@ -211,6 +248,45 @@ public sealed class PhoneFocus
 
     private ILocator ItemMenuEntry(string textKey) =>
         this.core.Page.GetByTestId(TestIds.ItemMenu).GetByRole(AriaRole.Menuitem, new() { Name = Texts.In(this.core.Language, textKey), Exact = true });
+
+    private async Task<FocusColumn> FocusColumnAsync() =>
+        await this.core.Page.EvaluateAsync<FocusColumn>(
+            OutlinePageScripts.FocusColumn,
+            new { page = TestIds.FocusPage, content = TestIds.FocusContent, branch = TestIds.Branch, toolbar = TestIds.NoteToolbar, capture = TestIds.CaptureButton });
+
+    private sealed record FocusColumn
+    {
+        public Sides Page { get; init; } = new();
+
+        public Sides Content { get; init; } = new();
+
+        public Sides Branch { get; init; } = new();
+
+        public Sides? Toolbar { get; init; }
+
+        public Sides? Capture { get; init; }
+
+        public double DividerWidth { get; init; }
+
+        public string DividerColour { get; init; } = string.Empty;
+
+        public void ShouldDrawTheColumnBordersOf(Sides part)
+        {
+            part.BorderWidths.ShouldAllBe(width => Math.Abs(width - this.DividerWidth) < PageCore.SubPixel);
+            part.BorderColours.ShouldAllBe(colour => colour == this.DividerColour);
+        }
+    }
+
+    private sealed record Sides
+    {
+        public double Left { get; init; }
+
+        public double Right { get; init; }
+
+        public double[] BorderWidths { get; init; } = [];
+
+        public string[] BorderColours { get; init; } = [];
+    }
 
     private sealed record ToolbarPlacement
     {

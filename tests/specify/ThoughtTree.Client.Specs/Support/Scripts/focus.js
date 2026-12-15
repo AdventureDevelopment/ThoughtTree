@@ -35,6 +35,31 @@ function toolbarPlacement({ toolbar, column }) {
     };
 }
 
+function focusColumn({ page, content, branch, toolbar, capture }) {
+    const sidesOf = element => {
+        if (element === null) {
+            return null;
+        }
+        const box = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return {
+            left: box.left,
+            right: box.right,
+            borderWidths: [parseFloat(style.borderInlineStartWidth), parseFloat(style.borderInlineEndWidth)],
+            borderColours: [style.borderInlineStartColor, style.borderInlineEndColor],
+        };
+    };
+    return {
+        page: sidesOf(testElement(page)),
+        content: sidesOf(testElement(content)),
+        branch: sidesOf(testElement(branch)),
+        toolbar: sidesOf(testElement(toolbar)),
+        capture: sidesOf(testElement(capture)),
+        dividerWidth: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--divider-width')),
+        dividerColour: colourOf('var(--divider-strong)'),
+    };
+}
+
 function buttonsUnderCaptureButton({ capture, toolbar }) {
     const button = testElement(capture).getBoundingClientRect();
     const overlaps = rect => rect.left < button.right && button.left < rect.right && rect.top < button.bottom && button.top < rect.bottom;
