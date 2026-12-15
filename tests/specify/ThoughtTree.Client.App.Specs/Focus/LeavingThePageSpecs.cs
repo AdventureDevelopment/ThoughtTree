@@ -20,10 +20,10 @@ public sealed class LeavingThePageSpecs
         "When the page goes to the background"
             .x(() => device.LeavePage());
 
-        "Then the note 'First thoughts' is saved and is still being written"
+        "Then the saved note reads 'First thoughts' and is still being written"
             .x(() =>
             {
-                device.SavedNoteOf("Ideas").ShouldBe("First thoughts");
+                device.SavedNoteLineOf("Ideas").ShouldBe("First thoughts");
                 device.Writing.ShouldBe(Writing.Note);
             });
     }
@@ -42,8 +42,46 @@ public sealed class LeavingThePageSpecs
         "Then the saved note ends with its text, and the note being written keeps the empty line"
             .x(() =>
             {
-                device.SavedNoteOf("Ideas").ShouldBe("We keep what we connect.");
+                device.SavedNoteLineOf("Ideas").ShouldBe("We keep what we connect.");
                 device.Note.ShouldBe("We keep what we connect.\n");
+            });
+    }
+
+    [Scenario]
+    public void D_202_Leaving_the_page_while_writing_the_title_in_Focus_saves_it_and_writing_goes_on()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Ideas' with 'Ideas and plans' typed as its title"
+            .x(() => device.Write("Ideas").Focus("Ideas").StartWritingTitle().WriteTitle("Ideas and plans"));
+
+        "When the page goes to the background"
+            .x(() => device.LeavePage());
+
+        "Then the outline names the item 'Ideas and plans' and the title is still being written"
+            .x(() =>
+            {
+                device.Outline.ShouldBe("- Ideas and plans");
+                device.Writing.ShouldBe(Writing.Title);
+            });
+    }
+
+    [Scenario]
+    public void D_202_Leaving_the_page_while_the_paste_question_is_open_saves_the_pasted_text_as_it_is()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Ideas' with text with headings pasted after the note 'Notes: ' and the question open"
+            .x(() => device.Write("Ideas").Focus("Ideas").TypeInNote("Notes: ").PasteInNote(PastedTexts.WithHeadings));
+
+        "When the page goes to the background"
+            .x(() => device.LeavePage());
+
+        "Then the saved note starts with the pasted text as typed, more lines following, and the question is still open"
+            .x(() =>
+            {
+                device.SavedNoteLineOf("Ideas").ShouldBe("Notes: Why it matters. …");
+                device.PasteQuestion.ShouldBe(PasteQuestion.Asked);
             });
     }
 }

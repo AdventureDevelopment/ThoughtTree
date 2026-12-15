@@ -35,11 +35,15 @@ internal abstract record EditedLine
 
     public abstract ItemId? Save(TreeInMemory tree);
 
+    public abstract EditedLine Stored(TreeInMemory tree);
+
     public abstract EditedLine MovedTo(Place place, TreeInMemory tree);
 
     public abstract void UndoMoves(TreeInMemory tree);
 
     protected EditedLine WithOneMoreMove() => this with { Moves = this.Moves + 1 };
+
+    protected EditedLine KeepingMovesIn(EditedLine next) => next with { Moves = this.Moves };
 }
 
 internal sealed record NewLine : EditedLine
@@ -73,6 +77,9 @@ internal sealed record NewLine : EditedLine
 
         return this.CreatedItem;
     }
+
+    public override EditedLine Stored(TreeInMemory tree) =>
+        this.Save(tree) is { } created ? this.KeepingMovesIn(new ExistingLine(created, this.Draft)) : this;
 
     public override EditedLine MovedTo(Place place, TreeInMemory tree) => (this with { Place = place }).WithOneMoreMove();
 
@@ -111,6 +118,12 @@ internal sealed record ExistingLine : EditedLine
         }
 
         return this.Item;
+    }
+
+    public override EditedLine Stored(TreeInMemory tree)
+    {
+        _ = this.Save(tree);
+        return this with { Original = this.Draft };
     }
 
     public override EditedLine MovedTo(Place place, TreeInMemory tree)
