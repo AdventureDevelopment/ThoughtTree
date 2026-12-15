@@ -164,7 +164,7 @@ public sealed class ReadingTheNoteSpecs
     }
 
     [Scenario]
-    public void Decision_2_A_backslash_keeps_a_marker_as_typed_text()
+    public void D_70_A_backslash_keeps_a_marker_as_typed_text()
     {
         var device = new Device();
 

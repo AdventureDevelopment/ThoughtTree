@@ -229,7 +229,7 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_152_Decision_8_On_a_phone_the_toolbar_shows_its_second_row_on_demand()
+    public void D_152_On_a_phone_the_toolbar_shows_its_second_row_on_demand()
     {
         Phone phone = default!;
 
@@ -299,7 +299,7 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void Decision_8_On_a_tablet_the_toolbar_shows_one_row_aligned_and_centred_with_the_note_column()
+    public void D_152_On_a_tablet_the_toolbar_shows_one_row_aligned_and_centred_with_the_note_column()
     {
         Phone tablet = default!;
 

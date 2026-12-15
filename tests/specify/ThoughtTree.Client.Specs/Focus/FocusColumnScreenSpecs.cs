@@ -34,7 +34,7 @@ public sealed class FocusColumnScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_202_Decision_8_On_a_wide_tablet_the_note_toolbar_above_the_keyboard_is_as_wide_as_the_column()
+    public void D_202_On_a_wide_tablet_the_note_toolbar_above_the_keyboard_is_as_wide_as_the_column()
     {
         Phone tablet = default!;
 
