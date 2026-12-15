@@ -75,9 +75,11 @@ internal static class MarkerInsertion
     private static EditorChange Link(string text, TextRange selection)
     {
         var words = text[selection.From..selection.To];
-        var linked = text[..selection.From] + "[" + words + "](" + LinkAddress + ")" + text[selection.To..];
-        var addressStart = selection.From + words.Length + 3;
-        var after = words.Length == 0 ? TextRange.Between(selection.From + 1, selection.From + 1) : TextRange.Between(addressStart, addressStart + LinkAddress.Length);
+        var (description, address) = LinkTarget.IsWebAddress(words) ? ("", words) : (words, LinkAddress);
+        var linked = text[..selection.From] + "[" + description + "](" + address + ")" + text[selection.To..];
+        var descriptionStart = selection.From + 1;
+        var addressStart = descriptionStart + description.Length + 2;
+        var after = description.Length == 0 ? TextRange.Between(descriptionStart, descriptionStart) : TextRange.Between(addressStart, addressStart + address.Length);
         return EditorChange.Of(text, TextChange.Between(text, linked), after);
     }
 

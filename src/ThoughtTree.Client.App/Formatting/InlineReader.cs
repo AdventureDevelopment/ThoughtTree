@@ -245,11 +245,11 @@ internal sealed class InlineReader
         this.position = end;
     }
 
-    private void AddLink(IReadOnlyList<InlineText> inside, string address, int start, int closeAt, int end)
+    private void AddLink(List<InlineText> inside, string address, int start, int closeAt, int end)
     {
         if (LinkTarget.Parse(address) is { } target)
         {
-            this.runs.Add(InlineRun.Finished(InlineText.Link(inside, target)));
+            this.runs.Add(InlineRun.Finished(InlineText.Link(inside.Count == 0 ? [InlineText.Plain(address)] : inside, target)));
             this.spans.Add(new FormatSpan(InlineElement.Link, this.offset + start, this.offset + end, 1, end - closeAt));
             for (var index = 0; index < this.brackets.Count; index++)
             {

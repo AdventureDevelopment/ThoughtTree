@@ -74,6 +74,43 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_152_Ctrl_K_on_a_selected_address_makes_a_link_whose_address_stays_visible_off_the_cursor_line()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with Focus on 'Ideas' and 'https://example.org' typed in its note"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
+                await phone.TypeAsync("https://example.org");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user selects the address and presses Ctrl+K"
+            .x(async () =>
+            {
+                await phone.Focus.SelectBackAsync("https://example.org".Length);
+                await phone.PressAsync("Control+k");
+            });
+
+        "Then the address is the link's address"
+            .x(async () => await phone.Focus.ShouldWriteTheNoteAsync("[](https://example.org)"));
+
+        "When the user goes to the line's end, presses Enter and types 'Next'"
+            .x(async () =>
+            {
+                await phone.PressAsync("End");
+                await phone.PressAsync("Enter");
+                await phone.TypeAsync("Next");
+            });
+
+        "Then the link line still shows its address"
+            .x(async () => await phone.Focus.ShouldShowTheWrittenLinesAsync("https://example.org", "Next"));
+    }
+
+    [Scenario]
     public void D_152_Ctrl_close_bracket_and_Ctrl_open_bracket_indent_and_outdent_a_list_line()
     {
         Phone phone = default!;

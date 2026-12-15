@@ -104,6 +104,21 @@ public sealed class ReadingTheNoteSpecs
     }
 
     [Scenario]
+    public void D_74_A_web_link_without_text_reads_as_its_address()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Ideas'"
+            .x(() => device.Write("Ideas").Focus("Ideas"));
+
+        "When the note links no text to a web page"
+            .x(() => device.TypeInNote("See [](https://example.org/talk)."));
+
+        "Then the link reads as its address"
+            .x(() => device.FormattedNote.ShouldBe("<p>See <a href=\"https://example.org/talk\" new-tab>https://example.org/talk</a>.</p>"));
+    }
+
+    [Scenario]
     public void D_74_A_link_to_another_item_opens_its_Focus_in_the_same_tab()
     {
         var device = new Device();

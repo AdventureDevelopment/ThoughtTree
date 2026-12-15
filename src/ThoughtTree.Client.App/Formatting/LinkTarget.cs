@@ -23,10 +23,15 @@ public abstract record LinkTarget
             return new ItemLink(new NodeKey(key));
         }
 
-        return Uri.TryCreate(address, UriKind.Absolute, out var web) && WebSchemes.Contains(web.Scheme, StringComparer.Ordinal) && web.OriginalString == address
-            ? new WebLink(web)
-            : null;
+        return WebAddress(address) is { } web ? new WebLink(web) : null;
     }
+
+    internal static bool IsWebAddress(string text) => WebAddress(text) is not null;
+
+    private static Uri? WebAddress(string address) =>
+        Uri.TryCreate(address, UriKind.Absolute, out var web) && WebSchemes.Contains(web.Scheme, StringComparer.Ordinal) && web.OriginalString == address
+            ? web
+            : null;
 
     private sealed record WebLink(Uri Address) : LinkTarget
     {

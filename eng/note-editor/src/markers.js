@@ -38,6 +38,8 @@ function activeLines(state) {
   return lines;
 }
 
+const hasText = (state, link) => state.doc.sliceString(link.from, link.from + 2) !== "[]";
+
 function pictureAddress(state, node) {
   const url = node.node.getChild("URL");
   return url ? state.doc.sliceString(url.from, url.to) : "";
@@ -68,7 +70,8 @@ function markerDecorations(view, pictureLabel) {
           }
           return false;
         }
-        const isLinkUrl = name === "URL" && node.node.parent?.name === "Link";
+        const link = node.node.parent;
+        const isLinkUrl = name === "URL" && link?.name === "Link" && hasText(state, link);
         if (name === "HeaderMark") {
           const end = state.doc.sliceString(node.to, node.to + 1) === " " ? node.to + 1 : node.to;
           found.push([node.from, end, onActiveLine(node.from) ? faint : hidden]);

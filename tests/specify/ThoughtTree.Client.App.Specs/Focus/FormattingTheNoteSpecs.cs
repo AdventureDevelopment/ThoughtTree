@@ -244,6 +244,36 @@ public sealed class FormattingTheNoteSpecs
     }
 
     [Scenario]
+    public void D_152_A_web_link_on_a_selected_web_address_puts_the_address_in_the_link_and_the_cursor_in_its_empty_text()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Ideas' with the note 'See https://example.org today.' and the address selected"
+            .x(() => device.Write("Ideas").Focus("Ideas").WriteNoteWithSelection("See «https://example.org» today."));
+
+        "When the user taps the web link"
+            .x(async () => await device.TapFormatAsync(FormattingCommand.WebLink));
+
+        "Then the address is the link's address and the cursor stands in the link's empty text"
+            .x(() => device.NoteWithSelection.ShouldBe("See [‸](https://example.org) today."));
+    }
+
+    [Scenario]
+    public void D_152_A_web_link_on_a_selected_mail_address_link_puts_it_in_the_link()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Ideas' with the note 'Write to mailto:team@example.org' and the mail link selected"
+            .x(() => device.Write("Ideas").Focus("Ideas").WriteNoteWithSelection("Write to «mailto:team@example.org»"));
+
+        "When the user taps the web link"
+            .x(async () => await device.TapFormatAsync(FormattingCommand.WebLink));
+
+        "Then the mail link is the link's address and the cursor stands in the link's empty text"
+            .x(() => device.NoteWithSelection.ShouldBe("Write to [‸](mailto:team@example.org)"));
+    }
+
+    [Scenario]
     public void D_152_A_divider_goes_on_its_own_line_below_the_cursor_line()
     {
         var device = new Device();
