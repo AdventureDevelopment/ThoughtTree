@@ -38,7 +38,7 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
         "When the user chooses Focus and types 'First thoughts'"
             .x(async () =>
             {
-                await phone.Focus.ChooseInItemMenuAsync(OutlineTexts.Focus);
+                await phone.Focus.ChooseFocusInItemMenuAsync();
                 await phone.TypeAsync("First thoughts");
             });
 

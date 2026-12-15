@@ -26,13 +26,18 @@ public sealed class PhoneFocus
 
     public async Task ChooseInItemMenuAsync(string textKey) => await this.core.TapThenWaitForNextFrameAsync(this.ItemMenuEntry(textKey));
 
+    public async Task ChooseFocusInItemMenuAsync()
+    {
+        await this.ChooseInItemMenuAsync(OutlineTexts.Focus);
+        await Assertions.Expect(this.NoteContent()).ToBeFocusedAsync();
+    }
+
     public async Task FocusOnAsync(string title)
     {
         await this.core.SelectAsync(title);
         await this.TapItemMenuAsync();
-        await this.ChooseInItemMenuAsync(OutlineTexts.Focus);
+        await this.ChooseFocusInItemMenuAsync();
         await this.ShouldShowFocusOnAsync(title);
-        await Assertions.Expect(this.NoteContent()).ToBeFocusedAsync();
     }
 
     public async Task TapFocusTitleAsync() => await this.core.TapThenWaitForNextFrameAsync(this.core.Page.GetByTestId(TestIds.FocusTitle));
