@@ -1,0 +1,506 @@
+[
+  {
+    "engine": "chromium",
+    "width": 360,
+    "scheme": "light",
+    "sample": "plain",
+    "drawn": {
+      "drawnRows": 5,
+      "cells": 12,
+      "textLines": 0,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 1, last drawing 0.3 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 0,
+      "cells": 0,
+      "textLines": 5,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 5, column 14",
+      "drawing": "Tables drawn: 0, last drawing 0.0 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 360,
+    "scheme": "light",
+    "sample": "formatted",
+    "drawn": {
+      "drawnRows": 5,
+      "cells": 12,
+      "textLines": 0,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 1, last drawing 0.2 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 0,
+      "cells": 0,
+      "textLines": 5,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 5, column 27",
+      "drawing": "Tables drawn: 0, last drawing 0.0 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 360,
+    "scheme": "light",
+    "sample": "wide",
+    "drawn": {
+      "drawnRows": 5,
+      "cells": 28,
+      "textLines": 0,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 1, last drawing 0.4 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 0,
+      "cells": 0,
+      "textLines": 5,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 3, column 40",
+      "drawing": "Tables drawn: 0, last drawing 0.0 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 360,
+    "scheme": "light",
+    "sample": "rtl",
+    "drawn": {
+      "drawnRows": 8,
+      "cells": 15,
+      "textLines": 0,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 2, last drawing 0.6 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 4,
+      "cells": 6,
+      "textLines": 4,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 5, column 17",
+      "drawing": "Tables drawn: 1, last drawing 0.2 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 360,
+    "scheme": "light",
+    "sample": "malformed",
+    "drawn": {
+      "drawnRows": 10,
+      "cells": 14,
+      "textLines": 0,
+      "pipesVisible": true,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 3, last drawing 0.2 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 6,
+      "cells": 8,
+      "textLines": 4,
+      "pipesVisible": true,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 19, column 11",
+      "drawing": "Tables drawn: 2, last drawing 0.1 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 360,
+    "scheme": "light",
+    "sample": "long",
+    "drawn": {
+      "drawnRows": 23,
+      "cells": 76,
+      "textLines": 0,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 4, last drawing 0.4 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 16,
+      "cells": 52,
+      "textLines": 7,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 7, column 5",
+      "drawing": "Tables drawn: 3, last drawing 0.4 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 360,
+    "scheme": "dark",
+    "sample": "plain",
+    "drawn": {
+      "drawnRows": 5,
+      "cells": 12,
+      "textLines": 0,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 1, last drawing 0.2 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 0,
+      "cells": 0,
+      "textLines": 5,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 5, column 14",
+      "drawing": "Tables drawn: 0, last drawing 0.0 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 360,
+    "scheme": "dark",
+    "sample": "formatted",
+    "drawn": {
+      "drawnRows": 5,
+      "cells": 12,
+      "textLines": 0,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 1, last drawing 0.2 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 0,
+      "cells": 0,
+      "textLines": 5,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 5, column 27",
+      "drawing": "Tables drawn: 0, last drawing 0.1 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 360,
+    "scheme": "dark",
+    "sample": "wide",
+    "drawn": {
+      "drawnRows": 5,
+      "cells": 28,
+      "textLines": 0,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 1, last drawing 0.2 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 0,
+      "cells": 0,
+      "textLines": 5,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 3, column 40",
+      "drawing": "Tables drawn: 0, last drawing 0.1 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 360,
+    "scheme": "dark",
+    "sample": "rtl",
+    "drawn": {
+      "drawnRows": 8,
+      "cells": 15,
+      "textLines": 0,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 2, last drawing 0.3 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 4,
+      "cells": 6,
+      "textLines": 4,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 5, column 17",
+      "drawing": "Tables drawn: 1, last drawing 0.2 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 360,
+    "scheme": "dark",
+    "sample": "malformed",
+    "drawn": {
+      "drawnRows": 10,
+      "cells": 14,
+      "textLines": 0,
+      "pipesVisible": true,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 3, last drawing 0.3 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 6,
+      "cells": 8,
+      "textLines": 4,
+      "pipesVisible": true,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 19, column 11",
+      "drawing": "Tables drawn: 2, last drawing 0.2 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 360,
+    "scheme": "dark",
+    "sample": "long",
+    "drawn": {
+      "drawnRows": 23,
+      "cells": 76,
+      "textLines": 0,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 4, last drawing 0.4 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 16,
+      "cells": 52,
+      "textLines": 7,
+      "pipesVisible": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "caret": "Caret: line 7, column 5",
+      "drawing": "Tables drawn: 3, last drawing 0.4 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 800,
+    "scheme": "light",
+    "sample": "plain",
+    "drawn": {
+      "drawnRows": 5,
+      "cells": 12,
+      "textLines": 0,
+      "pipesVisible": false,
+      "scrollWidth": 800,
+      "clientWidth": 800,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 1, last drawing 0.3 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 0,
+      "cells": 0,
+      "textLines": 5,
+      "pipesVisible": false,
+      "scrollWidth": 800,
+      "clientWidth": 800,
+      "caret": "Caret: line 5, column 14",
+      "drawing": "Tables drawn: 0, last drawing 0.0 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 800,
+    "scheme": "light",
+    "sample": "formatted",
+    "drawn": {
+      "drawnRows": 5,
+      "cells": 12,
+      "textLines": 0,
+      "pipesVisible": false,
+      "scrollWidth": 800,
+      "clientWidth": 800,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 1, last drawing 0.1 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 0,
+      "cells": 0,
+      "textLines": 5,
+      "pipesVisible": false,
+      "scrollWidth": 800,
+      "clientWidth": 800,
+      "caret": "Caret: line 5, column 29",
+      "drawing": "Tables drawn: 0, last drawing 0.0 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 800,
+    "scheme": "light",
+    "sample": "wide",
+    "drawn": {
+      "drawnRows": 5,
+      "cells": 28,
+      "textLines": 0,
+      "pipesVisible": false,
+      "scrollWidth": 800,
+      "clientWidth": 800,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 1, last drawing 0.3 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 0,
+      "cells": 0,
+      "textLines": 5,
+      "pipesVisible": false,
+      "scrollWidth": 800,
+      "clientWidth": 800,
+      "caret": "Caret: line 3, column 40",
+      "drawing": "Tables drawn: 0, last drawing 0.1 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 800,
+    "scheme": "light",
+    "sample": "rtl",
+    "drawn": {
+      "drawnRows": 8,
+      "cells": 15,
+      "textLines": 0,
+      "pipesVisible": false,
+      "scrollWidth": 800,
+      "clientWidth": 800,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 2, last drawing 0.4 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 4,
+      "cells": 6,
+      "textLines": 4,
+      "pipesVisible": false,
+      "scrollWidth": 800,
+      "clientWidth": 800,
+      "caret": "Caret: line 5, column 17",
+      "drawing": "Tables drawn: 1, last drawing 0.1 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 800,
+    "scheme": "light",
+    "sample": "malformed",
+    "drawn": {
+      "drawnRows": 10,
+      "cells": 14,
+      "textLines": 0,
+      "pipesVisible": true,
+      "scrollWidth": 800,
+      "clientWidth": 800,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 3, last drawing 0.2 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 6,
+      "cells": 8,
+      "textLines": 4,
+      "pipesVisible": true,
+      "scrollWidth": 800,
+      "clientWidth": 800,
+      "caret": "Caret: line 19, column 11",
+      "drawing": "Tables drawn: 2, last drawing 0.2 ms",
+      "violations": 0
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 800,
+    "scheme": "light",
+    "sample": "long",
+    "drawn": {
+      "drawnRows": 32,
+      "cells": 108,
+      "textLines": 0,
+      "pipesVisible": false,
+      "scrollWidth": 800,
+      "clientWidth": 800,
+      "caret": "Caret: line 1, column 1 (not writing)",
+      "drawing": "Tables drawn: 5, last drawing 1.4 ms",
+      "violations": 0
+    },
+    "tapped": {
+      "drawnRows": 25,
+      "cells": 84,
+      "textLines": 7,
+      "pipesVisible": false,
+      "scrollWidth": 800,
+      "clientWidth": 800,
+      "caret": "Caret: line 7, column 6",
+      "drawing": "Tables drawn: 4, last drawing 0.4 ms",
+      "violations": 0
+    }
+  }
+]
