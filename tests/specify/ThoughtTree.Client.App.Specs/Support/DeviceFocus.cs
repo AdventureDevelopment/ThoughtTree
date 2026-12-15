@@ -25,6 +25,8 @@ public sealed partial class Device
     public string? NoteShownUnder(string title) =>
         AllNodes(this.screen.Focus?.Branch ?? this.screen.Nodes).SingleOrDefault(node => node.Title.Text == title)?.Note.Text;
 
+    public string? SavedNoteOf(string title) => AllNodes(this.screen.Nodes).SingleOrDefault(node => node.Title.Text == title)?.Note.Text;
+
     public PasteQuestion? PasteQuestion => this.screen.Focus?.Paste;
 
     public int? HeadingsInPaste => this.screen.Focus?.HeadingsInPaste.Value;
@@ -94,4 +96,8 @@ public sealed partial class Device
     public Device WriteTitle(string title) => this.Do(() => this.screen.WriteTitle(new TitleText(title)));
 
     public Device CancelTitle() => this.Do(this.screen.CancelTitle);
+
+    public Device LeavePage() => this.Do(this.screen.LeavePage);
+
+    public Device ReturnToPage(KeyboardReturn keyboard) => this.Do(() => this.screen.ReturnToPage(keyboard));
 }
