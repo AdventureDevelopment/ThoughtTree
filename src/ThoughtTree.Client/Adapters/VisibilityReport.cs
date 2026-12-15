@@ -1,13 +1,22 @@
 using Microsoft.JSInterop;
+using ThoughtTree.Client.App.Focus;
 
 namespace ThoughtTree.Client.Adapters;
 
 public sealed class VisibilityReport
 {
-    private readonly Func<PageVisibility, Task> changed;
+    private readonly Func<Task> left;
+    private readonly Func<KeyboardReturn, Task> returned;
 
-    public VisibilityReport(Func<PageVisibility, Task> changed) => this.changed = changed;
+    public VisibilityReport(Func<Task> left, Func<KeyboardReturn, Task> returned)
+    {
+        this.left = left;
+        this.returned = returned;
+    }
 
     [JSInvokable]
-    public Task Changed(bool hidden) => this.changed(hidden ? PageVisibility.Hidden : PageVisibility.Visible);
+    public Task Left() => this.left();
+
+    [JSInvokable]
+    public Task Returned(bool keyboardCameBack) => this.returned(keyboardCameBack ? KeyboardReturn.Usable : KeyboardReturn.Closed);
 }

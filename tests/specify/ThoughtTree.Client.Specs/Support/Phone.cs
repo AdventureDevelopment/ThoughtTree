@@ -21,6 +21,7 @@ public sealed class Phone
     private readonly PageCore core;
     private readonly IPage page;
     private readonly PageErrors errors;
+    private bool keyboardOpen;
 
     private Phone(BrowserFixture browser, IPage page, CultureInfo language)
     {
@@ -166,16 +167,18 @@ public sealed class Phone
     {
         var viewport = this.page.ViewportSize!;
         await this.page.SetViewportSizeAsync(viewport.Width, viewport.Height - OnScreenKeyboardHeight);
-        await this.core.LookUntilAsync(this.ShowsTheOnScreenKeyboardAsync, true);
+        this.keyboardOpen = true;
+        await this.core.LookUntilAsync(async () => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardPlaced), true);
     }
 
     public async Task SwitchToAnotherAppAsync()
     {
         await this.page.EvaluateAsync(OutlinePageScripts.ShowPageAs, new { hidden = true });
-        if (await this.ShowsTheOnScreenKeyboardAsync())
+        if (this.keyboardOpen)
         {
             var viewport = this.page.ViewportSize!;
             await this.page.SetViewportSizeAsync(viewport.Width, viewport.Height + OnScreenKeyboardHeight);
+            this.keyboardOpen = false;
         }
 
         await this.core.WaitForNextFrameAsync();
@@ -288,8 +291,6 @@ public sealed class Phone
         await this.browser.GiveBackAsync(this.page, this.core.HasReplacedThePageClock ? PageCondition.OnThePageClock : this.errors.Condition);
         this.errors.ShouldBeNone();
     }
-
-    private async Task<bool> ShowsTheOnScreenKeyboardAsync() => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardShown);
 
     private async Task StartAgainWithAsync(string? tree)
     {

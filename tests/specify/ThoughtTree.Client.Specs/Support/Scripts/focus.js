@@ -43,8 +43,9 @@ function buttonsUnderCaptureButton({ capture, toolbar }) {
         .map(tool => tool.getAttribute('aria-label') ?? tool.textContent);
 }
 
-function onScreenKeyboardShown() {
-    return document.documentElement.hasAttribute('data-on-screen-keyboard');
+function onScreenKeyboardPlaced() {
+    const writesTheNote = document.activeElement?.closest('[data-note-field]') != null;
+    return !writesTheNote || document.documentElement.hasAttribute('data-on-screen-keyboard');
 }
 
 function readerTakesTouchOn({ reader, text }) {

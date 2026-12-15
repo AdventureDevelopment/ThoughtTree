@@ -16,6 +16,12 @@ export function focusUnlessInside(element) {
     }
 }
 
+export function moveFocusOutOf(left, next) {
+    if (left.contains(document.activeElement)) {
+        focusWithoutRing(next);
+    }
+}
+
 export function scrollOffsetOf(element) {
     return element.scrollTop;
 }

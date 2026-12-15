@@ -64,7 +64,7 @@ internal static class OutlinePageScripts
 
     public static string ButtonsUnderCaptureButton { get; } = Call(nameof(ButtonsUnderCaptureButton));
 
-    public static string OnScreenKeyboardShown { get; } = Call(nameof(OnScreenKeyboardShown));
+    public static string OnScreenKeyboardPlaced { get; } = Call(nameof(OnScreenKeyboardPlaced));
 
     public static string ReaderTakesTouchOn { get; } = Call(nameof(ReaderTakesTouchOn));
 

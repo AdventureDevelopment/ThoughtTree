@@ -1,7 +1,7 @@
 import { EditorSelection, Transaction } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
 import { createEditor, undo, redo } from "./editor.js";
-import { watchKeyboard, keyboardCameBack } from "./keyboard.js";
+import { watchKeyboard } from "./keyboard.js";
 
 const editEvent = "noteedit";
 const commandEvent = "notecommand";
@@ -105,12 +105,6 @@ export function undoTyping(host) {
 export function redoTyping(host) {
   const view = views.get(host);
   if (view) { redo(view); }
-}
-
-export async function reopenKeyboard(host) {
-  const view = views.get(host);
-  const writing = host.closest(fieldSelector)?.getAttribute(writingAttribute) === "true";
-  return view && writing ? keyboardCameBack(view) : true;
 }
 
 export function unmount(host) {

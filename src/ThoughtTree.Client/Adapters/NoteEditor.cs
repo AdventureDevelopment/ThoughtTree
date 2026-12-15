@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
-using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
 
@@ -24,8 +23,6 @@ public sealed partial class NoteEditor : INoteEditor, INoteEditorView
     private const string RedoTyping = "redoTyping";
 
     private const string Unmount = "unmount";
-
-    private const string ReopenKeyboard = "reopenKeyboard";
 
     private readonly IJSRuntime javaScript;
     private readonly ILogger<NoteEditor> log;
@@ -72,25 +69,6 @@ public sealed partial class NoteEditor : INoteEditor, INoteEditorView
     public Task UndoTypingAsync() => this.host is { } shownIn ? this.CallAsync(UndoTyping, shownIn) : Task.CompletedTask;
 
     public Task RedoTypingAsync() => this.host is { } shownIn ? this.CallAsync(RedoTyping, shownIn) : Task.CompletedTask;
-
-    public async Task<KeyboardReturn> ReopenKeyboardAsync()
-    {
-        if (this.host is not { } shownIn)
-        {
-            return KeyboardReturn.Usable;
-        }
-
-        try
-        {
-            this.module ??= await this.javaScript.InvokeAsync<IJSObjectReference>(Import, ModulePath);
-            return await this.module.InvokeAsync<bool>(ReopenKeyboard, shownIn) ? KeyboardReturn.Usable : KeyboardReturn.Closed;
-        }
-        catch (JSException failure)
-        {
-            this.LogFailedCall(ReopenKeyboard, failure.Message);
-            return KeyboardReturn.Usable;
-        }
-    }
 
     public async Task UnmountAsync()
     {

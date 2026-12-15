@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
+using ThoughtTree.Client.App.Focus;
 
 namespace ThoughtTree.Client.Adapters;
 
@@ -24,10 +25,10 @@ public sealed partial class PageVisibilityEvents : IPageVisibility
         this.log = log;
     }
 
-    public async Task WatchAsync(Func<PageVisibility, Task> changed)
+    public async Task WatchAsync(Func<Task> left, Func<KeyboardReturn, Task> returned)
     {
         this.report?.Dispose();
-        this.report = DotNetObjectReference.Create(new VisibilityReport(changed));
+        this.report = DotNetObjectReference.Create(new VisibilityReport(left, returned));
         await this.CallAsync(Watch, this.report);
     }
 
