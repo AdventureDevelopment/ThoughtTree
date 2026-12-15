@@ -3,6 +3,7 @@ const CodeMirrorSheet = 'css/codemirror.css';
 const ListTags = ['UL', 'OL'];
 const LinkTag = 'A';
 const ButtonTag = 'button';
+const AnyElement = '*';
 
 function startsOfFocus({ title, note, branch, mark }) {
     const textStart = id => textStartOf(testElement(id));
@@ -46,6 +47,13 @@ function onScreenKeyboardShown() {
     return document.documentElement.hasAttribute('data-on-screen-keyboard');
 }
 
+function readerTakesTouchOn({ reader, text }) {
+    const read = [...testElement(reader).querySelectorAll(AnyElement)].find(element => element.textContent === text);
+    const box = read.getBoundingClientRect();
+    const touched = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return testElement(reader).contains(touched);
+}
+
 function readNoteStructure({ reader }) {
     const read = [];
     const visit = element => {
@@ -69,7 +77,7 @@ function recordPolicyViolations() {
 
 async function pageStyles() {
     const roots = [document];
-    document.querySelectorAll('*').forEach(element => element.shadowRoot && roots.push(element.shadowRoot));
+    document.querySelectorAll(AnyElement).forEach(element => element.shadowRoot && roots.push(element.shadowRoot));
     const listedSheets = ['css/tokens.css', CodeMirrorSheet, 'css/app.css'].map(path => new URL(path, document.baseURI).href);
     const recorded = globalThis[Symbol.for('static-style-mod')] ?? [];
     const sheet = await (await fetch(new URL(CodeMirrorSheet, document.baseURI))).text();

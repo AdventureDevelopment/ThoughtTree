@@ -660,11 +660,6 @@ button {
 
 .note-reader {
     z-index: 1;
-    pointer-events: none;
-}
-
-.note-reader a {
-    pointer-events: auto;
 }
 
 .note-placeholder {

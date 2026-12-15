@@ -16,6 +16,8 @@ public sealed class PhoneFocus
 
     private const string AriaHidden = "aria-hidden";
 
+    private const string ParentElement = "..";
+
     private readonly PageCore core;
 
     internal PhoneFocus(PageCore core) => this.core = core;
@@ -137,6 +139,12 @@ public sealed class PhoneFocus
 
     public async Task ShouldReadTheNoteAsAsync(params string[] structure) =>
         (await this.core.Page.EvaluateAsync<string[]>(OutlinePageScripts.ReadNoteStructure, new { reader = TestIds.NoteReader })).ShouldBe(structure);
+
+    public async Task ShouldOfferScreenReadersOnlyTheReadNoteAsync(string tree) =>
+        await Assertions.Expect(this.core.Page.GetByTestId(TestIds.Note).Locator(ParentElement)).ToMatchAriaSnapshotAsync(tree);
+
+    public async Task ShouldFindTheReadNoteUnderATouchOnAsync(string text) =>
+        (await this.core.Page.EvaluateAsync<bool>(OutlinePageScripts.ReaderTakesTouchOn, new { reader = TestIds.NoteReader, text })).ShouldBeTrue();
 
     public async Task ShouldOpenTheLinkInANewTabAsync(string name)
     {

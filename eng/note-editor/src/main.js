@@ -32,10 +32,24 @@ function showWriting(host) {
   host.removeAttribute(hiddenAttribute);
 }
 
-function startWritingAtTheEnd(host, view) {
+function startWritingAt(host, view, position) {
   showWriting(host);
-  view.dispatch({ selection: EditorSelection.cursor(view.state.doc.length), scrollIntoView: true });
+  view.dispatch({ selection: EditorSelection.cursor(position), scrollIntoView: true });
   view.focus();
+}
+
+function startWritingAtTheEnd(host, view) {
+  startWritingAt(host, view, view.state.doc.length);
+}
+
+function isInside(element, x, y) {
+  const box = element.getBoundingClientRect();
+  return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+}
+
+function startWritingWhereTapped(host, view, event) {
+  const tapped = isInside(event.currentTarget, event.clientX, event.clientY) ? view.posAtCoords({ x: event.clientX, y: event.clientY }) : null;
+  startWritingAt(host, view, tapped ?? view.state.doc.length);
 }
 
 export function mount(host, reader, text, texts) {
@@ -59,7 +73,7 @@ export function mount(host, reader, text, texts) {
   host.addEventListener("focus", () => startWritingAtTheEnd(host, view));
   host.addEventListener("focusin", () => showWriting(host));
   reader.addEventListener("click", (event) => {
-    if (!event.target.closest(linkSelector)) { startWritingAtTheEnd(host, view); }
+    if (!event.target.closest(linkSelector)) { startWritingWhereTapped(host, view, event); }
   });
   watchKeyboard(host, view);
 }

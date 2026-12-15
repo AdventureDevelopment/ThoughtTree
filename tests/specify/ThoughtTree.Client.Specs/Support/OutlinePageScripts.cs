@@ -66,6 +66,8 @@ internal static class OutlinePageScripts
 
     public static string OnScreenKeyboardShown { get; } = Call(nameof(OnScreenKeyboardShown));
 
+    public static string ReaderTakesTouchOn { get; } = Call(nameof(ReaderTakesTouchOn));
+
     public static string ReadNoteStructure { get; } = Call(nameof(ReadNoteStructure));
 
     public static string RecordPolicyViolations { get; } = Call(nameof(RecordPolicyViolations));

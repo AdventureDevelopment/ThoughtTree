@@ -50,6 +50,45 @@ public sealed class ReadingTheNoteScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_74_Screen_readers_reach_the_read_note_by_swipe_and_by_touch_and_never_the_hidden_editor()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with Focus on 'Ideas'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user writes a heading and a list with a link, and taps Done"
+            .x(async () =>
+            {
+                await phone.TypeAsync("# What helps");
+                await phone.PressAsync("Enter");
+                await phone.PressAsync("Enter");
+                await phone.PasteAsync("- See [the talk](https://example.org/talk)");
+                await phone.TapControlAsync(OutlineTexts.Done);
+            });
+
+        "Then the note's accessibility tree holds the read heading, list and link and nothing of the editor"
+            .x(async () => await phone.Focus.ShouldOfferScreenReadersOnlyTheReadNoteAsync("""
+                - heading "What helps" [level=1]
+                - list:
+                  - listitem:
+                    - paragraph:
+                      - text: See
+                      - link "the talk":
+                        - /url: https://example.org/talk
+                """));
+
+        "And a touch on the heading finds the read heading, as touch exploration does"
+            .x(async () => await phone.Focus.ShouldFindTheReadNoteUnderATouchOnAsync("What helps"));
+    }
+
+    [Scenario]
     public void D_74_A_link_to_another_item_opens_its_Focus_in_the_same_tab()
     {
         Phone phone = default!;
