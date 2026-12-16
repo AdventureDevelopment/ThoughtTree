@@ -1,5 +1,6 @@
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Testing.Outline;
 using FieldWritten = ThoughtTree.Client.App.Focus.Writing;
@@ -58,7 +59,7 @@ public sealed partial class Device
     {
         foreach (var character in text)
         {
-            this.screen.WriteNote(new NoteText((this.Note ?? "") + character));
+            this.ReportTyped((this.Note ?? "") + character);
         }
 
         return this;
@@ -70,7 +71,7 @@ public sealed partial class Device
         var rest = note[before.Length..];
         for (var typed = 1; typed <= text.Length; typed++)
         {
-            this.screen.WriteNote(new NoteText(before + text[..typed] + rest));
+            this.ReportTyped(before + text[..typed] + rest);
         }
 
         return this;
@@ -78,9 +79,8 @@ public sealed partial class Device
 
     public Device PasteInNote(string text)
     {
-        this.screen.PasteIntoNote();
-        this.screen.WriteNote(new NoteText((this.Note ?? "") + text));
-        return this;
+        var note = (this.Note ?? "") + text;
+        return this.Report(new NoteReport.Pasted(new NoteText(note), CursorAtEnd(note)));
     }
 
     public Device TurnHeadingsIntoThoughts() => this.Do(this.screen.TurnHeadingsIntoItems);
@@ -89,9 +89,9 @@ public sealed partial class Device
 
     public Device StartWritingTitle() => this.Do(() => this.screen.StartWriting(FieldWritten.Title));
 
-    public Device StartWritingNote() => this.Do(() => this.screen.StartWriting(FieldWritten.Note));
+    public Device StartWritingNote() => this.Report(new NoteReport.Focused(new NoteText(this.Note ?? ""), CursorAtEnd(this.Note ?? "")));
 
-    public Device LeaveNote() => this.Do(() => this.screen.LeaveWriting(FieldWritten.Note));
+    public Device LeaveNote() => this.Report(new NoteReport.Blurred());
 
     public Device WriteTitle(string title) => this.Do(() => this.screen.WriteTitle(new TitleText(title)));
 
@@ -100,4 +100,10 @@ public sealed partial class Device
     public Device LeavePage() => this.Do(this.screen.LeavePage);
 
     public Device ReturnToPage(KeyboardReturn keyboard) => this.Do(() => this.screen.ReturnToPage(keyboard));
+
+    private static TextRange CursorAtEnd(string note) => TextRange.Cursor(new TextPosition(note.Length));
+
+    private Device Report(NoteReport report) => this.Do(() => this.formatting.Report(this.screen, report));
+
+    private void ReportTyped(string note) => this.Report(new NoteReport.Typed(new NoteText(note), CursorAtEnd(note)));
 }

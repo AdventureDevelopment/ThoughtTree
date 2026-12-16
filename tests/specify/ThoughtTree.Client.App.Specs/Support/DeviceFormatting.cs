@@ -18,7 +18,7 @@ public sealed partial class Device
 
     public Device WriteNoteWithSelection(string marked)
     {
-        this.screen.StartWriting(FieldWritten.Note);
+        this.StartWritingNote();
         var caret = marked.IndexOf(Caret, StringComparison.Ordinal);
         var text = marked.Replace(Caret.ToString(), "", StringComparison.Ordinal).Replace(SelectionStart.ToString(), "", StringComparison.Ordinal).Replace(SelectionEnd.ToString(), "", StringComparison.Ordinal);
         var selection = caret >= 0
@@ -47,8 +47,6 @@ public sealed partial class Device
 
     public Device LeaveNoteWriting()
     {
-        this.formatting.StopWriting();
-        this.screen.LeaveWriting(FieldWritten.Note);
-        return this;
+        return this.LeaveNote();
     }
 }
