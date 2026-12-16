@@ -1,3 +1,4 @@
+const Hidden = 'hidden';
 function holdsFocus(element) {
     return element === document.activeElement;
 }
@@ -19,9 +20,16 @@ function scrollOffset(element) {
 }
 
 function takesTheFingerForScrolling(element) {
-    return getComputedStyle(element).overflowY !== 'hidden';
+    return getComputedStyle(element).overflowY !== Hidden;
 }
 
 function pullsToRefresh() {
     return getComputedStyle(document.documentElement).overscrollBehaviorY !== 'none';
+}
+
+function showPageAs({ hidden }) {
+    const visibility = hidden ? Hidden : 'visible';
+    Object.defineProperty(document, Hidden, { configurable: true, get: () => hidden });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visibility });
+    document.dispatchEvent(new Event('visibilitychange'));
 }

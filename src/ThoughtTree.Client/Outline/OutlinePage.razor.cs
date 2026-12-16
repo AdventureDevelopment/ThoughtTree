@@ -9,7 +9,7 @@ using ThoughtTree.Client.Focus;
 
 namespace ThoughtTree.Client.Outline;
 
-public sealed partial class OutlinePage : IDisposable
+public sealed partial class OutlinePage : IAsyncDisposable
 {
     private ElementReference moreButton;
     private ElementReference outline;
@@ -35,6 +35,9 @@ public sealed partial class OutlinePage : IDisposable
     [Inject]
     private IDragGestures Gestures { get; set; } = default!;
 
+    [Inject]
+    private IPageVisibility Visibility { get; set; } = default!;
+
     private bool IsMoreOpen => this.Screen.More switch
     {
         MoreMenu.Open => true,
@@ -49,7 +52,11 @@ public sealed partial class OutlinePage : IDisposable
 
     private string MessageText => this.Screen.Message?.TextOf(this.CapturedText, this.MovedText) ?? "";
 
-    public void Dispose() => this.Navigation.LocationChanged -= this.OnLocationChanged;
+    public async ValueTask DisposeAsync()
+    {
+        this.Navigation.LocationChanged -= this.OnLocationChanged;
+        await this.Visibility.UnwatchAsync();
+    }
 
     protected override void OnInitialized()
     {
@@ -62,6 +69,7 @@ public sealed partial class OutlinePage : IDisposable
         if (firstRender)
         {
             await this.History.LeaveReloadedSheetEntryAsync();
+            await this.Visibility.WatchAsync(this.LeavePage, this.ReturnToPage);
         }
 
         await this.KeepTheSheetEntryInStepAsync();
@@ -117,6 +125,16 @@ public sealed partial class OutlinePage : IDisposable
 
     private Task<ScrollOffset> ShownOutlineScrollAsync() =>
         this.Screen.Focus is null ? this.Browser.ScrollOffsetOfAsync(this.outline) : Task.FromResult(ScrollOffset.Top);
+
+    private Task LeavePage() => this.ActAndRender(this.Screen.LeavePage);
+
+    private Task ReturnToPage(KeyboardReturn keyboard) => this.ActAndRender(() => this.Screen.ReturnToPage(keyboard));
+
+    private Task ActAndRender(Action action) => this.InvokeAsync(() =>
+    {
+        action();
+        this.StateHasChanged();
+    });
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs changed)
     {

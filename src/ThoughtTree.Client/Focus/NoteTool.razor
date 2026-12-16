@@ -1,0 +1,50 @@
+<FocusKeepingButton class="tool note-tool" data-testid="@this.TestId" data-command="@this.Command" aria-label="@this.Label" aria-pressed="@this.Pressed" aria-disabled="@this.Unavailable" OnClick="this.Apply">
+    @switch (this.Command)
+    {
+        case FormattingCommand.Undo:
+            <span aria-hidden="true">↩</span>
+            break;
+        case FormattingCommand.Redo:
+            <span aria-hidden="true">↪</span>
+            break;
+        case FormattingCommand.Bold:
+            <b aria-hidden="true">B</b>
+            break;
+        case FormattingCommand.Italic:
+            <i aria-hidden="true">I</i>
+            break;
+        case FormattingCommand.Strikethrough:
+            <s aria-hidden="true">S</s>
+            break;
+        case FormattingCommand.Code:
+            <span aria-hidden="true">&lt;/&gt;</span>
+            break;
+        case FormattingCommand.Heading:
+            <span aria-hidden="true">H</span>
+            break;
+        case FormattingCommand.BulletList:
+            <span aria-hidden="true">•</span>
+            break;
+        case FormattingCommand.NumberedList:
+            <span aria-hidden="true">1.</span>
+            break;
+        case FormattingCommand.Quote:
+            <span aria-hidden="true">❝</span>
+            break;
+        case FormattingCommand.Outdent:
+            <BarIcon Shape="BarIconShape.Outdent" />
+            break;
+        case FormattingCommand.Indent:
+            <BarIcon Shape="BarIconShape.Indent" />
+            break;
+        case FormattingCommand.Table:
+            <span aria-hidden="true">▦</span>
+            break;
+        case FormattingCommand.WebLink:
+            <span aria-hidden="true">🔗</span>
+            break;
+        case FormattingCommand.Divider:
+            <span aria-hidden="true">―</span>
+            break;
+    }
+</FocusKeepingButton>

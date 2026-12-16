@@ -27,6 +27,8 @@ public sealed class PageCore
         this.Language = language;
     }
 
+    internal bool HasReplacedThePageClock { get; private set; }
+
     public static object OutlineIds { get; } = new
     {
         item = TestIds.Item,
@@ -50,6 +52,28 @@ public sealed class PageCore
         var box = await element.BoundingBoxAsync();
         box.ShouldNotBeNull("The element is not shown.");
         return box;
+    }
+
+    public async Task WhileThePageClockStandsAsync(TimeSpan thenRunFor, Func<Task> gesture)
+    {
+        var clock = this.Page.Clock;
+        if (!this.HasReplacedThePageClock)
+        {
+            await clock.InstallAsync();
+            this.HasReplacedThePageClock = true;
+        }
+
+        var now = await this.Page.EvaluateAsync<long>(OutlinePageScripts.PageClockNow);
+        await clock.PauseAtAsync(DateTimeOffset.FromUnixTimeMilliseconds(now + 1).UtcDateTime);
+        try
+        {
+            await gesture();
+            await clock.RunForAsync((long)thenRunFor.TotalMilliseconds);
+        }
+        finally
+        {
+            await clock.ResumeAsync();
+        }
     }
 
     public async Task TapTitleAsync(string title) => await this.TapThenWaitForNextFrameAsync(this.TitleLocator(title));

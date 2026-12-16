@@ -150,6 +150,10 @@ public sealed class OutlineScreen : IDragTarget
 
     public void Done() => this.Act(() => this.state.Done(this.context));
 
+    public void LeavePage() => this.Act(() => this.state.LeavePage(this.context));
+
+    public void ReturnToPage(KeyboardReturn keyboard) => this.Act(() => this.state.ReturnToPage(keyboard, this.context));
+
     public void StartCapture()
     {
         if (this.tree.Tree.Inbox is { } inbox)

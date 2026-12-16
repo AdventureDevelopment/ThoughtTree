@@ -96,6 +96,12 @@ internal sealed class FocusTrail
 
     public void Save()
     {
+        this.Store();
+        this.Update(focused => focused with { Note = NoteText.From(SavedNote(focused)) });
+    }
+
+    public void Store()
+    {
         if (this.Current is not { } focused)
         {
             return;
@@ -108,13 +114,11 @@ internal sealed class FocusTrail
             this.tree.Rename(item.Id, title);
         }
 
-        var note = focused.Note.WithoutTrailingLineBreaks().ToNote();
+        var note = SavedNote(focused);
         if (note != item.Note)
         {
             this.tree.ChangeNote(item.Id, note);
         }
-
-        this.Replace(focused with { Note = NoteText.From(note) });
     }
 
     public FocusView? Page(Func<ItemId, IReadOnlyList<OutlineNode>> branchOf, Writing writing, PendingPaste paste)
@@ -126,6 +130,8 @@ internal sealed class FocusTrail
 
         return new FocusView(NodeKey.Of(focused.Item), focused.Title, focused.TitleRevision, focused.Note, writing, paste.Question, paste.Headings, branchOf(focused.Item));
     }
+
+    private static Note SavedNote(FocusedItem focused) => focused.Note.WithoutTrailingLineBreaks().ToNote();
 
     private void AddInside(ItemId focused, NoteText note, IEnumerable<NewItem> items) =>
         this.tree.ChangeNoteAndCreate(focused, note.ToNote(), PlacesByDepth.Of(focused, items, this.tree.NewItemId));

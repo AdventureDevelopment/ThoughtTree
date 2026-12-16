@@ -29,5 +29,24 @@ public sealed class KeyboardFocus
         }
     }
 
+    public async Task KeepInsideAsync(ElementReference element)
+    {
+        if (this.holder is not { } held || held.Id != element.Id)
+        {
+            this.holder = element;
+            await this.browser.FocusUnlessInsideAsync(element);
+        }
+    }
+
     public void Release() => this.holder = null;
+
+    public async Task LeaveOntoAsync(ElementReference onto, params ElementReference[] left)
+    {
+        var lastHolder = this.holder;
+        this.Release();
+        if (lastHolder is { } held && left.Any(element => element.Id == held.Id))
+        {
+            await this.browser.MoveFocusOntoAsync(onto, left);
+        }
+    }
 }

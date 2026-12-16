@@ -36,6 +36,18 @@ internal sealed record WritingInFocus(Writing Field, PendingPaste Pending) : Scr
         return Browsing.With(null);
     }
 
+    public override ScreenState LeavePage(ScreenContext context)
+    {
+        context.Focus.Store();
+        return this;
+    }
+
+    public override ScreenState ReturnToPage(KeyboardReturn keyboard, ScreenContext context) => (this.Field, keyboard) switch
+    {
+        (Writing.Note or Writing.Title, KeyboardReturn.Closed) when !this.Pending.WaitsForAnswer() => this.End(context),
+        (Writing.Note or Writing.Title or Writing.Nothing, KeyboardReturn.Usable or KeyboardReturn.Closed) => this,
+    };
+
     public override ScreenState PasteIntoNote() => this with { Pending = PendingPaste.Expected };
 
     public override ScreenState WriteNote(NoteText draft, ScreenContext context) => this with { Pending = this.Pending.AfterWriting(draft, context.Focus) };

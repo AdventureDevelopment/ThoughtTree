@@ -6,9 +6,13 @@ public sealed class PhoneRows
 {
     private const string SolidDivider = "solid";
 
+    private const string KeyAttribute = "data-key";
+
     private readonly PageCore core;
 
     internal PhoneRows(PageCore core) => this.core = core;
+
+    public async Task<string> KeyOfAsync(string title) => await this.core.OwnNode(title).GetAttributeAsync(KeyAttribute) ?? "";
 
     public async Task TapNoteUnderAsync(string title) => await this.core.TapThenWaitForNextFrameAsync(this.NoteUnder(title));
 

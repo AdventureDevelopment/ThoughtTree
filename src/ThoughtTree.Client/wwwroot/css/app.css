@@ -611,9 +611,7 @@ button {
 }
 
 .focus-title-input,
-.note-input,
-.focus-title-field::after,
-.note-field::after {
+.focus-title-field::after {
     box-sizing: border-box;
     padding: 0;
     border: 0;
@@ -623,13 +621,9 @@ button {
     white-space: pre-wrap;
 }
 
-.focus-title-input,
-.note-input {
+.focus-title-input {
     overflow: hidden;
     color: var(--text);
-}
-
-.focus-title-input {
     font-weight: normal;
 }
 
@@ -638,8 +632,235 @@ button {
     font-style: italic;
 }
 
-.note-input::placeholder {
+.note-field {
+    display: grid;
+}
+
+.note-field > .note-reader,
+.note-field > .note-editor {
+    position: relative;
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+}
+
+.note-field[data-writing="true"] > .note-reader {
+    visibility: hidden;
+}
+
+.note-field:not([data-writing="true"]) > .note-editor {
+    opacity: 0;
+}
+
+.note-reader,
+.note-editor {
+    min-block-size: calc(var(--line-height-note) * 1em);
+    overflow-wrap: anywhere;
+    color: var(--text);
+}
+
+.note-reader {
+    z-index: 1;
+}
+
+.note-placeholder {
     color: var(--text-muted);
+}
+
+.formatted-note > :first-child {
+    margin-block-start: 0;
+}
+
+.formatted-note p,
+.formatted-note ul,
+.formatted-note ol,
+.formatted-note blockquote,
+.formatted-note table {
+    margin-block: 0 var(--space-small);
+}
+
+.formatted-note h1,
+.formatted-note h2,
+.formatted-note h3,
+.formatted-note h4,
+.formatted-note h5,
+.formatted-note h6 {
+    margin-block: var(--space) var(--space-small);
+    font-size: var(--text-size);
+    font-weight: var(--font-weight-strong);
+}
+
+.formatted-note ul,
+.formatted-note ol {
+    padding-inline-start: calc(var(--space) * 1.75);
+}
+
+.formatted-note li > p {
+    margin-block: 0;
+}
+
+.formatted-note blockquote {
+    margin-inline: 0;
+    padding-inline-start: var(--space);
+    border-inline-start: var(--focus-width) solid var(--divider-strong);
+    color: var(--text-muted);
+}
+
+.formatted-note a {
+    color: var(--accent-text);
+    text-decoration: underline;
+}
+
+.formatted-note strong {
+    font-weight: var(--font-weight-strong);
+}
+
+.formatted-note code {
+    padding-inline: var(--space-small);
+    border-radius: var(--space-small);
+    background: var(--selection);
+}
+
+.formatted-note table {
+    border-collapse: collapse;
+}
+
+.formatted-note th,
+.formatted-note td {
+    padding-block: var(--space-small);
+    padding-inline: 0 var(--space);
+    border-block-end: var(--divider-width) solid var(--divider);
+    text-align: start;
+}
+
+.formatted-note th {
+    font-weight: var(--font-weight-strong);
+}
+
+.formatted-note hr {
+    border: 0;
+    border-block-start: var(--divider-width) solid var(--divider-strong);
+}
+
+.picture-placeholder {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.focus-top-bar {
+    order: -2;
+}
+
+.note-toolbar-place {
+    container: note-toolbar / inline-size;
+    anchor-name: --note-toolbar;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--column-width);
+    padding-block-end: env(safe-area-inset-bottom);
+    border-block-start: var(--divider-width) solid var(--divider);
+    background: var(--surface);
+}
+
+:root:not([data-on-screen-keyboard]) .note-toolbar-place {
+    order: -1;
+    padding-block-end: 0;
+    border-block: 0 var(--divider-width) solid var(--divider);
+}
+
+.note-toolbar {
+    display: flex;
+    flex-direction: column;
+    padding-inline: var(--space-small);
+}
+
+.note-toolbar-row {
+    display: flex;
+    align-items: center;
+}
+
+.note-toolbar .second-row {
+    justify-content: space-between;
+    border-block-start: var(--divider-width) solid var(--divider);
+}
+
+.note-toolbar[data-second-row="closed"] .second-row {
+    display: none;
+}
+
+.note-toolbar .tool {
+    flex: none;
+    box-sizing: border-box;
+    min-inline-size: var(--touch-target-compact);
+    block-size: var(--bar-height);
+    padding-inline: var(--space-small);
+}
+
+.note-toolbar .tool[aria-pressed="true"],
+.note-toolbar .expand-tool[aria-expanded="true"] {
+    background: var(--selection);
+    color: var(--accent-text);
+}
+
+.note-toolbar .tool[aria-disabled="true"] {
+    opacity: 0.4;
+}
+
+.note-toolbar .tool:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--focus-width));
+}
+
+.note-toolbar .mark {
+    inline-size: var(--mark-size);
+    block-size: var(--mark-size);
+    fill: currentColor;
+}
+
+.expand-divider {
+    flex: none;
+    align-self: center;
+    inline-size: var(--divider-width);
+    block-size: calc(var(--bar-height) - 2 * var(--space-small));
+    margin-inline: var(--space-small);
+    background: var(--divider);
+}
+
+.row-gap {
+    flex: 1 1 0;
+}
+
+@container note-toolbar (min-width: 37rem) {
+    .note-toolbar {
+        flex-direction: row;
+    }
+
+    .note-toolbar-row,
+    .note-toolbar[data-second-row] .second-row {
+        display: contents;
+    }
+
+    .note-toolbar .expand-tool,
+    .note-toolbar .expand-divider {
+        display: none;
+    }
+
+    .note-toolbar [data-command="Undo"] { order: 1; }
+    .note-toolbar [data-command="Redo"] { order: 2; }
+    .note-toolbar [data-command="Bold"] { order: 3; }
+    .note-toolbar [data-command="Italic"] { order: 4; }
+    .note-toolbar [data-command="Strikethrough"] { order: 5; }
+    .note-toolbar [data-command="Code"] { order: 6; }
+    .note-toolbar [data-command="Heading"] { order: 7; }
+    .note-toolbar [data-command="BulletList"] { order: 8; }
+    .note-toolbar [data-command="NumberedList"] { order: 9; }
+    .note-toolbar [data-command="Quote"] { order: 10; }
+    .note-toolbar [data-command="Outdent"] { order: 11; }
+    .note-toolbar [data-command="Indent"] { order: 12; }
+    .note-toolbar [data-command="Table"] { order: 13; }
+    .note-toolbar [data-command="WebLink"] { order: 14; }
+    .note-toolbar [data-command="Divider"] { order: 15; }
+    .note-toolbar .row-gap { order: 16; }
+    .note-toolbar .first-row > :last-child { order: 17; }
 }
 
 .branch {
@@ -649,6 +870,40 @@ button {
     --indent: var(--indent-step);
     --indent-of-odd-level: var(--indent-step);
     --indent-of-even-level: var(--indent-step);
+}
+
+@media (min-width: 48rem) {
+    .focus-page {
+        display: flex;
+        flex-direction: column;
+        background: var(--surface);
+    }
+
+    .focus-content,
+    .focus-page > .branch {
+        box-sizing: border-box;
+        inline-size: 100%;
+        max-inline-size: var(--column-width);
+        margin-inline: auto;
+        border-inline: var(--divider-width) solid var(--divider-strong);
+        background: var(--surface-content);
+    }
+
+    .focus-page > .branch {
+        flex-grow: 1;
+    }
+
+    .note-toolbar-place {
+        margin-inline: auto;
+    }
+
+    .note-toolbar {
+        border-inline: var(--divider-width) solid var(--divider-strong);
+    }
+
+    :root:not([data-on-screen-keyboard]):has(.focus-page) .capture-button {
+        inset-inline-end: calc((100% - var(--column-width)) / 2 + var(--space));
+    }
 }
 
 .sheet-backdrop {
@@ -721,6 +976,18 @@ button {
     color: var(--on-accent);
     box-shadow: var(--floating-shadow);
     cursor: pointer;
+}
+
+:root[data-on-screen-keyboard] .capture-button {
+    position-anchor: --note-toolbar;
+    inset-inline-end: calc(anchor(end, 0) + var(--space));
+    inset-block-end: calc(anchor(start, calc(var(--bar-height) + env(safe-area-inset-bottom))) + var(--space));
+}
+
+@supports not (anchor-name: --note-toolbar) {
+    :root[data-on-screen-keyboard]:has(.note-toolbar[data-second-row="open"]) .capture-button {
+        inset-block-end: calc(2 * var(--bar-height) + var(--divider-width) + env(safe-area-inset-bottom) + var(--space));
+    }
 }
 
 .capture-sheet {

@@ -118,6 +118,10 @@ internal abstract record ScreenState
 
     public virtual ScreenState PasteIntoNote() => this;
 
+    public virtual ScreenState LeavePage(ScreenContext context) => this;
+
+    public virtual ScreenState ReturnToPage(KeyboardReturn keyboard, ScreenContext context) => this;
+
     public virtual ScreenState WriteNote(NoteText draft, ScreenContext context)
     {
         context.Focus.WriteNote(draft);

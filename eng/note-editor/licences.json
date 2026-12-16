@@ -1,0 +1,11 @@
+{
+  "$comment": "Licences of eng/note-editor/package-lock.json outside the ADR-050 list (MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC). Every package locked on 2026-12-14 is MIT, so none is recorded. DeployToolRules fails when a locked package has a licence that is neither on the list nor recorded here with the owner's dated approval.",
+  "approvedByAdr050": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC"
+  ],
+  "packages": {}
+}

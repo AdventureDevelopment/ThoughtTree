@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace ThoughtTree.Client.App.Focus;
+namespace ThoughtTree.Client.App.Formatting;
 
 internal static partial class MarkdownHeading
 {

@@ -8,6 +8,8 @@ Amended by ADR-093 (the preview link stands in for screenshots until the UI spec
 
 Amended by ADR-094 (the screenshots are shown on the pull request's preview, and the link to that page counts as attached); owner decision 2026-12-06, accepted by the owner 2026-12-06.
 
+Verify line changed by the owner 2026-12-14: the grep leaves out the generated wwwroot/css/codemirror.css (design note, section 'Changes while building step 2').
+
 - **MUST** read the UX principles, the terms and the decisions of [ux-concept.md](../ux-concept.md) that concern the screen before changing UI behaviour or look; where a decision and the code differ, the decision wins until the owner changes it
 - **MUST** show an HTML sketch to the owner before building a new screen or a visibly new part of one, and build only the chosen variant; store the chosen sketch in `docs/ux/sketches/` and link it from its decision (UX decisions D-46, D-47)
 - **MUST** use only the semantic design tokens for colour, font, spacing and density; **MUST NOT** use literal colours or sizes in components
@@ -19,7 +21,7 @@ Amended by ADR-094 (the screenshots are shown on the pull request's preview, and
 verify:
 
 ```bash
-grep -rnE '#[0-9a-fA-F]{3,8}\b' --include=*.razor --include=*.css src/ThoughtTree.Client | grep -v tokens | wc -l   # expect 0: no literal colours outside the token files
+grep -rnE '#[0-9a-fA-F]{3,8}\b' --include=*.razor --include=*.css --exclude=codemirror.css src/ThoughtTree.Client | grep -v tokens | wc -l   # expect 0: no literal colours outside the token files
 dotnet test --filter "ADR=ADR-064"   # every UI specification names at least one UX decision
 ```
 

@@ -10,8 +10,12 @@ namespace ThoughtTree.Architecture.Rules.Deployment;
 [Trait("ADR", "ADR-050")]
 public sealed partial class DeployToolRules
 {
+    private const string LockFolders = "eng/npm-lock-files.txt";
+
     private static IReadOnlyList<string> ScriptsAndWorkflows =>
-        Workflow.Files().Concat(Repository.Files(Path.Combine("eng", "deploy"), "*.sh")).ToList();
+        Workflow.Files().Concat(Repository.Files("eng", "*.sh").Where(file => !file.Contains("node_modules", StringComparison.Ordinal))).ToList();
+
+    public static TheoryData<string> LockedFolders => new(Repository.ListedLines(LockFolders));
 
     [Fact]
     public void No_package_is_resolved_at_run_time()
@@ -31,16 +35,17 @@ public sealed partial class DeployToolRules
         }
     }
 
-    [Fact]
-    public void The_deploy_tools_are_locked_with_exact_versions_and_integrity_hashes()
+    [Theory]
+    [MemberData(nameof(LockedFolders))]
+    public void Every_listed_npm_folder_is_locked_with_exact_versions_and_integrity_hashes(string folder)
     {
-        using var package = JsonDocument.Parse(File.ReadAllText(Repository.PathOf("eng", "deploy", "package.json")));
-        using var locked = JsonDocument.Parse(File.ReadAllText(Repository.PathOf("eng", "deploy", "package-lock.json")));
+        using var package = JsonDocument.Parse(File.ReadAllText(Repository.PathOf(folder, "package.json")));
+        using var locked = JsonDocument.Parse(File.ReadAllText(Repository.PathOf(folder, "package-lock.json")));
 
         var direct = package.RootElement.GetProperty("dependencies").EnumerateObject().ToList();
         direct.ShouldNotBeEmpty();
         direct.Where(dependency => !ExactVersion().IsMatch(dependency.Value.GetString() ?? string.Empty)).Select(dependency => dependency.Name)
-            .ShouldBeEmpty("exact versions only in eng/deploy/package.json");
+            .ShouldBeEmpty($"exact versions only in {folder}/package.json");
         package.RootElement.TryGetProperty("devDependencies", out _).ShouldBeFalse();
 
         locked.RootElement.GetProperty("lockfileVersion").GetInt32().ShouldBe(3);
@@ -56,6 +61,25 @@ public sealed partial class DeployToolRules
         {
             root.GetProperty(dependency.Name).GetString().ShouldBe(dependency.Value.GetString(), "lock file matches package.json");
         }
+    }
+
+    [Theory]
+    [MemberData(nameof(LockedFolders))]
+    public void Every_locked_licence_of_a_listed_folder_is_on_the_adr_050_list_or_approved_by_the_owner(string folder)
+    {
+        PackageLicenceProblems(File.ReadAllText(Repository.PathOf(folder, "package-lock.json")), File.ReadAllText(Repository.PathOf(folder, "licences.json")), folder)
+            .ShouldBeEmpty($"ADR-050: every licence outside the list needs the owner's dated approval in {folder}/licences.json");
+    }
+
+    [Fact]
+    public void Every_folder_with_an_npm_lock_file_is_listed()
+    {
+        var listed = Repository.ListedLines(LockFolders).ToHashSet(StringComparer.Ordinal);
+        Directory.EnumerateFiles(Repository.PathOf("eng"), "package-lock.json", SearchOption.AllDirectories)
+            .Where(file => !file.Contains("node_modules", StringComparison.Ordinal))
+            .Select(file => Repository.Relative(Path.GetDirectoryName(file)!))
+            .Where(folder => !listed.Contains(folder))
+            .ShouldBeEmpty($"list every npm folder in {LockFolders}");
     }
 
     [Fact]
@@ -111,9 +135,26 @@ public sealed partial class DeployToolRules
 
     internal static List<string> LicenceProblems(string lockJson, string recordJson, string pinJson)
     {
-        using var locked = JsonDocument.Parse(lockJson);
         using var record = JsonDocument.Parse(recordJson);
         using var pin = JsonDocument.Parse(pinJson);
+        var problems = new List<string>();
+        problems.AddRange(PackageLicenceProblems(lockJson, recordJson, "eng/deploy"));
+
+        var approvalCoversOnlyThePinnedClient = "StaticSitesClient@" + pin.RootElement.GetProperty("buildId").GetString();
+        var binaries = record.RootElement.GetProperty("binaries").EnumerateObject().ToList();
+        if (binaries.Count != 1 || binaries[0].Name != approvalCoversOnlyThePinnedClient)
+        {
+            problems.Add($"binaries must record exactly {approvalCoversOnlyThePinnedClient}, the build pinned in eng/deploy/deploy-client.json; found {string.Join(", ", binaries.Select(binary => binary.Name))}");
+        }
+
+        problems.AddRange(binaries.SelectMany(binary => DecisionProblems(binary.Name, binary.Value)));
+        return problems;
+    }
+
+    internal static List<string> PackageLicenceProblems(string lockJson, string recordJson, string folder)
+    {
+        using var locked = JsonDocument.Parse(lockJson);
+        using var record = JsonDocument.Parse(recordJson);
         var problems = new List<string>();
 
         var approvedList = record.RootElement.GetProperty("approvedByAdr050").EnumerateArray().Select(approvedLicence => approvedLicence.GetString()).ToHashSet(StringComparer.Ordinal);
@@ -134,7 +175,7 @@ public sealed partial class DeployToolRules
 
             if (!recorded.TryGetValue(name, out var entry))
             {
-                problems.Add($"{name} ({licence ?? "no licence"}): not recorded in eng/deploy/licences.json");
+                problems.Add($"{name} ({licence ?? "no licence"}): not recorded in {folder}/licences.json");
                 continue;
             }
 
@@ -147,14 +188,6 @@ public sealed partial class DeployToolRules
             problems.AddRange(DecisionProblems(name, entry));
         }
 
-        var approvalCoversOnlyThePinnedClient = "StaticSitesClient@" + pin.RootElement.GetProperty("buildId").GetString();
-        var binaries = record.RootElement.GetProperty("binaries").EnumerateObject().ToList();
-        if (binaries.Count != 1 || binaries[0].Name != approvalCoversOnlyThePinnedClient)
-        {
-            problems.Add($"binaries must record exactly {approvalCoversOnlyThePinnedClient}, the build pinned in eng/deploy/deploy-client.json; found {string.Join(", ", binaries.Select(binary => binary.Name))}");
-        }
-
-        problems.AddRange(binaries.SelectMany(binary => DecisionProblems(binary.Name, binary.Value)));
         return problems;
     }
 

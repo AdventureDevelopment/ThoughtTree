@@ -74,6 +74,19 @@ internal abstract record LineState : ScreenState
         return endsEditing ? left.Close(context) : left;
     }
 
+    public override ScreenState LeavePage(ScreenContext context)
+    {
+        var created = this.Edited.CreatedItem;
+        var stored = this.Edited.Stored(context.Tree);
+        return (created is { } item ? this.WithCreated(item) : this) with { Edited = stored };
+    }
+
+    public override ScreenState ReturnToPage(KeyboardReturn keyboard, ScreenContext context) => keyboard switch
+    {
+        KeyboardReturn.Closed => this.End(context),
+        KeyboardReturn.Usable => this,
+    };
+
     public override ScreenState Indent(ScreenContext context) => this.Move(OutlineCommands.Indented, context);
 
     public override ScreenState Outdent(ScreenContext context) => this.Move(OutlineCommands.Outdented, context);
