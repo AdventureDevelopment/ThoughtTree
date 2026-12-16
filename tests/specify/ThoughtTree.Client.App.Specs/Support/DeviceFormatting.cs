@@ -1,6 +1,5 @@
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
-using FieldWritten = ThoughtTree.Client.App.Focus.Writing;
 
 namespace ThoughtTree.Client.App.Specs.Support;
 
@@ -12,7 +11,7 @@ public sealed partial class Device
 
     public string? FormattedNote => this.screen.Focus is { } page ? NoteMarkup.Of(page.FormattedNote) : null;
 
-    public string NoteWithSelection => Marked(this.Note ?? "", this.editor.Selection);
+    public string NoteWithSelection => WithSelectionMarks(this.Note ?? "", this.editor.Selection);
 
     public SecondRow SecondToolbarRow => this.formatting.Toolbar.SecondRow;
 
@@ -36,17 +35,14 @@ public sealed partial class Device
 
     public Device ToggleSecondToolbarRow() => this.Do(this.formatting.ToggleSecondRow);
 
-    private static string Marked(string note, TextRange selection)
+    public Device LeaveNoteWriting() => this.LeaveNote();
+
+    private static string WithSelectionMarks(string note, TextRange selection)
     {
         var from = Math.Min(selection.Anchor.Offset, selection.Head.Offset);
         var to = Math.Max(selection.Anchor.Offset, selection.Head.Offset);
         return from == to
             ? note.Insert(from, Caret.ToString())
             : note.Insert(to, SelectionEnd.ToString()).Insert(from, SelectionStart.ToString());
-    }
-
-    public Device LeaveNoteWriting()
-    {
-        return this.LeaveNote();
     }
 }
