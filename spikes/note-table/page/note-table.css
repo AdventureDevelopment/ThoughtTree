@@ -1,0 +1,93 @@
+.spike-page {
+    max-inline-size: 48rem;
+    margin-inline: auto;
+}
+
+.spike-top-bar {
+    min-block-size: var(--touch-target);
+}
+
+.spike-choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-small) var(--space);
+    margin: 0;
+    padding: var(--space);
+    font-size: var(--text-size-small);
+    color: var(--text-muted);
+}
+
+.spike-picker,
+.spike-reset {
+    min-block-size: var(--touch-target-compact);
+    padding-inline: var(--space);
+    border: var(--divider-width) solid var(--divider-strong);
+    border-radius: var(--radius);
+    background: var(--surface-content);
+    color: var(--text);
+    font: inherit;
+}
+
+.spike-note {
+    padding-inline: var(--space);
+    background: var(--surface-content);
+}
+
+.spike-panel {
+    padding: var(--space);
+    color: var(--text-muted);
+    font-size: var(--text-size-small);
+    overflow-wrap: anywhere;
+}
+
+.spike-panel p {
+    margin: 0 0 var(--space-small);
+}
+
+.cm-content .cm-line.cm-table-row {
+    display: flex;
+    align-items: flex-start;
+    border-block-end: var(--divider-width) solid var(--divider);
+}
+
+.cm-content .cm-line.cm-table-header {
+    font-weight: var(--font-weight-strong);
+    border-block-end: 0;
+}
+
+.cm-content .cm-line.cm-table-rule {
+    display: block;
+    block-size: 0;
+    overflow: hidden;
+    border-block-start: var(--focus-width) solid var(--divider-strong);
+    border-block-end: 0;
+}
+
+.cm-table-cell {
+    flex: 1 1 2ch;
+    min-inline-size: 0;
+    padding-block: var(--space-small);
+    padding-inline: var(--space-small);
+    overflow-wrap: anywhere;
+}
+
+.cm-table-cell ~ .cm-table-cell {
+    border-inline-start: var(--divider-width) solid var(--divider);
+}
+
+.cm-table-weight-2 { flex-grow: 2; }
+.cm-table-weight-3 { flex-grow: 3; }
+.cm-table-weight-4 { flex-grow: 4; }
+.cm-table-weight-5 { flex-grow: 5; }
+.cm-table-weight-6 { flex-grow: 6; }
+
+.cm-table-basis-3 { flex-basis: 3ch; }
+.cm-table-basis-4 { flex-basis: 4ch; }
+.cm-table-basis-5 { flex-basis: 5ch; }
+.cm-table-basis-6 { flex-basis: 6ch; }
+.cm-table-basis-7 { flex-basis: 7ch; }
+.cm-table-basis-8 { flex-basis: 8ch; }
+
+.cm-table-align-center { text-align: center; }
+.cm-table-align-end { text-align: end; }

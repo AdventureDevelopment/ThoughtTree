@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Table look while writing (spike)</title>
+    <script src="csp-watch.js"></script>
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/app.css" />
+    <link rel="stylesheet" href="codemirror.css" />
+    <link rel="stylesheet" href="note-table.css" />
+    <script type="module" src="note-table.js"></script>
+</head>
+<body>
+    <header class="top-bar focus-top-bar spike-top-bar">
+        <span class="tree-name">Table look while writing (spike)</span>
+    </header>
+    <main class="focus-page spike-page">
+        <p class="spike-choice">
+            <label for="sample-picker">Sample note</label>
+            <select id="sample-picker" class="spike-picker"></select>
+            <button type="button" class="spike-reset" id="reset-note">Reset note</button>
+        </p>
+        <div class="note-field spike-note" id="note-editor" data-writing="true"></div>
+        <section class="spike-panel" aria-label="Device check">
+            <p id="caret-state"></p>
+            <p id="drawing-state"></p>
+            <p><strong id="csp-count">0 CSP violations</strong> <span id="csp-list"></span></p>
+            <p id="user-agent"></p>
+        </section>
+    </main>
+</body>
+</html>
