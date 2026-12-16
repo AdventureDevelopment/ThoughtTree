@@ -57,7 +57,7 @@ public sealed class OpeningTheItemMenuScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.Focus.ShouldShowFocusOnAsync("Ideas");
-                await phone.Focus.ShouldWriteTheNoteAsync("");
+                await phone.Note.ShouldWriteTheNoteAsync("");
             });
     }
 

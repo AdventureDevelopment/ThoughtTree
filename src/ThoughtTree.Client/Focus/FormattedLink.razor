@@ -1,9 +1,0 @@
-@switch (this.Opening)
-{
-    case LinkOpening.NewTab:
-        <a href="@this.Href" target="_blank" rel="noopener noreferrer"><FormattedInline Parts="this.Link.Parts" /></a>
-        break;
-    case LinkOpening.SameTab:
-        <a href="@this.Href"><FormattedInline Parts="this.Link.Parts" /></a>
-        break;
-}

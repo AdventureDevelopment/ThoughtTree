@@ -52,4 +52,34 @@ public sealed class AnsweringThePasteQuestionSpecs
                 device.PasteQuestion.ShouldBe(PasteQuestion.NotAsked);
             });
     }
+
+    [Scenario]
+    public void D_155_D_163_Turn_headings_into_thoughts_leaves_a_heading_s_closing_marks_out_of_its_title()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Ideas' with a heading closed by marks pasted into the note"
+            .x(() => device.Write("Ideas").Focus("Ideas").PasteInNote("## Plans ##\nNext steps"));
+
+        "When the user chooses Turn headings into thoughts"
+            .x(() => device.TurnHeadingsIntoThoughts());
+
+        "Then the heading is the item 'Plans' inside"
+            .x(() => device.Branch.ShouldBe("- Plans"));
+    }
+
+    [Scenario]
+    public void D_155_D_163_Keep_as_one_note_leaves_a_heading_s_closing_marks_out_of_its_bold_line()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Ideas' with a heading closed by marks pasted into the note"
+            .x(() => device.Write("Ideas").Focus("Ideas").PasteInNote("## Plans ##\nNext steps"));
+
+        "When the user chooses Keep as one note"
+            .x(() => device.KeepAsOneNote());
+
+        "Then the note holds the heading as the bold line 'Plans'"
+            .x(() => device.Note.ShouldBe("**Plans**\nNext steps"));
+    }
 }

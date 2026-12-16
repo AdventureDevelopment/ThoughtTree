@@ -1,13 +1,18 @@
 namespace ThoughtTree.Client.App.Formatting;
 
-public enum BlockElement
+internal enum MarkerCommand
 {
-    Paragraph,
+    Bold,
+    Italic,
+    Strikethrough,
+    Code,
     Heading,
     BulletList,
     NumberedList,
-    ListItem,
     Quote,
+    Outdent,
+    Indent,
     Table,
+    WebLink,
     Divider,
 }

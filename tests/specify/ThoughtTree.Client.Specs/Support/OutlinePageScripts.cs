@@ -74,6 +74,8 @@ internal static class OutlinePageScripts
 
     public static string ReadNoteStructure { get; } = Call(nameof(ReadNoteStructure));
 
+    public static string ReadNoteParts { get; } = Call(nameof(ReadNoteParts));
+
     public static string RecordPolicyViolations { get; } = Call(nameof(RecordPolicyViolations));
 
     public static string PageStyles { get; } = Call(nameof(PageStyles));

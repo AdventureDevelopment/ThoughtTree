@@ -1,13 +1,10 @@
 namespace ThoughtTree.Client.App.Formatting;
 
-public enum InlineElement
+internal enum SpanStyle
 {
-    Text,
     Strong,
     Emphasis,
     Strikethrough,
     Code,
     Link,
-    Picture,
-    LineBreak,
 }

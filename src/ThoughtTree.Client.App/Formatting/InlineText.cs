@@ -1,40 +1,78 @@
 namespace ThoughtTree.Client.App.Formatting;
 
-public sealed record InlineText
+public abstract record InlineText
 {
-    private InlineText(InlineElement element)
+    private protected InlineText()
     {
-        this.Element = element;
     }
 
-    public InlineElement Element { get; }
+    internal virtual string? PlainWords => null;
 
-    public string Text { get; private init; } = "";
+    public abstract TResult Accept<TResult>(IInlineVisitor<TResult> visitor);
 
-    public IReadOnlyList<InlineText> Parts { get; private init; } = [];
-
-    public LinkTarget? Target { get; private init; }
-
-    internal static InlineText LineBreak { get; } = new(InlineElement.LineBreak);
-
-    internal static InlineText Plain(string text) => new(InlineElement.Text) { Text = text };
-
-    internal static InlineText Code(string text) => new(InlineElement.Code) { Text = text };
-
-    internal static InlineText Strong(IReadOnlyList<InlineText> parts) => new(InlineElement.Strong) { Parts = parts };
-
-    internal static InlineText Emphasis(IReadOnlyList<InlineText> parts) => new(InlineElement.Emphasis) { Parts = parts };
-
-    internal static InlineText Strikethrough(IReadOnlyList<InlineText> parts) => new(InlineElement.Strikethrough) { Parts = parts };
-
-    internal static InlineText Link(IReadOnlyList<InlineText> parts, LinkTarget target) => new(InlineElement.Link) { Parts = parts, Target = target };
-
-    internal static InlineText Picture(IReadOnlyList<InlineText> description, string address) => new(InlineElement.Picture) { Parts = description, Text = address };
-
-    internal bool IsText() => this.Element switch
+    public sealed record Plain : InlineText
     {
-        InlineElement.Text => true,
-        InlineElement.Strong or InlineElement.Emphasis or InlineElement.Strikethrough or InlineElement.Code
-            or InlineElement.Link or InlineElement.Picture or InlineElement.LineBreak => false,
-    };
+        internal Plain(string text)
+        {
+            this.Text = text;
+        }
+
+        public string Text { get; }
+
+        internal override string? PlainWords => this.Text;
+
+        public override TResult Accept<TResult>(IInlineVisitor<TResult> visitor) => visitor.Visit(this);
+    }
+
+    public sealed record Code : InlineText
+    {
+        internal Code(string text)
+        {
+            this.Text = text;
+        }
+
+        public string Text { get; }
+
+        public override TResult Accept<TResult>(IInlineVisitor<TResult> visitor) => visitor.Visit(this);
+    }
+
+    public sealed record Strong(IReadOnlyList<InlineText> Parts) : InlineText
+    {
+        public override TResult Accept<TResult>(IInlineVisitor<TResult> visitor) => visitor.Visit(this);
+    }
+
+    public sealed record Emphasis(IReadOnlyList<InlineText> Parts) : InlineText
+    {
+        public override TResult Accept<TResult>(IInlineVisitor<TResult> visitor) => visitor.Visit(this);
+    }
+
+    public sealed record Strikethrough(IReadOnlyList<InlineText> Parts) : InlineText
+    {
+        public override TResult Accept<TResult>(IInlineVisitor<TResult> visitor) => visitor.Visit(this);
+    }
+
+    public sealed record Link(IReadOnlyList<InlineText> Parts, LinkTarget Target) : InlineText
+    {
+        public override TResult Accept<TResult>(IInlineVisitor<TResult> visitor) => visitor.Visit(this);
+    }
+
+    public sealed record Picture : InlineText
+    {
+        internal Picture(IReadOnlyList<InlineText> description, string address)
+        {
+            this.Description = description;
+            this.Address = address;
+        }
+
+        public IReadOnlyList<InlineText> Description { get; }
+
+        public string Address { get; }
+
+        public override TResult Accept<TResult>(IInlineVisitor<TResult> visitor) => visitor.Visit(this);
+    }
+
+    public sealed record LineBreak : InlineText
+    {
+        public override TResult Accept<TResult>(IInlineVisitor<TResult> visitor) => visitor.Visit(this);
+    }
 }

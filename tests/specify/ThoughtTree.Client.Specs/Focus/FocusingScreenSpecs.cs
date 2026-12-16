@@ -46,7 +46,7 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.Focus.ShouldShowFocusOnAsync("Ideas");
-                await phone.Focus.ShouldWriteTheNoteAsync("First thoughts");
+                await phone.Note.ShouldWriteTheNoteAsync("First thoughts");
                 await phone.ShouldShowAsync("- Draft");
             });
     }
@@ -79,7 +79,7 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 await phone.Focus.ShouldShowFocusOnAsync("Ideas");
-                await phone.Focus.ShouldWriteTheNoteAsync("First thoughts");
+                await phone.Note.ShouldWriteTheNoteAsync("First thoughts");
             });
     }
 
@@ -163,7 +163,7 @@ public sealed class FocusingScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.Focus.FocusOnAsync(tryIt));
 
         "Then Focus shows its note, ready to write"
-            .x(async () => await phone.Focus.ShouldWriteTheNoteAsync(
+            .x(async () => await phone.Note.ShouldWriteTheNoteAsync(
                 "This is the note of this thought.\nWrite on here, or go back:\n- Tap ← at the top left\n- Press Esc, twice while you write\n- Use the back button of your phone or browser"));
     }
 

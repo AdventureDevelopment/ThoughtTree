@@ -1,9 +1,12 @@
 import { build } from "esbuild";
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
-const bundlePath = new URL("../../src/ThoughtTree.Client/wwwroot/js/note-editor.js", import.meta.url).pathname;
+const bundles = [
+  { entry: "src/main.js", path: "../../src/ThoughtTree.Client/wwwroot/js/note-editor.js" },
+  { entry: "src/written-note.js", path: "../../tests/support/ThoughtTree.Client.SpecHost/wwwroot/js/written-note.js" },
+].map(({ entry, path }) => ({ entry: new URL(entry, import.meta.url).pathname, path: new URL(path, import.meta.url).pathname }));
 const checking = process.argv.includes("--check");
 
 function replaceOnce(source, pattern, replacement, what) {
@@ -37,18 +40,25 @@ const staticStyleMod = {
   },
 };
 
-const outfile = checking ? join(mkdtempSync(join(tmpdir(), "bundle-")), "bundle.js") : bundlePath;
-await build({
-  bundle: true, minify: true, format: "esm", logLevel: "warning", legalComments: "eof", charset: "utf8",
-  entryPoints: [new URL("src/main.js", import.meta.url).pathname], outfile, plugins: [staticStyleMod],
-});
-
-if (checking) {
-  if (!readFileSync(outfile).equals(readFileSync(bundlePath))) {
-    console.error(`${bundlePath} differs from the bundle built from the locked packages; run node eng/note-editor/build.mjs and commit it`);
-    process.exit(1);
+let differs = false;
+for (const bundle of bundles) {
+  const outfile = checking ? join(mkdtempSync(join(tmpdir(), "bundle-")), "bundle.js") : bundle.path;
+  mkdirSync(dirname(outfile), { recursive: true });
+  await build({
+    bundle: true, minify: true, format: "esm", logLevel: "warning", legalComments: "eof", charset: "utf8",
+    entryPoints: [bundle.entry], outfile, plugins: [staticStyleMod],
+  });
+  if (!checking) {
+    console.log(`built ${bundle.path}`);
+  } else if (!readFileSync(outfile).equals(readFileSync(bundle.path))) {
+    console.error(`${bundle.path} differs from the bundle built from the locked packages; run node eng/note-editor/build.mjs and commit it`);
+    differs = true;
   }
-  console.log("bundle matches the locked build");
-} else {
-  console.log(`built ${bundlePath}`);
+}
+
+if (differs) {
+  process.exit(1);
+}
+if (checking) {
+  console.log("bundles match the locked build");
 }

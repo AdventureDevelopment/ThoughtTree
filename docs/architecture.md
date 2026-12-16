@@ -709,7 +709,7 @@ Kinds of tests and loops: tests are not a numbered stack; they are grouped by ro
 
 | Loop | Time | Contains |
 | --- | --- | --- |
-| Inner loop (the agent while working) | Seconds | Compiler; specifications, properties and component rules of the area being changed; UI specifications in Chromium |
+| Inner loop (the agent while working) | Seconds to minutes | Compiler; specifications, properties and component rules of the area being changed; the UI specification classes of that area in Chromium; all UI specifications before each push |
 | Branch check | Within a few minutes; runs in CI on every push to a branch (owner decision 2026-11-15, saves CI minutes) | Build with warnings as errors, analyzers, banned APIs and architecture tests, all specifications and securing tests that need no browser (including regression seeds and format data), UI specifications in headless Chromium, licence check, every `verify` line that needs no browser, container, Azure account or network |
 | Push gate (runs on pull requests only; required for merge) | Within the time budget (for example 10 minutes) | Everything in the branch check, plus: all specifications and all securing tests (including size budget and complexity checks), regression seeds, mutation testing of changed Domain code, UI specifications in all three browsers, end-to-end smoke set in Chromium, self-hosted container test (CI with Docker; from the first server release, decision 5) |
 | Nightly | Hours | Long simulations, full end-to-end in three browsers, mutation testing of the whole Domain |
@@ -983,9 +983,10 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-094](adr/ADR-094-spec-screenshots-on-the-preview.md) | The screenshots of the UI specifications are shown on the pull request's preview (amends ADR-064, ADR-093) | `tests/specify/**`, `.github/workflows/preview-build.yml`, `.github/pull_request_template.md`, `eng/deploy/**` |
 | [ADR-095](adr/ADR-095-new-lessons-in-existing-tutorials.md) | New lessons reach a tutorial that already exists (Proposed) | `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**` |
 | [ADR-096](adr/ADR-096-inter-as-base-font.md) | Inter is the base font, shipped with the app (amends ADR-061) | `src/ThoughtTree.Client*/**`, `eng/fonts/**` |
-| [ADR-097](adr/ADR-097-design-step-and-two-step-review.md) | A design step before a feature's first spec; reviews look at the design first (amends D-46; amended by ADR-098) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
+| [ADR-097](adr/ADR-097-design-step-and-two-step-review.md) | A design step before a feature's first spec; reviews look at the design first (amends D-46; amended by ADR-098 and ADR-100) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-098](adr/ADR-098-design-note-only-for-new-state.md) | A design note only for a new type, state or event, or when the large-class signs fire (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-099](adr/ADR-099-spec-changes-approved-in-the-pull-request-review.md) | The owner's pull request review approves the spec changes its description lists (amends ADR-035) | `tests/specify/**`, `.github/**`, `.claude/commands/**` |
+| [ADR-100](adr/ADR-100-one-design-note-per-pull-request.md) | One design note per pull request; earlier notes are frozen (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 
 **Open decisions**
 

@@ -1,4 +1,3 @@
-using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
 
@@ -18,30 +17,26 @@ public sealed class NoteEditEventArgs : EventArgs
 
     private TextRange Selection => new(new TextPosition(this.Anchor), new TextPosition(this.Head));
 
+    private NoteReport Report => this.Kind switch
+    {
+        NoteEditKind.Focused => new NoteReport.Focused(this.Note, this.Selection),
+        NoteEditKind.Blurred => new NoteReport.Blurred(),
+        NoteEditKind.Typed => new NoteReport.Typed(this.Note, this.Selection),
+        NoteEditKind.Pasted => new NoteReport.Pasted(this.Note, this.Selection),
+        NoteEditKind.Moved => new NoteReport.Moved(this.Note, this.Selection),
+    };
+
     public void ApplyTo(OutlineScreen screen, NoteFormatting formatting, INoteEditorView editor)
     {
         switch (this.Kind)
         {
-            case NoteEditKind.Focused:
-                screen.StartWriting(Writing.Note);
-                break;
-            case NoteEditKind.Blurred:
-                formatting.StopWriting();
-                screen.LeaveWriting(Writing.Note);
-                return;
-            case NoteEditKind.Pasted:
+            case NoteEditKind.Typed or NoteEditKind.Pasted:
                 editor.Typed(this.Note);
-                screen.PasteIntoNote();
-                screen.WriteNote(this.Note);
                 break;
-            case NoteEditKind.Typed:
-                editor.Typed(this.Note);
-                screen.WriteNote(this.Note);
-                break;
-            case NoteEditKind.Moved:
+            case NoteEditKind.Moved or NoteEditKind.Focused or NoteEditKind.Blurred:
                 break;
         }
 
-        formatting.Report(this.Note, this.Selection);
+        formatting.Report(screen, this.Report);
     }
 }

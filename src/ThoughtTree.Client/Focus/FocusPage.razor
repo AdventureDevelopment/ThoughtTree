@@ -15,7 +15,7 @@
                           @onblur="this.LeaveTitle"></textarea>
             </div>
             <div class="note-field" data-note-field data-writing="@this.WritingNoteMark">
-                <div class="note-editor" data-testid="@TestIds.Note" tabindex="-1" aria-hidden="@this.EditorHidden" @ref="this.noteInput"
+                <div class="note-editor" data-testid="@TestIds.Note" tabindex="-1" aria-hidden="@this.EditorHidden" @ref="this.noteEditor"
                      @onnoteedit="this.OnNoteEdited" @onnotecommand="this.OnNoteCommand" @onkeydown="this.OnNoteKey" @onkeydown:stopPropagation></div>
                 <div class="note-reader formatted-note" data-testid="@TestIds.NoteReader" dir="auto" @ref="this.noteReader">
                     @if (this.HasNote)
@@ -40,7 +40,7 @@
 @switch (this.View.Writing)
 {
     case Writing.Note:
-        <NoteToolbar Formats="this.Formatting.Formats" OnApply="this.ApplyFormat" OnToggleSecondRow="this.Formatting.ToggleSecondRow" OnDone="this.EndWriting" />
+        <NoteToolbar Toolbar="this.Formatting.Toolbar" OnApply="this.ApplyFormat" OnToggleSecondRow="this.Formatting.ToggleSecondRow" OnDone="this.EndWriting" />
         break;
     case Writing.Title:
         <div class="editing-toolbar" role="toolbar" data-testid="@TestIds.NoteToolbar" aria-label="@this.Texts[OutlineTexts.NoteToolbar]">

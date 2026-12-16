@@ -38,7 +38,7 @@ internal sealed record WritingInFocus(Writing Field, PendingPaste Pending) : Scr
 
     public override ScreenState LeavePage(ScreenContext context)
     {
-        context.Focus.Store();
+        context.Focus.SaveKeepingTheDraft();
         return this;
     }
 

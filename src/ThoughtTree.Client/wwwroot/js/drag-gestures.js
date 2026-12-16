@@ -18,6 +18,12 @@ const ghostClass = 'drag-ghost';
 const draggingClass = 'dragging';
 const listening = { capture: true, passive: false };
 const liftMethod = 'Lift';
+const escapeKey = 'Escape';
+const thirds = {
+    top: 'top',
+    middle: 'middle',
+    bottom: 'bottom',
+};
 const reports = {
     top: 'HoverTop',
     middle: 'HoverMiddle',
@@ -26,6 +32,11 @@ const reports = {
     rest: 'Rest',
     drop: 'Drop',
     cancel: 'Cancel',
+};
+const hoverReports = {
+    [thirds.top]: reports.top,
+    [thirds.middle]: reports.middle,
+    [thirds.bottom]: reports.bottom,
 };
 
 export function attach(outline, lifting) {
@@ -50,6 +61,7 @@ class Gesture {
         this.startY = start.clientY;
         this.x = start.clientX;
         this.y = start.clientY;
+        this.offsetY = 0;
         this.hovered = null;
         this.ghost = null;
         this.restTimer = 0;
@@ -132,7 +144,7 @@ class Gesture {
     }
 
     press(event) {
-        if (this.isLifted && event.key === 'Escape') {
+        if (this.isLifted && event.key === escapeKey) {
             event.preventDefault();
             this.end(reports.cancel);
         }
@@ -184,8 +196,8 @@ class Gesture {
             this.report(reports.outside);
             return;
         }
-        this.report(over.third, over.key);
-        if (over.third === reports.middle) {
+        this.report(hoverReports[over.third], over.key);
+        if (over.third === thirds.middle) {
             this.restTimer = setTimeout(() => this.report(reports.rest, over.key), restTime);
         }
     }
@@ -208,7 +220,7 @@ class Gesture {
 function thirdOf(row, y) {
     const box = row.getBoundingClientRect();
     const third = box.height / 3;
-    return y < box.top + third ? reports.top : y > box.bottom - third ? reports.bottom : reports.middle;
+    return y < box.top + third ? thirds.top : y > box.bottom - third ? thirds.bottom : thirds.middle;
 }
 
 function ghostOf(row) {

@@ -34,7 +34,7 @@ public sealed class LeavingThePageScreenSpecs(BrowserFixture browser)
         "Then the note reads 'First thoughts' and the keyboard focus is on Back"
             .x(async () =>
             {
-                await phone.Focus.ShouldShowTheNoteAsync("First thoughts");
+                await phone.Note.ShouldShowTheNoteAsync("First thoughts");
                 await phone.Focus.ShouldHaveTheKeyboardOnBackAsync();
             });
     }
@@ -62,7 +62,7 @@ public sealed class LeavingThePageScreenSpecs(BrowserFixture browser)
             });
 
         "Then the note 'First thoughts' is still written"
-            .x(async () => await tablet.Focus.ShouldWriteTheNoteAsync("First thoughts"));
+            .x(async () => await tablet.Note.ShouldWriteTheNoteAsync("First thoughts"));
     }
 
     [Scenario]

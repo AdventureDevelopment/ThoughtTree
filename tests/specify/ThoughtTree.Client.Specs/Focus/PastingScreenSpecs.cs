@@ -36,7 +36,7 @@ public sealed class PastingScreenSpecs(BrowserFixture browser)
         "Then the note keeps the text before the first heading and both headings are items inside"
             .x(async () =>
             {
-                await phone.Focus.ShouldWriteTheNoteAsync("Why it matters.");
+                await phone.Note.ShouldWriteTheNoteAsync("Why it matters.");
                 await phone.ShouldShowAsync("- Where it sticks\n- What Mira said");
             });
     }

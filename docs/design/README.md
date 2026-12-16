@@ -1,13 +1,13 @@
 # Design notes
 
-TL;DR: before the first spec of a work item that adds a type, a stored or synced state or an event, or makes warning signs 1 to 3 fire on a type it changes, the worker writes a design note here; a read-only design reviewer checks it against `main` for the warning signs below; a confirmed sign goes back to the worker as a design change; only an open decision or "restructure first" reaches the owner before the first spec. The owner's review of the pull request (ADR-035) stays as it is. The rules and their reason are in [ADR-097](../adr/ADR-097-design-step-and-two-step-review.md), and when a note is needed in [ADR-098](../adr/ADR-098-design-note-only-for-new-state.md) (Proposed).
+TL;DR: before the first spec of a work item that adds a type, a stored or synced state or an event, or makes warning signs 1 to 3 fire on a type it changes, the worker writes a design note here; a read-only design reviewer checks it against `main` for the warning signs below; a confirmed sign goes back to the worker as a design change; only an open decision or "restructure first" reaches the owner before the first spec. The owner's review of the pull request (ADR-035) stays as it is. The rules and their reason are in [ADR-097](../adr/ADR-097-design-step-and-two-step-review.md), when a note is needed in [ADR-098](../adr/ADR-098-design-note-only-for-new-state.md), and one note per pull request in [ADR-100](../adr/ADR-100-one-design-note-per-pull-request.md).
 
-Terms: **design note** (the worker's plan, one file per feature), **warning sign** (a measured or judged code smell from the list below), **design reviewer** (the read-only agent that checks a design note; prompt in `.claude/commands/design-review.md`).
+Terms: **design note** (the worker's plan, one file per pull request, ADR-100), **warning sign** (a measured or judged code smell from the list below), **design reviewer** (the read-only agent that checks a design note; prompt in `.claude/commands/design-review.md`).
 
 ## Order
 
 1. The sketch, where ADR-064 asks for one.
-2. The design note, `docs/design/<date>-<feature>.md`, at most 30 lines, the first commit of the branch (prefix `docs:`).
+2. The design note, `docs/design/<date>-<topic>.md`, at most 30 lines, the first commit of the branch (prefix `docs:`); one note per pull request, measured on `main` as the branch starts (ADR-100).
 3. The design reviewer's check; then "go", design changes to the note, or "restructure first".
 4. The specs, then the code (AGENTS.md section 4).
 
@@ -35,6 +35,8 @@ Needed only for a work item that adds a type, a stored or synced state or an eve
 
 ## Rules for the note
 
+- A note is frozen once its pull request merges; the next pull request of the same feature writes its own note and names the earlier one (ADR-100).
+- An owner's UI decision goes into its D-row of `docs/ux-concept.md` when it is made, rewritten to state the rule as it stands, with the latest owner date; the note names the D-n and does not restate it (AGENTS.md section 4).
 - A new event type or stored format is irreversible once released: name each one, and each becomes an owner card (ADR-097).
 - "Types that change" covers the spec helpers too (`Support/` of a spec project, `tests/support`).
 - "UX decisions" lists every D-n of the feature's rows in `docs/ux-concept.md`, not only those the queue entry names; this keeps the concept current between full traces (card D of `docs/reviews/2026-12-12-ux-concept-trace.md`, owner, 2026-12-12).

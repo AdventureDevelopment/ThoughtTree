@@ -65,4 +65,23 @@ public sealed class PastingSpecs
                 device.PasteQuestion.ShouldBe(PasteQuestion.NotAsked);
             });
     }
+
+    [Scenario]
+    public void D_155_Pasting_an_indented_heading_asks_about_it()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Ideas'"
+            .x(() => device.Write("Ideas").Focus("Ideas"));
+
+        "When the user pastes a heading indented by three spaces"
+            .x(() => device.PasteInNote("   ## Plans\nNext steps"));
+
+        "Then the page asks about one heading"
+            .x(() =>
+            {
+                device.PasteQuestion.ShouldBe(PasteQuestion.Asked);
+                device.HeadingsInPaste.ShouldBe(1);
+            });
+    }
 }

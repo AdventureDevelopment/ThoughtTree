@@ -36,7 +36,7 @@ public sealed class TypingAHeadingScreenSpecs(BrowserFixture browser)
         "Then 'More' stands on the line where the heading was, and 'Where it sticks' stands first inside"
             .x(async () =>
             {
-                await phone.Focus.ShouldWriteTheNoteAsync("We keep what we connect.\nMore");
+                await phone.Note.ShouldWriteTheNoteAsync("We keep what we connect.\nMore");
                 await phone.ShouldShowAsync("- Where it sticks\n- Draft");
             });
     }

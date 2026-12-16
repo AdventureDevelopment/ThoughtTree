@@ -666,6 +666,61 @@ button {
     color: var(--text-muted);
 }
 
+.note-editor .cm-editor {
+    background-color: transparent;
+    color: var(--text);
+    font-size: inherit;
+}
+
+.note-editor .cm-editor.cm-focused {
+    outline: none;
+}
+
+.note-editor .cm-scroller {
+    overflow: visible;
+    font-family: inherit;
+    line-height: inherit;
+}
+
+.note-editor .cm-content {
+    padding: 0;
+    caret-color: var(--accent);
+}
+
+.note-editor .cm-line {
+    padding: 0;
+}
+
+.note-editor .cm-placeholder {
+    color: var(--text-muted);
+}
+
+.note-editor .cm-cursor,
+.note-editor .cm-dropCursor {
+    border-inline-start: var(--caret-width) solid var(--accent);
+    border-inline-end: 0;
+}
+
+.note-editor .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground,
+.note-editor .cm-selectionBackground,
+.note-editor .cm-content ::selection {
+    background-color: var(--selection);
+}
+
+.note-editor .cm-md-marker {
+    color: var(--text-muted);
+    opacity: var(--marker-opacity);
+}
+
+.note-editor .cm-md-bullet {
+    color: var(--text-muted);
+}
+
+.note-editor .cm-md-table-line {
+    font-family: var(--font-code);
+    font-size: var(--text-size-code);
+}
+
 .formatted-note > :first-child {
     margin-block-start: 0;
 }
@@ -683,10 +738,19 @@ button {
 .formatted-note h3,
 .formatted-note h4,
 .formatted-note h5,
-.formatted-note h6 {
-    margin-block: var(--space) var(--space-small);
+.formatted-note h6,
+.note-heading {
     font-size: var(--text-size);
     font-weight: var(--font-weight-strong);
+}
+
+.formatted-note h1,
+.formatted-note h2,
+.formatted-note h3,
+.formatted-note h4,
+.formatted-note h5,
+.formatted-note h6 {
+    margin-block: var(--space) var(--space-small);
 }
 
 .formatted-note ul,
@@ -702,22 +766,45 @@ button {
     margin-inline: 0;
     padding-inline-start: var(--space);
     border-inline-start: var(--focus-width) solid var(--divider-strong);
+}
+
+.formatted-note blockquote,
+.note-quote,
+.note-address {
     color: var(--text-muted);
 }
 
-.formatted-note a {
+.formatted-note a,
+.note-link {
     color: var(--accent-text);
     text-decoration: underline;
 }
 
-.formatted-note strong {
+.formatted-note strong,
+.note-strong {
     font-weight: var(--font-weight-strong);
+}
+
+.formatted-note em,
+.note-emphasis {
+    font-style: italic;
+}
+
+.formatted-note s,
+.note-struck {
+    text-decoration: line-through;
+}
+
+.formatted-note code,
+.note-code {
+    border-radius: var(--space-small);
+    background: var(--selection);
+    font-family: var(--font-code);
+    font-size: var(--text-size-code);
 }
 
 .formatted-note code {
     padding-inline: var(--space-small);
-    border-radius: var(--space-small);
-    background: var(--selection);
 }
 
 .formatted-note table {
@@ -741,7 +828,8 @@ button {
     border-block-start: var(--divider-width) solid var(--divider-strong);
 }
 
-.picture-placeholder {
+.picture-placeholder,
+.note-editor .cm-md-picture {
     color: var(--text-muted);
     font-style: italic;
 }
@@ -901,7 +989,7 @@ button {
         border-inline: var(--divider-width) solid var(--divider-strong);
     }
 
-    :root:not([data-on-screen-keyboard]):has(.focus-page) .capture-button {
+    :root:not([data-on-screen-keyboard]:has(.note-toolbar)):has(.focus-page) .capture-button {
         inset-inline-end: calc((100% - var(--column-width)) / 2 + var(--space));
     }
 }
@@ -978,7 +1066,7 @@ button {
     cursor: pointer;
 }
 
-:root[data-on-screen-keyboard] .capture-button {
+:root[data-on-screen-keyboard]:has(.note-toolbar) .capture-button {
     position-anchor: --note-toolbar;
     inset-inline-end: calc(anchor(end, 0) + var(--space));
     inset-block-end: calc(anchor(start, calc(var(--bar-height) + env(safe-area-inset-bottom))) + var(--space));

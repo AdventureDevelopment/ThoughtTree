@@ -1,9 +1,12 @@
+using System.Text.RegularExpressions;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Formatting;
 
 internal sealed class BlockReader
 {
+    private const string FirstNumber = "1";
+
     private readonly IReadOnlyList<string> lines;
     private readonly List<NoteBlock> blocks = [];
     private int index;
@@ -26,7 +29,7 @@ internal sealed class BlockReader
     private static bool StartsListInParagraph(string line) =>
         MarkdownLines.ListItem().Match(line) is { Success: true } item
         && item.Length < line.Length
-        && (!item.Groups[MarkdownLines.Number].Success || item.Groups[MarkdownLines.Number].Value == "1");
+        && (!item.Groups[MarkdownLines.Number].Success || item.Groups[MarkdownLines.Number].Value == FirstNumber);
 
     private static TableRow Row(string line) => new(MarkdownLines.Cells(line).Select(InlineReader.Read).ToList());
 
@@ -42,13 +45,13 @@ internal sealed class BlockReader
             }
             else if (MarkdownLines.Divider().IsMatch(this.Line))
             {
-                this.blocks.Add(NoteBlock.Divider);
+                this.blocks.Add(new NoteBlock.Divider());
                 this.index++;
             }
             else if (MarkdownLines.Heading().Match(this.Line) is { Success: true } heading)
             {
                 var level = new HeadingLevel(heading.Groups[MarkdownLines.Marker].Length);
-                this.blocks.Add(NoteBlock.Heading(level, InlineReader.Read(heading.Groups[MarkdownLines.Content].Value)));
+                this.blocks.Add(new NoteBlock.Heading(level, InlineReader.Read(heading.Groups[MarkdownLines.Content].Value)));
                 this.index++;
             }
             else if (MarkdownLines.Quote().IsMatch(this.Line))
@@ -84,7 +87,7 @@ internal sealed class BlockReader
             this.index++;
         }
 
-        this.blocks.Add(NoteBlock.Paragraph(InlineReader.Read(string.Join(NoteLines.Break, paragraph))));
+        this.blocks.Add(new NoteBlock.Paragraph(InlineReader.Read(string.Join(NoteLines.Break, paragraph))));
     }
 
     private void ReadQuote()
@@ -96,23 +99,23 @@ internal sealed class BlockReader
             this.index++;
         }
 
-        this.blocks.Add(NoteBlock.Quote(Read(quoted)));
+        this.blocks.Add(new NoteBlock.Quote(Read(quoted)));
     }
 
     private void ReadList()
     {
         var first = MarkdownLines.ListItem().Match(this.Line);
         var numbered = first.Groups[MarkdownLines.Number].Success;
-        var items = new List<IReadOnlyList<NoteBlock>>();
+        var items = new List<ListItem>();
         while (this.index < this.lines.Count && MarkdownLines.ListItem().Match(this.Line) is { Success: true } item && item.Groups[MarkdownLines.Number].Success == numbered)
         {
-            items.Add(Read(this.ItemLines(item)));
+            items.Add(new ListItem(Read(this.ItemLines(item))));
         }
 
-        this.blocks.Add(numbered ? NoteBlock.NumberedList(items) : NoteBlock.BulletList(items));
+        this.blocks.Add(numbered ? new NoteBlock.NumberedList(items) : new NoteBlock.BulletList(items));
     }
 
-    private List<string> ItemLines(System.Text.RegularExpressions.Match item)
+    private List<string> ItemLines(Match item)
     {
         var contentIndent = item.Length;
         var itemLines = new List<string> { this.Line[item.Length..] };
@@ -120,11 +123,11 @@ internal sealed class BlockReader
         while (this.index < this.lines.Count)
         {
             var line = this.Line;
-            var indent = line.Length - line.TrimStart(' ').Length;
+            var indent = MarkdownLines.IndentOf(line);
             if (MarkdownLines.IsBlank(line))
             {
                 var next = this.index + 1 < this.lines.Count ? this.lines[this.index + 1] : "";
-                if (next.Length - next.TrimStart(' ').Length < contentIndent || MarkdownLines.IsBlank(next))
+                if (MarkdownLines.IndentOf(next) < contentIndent || MarkdownLines.IsBlank(next))
                 {
                     break;
                 }
@@ -162,6 +165,6 @@ internal sealed class BlockReader
             this.index++;
         }
 
-        this.blocks.Add(NoteBlock.Table(rows));
+        this.blocks.Add(new NoteBlock.Table(rows));
     }
 }

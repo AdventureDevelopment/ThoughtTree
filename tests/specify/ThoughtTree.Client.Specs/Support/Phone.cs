@@ -35,7 +35,9 @@ public sealed class Phone
         this.Bars = new PhoneBars(this.core);
         this.Capture = new PhoneCapture(this.core);
         this.Drag = new PhoneDrag(this.core);
-        this.Focus = new PhoneFocus(this.core);
+        this.Note = new PhoneNote(this.core);
+        this.Focus = new PhoneFocus(this.core, this.Note);
+        this.Styles = new PhoneStyles(this.core);
         this.Fonts = new PhoneFonts(this.core);
         this.Marks = new PhoneMarks(this.core);
         this.Messages = new PhoneMessages(this.core);
@@ -53,6 +55,10 @@ public sealed class Phone
     public PhoneFocus Focus { get; }
 
     public PhoneFonts Fonts { get; }
+
+    public PhoneNote Note { get; }
+
+    public PhoneStyles Styles { get; }
 
     public PhoneMarks Marks { get; }
 
