@@ -18,7 +18,7 @@ Amended by ADR-100 (one design note per pull request; earlier notes frozen); own
 - **MAY** end the design step with "restructure first": the restructuring is its own pull request before the feature, and changes only the types the feature will change
 - **MUST** check, before a restructuring, which specs and tests guard the types it changes, and add the missing ones first
 - **MUST NOT** fail a build or a gate on a warning sign; a sign warns, and its threshold is a starting value
-- **MUST** run the clean-code review of `.claude/commands/clean-code-review.md` in two steps, the design first, then the lines; its design step reads the types the change touches whole on `main`, may report a finding without `file:line`, reports a drift from the feature's design note as a finding, and may question earlier decisions and size-limit exceptions in its scope as cards
+- **MUST** run the clean-code review of `.claude/commands/clean-code-review.md` in two steps, the design first, then the lines; its design step reads the types the change touches whole on `main`, may report a finding without `file:line`, reports a drift from the feature's design note (amended by ADR-100: from the design note of each pull request) as a finding, and may question earlier decisions and size-limit exceptions in its scope as cards
 
 verify:
 
