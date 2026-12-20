@@ -21,9 +21,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **Dragging: sort mode** · `task` (owner, 2026-12-13: step 2 of "Dragging", whose normal mode was built with
-  `docs/design/2026-12-13-dragging.md`; D-88): the sort mode of D-88, with its band, checkboxes, grips and action bar;
-  a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree".
 - **Markdown in titles and reading** · `task` (owner, 2026-12-14, step 3 of the same note; D-70, D-74): inline Markdown
   in titles, shown formatted outside editing, no links in titles (D-70); the note's first line under a row
   formatted (D-42); "Open link" in the item menu after Focus; Ctrl+B and Ctrl+I in the title (D-152; the note
@@ -33,6 +30,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Table look while writing a note** · `task` (owner, 2026-12-14; D-152):
   a table formatted while the cursor is outside it, its Markdown text while inside (sketch frame 6 of
   `markdown-titles-and-notes.html` shows the text lines of D-152).
+- **Dragging: sort mode** · `task` (owner, 2026-12-20: delayed, nice to have; owner, 2026-12-13: step 2 of
+  "Dragging", whose normal mode was built with `docs/design/2026-12-13-dragging.md`; D-88): the sort mode of D-88, with its band, checkboxes, grips and action bar;
+  a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree".
 - **Emoji picker in titles and notes** · `task` (owner, 2026-12-14: typed emojis are enough for now): after the Markdown
   steps.
 - **Sketch the path from capture to details** · `task` (owner, 2026-12-07; card E of the feature-list review): before
