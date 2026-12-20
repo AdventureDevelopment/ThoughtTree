@@ -16,7 +16,14 @@ public sealed class PhoneRows
 
     public async Task TapNoteUnderAsync(string title) => await this.core.TapThenWaitForNextFrameAsync(this.NoteUnder(title));
 
-    public async Task ShouldShowNoteUnderAsync(string title, string note) => await Assertions.Expect(this.NoteUnder(title)).ToHaveTextAsync(note);
+    public async Task ShouldShowNoteUnderAsync(string title, string note) =>
+        await Assertions.Expect(this.NoteUnder(title)).ToHaveTextAsync(note, new() { UseInnerText = true });
+
+    public async Task ShouldShowTitleWithElementsAsync(string title, params string[] elements) =>
+        (await this.core.OwnNode(title).GetByTestId(TestIds.ItemTitle).EvaluateAsync<string[]>(OutlinePageScripts.ElementsInside)).ShouldBe(elements);
+
+    public async Task ShouldShowNoteWithElementsUnderAsync(string title, params string[] elements) =>
+        (await this.NoteUnder(title).EvaluateAsync<string[]>(OutlinePageScripts.ElementsInside)).ShouldBe(elements);
 
     public async Task ShouldShowNoteOnOneLineCutWithEllipsisUnderAsync(string title, string text)
     {

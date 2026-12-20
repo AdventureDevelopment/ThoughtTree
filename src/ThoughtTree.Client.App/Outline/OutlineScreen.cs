@@ -37,7 +37,7 @@ public sealed class OutlineScreen : IDragTarget
 
     public TreeName TreeName => TreeName.From(this.tree.Tree.Name);
 
-    public CaptureView? Capture => this.state.Capture is { } session ? new CaptureView(this.TitleOf(session.Inbox), this.TreeName, this.NodesNow().CapturedUnder(session.Inbox)) : null;
+    public CaptureView? Capture => this.state.Capture is { } session ? new CaptureView(this.TitleOf(session.Inbox).WithoutMarkers(), this.TreeName, this.NodesNow().CapturedUnder(session.Inbox)) : null;
 
     public ScreenMessage? Message => this.context.Message;
 

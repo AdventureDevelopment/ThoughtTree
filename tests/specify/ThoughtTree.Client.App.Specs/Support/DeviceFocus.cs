@@ -23,11 +23,6 @@ public sealed partial class Device
 
     public string? Branch => this.screen.Focus is { } page ? OutlineText.Of(Lines(page.Branch, 0)) : null;
 
-    public string? NoteShownUnder(string title) =>
-        AllNodes(this.screen.Focus?.Branch ?? this.screen.Nodes).SingleOrDefault(node => node.Title.Text == title)?.Note.Text;
-
-    public string? SavedNoteLineOf(string title) => AllNodes(this.screen.Nodes).SingleOrDefault(node => node.Title.Text == title)?.Note.Text;
-
     public PasteQuestion? PasteQuestion => this.screen.Focus?.Paste;
 
     public int? HeadingsInPaste => this.screen.Focus?.HeadingsInPaste.Value;

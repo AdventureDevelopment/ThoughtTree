@@ -140,5 +140,9 @@ function activateLikeAScreenReader(element) {
 
 function readNoteParts({ reader }) {
     const read = testElement(reader);
-    return { elements: [...read.querySelectorAll(AnyElement)].map(element => element.tagName.toLowerCase()), text: read.textContent };
+    return { elements: elementsInside(read), text: read.textContent };
+}
+
+function elementsInside(element) {
+    return [...element.querySelectorAll(AnyElement)].map(inside => inside.tagName.toLowerCase());
 }

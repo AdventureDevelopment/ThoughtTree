@@ -29,7 +29,7 @@
                 </div>
             </div>
         </div>
-        <ul class="outline branch" role="tree" data-testid="@TestIds.Branch" aria-label="@this.View.Title.Text">
+        <ul class="outline branch" role="tree" data-testid="@TestIds.Branch" aria-label="@this.PlainTitle">
             @foreach (var node in this.View.Branch)
             {
                 <OutlineLine @key="node.Key" Node="node" Level="1" OnAction="this.OnAction" OnFocusSelected="this.OnFocusSelected" />

@@ -1,14 +1,24 @@
 using System.Globalization;
 using System.Net;
+using System.Text.RegularExpressions;
 using ThoughtTree.Client.App.Formatting;
 
 namespace ThoughtTree.Client.App.Specs.Support;
 
-public static class NoteMarkup
+public static partial class NoteMarkup
 {
+    private const string LineBreak = "<br>";
+
     public static string Of(IReadOnlyList<NoteBlock> blocks) => string.Concat(blocks.Select(block => block.Accept(BlockMarkup.Instance)));
 
+    public static string OfLine(IReadOnlyList<InlineText> parts) => Line(parts);
+
+    public static string TextOf(IReadOnlyList<NoteBlock> blocks) => WebUtility.HtmlDecode(Tags().Replace(Of(blocks).Replace(LineBreak, "\n", StringComparison.Ordinal), ""));
+
     private static string Line(IReadOnlyList<InlineText> parts) => string.Concat(parts.Select(part => part.Accept(InlineMarkup.Instance)));
+
+    [GeneratedRegex("<[^>]+>")]
+    private static partial Regex Tags();
 
     private sealed class BlockMarkup : IBlockVisitor<string>
     {
@@ -65,6 +75,6 @@ public static class NoteMarkup
         public string Visit(InlineText.Picture picture) =>
             $"<picture-placeholder address=\"{WebUtility.HtmlEncode(picture.Address)}\">{Line(picture.Description)}</picture-placeholder>";
 
-        public string Visit(InlineText.LineBreak lineBreak) => "<br>";
+        public string Visit(InlineText.LineBreak lineBreak) => LineBreak;
     }
 }

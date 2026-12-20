@@ -57,14 +57,14 @@ public sealed partial class OutlineLine
 
     private string NoteId => $"note-{this.Node.Key}";
 
-    private bool ShowsNote => !this.IsEdited && !this.Node.Note.IsEmpty();
+    private bool ShowsNote => !this.IsEdited && this.Node.FormattedNote.Count > 0;
 
     private string? NoteIdIfShown => this.ShowsNote ? this.NoteId : null;
 
     private string NoteClass => this.Node.Notes switch
     {
-        ShownNotes.FirstLine => "node-note note-first-line",
-        ShownNotes.Full => "node-note",
+        ShownNotes.FirstLine => "node-note formatted-note note-first-line",
+        ShownNotes.Full => "node-note formatted-note",
     };
 
     private int TabIndex => this.Node.Key == this.Screen.TabStop ? 0 : -1;

@@ -18,6 +18,9 @@ internal static partial class MarkdownLines
     [GeneratedRegex(@"^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$")]
     public static partial Regex Divider();
 
+    [GeneratedRegex(@"^ {0,3}(?:`{3,}[^`]*|~{3,}.*)$")]
+    public static partial Regex CodeFence();
+
     [GeneratedRegex(@"^ {0,3}> ?")]
     public static partial Regex Quote();
 

@@ -69,7 +69,9 @@ public sealed partial class FocusPage : IAsyncDisposable
 
     private string PasteQuestionTitle => this.Texts[OutlineTexts.HeadingsInPaste, this.View.HeadingsInPaste.Value];
 
-    private string PasteQuestionText => this.Texts[OutlineTexts.HeadingsBecomeThoughts, this.View.Title.Text];
+    private string PasteQuestionText => this.Texts[OutlineTexts.HeadingsBecomeThoughts, this.PlainTitle];
+
+    private string PlainTitle => this.View.Title.WithoutMarkers().Text;
 
     public async ValueTask DisposeAsync()
     {

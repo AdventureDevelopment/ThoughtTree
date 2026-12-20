@@ -24,7 +24,7 @@
                 }
                 else
                 {
-                    @this.Node.Title.Text
+                    <FormattedInline Parts="this.Node.FormattedTitle" />
                 }
             </span>
             @if (this.IsCollapsed)
@@ -37,7 +37,11 @@
             }
             @if (this.ShowsNote)
             {
-                <span class="@this.NoteClass" id="@this.NoteId" data-testid="@TestIds.NodeNote" dir="auto">@this.Node.Note.Text</span>
+                <div class="@this.NoteClass" id="@this.NoteId" data-testid="@TestIds.NodeNote" dir="auto">
+                    <CascadingValue TValue="IInlineVisitor<ComponentPiece>" Value="RowPieces.Instance" IsFixed="true">
+                        <FormattedNote Blocks="this.Node.FormattedNote" />
+                    </CascadingValue>
+                </div>
             }
         </FocusKeepingNode>
         @if (this.ShowsItemMenu)
