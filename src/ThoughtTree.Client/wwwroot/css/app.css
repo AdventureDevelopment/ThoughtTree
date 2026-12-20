@@ -623,6 +623,7 @@ button {
 }
 
 .focus-title-field {
+    position: relative;
     margin-block-end: var(--space);
     font-size: var(--text-size-focus-title);
 }
@@ -652,6 +653,7 @@ button {
 .focus-title-reader {
     z-index: 1;
     grid-area: 1 / 1;
+    min-block-size: 1lh;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
     pointer-events: none;
@@ -662,7 +664,13 @@ button {
 }
 
 .focus-title-field:not([data-writing="true"]) > .focus-title-input {
+    position: absolute;
+    inset: 0;
     color: transparent;
+}
+
+.focus-title-field:not([data-writing="true"])::after {
+    display: none;
 }
 
 .focus-title-input::placeholder {

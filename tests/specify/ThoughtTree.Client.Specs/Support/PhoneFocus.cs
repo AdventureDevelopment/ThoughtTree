@@ -73,6 +73,11 @@ public sealed class PhoneFocus
         (await reader.EvaluateAsync<string[]>(OutlinePageScripts.ElementsInside)).ShouldBe(elements);
     }
 
+    public async Task ShouldShowTheTitleOnLinesAsync(int lines) =>
+        (await this.core.LookUntilAsync(
+            async () => (await this.core.Page.GetByTestId(TestIds.FocusTitleField).EvaluateAsync<TitleLines>(OutlinePageScripts.LineOfNote)).Lines,
+            lines)).ShouldBe(lines);
+
     public async Task ShouldHideTheFormattedTitleAsync() => await Assertions.Expect(this.core.Page.GetByTestId(TestIds.FocusTitleReader)).ToBeHiddenAsync();
 
     public async Task ShouldShowItemMenuClosedAsync() =>
@@ -188,5 +193,10 @@ public sealed class PhoneFocus
         public double NoteStart { get; init; }
 
         public double BranchMarkStart { get; init; }
+    }
+
+    private sealed record TitleLines
+    {
+        public int Lines { get; init; }
     }
 }

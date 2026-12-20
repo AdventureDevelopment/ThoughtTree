@@ -70,6 +70,37 @@ public sealed class ShowingTheTitleScreenSpecs(BrowserFixture browser)
             });
     }
 
+    [Scenario]
+    public void D_202_A_title_that_wraps_only_with_its_markers_is_one_line_high_while_formatted()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a narrow phone with the item '**Keep** **what** **you** **read**'"
+            .x(async () =>
+            {
+                phone = await Phone.OpenNarrowAsync(browser);
+                await phone.WriteAsync("**Keep** **what** **you** **read**");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user opens Focus on it"
+            .x(async () =>
+            {
+                await phone.SelectAsync("Keep what you read");
+                await phone.Focus.TapItemMenuAsync();
+                await phone.Focus.ChooseFocusInItemMenuAsync();
+            });
+
+        "Then the formatted title is one line high"
+            .x(async () => await phone.Focus.ShouldShowTheTitleOnLinesAsync(1));
+
+        "When the user taps the title"
+            .x(async () => await phone.Focus.TapFocusTitleAsync());
+
+        "Then the title field with its markers takes its own two lines"
+            .x(async () => await phone.Focus.ShouldShowTheTitleOnLinesAsync(2));
+    }
+
     private static async Task OpenFocusOnTheBoldTitleAsync(Phone phone)
     {
         await phone.SelectAsync("Read slowly");
