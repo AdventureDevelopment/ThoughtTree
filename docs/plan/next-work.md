@@ -21,11 +21,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **Markdown in titles and reading** · `task` (owner, 2026-12-14, step 3 of the same note; D-70, D-74): inline Markdown
-  in titles, shown formatted outside editing, no links in titles (D-70); the note's first line under a row
-  formatted (D-42); "Open link" in the item menu after Focus; Ctrl+B and Ctrl+I in the title (D-152; the note
-  got them in step 2, found building "The note editor", 2026-12-14). Release 1 core.
-- **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of the same note; D-61, D-62, ADR-052): pasted HTML becomes
+- **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of `docs/design/2026-12-14-markdown.md`; D-61, D-62, ADR-052): pasted HTML becomes
   Markdown, "Paste as plain text" and Ctrl+Shift+V; copying gives Markdown as plain text and HTML (D-61). Release 1 core.
 - **Table look while writing a note** · `task` (owner, 2026-12-14; D-152):
   a table formatted while the cursor is outside it, its Markdown text while inside (sketch frame 6 of

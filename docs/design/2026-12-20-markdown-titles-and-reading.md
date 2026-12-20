@@ -14,3 +14,11 @@
 - Verify lines over added files: no file from a library or generated; `title-field.js` is hand-written and stays under ADR-033's and ADR-064's checks and `CommentRules`.
 - Alternative considered: formatting the title field itself (an editor per row), not chosen: D-70 keeps the native field and 10,000 rows must stay fast (PF1); doing the Ctrl+B toggle in JavaScript, not chosen: logic stays in C# with fakes (ADR-042).
 - Decisions for the owner: none open; D-42 (table row, lines of markers only) and D-202 (card B) decided 2026-12-20; the sketch `focus-branch-notes.html` waits for the owner's look (ADR-064). Design reviewer: changes of 2026-12-20 applied here.
+
+## Changes while building (2026-12-20)
+
+- The row visitor reaches nested pieces as a cascading value read by `FormattedInline` alone (`RowPieces`, `IsFixed`), so `FormattedNote`, `BlockPieces` and the six block components stay unchanged; sign 10 falls to about 14.
+- `OutlineNode.Note` falls away, since nothing reads it once rows show `FormattedNote` (public members 10 -> 11).
+- Added for the plain title: `InlinePlainText`, an inline visitor in `Formatting/`; `MarkdownLines.CodeFence` and `NoteLine.HoldsText` find lines of markers only (D-42).
+- `ItemMenu` answers `LinkToOpen` and `IsOpen()`; `ItemMenuEntry` answers through `Match`; the anchor of Open link and of a read link is `LinkAnchor` (with `None` while no link is offered).
+
