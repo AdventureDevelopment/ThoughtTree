@@ -33,7 +33,7 @@ public sealed class FocusingSpecs
         "And the item menu is closed and the screen shows the note's toolbar"
             .x(() =>
             {
-                device.ItemMenu.ShouldBe(ItemMenu.Closed);
+                device.ItemMenu.ShouldBe("");
                 device.Mode.ShouldBe(ScreenMode.Writing);
             });
     }

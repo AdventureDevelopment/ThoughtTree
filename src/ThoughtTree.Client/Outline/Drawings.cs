@@ -16,6 +16,8 @@ public static class Drawings
 
     public const string Focus = "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7";
 
+    public const string OpenLink = "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6";
+
     public const string Back = "M19 12H5M11 6l-6 6l6 6";
 
     public const string Capture = "M4 13v6h16v-6M4 13l2-6h2M20 13l-2-6h-2M4 13h4.5l1 2h5l1-2H20M12 3v8M9 8l3 3 3-3";

@@ -56,6 +56,15 @@ public sealed class PhoneFocus
     public async Task ShouldShowARingOnTheFocusEntryAsync() =>
         (await this.ItemMenuEntry(OutlineTexts.Focus).EvaluateAsync<bool>(OutlinePageScripts.ShowsFocusRing)).ShouldBeTrue();
 
+    public async Task ShouldFocusItemMenuEntryAsync(string textKey) => await Assertions.Expect(this.ItemMenuEntry(textKey)).ToBeFocusedAsync();
+
+    public async Task ShouldOpenInANewTabFromTheItemMenuAsync(string address)
+    {
+        var entry = this.ItemMenuEntry(OutlineTexts.OpenLink);
+        await Assertions.Expect(entry).ToHaveAttributeAsync("href", address);
+        await PageCore.ShouldOpenInANewTabAsync(entry);
+    }
+
     public async Task ShouldShowItemMenuClosedAsync() =>
         await Assertions.Expect(this.core.Page.GetByTestId(TestIds.ItemMenu)).ToHaveCountAsync(0);
 

@@ -120,4 +120,57 @@ public sealed class OpeningTheItemMenuScreenSpecs(BrowserFixture browser)
                 await phone.Focus.ShouldShowItemMenuWithTheKeyboardOnFocusAsync();
             });
     }
+
+    [Scenario]
+    public void D_70_Open_link_in_the_item_menu_opens_the_note_s_link_in_a_new_tab()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' selected, whose note links to a web page"
+            .x(async () => phone = await OpenWithALinkInTheNoteOfIdeasAsync(browser))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps ⋯"
+            .x(async () => await phone.Focus.TapItemMenuAsync());
+
+        "Then Open link opens the note's link in a new tab"
+            .x(async () => await phone.Focus.ShouldOpenInANewTabFromTheItemMenuAsync("https://example.org/talk"));
+    }
+
+    [Scenario]
+    public void D_70_Arrow_Down_moves_from_Focus_to_Open_link_and_Arrow_Up_back()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' selected, whose note links to a web page, and its item menu open"
+            .x(async () =>
+            {
+                phone = await OpenWithALinkInTheNoteOfIdeasAsync(browser);
+                await phone.PressAsync("Shift+F10");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user presses Arrow Down"
+            .x(async () => await phone.PressAsync("ArrowDown"));
+
+        "Then Open link has the keyboard"
+            .x(async () => await phone.Focus.ShouldFocusItemMenuEntryAsync(OutlineTexts.OpenLink));
+
+        "When the user presses Arrow Up"
+            .x(async () => await phone.PressAsync("ArrowUp"));
+
+        "Then Focus has the keyboard again"
+            .x(async () => await phone.Focus.ShouldFocusItemMenuEntryAsync(OutlineTexts.Focus));
+    }
+
+    private static async Task<Phone> OpenWithALinkInTheNoteOfIdeasAsync(BrowserFixture browser)
+    {
+        var phone = await Phone.OpenAsync(browser);
+        await phone.WriteAsync("Ideas");
+        await phone.Focus.FocusOnAsync("Ideas");
+        await phone.TypeAsync("Slides: [the talk](https://example.org/talk)");
+        await phone.TapControlAsync(OutlineTexts.Back);
+        await phone.SelectAsync("Ideas");
+        return phone;
+    }
 }

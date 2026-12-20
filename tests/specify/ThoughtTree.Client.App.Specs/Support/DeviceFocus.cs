@@ -11,7 +11,9 @@ public sealed partial class Device
 {
     private readonly Stack<NodeKey> history = new();
 
-    public ItemMenu ItemMenu => this.screen.ItemMenu;
+    public string ItemMenu => string.Join(", ", this.screen.ItemMenu.Entries.Select(entry => entry == this.screen.ItemMenu.Highlighted ? $"[{NameOf(entry)}]" : NameOf(entry)));
+
+    public string? LinkToOpen => this.screen.ItemMenu.LinkToOpen?.Href(key => key.Value);
 
     public string? FocusTitle => this.screen.Focus?.Title.Text;
 
@@ -22,6 +24,8 @@ public sealed partial class Device
     public Writing? Writing => this.screen.Focus?.Writing;
 
     public string? Branch => this.screen.Focus is { } page ? OutlineText.Of(Lines(page.Branch, 0)) : null;
+
+    private static string NameOf(ItemMenuEntry entry) => entry.Match(() => "Focus", _ => "Open link");
 
     public PasteQuestion? PasteQuestion => this.screen.Focus?.Paste;
 

@@ -8,7 +8,7 @@ public sealed partial class ItemMenuButton
 {
     [Parameter]
     [EditorRequired]
-    public ItemMenu Menu { get; set; }
+    public ItemMenu Menu { get; set; } = ItemMenu.Closed;
 
     [Parameter]
     [EditorRequired]
@@ -31,9 +31,5 @@ public sealed partial class ItemMenuButton
         ["aria-expanded"] = this.AriaExpanded,
     };
 
-    private string AriaExpanded => this.Menu switch
-    {
-        ItemMenu.Open => Aria.True,
-        ItemMenu.Closed => Aria.False,
-    };
+    private string AriaExpanded => this.Menu.IsOpen() ? Aria.True : Aria.False;
 }

@@ -53,6 +53,14 @@
                     <BarIcon Shape="BarIconShape.Focus" />
                     <span>@this.Texts[OutlineTexts.Focus]</span>
                 </button>
+                @if (this.OffersOpenLink)
+                {
+                    <a class="menu-entry" role="menuitem" tabindex="-1" data-testid="@TestIds.OpenLink" href="@this.OpenLinkAnchor.Href" target="@this.OpenLinkAnchor.Target" rel="@this.OpenLinkAnchor.Rel"
+                       @ref="this.openLinkEntry" @onclick="this.CloseItemMenu" @onclick:stopPropagation>
+                        <BarIcon Shape="BarIconShape.OpenLink" />
+                        <span>@this.Texts[OutlineTexts.OpenLink]</span>
+                    </a>
+                }
             </div>
         }
     }

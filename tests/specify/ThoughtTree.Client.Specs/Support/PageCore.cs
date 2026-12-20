@@ -17,6 +17,12 @@ public sealed class PageCore
 
     public const string AriaExpanded = "aria-expanded";
 
+    public static async Task ShouldOpenInANewTabAsync(ILocator link)
+    {
+        await Assertions.Expect(link).ToHaveAttributeAsync("target", "_blank");
+        await Assertions.Expect(link).ToHaveAttributeAsync("rel", "noopener noreferrer");
+    }
+
     private const string TitleSeparator = ", ";
 
     private static readonly TimeSpan LookingTime = TimeSpan.FromSeconds(5);

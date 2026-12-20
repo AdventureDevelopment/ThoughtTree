@@ -58,9 +58,9 @@ internal abstract record ScreenState
 
     public virtual ScreenState ScrollRestored() => this;
 
-    public virtual ScreenState HighlightNextMoreEntry() => this;
+    public virtual ScreenState HighlightNextEntry() => this;
 
-    public virtual ScreenState HighlightPreviousMoreEntry() => this;
+    public virtual ScreenState HighlightPreviousEntry() => this;
 
     public virtual ScreenState CloseMore() => this;
 

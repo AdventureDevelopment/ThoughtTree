@@ -92,12 +92,7 @@ public sealed class PhoneNote
     public async Task ShouldFindTheReadNoteUnderATouchOnAsync(string text) =>
         (await this.core.Page.EvaluateAsync<bool>(OutlinePageScripts.ReaderTakesTouchOn, new { reader = TestIds.NoteReader, text })).ShouldBeTrue();
 
-    public async Task ShouldOpenTheLinkInANewTabAsync(string name)
-    {
-        var link = this.ReadLink(name);
-        await Assertions.Expect(link).ToHaveAttributeAsync("target", "_blank");
-        await Assertions.Expect(link).ToHaveAttributeAsync("rel", "noopener noreferrer");
-    }
+    public async Task ShouldOpenTheLinkInANewTabAsync(string name) => await PageCore.ShouldOpenInANewTabAsync(this.ReadLink(name));
 
     public async Task TapLinkAsync(string name) => await this.core.TapThenWaitForNextFrameAsync(this.ReadLink(name));
 

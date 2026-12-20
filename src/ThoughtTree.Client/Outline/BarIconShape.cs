@@ -10,6 +10,7 @@ public enum BarIconShape
     Done,
     More,
     Focus,
+    OpenLink,
     Back,
     Capture,
 }
