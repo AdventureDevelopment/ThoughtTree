@@ -6,7 +6,6 @@ public sealed record OutlineNode(
     NodeKey Key,
     TitleText Title,
     IReadOnlyList<InlineText> FormattedTitle,
-    NoteText Note,
     IReadOnlyList<NoteBlock> FormattedNote,
     ShownNotes Notes,
     NodeState State,

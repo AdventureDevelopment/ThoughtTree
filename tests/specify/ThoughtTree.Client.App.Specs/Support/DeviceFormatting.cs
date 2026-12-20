@@ -18,11 +18,7 @@ public sealed partial class Device
     public Device WriteNoteWithSelection(string marked)
     {
         this.StartWritingNote();
-        var caret = marked.IndexOf(Caret, StringComparison.Ordinal);
-        var text = marked.Replace(Caret.ToString(), "", StringComparison.Ordinal).Replace(SelectionStart.ToString(), "", StringComparison.Ordinal).Replace(SelectionEnd.ToString(), "", StringComparison.Ordinal);
-        var selection = caret >= 0
-            ? TextRange.Cursor(new TextPosition(caret))
-            : new TextRange(new TextPosition(marked.IndexOf(SelectionStart, StringComparison.Ordinal)), new TextPosition(marked.IndexOf(SelectionEnd, StringComparison.Ordinal) - 1));
+        var (text, selection) = Unmarked(marked);
         this.editor.Show(text, selection);
         return this;
     }
@@ -36,6 +32,16 @@ public sealed partial class Device
     public Device ToggleSecondToolbarRow() => this.Do(this.formatting.ToggleSecondRow);
 
     public Device LeaveNoteWriting() => this.LeaveNote();
+
+    private static (string Text, TextRange Selection) Unmarked(string marked)
+    {
+        var caret = marked.IndexOf(Caret, StringComparison.Ordinal);
+        var text = marked.Replace(Caret.ToString(), "", StringComparison.Ordinal).Replace(SelectionStart.ToString(), "", StringComparison.Ordinal).Replace(SelectionEnd.ToString(), "", StringComparison.Ordinal);
+        var selection = caret >= 0
+            ? TextRange.Cursor(new TextPosition(caret))
+            : new TextRange(new TextPosition(marked.IndexOf(SelectionStart, StringComparison.Ordinal)), new TextPosition(marked.IndexOf(SelectionEnd, StringComparison.Ordinal) - 1));
+        return (text, selection);
+    }
 
     private static string WithSelectionMarks(string note, TextRange selection)
     {

@@ -10,7 +10,7 @@
         <div class="focus-content" data-testid="@TestIds.FocusContent">
             <div class="growing-field focus-title-field" data-draft="@this.View.Title.Text" @key="this.View.TitleRevision">
                 <textarea class="growing-input focus-title-input" rows="1" data-testid="@TestIds.FocusTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
-                          placeholder="@this.Texts[OutlineTexts.Untitled]" value="@this.View.Title.Text" @ref="this.titleInput"
+                          placeholder="@this.Texts[OutlineTexts.Untitled]" data-title-field value="@this.View.Title.Text" @ref="this.titleInput" @ontitlecommand="this.OnTitleCommand"
                           @onfocus="this.StartWritingTitle" @oninput="this.OnTitleTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation
                           @onblur="this.LeaveTitle"></textarea>
             </div>

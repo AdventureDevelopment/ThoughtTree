@@ -25,8 +25,6 @@ public sealed partial class Device
 
     public string? Branch => this.screen.Focus is { } page ? OutlineText.Of(Lines(page.Branch, 0)) : null;
 
-    private static string NameOf(ItemMenuEntry entry) => entry.Match(() => "Focus", _ => "Open link");
-
     public PasteQuestion? PasteQuestion => this.screen.Focus?.Paste;
 
     public int? HeadingsInPaste => this.screen.Focus?.HeadingsInPaste.Value;
@@ -105,4 +103,6 @@ public sealed partial class Device
     private Device Report(NoteReport report) => this.Do(() => this.formatting.Report(this.screen, report));
 
     private void ReportTyped(string note) => this.Report(new NoteReport.Typed(new NoteText(note), CursorAtEnd(note)));
+
+    private static string NameOf(ItemMenuEntry entry) => entry.Match(() => "Focus", _ => "Open link");
 }

@@ -44,6 +44,9 @@ public sealed partial class OutlineLine
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
 
+    [Inject]
+    private IBrowserPage Page { get; set; } = default!;
+
     private int ChildLevel => ChildList.LevelBelow(this.Level);
 
     private string ChildListClass => ChildList.ClassBelow(this.Level);
@@ -117,6 +120,8 @@ public sealed partial class OutlineLine
         KeyboardTarget.Title => this.titleInput,
         KeyboardTarget.ItemMenu => this.Screen.ItemMenu.Highlighted?.Match(() => this.focusEntry, _ => this.openLinkEntry) ?? this.focusEntry,
     };
+
+    private Task OnTitleCommand(TitleCommandEventArgs pressed) => this.Page.ReplaceTextAsync(this.titleInput, pressed.Change);
 
     private Task Tap() => this.Act(() => this.Screen.Tap(this.Node.Key));
 

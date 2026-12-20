@@ -27,7 +27,7 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, ScreenSt
     };
 
     private static OutlineNode NodeWith(NodeKey key, TitleText title, NoteText note, ShownNotes notes, NodeState nodeState, ItemCount inside, Expansion expansion, IReadOnlyList<OutlineNode> children) =>
-        new(key, title, MarkdownReader.Title(title), note, FormattedNoteOf(note, notes), notes, nodeState, inside, expansion, children);
+        new(key, title, MarkdownReader.Title(title), FormattedNoteOf(note, notes), notes, nodeState, inside, expansion, children);
 
     private List<OutlineNode> NodesUnder(ItemId? parent, ShownNotes notes, Listing listing)
     {

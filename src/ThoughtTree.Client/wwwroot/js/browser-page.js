@@ -29,3 +29,9 @@ export function scrollOffsetOf(element) {
 export function scrollTo(element, offset) {
     element.scrollTop = offset;
 }
+
+export function replaceText(field, from, to, inserted, anchor, head) {
+    field.setRangeText(inserted, from, to);
+    field.setSelectionRange(Math.min(anchor, head), Math.max(anchor, head), anchor > head ? 'backward' : 'forward');
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+}

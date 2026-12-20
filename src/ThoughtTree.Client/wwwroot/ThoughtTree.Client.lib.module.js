@@ -1,5 +1,9 @@
+import { reportTitleCommands } from './js/title-field.js';
+
 export function beforeStart() {
+    reportTitleCommands();
     Blazor.registerCustomEventType('dragreport', { createEventArgs: event => event.detail });
     Blazor.registerCustomEventType('noteedit', { createEventArgs: event => event.detail });
     Blazor.registerCustomEventType('notecommand', { createEventArgs: event => event.detail });
+    Blazor.registerCustomEventType('titlecommand', { createEventArgs: event => event.detail });
 }
