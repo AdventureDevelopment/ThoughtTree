@@ -1,36 +1,45 @@
 namespace ThoughtTree.Client.App.Formatting;
 
-public sealed record NoteBlock
+public abstract record NoteBlock
 {
-    private NoteBlock(BlockElement element)
+    private protected NoteBlock()
     {
-        this.Element = element;
     }
 
-    public BlockElement Element { get; }
+    public abstract TResult Accept<TResult>(IBlockVisitor<TResult> visitor);
 
-    public HeadingLevel Level { get; private init; } = HeadingLevel.None;
+    public sealed record Paragraph(IReadOnlyList<InlineText> Line) : NoteBlock
+    {
+        public override TResult Accept<TResult>(IBlockVisitor<TResult> visitor) => visitor.Visit(this);
+    }
 
-    public IReadOnlyList<InlineText> Line { get; private init; } = [];
+    public sealed record Heading(HeadingLevel Level, IReadOnlyList<InlineText> Line) : NoteBlock
+    {
+        public override TResult Accept<TResult>(IBlockVisitor<TResult> visitor) => visitor.Visit(this);
+    }
 
-    public IReadOnlyList<NoteBlock> Blocks { get; private init; } = [];
+    public sealed record BulletList(IReadOnlyList<ListItem> Items) : NoteBlock
+    {
+        public override TResult Accept<TResult>(IBlockVisitor<TResult> visitor) => visitor.Visit(this);
+    }
 
-    public IReadOnlyList<TableRow> Rows { get; private init; } = [];
+    public sealed record NumberedList(IReadOnlyList<ListItem> Items) : NoteBlock
+    {
+        public override TResult Accept<TResult>(IBlockVisitor<TResult> visitor) => visitor.Visit(this);
+    }
 
-    internal static NoteBlock Divider { get; } = new(BlockElement.Divider);
+    public sealed record Quote(IReadOnlyList<NoteBlock> Blocks) : NoteBlock
+    {
+        public override TResult Accept<TResult>(IBlockVisitor<TResult> visitor) => visitor.Visit(this);
+    }
 
-    internal static NoteBlock Paragraph(IReadOnlyList<InlineText> line) => new(BlockElement.Paragraph) { Line = line };
+    public sealed record Table(IReadOnlyList<TableRow> Rows) : NoteBlock
+    {
+        public override TResult Accept<TResult>(IBlockVisitor<TResult> visitor) => visitor.Visit(this);
+    }
 
-    internal static NoteBlock Heading(HeadingLevel level, IReadOnlyList<InlineText> line) => new(BlockElement.Heading) { Level = level, Line = line };
-
-    internal static NoteBlock BulletList(IReadOnlyList<IReadOnlyList<NoteBlock>> items) => new(BlockElement.BulletList) { Blocks = Items(items) };
-
-    internal static NoteBlock NumberedList(IReadOnlyList<IReadOnlyList<NoteBlock>> items) => new(BlockElement.NumberedList) { Blocks = Items(items) };
-
-    internal static NoteBlock Quote(IReadOnlyList<NoteBlock> blocks) => new(BlockElement.Quote) { Blocks = blocks };
-
-    internal static NoteBlock Table(IReadOnlyList<TableRow> rows) => new(BlockElement.Table) { Rows = rows };
-
-    private static List<NoteBlock> Items(IReadOnlyList<IReadOnlyList<NoteBlock>> items) =>
-        items.Select(item => new NoteBlock(BlockElement.ListItem) { Blocks = item }).ToList();
+    public sealed record Divider : NoteBlock
+    {
+        public override TResult Accept<TResult>(IBlockVisitor<TResult> visitor) => visitor.Visit(this);
+    }
 }

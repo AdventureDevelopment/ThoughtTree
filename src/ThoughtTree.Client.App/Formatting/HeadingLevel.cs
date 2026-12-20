@@ -1,6 +1,16 @@
 namespace ThoughtTree.Client.App.Formatting;
 
-public readonly record struct HeadingLevel(int Value)
+public readonly record struct HeadingLevel
 {
-    public static HeadingLevel None { get; } = new(0);
+    private const int Highest = 1;
+    private const int Deepest = 6;
+
+    public HeadingLevel(int value)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(value, Highest);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(value, Deepest);
+        this.Value = value;
+    }
+
+    public int Value { get; }
 }

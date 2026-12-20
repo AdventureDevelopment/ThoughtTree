@@ -121,8 +121,8 @@ public sealed class CollapsingSpecs
         "Given 'Ideas' with the child 'Draft' that has the child 'Notes', 'Reading' with the child 'Article', and Focus on 'Ideas'"
             .x(() => device.Write("Ideas", "  Draft", "    Notes", "Reading", "  Article").Focus("Ideas"));
 
-        "When the user chooses Collapse all and goes back to the outline"
-            .x(() => device.CollapseAll().GoBack());
+        "When the user chooses Collapse all"
+            .x(() => device.CollapseAll());
 
         "Then only 'Draft' is collapsed"
             .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n- Reading\n  - Article"));

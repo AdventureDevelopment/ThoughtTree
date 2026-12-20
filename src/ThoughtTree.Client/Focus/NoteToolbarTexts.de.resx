@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="UndoTyping" xml:space="preserve"><value>Tippen rückgängig</value></data>
+  <data name="RedoTyping" xml:space="preserve"><value>Tippen wiederholen</value></data>
+  <data name="Bold" xml:space="preserve"><value>Fett</value></data>
+  <data name="Italic" xml:space="preserve"><value>Kursiv</value></data>
+  <data name="Strikethrough" xml:space="preserve"><value>Durchgestrichen</value></data>
+  <data name="Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Heading" xml:space="preserve"><value>Überschrift</value></data>
+  <data name="BulletList" xml:space="preserve"><value>Aufzählung</value></data>
+  <data name="NumberedList" xml:space="preserve"><value>Nummerierte Liste</value></data>
+  <data name="Quote" xml:space="preserve"><value>Zitat</value></data>
+  <data name="OutdentListLine" xml:space="preserve"><value>Listenzeile ausrücken</value></data>
+  <data name="IndentListLine" xml:space="preserve"><value>Listenzeile einrücken</value></data>
+  <data name="Table" xml:space="preserve"><value>Tabelle</value></data>
+  <data name="WebLink" xml:space="preserve"><value>Weblink</value></data>
+  <data name="Divider" xml:space="preserve"><value>Trennlinie</value></data>
+  <data name="MoreFormatting" xml:space="preserve"><value>Mehr Formatierung</value></data>
+</root>

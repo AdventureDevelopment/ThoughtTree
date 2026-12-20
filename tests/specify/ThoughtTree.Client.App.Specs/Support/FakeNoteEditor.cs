@@ -15,8 +15,7 @@ public sealed class FakeNoteEditor(OutlineScreen screen) : INoteEditor
     public void Show(string text, TextRange selection)
     {
         this.Selection = selection;
-        this.screen.WriteNote(new NoteText(text));
-        this.formatting!.Report(new NoteText(text), selection);
+        this.formatting!.Report(this.screen, new NoteReport.Typed(new NoteText(text), selection));
     }
 
     public Task ChangeAsync(EditorChange change)

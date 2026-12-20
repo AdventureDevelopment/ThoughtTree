@@ -5,4 +5,40 @@ namespace ThoughtTree.Client.App.Formatting;
 internal static class MarkdownReader
 {
     public static IReadOnlyList<NoteBlock> Blocks(NoteText note) => BlockReader.Read(NoteLines.Of(note.Text).ToList());
+
+    public static IReadOnlySet<FormattingCommand> FormatsAt(string text, TextRange selection)
+    {
+        var line = NoteLine.At(text, selection.From);
+        var active = new HashSet<FormattingCommand>();
+        foreach (var span in line.Spans().Where(span => span.Encloses(selection.From, selection.To)))
+        {
+            active.Add(CommandFor(span.Style));
+        }
+
+        if (line.QuoteMark.Success)
+        {
+            active.Add(FormattingCommand.Quote);
+        }
+
+        if (line.HeadingMark.Success)
+        {
+            active.Add(FormattingCommand.Heading);
+        }
+
+        if (line.ListMark is { Success: true } item)
+        {
+            active.Add(item.Groups[MarkdownLines.Number].Success ? FormattingCommand.NumberedList : FormattingCommand.BulletList);
+        }
+
+        return active;
+    }
+
+    private static FormattingCommand CommandFor(SpanStyle style) => style switch
+    {
+        SpanStyle.Strong => FormattingCommand.Bold,
+        SpanStyle.Emphasis => FormattingCommand.Italic,
+        SpanStyle.Strikethrough => FormattingCommand.Strikethrough,
+        SpanStyle.Code => FormattingCommand.Code,
+        SpanStyle.Link => FormattingCommand.WebLink,
+    };
 }

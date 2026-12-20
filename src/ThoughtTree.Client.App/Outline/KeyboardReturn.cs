@@ -1,4 +1,4 @@
-namespace ThoughtTree.Client.App.Focus;
+namespace ThoughtTree.Client.App.Outline;
 
 public enum KeyboardReturn
 {

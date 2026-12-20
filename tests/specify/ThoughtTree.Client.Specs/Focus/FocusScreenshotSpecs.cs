@@ -57,7 +57,7 @@ public sealed class FocusScreenshotSpecs(BrowserFixture browser)
             }));
 
         "Then each page shows the note being written"
-            .x(async () => await screens.DoAsync(phone => phone.Focus.ShouldWriteTheNoteAsync(
+            .x(async () => await screens.DoAsync(phone => phone.Note.ShouldWriteTheNoteAsync(
                 "We keep what we connect to something we know.\nMaybe writing a line about it is already a connection.")));
 
         "And each screen is saved as a screenshot"

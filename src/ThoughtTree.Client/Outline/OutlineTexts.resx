@@ -56,22 +56,6 @@
   <data name="CapturedOne" xml:space="preserve"><value>{0} thought captured in {1}</value></data>
   <data name="CapturedMany" xml:space="preserve"><value>{0} thoughts captured in {1}</value></data>
   <data name="MovedTo" xml:space="preserve"><value>Moved to ‘{0}’</value></data>
-  <data name="UndoTyping" xml:space="preserve"><value>Undo typing</value></data>
-  <data name="RedoTyping" xml:space="preserve"><value>Redo typing</value></data>
-  <data name="Bold" xml:space="preserve"><value>Bold</value></data>
-  <data name="Italic" xml:space="preserve"><value>Italic</value></data>
-  <data name="Strikethrough" xml:space="preserve"><value>Strikethrough</value></data>
-  <data name="Code" xml:space="preserve"><value>Code</value></data>
-  <data name="Heading" xml:space="preserve"><value>Heading</value></data>
-  <data name="BulletedList" xml:space="preserve"><value>Bulleted list</value></data>
-  <data name="NumberedList" xml:space="preserve"><value>Numbered list</value></data>
-  <data name="Quote" xml:space="preserve"><value>Quote</value></data>
-  <data name="OutdentListLine" xml:space="preserve"><value>Outdent list line</value></data>
-  <data name="IndentListLine" xml:space="preserve"><value>Indent list line</value></data>
-  <data name="Table" xml:space="preserve"><value>Table</value></data>
-  <data name="WebLink" xml:space="preserve"><value>Web link</value></data>
-  <data name="Divider" xml:space="preserve"><value>Divider</value></data>
-  <data name="MoreFormatting" xml:space="preserve"><value>More formatting</value></data>
   <data name="PictureAt" xml:space="preserve"><value>Picture: {0}</value></data>
   <data name="Picture" xml:space="preserve"><value>Picture</value></data>
 </root>

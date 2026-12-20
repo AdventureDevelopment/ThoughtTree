@@ -17,25 +17,23 @@ public sealed partial class NoteTool
 
     [Parameter]
     [EditorRequired]
-    public EditorFormats Formats { get; set; } = EditorFormats.NotWriting;
+    public NoteToolbarState Toolbar { get; set; } = NoteToolbarState.NotWriting;
 
     [Inject]
-    private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
+    private IStringLocalizer<NoteToolbarTexts> Texts { get; set; } = default!;
 
     private string TestId => TestIds.NoteTool(this.Command);
 
-    private string Label => this.Texts[OutlineTexts.KeyOf(this.Command)];
+    private string Label => this.Texts[NoteToolbarTexts.KeyOf(this.Command)];
 
-    private string? Pressed => this.Command switch
+    private string? Pressed => this.Toolbar.PressOf(this.Command) switch
     {
-        FormattingCommand.Bold or FormattingCommand.Italic or FormattingCommand.Strikethrough or FormattingCommand.Code
-            or FormattingCommand.Heading or FormattingCommand.BulletList or FormattingCommand.NumberedList or FormattingCommand.Quote =>
-            this.Formats.IsPressed(this.Command) ? Aria.True : Aria.False,
-        FormattingCommand.Undo or FormattingCommand.Redo or FormattingCommand.Outdent or FormattingCommand.Indent
-            or FormattingCommand.Table or FormattingCommand.WebLink or FormattingCommand.Divider => null,
+        ToolPress.Pressed => Aria.True,
+        ToolPress.NotPressed => Aria.False,
+        ToolPress.NotAToggle => null,
     };
 
-    private string? Unavailable => this.Formats.IsAvailable(this.Command) ? null : Aria.True;
+    private string? Unavailable => this.Toolbar.IsAvailable(this.Command) ? null : Aria.True;
 
     private Task Apply() => this.OnApply.InvokeAsync(this.Command);
 }

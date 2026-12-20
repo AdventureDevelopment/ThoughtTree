@@ -1,4 +1,4 @@
-const NoteEditorModule = './js/note-editor.js';
+const WrittenNoteModule = './js/written-note.js';
 const CodeMirrorSheet = 'css/codemirror.css';
 const ListTags = ['UL', 'OL'];
 const LinkTag = 'A';
@@ -12,8 +12,8 @@ function startsOfFocus({ title, note, branch, mark }) {
 }
 
 async function noteText({ note }) {
-    const editor = await import(NoteEditorModule);
-    return editor.textOf(testElement(note));
+    const writtenNote = await import(WrittenNoteModule);
+    return writtenNote.textOf(testElement(note));
 }
 
 function writtenLines({ note }) {
@@ -119,7 +119,7 @@ async function pageStyles() {
 }
 
 async function readAndWrittenStructure({ reader, note }) {
-    const editor = await import(NoteEditorModule);
+    const writtenNote = await import(WrittenNoteModule);
     const names = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'P', ...ListTags, 'LI', 'BLOCKQUOTE', 'TABLE', 'HR', 'STRONG', 'EM', 'S', 'CODE', LinkTag]);
     const read = [];
     const visit = element => {
@@ -131,9 +131,14 @@ async function readAndWrittenStructure({ reader, note }) {
         [...element.children].forEach(visit);
     };
     [...testElement(reader).children].forEach(visit);
-    return { read, written: editor.structureOf(testElement(note)) };
+    return { read, written: writtenNote.structureOf(testElement(note)) };
 }
 
 function activateLikeAScreenReader(element) {
     element.click();
+}
+
+function readNoteParts({ reader }) {
+    const read = testElement(reader);
+    return { elements: [...read.querySelectorAll(AnyElement)].map(element => element.tagName.toLowerCase()), text: read.textContent };
 }

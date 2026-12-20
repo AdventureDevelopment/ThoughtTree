@@ -4,6 +4,9 @@ namespace ThoughtTree.Client.App.Formatting;
 
 internal static class LineEdits
 {
+    public static EditorChange Apply(string text, TextRange selection, IReadOnlyList<NoteLine> lines, Func<NoteLine, LineEdit> edit) =>
+        Apply(text, selection, lines, (line, _) => edit(line));
+
     public static EditorChange Apply(string text, TextRange selection, IReadOnlyList<NoteLine> lines, Func<NoteLine, int, LineEdit> edit)
     {
         var edits = lines.Select((line, index) => edit(line, index + 1)).OrderByDescending(lineEdit => lineEdit.At).ToList();
@@ -17,6 +20,6 @@ internal static class LineEdits
             head = lineEdit.Map(head);
         }
 
-        return EditorChange.Of(text, TextChange.Between(text, changed), TextRange.Between(anchor, head));
+        return EditorChange.Replacing(text, changed, TextRange.Between(anchor, head));
     }
 }
