@@ -22,7 +22,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 ## Main queue
 
 - **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of `docs/design/2026-12-14-markdown.md`; D-61, D-62, ADR-052): pasted HTML becomes
-  Markdown, "Paste as plain text" and Ctrl+Shift+V; copying gives Markdown as plain text and HTML (D-61). Release 1 core.
+  Markdown, "Paste as plain text" and Ctrl+Shift+V; copying gives Markdown as plain text and HTML (D-61). Release 1 core. Includes the owner's decision on headings, put as a card before its design note (owner, 2026-12-20): which
+  heading levels become thoughts (D-155's minimal form of 2026-12-07 converts only `## `), whether a note may hold headings
+  at all (D-155 'notes hold no headings' against D-152's heading button with levels 1 to 3 and the focus-branch-notes
+  sketch), and what the H button does.
 - **Table look while writing a note** · `task` (owner, 2026-12-14; D-152; owner, 2026-12-20: go for the spike #81,
   decision 3 A of `docs/design/2026-12-14-markdown.md`, decorations on the text):
   a table formatted while the cursor is outside it, its Markdown text while inside (sketch frame 6 of
