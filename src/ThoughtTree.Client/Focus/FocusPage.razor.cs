@@ -58,6 +58,12 @@ public sealed partial class FocusPage : IAsyncDisposable
         Writing.Title or Writing.Nothing => Aria.False,
     };
 
+    private string WritingTitleMark => this.View.Writing switch
+    {
+        Writing.Title => Aria.True,
+        Writing.Note or Writing.Nothing => Aria.False,
+    };
+
     private string? EditorHidden => this.View.Writing switch
     {
         Writing.Note => null,

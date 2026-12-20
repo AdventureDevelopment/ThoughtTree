@@ -65,6 +65,16 @@ public sealed class PhoneFocus
         await PageCore.ShouldOpenInANewTabAsync(entry);
     }
 
+    public async Task ShouldShowTheTitleFormattedAsync(params string[] elements)
+    {
+        var reader = this.core.Page.GetByTestId(TestIds.FocusTitleReader);
+        await Assertions.Expect(reader).ToBeVisibleAsync();
+        await Assertions.Expect(reader).ToHaveAttributeAsync(PageCore.AriaHidden, Aria.True);
+        (await reader.EvaluateAsync<string[]>(OutlinePageScripts.ElementsInside)).ShouldBe(elements);
+    }
+
+    public async Task ShouldHideTheFormattedTitleAsync() => await Assertions.Expect(this.core.Page.GetByTestId(TestIds.FocusTitleReader)).ToBeHiddenAsync();
+
     public async Task ShouldShowItemMenuClosedAsync() =>
         await Assertions.Expect(this.core.Page.GetByTestId(TestIds.ItemMenu)).ToHaveCountAsync(0);
 

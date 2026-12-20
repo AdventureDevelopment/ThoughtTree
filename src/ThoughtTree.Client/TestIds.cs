@@ -46,6 +46,8 @@ public static class TestIds
 
     public const string FocusTitle = "focus-title";
 
+    public const string FocusTitleReader = "focus-title-reader";
+
     public const string Note = "note";
 
     public const string NodeNote = "node-note";

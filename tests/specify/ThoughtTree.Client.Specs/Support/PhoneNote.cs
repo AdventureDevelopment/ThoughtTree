@@ -12,8 +12,6 @@ public sealed class PhoneNote
 
     private const string AriaPressed = "aria-pressed";
 
-    private const string AriaHidden = "aria-hidden";
-
     private const string ParentElement = "..";
 
     private readonly PageCore core;
@@ -106,7 +104,7 @@ public sealed class PhoneNote
     }
 
     public async Task ShouldShowTheEditorToScreenReadersAsync() =>
-        await Assertions.Expect(this.core.Page.GetByTestId(TestIds.Note)).Not.ToHaveAttributeAsync(AriaHidden, Aria.True);
+        await Assertions.Expect(this.core.Page.GetByTestId(TestIds.Note)).Not.ToHaveAttributeAsync(PageCore.AriaHidden, Aria.True);
 
     public async Task ShouldShowTheWrittenLinesAsync(params string[] lines) =>
         (await this.core.LookUntilAsync(this.WrittenLinesAsync, lines)).ShouldBe(lines);

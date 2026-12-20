@@ -17,6 +17,8 @@ public sealed class PageCore
 
     public const string AriaExpanded = "aria-expanded";
 
+    public const string AriaHidden = "aria-hidden";
+
     public static async Task ShouldOpenInANewTabAsync(ILocator link)
     {
         await Assertions.Expect(link).ToHaveAttributeAsync("target", "_blank");

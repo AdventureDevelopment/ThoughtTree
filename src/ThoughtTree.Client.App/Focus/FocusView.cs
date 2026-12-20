@@ -13,5 +13,7 @@ public sealed record FocusView(
     ItemCount HeadingsInPaste,
     IReadOnlyList<OutlineNode> Branch)
 {
+    public IReadOnlyList<InlineText> FormattedTitle => MarkdownReader.Title(this.Title);
+
     public IReadOnlyList<NoteBlock> FormattedNote => MarkdownReader.Blocks(this.Note);
 }

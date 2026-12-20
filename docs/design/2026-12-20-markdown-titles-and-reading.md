@@ -21,4 +21,4 @@
 - `OutlineNode.Note` falls away, since nothing reads it once rows show `FormattedNote` (public members 10 -> 11).
 - Added for the plain title: `InlinePlainText`, an inline visitor in `Formatting/`; `MarkdownLines.CodeFence` and `NoteLine.HoldsText` find lines of markers only (D-42).
 - `ItemMenu` answers `LinkToOpen` and `IsOpen()`; `ItemMenuEntry` answers through `Match`; the anchor of Open link and of a read link is `LinkAnchor` (with `None` while no link is offered).
-
+- Focus's title (owner, 2026-12-20, D-202, no sketch): `FocusView.FormattedTitle` (computed); `FocusPage` lays a `focus-title-reader` (aria-hidden, no pointer events) over the title field in the same grid cell while Writing is not Title, the field's text transparent then; no new state or field.

@@ -649,6 +649,22 @@ button {
     font-weight: normal;
 }
 
+.focus-title-reader {
+    z-index: 1;
+    grid-area: 1 / 1;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    pointer-events: none;
+}
+
+.focus-title-field[data-writing="true"] > .focus-title-reader {
+    visibility: hidden;
+}
+
+.focus-title-field:not([data-writing="true"]) > .focus-title-input {
+    color: transparent;
+}
+
 .focus-title-input::placeholder {
     color: var(--text-muted);
     font-style: italic;
