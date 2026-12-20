@@ -28,7 +28,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   a table formatted while the cursor is outside it, its Markdown text while inside (sketch frame 6 of
   `markdown-titles-and-notes.html` shows the text lines of D-152). The spike code is on branch `claude/note-table-spike`
   (`spikes/note-table/`).
-- **Dragging: sort mode** · `task` (owner, 2026-12-20: delayed, nice to have; owner, 2026-12-13: step 2 of
+- **Sort mode: tick several items, then move, tag or archive them together** · `task` (renamed by the owner, 2026-12-20; owner, 2026-12-20: delayed, nice to have; owner, 2026-12-13: step 2 of
   "Dragging", whose normal mode was built with `docs/design/2026-12-13-dragging.md`; D-88): the sort mode of D-88, with its band, checkboxes, grips and action bar;
   a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree".
 - **Emoji picker in titles and notes** · `task` (owner, 2026-12-14: typed emojis are enough for now): after the Markdown
