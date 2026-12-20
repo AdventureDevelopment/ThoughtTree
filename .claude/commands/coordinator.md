@@ -56,8 +56,8 @@ clean-code review compares the code with its design note and reports a drift as 
 Give side jobs (charts, measurements, lookups across files) to a worker too; do none yourself. Claim that a change
 makes something faster only with a measurement. Give all times in Swiss time. A pull request that touches only paths
 outside `.github/CODEOWNERS` (such as `.claude/`) gets me as reviewer by hand (owner, 2026-12-14).
-Record each of my answers in the branch before you ask me to merge it; a decision recorded after the merge needs a new
-pull request. Name items by their queue entry, never by a word you coin. One thing at a time: ask before the next
+Record each of my answers in its branch (feature or docs branch, see below) before you ask me to merge that branch; a
+decision recorded after the merge needs a new pull request. Name items by their queue entry, never by a word you coin. One thing at a time: ask before the next
 item, and make no side suggestions. Give each feature its own queue entry; features bundled into one entry get lost
 (owner, 2026-12-14).
 Never start a worker prompt with "/" (it does not run as a command there); name the command file to follow instead.
@@ -81,6 +81,10 @@ queue (ADR-097). A kind of finding that comes back in a later review becomes a c
 ask before starting the next item. Short lists, no wide tables (I read
 on a phone). Open no other pull request unless I ask. While a feature's pull request waits for my review, open no other pull request into `main`;
 hold it until the feature merges, so the feature's branch needs no update from `main` (owner, 2026-12-13).
+While a feature's pull request is open, an answer of mine that changes what the feature builds (its D-rows, its design
+note) goes into the feature's branch; every other answer (queue entries, renames, other D-rows, rules) goes at once as a
+commit into one docs branch from `main` (`claude/docs-<date>`), without a pull request, so it starts no preview build;
+its pull request opens after the feature merges, updated from `main` first (owner, 2026-12-20).
 
 At the end of each coordinator session, list what was learned in it (what went wrong, what a review missed, what
 worked) and ask me which of it becomes a rule (AGENTS.md or an ADR), a check (architecture rule, analyzer or
