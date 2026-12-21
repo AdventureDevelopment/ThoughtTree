@@ -265,7 +265,7 @@ What slowed without catching: the When-step placement rule for display specs (R3
 - (c) As built. Risk: S1 recurs, as it has in five reviews.
 
 **Card R4 · a sketch for an approved look in a new place (ADR-064, AGENTS.md section 3 "Never build a new screen or visibly new UI part without first showing an HTML sketch")**
-- **Decided (owner, 2026-12-22): (b), as built.**
+- **Decided (owner, 2026-12-21): (b), as built.**
 - The Focus branch's notes reuse the reading view's look (D-74) and got a new sketch of 3,763 lines (`focus-branch-notes.html`); Focus's title was decided by the owner without a sketch (D-202). The owner's look at the sketch decided nothing the reading view's sketch had not.
 - (a) A sketch is needed for a new part or a changed look; an approved look placed elsewhere names its source sketch and is checked on the preview. Consequence: less sketch work for reuse. Risk: spacing and density in the new place show only on the preview.
 - (b) As built: every visibly new placement is sketched. Consequence: the owner sees it before the specs. Risk: large sketches for small changes.
