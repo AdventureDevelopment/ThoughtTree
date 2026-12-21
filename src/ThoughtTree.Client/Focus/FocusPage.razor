@@ -8,11 +8,12 @@
     </header>
     <main class="focus-page" data-testid="@TestIds.FocusPage">
         <div class="focus-content" data-testid="@TestIds.FocusContent">
-            <div class="growing-field focus-title-field" data-draft="@this.View.Title.Text" @key="this.View.TitleRevision">
+            <div class="growing-field focus-title-field" data-testid="@TestIds.FocusTitleField" data-draft="@this.View.Title.Text" data-writing="@this.WritingTitleMark" @key="this.View.TitleRevision">
                 <textarea class="growing-input focus-title-input" rows="1" data-testid="@TestIds.FocusTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
-                          placeholder="@this.Texts[OutlineTexts.Untitled]" value="@this.View.Title.Text" @ref="this.titleInput"
+                          placeholder="@this.Texts[OutlineTexts.Untitled]" data-title-field value="@this.View.Title.Text" @ref="this.titleInput" @ontitlecommand="this.OnTitleCommand"
                           @onfocus="this.StartWritingTitle" @oninput="this.OnTitleTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation
                           @onblur="this.LeaveTitle"></textarea>
+                <span class="focus-title-reader" data-testid="@TestIds.FocusTitleReader" dir="auto" aria-hidden="true"><FormattedInline Parts="this.View.FormattedTitle" /></span>
             </div>
             <div class="note-field" data-note-field data-writing="@this.WritingNoteMark">
                 <div class="note-editor" data-testid="@TestIds.Note" tabindex="-1" aria-hidden="@this.EditorHidden" @ref="this.noteEditor"
@@ -29,7 +30,7 @@
                 </div>
             </div>
         </div>
-        <ul class="outline branch" role="tree" data-testid="@TestIds.Branch" aria-label="@this.View.Title.Text">
+        <ul class="outline branch" role="tree" data-testid="@TestIds.Branch" aria-label="@this.PlainTitle">
             @foreach (var node in this.View.Branch)
             {
                 <OutlineLine @key="node.Key" Node="node" Level="1" OnAction="this.OnAction" OnFocusSelected="this.OnFocusSelected" />

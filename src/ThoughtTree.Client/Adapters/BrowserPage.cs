@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Formatting;
 
 namespace ThoughtTree.Client.Adapters;
 
@@ -22,6 +23,8 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
     private const string ScrollOffsetOf = "scrollOffsetOf";
 
     private const string ScrollTo = "scrollTo";
+
+    private const string ReplaceText = "replaceText";
 
     private const string BlazorEntryState = "blazorEntryState";
 
@@ -79,6 +82,9 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
     public Task FocusUnlessInsideAsync(ElementReference element) => this.module.CallAsync(FocusUnlessInside, element);
 
     public Task MoveFocusOntoAsync(ElementReference onto, IReadOnlyList<ElementReference> from) => this.module.CallAsync(MoveFocusOnto, onto, from);
+
+    public Task ReplaceTextAsync(ElementReference field, EditorChange change) =>
+        this.module.CallAsync(ReplaceText, field, change.From.Offset, change.To.Offset, change.Inserted.Text, change.Selection.Anchor.Offset, change.Selection.Head.Offset);
 
     public async Task<ScrollOffset> ScrollOffsetOfAsync(ElementReference element) =>
         new(await this.module.ResultOfAsync(ScrollOffsetOf, ScrollOffset.Top.Pixels, element));

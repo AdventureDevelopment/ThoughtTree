@@ -35,6 +35,9 @@ public sealed class PhoneFocus
         await this.ShouldShowFocusOnAsync(title);
     }
 
+    public async Task TapTheEmptyTopOfThePageAsync() =>
+        await this.core.TapThenWaitForNextFrameAsync(this.core.Page.GetByTestId(TestIds.FocusContent), new LocatorTapOptions { Position = new Position { X = 2, Y = 2 } });
+
     public async Task TapFocusTitleAsync() => await this.core.TapThenWaitForNextFrameAsync(this.core.Page.GetByTestId(TestIds.FocusTitle));
 
     public async Task ShouldStartTitleAndNoteAboveTheMarksOfTheBranchAsync()
@@ -55,6 +58,30 @@ public sealed class PhoneFocus
 
     public async Task ShouldShowARingOnTheFocusEntryAsync() =>
         (await this.ItemMenuEntry(OutlineTexts.Focus).EvaluateAsync<bool>(OutlinePageScripts.ShowsFocusRing)).ShouldBeTrue();
+
+    public async Task ShouldFocusItemMenuEntryAsync(string textKey) => await Assertions.Expect(this.ItemMenuEntry(textKey)).ToBeFocusedAsync();
+
+    public async Task ShouldOpenInANewTabFromTheItemMenuAsync(string address)
+    {
+        var entry = this.ItemMenuEntry(OutlineTexts.OpenLink);
+        await Assertions.Expect(entry).ToHaveAttributeAsync("href", address);
+        await PageCore.ShouldOpenInANewTabAsync(entry);
+    }
+
+    public async Task ShouldShowTheTitleFormattedAsync(params string[] elements)
+    {
+        var reader = this.core.Page.GetByTestId(TestIds.FocusTitleReader);
+        await Assertions.Expect(reader).ToBeVisibleAsync();
+        await Assertions.Expect(reader).ToHaveAttributeAsync(PageCore.AriaHidden, Aria.True);
+        (await reader.EvaluateAsync<string[]>(OutlinePageScripts.ElementsInside)).ShouldBe(elements);
+    }
+
+    public async Task ShouldShowTheTitleOnLinesAsync(int lines) =>
+        (await this.core.LookUntilAsync(
+            async () => (await this.core.Page.GetByTestId(TestIds.FocusTitleField).EvaluateAsync<TitleLines>(OutlinePageScripts.LineOfNote)).Lines,
+            lines)).ShouldBe(lines);
+
+    public async Task ShouldHideTheFormattedTitleAsync() => await Assertions.Expect(this.core.Page.GetByTestId(TestIds.FocusTitleReader)).ToBeHiddenAsync();
 
     public async Task ShouldShowItemMenuClosedAsync() =>
         await Assertions.Expect(this.core.Page.GetByTestId(TestIds.ItemMenu)).ToHaveCountAsync(0);
@@ -169,5 +196,10 @@ public sealed class PhoneFocus
         public double NoteStart { get; init; }
 
         public double BranchMarkStart { get; init; }
+    }
+
+    private sealed record TitleLines
+    {
+        public int Lines { get; init; }
     }
 }

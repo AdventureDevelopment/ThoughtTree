@@ -38,11 +38,17 @@ public static class TestIds
 
     public const string ItemMenu = "item-menu";
 
+    public const string OpenLink = "open-link";
+
     public const string FocusPage = "focus-page";
 
     public const string Back = "back";
 
     public const string FocusTitle = "focus-title";
+
+    public const string FocusTitleReader = "focus-title-reader";
+
+    public const string FocusTitleField = "focus-title-field";
 
     public const string Note = "note";
 

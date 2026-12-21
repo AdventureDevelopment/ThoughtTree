@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ThoughtTree.Client.Outline;
 using ThoughtTree.Testing.Outline;
@@ -183,10 +184,25 @@ public sealed class Phone
 
     public async Task OpenTheOnScreenKeyboardAsync()
     {
+        await this.SlideTheOnScreenKeyboardInAsync();
+        await this.core.LookUntilAsync(async () => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardPlaced), true);
+    }
+
+    public async Task LetTheKeyboardSettleAsync() =>
+        await Assertions.Expect(this.page.Locator(":root")).Not.ToHaveAttributeAsync("data-hardware-keyboard", new Regex(".*"));
+
+    public async Task TapIntoTheNoteAndOpenTheOnScreenKeyboardAsync()
+    {
+        await this.Note.TapTheReadNoteAtItsStartAsync();
+        await this.Note.WaitForTheToolbarAsync();
+        await this.OpenTheOnScreenKeyboardAsync();
+    }
+
+    private async Task SlideTheOnScreenKeyboardInAsync()
+    {
         var viewport = this.page.ViewportSize!;
         await this.page.SetViewportSizeAsync(viewport.Width, viewport.Height - OnScreenKeyboardHeight);
         this.keyboardOpen = true;
-        await this.core.LookUntilAsync(async () => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardPlaced), true);
     }
 
     public async Task SwitchToAnotherAppAsync()

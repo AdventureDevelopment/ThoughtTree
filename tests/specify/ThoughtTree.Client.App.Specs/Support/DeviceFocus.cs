@@ -11,7 +11,9 @@ public sealed partial class Device
 {
     private readonly Stack<NodeKey> history = new();
 
-    public ItemMenu ItemMenu => this.screen.ItemMenu;
+    public string ItemMenu => string.Join(", ", this.screen.ItemMenu.Entries.Select(entry => entry == this.screen.ItemMenu.Highlighted ? $"[{NameOf(entry)}]" : NameOf(entry)));
+
+    public string? LinkToOpen => this.screen.ItemMenu.LinkToOpen?.Href(key => key.Value);
 
     public string? FocusTitle => this.screen.Focus?.Title.Text;
 
@@ -22,11 +24,6 @@ public sealed partial class Device
     public Writing? Writing => this.screen.Focus?.Writing;
 
     public string? Branch => this.screen.Focus is { } page ? OutlineText.Of(Lines(page.Branch, 0)) : null;
-
-    public string? NoteShownUnder(string title) =>
-        AllNodes(this.screen.Focus?.Branch ?? this.screen.Nodes).SingleOrDefault(node => node.Title.Text == title)?.Note.Text;
-
-    public string? SavedNoteLineOf(string title) => AllNodes(this.screen.Nodes).SingleOrDefault(node => node.Title.Text == title)?.Note.Text;
 
     public PasteQuestion? PasteQuestion => this.screen.Focus?.Paste;
 
@@ -106,4 +103,6 @@ public sealed partial class Device
     private Device Report(NoteReport report) => this.Do(() => this.formatting.Report(this.screen, report));
 
     private void ReportTyped(string note) => this.Report(new NoteReport.Typed(new NoteText(note), CursorAtEnd(note)));
+
+    private static string NameOf(ItemMenuEntry entry) => entry.Match(() => "Focus", _ => "Open link");
 }

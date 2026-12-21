@@ -6,6 +6,25 @@ internal static class MarkdownReader
 {
     public static IReadOnlyList<NoteBlock> Blocks(NoteText note) => BlockReader.Read(NoteLines.Of(note.Text).ToList());
 
+    public static LinkTarget? FirstLink(NoteText note) => FirstLinkFinder.In(Blocks(note));
+
+    public static IReadOnlyList<InlineText> Title(TitleText title) => InlineReader.ReadTitle(title.Text);
+
+    public static TitleText PlainTitle(TitleText title) => new(InlinePlainText.Of(Title(title)));
+
+    public static IReadOnlyList<NoteBlock> RowLine(NoteText note)
+    {
+        var linesWithText = NoteLine.Of(note.Text).Where(line => line.HoldsText()).ToList();
+        if (linesWithText.Count == 0)
+        {
+            return [];
+        }
+
+        var firstLine = InlineReader.Read(linesWithText[0].Content());
+        IReadOnlyList<InlineText> shown = linesWithText.Count > 1 ? [.. firstLine, new InlineText.Plain(NoteLines.MoreFollows)] : firstLine;
+        return [new NoteBlock.Paragraph(shown)];
+    }
+
     public static IReadOnlySet<FormattingCommand> FormatsAt(string text, TextRange selection)
     {
         var line = NoteLine.At(text, selection.From);

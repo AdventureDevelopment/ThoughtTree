@@ -166,6 +166,28 @@ button {
     white-space: nowrap;
 }
 
+.node-note.formatted-note:not(.note-first-line) {
+    white-space: normal;
+}
+
+.node-note.formatted-note > :last-child {
+    margin-block-end: 0;
+}
+
+.node-note.formatted-note h1,
+.node-note.formatted-note h2,
+.node-note.formatted-note h3,
+.node-note.formatted-note h4,
+.node-note.formatted-note h5,
+.node-note.formatted-note h6 {
+    margin-block: var(--space-small) 0;
+    font-size: inherit;
+}
+
+.note-first-line > p {
+    display: inline;
+}
+
 .node.selected,
 .node.editing {
     background: var(--selection);
@@ -601,6 +623,7 @@ button {
 }
 
 .focus-title-field {
+    position: relative;
     margin-block-end: var(--space);
     font-size: var(--text-size-focus-title);
 }
@@ -625,6 +648,29 @@ button {
     overflow: hidden;
     color: var(--text);
     font-weight: normal;
+}
+
+.focus-title-reader {
+    z-index: 1;
+    grid-area: 1 / 1;
+    min-block-size: 1lh;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    pointer-events: none;
+}
+
+.focus-title-field[data-writing="true"] > .focus-title-reader {
+    visibility: hidden;
+}
+
+.focus-title-field:not([data-writing="true"]) > .focus-title-input {
+    position: absolute;
+    inset: 0;
+    color: transparent;
+}
+
+.focus-title-field:not([data-writing="true"])::after {
+    display: none;
 }
 
 .focus-title-input::placeholder {
@@ -775,7 +821,8 @@ button {
 }
 
 .formatted-note a,
-.note-link {
+.note-link,
+.link-text {
     color: var(--accent-text);
     text-decoration: underline;
 }
@@ -853,6 +900,12 @@ button {
     order: -1;
     padding-block-end: 0;
     border-block: 0 var(--divider-width) solid var(--divider);
+}
+
+@media (pointer: coarse) {
+    :root:not([data-on-screen-keyboard], [data-hardware-keyboard]) .note-toolbar-place {
+        display: none;
+    }
 }
 
 .note-toolbar {

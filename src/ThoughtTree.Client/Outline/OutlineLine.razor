@@ -7,7 +7,7 @@
             <NodeMark Mark="this.Node.Mark" OnToggle="this.Toggle" />
             <div class="growing-field title-field" data-draft="@this.Node.Title.Text">
                 <textarea class="growing-input title-input" rows="1" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
-                          value="@this.Node.Title.Text" @ref="this.titleInput"
+                          data-title-field value="@this.Node.Title.Text" @ref="this.titleInput" @ontitlecommand="this.OnTitleCommand"
                           @oninput="this.OnTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation @onblur="this.Leave"></textarea>
             </div>
             <ItemMenuButton Menu="this.ItemMenuOfLine" Tap="TapFocus.StaysInTitle" OnOpen="this.OpenItemMenu" />
@@ -24,7 +24,7 @@
                 }
                 else
                 {
-                    @this.Node.Title.Text
+                    <FormattedInline Parts="this.Node.FormattedTitle" />
                 }
             </span>
             @if (this.IsCollapsed)
@@ -37,7 +37,11 @@
             }
             @if (this.ShowsNote)
             {
-                <span class="@this.NoteClass" id="@this.NoteId" data-testid="@TestIds.NodeNote" dir="auto">@this.Node.Note.Text</span>
+                <div class="@this.NoteClass" id="@this.NoteId" data-testid="@TestIds.NodeNote" dir="auto">
+                    <CascadingValue TValue="IInlineVisitor<ComponentPiece>" Value="RowPieces.Instance" IsFixed="true">
+                        <FormattedNote Blocks="this.Node.FormattedNote" />
+                    </CascadingValue>
+                </div>
             }
         </FocusKeepingNode>
         @if (this.ShowsItemMenu)
@@ -49,6 +53,14 @@
                     <BarIcon Shape="BarIconShape.Focus" />
                     <span>@this.Texts[OutlineTexts.Focus]</span>
                 </button>
+                @if (this.OffersOpenLink)
+                {
+                    <a class="menu-entry" role="menuitem" tabindex="-1" data-testid="@TestIds.OpenLink" href="@this.OpenLinkAnchor.Href" target="@this.OpenLinkAnchor.Target" rel="@this.OpenLinkAnchor.Rel"
+                       @ref="this.openLinkEntry" @onclick="this.CloseItemMenu" @onclick:stopPropagation>
+                        <BarIcon Shape="BarIconShape.OpenLink" />
+                        <span>@this.Texts[OutlineTexts.OpenLink]</span>
+                    </a>
+                }
             </div>
         }
     }

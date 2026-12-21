@@ -153,10 +153,10 @@ public sealed partial class OutlinePage : IAsyncDisposable
         switch (PressedKeys.Menu(pressed))
         {
             case MenuKey.ArrowDown:
-                this.Screen.HighlightNextMoreEntry();
+                this.Screen.HighlightNextEntry();
                 break;
             case MenuKey.ArrowUp:
-                this.Screen.HighlightPreviousMoreEntry();
+                this.Screen.HighlightPreviousEntry();
                 break;
             case MenuKey.Escape:
                 this.Screen.CloseMore();

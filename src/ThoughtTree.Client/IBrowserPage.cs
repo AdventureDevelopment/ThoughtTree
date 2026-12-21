@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Formatting;
 
 namespace ThoughtTree.Client;
 
@@ -10,6 +11,8 @@ public interface IBrowserPage
     public Task FocusUnlessInsideAsync(ElementReference element);
 
     public Task MoveFocusOntoAsync(ElementReference onto, IReadOnlyList<ElementReference> from);
+
+    public Task ReplaceTextAsync(ElementReference field, EditorChange change);
 
     public Task<ScrollOffset> ScrollOffsetOfAsync(ElementReference element);
 

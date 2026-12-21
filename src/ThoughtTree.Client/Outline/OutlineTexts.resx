@@ -25,6 +25,9 @@
   <data name="Focus" xml:space="preserve">
     <value>Focus</value>
   </data>
+  <data name="OpenLink" xml:space="preserve">
+    <value>Open link</value>
+  </data>
   <data name="Back" xml:space="preserve">
     <value>Back</value>
   </data>

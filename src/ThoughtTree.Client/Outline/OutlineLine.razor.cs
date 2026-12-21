@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.Focus;
 
 namespace ThoughtTree.Client.Outline;
 
@@ -13,6 +14,7 @@ public sealed partial class OutlineLine
     private ElementReference lineElement;
     private ElementReference titleInput;
     private ElementReference focusEntry;
+    private ElementReference openLinkEntry;
 
     [Parameter]
     [EditorRequired]
@@ -39,6 +41,12 @@ public sealed partial class OutlineLine
     [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
 
+    [Inject]
+    private NavigationManager Navigation { get; set; } = default!;
+
+    [Inject]
+    private IBrowserPage Page { get; set; } = default!;
+
     private int ChildLevel => ChildList.LevelBelow(this.Level);
 
     private string ChildListClass => ChildList.ClassBelow(this.Level);
@@ -57,14 +65,14 @@ public sealed partial class OutlineLine
 
     private string NoteId => $"note-{this.Node.Key}";
 
-    private bool ShowsNote => !this.IsEdited && !this.Node.Note.IsEmpty();
+    private bool ShowsNote => !this.IsEdited && this.Node.FormattedNote.Count > 0;
 
     private string? NoteIdIfShown => this.ShowsNote ? this.NoteId : null;
 
     private string NoteClass => this.Node.Notes switch
     {
-        ShownNotes.FirstLine => "node-note note-first-line",
-        ShownNotes.Full => "node-note",
+        ShownNotes.FirstLine => "node-note formatted-note note-first-line",
+        ShownNotes.Full => "node-note formatted-note",
     };
 
     private int TabIndex => this.Node.Key == this.Screen.TabStop ? 0 : -1;
@@ -82,9 +90,13 @@ public sealed partial class OutlineLine
 
     private bool ShowsMenuButton => this.Look.ShowsMenuButton;
 
-    private bool ShowsItemMenu => this.IsSelected && this.Screen.ItemMenu is ItemMenu.Open;
+    private bool ShowsItemMenu => this.IsSelected && this.Screen.ItemMenu.IsOpen();
 
-    private ItemMenu ItemMenuOfLine => this.ShowsItemMenu ? ItemMenu.Open : ItemMenu.Closed;
+    private ItemMenu ItemMenuOfLine => this.ShowsItemMenu ? this.Screen.ItemMenu : ItemMenu.Closed;
+
+    private bool OffersOpenLink => this.Screen.ItemMenu.LinkToOpen is not null;
+
+    private LinkAnchor OpenLinkAnchor => this.Screen.ItemMenu.LinkToOpen is { } link ? LinkAnchor.To(link, this.Navigation) : LinkAnchor.None;
 
     private string AriaSelected => this.Look.AriaSelected;
 
@@ -106,8 +118,10 @@ public sealed partial class OutlineLine
     {
         KeyboardTarget.Line => this.lineElement,
         KeyboardTarget.Title => this.titleInput,
-        KeyboardTarget.ItemMenu => this.focusEntry,
+        KeyboardTarget.ItemMenu => this.Screen.ItemMenu.Highlighted?.Match(() => this.focusEntry, _ => this.openLinkEntry) ?? this.focusEntry,
     };
+
+    private Task OnTitleCommand(TitleCommandEventArgs pressed) => this.Page.ReplaceTextAsync(this.titleInput, pressed.Change);
 
     private Task Tap() => this.Act(() => this.Screen.Tap(this.Node.Key));
 
@@ -159,7 +173,13 @@ public sealed partial class OutlineLine
             case MenuKey.Escape or MenuKey.Tab:
                 await this.CloseItemMenu();
                 break;
-            case MenuKey.ArrowDown or MenuKey.ArrowUp or MenuKey.Other:
+            case MenuKey.ArrowDown:
+                await this.Act(this.Screen.HighlightNextEntry);
+                break;
+            case MenuKey.ArrowUp:
+                await this.Act(this.Screen.HighlightPreviousEntry);
+                break;
+            case MenuKey.Other:
                 break;
         }
     }

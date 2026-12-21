@@ -47,12 +47,21 @@ public sealed partial class FocusPage : IAsyncDisposable
     [Inject]
     private INoteEditorView Editor { get; set; } = default!;
 
+    [Inject]
+    private IBrowserPage Page { get; set; } = default!;
+
     private bool HasNote => !this.View.Note.IsEmpty();
 
     private string WritingNoteMark => this.View.Writing switch
     {
         Writing.Note => Aria.True,
         Writing.Title or Writing.Nothing => Aria.False,
+    };
+
+    private string WritingTitleMark => this.View.Writing switch
+    {
+        Writing.Title => Aria.True,
+        Writing.Note or Writing.Nothing => Aria.False,
     };
 
     private string? EditorHidden => this.View.Writing switch
@@ -69,7 +78,9 @@ public sealed partial class FocusPage : IAsyncDisposable
 
     private string PasteQuestionTitle => this.Texts[OutlineTexts.HeadingsInPaste, this.View.HeadingsInPaste.Value];
 
-    private string PasteQuestionText => this.Texts[OutlineTexts.HeadingsBecomeThoughts, this.View.Title.Text];
+    private string PasteQuestionText => this.Texts[OutlineTexts.HeadingsBecomeThoughts, this.PlainTitle];
+
+    private string PlainTitle => this.View.Title.WithoutMarkers().Text;
 
     public async ValueTask DisposeAsync()
     {
@@ -117,6 +128,8 @@ public sealed partial class FocusPage : IAsyncDisposable
     private Task OnNoteEdited(NoteEditEventArgs edited) => this.Act(() => edited.ApplyTo(this.Screen, this.Formatting, this.Editor));
 
     private Task OnNoteCommand(NoteCommandEventArgs command) => this.ApplyFormat(command.Command);
+
+    private Task OnTitleCommand(TitleCommandEventArgs pressed) => this.Page.ReplaceTextAsync(this.titleInput, pressed.Change);
 
     private Task ApplyFormat(FormattingCommand command) => this.Formatting.ApplyAsync(command, this.View.Note);
 

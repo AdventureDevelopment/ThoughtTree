@@ -9,5 +9,8 @@ public sealed partial class FormattedInline
     [EditorRequired]
     public IReadOnlyList<InlineText> Parts { get; set; } = [];
 
-    private IEnumerable<ComponentPiece> Pieces => this.Parts.Select(part => part.Accept(InlinePieces.Instance));
+    [CascadingParameter]
+    public IInlineVisitor<ComponentPiece>? InlineLook { get; set; }
+
+    private IEnumerable<ComponentPiece> Pieces => this.Parts.Select(part => part.Accept(this.InlineLook ?? InlinePieces.Instance));
 }

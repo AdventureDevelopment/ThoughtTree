@@ -21,18 +21,19 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **Dragging: sort mode** · `task` (owner, 2026-12-13: step 2 of "Dragging", whose normal mode was built with
-  `docs/design/2026-12-13-dragging.md`; D-88): the sort mode of D-88, with its band, checkboxes, grips and action bar;
-  a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree".
-- **Markdown in titles and reading** · `task` (owner, 2026-12-14, step 3 of the same note; D-70, D-74): inline Markdown
-  in titles, shown formatted outside editing, no links in titles (D-70); the note's first line under a row
-  formatted (D-42); "Open link" in the item menu after Focus; Ctrl+B and Ctrl+I in the title (D-152; the note
-  got them in step 2, found building "The note editor", 2026-12-14). Release 1 core.
-- **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of the same note; D-61, D-62, ADR-052): pasted HTML becomes
-  Markdown, "Paste as plain text" and Ctrl+Shift+V; copying gives Markdown as plain text and HTML (D-61). Release 1 core.
-- **Table look while writing a note** · `task` (owner, 2026-12-14; D-152):
+- **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of `docs/design/2026-12-14-markdown.md`; D-61, D-62, ADR-052): pasted HTML becomes
+  Markdown, "Paste as plain text" and Ctrl+Shift+V; copying gives Markdown as plain text and HTML (D-61). Release 1 core. Includes the owner's decision on headings, put as a card before its design note (owner, 2026-12-20): which
+  heading levels become thoughts (D-155's minimal form of 2026-12-07 converts only `## `), whether a note may hold headings
+  at all (D-155 'notes hold no headings' against D-152's heading button with levels 1 to 3 and the focus-branch-notes
+  sketch), and what the H button does.
+- **Table look while writing a note** · `task` (owner, 2026-12-14; D-152; owner, 2026-12-20: go for the spike #81,
+  decision 3 A of `docs/design/2026-12-14-markdown.md`, decorations on the text):
   a table formatted while the cursor is outside it, its Markdown text while inside (sketch frame 6 of
-  `markdown-titles-and-notes.html` shows the text lines of D-152).
+  `markdown-titles-and-notes.html` shows the text lines of D-152). The spike code is on branch `claude/note-table-spike`
+  (`spikes/note-table/`).
+- **Sort mode: tick several items, then move, tag or archive them together** · `task` (renamed by the owner, 2026-12-20; owner, 2026-12-20: delayed, nice to have; owner, 2026-12-13: step 2 of
+  "Dragging", whose normal mode was built with `docs/design/2026-12-13-dragging.md`; D-88): the sort mode of D-88, with its band, checkboxes, grips and action bar;
+  a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree".
 - **Emoji picker in titles and notes** · `task` (owner, 2026-12-14: typed emojis are enough for now): after the Markdown
   steps.
 - **Sketch the path from capture to details** · `task` (owner, 2026-12-07; card E of the feature-list review): before
@@ -48,6 +49,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
   bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
 - **Slice 2: keep the tree on the device (local store)** · `task` (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06), and the place last worked on, so the app opens there: Focus and the scroll position (D-4; L5 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E); its UI specs load the stored state through the spec host, whose loaded state and reset grow with it (`tests/support/README.md`); the spec helpers wait only for the next animation frame after each tap and key, so slice 2 adds a real idle signal that also waits for pending storage writes (review of the spec host pull request, 2026-12-13).
+- **Formatting buttons for titles** · `decision` · blocks: nothing (owner, 2026-12-20; D-54, D-70, D-152, D-200, D-202): a title is formatted only with typed markers or Ctrl+B and Ctrl+I; no toolbar offers bold or italic for a title, in the outline or in Focus, and D-202 does not say what shows while Focus's title is edited. Options: a B/I button in the empty slot of the editing toolbar (D-200), the note toolbar for the title too, or as now; a sketch first (ADR-064).
 - **Focus returns where the user was** · `task` (found writing the full-width spec, now D-198, 2026-12-06; found with
   "Build capture: 📥 and the inbox", 2026-12-08; D-54, D-131; feature-list review, F12): after Done, a tap on the line
   just written selects it, but the focus check of the specs fails; closing the capture sheet reopens the edited line,

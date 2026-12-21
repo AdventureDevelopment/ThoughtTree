@@ -1,5 +1,6 @@
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
@@ -59,7 +60,8 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
     public ScreenState AddHere(ScreenContext context) =>
         EditingLine.New(context.Navigator.AddHerePlace(context.Root, this.Selection), this.Selection, context);
 
-    public ScreenState OpenItemMenu() => this.Selection is { } item ? new ItemMenuOpen(item) : this;
+    public ScreenState OpenItemMenu(ScreenContext context) =>
+        this.Selection is { } item ? new ItemMenuOpen(item, ItemMenu.OpenWith(MarkdownReader.FirstLink(NoteText.From(context.Tree.Tree.Get(item).Note)))) : this;
 
     public ScreenState Focus(ScrollOffset outlineScroll, ScreenContext context)
     {

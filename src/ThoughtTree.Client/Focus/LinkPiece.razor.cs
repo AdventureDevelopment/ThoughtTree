@@ -9,23 +9,8 @@ public sealed partial class LinkPiece
     [EditorRequired]
     public InlineText.Link Link { get; set; } = default!;
 
-    private const string NewTab = "_blank";
-    private const string NoOpenerNoReferrer = "noopener noreferrer";
-
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
 
-    private string Href => this.Link.Target.Href(key => FocusAddress.Of(this.Navigation, key));
-
-    private string? Target => this.Link.Target.Opening switch
-    {
-        LinkOpening.NewTab => NewTab,
-        LinkOpening.SameTab => null,
-    };
-
-    private string? Rel => this.Link.Target.Opening switch
-    {
-        LinkOpening.NewTab => NoOpenerNoReferrer,
-        LinkOpening.SameTab => null,
-    };
+    private LinkAnchor Anchor => LinkAnchor.To(this.Link.Target, this.Navigation);
 }

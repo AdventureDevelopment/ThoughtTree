@@ -1,3 +1,4 @@
+using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
@@ -19,6 +20,8 @@ public readonly record struct TitleText
     public string Text => this.text ?? "";
 
     public bool IsEmpty() => this.Text.Length == 0;
+
+    public TitleText WithoutMarkers() => MarkdownReader.PlainTitle(this);
 
     public override string ToString() => this.Text;
 

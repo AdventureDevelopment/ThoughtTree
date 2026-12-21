@@ -23,12 +23,14 @@ internal sealed class InlineReader
     private readonly List<FormatSpan> spans = [];
     private readonly StringBuilder pending = new();
     private readonly EmphasisResolver emphasis;
+    private readonly BracketReading bracketReading;
     private int position;
 
-    private InlineReader(string text, int offset)
+    private InlineReader(string text, int offset, BracketReading bracketReading)
     {
         this.text = text;
         this.offset = offset;
+        this.bracketReading = bracketReading;
         this.emphasis = new EmphasisResolver(this.runs, this.spans, offset);
     }
 
@@ -44,11 +46,21 @@ internal sealed class InlineReader
         Inactive,
     }
 
+    private enum BracketReading
+    {
+        Links,
+        Typed,
+    }
+
     public static IReadOnlyList<InlineText> Read(string text) => Parse(text, 0).Parts;
 
-    public static (IReadOnlyList<InlineText> Parts, IReadOnlyList<FormatSpan> Spans) Parse(string text, int offset)
+    public static IReadOnlyList<InlineText> ReadTitle(string text) => Parse(text, 0, BracketReading.Typed).Parts;
+
+    public static (IReadOnlyList<InlineText> Parts, IReadOnlyList<FormatSpan> Spans) Parse(string text, int offset) => Parse(text, offset, BracketReading.Links);
+
+    private static (IReadOnlyList<InlineText> Parts, IReadOnlyList<FormatSpan> Spans) Parse(string text, int offset, BracketReading bracketReading)
     {
-        var reader = new InlineReader(text, offset);
+        var reader = new InlineReader(text, offset, bracketReading);
         reader.ReadAll();
         return (reader.Finish(0), reader.spans);
     }
@@ -86,13 +98,13 @@ internal sealed class InlineReader
                 case LineFeed:
                     this.ReadLineBreak();
                     break;
-                case Bang when this.At(this.position + 1) == OpenBracket:
+                case Bang when this.ReadsBrackets() && this.At(this.position + 1) == OpenBracket:
                     this.Open(BracketKind.Picture, PictureBracket);
                     break;
-                case OpenBracket:
+                case OpenBracket when this.ReadsBrackets():
                     this.Open(BracketKind.Link, LinkBracket);
                     break;
-                case CloseBracket:
+                case CloseBracket when this.ReadsBrackets():
                     this.CloseBracketAt();
                     break;
                 case Star or Underscore or EmphasisResolver.Tilde:
@@ -107,6 +119,12 @@ internal sealed class InlineReader
 
         this.FlushText();
     }
+
+    private bool ReadsBrackets() => this.bracketReading switch
+    {
+        BracketReading.Links => true,
+        BracketReading.Typed => false,
+    };
 
     private char At(int index) => index >= 0 && index < this.text.Length ? this.text[index] : ' ';
 
