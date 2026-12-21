@@ -35,6 +35,9 @@ public sealed class PhoneFocus
         await this.ShouldShowFocusOnAsync(title);
     }
 
+    public async Task TapTheEmptyTopOfThePageAsync() =>
+        await this.core.TapThenWaitForNextFrameAsync(this.core.Page.GetByTestId(TestIds.FocusContent), new LocatorTapOptions { Position = new Position { X = 2, Y = 2 } });
+
     public async Task TapFocusTitleAsync() => await this.core.TapThenWaitForNextFrameAsync(this.core.Page.GetByTestId(TestIds.FocusTitle));
 
     public async Task ShouldStartTitleAndNoteAboveTheMarksOfTheBranchAsync()

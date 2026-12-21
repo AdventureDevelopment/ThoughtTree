@@ -902,6 +902,12 @@ button {
     border-block: 0 var(--divider-width) solid var(--divider);
 }
 
+@media (pointer: coarse) {
+    :root:not([data-on-screen-keyboard], [data-hardware-keyboard]) .note-toolbar-place {
+        display: none;
+    }
+}
+
 .note-toolbar {
     display: flex;
     flex-direction: column;

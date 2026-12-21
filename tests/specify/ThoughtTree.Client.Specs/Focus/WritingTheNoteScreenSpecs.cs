@@ -93,4 +93,51 @@ public sealed class WritingTheNoteScreenSpecs(BrowserFixture browser)
                 await phone.Note.ShouldShowTheEditorToScreenReadersAsync();
             });
     }
+
+    [Scenario]
+    public void D_152_On_a_phone_the_note_toolbar_never_shows_at_the_top_when_writing_starts()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with Focus on 'Ideas', its note left, and the note toolbar watched"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
+                await phone.PressAsync("Escape");
+                await phone.LetTheKeyboardSettleAsync();
+                await phone.Note.WatchTheToolbarAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps into the note and the on-screen keyboard slides in"
+            .x(async () => await phone.TapIntoTheNoteAndOpenTheOnScreenKeyboardAsync());
+
+        "Then the note toolbar never showed at the top of the page"
+            .x(async () => await phone.Note.ShouldNeverHaveShownTheToolbarAtTheTopAsync());
+    }
+
+    [Scenario]
+    public void D_152_On_a_phone_the_note_toolbar_never_shows_at_the_top_when_writing_ends()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with Focus on 'Ideas', writing its note with the on-screen keyboard, and the note toolbar watched"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Ideas");
+                await phone.OpenTheOnScreenKeyboardAsync();
+                await phone.Note.WatchTheToolbarAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user leaves the note by tapping the empty top of the page while the keyboard is still open"
+            .x(async () => await phone.Focus.TapTheEmptyTopOfThePageAsync());
+
+        "Then the note toolbar never showed at the top of the page"
+            .x(async () => await phone.Note.ShouldNeverHaveShownTheToolbarAtTheTopAsync());
+    }
 }

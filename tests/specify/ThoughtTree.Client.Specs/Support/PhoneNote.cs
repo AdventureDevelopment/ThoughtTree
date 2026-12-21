@@ -10,6 +10,8 @@ public sealed class PhoneNote
 
     private const string SelectOneBack = "Shift+ArrowLeft";
 
+    private static readonly LocatorTapOptions AtTheStart = new() { Position = new Position { X = 1, Y = 4 }, Force = true };
+
     private const string AriaPressed = "aria-pressed";
 
     private const string ParentElement = "..";
@@ -31,6 +33,14 @@ public sealed class PhoneNote
         await Assertions.Expect(this.NoteContent()).Not.ToBeFocusedAsync();
         await Assertions.Expect(this.core.Page.GetByTestId(TestIds.BottomBar)).ToBeVisibleAsync();
     }
+
+    public async Task WaitForTheToolbarAsync() => await Assertions.Expect(this.core.Page.GetByTestId(TestIds.NoteToolbar)).ToBeAttachedAsync();
+
+    public async Task WatchTheToolbarAsync() =>
+        await this.core.Page.EvaluateAsync(OutlinePageScripts.WatchTheNoteToolbar, new { toolbar = TestIds.NoteToolbar, title = TestIds.FocusTitleField });
+
+    public async Task ShouldNeverHaveShownTheToolbarAtTheTopAsync() =>
+        (await this.core.Page.EvaluateAsync<bool>(OutlinePageScripts.NoteToolbarShownAtTheTop)).ShouldBeFalse();
 
     public async Task<string> WrittenNoteAsync() => await this.core.Page.EvaluateAsync<string>(OutlinePageScripts.NoteText, new { note = TestIds.Note });
 
@@ -95,7 +105,8 @@ public sealed class PhoneNote
     public async Task TapLinkAsync(string name) => await this.core.TapThenWaitForNextFrameAsync(this.ReadLink(name));
 
     public async Task TapTheReadNoteAtItsStartAsync() =>
-        await this.core.TapThenWaitForNextFrameAsync(this.core.Page.GetByTestId(TestIds.NoteReader), new LocatorTapOptions { Position = new Position { X = 1, Y = 4 }, Force = true });
+        await this.core.TapThenWaitForNextFrameAsync(this.core.Page.GetByTestId(TestIds.NoteReader), AtTheStart);
+
 
     public async Task ActivateTheReadNoteAsAScreenReaderAsync()
     {

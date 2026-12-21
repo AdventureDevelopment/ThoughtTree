@@ -146,3 +146,18 @@ function readNoteParts({ reader }) {
 function elementsInside(element) {
     return [...element.querySelectorAll(AnyElement)].map(inside => inside.tagName.toLowerCase());
 }
+
+function watchTheNoteToolbar({ toolbar, title }) {
+    window.noteToolbarShownAtTheTop = false;
+    const look = () => {
+        const shown = testElement(toolbar);
+        if (shown !== null && shown.getClientRects().length > 0 && shown.getBoundingClientRect().top < testElement(title).getBoundingClientRect().top) {
+            window.noteToolbarShownAtTheTop = true;
+        }
+    };
+    new MutationObserver(look).observe(document.documentElement, { subtree: true, childList: true, attributes: true });
+}
+
+function noteToolbarShownAtTheTop() {
+    return window.noteToolbarShownAtTheTop;
+}

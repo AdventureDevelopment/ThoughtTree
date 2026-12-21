@@ -28,6 +28,10 @@ internal static class OutlinePageScripts
 
     public static string ElementsInside { get; } = Call(nameof(ElementsInside));
 
+    public static string WatchTheNoteToolbar { get; } = Call(nameof(WatchTheNoteToolbar));
+
+    public static string NoteToolbarShownAtTheTop { get; } = Call(nameof(NoteToolbarShownAtTheTop));
+
     public static string PartsOfNodeWithNote { get; } = Call(nameof(PartsOfNodeWithNote));
 
     public static string TitlesWithLineBreak { get; } = Call(nameof(TitlesWithLineBreak));
