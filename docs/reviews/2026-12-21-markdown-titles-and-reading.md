@@ -38,6 +38,14 @@ Signs by reading: sign 8 in `FocusPage`, three switches over `Writing` that each
 7. S1 to S10 (protected; S each).
 8. D7 as card A decides; D8 needs no change to the frozen note (ADR-100).
 
+## Status of the findings (worker, 2026-12-21)
+
+- Done: L1 to L4, L6 to L9, L11 to L14; D3, D4; D9 in part (one evaluation of the keyboard writes both attributes; the attribute names stay, reporting it through `IPageVisibility` as a state with a fake is not done, it adds state); S1 to S10 (S2 by renaming the scenario: a note holds no heading lines, D-155).
+- L7 in part: the class constant is done; the CSS keeps `.node-note.formatted-note`, whose doubled class outranks the later `.formatted-note h1` rules, so `.node-note` alone would change the look.
+- Waiting for "go" on the design note `docs/design/2026-12-21-review-85-findings.md` and the owner's look at the sketch `docs/ux/sketches/code-block.html`: L5, L10, D1 with D2, D5, D6, card A.
+- D7 decided by card A; D8 needs no change (ADR-100).
+- Card R3: AGENTS.md section 4a and the review prompt follow it; the gerund check is not built (queue entry "The gerund check for command classes").
+
 ## Design findings
 
 **D1 · `ItemMenu.Entries`, `OutlineLine.razor:48-63`, `OutlineLine.razor.cs:97-99, 117-122` · the item menu's entries and order are decided twice**
