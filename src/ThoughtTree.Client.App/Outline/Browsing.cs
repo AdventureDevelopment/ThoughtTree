@@ -61,7 +61,7 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
         EditingLine.New(context.Navigator.AddHerePlace(context.Root, this.Selection), this.Selection, context);
 
     public ScreenState OpenItemMenu(ScreenContext context) =>
-        this.Selection is { } item ? new ItemMenuOpen(item, ItemMenu.OpenWith(MarkdownReader.FirstLink(NoteText.From(context.Tree.Tree.Get(item).Note)))) : this;
+        this.Selection is { } item ? new ItemMenuOpen(item, ItemMenu.For(NoteText.From(context.Tree.Tree.Get(item).Note))) : this;
 
     public ScreenState Focus(ScrollOffset outlineScroll, ScreenContext context)
     {

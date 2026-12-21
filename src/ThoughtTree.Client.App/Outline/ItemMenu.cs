@@ -18,12 +18,25 @@ public abstract record ItemMenu
 
     public abstract bool IsOpen();
 
-    internal static ItemMenu OpenWith(LinkTarget? link) =>
-        new OpenMenu(link is { } target ? [ItemMenuEntry.Focus, ItemMenuEntry.OpenLink(target)] : [ItemMenuEntry.Focus], 0);
+    internal static Open For(NoteText note) =>
+        MarkdownReader.FirstLink(note) is { } link ? new Open([ItemMenuEntry.Focus, ItemMenuEntry.OpenLink(link)], 0) : new Open([ItemMenuEntry.Focus], 0);
 
-    internal abstract ItemMenu HighlightNext();
+    internal sealed record Open(IReadOnlyList<ItemMenuEntry> Shown, int HighlightedIndex) : ItemMenu
+    {
+        public override IReadOnlyList<ItemMenuEntry> Entries => this.Shown;
 
-    internal abstract ItemMenu HighlightPrevious();
+        public override ItemMenuEntry? Highlighted => this.Shown[this.HighlightedIndex];
+
+        public override LinkTarget? LinkToOpen => this.Shown.Select(entry => entry.Match<LinkTarget?>(() => null, link => link)).OfType<LinkTarget>().FirstOrDefault();
+
+        public override bool IsOpen() => true;
+
+        public Open HighlightNext() => this.MovedBy(1);
+
+        public Open HighlightPrevious() => this.MovedBy(-1);
+
+        private Open MovedBy(int step) => this with { HighlightedIndex = (this.HighlightedIndex + step + this.Shown.Count) % this.Shown.Count };
+    }
 
     private sealed record ClosedMenu : ItemMenu
     {
@@ -34,26 +47,5 @@ public abstract record ItemMenu
         public override LinkTarget? LinkToOpen => null;
 
         public override bool IsOpen() => false;
-
-        internal override ItemMenu HighlightNext() => this;
-
-        internal override ItemMenu HighlightPrevious() => this;
-    }
-
-    private sealed record OpenMenu(IReadOnlyList<ItemMenuEntry> Shown, int HighlightedIndex) : ItemMenu
-    {
-        public override IReadOnlyList<ItemMenuEntry> Entries => this.Shown;
-
-        public override ItemMenuEntry? Highlighted => this.Shown[this.HighlightedIndex];
-
-        public override LinkTarget? LinkToOpen => this.Shown.Select(entry => entry.Link).OfType<LinkTarget>().FirstOrDefault();
-
-        public override bool IsOpen() => true;
-
-        internal override ItemMenu HighlightNext() => this.MovedBy(1);
-
-        internal override ItemMenu HighlightPrevious() => this.MovedBy(-1);
-
-        private OpenMenu MovedBy(int step) => this with { HighlightedIndex = (this.HighlightedIndex + step + this.Shown.Count) % this.Shown.Count };
     }
 }

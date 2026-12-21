@@ -1,5 +1,4 @@
 using ThoughtTree.Client.App.Capture;
-using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
@@ -19,15 +18,6 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, ScreenSt
     public IReadOnlyList<OutlineNode> Under(ItemId? parent, ShownNotes notes) => this.NodesUnder(parent, notes, Listing.Outline);
 
     public IReadOnlyList<OutlineNode> CapturedUnder(ItemId parent) => this.NodesUnder(parent, ShownNotes.FirstLine, Listing.CaptureSheet);
-
-    private static IReadOnlyList<NoteBlock> FormattedNoteOf(NoteText note, ShownNotes notes) => notes switch
-    {
-        ShownNotes.FirstLine => MarkdownReader.RowLine(note),
-        ShownNotes.Full => MarkdownReader.Blocks(note),
-    };
-
-    private static OutlineNode NodeWith(NodeKey key, TitleText title, NoteText note, ShownNotes notes, NodeState nodeState, ItemCount inside, Expansion expansion, IReadOnlyList<OutlineNode> children) =>
-        new(key, title, MarkdownReader.Title(title), FormattedNoteOf(note, notes), notes, nodeState, inside, expansion, children);
 
     private List<OutlineNode> NodesUnder(ItemId? parent, ShownNotes notes, Listing listing)
     {
@@ -53,15 +43,15 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, ScreenSt
         };
         var note = NoteText.From(item.Note);
         return this.state.Line is { } line && line.ExistingItem == item.Id
-            ? NodeWith(line.Key, line.Draft, note, notes, NodeState.Editing, inside, expansion, children)
-            : NodeWith(NodeKey.Of(item.Id), TitleText.From(item.Title), note, notes, this.state.StateOf(item.Id), inside, expansion, children);
+            ? new OutlineNode(line.Key, line.Draft, note, notes, NodeState.Editing, inside, expansion, children)
+            : new OutlineNode(NodeKey.Of(item.Id), TitleText.From(item.Title), note, notes, this.state.StateOf(item.Id), inside, expansion, children);
     }
 
     private void AddNewLineIfPlacedAt(List<OutlineNode> nodes, Place place, ShownNotes notes, Listing listing)
     {
         if (this.state.Line is { } line && line.NewPlace == place && this.ShowsNewLine(listing))
         {
-            nodes.Add(NodeWith(line.Key, line.Draft, NoteText.Empty, notes, NodeState.Editing, ItemCount.None, Expansion.Expanded, []));
+            nodes.Add(new OutlineNode(line.Key, line.Draft, NoteText.Empty, notes, NodeState.Editing, ItemCount.None, Expansion.Expanded, []));
         }
     }
 
