@@ -10,6 +10,7 @@ namespace ThoughtTree.Client.Outline;
 public sealed partial class OutlineLine
 {
     private const string InsideCountSign = "+";
+    private const string NoteClasses = "node-note formatted-note";
 
     private ElementReference lineElement;
     private ElementReference titleInput;
@@ -71,8 +72,8 @@ public sealed partial class OutlineLine
 
     private string NoteClass => this.Node.Notes switch
     {
-        ShownNotes.FirstLine => "node-note formatted-note note-first-line",
-        ShownNotes.Full => "node-note formatted-note",
+        ShownNotes.FirstLine => NoteClasses + " note-first-line",
+        ShownNotes.Full => NoteClasses,
     };
 
     private int TabIndex => this.Node.Key == this.Screen.TabStop ? 0 : -1;
