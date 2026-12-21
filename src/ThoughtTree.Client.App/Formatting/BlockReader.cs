@@ -31,7 +31,7 @@ internal sealed class BlockReader
         && item.Length < line.Length
         && (!item.Groups[MarkdownLines.Number].Success || item.Groups[MarkdownLines.Number].Value == FirstNumber);
 
-    private static TableRow Row(string line) => new(MarkdownLines.Cells(line).Select(InlineReader.Read).ToList());
+    private static TableRow Row(string line) => new(MarkdownLines.Cells(line).Select(InlineReader.ReadNote).ToList());
 
     private string Line => this.lines[this.index];
 
@@ -51,7 +51,7 @@ internal sealed class BlockReader
             else if (MarkdownLines.Heading().Match(this.Line) is { Success: true } heading)
             {
                 var level = new HeadingLevel(heading.Groups[MarkdownLines.Marker].Length);
-                this.blocks.Add(new NoteBlock.Heading(level, InlineReader.Read(heading.Groups[MarkdownLines.Content].Value)));
+                this.blocks.Add(new NoteBlock.Heading(level, InlineReader.ReadNote(heading.Groups[MarkdownLines.Content].Value)));
                 this.index++;
             }
             else if (MarkdownLines.Quote().IsMatch(this.Line))
@@ -87,7 +87,7 @@ internal sealed class BlockReader
             this.index++;
         }
 
-        this.blocks.Add(new NoteBlock.Paragraph(InlineReader.Read(string.Join(NoteLines.Break, paragraph))));
+        this.blocks.Add(new NoteBlock.Paragraph(InlineReader.ReadNote(string.Join(NoteLines.Break, paragraph))));
     }
 
     private void ReadQuote()
@@ -161,7 +161,7 @@ internal sealed class BlockReader
         while (this.index < this.lines.Count && !MarkdownLines.IsBlank(this.Line) && this.Line.Contains('|', StringComparison.Ordinal) && !StartsBlock(this.Line))
         {
             var cells = MarkdownLines.Cells(this.Line).Concat(Enumerable.Repeat("", columns)).Take(columns);
-            rows.Add(new TableRow(cells.Select(InlineReader.Read).ToList()));
+            rows.Add(new TableRow(cells.Select(InlineReader.ReadNote).ToList()));
             this.index++;
         }
 
