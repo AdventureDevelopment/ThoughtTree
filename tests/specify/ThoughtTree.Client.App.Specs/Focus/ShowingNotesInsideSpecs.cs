@@ -20,7 +20,7 @@ public sealed class ShowingNotesInsideSpecs
             .x(() => device.Focus("Ideas"));
 
         "Then 'Draft' shows its whole note under it"
-            .x(() => device.NoteShownUnder("Draft").ShouldBe("Sketch it first.\nThen write."));
+            .x(() => device.NoteTextUnder("Draft").ShouldBe("Sketch it first.\nThen write."));
     }
 
     [Scenario]
@@ -36,7 +36,7 @@ public sealed class ShowingNotesInsideSpecs
             .x(() => device.Focus("Ideas"));
 
         "Then 'Draft' shows its whole note formatted"
-            .x(() => device.NoteLineUnder("Draft").ShouldBe(
+            .x(() => device.NoteMarkupUnder("Draft").ShouldBe(
                 "<blockquote><p>Right after reading</p></blockquote><ul><li><p>Close the <em>book</em></p></li></ul><p>Then <em>write</em>.</p>"));
     }
 }

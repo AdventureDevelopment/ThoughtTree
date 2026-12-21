@@ -19,11 +19,7 @@ public sealed class PageCore
 
     public const string AriaHidden = "aria-hidden";
 
-    public static async Task ShouldOpenInANewTabAsync(ILocator link)
-    {
-        await Assertions.Expect(link).ToHaveAttributeAsync("target", "_blank");
-        await Assertions.Expect(link).ToHaveAttributeAsync("rel", "noopener noreferrer");
-    }
+    public const string HardwareKeyboard = "data-hardware-keyboard";
 
     private const string TitleSeparator = ", ";
 
@@ -36,6 +32,8 @@ public sealed class PageCore
     }
 
     internal bool HasReplacedThePageClock { get; private set; }
+
+    public static Regex AnyValue { get; } = new(".*");
 
     public static object OutlineIds { get; } = new
     {
@@ -54,6 +52,12 @@ public sealed class PageCore
     public CultureInfo Language { get; }
 
     public static string NoItemWithTitle(string title) => $"No item has the title '{title}'.";
+
+    public static async Task ShouldOpenInANewTabAsync(ILocator link)
+    {
+        await Assertions.Expect(link).ToHaveAttributeAsync("target", "_blank");
+        await Assertions.Expect(link).ToHaveAttributeAsync("rel", "noopener noreferrer");
+    }
 
     public static async Task<LocatorBoundingBoxResult> BoxOfAsync(ILocator element)
     {

@@ -19,11 +19,11 @@ public sealed class ShowingNoteLinesSpecs
             .x(() => device.GoBack());
 
         "Then the line under 'Ideas' reads formatted, without its markers"
-            .x(() => device.NoteLineUnder("Ideas").ShouldBe("<p>Ask a question <strong>first</strong>, then <em>read</em>.</p>"));
+            .x(() => device.NoteMarkupUnder("Ideas").ShouldBe("<p>Ask a question <strong>first</strong>, then <em>read</em>.</p>"));
     }
 
     [Scenario]
-    public void D_42_A_list_quote_or_heading_marker_is_dropped_from_the_line_under_a_row()
+    public void D_42_A_quote_and_a_list_marker_are_dropped_from_the_line_under_a_row()
     {
         var device = new Device();
 
@@ -34,7 +34,7 @@ public sealed class ShowingNoteLinesSpecs
             .x(() => device.GoBack());
 
         "Then the line under 'Ideas' reads 'Own words' without the quote and list markers"
-            .x(() => device.NoteLineUnder("Ideas").ShouldBe("<p>Own <strong>words</strong></p>"));
+            .x(() => device.NoteMarkupUnder("Ideas").ShouldBe("<p>Own <strong>words</strong></p>"));
     }
 
     [Scenario]
@@ -49,7 +49,7 @@ public sealed class ShowingNoteLinesSpecs
             .x(() => device.GoBack());
 
         "Then the line under 'Ideas' shows the row as typed"
-            .x(() => device.NoteLineUnder("Ideas").ShouldBe("<p>| Name | Age | 42 |</p>"));
+            .x(() => device.NoteMarkupUnder("Ideas").ShouldBe("<p>| Name | Age | 42 |</p>"));
     }
 
     [Scenario]
@@ -64,6 +64,6 @@ public sealed class ShowingNoteLinesSpecs
             .x(() => device.GoBack());
 
         "Then the line under 'Ideas' shows the first line with text"
-            .x(() => device.NoteLineUnder("Ideas").ShouldBe("<p>Pick one.</p>"));
+            .x(() => device.NoteMarkupUnder("Ideas").ShouldBe("<p>Pick one.</p>"));
     }
 }

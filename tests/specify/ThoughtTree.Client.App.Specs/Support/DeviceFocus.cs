@@ -11,11 +11,15 @@ public sealed partial class Device
 {
     private readonly Stack<NodeKey> history = new();
 
-    public string ItemMenu => string.Join(", ", this.screen.ItemMenu.Entries.Select(entry => entry == this.screen.ItemMenu.Highlighted ? $"[{NameOf(entry)}]" : NameOf(entry)));
+    public string ItemMenu => this.screen.ItemMenu.IsOpen()
+        ? string.Join(", ", this.screen.ItemMenu.Entries.Select(entry => entry == this.screen.ItemMenu.Highlighted ? $"[{NameOf(entry)}]" : NameOf(entry)))
+        : "closed";
 
     public string? LinkToOpen => this.screen.ItemMenu.LinkToOpen?.Href(key => key.Value);
 
     public string? FocusTitle => this.screen.Focus?.Title.Text;
+
+    public string? FocusTitleShownAs => this.screen.Focus is { } page ? NoteMarkup.OfLine(page.FormattedTitle) : null;
 
     public bool ShowsOutline => this.screen.Focus is null;
 
@@ -36,6 +40,10 @@ public sealed partial class Device
     public Device OpenItemMenu() => this.Do(this.screen.OpenItemMenu);
 
     public Device CloseItemMenu() => this.Do(this.screen.CloseItemMenu);
+
+    public Device NextInMenu() => this.Do(this.screen.HighlightNextEntry);
+
+    public Device PreviousInMenu() => this.Do(this.screen.HighlightPreviousEntry);
 
     public Device Focus(string title) => this.SelectItem(title).ChooseFocusAt(ScrollOffset.Top);
 

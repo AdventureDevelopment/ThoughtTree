@@ -8,13 +8,11 @@ public sealed class PhoneNote
 {
     private const string EditableContent = "[contenteditable=\"true\"]";
 
-    private const string SelectOneBack = "Shift+ArrowLeft";
-
-    private static readonly LocatorTapOptions AtTheStart = new() { Position = new Position { X = 1, Y = 4 }, Force = true };
-
     private const string AriaPressed = "aria-pressed";
 
     private const string ParentElement = "..";
+
+    private static readonly LocatorTapOptions AtTheStart = new() { Position = new Position { X = 1, Y = 4 }, Force = true };
 
     private readonly PageCore core;
 
@@ -43,14 +41,6 @@ public sealed class PhoneNote
         (await this.core.Page.EvaluateAsync<bool>(OutlinePageScripts.NoteToolbarShownAtTheTop)).ShouldBeFalse();
 
     public async Task<string> WrittenNoteAsync() => await this.core.Page.EvaluateAsync<string>(OutlinePageScripts.NoteText, new { note = TestIds.Note });
-
-    public async Task SelectBackAsync(int characters)
-    {
-        for (var step = 0; step < characters; step++)
-        {
-            await this.core.PressAsync(SelectOneBack);
-        }
-    }
 
     public async Task TapToolAsync(FormattingCommand command) => await this.core.TapThenWaitForNextFrameAsync(this.Tool(command));
 
@@ -106,7 +96,6 @@ public sealed class PhoneNote
 
     public async Task TapTheReadNoteAtItsStartAsync() =>
         await this.core.TapThenWaitForNextFrameAsync(this.core.Page.GetByTestId(TestIds.NoteReader), AtTheStart);
-
 
     public async Task ActivateTheReadNoteAsAScreenReaderAsync()
     {
