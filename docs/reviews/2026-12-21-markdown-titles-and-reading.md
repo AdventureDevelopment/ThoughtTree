@@ -221,6 +221,7 @@ Signs by reading: sign 8 in `FocusPage`, three switches over `Writing` that each
 ## Decision cards
 
 **Card A · a code fence in a note: what the reading view and the line under a row show (D7)**
+- **Decided (owner, 2026-12-21): (b). The block reader learns fenced code blocks, D-74 gains code blocks (row rewritten), one grammar for both readings; rows keep skipping fence lines (D-42, owner 2026-12-20).**
 - (a) As built: the row skips a fence line (D-42); the reading view shows "```" as a paragraph and formats the lines inside. Consequence: no code change; a spec pins the reading view's behaviour so it is a decision. Risk: a pasted code block reads as broken in Focus and its first line shows formatted under the row.
 - (b) The reader learns fenced code blocks: Focus shows them as code (D-74 gains code blocks), the row shows the first code line as code or skips the block. Consequence: one grammar for both readings; `BlockReader`, `NoteMarkup` and a block component grow. Risk: one more block kind before the table spike lands.
 - (c) The row stops skipping fences and shows "```" like any line. Consequence: `CodeFence` goes; D-42's "lines of markers only" loses an example. Risk: rows of pasted code show a bare fence.
@@ -243,24 +244,28 @@ What helped: the closed-record rule and `StateSwitchRules` gave `ItemMenu` and `
 What slowed without catching: the When-step placement rule for display specs (R3); the sketch step for a look that already had a sketch (R4); docs-only pushes that each built a preview (R1). The two owner findings on the preview (title height, toolbar flicker) were caught by no rule and no spec (R2).
 
 **Card R1 · previews built for docs-only pushes into an open feature pull request**
+- **Decided (owner, 2026-12-21): keep the rule of 2026-12-20 in `.claude/commands/coordinator.md` (a docs branch without a pull request); nothing else changes.**
 - `eng/preview-skip-paths.txt` is applied to the whole pull request's diff against `main` (`preview-build.yml`, lines 17-20), so once a pull request changes `src/`, every later push builds and deploys a preview, also one that only answers the owner in a design note.
 - (a) On `synchronize`, compare the push's own range (before to after) with the skip paths; a docs-only push keeps the last preview. Consequence: fewer builds; the build record (`/preview-build.json`) says which commit the preview shows. Risk: a preview older than the pull request's head, which the owner must notice in the record.
 - (b) A worker rule: answers in docs wait for the next code push, or go into the pull request's conversation. Consequence: no workflow change. Risk: the owner waits for answers, or answers live outside the repository.
 - (c) As built. Consequence: every push is previewed. Risk: build minutes and preview churn.
 
 **Card R2 · bugs only a device shows (the title height, the toolbar flicker)**
+- **Decided (owner, 2026-12-21): (c), as built.**
 - Both were found by the owner on the preview; the flicker only in a screen recording. #85 then added a watcher spec (`WritingTheNoteScreenSpecs`, a `MutationObserver` in `focus.js`) that records whether the toolbar ever showed at the top.
 - (a) Move the watcher into the page helpers as "never shown during a transition", and add a trigger to AGENTS.md section 4: a UI change that shows or hides a part on focus, blur or keyboard gets one watcher spec. Consequence: transitions are covered headless. Risk: headless Chromium has no real on-screen keyboard, so timing on a device can still differ.
 - (b) Treat device checks as Confirm tests (ADR-054): the pull request's "How to test the preview" becomes a numbered Confirm list the owner ticks, and a device finding becomes a spec when one can catch it. Consequence: no new rule; the record exists. Risk: the owner remains the check for this class of bug.
 - (c) As built. Risk: the next transition bug again needs a recording.
 
 **Card R3 · where a display spec goes (AGENTS.md section 4a: "named after the behaviour its scenarios share" and "in command specs …, put a scenario in the class named after what its When step does")**
+- **Decided (owner, 2026-12-21): (a). Command classes follow the When step, display classes (`Showing…`, `Reading…`) follow what the Then step shows; the gerund check runs on command classes only. AGENTS.md section 4a and the clean-code review prompt rewritten.**
 - `ShowingTitlesSpecs`, `ShowingNoteLinesSpecs` and `ShowingTheTitleSpecs` are display classes whose When steps navigate ("goes back", "focuses it"); by the When-step rule they belong in `LeavingFocusSpecs` and `FocusingSpecs`, by the behaviour rule where they are. S1 is the case the rules agree on; the rest is a judgment each worker makes anew. The proposed gerund check (2026-12-15) would flag every display class.
 - (a) One rule: a command class is named after its When step's command, a display class (`Showing…`, `Reading…`) after what its Then step shows; the gerund check runs on command classes only. Consequence: the check can be built. Risk: a list of display gerunds to keep.
 - (b) The When-step rule for every class, enforced by the check. Consequence: no judgment. Risk: display scenarios scatter over navigation classes, and "what does a row show" has no one place.
 - (c) As built. Risk: S1 recurs, as it has in five reviews.
 
 **Card R4 · a sketch for an approved look in a new place (ADR-064, AGENTS.md section 3 "Never build a new screen or visibly new UI part without first showing an HTML sketch")**
+- **Decided (owner, 2026-12-22): (b), as built.**
 - The Focus branch's notes reuse the reading view's look (D-74) and got a new sketch of 3,763 lines (`focus-branch-notes.html`); Focus's title was decided by the owner without a sketch (D-202). The owner's look at the sketch decided nothing the reading view's sketch had not.
 - (a) A sketch is needed for a new part or a changed look; an approved look placed elsewhere names its source sketch and is checked on the preview. Consequence: less sketch work for reuse. Risk: spacing and density in the new place show only on the preview.
 - (b) As built: every visibly new placement is sketched. Consequence: the owner sees it before the specs. Risk: large sketches for small changes.
