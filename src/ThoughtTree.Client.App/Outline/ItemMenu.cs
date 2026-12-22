@@ -14,8 +14,6 @@ public abstract record ItemMenu
 
     public abstract ItemMenuEntry? Highlighted { get; }
 
-    public abstract LinkTarget? LinkToOpen { get; }
-
     public abstract bool IsOpen();
 
     internal static Open For(NoteText note) =>
@@ -26,8 +24,6 @@ public abstract record ItemMenu
         public override IReadOnlyList<ItemMenuEntry> Entries => this.Highlight.Entries;
 
         public override ItemMenuEntry? Highlighted => this.Highlight.Entry;
-
-        public override LinkTarget? LinkToOpen => this.Entries.Select(entry => entry.Match<LinkTarget?>(() => null, link => link)).OfType<LinkTarget>().FirstOrDefault();
 
         public override bool IsOpen() => true;
 
@@ -41,8 +37,6 @@ public abstract record ItemMenu
         public override IReadOnlyList<ItemMenuEntry> Entries => [];
 
         public override ItemMenuEntry? Highlighted => null;
-
-        public override LinkTarget? LinkToOpen => null;
 
         public override bool IsOpen() => false;
     }

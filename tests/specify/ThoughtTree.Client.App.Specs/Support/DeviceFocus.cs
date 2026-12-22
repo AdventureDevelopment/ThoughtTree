@@ -15,7 +15,7 @@ public sealed partial class Device
         ? string.Join(", ", this.screen.ItemMenu.Entries.Select(entry => entry == this.screen.ItemMenu.Highlighted ? $"[{NameOf(entry)}]" : NameOf(entry)))
         : "closed";
 
-    public string? LinkToOpen => this.screen.ItemMenu.LinkToOpen?.Href(key => key.Value);
+    public string? LinkToOpen => this.screen.ItemMenu.Entries.Select(entry => entry.Match<string?>(() => null, link => link.Href(key => key.Value))).OfType<string>().FirstOrDefault();
 
     public string? FocusTitle => this.screen.Focus?.Title.Text;
 

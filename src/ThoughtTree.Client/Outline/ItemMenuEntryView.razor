@@ -1,0 +1,15 @@
+@if (this.OpensLink)
+{
+    <a class="menu-entry" role="menuitem" tabindex="-1" data-testid="@TestIds.OpenLink" href="@this.Anchor?.Href" target="@this.Anchor?.Target" rel="@this.Anchor?.Rel"
+       @ref="this.entryElement" @onclick="this.OnClose" @onclick:stopPropagation>
+        <BarIcon Shape="BarIconShape.OpenLink" />
+        <span>@this.Texts[OutlineTexts.OpenLink]</span>
+    </a>
+}
+else
+{
+    <button type="button" class="menu-entry" role="menuitem" tabindex="-1" @ref="this.entryElement" @onclick="this.OnFocus" @onclick:stopPropagation>
+        <BarIcon Shape="BarIconShape.Focus" />
+        <span>@this.Texts[OutlineTexts.Focus]</span>
+    </button>
+}

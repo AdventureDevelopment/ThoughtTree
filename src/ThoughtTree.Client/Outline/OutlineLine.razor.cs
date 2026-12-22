@@ -14,8 +14,6 @@ public sealed partial class OutlineLine
 
     private ElementReference lineElement;
     private ElementReference titleInput;
-    private ElementReference focusEntry;
-    private ElementReference openLinkEntry;
 
     [Parameter]
     [EditorRequired]
@@ -41,9 +39,6 @@ public sealed partial class OutlineLine
 
     [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
-
-    [Inject]
-    private NavigationManager Navigation { get; set; } = default!;
 
     [Inject]
     private IBrowserPage Page { get; set; } = default!;
@@ -95,10 +90,6 @@ public sealed partial class OutlineLine
 
     private ItemMenu ItemMenuOfLine => this.ShowsItemMenu ? this.Screen.ItemMenu : ItemMenu.Closed;
 
-    private bool OffersOpenLink => this.Screen.ItemMenu.LinkToOpen is not null;
-
-    private LinkAnchor OpenLinkAnchor => this.Screen.ItemMenu.LinkToOpen is { } link ? LinkAnchor.To(link, this.Navigation) : LinkAnchor.None;
-
     private string AriaSelected => this.Look.AriaSelected;
 
     private string NodeClass => this.Look.Class;
@@ -107,7 +98,7 @@ public sealed partial class OutlineLine
     {
         if (this.Screen.KeyboardNode == this.Node.Key)
         {
-            await this.Keyboard.KeepOnAsync(this.ElementFor(this.Screen.KeyboardTarget));
+            await this.KeepKeyboardOnAsync(this.Screen.KeyboardTarget);
         }
         else
         {
@@ -115,12 +106,18 @@ public sealed partial class OutlineLine
         }
     }
 
-    private ElementReference ElementFor(KeyboardTarget target) => target switch
+    private Task KeepKeyboardOnAsync(KeyboardTarget target) => target switch
     {
-        KeyboardTarget.Line => this.lineElement,
-        KeyboardTarget.Title => this.titleInput,
-        KeyboardTarget.ItemMenu => this.Screen.ItemMenu.Highlighted?.Match(() => this.focusEntry, _ => this.openLinkEntry) ?? this.focusEntry,
+        KeyboardTarget.Line => this.Keyboard.KeepOnAsync(this.lineElement),
+        KeyboardTarget.Title => this.Keyboard.KeepOnAsync(this.titleInput),
+        KeyboardTarget.ItemMenu => this.ReleaseKeyboard(),
     };
+
+    private Task ReleaseKeyboard()
+    {
+        this.Keyboard.Release();
+        return Task.CompletedTask;
+    }
 
     private Task OnTitleCommand(TitleCommandEventArgs pressed) => this.Page.ReplaceTextAsync(this.titleInput, pressed.Change);
 
@@ -163,27 +160,7 @@ public sealed partial class OutlineLine
 
     private Task OpenItemMenu() => this.Act(this.Screen.OpenItemMenu);
 
-    private Task CloseItemMenu() => this.Act(this.Screen.CloseItemMenu);
-
     private Task ChooseFocus() => this.OnFocusSelected.InvokeAsync();
-
-    private async Task OnItemMenuKey(KeyboardEventArgs pressed)
-    {
-        switch (PressedKeys.Menu(pressed))
-        {
-            case MenuKey.Escape or MenuKey.Tab:
-                await this.CloseItemMenu();
-                break;
-            case MenuKey.ArrowDown:
-                await this.Act(this.Screen.HighlightNextEntry);
-                break;
-            case MenuKey.ArrowUp:
-                await this.Act(this.Screen.HighlightPreviousEntry);
-                break;
-            case MenuKey.Other:
-                break;
-        }
-    }
 
     private void Release(BrowsingKey key)
     {

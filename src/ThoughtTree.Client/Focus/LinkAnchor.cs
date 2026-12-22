@@ -8,8 +8,6 @@ public sealed record LinkAnchor(string Href, string? Target, string? Rel)
     private const string NewTab = "_blank";
     private const string NoOpenerNoReferrer = "noopener noreferrer";
 
-    public static LinkAnchor None { get; } = new("", null, null);
-
     public static LinkAnchor To(LinkTarget link, NavigationManager navigation)
     {
         var href = link.Href(key => FocusAddress.Of(navigation, key));
