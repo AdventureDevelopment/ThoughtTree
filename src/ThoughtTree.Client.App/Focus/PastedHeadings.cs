@@ -1,12 +1,11 @@
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Contracts.Formatting;
 
 namespace ThoughtTree.Client.App.Focus;
 
 internal sealed record PastedHeadings(NoteText Lead, IReadOnlyList<NewItem> Items)
 {
-    private const string BoldMarker = "**";
-
     public static PastedHeadings Of(string pasted)
     {
         var lead = new List<string>();
@@ -30,9 +29,7 @@ internal sealed record PastedHeadings(NoteText Lead, IReadOnlyList<NewItem> Item
         return new(new NoteText(NoteLines.Joined(lead)), ItemsOf(sections));
     }
 
-    public static NoteText AsBoldLines(string text) => new(string.Join(NoteLines.Break, NoteLines.Of(text).Select(AsBoldLine)));
-
-    private static string AsBoldLine(string line) => MarkdownLines.TitledHeading(line) is { } heading ? BoldMarker + heading.Title + BoldMarker : line;
+    public static NoteText AsBoldLines(string text) => new(string.Join(NoteLines.Break, NoteLines.Of(text).Select(HeadingLines.AsBold)));
 
     private static List<NewItem> ItemsOf(List<Section> sections)
     {

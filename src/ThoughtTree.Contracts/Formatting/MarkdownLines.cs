@@ -1,8 +1,8 @@
 using System.Text.RegularExpressions;
 
-namespace ThoughtTree.Client.App.Formatting;
+namespace ThoughtTree.Contracts.Formatting;
 
-internal static partial class MarkdownLines
+public static partial class MarkdownLines
 {
     public const string Marker = "marker";
 
