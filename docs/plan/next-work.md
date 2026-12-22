@@ -31,6 +31,11 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   title ends, appended on a new line to an existing note, with the message of D-78
   (no button; none after `##` in Focus's title); the `##` slot of the editing toolbar and of the capture sheet's toolbar (D-75); `\##` keeps `##` in the title (D-11). The message is drawn in section 5 of
   `docs/ux/sketches/capture-to-details.html`. The `##` button stands in the first row of the editing toolbar (D-200). With it, lesson 3 shows its approved `##` line (D-197). (owner, 2026-12-22: the owner reached for it trying the app)
+- **Focus as a document** · `task` (owner, 2026-12-08; D-155, D-202; owner, 2026-12-22: it carries the details step of the path from capture to details; its look is accepted in the capture-to-details sketch): the rest of D-155's document look after its first step
+  in D-202: the thoughts inside as headings, deeper thoughts as smaller headings, ● or ▾ marking them as thoughts, and
+  their notes written in place, as section 4 of `docs/ux/sketches/capture-to-details.html` draws it (D-155). With it, the breadcrumb above
+  the heading that jumps to any level (D-77) and the focused thought's ⋯ at the end of the 🕘 ↗ ↙ line, which opens its
+  item menu (D-166; L6 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E).
 - **Undo** · `task` (card D of the feature-list review, F4; ADR-059, ADR-067; D-200): quick undo, the ↩ slot and
   Ctrl+Z, before slice 2. With it, the message after a drop gets Undo (D-89; `docs/design/2026-12-13-dragging.md`).
 - **Focus returns where the user was** · `task` (found writing the full-width spec, now D-198, 2026-12-06; found with
@@ -76,11 +81,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   follows in step 3; its tests carry `ADR-087` and `ADR-092`, and ADR-081 needs a tagged test before release 1 (card B
   of `docs/reviews/2026-11-29-doc-pointer-rules.md`).
 - **Slice 2: keep the tree on the device (local store)** · `waiting: "Rest of foundation step 2a"` (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06), and the place last worked on, so the app opens there: Focus and the scroll position (D-4; L5 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E); its UI specs load the stored state through the spec host, whose loaded state and reset grow with it (`tests/support/README.md`); the spec helpers wait only for the next animation frame after each tap and key, so slice 2 adds a real idle signal that also waits for pending storage writes (review of the spec host pull request, 2026-12-13); it writes the stored-format version with each tree and shows a tree of another format as "not readable" (ADR-085), and stores events only after the payload wrapper of "Rest of foundation step 2a", so the stored format changes once less; from when real notes may be stored is open (see "Notes on shared and public devices") (owner, 2026-12-22).
-- **Focus as a document** · `task` (owner, 2026-12-08; D-155, D-202): the rest of D-155's document look after its first step
-  in D-202: the thoughts inside as headings, deeper thoughts as smaller headings, ● or ▾ marking them as thoughts, and
-  their notes written in place, as section 4 of `docs/ux/sketches/capture-to-details.html` draws it (D-155). With it, the breadcrumb above
-  the heading that jumps to any level (D-77) and the focused thought's ⋯ at the end of the 🕘 ↗ ↙ line, which opens its
-  item menu (D-166; L6 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E).
 - **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of `docs/design/2026-12-14-markdown.md`; D-61, D-62, ADR-052): pasted HTML becomes
   Markdown, "Paste as plain text" and Ctrl+Shift+V; copying gives Markdown as plain text and HTML (D-61). Release 1 core. Includes the owner's decision on headings, put as a card before its design note (owner, 2026-12-20): which
   heading levels become thoughts (D-155's minimal form of 2026-12-07 converts only `## `), whether a note may hold headings
