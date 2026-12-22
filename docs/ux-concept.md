@@ -222,13 +222,13 @@ Real moments of the owner, each with how often it happens and the device. Each s
 
 ### Journey A – The idea on waking
 
-The owner wakes up in bed, still half asleep; an idea comes up that must not be lost. Phone, probably one hand. How often: (open: card 1).
+The owner wakes up in bed, still half asleep; an idea comes up that must not be lost. Phone, probably one hand. How often: several times a day (owner, 2026-12-22).
 
 1. Opens ThoughtTree from the home screen; it shows the place last worked on, with the bottom bar and the capture button 📥 floating at the thumb's corner (D-4, D-52) · bar and 📥 built; the place last worked on queued: "Slice 2: keep the tree on the device (local store)"
 2. Taps 📥: a light sheet slides up over the dimmed current view, with an empty line and the keyboard (D-18, D-203) · built; the name of the target tree and switching it (D-5) queued: "Capture: the rest of the sheet", once there are several trees
 3. Types the title right away, often starting with an emoji · built (typed emojis; the picker queued: "Emoji picker in titles and notes")
 4. **Key moment:** the idea is saved; from now on nothing can be lost · queued: "Slice 2: keep the tree on the device (local store)" (until then a reload loses it)
-5. Optionally adds context in the same line: a note after `##` (D-11), a tag with `@@` (D-14) (open: card 3) · note queued: "Notes: `##` moves the rest into the note", sketch of its message; tag waiting: "Tags"
+5. Adds only the title; the details come later in Focus (journey E; owner, 2026-12-22) · built (Focus with its note, D-202); `##` (D-11) and `@@` (D-14) in the sheet are not part of this journey
 6. If it is a chain of ideas, enters the next idea right away, without detours (D-2, D-203) · built
 7. Closes the sheet and is back where they were (D-203, D-131) · built; the caret back where it was queued: "Focus returns where the user was"
 8. Where the idea belongs in the tree is decided later, not now (journey B)
@@ -255,7 +255,7 @@ Principle candidates heard in this journey (confirmed as principles 1, 3 and 7):
 
 ### Journey B – Sorting with coffee
 
-The next morning the owner has made a coffee and drinks it in bed; awake, relaxed, with time. Phone in one hand, coffee in the other. How often: (open: card 1).
+The next morning the owner has made a coffee and drinks it in bed; awake, relaxed, with time. Phone in one hand, coffee in the other. How often: daily (owner, 2026-12-22).
 
 1. Opens the inbox with the ideas of the night · built (the inbox as the tree's last item, ADR-066); its own entry in More waits: "More › Inbox"
 2. Sorts them one by one into the tree, choosing the way of moving by distance (D-6):
@@ -283,7 +283,7 @@ Principle candidates heard in journey B:
 
 ### Journey C – I know there was something
 
-The owner is planning something and knows there are already items about it somewhere in the tree; one word is remembered. Device and how often: (open: card 1).
+The owner is planning something and knows there are already items about it somewhere in the tree; one word is remembered. Device and how often: (open: card 9).
 
 1. Starts a search and types the word (D-97) · queued: "The rest of the outline screen" (Search on the device, after "Readable export and import")
 2. **Key moment:** the tree itself is filtered: only the matching items and their parents stay visible, the word is highlighted (D-12) · queued with step 1
@@ -294,7 +294,7 @@ Principle candidate heard in journey C and in the wish for tags: several dimensi
 
 ### Journey D – From phone to tablet, offline
 
-The owner has captured ideas on the phone and wants to continue on the tablet; there is no internet at all. How often, and whether the tablet or the desktop is the second device: (open: card 4).
+The owner has captured ideas on the phone and wants to continue on the tablet; there is no internet at all. How often: now and then; the tablet is the second device (owner, 2026-12-22).
 
 1. Captured ideas on the phone (journey A) · as journey A
 2. Wants to continue with them on the tablet
@@ -310,7 +310,7 @@ Remarks:
 
 ### Journey E – Carrying on where I left off
 
-The owner opens ThoughtTree again after hours or days, on the device used last, to go on with a thought. Device and how often: (open: card 2).
+The owner opens ThoughtTree again after hours or days, on the device used last, to go on with a thought. Mostly on the phone, where most of the product work happens (owner, 2026-12-22); how often: (open: card 6).
 
 1. Opens ThoughtTree; the whole tree is there after the browser or the device was closed · queued: "Slice 2: keep the tree on the device (local store)"
 2. **Key moment:** it opens at the place last worked on: the same Focus, scroll position and collapsed items (D-4, ADR-013) · queued: "Slice 2: keep the tree on the device (local store)"
@@ -319,7 +319,7 @@ The owner opens ThoughtTree again after hours or days, on the device used last, 
 
 ### Journey F – Deep work at the desk
 
-The owner sits at the desk with a keyboard and time, and works out one theme of the product, for example "Sync" of [ux/owner-product-tree.md](ux/owner-product-tree.md). Desktop; how often: (open: card 2).
+The owner sits at the desk with a keyboard and time, and works out one theme of the product, for example "Sync" of [ux/owner-product-tree.md](ux/owner-product-tree.md). Desktop; how often: (open: card 7).
 
 1. Opens the tree on the wide screen: navigation, outline and the selected thought's details side by side (D-150, D-156, D-192) · queued: "Tablet and desktop: three columns" (sketch exists); built until then: Focus in a centred column (D-202)
 2. Goes into Focus on the theme: its title, its note, its branch (D-151, D-202) · built; the item menu by Shift+F10 (D-202) · built
@@ -333,7 +333,7 @@ The owner sits at the desk with a keyboard and time, and works out one theme of 
 
 ### Journey G – Reviewing and reorganising a branch
 
-The owner goes through one branch that has grown untidy: rewords titles, splits a question into its parts, regroups, archives what is settled. Device and how often: (open: card 2).
+The owner goes through one branch that has grown untidy: rewords titles, splits a question into its parts, regroups, archives what is settled. Device and how often: (open: card 7).
 
 1. Focuses on the branch (D-151) · built
 2. Rewords a title in place: in the outline by a second tap (D-91), the focused title as the heading (D-77) · built
@@ -345,7 +345,7 @@ The owner goes through one branch that has grown untidy: rewords titles, splits 
 
 ### Journey H – Growing a theme over weeks
 
-A theme starts as one short title among others, as in [ux/owner-product-tree.md](ux/owner-product-tree.md), and grows over weeks into a project or a topic without changing what it is in the app (the vision's "items grow"). Device and how often: (open: card 2).
+A theme starts as one short title among others, as in [ux/owner-product-tree.md](ux/owner-product-tree.md), and grows over weeks into a project or a topic without changing what it is in the app (the vision's "items grow"). Mostly on the phone (owner, 2026-12-22); which later steps matter first: (open: card 8).
 
 1. A short title among its siblings, collected rather than sorted · built
 2. Ideas about it are captured on the way (journey A) and sorted under it (journey B) · as journeys A and B
@@ -355,16 +355,7 @@ A theme starts as one short title among others, as in [ux/owner-product-tree.md]
 6. It is tied to other themes by tags and links (D-14, D-13) · waiting: "Tags", "Relations and links"
 7. **Key moment:** read as one document (D-155) and taken out as a readable file (D-179, D-180) · queued: "Focus as a document", "Readable export and import"
 
-### Journey I – Phone and desktop every day
-
-The owner captures on the phone during the day (journey A) and works at the desk (journey F); both devices hold the same tree. Release 1 moves changes between devices by file only (ADR-074, D-19). How often, and whether a file each time is acceptable: (open: card 4).
-
-1. Captures and sorts on the phone (journeys A, B) · as journeys A and B
-2. At the desk, brings the phone's changes to the desktop by an encrypted file, and sends the desktop's back (D-19, D-20) · waiting: "Exchange and pairing"
-3. **Key moment:** goes on at the desk with what arrived (D-21) · waiting: "Exchange and pairing"
-4. Until then, the readable export and re-import carries a tree across (ADR-078) · queued: "Readable export and import"
-
-Not a journey of its own: rewording existing thoughts is step 2 of journey G and step 3 of journey E.
+Not a journey of its own: rewording existing thoughts is step 2 of journey G and step 3 of journey E. Phone and desktop as a daily habit is not the owner's: the second device is the tablet, now and then (journey D; owner, 2026-12-22).
 
 ## Open questions
 
