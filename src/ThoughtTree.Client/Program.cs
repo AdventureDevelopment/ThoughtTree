@@ -35,6 +35,7 @@ public partial class Program
         builder.Services.AddSingleton<INoteEditorView>(services => services.GetRequiredService<NoteEditor>());
         builder.Services.AddSingleton<NoteFormatting>();
         builder.Services.AddSingleton<IPageVisibility, PageVisibilityEvents>();
+        builder.Services.AddSingleton<PageKeyboard>();
         builder.Services.AddTransient<KeyboardFocus>();
     }
 }

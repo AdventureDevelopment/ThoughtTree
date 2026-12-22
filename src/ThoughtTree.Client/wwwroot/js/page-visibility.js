@@ -1,7 +1,5 @@
 const keyboardThreshold = 120;
 const settleTime = 350;
-const keyboardAttribute = 'data-on-screen-keyboard';
-const hardwareAttribute = 'data-hardware-keyboard';
 const none = 'none';
 const onScreen = 'onScreen';
 const hardware = 'hardware';
@@ -10,6 +8,7 @@ const settled = 'settled';
 const touchFirst = window.matchMedia('(pointer: coarse)');
 const leftMethod = 'Left';
 const returnedMethod = 'Returned';
+const keyboardMethod = 'KeyboardChanged';
 const textFields = ['TEXTAREA', 'INPUT'];
 const fullHeights = new Map();
 const viewport = window.visualViewport;
@@ -18,6 +17,7 @@ let listening = false;
 let typedIn = null;
 let keyboardUp = false;
 let typedInWhenHidden = null;
+let reported = none;
 
 const orientation = () => (screen.orientation ? screen.orientation.type : String(window.innerWidth > window.innerHeight));
 const viewportHeight = () => (viewport ? viewport.height : window.innerHeight);
@@ -44,11 +44,15 @@ function keyboardInUse() {
 }
 
 function showKeyboard(keyboard, moment) {
-    const root = document.documentElement;
-    root.toggleAttribute(keyboardAttribute, keyboard === onScreen);
-    if (moment === settled || keyboard === onScreen) {
-        root.toggleAttribute(hardwareAttribute, keyboard === hardware);
+    const shown = keyboard === onScreen || moment === settled ? keyboard : keptHardware();
+    if (receiver !== null && shown !== reported) {
+        reported = shown;
+        receiver.invokeMethodAsync(keyboardMethod, shown);
     }
+}
+
+function keptHardware() {
+    return reported === hardware ? hardware : none;
 }
 
 const lookNow = () => lookAtTheKeyboard(now);

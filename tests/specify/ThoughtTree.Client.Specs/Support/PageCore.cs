@@ -19,7 +19,11 @@ public sealed class PageCore
 
     public const string AriaHidden = "aria-hidden";
 
-    public const string HardwareKeyboard = "data-hardware-keyboard";
+    public const string Keyboard = "data-keyboard";
+
+    public const string HardwareKeyboard = "hardware";
+
+    public const string OnScreenKeyboard = "on-screen";
 
     private const string TitleSeparator = ", ";
 
@@ -32,8 +36,6 @@ public sealed class PageCore
     }
 
     internal bool HasReplacedThePageClock { get; private set; }
-
-    public static Regex AnyValue { get; } = new(".*");
 
     public static object OutlineIds { get; } = new
     {

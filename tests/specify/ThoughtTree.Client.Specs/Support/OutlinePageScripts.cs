@@ -74,6 +74,8 @@ internal static class OutlinePageScripts
 
     public static string OnScreenKeyboardPlaced { get; } = Call(nameof(OnScreenKeyboardPlaced));
 
+    public static string PastTheKeyboardSettleTime { get; } = Call(nameof(PastTheKeyboardSettleTime));
+
     public static string ReaderTakesTouchOn { get; } = Call(nameof(ReaderTakesTouchOn));
 
     public static string ShowPageAs { get; } = Call(nameof(ShowPageAs));

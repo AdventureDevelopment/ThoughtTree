@@ -20,10 +20,10 @@ public sealed class PageVisibilityEvents : IPageVisibility
         this.module = new JavaScriptModule(javaScript, ModulePath, log);
     }
 
-    public async Task WatchAsync(Func<Task> hidden, Func<KeyboardReturn, Task> returned)
+    public async Task WatchAsync(Func<Task> hidden, Func<KeyboardReturn, Task> returned, Func<KeyboardInUse, Task> keyboardChanged)
     {
         this.report?.Dispose();
-        this.report = DotNetObjectReference.Create(new VisibilityReport(hidden, returned));
+        this.report = DotNetObjectReference.Create(new VisibilityReport(hidden, returned, keyboardChanged));
         await this.module.CallAsync(Watch, this.report);
     }
 

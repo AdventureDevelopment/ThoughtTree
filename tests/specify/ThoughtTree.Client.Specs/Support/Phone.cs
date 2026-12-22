@@ -194,11 +194,15 @@ public sealed class Phone
     public async Task OpenTheOnScreenKeyboardAsync()
     {
         await this.SlideTheOnScreenKeyboardInAsync();
-        await this.core.LookUntilAsync(async () => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardPlaced), true);
+        await this.core.LookUntilAsync(async () => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardPlaced, new { screen = TestIds.Screen, attribute = PageCore.Keyboard, onScreen = PageCore.OnScreenKeyboard }), true);
     }
 
-    public async Task WaitUntilNoHardwareKeyboardIsAssumedAsync() =>
-        await Assertions.Expect(this.page.Locator(":root")).Not.ToHaveAttributeAsync(PageCore.HardwareKeyboard, PageCore.AnyValue);
+    public async Task WaitUntilNoHardwareKeyboardIsAssumedAsync()
+    {
+        await this.page.EvaluateAsync(OutlinePageScripts.PastTheKeyboardSettleTime, new { milliseconds = PastTheKeyboardSettleTime.TotalMilliseconds });
+        await this.core.WaitForNextFrameAsync();
+        await Assertions.Expect(this.page.GetByTestId(TestIds.Screen)).Not.ToHaveAttributeAsync(PageCore.Keyboard, PageCore.HardwareKeyboard);
+    }
 
     public async Task TapIntoTheNoteAndOpenTheOnScreenKeyboardAsync()
     {
