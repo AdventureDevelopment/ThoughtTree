@@ -31,10 +31,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   title ends, appended on a new line to an existing note, with the message of D-78
   (no button; none after `##` in Focus's title); the `##` slot of the editing toolbar and of the capture sheet's toolbar (D-75); `\##` keeps `##` in the title (D-11). The message is drawn in section 5 of
   `docs/ux/sketches/capture-to-details.html`. The `##` button stands in the first row of the editing toolbar (D-200). With it, lesson 3 shows its approved `##` line (D-197). (owner, 2026-12-22: the owner reached for it trying the app)
-- **Second row of the toolbars: above or below** · `decision` · blocks: nothing (found 2026-12-22 with the sketch
-  `docs/ux/sketches/capture-to-details.html`; D-152, D-200): D-152 opens the note toolbar's second row above the first;
-  the built note toolbar shows it below, and section 6 of the sketch draws the title's editing toolbar the same way.
-  Decide which holds for both toolbars.
 - **Undo** · `task` (card D of the feature-list review, F4; ADR-059, ADR-067; D-200): quick undo, the ↩ slot and
   Ctrl+Z, before slice 2. With it, the message after a drop gets Undo (D-89; `docs/design/2026-12-13-dragging.md`).
 - **Focus returns where the user was** · `task` (found writing the full-width spec, now D-198, 2026-12-06; found with
