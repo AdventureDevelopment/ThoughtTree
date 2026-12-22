@@ -1,3 +1,5 @@
+import { select } from './text-selection.js';
+
 export function goBack() {
     history.back();
 }
@@ -30,8 +32,8 @@ export function scrollTo(element, offset) {
     element.scrollTop = offset;
 }
 
-export function replaceText(field, from, to, inserted, anchor, head) {
-    field.setRangeText(inserted, from, to);
-    field.setSelectionRange(Math.min(anchor, head), Math.max(anchor, head), anchor > head ? 'backward' : 'forward');
+export function replaceText(field, change) {
+    field.setRangeText(change.inserted, change.from, change.to);
+    select(field, change.anchor, change.head);
     field.dispatchEvent(new Event('input', { bubbles: true }));
 }

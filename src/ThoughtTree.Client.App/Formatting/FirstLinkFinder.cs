@@ -6,9 +6,9 @@ internal sealed class FirstLinkFinder : IBlockVisitor<LinkTarget?>, IInlineVisit
 
     public static LinkTarget? In(IReadOnlyList<NoteBlock> blocks) => blocks.Select(block => block.Accept(Instance)).FirstOrDefault(link => link is not null);
 
-    public LinkTarget? Visit(NoteBlock.Paragraph paragraph) => InLine(paragraph.Line);
+    public LinkTarget? Visit(NoteBlock.Paragraph paragraph) => InParts(paragraph.Line);
 
-    public LinkTarget? Visit(NoteBlock.Heading heading) => InLine(heading.Line);
+    public LinkTarget? Visit(NoteBlock.Heading heading) => InParts(heading.Line);
 
     public LinkTarget? Visit(NoteBlock.BulletList list) => InItems(list.Items);
 
@@ -16,7 +16,7 @@ internal sealed class FirstLinkFinder : IBlockVisitor<LinkTarget?>, IInlineVisit
 
     public LinkTarget? Visit(NoteBlock.Quote quote) => In(quote.Blocks);
 
-    public LinkTarget? Visit(NoteBlock.Table table) => table.Rows.SelectMany(row => row.Cells).Select(InLine).FirstOrDefault(link => link is not null);
+    public LinkTarget? Visit(NoteBlock.Table table) => table.Rows.SelectMany(row => row.Cells).Select(InParts).FirstOrDefault(link => link is not null);
 
     public LinkTarget? Visit(NoteBlock.Divider divider) => null;
 
@@ -24,11 +24,11 @@ internal sealed class FirstLinkFinder : IBlockVisitor<LinkTarget?>, IInlineVisit
 
     public LinkTarget? Visit(InlineText.Code code) => null;
 
-    public LinkTarget? Visit(InlineText.Strong strong) => InLine(strong.Parts);
+    public LinkTarget? Visit(InlineText.Strong strong) => InParts(strong.Parts);
 
-    public LinkTarget? Visit(InlineText.Emphasis emphasis) => InLine(emphasis.Parts);
+    public LinkTarget? Visit(InlineText.Emphasis emphasis) => InParts(emphasis.Parts);
 
-    public LinkTarget? Visit(InlineText.Strikethrough strikethrough) => InLine(strikethrough.Parts);
+    public LinkTarget? Visit(InlineText.Strikethrough strikethrough) => InParts(strikethrough.Parts);
 
     public LinkTarget? Visit(InlineText.Link link) => link.Target;
 
@@ -36,7 +36,7 @@ internal sealed class FirstLinkFinder : IBlockVisitor<LinkTarget?>, IInlineVisit
 
     public LinkTarget? Visit(InlineText.LineBreak lineBreak) => null;
 
-    private static LinkTarget? InLine(IReadOnlyList<InlineText> parts) => parts.Select(part => part.Accept(Instance)).FirstOrDefault(link => link is not null);
+    private static LinkTarget? InParts(IReadOnlyList<InlineText> parts) => parts.Select(part => part.Accept(Instance)).FirstOrDefault(link => link is not null);
 
     private static LinkTarget? InItems(IReadOnlyList<ListItem> items) => items.Select(item => In(item.Blocks)).FirstOrDefault(link => link is not null);
 }

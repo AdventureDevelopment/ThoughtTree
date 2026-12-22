@@ -8,6 +8,8 @@ public sealed class PhoneRows
 
     private const string KeyAttribute = "data-key";
 
+    private const string LinkStyle = "link-text";
+
     private readonly PageCore core;
 
     internal PhoneRows(PageCore core) => this.core = core;
@@ -22,14 +24,20 @@ public sealed class PhoneRows
     public async Task ShouldShowTitleWithElementsAsync(string title, params string[] elements) =>
         (await this.core.OwnNode(title).GetByTestId(TestIds.ItemTitle).EvaluateAsync<string[]>(OutlinePageScripts.ElementsInside)).ShouldBe(elements);
 
+    public async Task ShouldShowTheLinkAsItsTextUnderAsync(string title, string linkText)
+    {
+        await Assertions.Expect(this.NoteUnder(title).GetByRole(AriaRole.Link)).ToHaveCountAsync(0);
+        await Assertions.Expect(this.NoteUnder(title).GetByText(linkText, new() { Exact = true })).ToHaveClassAsync(LinkStyle);
+    }
+
     public async Task ShouldShowNoteWithElementsUnderAsync(string title, params string[] elements) =>
         (await this.NoteUnder(title).EvaluateAsync<string[]>(OutlinePageScripts.ElementsInside)).ShouldBe(elements);
 
     public async Task ShouldShowNoteOnOneLineCutWithEllipsisUnderAsync(string title, string text)
     {
         await this.ShouldShowNoteUnderAsync(title, text);
-        var note = await this.NoteUnder(title).EvaluateAsync<NoteLine>(OutlinePageScripts.LineOfNote);
-        note.ShouldBe(new NoteLine { Lines = 1, IsCutWithEllipsis = true });
+        var note = await this.NoteUnder(title).EvaluateAsync<LinesShown>(OutlinePageScripts.LinesOf);
+        note.ShouldBe(new LinesShown { Lines = 1, IsCutWithEllipsis = true });
     }
 
     public async Task ShouldShowTitleBesideItsMarkAndTheNoteUnderItAsync(string title)
@@ -69,13 +77,6 @@ public sealed class PhoneRows
 
     private ILocator NoteUnder(string title) =>
         this.core.Page.GetByRole(AriaRole.Treeitem, new() { Name = title, Exact = true }).GetByTestId(TestIds.NodeNote).First;
-
-    private sealed record NoteLine
-    {
-        public int Lines { get; init; }
-
-        public bool IsCutWithEllipsis { get; init; }
-    }
 
     private sealed record NodeWithNote
     {

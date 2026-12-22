@@ -72,11 +72,11 @@ function linesOfTitle({ ids, title }) {
     });
 }
 
-function lineOfNote(note) {
-    const style = getComputedStyle(note);
+function linesOf(element) {
+    const style = getComputedStyle(element);
     return {
-        lines: Math.round(note.clientHeight / parseFloat(style.lineHeight)),
-        isCutWithEllipsis: style.textOverflow === 'ellipsis' && note.scrollWidth > note.clientWidth + pageSettings.subPixel,
+        lines: Math.round(element.clientHeight / parseFloat(style.lineHeight)),
+        isCutWithEllipsis: style.textOverflow === 'ellipsis' && element.scrollWidth > element.clientWidth + pageSettings.subPixel,
     };
 }
 

@@ -1,3 +1,5 @@
+const ContextMenuEvent = 'contextmenu';
+
 function lookOfDragRow({ ids, title }) {
     return readNodeOfTitle(ids, title, node => {
         const accent = colourOf('var(--accent)');
@@ -34,7 +36,7 @@ function cancelsTheLongPress({ ids, title }) {
         const box = node.getBoundingClientRect();
         const clientX = box.left + box.width / 2;
         const clientY = box.top + box.height / 2;
-        const longPress = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX, clientY });
+        const longPress = new MouseEvent(ContextMenuEvent, { bubbles: true, cancelable: true, clientX, clientY });
         document.elementFromPoint(clientX, clientY).dispatchEvent(longPress);
         return longPress.defaultPrevented;
     });
@@ -42,4 +44,35 @@ function cancelsTheLongPress({ ids, title }) {
 
 function pageClockNow() {
     return Math.floor(Date.now());
+}
+
+function watchTheDrag() {
+    if (window.recentDragEvents) {
+        return;
+    }
+    window.recentDragEvents = [];
+    const note = entry => {
+        window.recentDragEvents.push(`${Math.round(performance.now())} ms ${entry}`);
+        if (window.recentDragEvents.length > 40) {
+            window.recentDragEvents.shift();
+        }
+    };
+    const described = target => target?.closest?.('[data-testid]')?.dataset.testid ?? target?.tagName ?? 'page';
+    for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'keydown', ContextMenuEvent, 'focusin']) {
+        window.addEventListener(type, event => note(`${type} on ${described(event.target)}${event.key ? ` ${event.key}` : ''}`), true);
+    }
+    document.addEventListener('dragreport', event => note(`report ${event.detail.report} ${event.detail.key}`), true);
+    const lifted = classes => (classes ?? '').split(' ').includes('lifted');
+    new MutationObserver(changes => {
+        for (const change of changes) {
+            const row = change.target;
+            if (row.dataset?.key && lifted(row.className) !== lifted(change.oldValue)) {
+                note(`row ${row.dataset.key} ${lifted(row.className) ? 'lifted' : 'no longer lifted'}`);
+            }
+        }
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+}
+
+function recentDragEvents() {
+    return (window.recentDragEvents ?? []).join('\n');
 }

@@ -20,10 +20,6 @@ public sealed partial class Device
 
     public Device PreviousInMore() => this.Do(this.screen.HighlightPreviousEntry);
 
-    public Device NextInMenu() => this.Do(this.screen.HighlightNextEntry);
-
-    public Device PreviousInMenu() => this.Do(this.screen.HighlightPreviousEntry);
-
     private Device ChooseInMore(MoreEntry entry)
     {
         this.screen.OpenMore();

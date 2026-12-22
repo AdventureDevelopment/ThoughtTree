@@ -35,7 +35,7 @@ public sealed class OpeningTheItemMenuSpecs
             .x(() => device.OpenItemMenu());
 
         "Then the item menu is closed"
-            .x(() => device.ItemMenu.ShouldBe(""));
+            .x(() => device.ItemMenu.ShouldBe("closed"));
     }
 
     [Scenario]
