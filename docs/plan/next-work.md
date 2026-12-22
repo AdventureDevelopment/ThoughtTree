@@ -148,9 +148,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card I): D-10, D-14, D-18, D-56, D-60, D-63, D-64, D-65, D-72, D-77,
   D-85, D-114, D-121 and D-132 in `docs/ux-concept.md` still name "Open", the detail view, the detail page or its strip that D-151 replaced; bring their wording in line with D-151 (owner review, ADR-035).
 - **Focus: `##` in the note** · `task` (found building "Notes: Focus with its note", 2026-12-07; owner, 2026-12-09;
-  D-155; F5 of the feature-list review): the hint "↵ new thought inside" while a `## ` line is typed, the message with
-  Undo after it became a thought (its button waits for the sketch of "Notes: `##` moves the rest into the note", D-78,
-  D-99, D-160); the hint's place is drawn in section 3 of `docs/ux/sketches/capture-to-details.html`. The caret stays in the focused thought's note (D-202; owner, 2026-12-22).
+  D-155; F5 of the feature-list review): the message with Undo after a `## ` line became a thought (its Undo button
+  needs a sketch, D-99, D-160); no hint while the line is typed (D-155). The caret stays in the focused thought's note (D-202; owner, 2026-12-22).
 - **Capture: the rest of the sheet** · `task` (found with "Build capture: 📥 and the inbox", 2026-12-08): the empty
   inbox's sentence (D-129), ready now; switching to another tree's inbox in the sheet (D-5) once there are several
   trees, and `@@` in the sheet's toolbar (D-75) with relations, stay in this item until then.
