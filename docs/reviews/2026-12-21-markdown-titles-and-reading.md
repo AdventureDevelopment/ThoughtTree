@@ -40,7 +40,7 @@ Signs by reading: sign 8 in `FocusPage`, three switches over `Writing` that each
 
 ## Status of the findings (worker, 2026-12-21 and 2026-12-22)
 
-- Done: L1 to L14 (L7 in part, below; L5, L10 after the design note's go, owner, 2026-12-22); D1 to D6 (D1, D2, D5, D6 after the go); D9 in part (one evaluation of the keyboard writes both attributes; the attribute names stay, reporting it through `IPageVisibility` as a state with a fake is not done, it adds state); S1 to S10 (S2 by renaming the scenario: a note holds no heading lines, D-155).
+- Done: L1 to L14 (L7 in part, below; L5, L10 after the design note's go, owner, 2026-12-22); D1 to D6 (D1, D2, D5, D6 after the go); D9 in part (one evaluation of the keyboard writes both attributes; the rest, the guess as App state behind `IPageVisibility`, decided by the owner on 2026-12-22, waits for the design note's go); S1 to S10 (S2 by renaming the scenario: a note holds no heading lines, D-155).
 - L7 in part: the class constant is done; the CSS keeps `.node-note.formatted-note`, whose doubled class outranks the later `.formatted-note h1` rules, so `.node-note` alone would change the look.
 - D7 and card A moved to the queue entry "Code fences when pasting and while writing" (owner, 2026-12-22); D8 needs no change (ADR-100).
 - Card R3: AGENTS.md section 4a and the review prompt follow it; the gerund check is not built (queue entry "The gerund check for command classes").
@@ -96,6 +96,7 @@ Signs by reading: sign 8 in `FocusPage`, three switches over `Writing` that each
 - Effort: none. Protected: yes.
 
 **D9 · `page-visibility.js:28-40, 69-70`, `app.css` (`@media (pointer: coarse)` before `.note-toolbar`) · more keyboard guessing in a timer**
+- **Decided (owner, 2026-12-22): the rest of D9 in this pull request: the keyboard guess becomes App state behind `IPageVisibility`, App specs report it as the port's fake side, no behaviour change (design note, addition of 2026-12-22).**
 - What: "hardware keyboard" is inferred as "a text field has the focus on a coarse pointer and no on-screen keyboard showed up 350 ms later"; two functions write the attribute (`lookAtTheKeyboard` removes it, `settleTheKeyboard` sets it), `focusout` now also waits 350 ms, and the CSS hides the toolbar on coarse pointers until one of two root attributes is set. Whether the toolbar shows is decided by timers and CSS, with no C# fake and no App state.
 - Why: ADR-041 (UI decisions in Client.App) and ADR-042 (thin interop with a fake); the owner found the flicker only in a screen recording, and the next keyboard case will add a third timer path.
 - Fix: one function evaluates the keyboard once and writes both attributes from one result (`none`, `onScreen`, `hardware`); name the inference after what it measures (`data-no-screen-keyboard`), or report it through `IPageVisibility` as a state the toolbar's look reads, with a fake for App specs.
