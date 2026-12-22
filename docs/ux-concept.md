@@ -218,18 +218,20 @@ The owner's clickable prototype of the phone UX is kept as a reference in [ux/pr
 
 ## Journeys
 
+Real moments of the owner, each with how often it happens and the device. Each step ends with its state on `main` (reviewed 2026-12-22): **built**; **queued** with its entry in [plan/next-work.md](plan/next-work.md), or **waiting** where that entry waits for another feature; **decision** where an owner decision of the queue comes first; **missing** (no decision and no entry); **sketch** where a new or changed screen part needs one first (ADR-064).
+
 ### Journey A – The idea on waking
 
-The owner wakes up in bed, still half asleep; an idea comes up that must not be lost. Phone, probably one hand.
+The owner wakes up in bed, still half asleep; an idea comes up that must not be lost. Phone, probably one hand. How often: several times a day (owner, 2026-12-22). Expected also on the desktop, capturing while working on other things (owner, 2026-12-22).
 
-1. Opens ThoughtTree from the home screen; it shows the place last worked on, with the bottom toolbar and its capture button 📥 in the middle (decisions D-4, D-17)
-2. Taps 📥: a light sheet slides up over the dimmed current view, with an empty line, the keyboard and the name of the target tree (decision D-18)
-3. Types the title right away, often starting with an emoji
-4. **Key moment:** the idea is saved; from now on nothing can be lost
-5. Optionally adds context: a note and a tag
-6. If it is a chain of ideas, enters the next idea right away, without detours
-7. Closes the sheet and is back where they were
-8. Where the idea belongs in the tree is decided later, not now
+1. Opens ThoughtTree from the home screen; it shows the place last worked on, with the bottom bar and the capture button 📥 floating at the thumb's corner (D-4, D-52) · bar and 📥 built; the place last worked on queued: "Slice 2: keep the tree on the device (local store)"
+2. Taps 📥: a light sheet slides up over the dimmed current view, with an empty line and the keyboard (D-18, D-203) · built; switching to another tree's inbox (D-5) queued: "Capture: the rest of the sheet", once there are several trees; the target tree's name (D-18) built
+3. Types the title right away, often starting with an emoji · built (typed emojis; the picker queued: "Emoji picker in titles and notes")
+4. **Key moment:** the idea is saved; from now on nothing can be lost · queued: "Slice 2: keep the tree on the device (local store)" (until then a reload loses it)
+5. Adds only the title; the details come later in Focus (journey E; owner, 2026-12-22) · built (Focus with its note, D-202); `##` (D-11) and `@@` (D-14) in the sheet are not part of this journey
+6. If it is a chain of ideas, enters the next idea right away, without detours (D-2, D-203) · built
+7. Closes the sheet and is back where they were (D-203, D-131) · built; the caret back where it was queued: "Focus returns where the user was"
+8. Where the idea belongs in the tree is decided later, not now (journey B)
 
 Remarks:
 
@@ -238,13 +240,13 @@ Remarks:
 - Backspace in an empty title moves it one level up; at the top level of the inbox it removes the empty line (decision D-3)
 - The capture view shows the tree the idea goes into (the open tree); one tap switches to another tree (decision D-5)
 - Inside the app, capture happens directly in the outline: a new line in the tree, typed in place; there is one way of entering titles, the note is written in Focus on the item (decisions D-10, D-151)
-- Fast typers write `Title ## Note` in one go; what follows `##` becomes the item's note (decision D-11)
+- Fast typers write `Title ## Note` in one go; what follows `##` becomes the item's note (decision D-11); not part of this journey (owner, 2026-12-22)
 - The light capture sheet of MLO comes from its home-screen widget; a PWA cannot offer widgets, so this waits for the later store app or package; until then app shortcuts (press and hold the app icon: "New idea", Android and Windows only, not iPhone) are an option to consider
-- Tags are added while typing with `@@` (decision D-14)
+- Tags are added while typing with `@@` (decision D-14); not part of this journey (owner, 2026-12-22)
 - Emojis in titles are already supported (section 8, text)
 - Design target U1 (new item within two taps of opening the app) applies directly
 
-Principle candidates heard in this journey (to be confirmed with the other journeys):
+Principle candidates heard in this journey (confirmed as principles 1, 3 and 7):
 
 - Capture before order: writing comes first, sorting later
 - No friction when half awake: no decision before typing
@@ -253,22 +255,23 @@ Principle candidates heard in this journey (to be confirmed with the other journ
 
 ### Journey B – Sorting with coffee
 
-The next morning the owner has made a coffee and drinks it in bed; awake, relaxed, with time. Phone in one hand, coffee in the other.
+The next morning the owner has made a coffee and drinks it in bed; awake, relaxed, with time. Phone in one hand, coffee in the other. How often: daily (owner, 2026-12-22).
 
-1. Opens the inbox with the ideas of the night
-2. Sorts them one by one into the tree, choosing the way of moving by distance (decision D-6):
-   - next to another item nearby: drag and drop
-   - into a project the owner has in mind: "Move to…", choose the project, see what is already there, place the idea where it belongs
-   - something new: its own root, or wherever it belongs
-3. After each move the owner stays in the inbox; a short confirmation shows where the idea went, with Undo and Go there (decision D-7)
-4. **Key moment:** the next idea belongs to the same project: one tap places it right below the idea just moved, no searching again (decision D-7)
-5. Stops when the mind is empty of ideas, not when the inbox is empty; ideas may stay in the inbox for a while (decision D-8)
+1. Opens the inbox with the ideas of the night · built (the inbox as the tree's last item, ADR-066); its own entry in More: decision "More › Inbox"
+2. Sorts them one by one into the tree, choosing the way of moving by distance (D-6):
+   - next to another item nearby: drag and drop (D-88, D-89) · built
+   - into a project the owner has in mind: "Move to…", choose the project, see what is already there, place the idea where it belongs (D-9) · queued: "Move to… with the target picker"
+   - something new: its own root, or wherever it belongs · built by dragging; by Move to… queued with it
+   - several ideas at once (D-88 sort mode) · queued: "Sort mode: tick several items, then move, tag or archive them together", sketch
+3. After each move the owner stays in the inbox; a short confirmation shows where the idea went, with Undo and Go there (D-7) · queued: "Move to… with the target picker", after "Undo"
+4. **Key moment:** the next idea belongs to the same project: one tap places it right below the idea just moved, no searching again (D-7) · queued: "Move to… with the target picker"
+5. Stops when the mind is empty of ideas, not when the inbox is empty; ideas may stay in the inbox for a while (D-8) · built (no count, no badge)
 
 Pain point: searching for the place where a new item belongs. In MLO the target picker offers fixed targets (inbox, top and bottom of the root level), the five targets last used for moving, and browsing the whole tree, but no search; a target outside the recent five means digging through the tree. Answered by the target picker (decision D-9).
 
 Remarks:
 
-- A swipe on an idea as a shortcut to "Move to…" was a wish; the swipe on a row now does Focus (D-72, D-151), so "Move to…" stays in the item menu for now
+- A swipe on an idea as a shortcut to "Move to…" was a wish; the swipe on a row does Focus (D-72, D-151), so "Move to…" stays in the item menu (D-53)
 
 Principle candidates heard in journey B:
 
@@ -280,30 +283,107 @@ Principle candidates heard in journey B:
 
 ### Journey C – I know there was something
 
-The owner is planning something and knows there are already items about it somewhere in the tree; one word is remembered.
+The owner is planning something and knows there are already items about it somewhere in the tree; one word is remembered. On the phone, a few times a week (owner, 2026-12-22).
 
-1. Starts a search and types the word
-2. **Key moment:** the tree itself is filtered: only the matching items and their parents stay visible, the word is highlighted (decision D-12)
-3. Links the found items to the plan instead of moving them; they stay where they are and the plan points to them (decision D-13)
-4. Stays in the filtered view after linking and continues with the next match [ASSUMPTION, by analogy with D-7]
+1. Starts a search and types the word (D-97) · queued: "Search on the device", after "Readable export and import"
+2. **Key moment:** the tree itself is filtered: only the matching items and their parents stay visible, the word is highlighted (D-12) · queued with step 1
+3. Links the found items to the plan instead of moving them; they stay where they are and the plan points to them (D-13) · waiting: "Relations and links"
+4. Stays in the filtered view after linking and continues with the next match [ASSUMPTION, by analogy with D-7] · missing (U11 of [2026-12-12-ux-concept-trace.md](reviews/2026-12-12-ux-concept-trace.md))
 
 Principle candidate heard in journey C and in the wish for tags: several dimensions for items; the tree is one order (where an item belongs), tags and relations add more (what kind, which context, which status, what it relates to).
 
 ### Journey D – From phone to tablet, offline
 
-The owner has captured ideas on the phone and wants to continue on the tablet; there is no internet at all.
+The owner has captured ideas on the phone and wants to continue on the tablet; there is no internet at all. How often: now and then; the tablet is the second device (owner, 2026-12-22).
 
-1. Captured ideas on the phone
+1. Captured ideas on the phone (journey A) · as journey A
 2. Wants to continue with them on the tablet
-3. Hands the changes from the phone to the tablet as an encrypted file (ADR-007; decision D-19)
-4. The tablet reads the file in and offers right away to send its own changes back; one more transfer and both devices are equal (decision D-20)
-5. **Key moment:** wants to continue with the items that just arrived; a short confirmation names how many arrived and offers Show, which filters the tree to them (decision D-21)
-6. An item changed on both devices while offline is named in the confirmation ("1 conflict") and marked on the item until it is resolved (decision D-22)
-7. Resolves it: a small, unconnected item by picking a version or writing a new one; an item connected to many things only after looking at its context again (decision D-23)
+3. Hands the changes from the phone to the tablet as an encrypted file (ADR-007, D-19) · waiting: "Exchange and pairing" (after slices 2 and 3)
+4. The tablet reads the file in and offers right away to send its own changes back; one more transfer and both devices are equal (D-20) · waiting: "Exchange and pairing"
+5. **Key moment:** wants to continue with the items that just arrived; a short confirmation names how many arrived and offers Show, which filters the tree to them (D-21) · waiting: "Exchange and pairing"
+6. An item changed on both devices while offline is named in the confirmation ("1 conflict") and marked on the item until it is resolved (D-22) · waiting: "Conflicts"
+7. Resolves it: a small, unconnected item by picking a version or writing a new one; an item connected to many things only after looking at its context again (D-23) · waiting: "Conflicts"
 
 Remarks:
 
 - Sync over the local Wi-Fi is not possible for a PWA by local discovery; a direct WebRTC connection with a handshake by QR codes, without a server, would be possible but needs an ADR (Content Security Policy, ADR-045) and a spike; kept as an idea for later, besides the native wrapper with local discovery named in the architecture
+
+### Journey E – Carrying on where I left off
+
+The owner opens ThoughtTree again after hours or days, on the device used last, to go on with a thought. Mostly on the phone, where most of the product work happens; several times a day (owner, 2026-12-22).
+
+1. Opens ThoughtTree; the whole tree is there after the browser or the device was closed · queued: "Slice 2: keep the tree on the device (local store)"
+2. **Key moment:** it opens at the place last worked on: the same Focus, scroll position and collapsed items (D-4, ADR-013) · queued: "Slice 2: keep the tree on the device (local store)"
+3. Selects the thought and goes on writing: a second tap or Enter edits the title (D-91); Focus opens ready to write in the note (D-202) · built
+4. Back returns along the way the owner came, never one level up the tree (D-131) · built; "You're at the start" queued: "Focus returns where the user was"
+
+### Journey F – Deep work on one theme
+
+The owner has time and works out one theme of the product, for example "Sync" of [ux/owner-product-tree.md](ux/owner-product-tree.md). On the phone as of 2026-12-22; expected: on the tablet once Focus is complete, and on the desktop for deepening with research; how often is open (owner, 2026-12-22).
+
+1. On the tablet or desktop, opens the tree on the wide screen: navigation, outline and the selected thought's details side by side (D-150, D-156, D-192) · queued: "Tablet and desktop: three columns" (sketch exists); built until then: Focus in a centred column (D-202)
+2. Goes into Focus on the theme: its title, its note, its branch (D-151, D-202) · built; the item menu by Shift+F10 (D-202) · built
+3. Writes the note in Markdown (D-152) · built; code fences queued: "Code fences when pasting and while writing"; tables queued: "Table look while writing a note"
+4. Adds thoughts inside: Enter for the next, a leading space to nest, Backspace to come back (D-2, D-3, D-93, D-196) · built; a `## ` line in the note becomes a thought inside (D-155) · built; its hint and message queued: "Focus: `##` in the note"
+5. Pastes text from a document or a web page as Markdown (D-61) · queued: "Paste as Markdown"
+6. On the desktop, moves a line up, down, in and out by keyboard · Tab to the editing toolbar built (D-196); a shortcut: decision "Keyboard path for moving a line"
+7. Undoes a step: ↩ in the bar, Ctrl+Z outside a text field on the desktop (D-52, D-157) · queued: "Undo"
+8. **Key moment:** reads the theme as a document, the thoughts inside as headings with their notes (D-155) · queued: "Focus as a document", after "Sketch the path from capture to details" (sketch)
+9. Leaves Focus with ← or Escape and is back at the same place (D-77, D-131, D-202) · built; the breadcrumb queued: "Focus as a document"
+
+### Journey G – Reviewing and reorganising a branch
+
+The owner goes through one branch that has grown untidy: rewords titles, splits a question into its parts, regroups, archives what is settled. On the phone as of 2026-12-22; expected sometimes on the desktop; how often is open (owner, 2026-12-22).
+
+1. Focuses on the branch (D-151) · built
+2. Rewords a title in place: in the outline by a second tap (D-91), the focused title as the heading (D-77) · built
+3. Splits a question title into its parts ("Deletion? User Data? Git repo?"): writes the parts as new thoughts inside, then rewords or archives the question; no split command (owner, 2026-12-22) · built; archiving queued (step 5)
+4. Regroups: drags nearby thoughts (D-88, D-89) · built; Move to… a farther place (D-6, D-9) · queued: "Move to… with the target picker"; several at once · queued: "Sort mode: tick several items, then move, tag or archive them together", sketch
+5. Archives what is settled or dropped; it can be restored (ADR-091, D-167) · queued: "Archive and restore commands" and "Archive sketches" (sketch)
+6. Takes back a wrong step (ADR-059, D-52's ↩) · queued: "Undo"
+7. **Key moment:** the branch reads clearly again at first glance
+
+### Journey H – Growing a theme over weeks
+
+A theme starts as one short title among others, as in [ux/owner-product-tree.md](ux/owner-product-tree.md), and grows over weeks into a project or a topic without changing what it is in the app (the vision's "items grow"). Mostly on the phone (owner, 2026-12-22). The note and the thoughts inside come first; steps 5 and 6 come later (owner, 2026-12-22).
+
+1. A short title among its siblings, collected rather than sorted · built
+2. Ideas about it are captured on the way (journey A) and sorted under it (journey B) · as journeys A and B
+3. Details go into its note; the title stays short (D-151, D-202) · built
+4. A question in its title grows its answers as thoughts inside (journey G step 3) · built
+5. It gets its own mood (themes per branch, D-34 to D-36) · waiting: "Themes"
+6. It is tied to other themes by tags and links (D-14, D-13) · waiting: "Tags", "Relations and links"
+7. **Key moment:** read as one document (D-155) and taken out as a readable file (D-179, D-180) · queued: "Focus as a document", "Readable export and import"
+
+Not a journey of its own: rewording existing thoughts is step 2 of journey G and step 3 of journey E. Phone and desktop as a daily habit is not a journey of the owner's: the desktop is expected for capturing alongside other work (journey A), the tablet for Focus work (journey F), and changes move between devices now and then (journey D; owner, 2026-12-22).
+
+### Map: journey steps to the queue
+
+Entries of [plan/next-work.md](plan/next-work.md) that the journeys wait for, the most frequent journeys first (A and E several times a day, B daily, C a few times a week, all on the phone; owner, 2026-12-22).
+
+| Entry | Journey steps |
+| --- | --- |
+| "Slice 2: keep the tree on the device (local store)" | A1, A4, E1, E2 |
+| "Focus returns where the user was" | A7, E4 |
+| "Undo" | F7, G6; B3 waits for it through Move to… |
+| "Move to… with the target picker" | B2, B3, B4, G4 |
+| "Sort mode: tick several items, then move, tag or archive them together" | B2, G4 |
+| "More › Inbox" (decision) | B1 |
+| "Search on the device" | C1, C2 |
+| "Archive sketches", "Archive and restore commands" | G3, G5 |
+| "Sketch the path from capture to details", "Focus as a document" | F8, F9, H7 |
+| "Readable export and import" | H7 |
+| "Code fences when pasting and while writing", "Table look while writing a note" | F3 |
+| "Paste as Markdown" | F5 |
+| "Focus: `##` in the note" | F4 |
+| "Keyboard path for moving a line" (decision) | F6 |
+| "Tablet and desktop: three columns" | F1 |
+| "Capture: the rest of the sheet", "Emoji picker in titles and notes" | A2, A3 |
+| "Exchange and pairing", "Conflicts" | D3 to D7 |
+| "Relations and links" | C3, H6 |
+| "Tags", "Themes" | H5, H6 |
+
+Missing, with no entry: journey C step 4 (staying in the filtered view after linking; U11 of [2026-12-12-ux-concept-trace.md](reviews/2026-12-12-ux-concept-trace.md)), which waits for "Relations and links".
 
 ## Open questions
 
