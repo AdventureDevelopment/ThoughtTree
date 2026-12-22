@@ -13,10 +13,10 @@
   </ItemGroup>
 
   <ItemGroup Label="Client">
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.1" />
     <!-- MIT (ADR-050): texts from resource files in English and German (ADR-032). -->
-    <PackageVersion Include="Microsoft.Extensions.Localization" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Localization" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup Label="Tests (ADR-075: xUnit v2 and LambdaTale 2.9.x; changing these is a human decision)">
