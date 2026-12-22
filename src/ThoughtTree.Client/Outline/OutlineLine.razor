@@ -38,7 +38,7 @@
             @if (this.ShowsNote)
             {
                 <div class="@this.NoteClass" id="@this.NoteId" data-testid="@TestIds.NodeNote" dir="auto">
-                    <CascadingValue TValue="IInlineVisitor<ComponentPiece>" Value="RowPieces.Instance" IsFixed="true">
+                    <CascadingValue TValue="LinkLook" Value="LinkLook.TextOnly" IsFixed="true">
                         <FormattedNote Blocks="this.Node.FormattedNote" />
                     </CascadingValue>
                 </div>
