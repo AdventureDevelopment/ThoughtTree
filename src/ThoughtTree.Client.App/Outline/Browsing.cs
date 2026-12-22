@@ -49,7 +49,7 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
 
     public Browsing Toggle(ItemId item, ScreenContext context) => this with { Selection = context.Navigator.Toggle(item, this.Selection) };
 
-    public ScreenState OpenMore() => new MoreMenuOpen(this.Selection, MoreHighlight.First);
+    public ScreenState OpenMore() => new MoreMenuOpen(this.Selection, Highlight<MoreEntry>.First(MoreEntries.All));
 
     public Browsing Choose(MoreEntry entry, ScreenContext context) => entry switch
     {

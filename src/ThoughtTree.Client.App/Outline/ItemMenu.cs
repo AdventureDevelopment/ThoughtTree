@@ -19,23 +19,21 @@ public abstract record ItemMenu
     public abstract bool IsOpen();
 
     internal static Open For(NoteText note) =>
-        MarkdownReader.FirstLink(note) is { } link ? new Open([ItemMenuEntry.Focus, ItemMenuEntry.OpenLink(link)], 0) : new Open([ItemMenuEntry.Focus], 0);
+        new(Highlight<ItemMenuEntry>.First(MarkdownReader.FirstLink(note) is { } link ? [ItemMenuEntry.Focus, ItemMenuEntry.OpenLink(link)] : [ItemMenuEntry.Focus]));
 
-    internal sealed record Open(IReadOnlyList<ItemMenuEntry> Shown, int HighlightedIndex) : ItemMenu
+    internal sealed record Open(Highlight<ItemMenuEntry> Highlight) : ItemMenu
     {
-        public override IReadOnlyList<ItemMenuEntry> Entries => this.Shown;
+        public override IReadOnlyList<ItemMenuEntry> Entries => this.Highlight.Entries;
 
-        public override ItemMenuEntry? Highlighted => this.Shown[this.HighlightedIndex];
+        public override ItemMenuEntry? Highlighted => this.Highlight.Entry;
 
-        public override LinkTarget? LinkToOpen => this.Shown.Select(entry => entry.Match<LinkTarget?>(() => null, link => link)).OfType<LinkTarget>().FirstOrDefault();
+        public override LinkTarget? LinkToOpen => this.Entries.Select(entry => entry.Match<LinkTarget?>(() => null, link => link)).OfType<LinkTarget>().FirstOrDefault();
 
         public override bool IsOpen() => true;
 
-        public Open HighlightNext() => this.MovedBy(1);
+        public Open HighlightNext() => new(this.Highlight.Next());
 
-        public Open HighlightPrevious() => this.MovedBy(-1);
-
-        private Open MovedBy(int step) => this with { HighlightedIndex = (this.HighlightedIndex + step + this.Shown.Count) % this.Shown.Count };
+        public Open HighlightPrevious() => new(this.Highlight.Previous());
     }
 
     private sealed record ClosedMenu : ItemMenu
