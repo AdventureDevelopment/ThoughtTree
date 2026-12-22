@@ -1,0 +1,1741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Export and import of one thought: first step</title>
+<style>
+:root{--bg:#efece6;--fg:#2a2520;--muted:#6d645a;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171512;--fg:#ece5da;--muted:#a89e90;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171512;--fg:#ece5da;--muted:#a89e90;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--font);padding-block:20px;padding-inline:16px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:17px;margin:28px 0 8px}
+p,ul{max-width:75ch}
+.lead{margin:0 0 8px;color:var(--muted)}
+.lead b{color:var(--fg)}
+.frames{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+figure{margin:0;flex:none;width:360px;max-width:100%}
+figure iframe{display:block;width:100%;height:740px;border:1px solid color-mix(in srgb,var(--muted) 40%,transparent);border-radius:20px}
+figure.tablet{width:100%;max-width:1138px;overflow-x:auto}
+figure.tablet iframe{width:1138px;height:712px}
+figcaption{font-size:13px;color:var(--muted);margin:6px 2px 0}
+figcaption b{color:var(--fg)}
+label.switch{display:inline-flex;gap:8px;align-items:center;font-size:14px}
+</style>
+</head>
+<body>
+<!-- Sketch for "Readable export and import", first step (docs/plan/next-work.md; owner, 2026-12-22; ADR-019, ADR-064, ADR-078, ADR-080, D-167, D-180, D-204), accepted by the owner, 2026-12-22. Built from the running app's own markup (captured from the spec host with the owner's product tree), tokens.css and app.css; only parts with a dashed outline and the label "proposed" are new. Where this sketch and docs/ux-concept.md differ, the concept wins. -->
+<h1>Export and import of one thought: first step</h1>
+<p class="lead"><b>Accepted by the owner, 2026-12-22.</b> One thought with its branch goes out as a file, and a file comes in as a copy, both from the ⋯ of a row. <b>Only parts with a dashed outline and the label “proposed” are new</b>; the rest is the app as built. The content is the owner's product tree; what stands inside Export/Import, OS and Form Factors is made up here, because the recorded tree only says “has thoughts inside”.</p>
+<p class="lead">Taken from D-180 as decided: the full warning once, then one line; the button “Export unencrypted”; the file name with UNENCRYPTED; no Undo for an export; counts before an import; all or nothing with Cancel. The import of a copy follows the owner's answers of 2026-12-22 (D-204). <b>Left out of this first step:</b> Obsidian and JSON, “Update from these files”, Undo after an import (it comes with the queue item “Undo”), zip files and folders, the whole tree, and ⋯ for the focused thought itself (D-166 comes with “Focus as a document”, which also draws the thoughts inside as headings; the rows inside Focus have their ⋯ and so these entries).</p>
+<label class="switch"><input type="checkbox" id="unmarked"> Hide the “proposed” marks</label>
+<div id="sections"></div>
+<h2>How a text over the limit is divided</h2>
+<ul>
+<li><b>Where the cut falls.</b> A note: at the last paragraph break before the limit, outside code blocks and tables; if there is none, at the last line break, then the last space, then at the limit. A title: at the last space before the limit, else at the limit. Never inside an emoji. Characters are counted as ADR-087 says, on the text as read, not on the file's own signs.</li>
+<li><b>Titles.</b> The rest of a note goes into thoughts named after the first with (2), (3) and so on; a title too long for the addition is shortened at a word. The rest of a title is the next thought's title.</li>
+<li><b>Place.</b> First inside the thought, in reading order: the rest of the title, the rest of the note, then what the file has inside it. This follows the rule for a heading in a note, which becomes the first thought inside (D-155).</li>
+<li><b>Export and import again.</b> Every part is within the limit, so a second round divides nothing and adds no thought and no new report; the first report goes along like any thought. One exception: Markdown writes a heading inside a note as a bold line (D-185), up to two characters longer; a note within a few characters of the limit can then be divided once more, with a report, and after that stays as it is. OPML keeps the note's text.</li>
+</ul>
+<h2>Saving and choosing the file: what browsers do</h2>
+<p>Checked on 2026-12-22 in headless Chromium against the running app with its production headers: a download made in the page keeps the name The-product-UNENCRYPTED.md, and a chosen .opml file can be read. The rest comes from documentation and bug reports, not from a device.</p>
+<ul>
+<li><b>Saving, Chrome and Firefox on Android:</b> an ordinary download. Handing the file to the share sheet instead is not an option there: Firefox shares no files, and .md and .opml are missing from the shareable types <a href="https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share">MDN lists</a>.</li>
+<li><b>Saving, iPhone and iPad:</b> Safari asks and then downloads. Opened from the home screen, the app gets a preview with a save step instead (<a href="https://bugs.webkit.org/show_bug.cgi?id=275288">WebKit 275288</a>); for downloads sent by a server, users report no way back from it (<a href="https://bugs.webkit.org/show_bug.cgi?id=290847">WebKit 290847</a>). Safari can also share files; whether it takes .md and .opml needs a device.</li>
+<li><b>Choosing:</b> the picker shows all files, without a filter by ending. Firefox on Android ignores endings (<a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1825079">Mozilla 1825079</a>), and on iOS another installed app can claim .opml, which then cannot be picked (<a href="https://inessential.com/2020/01/20/universal_type_identifier_bug_on_ios_and">report</a>). The app checks the content after the choice.</li>
+<li><b>Only a device can show (preview steps):</b> where the download lands and what the browser calls it; the preview and the way back on iPhone and iPad, in Safari and from the home screen; .md and .opml being selectable in each picker, also from cloud folders; focus and screen reader after the picker closes; and whether the browser drops the page while the picker is open. The app cannot prevent that: browsers offer nothing that keeps a page in the background, and the content may not be stored before then. Until slice 2 keeps the tree on the device (queued after the storage steps before it), a dropped page loses the tree.</li>
+</ul>
+<template id="screen-product">
+
+<div class="screen" data-testid="screen" data-keyboard="none"><header class="top-bar"><h1 class="tree-name" data-testid="tree-name" dir="auto">The product</h1></header>
+            <ul class="outline" role="tree" data-testid="outline" aria-label="Outline"><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="true" aria-expanded="true" aria-labelledby="title-06" aria-describedby="note-06" tabindex="0"><div class="node selected" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-06" data-testid="item-title" dir="auto">The product</span><button type="button" class="item-menu-button" data-testid="item-menu-button" tabindex="-1" aria-label="Actions" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg></button><div class="node-note formatted-note note-first-line" id="note-06" data-testid="node-note" dir="auto"><p dir="auto">Me: information architecture</p></div></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-09" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-09" data-testid="item-title" dir="auto">Hierarchical thought organizer</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-12" aria-describedby="note-12" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-12" data-testid="item-title" dir="auto">Zotero connection</span><div class="node-note formatted-note note-first-line" id="note-12" data-testid="node-note" dir="auto"><p dir="auto">Source management, there and back!</p></div></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-15" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-15" data-testid="item-title" dir="auto">Zettelkasten connection Obsidian</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-expanded="true" aria-labelledby="title-18" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-18" data-testid="item-title" dir="auto">Export/Import</span></div><ul class="children at-odd-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-21" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-21" data-testid="item-title" dir="auto">Markdown</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-24" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-24" data-testid="item-title" dir="auto">OPML</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-27" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-27" data-testid="item-title" dir="auto">Privacy</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-30" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-30" data-testid="item-title" dir="auto">Sync</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-expanded="true" aria-labelledby="title-33" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-33" data-testid="item-title" dir="auto">OS</span></div><ul class="children at-odd-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-36" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-36" data-testid="item-title" dir="auto">Android</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-39" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-39" data-testid="item-title" dir="auto">iPad</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-expanded="true" aria-labelledby="title-42" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-42" data-testid="item-title" dir="auto">Form Factors</span></div><ul class="children at-odd-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-45" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-45" data-testid="item-title" dir="auto">Phone</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-48" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-48" data-testid="item-title" dir="auto">Tablet</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-51" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-51" data-testid="item-title" dir="auto">Event driven</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-54" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-54" data-testid="item-title" dir="auto">Deletion? User Data? Git repo?</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-labelledby="title-02" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-02" data-testid="item-title" dir="auto">📥 Inbox</span></div></li></ul><div class="bar-area"><nav class="bottom-bar" data-testid="bottom-bar"><button type="button" class="bar-action more-button" data-testid="more" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg>
+                        <span class="bar-label">More</span></button>
+                    <span class="reserved-slot" data-reserved-for="Undo" aria-hidden="true"></span>
+                    <span class="reserved-slot" data-reserved-for="Search" aria-hidden="true"></span>
+                    <button type="button" class="bar-action add-here"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                        <span class="bar-label" data-testid="bar-label">Add here</span></button></nav></div><button type="button" class="capture-button" data-testid="capture-button" aria-label="Capture"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h16v-6M4 13l2-6h2M20 13l-2-6h-2M4 13h4.5l1 2h5l1-2H20M12 3v8M9 8l3 3 3-3"></path></svg></button><div class="message-area" role="status"></div></div></template>
+<template id="screen-menu">
+
+<div class="screen" data-testid="screen" data-keyboard="none"><header class="top-bar"><h1 class="tree-name" data-testid="tree-name" dir="auto">The product</h1></header>
+            <ul class="outline" role="tree" data-testid="outline" aria-label="Outline"><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="true" aria-expanded="true" aria-labelledby="title-06" aria-describedby="note-06" tabindex="0"><div class="node selected" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-06" data-testid="item-title" dir="auto">The product</span><button type="button" class="item-menu-button" data-testid="item-menu-button" tabindex="-1" aria-label="Actions" aria-haspopup="menu" aria-expanded="true"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg></button><div class="node-note formatted-note note-first-line" id="note-06" data-testid="node-note" dir="auto"><p dir="auto">Me: information architecture</p></div></div><div class="menu-backdrop"></div>
+<div class="item-menu" role="menu" data-testid="item-menu" aria-label="Actions"><button type="button" class="menu-entry" role="menuitem" tabindex="-1"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"></path></svg>
+        <span>Focus</span></button></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-09" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-09" data-testid="item-title" dir="auto">Hierarchical thought organizer</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-12" aria-describedby="note-12" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-12" data-testid="item-title" dir="auto">Zotero connection</span><div class="node-note formatted-note note-first-line" id="note-12" data-testid="node-note" dir="auto"><p dir="auto">Source management, there and back!</p></div></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-15" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-15" data-testid="item-title" dir="auto">Zettelkasten connection Obsidian</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-expanded="true" aria-labelledby="title-18" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-18" data-testid="item-title" dir="auto">Export/Import</span></div><ul class="children at-odd-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-21" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-21" data-testid="item-title" dir="auto">Markdown</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-24" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-24" data-testid="item-title" dir="auto">OPML</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-27" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-27" data-testid="item-title" dir="auto">Privacy</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-30" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-30" data-testid="item-title" dir="auto">Sync</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-expanded="true" aria-labelledby="title-33" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-33" data-testid="item-title" dir="auto">OS</span></div><ul class="children at-odd-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-36" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-36" data-testid="item-title" dir="auto">Android</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-39" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-39" data-testid="item-title" dir="auto">iPad</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-expanded="true" aria-labelledby="title-42" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-42" data-testid="item-title" dir="auto">Form Factors</span></div><ul class="children at-odd-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-45" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-45" data-testid="item-title" dir="auto">Phone</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-48" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-48" data-testid="item-title" dir="auto">Tablet</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-51" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-51" data-testid="item-title" dir="auto">Event driven</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-54" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-54" data-testid="item-title" dir="auto">Deletion? User Data? Git repo?</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-labelledby="title-02" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-02" data-testid="item-title" dir="auto">📥 Inbox</span></div></li></ul><div class="bar-area"><nav class="bottom-bar" data-testid="bottom-bar"><button type="button" class="bar-action more-button" data-testid="more" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg>
+                        <span class="bar-label">More</span></button>
+                    <span class="reserved-slot" data-reserved-for="Undo" aria-hidden="true"></span>
+                    <span class="reserved-slot" data-reserved-for="Search" aria-hidden="true"></span>
+                    <button type="button" class="bar-action add-here"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                        <span class="bar-label" data-testid="bar-label">Add here</span></button></nav></div><button type="button" class="capture-button" data-testid="capture-button" aria-label="Capture"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h16v-6M4 13l2-6h2M20 13l-2-6h-2M4 13h4.5l1 2h5l1-2H20M12 3v8M9 8l3 3 3-3"></path></svg></button><div class="message-area" role="status"></div></div></template>
+<template id="screen-target">
+
+<div class="screen" data-testid="screen" data-keyboard="none"><header class="top-bar"><h1 class="tree-name" data-testid="tree-name" dir="auto">My thoughts</h1></header>
+            <ul class="outline" role="tree" data-testid="outline" aria-label="Outline"><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="true" aria-expanded="true" aria-labelledby="title-06" tabindex="0"><div class="node selected" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-06" data-testid="item-title" dir="auto">My thoughts</span><button type="button" class="item-menu-button" data-testid="item-menu-button" tabindex="-1" aria-label="Actions" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg></button></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-09" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-09" data-testid="item-title" dir="auto">Ideas for later</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-expanded="true" aria-labelledby="title-12" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-12" data-testid="item-title" dir="auto">Tutorial</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-15" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-15" data-testid="item-title" dir="auto">Welcome</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-18" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-18" data-testid="item-title" dir="auto">Capture first</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-labelledby="title-02" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-02" data-testid="item-title" dir="auto">📥 Inbox</span></div></li></ul><div class="bar-area"><nav class="bottom-bar" data-testid="bottom-bar"><button type="button" class="bar-action more-button" data-testid="more" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg>
+                        <span class="bar-label">More</span></button>
+                    <span class="reserved-slot" data-reserved-for="Undo" aria-hidden="true"></span>
+                    <span class="reserved-slot" data-reserved-for="Search" aria-hidden="true"></span>
+                    <button type="button" class="bar-action add-here"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                        <span class="bar-label" data-testid="bar-label">Add here</span></button></nav></div><button type="button" class="capture-button" data-testid="capture-button" aria-label="Capture"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h16v-6M4 13l2-6h2M20 13l-2-6h-2M4 13h4.5l1 2h5l1-2H20M12 3v8M9 8l3 3 3-3"></path></svg></button><div class="message-area" role="status"></div></div></template>
+<template id="screen-after">
+
+<div class="screen" data-testid="screen" data-keyboard="none"><header class="top-bar"><h1 class="tree-name" data-testid="tree-name" dir="auto">My thoughts</h1></header>
+            <ul class="outline" role="tree" data-testid="outline" aria-label="Outline"><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="true" aria-expanded="true" aria-labelledby="title-06" tabindex="0"><div class="node selected" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-06" data-testid="item-title" dir="auto">My thoughts</span><button type="button" class="item-menu-button" data-testid="item-menu-button" tabindex="-1" aria-label="Actions" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg></button></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-expanded="true" aria-labelledby="title-09" aria-describedby="note-09" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-09" data-testid="item-title" dir="auto">The product</span><div class="node-note formatted-note note-first-line" id="note-09" data-testid="node-note" dir="auto"><p dir="auto">Me: information architecture</p></div></div><ul class="children at-odd-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-12" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-12" data-testid="item-title" dir="auto">Hierarchical thought organizer</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-15" aria-describedby="note-15" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-15" data-testid="item-title" dir="auto">Zotero connection</span><div class="node-note formatted-note note-first-line" id="note-15" data-testid="node-note" dir="auto"><p dir="auto">Source management, there and back!</p></div></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-18" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-18" data-testid="item-title" dir="auto">Zettelkasten connection Obsidian</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-expanded="true" aria-labelledby="title-21" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-21" data-testid="item-title" dir="auto">Export/Import</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="4" aria-selected="false" aria-labelledby="title-24" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-24" data-testid="item-title" dir="auto">Markdown</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="4" aria-selected="false" aria-labelledby="title-27" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-27" data-testid="item-title" dir="auto">OPML</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-30" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-30" data-testid="item-title" dir="auto">Privacy</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-33" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-33" data-testid="item-title" dir="auto">Sync</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-expanded="true" aria-labelledby="title-36" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-36" data-testid="item-title" dir="auto">OS</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="4" aria-selected="false" aria-labelledby="title-39" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-39" data-testid="item-title" dir="auto">Android</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="4" aria-selected="false" aria-labelledby="title-42" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-42" data-testid="item-title" dir="auto">iPad</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-expanded="true" aria-labelledby="title-45" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-45" data-testid="item-title" dir="auto">Form Factors</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="4" aria-selected="false" aria-labelledby="title-48" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-48" data-testid="item-title" dir="auto">Phone</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="4" aria-selected="false" aria-labelledby="title-51" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-51" data-testid="item-title" dir="auto">Tablet</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-54" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-54" data-testid="item-title" dir="auto">Event driven</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-57" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-57" data-testid="item-title" dir="auto">Deletion? User Data? Git repo?</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-60" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-60" data-testid="item-title" dir="auto">Ideas for later</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-expanded="true" aria-labelledby="title-63" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-63" data-testid="item-title" dir="auto">Tutorial</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-66" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-66" data-testid="item-title" dir="auto">Welcome</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-69" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-69" data-testid="item-title" dir="auto">Capture first</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-labelledby="title-02" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-02" data-testid="item-title" dir="auto">📥 Inbox</span></div></li></ul><div class="bar-area"><nav class="bottom-bar" data-testid="bottom-bar"><button type="button" class="bar-action more-button" data-testid="more" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg>
+                        <span class="bar-label">More</span></button>
+                    <span class="reserved-slot" data-reserved-for="Undo" aria-hidden="true"></span>
+                    <span class="reserved-slot" data-reserved-for="Search" aria-hidden="true"></span>
+                    <button type="button" class="bar-action add-here"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                        <span class="bar-label" data-testid="bar-label">Add here</span></button></nav></div><button type="button" class="capture-button" data-testid="capture-button" aria-label="Capture"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h16v-6M4 13l2-6h2M20 13l-2-6h-2M4 13h4.5l1 2h5l1-2H20M12 3v8M9 8l3 3 3-3"></path></svg></button><div class="message-area" role="status"></div></div></template>
+<template id="screen-report">
+
+<div class="screen" data-testid="screen" data-keyboard="none"><header class="top-bar"><h1 class="tree-name" data-testid="tree-name" dir="auto">My thoughts</h1></header>
+            <ul class="outline" role="tree" data-testid="outline" aria-label="Outline"><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="true" aria-expanded="true" aria-labelledby="title-06" tabindex="0"><div class="node selected" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-06" data-testid="item-title" dir="auto">My thoughts</span><button type="button" class="item-menu-button" data-testid="item-menu-button" tabindex="-1" aria-label="Actions" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg></button></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-expanded="true" aria-labelledby="title-09" aria-describedby="note-09" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-09" data-testid="item-title" dir="auto">The product</span><div class="node-note formatted-note note-first-line" id="note-09" data-testid="node-note" dir="auto"><p dir="auto">Me: information architecture</p></div></div><ul class="children at-odd-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-12" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-12" data-testid="item-title" dir="auto">Hierarchical thought organizer</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-15" aria-describedby="note-15" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-15" data-testid="item-title" dir="auto">Zotero connection</span><div class="node-note formatted-note note-first-line" id="note-15" data-testid="node-note" dir="auto"><p dir="auto">Source management, there and back!</p></div></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-18" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-18" data-testid="item-title" dir="auto">Zettelkasten connection Obsidian</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-expanded="true" aria-labelledby="title-21" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-21" data-testid="item-title" dir="auto">Export/Import</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="4" aria-selected="false" aria-labelledby="title-24" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-24" data-testid="item-title" dir="auto">Markdown</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="4" aria-selected="false" aria-labelledby="title-27" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-27" data-testid="item-title" dir="auto">OPML</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-30" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-30" data-testid="item-title" dir="auto">Privacy</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-33" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-33" data-testid="item-title" dir="auto">Sync</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-expanded="true" aria-labelledby="title-36" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-36" data-testid="item-title" dir="auto">OS</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="4" aria-selected="false" aria-labelledby="title-39" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-39" data-testid="item-title" dir="auto">Android</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="4" aria-selected="false" aria-labelledby="title-42" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-42" data-testid="item-title" dir="auto">iPad</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-expanded="true" aria-labelledby="title-45" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-45" data-testid="item-title" dir="auto">Form Factors</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="4" aria-selected="false" aria-labelledby="title-48" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-48" data-testid="item-title" dir="auto">Phone</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="4" aria-selected="false" aria-labelledby="title-51" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-51" data-testid="item-title" dir="auto">Tablet</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-54" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-54" data-testid="item-title" dir="auto">Event driven</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-57" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-57" data-testid="item-title" dir="auto">Deletion? User Data? Git repo?</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-60" aria-describedby="note-60" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-60" data-testid="item-title" dir="auto">🧾 Import report</span><div class="node-note formatted-note note-first-line" id="note-60" data-testid="node-note" dir="auto"><p dir="auto">From The-product.opml. …</p></div></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-63" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-63" data-testid="item-title" dir="auto">Ideas for later</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-expanded="true" aria-labelledby="title-66" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-66" data-testid="item-title" dir="auto">Tutorial</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-69" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-69" data-testid="item-title" dir="auto">Welcome</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-72" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-72" data-testid="item-title" dir="auto">Capture first</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-labelledby="title-02" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-02" data-testid="item-title" dir="auto">📥 Inbox</span></div></li></ul><div class="bar-area"><nav class="bottom-bar" data-testid="bottom-bar"><button type="button" class="bar-action more-button" data-testid="more" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg>
+                        <span class="bar-label">More</span></button>
+                    <span class="reserved-slot" data-reserved-for="Undo" aria-hidden="true"></span>
+                    <span class="reserved-slot" data-reserved-for="Search" aria-hidden="true"></span>
+                    <button type="button" class="bar-action add-here"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                        <span class="bar-label" data-testid="bar-label">Add here</span></button></nav></div><button type="button" class="capture-button" data-testid="capture-button" aria-label="Capture"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h16v-6M4 13l2-6h2M20 13l-2-6h-2M4 13h4.5l1 2h5l1-2H20M12 3v8M9 8l3 3 3-3"></path></svg></button><div class="message-area" role="status"></div></div></template>
+<template id="screen-folded">
+
+<div class="screen" data-testid="screen" data-keyboard="none"><header class="top-bar"><h1 class="tree-name" data-testid="tree-name" dir="auto">My thoughts</h1></header>
+            <ul class="outline" role="tree" data-testid="outline" aria-label="Outline"><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="true" aria-expanded="false" aria-labelledby="title-06" tabindex="0"><div class="node selected" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Expand"><svg class="mark collapsed-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2l11 7-11 7z"></path></svg></button>
+            <span class="node-title" id="title-06" data-testid="item-title" dir="auto">My thoughts</span><span class="inside-count" data-testid="inside-count">+1</span><button type="button" class="item-menu-button" data-testid="item-menu-button" tabindex="-1" aria-label="Actions" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg></button></div></li><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-expanded="true" aria-labelledby="title-12" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-12" data-testid="item-title" dir="auto">Tutorial</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-15" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-15" data-testid="item-title" dir="auto">Welcome</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-18" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-18" data-testid="item-title" dir="auto">Capture first</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-labelledby="title-02" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-02" data-testid="item-title" dir="auto">📥 Inbox</span></div></li></ul><div class="bar-area"><nav class="bottom-bar" data-testid="bottom-bar"><button type="button" class="bar-action more-button" data-testid="more" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg>
+                        <span class="bar-label">More</span></button>
+                    <span class="reserved-slot" data-reserved-for="Undo" aria-hidden="true"></span>
+                    <span class="reserved-slot" data-reserved-for="Search" aria-hidden="true"></span>
+                    <button type="button" class="bar-action add-here"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                        <span class="bar-label" data-testid="bar-label">Add here</span></button></nav></div><button type="button" class="capture-button" data-testid="capture-button" aria-label="Capture"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h16v-6M4 13l2-6h2M20 13l-2-6h-2M4 13h4.5l1 2h5l1-2H20M12 3v8M9 8l3 3 3-3"></path></svg></button><div class="message-area" role="status"></div></div></template>
+<template id="screen-afterFolded">
+
+<div class="screen" data-testid="screen" data-keyboard="none"><header class="top-bar"><h1 class="tree-name" data-testid="tree-name" dir="auto">My thoughts</h1></header>
+            <ul class="outline" role="tree" data-testid="outline" aria-label="Outline"><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="true" aria-expanded="false" aria-labelledby="title-06" tabindex="0"><div class="node selected" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Expand"><svg class="mark collapsed-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2l11 7-11 7z"></path></svg></button>
+            <span class="node-title" id="title-06" data-testid="item-title" dir="auto">My thoughts</span><span class="inside-count" data-testid="inside-count">+2</span><button type="button" class="item-menu-button" data-testid="item-menu-button" tabindex="-1" aria-label="Actions" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg></button></div></li><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-expanded="true" aria-labelledby="title-63" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-63" data-testid="item-title" dir="auto">Tutorial</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-66" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-66" data-testid="item-title" dir="auto">Welcome</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-69" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-69" data-testid="item-title" dir="auto">Capture first</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-labelledby="title-02" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-02" data-testid="item-title" dir="auto">📥 Inbox</span></div></li></ul><div class="bar-area"><nav class="bottom-bar" data-testid="bottom-bar"><button type="button" class="bar-action more-button" data-testid="more" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg>
+                        <span class="bar-label">More</span></button>
+                    <span class="reserved-slot" data-reserved-for="Undo" aria-hidden="true"></span>
+                    <span class="reserved-slot" data-reserved-for="Search" aria-hidden="true"></span>
+                    <button type="button" class="bar-action add-here"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                        <span class="bar-label" data-testid="bar-label">Add here</span></button></nav></div><button type="button" class="capture-button" data-testid="capture-button" aria-label="Capture"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h16v-6M4 13l2-6h2M20 13l-2-6h-2M4 13h4.5l1 2h5l1-2H20M12 3v8M9 8l3 3 3-3"></path></svg></button><div class="message-area" role="status"></div></div></template>
+<template id="screen-reportFocus">
+
+<div class="screen" data-testid="screen" data-keyboard="none"><div class="focus-screen"><header class="top-bar focus-top-bar"><button type="button" class="back-button" data-testid="back" aria-label="Back"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6l6 6"></path></svg></button>
+        <span class="tree-name" dir="auto">My thoughts</span></header>
+    <main class="focus-page" data-testid="focus-page"><div class="focus-content" data-testid="focus-content"><div class="growing-field focus-title-field" data-testid="focus-title-field" data-draft="🧾 Import report" data-writing="false"><textarea class="growing-input focus-title-input" rows="1" dir="auto" aria-label="Title" data-title-field="" data-testid="focus-title" placeholder="Untitled">🧾 Import report</textarea>
+    <span class="focus-title-reader" data-testid="focus-title-reader" dir="auto" aria-hidden="true">🧾 Import report</span></div>
+            <div class="note-field" data-note-field="" data-writing="false"><div class="note-editor" data-testid="note" tabindex="-1" aria-hidden="true"><div class="cm-editor ͼ1 ͼ2 ͼ4"><div class="cm-announced" aria-live="polite"></div><div tabindex="-1" class="cm-scroller"><div spellcheck="true" autocorrect="on" autocapitalize="sentences" writingsuggestions="false" translate="no" contenteditable="true" class="cm-content cm-lineWrapping" role="textbox" aria-multiline="true" aria-placeholder="Write a note…" aria-label="Note" data-language="markdown" style="tab-size: 4;"><div class="cm-line">From The-product.opml.</div><div class="cm-line"><br></div><div class="cm-line">ThoughtTree has no place for these details, so they were left out:</div><div class="cm-line"><br></div><div class="cm-line"><img class="cm-widgetBuffer" aria-hidden="true"><span class="cm-md-bullet" contenteditable="false">•</span><img class="cm-widgetBuffer" aria-hidden="true"> created (17 thoughts)</div><div class="cm-line"><span class="cm-md-marker">-</span> color (4 thoughts)</div></div><div class="cm-layer cm-layer-above cm-cursorLayer" aria-hidden="true" style="z-index: 150; animation-duration: 1200ms; animation-name: cm-blink;"><div class="cm-cursor cm-cursor-primary" style="left: 147.641px; top: 146px; height: 20px;"></div></div><div class="cm-layer cm-selectionLayer" aria-hidden="true" style="z-index: -2;"></div></div></div></div>
+                <div class="note-reader formatted-note" data-testid="note-reader" dir="auto"><p dir="auto">From The-product.opml.</p><p dir="auto">ThoughtTree has no place for these details, so they were left out:</p><ul><li dir="auto"><p dir="auto">created (17 thoughts)</p></li><li dir="auto"><p dir="auto">color (4 thoughts)</p></li></ul></div></div></div>
+        <ul class="outline branch" role="tree" data-testid="branch" aria-label="🧾 Import report"></ul></main></div><div class="bar-area"><nav class="bottom-bar" data-testid="bottom-bar"><button type="button" class="bar-action more-button" data-testid="more" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg>
+                        <span class="bar-label">More</span></button>
+                    <span class="reserved-slot" data-reserved-for="Undo" aria-hidden="true"></span>
+                    <span class="reserved-slot" data-reserved-for="Search" aria-hidden="true"></span>
+                    <button type="button" class="bar-action add-here"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                        <span class="bar-label" data-testid="bar-label">Add here</span></button></nav></div><button type="button" class="capture-button" data-testid="capture-button" aria-label="Capture"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h16v-6M4 13l2-6h2M20 13l-2-6h-2M4 13h4.5l1 2h5l1-2H20M12 3v8M9 8l3 3 3-3"></path></svg></button><div class="message-area" role="status"></div></div></template>
+<template id="screen-split">
+
+<div class="screen" data-testid="screen" data-keyboard="none"><header class="top-bar"><h1 class="tree-name" data-testid="tree-name" dir="auto">My thoughts</h1></header>
+            <ul class="outline" role="tree" data-testid="outline" aria-label="Outline"><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="true" aria-expanded="true" aria-labelledby="title-06" tabindex="0"><div class="node selected" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-06" data-testid="item-title" dir="auto">My thoughts</span><button type="button" class="item-menu-button" data-testid="item-menu-button" tabindex="-1" aria-label="Actions" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg></button></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-expanded="true" aria-labelledby="title-09" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-09" data-testid="item-title" dir="auto">Archive</span></div><ul class="children at-odd-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-expanded="true" aria-labelledby="title-12" aria-describedby="note-12" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-12" data-testid="item-title" dir="auto">Meeting notes 2025</span><div class="node-note formatted-note note-first-line" id="note-12" data-testid="node-note" dir="auto"><p dir="auto">What we said in January about the first version …</p></div></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="4" aria-selected="false" aria-labelledby="title-15" aria-describedby="note-15" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-15" data-testid="item-title" dir="auto">Meeting notes 2025 (2)</span><div class="node-note formatted-note note-first-line" id="note-15" data-testid="node-note" dir="auto"><p dir="auto">In September the plan changed: first the tree, then the sync …</p></div></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-18" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-18" data-testid="item-title" dir="auto">Reading list</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-expanded="true" aria-labelledby="title-21" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-21" data-testid="item-title" dir="auto">Everything I still want to ask about the archive before I throw the old folders away, starting with the question of who still needs the papers from the first year and where the photos of the whiteboards went</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="4" aria-selected="false" aria-labelledby="title-24" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-24" data-testid="item-title" dir="auto">after that the boxes in the cellar, which nobody has opened since the move, and the letters that may belong to someone else</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-27" aria-describedby="note-27" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-27" data-testid="item-title" dir="auto">🧾 Import report</span><div class="node-note formatted-note note-first-line" id="note-27" data-testid="node-note" dir="auto"><p dir="auto">From archive.opml. …</p></div></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-30" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-30" data-testid="item-title" dir="auto">Ideas for later</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-expanded="true" aria-labelledby="title-33" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-33" data-testid="item-title" dir="auto">Tutorial</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-36" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-36" data-testid="item-title" dir="auto">Welcome</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-39" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-39" data-testid="item-title" dir="auto">Capture first</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-labelledby="title-02" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-02" data-testid="item-title" dir="auto">📥 Inbox</span></div></li></ul><div class="bar-area"><nav class="bottom-bar" data-testid="bottom-bar"><button type="button" class="bar-action more-button" data-testid="more" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg>
+                        <span class="bar-label">More</span></button>
+                    <span class="reserved-slot" data-reserved-for="Undo" aria-hidden="true"></span>
+                    <span class="reserved-slot" data-reserved-for="Search" aria-hidden="true"></span>
+                    <button type="button" class="bar-action add-here"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                        <span class="bar-label" data-testid="bar-label">Add here</span></button></nav></div><button type="button" class="capture-button" data-testid="capture-button" aria-label="Capture"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h16v-6M4 13l2-6h2M20 13l-2-6h-2M4 13h4.5l1 2h5l1-2H20M12 3v8M9 8l3 3 3-3"></path></svg></button><div class="message-area" role="status"></div></div></template>
+<template id="screen-dividedFocus">
+
+<div class="screen" data-testid="screen" data-keyboard="none"><div class="focus-screen"><header class="top-bar focus-top-bar"><button type="button" class="back-button" data-testid="back" aria-label="Back"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6l6 6"></path></svg></button>
+        <span class="tree-name" dir="auto">My thoughts</span></header>
+    <main class="focus-page" data-testid="focus-page"><div class="focus-content" data-testid="focus-content"><div class="growing-field focus-title-field" data-testid="focus-title-field" data-draft="🧾 Import report" data-writing="false"><textarea class="growing-input focus-title-input" rows="1" dir="auto" aria-label="Title" data-title-field="" data-testid="focus-title" placeholder="Untitled">🧾 Import report</textarea>
+    <span class="focus-title-reader" data-testid="focus-title-reader" dir="auto" aria-hidden="true">🧾 Import report</span></div>
+            <div class="note-field" data-note-field="" data-writing="false"><div class="note-editor" data-testid="note" tabindex="-1" aria-hidden="true"><div class="cm-editor ͼ1 ͼ2 ͼ4"><div class="cm-announced" aria-live="polite"></div><div tabindex="-1" class="cm-scroller"><div spellcheck="true" autocorrect="on" autocapitalize="sentences" writingsuggestions="false" translate="no" contenteditable="true" class="cm-content cm-lineWrapping" role="textbox" aria-multiline="true" aria-placeholder="Write a note…" aria-label="Note" data-language="markdown" style="tab-size: 4;"><div class="cm-line">From archive.opml.</div><div class="cm-line"><br></div><div class="cm-line">These texts were too long for one thought, so they were divided. Nothing is missing:</div><div class="cm-line"><br></div><div class="cm-line"><img class="cm-widgetBuffer" aria-hidden="true"><span class="cm-md-bullet" contenteditable="false">•</span><img class="cm-widgetBuffer" aria-hidden="true"> ‘Meeting notes 2025’: the note was longer than 50,000 characters and now stands in 2 thoughts</div><div class="cm-line"><span class="cm-md-marker">-</span> ‘Everything I still want to ask about…’: the title was longer than 1,000 characters and now stands in 2 thoughts</div></div><div class="cm-layer cm-layer-above cm-cursorLayer" aria-hidden="true" style="z-index: 150; animation-duration: 1200ms; animation-name: cm-blink;"><div class="cm-cursor cm-cursor-primary" style="left: 153.562px; top: 242px; height: 20px;"></div></div><div class="cm-layer cm-selectionLayer" aria-hidden="true" style="z-index: -2;"></div></div></div></div>
+                <div class="note-reader formatted-note" data-testid="note-reader" dir="auto"><p dir="auto">From archive.opml.</p><p dir="auto">These texts were too long for one thought, so they were divided. Nothing is missing:</p><ul><li dir="auto"><p dir="auto">‘Meeting notes 2025’: the note was longer than 50,000 characters and now stands in 2 thoughts</p></li><li dir="auto"><p dir="auto">‘Everything I still want to ask about…’: the title was longer than 1,000 characters and now stands in 2 thoughts</p></li></ul></div></div></div>
+        <ul class="outline branch" role="tree" data-testid="branch" aria-label="🧾 Import report"></ul></main></div><div class="bar-area"><nav class="bottom-bar" data-testid="bottom-bar"><button type="button" class="bar-action more-button" data-testid="more" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg>
+                        <span class="bar-label">More</span></button>
+                    <span class="reserved-slot" data-reserved-for="Undo" aria-hidden="true"></span>
+                    <span class="reserved-slot" data-reserved-for="Search" aria-hidden="true"></span>
+                    <button type="button" class="bar-action add-here"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                        <span class="bar-label" data-testid="bar-label">Add here</span></button></nav></div><button type="button" class="capture-button" data-testid="capture-button" aria-label="Capture"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h16v-6M4 13l2-6h2M20 13l-2-6h-2M4 13h4.5l1 2h5l1-2H20M12 3v8M9 8l3 3 3-3"></path></svg></button><div class="message-area" role="status"></div></div></template>
+<template id="screen-bothFocus">
+
+<div class="screen" data-testid="screen" data-keyboard="none"><div class="focus-screen"><header class="top-bar focus-top-bar"><button type="button" class="back-button" data-testid="back" aria-label="Back"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6l6 6"></path></svg></button>
+        <span class="tree-name" dir="auto">My thoughts</span></header>
+    <main class="focus-page" data-testid="focus-page"><div class="focus-content" data-testid="focus-content"><div class="growing-field focus-title-field" data-testid="focus-title-field" data-draft="🧾 Import report" data-writing="false"><textarea class="growing-input focus-title-input" rows="1" dir="auto" aria-label="Title" data-title-field="" data-testid="focus-title" placeholder="Untitled">🧾 Import report</textarea>
+    <span class="focus-title-reader" data-testid="focus-title-reader" dir="auto" aria-hidden="true">🧾 Import report</span></div>
+            <div class="note-field" data-note-field="" data-writing="false"><div class="note-editor" data-testid="note" tabindex="-1" aria-hidden="true"><div class="cm-editor ͼ1 ͼ2 ͼ4"><div class="cm-announced" aria-live="polite"></div><div tabindex="-1" class="cm-scroller"><div spellcheck="true" autocorrect="on" autocapitalize="sentences" writingsuggestions="false" translate="no" contenteditable="true" class="cm-content cm-lineWrapping" role="textbox" aria-multiline="true" aria-placeholder="Write a note…" aria-label="Note" data-language="markdown" style="tab-size: 4;"><div class="cm-line">From archive.opml.</div><div class="cm-line"><br></div><div class="cm-line">ThoughtTree has no place for these details, so they were left out:</div><div class="cm-line"><br></div><div class="cm-line"><img class="cm-widgetBuffer" aria-hidden="true"><span class="cm-md-bullet" contenteditable="false">•</span><img class="cm-widgetBuffer" aria-hidden="true"> created (4 thoughts)</div><div class="cm-line"><br></div><div class="cm-line">These texts were too long for one thought, so they were divided. Nothing is missing:</div><div class="cm-line"><br></div><div class="cm-line"><img class="cm-widgetBuffer" aria-hidden="true"><span class="cm-md-bullet" contenteditable="false">•</span><img class="cm-widgetBuffer" aria-hidden="true"> ‘Meeting notes 2025’: the note was longer than 50,000 characters and now stands in 2 thoughts</div><div class="cm-line"><span class="cm-md-marker">-</span> ‘Everything I still want to ask about…’: the title was longer than 1,000 characters and now stands in 2 thoughts</div></div><div class="cm-layer cm-layer-above cm-cursorLayer" aria-hidden="true" style="z-index: 150; animation-duration: 1200ms; animation-name: cm-blink;"><div class="cm-cursor cm-cursor-primary" style="left: 153.562px; top: 362px; height: 20px;"></div></div><div class="cm-layer cm-selectionLayer" aria-hidden="true" style="z-index: -2;"></div></div></div></div>
+                <div class="note-reader formatted-note" data-testid="note-reader" dir="auto"><p dir="auto">From archive.opml.</p><p dir="auto">ThoughtTree has no place for these details, so they were left out:</p><ul><li dir="auto"><p dir="auto">created (4 thoughts)</p></li></ul><p dir="auto">These texts were too long for one thought, so they were divided. Nothing is missing:</p><ul><li dir="auto"><p dir="auto">‘Meeting notes 2025’: the note was longer than 50,000 characters and now stands in 2 thoughts</p></li><li dir="auto"><p dir="auto">‘Everything I still want to ask about…’: the title was longer than 1,000 characters and now stands in 2 thoughts</p></li></ul></div></div></div>
+        <ul class="outline branch" role="tree" data-testid="branch" aria-label="🧾 Import report"></ul></main></div><div class="bar-area"><nav class="bottom-bar" data-testid="bottom-bar"><button type="button" class="bar-action more-button" data-testid="more" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg>
+                        <span class="bar-label">More</span></button>
+                    <span class="reserved-slot" data-reserved-for="Undo" aria-hidden="true"></span>
+                    <span class="reserved-slot" data-reserved-for="Search" aria-hidden="true"></span>
+                    <button type="button" class="bar-action add-here"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                        <span class="bar-label" data-testid="bar-label">Add here</span></button></nav></div><button type="button" class="capture-button" data-testid="capture-button" aria-label="Capture"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h16v-6M4 13l2-6h2M20 13l-2-6h-2M4 13h4.5l1 2h5l1-2H20M12 3v8M9 8l3 3 3-3"></path></svg></button><div class="message-area" role="status"></div></div></template>
+<template id="screen-tablet">
+
+<div class="screen" data-testid="screen" data-keyboard="none"><header class="top-bar"><h1 class="tree-name" data-testid="tree-name" dir="auto">The product</h1></header>
+            <ul class="outline" role="tree" data-testid="outline" aria-label="Outline"><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="true" aria-expanded="true" aria-labelledby="title-06" aria-describedby="note-06" tabindex="0"><div class="node selected" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-06" data-testid="item-title" dir="auto">The product</span><button type="button" class="item-menu-button" data-testid="item-menu-button" tabindex="-1" aria-label="Actions" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg></button><div class="node-note formatted-note note-first-line" id="note-06" data-testid="node-note" dir="auto"><p dir="auto">Me: information architecture</p></div></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-09" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-09" data-testid="item-title" dir="auto">Hierarchical thought organizer</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-12" aria-describedby="note-12" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-12" data-testid="item-title" dir="auto">Zotero connection</span><div class="node-note formatted-note note-first-line" id="note-12" data-testid="node-note" dir="auto"><p dir="auto">Source management, there and back!</p></div></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-15" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-15" data-testid="item-title" dir="auto">Zettelkasten connection Obsidian</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-expanded="true" aria-labelledby="title-18" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-18" data-testid="item-title" dir="auto">Export/Import</span></div><ul class="children at-odd-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-21" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-21" data-testid="item-title" dir="auto">Markdown</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-24" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-24" data-testid="item-title" dir="auto">OPML</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-27" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-27" data-testid="item-title" dir="auto">Privacy</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-30" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-30" data-testid="item-title" dir="auto">Sync</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-expanded="true" aria-labelledby="title-33" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-33" data-testid="item-title" dir="auto">OS</span></div><ul class="children at-odd-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-36" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-36" data-testid="item-title" dir="auto">Android</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-39" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-39" data-testid="item-title" dir="auto">iPad</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-expanded="true" aria-labelledby="title-42" tabindex="-1"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
+            <span class="node-title" id="title-42" data-testid="item-title" dir="auto">Form Factors</span></div><ul class="children at-odd-level" role="group"><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-45" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-45" data-testid="item-title" dir="auto">Phone</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="3" aria-selected="false" aria-labelledby="title-48" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-48" data-testid="item-title" dir="auto">Tablet</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-51" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-51" data-testid="item-title" dir="auto">Event driven</span></div></li><li class="line" role="treeitem" data-testid="item" aria-level="2" aria-selected="false" aria-labelledby="title-54" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-54" data-testid="item-title" dir="auto">Deletion? User Data? Git repo?</span></div></li></ul></li><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-labelledby="title-02" tabindex="-1"><div class="node" data-testid="node"><span class="mark-dot" data-testid="mark-dot" aria-hidden="true"><svg class="mark dot-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.4 9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0"></path></svg></span>
+            <span class="node-title" id="title-02" data-testid="item-title" dir="auto">📥 Inbox</span></div></li></ul><div class="bar-area"><nav class="bottom-bar" data-testid="bottom-bar"><button type="button" class="bar-action more-button" data-testid="more" aria-haspopup="menu" aria-expanded="false"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"></path></svg>
+                        <span class="bar-label">More</span></button>
+                    <span class="reserved-slot" data-reserved-for="Undo" aria-hidden="true"></span>
+                    <span class="reserved-slot" data-reserved-for="Search" aria-hidden="true"></span>
+                    <button type="button" class="bar-action add-here"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                        <span class="bar-label" data-testid="bar-label">Add here</span></button></nav></div><button type="button" class="capture-button" data-testid="capture-button" aria-label="Capture"><svg class="bar-icon" data-testid="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h16v-6M4 13l2-6h2M20 13l-2-6h-2M4 13h4.5l1 2h5l1-2H20M12 3v8M9 8l3 3 3-3"></path></svg></button><div class="message-area" role="status"></div></div></template>
+<template id="app-css">:root {
+    color-scheme: light dark;
+    --surface: #f7f3ec;
+    --surface-content: #fffdf8;
+    --text: #2a2520;
+    --text-muted: #6d645a;
+    --divider: #e9e1d4;
+    --divider-strong: #908578;
+    --mark-branch: #b07a48;
+    --mark-leaf: #9a8f80;
+    --popover-surface: var(--surface);
+    --popover-border: var(--divider-strong);
+    --accent: #9a5e28;
+    --on-accent: #ffffff;
+    --accent-text: #84511f;
+    --selection: #f3e7d5;
+    --scrim: rgb(42 37 32 / 0.4);
+
+    --font: "Inter", "Noto Sans Math", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-code: ui-monospace, Menlo, Consolas, monospace;
+    --font-weight-strong: 600;
+    --text-size: 1rem;
+    --line-height: 1.4;
+    --line-height-compact: 1;
+    --title-lines: 2;
+    --text-size-small: 0.75rem;
+    --text-size-code: 0.875em;
+    --text-size-symbol-large: 1.5rem;
+    --icon-stroke-width: 1.5;
+    --mark-size: 0.875rem;
+    --mark-stroke: 1;
+    --mark-fill-opacity: 0.75;
+    --node-height: 2.75rem;
+    --touch-target: 2.75rem;
+    --touch-target-compact: 2.25rem;
+    --mark-column: 1.5rem;
+    --mark-gap: 0.25rem;
+    --indent-step: calc((var(--mark-column) + var(--mark-size)) / 2 + var(--mark-gap));
+    --title-start: calc(var(--mark-column) + var(--mark-gap));
+    --first-line-middle: calc(var(--node-height) / 2);
+    --node-padding-block: 0.25rem;
+    --node-padding-end: 0.75rem;
+    --indent-none: 0rem;
+    --space-small: 0.25rem;
+    --space: 0.75rem;
+    --radius: 0.5rem;
+    --popover-width: 11rem;
+    --divider-width: 1px;
+    --focus-width: 2px;
+    --caret-width: 2px;
+    --motion-short: 150ms;
+    --reading-width: 40rem;
+    --column-width: calc(var(--reading-width) + var(--title-start) + var(--space));
+    --text-size-focus-title: 1.25rem;
+    --layer-menu: 1;
+    --layer-sheet: 2;
+    --layer-drag: 3;
+    --line-height-note: 1.5;
+    --capture-button-size: 3.5rem;
+    --floating-shadow: 0 0.1875rem 0.625rem rgb(42 37 32 / 0.3);
+    --sheet-max-height: 50dvh;
+    --message-time: 4s;
+    --lifted-opacity: 0.35;
+    --marker-opacity: 0.6;
+    --landing-width: 3px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --surface: #1c1915;
+        --surface-content: #23201b;
+        --text: #ece5da;
+        --text-muted: #a89e90;
+        --divider: #363029;
+        --divider-strong: #7a7166;
+        --mark-branch: #bf8d60;
+        --mark-leaf: #7d7468;
+        --accent: #e3a35f;
+        --on-accent: #2a160d;
+        --accent-text: #ecb985;
+        --selection: #3b2e1e;
+        --scrim: rgb(0 0 0 / 0.5);
+        --floating-shadow: 0 0.1875rem 0.625rem rgb(0 0 0 / 0.5);
+    }
+}
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url("../../../src/ThoughtTree.Client/wwwroot/fonts/inter-regular.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 600;
+    font-display: block;
+    src: url("../../../src/ThoughtTree.Client/wwwroot/fonts/inter-semibold.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Noto Sans Math";
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url("../../../src/ThoughtTree.Client/wwwroot/fonts/noto-sans-math-regular.woff2") format("woff2");
+    unicode-range: U+22EF;
+}
+
+:root {
+    --bar-height: var(--touch-target);
+}
+
+@media (orientation: landscape) and (max-height: 30rem) {
+    :root {
+        --bar-height: var(--touch-target-compact);
+    }
+}
+
+@media (pointer: fine) and (min-width: 48rem) {
+    :root {
+        --bar-height: var(--touch-target-compact);
+    }
+}
+
+html.dragging,
+html.dragging body {
+    overscroll-behavior-y: none;
+}
+
+#blazor-error-ui {
+    display: none;
+}
+
+html,
+body {
+    margin: 0;
+    background: var(--surface);
+    color: var(--text);
+    font: var(--text-size) / var(--line-height) var(--font);
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.screen {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+}
+
+.top-bar {
+    padding-inline: var(--space);
+    border-block-end: var(--divider-width) solid var(--divider);
+    background: var(--surface);
+}
+
+.tree-name {
+    margin: 0;
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--text-size-small);
+    font-weight: var(--font-weight-strong);
+    line-height: var(--touch-target);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.outline {
+    flex: 1;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--surface-content);
+    --indent: var(--indent-none);
+    --indent-of-odd-level: var(--indent-none);
+    --indent-of-even-level: var(--indent-none);
+}
+
+.children {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* A custom property cannot refer to itself, so each level adds one step to the indent of the level above it. */
+.children.at-even-level {
+    --indent-of-even-level: calc(var(--indent-of-odd-level) + var(--indent-step));
+    --indent: var(--indent-of-even-level);
+}
+
+.children.at-odd-level {
+    --indent-of-odd-level: calc(var(--indent-of-even-level) + var(--indent-step));
+    --indent: var(--indent-of-odd-level);
+}
+
+.node {
+    --first-line-margin: max(var(--node-padding-block), var(--first-line-middle) - 0.5lh);
+    display: flex;
+    align-items: baseline;
+    min-height: var(--node-height);
+    padding-inline-start: var(--indent);
+    border-block-end: var(--divider-width) solid var(--divider);
+}
+
+.node:has(> .node-note) {
+    display: grid;
+    grid-template-columns: var(--mark-column) minmax(0, max-content) auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        "mark title count . menu"
+        "note note note note note";
+    align-items: baseline;
+}
+
+.node:has(> .node-note) > .mark-arrow,
+.node:has(> .node-note) > .mark-dot {
+    grid-area: mark;
+}
+
+.node:has(> .node-note) > .node-title {
+    grid-area: title;
+}
+
+.node:has(> .node-note) > .inside-count {
+    grid-area: count;
+}
+
+.node:has(> .node-note) > .item-menu-button {
+    grid-area: menu;
+}
+
+.node-note {
+    grid-area: note;
+    box-sizing: border-box;
+    margin-block-end: var(--node-padding-block);
+    padding-inline-start: var(--title-start);
+    padding-inline-end: var(--node-padding-end);
+    color: var(--text-muted);
+    font-size: var(--text-size-small);
+    line-height: var(--line-height-note);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.note-first-line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.node-note.formatted-note:not(.note-first-line) {
+    white-space: normal;
+}
+
+.node-note.formatted-note > :last-child {
+    margin-block-end: 0;
+}
+
+.node-note.formatted-note h1,
+.node-note.formatted-note h2,
+.node-note.formatted-note h3,
+.node-note.formatted-note h4,
+.node-note.formatted-note h5,
+.node-note.formatted-note h6 {
+    margin-block: var(--space-small) 0;
+    font-size: inherit;
+}
+
+.note-first-line > p {
+    display: inline;
+}
+
+.node.selected,
+.node.editing {
+    background: var(--selection);
+}
+
+.node:not(.editing) {
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.node.lifted {
+    opacity: var(--lifted-opacity);
+}
+
+.node.drag-ghost {
+    position: fixed;
+    z-index: var(--layer-drag);
+    inset-block-start: 0;
+    box-sizing: border-box;
+    margin: 0;
+    opacity: 1;
+    box-shadow: var(--floating-shadow);
+    pointer-events: none;
+}
+
+.node.landing-inside {
+    border-radius: var(--radius);
+    outline: var(--landing-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--landing-width));
+}
+
+.node.landing-above,
+.node.landing-below {
+    position: relative;
+}
+
+.node.landing-above::before,
+.node.landing-below::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(var(--indent) + var(--mark-column) / 2);
+    inset-inline-end: var(--space);
+    height: var(--landing-width);
+    border-radius: var(--landing-width);
+    background: var(--accent);
+    pointer-events: none;
+}
+
+.node.landing-above::before {
+    inset-block-start: calc(-1 * var(--landing-width) / 2);
+}
+
+.node.landing-below::after {
+    inset-block-end: calc(-1 * var(--landing-width) / 2);
+}
+
+/* A textarea does not grow with its text, so a hidden copy of the draft sizes the grid cell both share. */
+.growing-field {
+    display: grid;
+}
+
+.growing-field::after {
+    content: attr(data-draft) " ";
+    grid-area: 1 / 1;
+    visibility: hidden;
+    white-space: pre-wrap;
+}
+
+.growing-input {
+    grid-area: 1 / 1;
+    margin: 0;
+    resize: none;
+    background: transparent;
+    caret-color: var(--accent);
+    outline: none;
+}
+
+.node-title,
+.title-input,
+.title-field::after {
+    box-sizing: content-box;
+    padding-inline-start: var(--mark-gap);
+    padding-inline-end: var(--node-padding-end);
+    border: 0;
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.node-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-block: var(--first-line-margin) var(--node-padding-block);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--title-lines);
+    overflow: hidden;
+}
+
+.title-field {
+    flex: 1;
+    min-width: 0;
+    margin-block: var(--first-line-margin) var(--node-padding-block);
+}
+
+.title-field::after {
+    max-height: calc(var(--title-lines) * 1lh);
+    overflow: hidden;
+}
+
+.title-input {
+    max-height: calc(var(--title-lines) * 1lh);
+    padding-block: 0;
+    overflow-y: auto;
+    color: inherit;
+}
+
+.line:focus-visible {
+    outline: none;
+}
+
+.line:focus-visible > .node:not(.selected),
+.tool:focus-visible,
+.bar-action:focus-visible,
+.capture-close:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--focus-width));
+}
+
+.mark-arrow,
+.mark-dot,
+.captured-mark {
+    flex: none;
+    align-self: stretch;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: calc(var(--first-line-middle) - var(--mark-size) / 2) 0 0;
+    width: var(--mark-column);
+}
+
+.mark-arrow {
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    cursor: pointer;
+}
+
+.mark {
+    width: var(--mark-size);
+    height: var(--mark-size);
+    fill: currentColor;
+}
+
+.dot-mark {
+    color: var(--mark-leaf);
+}
+
+.collapsed-mark,
+.expanded-mark {
+    color: var(--mark-branch);
+    stroke: currentColor;
+    stroke-width: var(--mark-stroke);
+    stroke-linejoin: round;
+}
+
+.collapsed-mark {
+    fill-opacity: var(--mark-fill-opacity);
+}
+
+.expanded-mark {
+    fill: none;
+}
+
+.inside-count {
+    flex: none;
+    padding-inline-end: var(--node-padding-end);
+    color: var(--text-muted);
+    font-size: var(--text-size-small);
+    font-variant-numeric: tabular-nums;
+}
+
+.bottom-bar > .more-button {
+    padding-inline: 0;
+    border-radius: var(--radius);
+}
+
+.more-button[aria-expanded="true"] {
+    background: var(--selection);
+    color: var(--accent-text);
+}
+
+.menu-backdrop {
+    position: fixed;
+    z-index: var(--layer-menu);
+    inset: 0;
+}
+
+.more-menu,
+.item-menu {
+    z-index: var(--layer-menu);
+    display: flex;
+    flex-direction: column;
+    min-width: var(--popover-width);
+    padding-block: var(--space-small);
+    border: var(--divider-width) solid var(--popover-border);
+    border-radius: var(--radius);
+    background: var(--popover-surface);
+    animation: popover-opens var(--motion-short) ease-out;
+}
+
+.more-menu {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: var(--space-small);
+    margin-block-end: var(--space-small);
+}
+
+.line {
+    position: relative;
+}
+
+.item-menu {
+    position: absolute;
+    inset-block-start: var(--node-height);
+    inset-inline-end: var(--space-small);
+}
+
+.item-menu-button {
+    flex: none;
+    align-self: flex-start;
+    block-size: calc(2 * var(--first-line-middle));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--touch-target);
+    margin-inline-start: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--accent-text);
+    cursor: pointer;
+}
+
+@supports (anchor-name: --item-menu) {
+    .item-menu-button[aria-expanded="true"] {
+        anchor-name: --item-menu;
+    }
+
+    .item-menu {
+        position: fixed;
+        position-anchor: --item-menu;
+        inset: auto;
+        inset-block-start: anchor(end);
+        inset-inline-end: anchor(end);
+        position-try-fallbacks: flip-block;
+    }
+}
+
+.item-menu-button[aria-expanded="true"] {
+    background: var(--surface);
+}
+
+@keyframes popover-opens {
+    from {
+        opacity: 0;
+        transform: translateY(var(--space-small));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .more-menu,
+    .item-menu {
+        animation: none;
+    }
+}
+
+.menu-entry {
+    display: flex;
+    align-items: center;
+    gap: var(--space);
+    min-height: var(--touch-target);
+    padding-inline: var(--space);
+    border: 0;
+    border-block-end: var(--divider-width) solid var(--divider);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.menu-entry:last-child {
+    border-block-end: 0;
+}
+
+.menu-entry:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--focus-width));
+}
+
+.untitled {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.bottom-bar,
+.editing-toolbar {
+    display: flex;
+    padding-inline: var(--space-small);
+    padding-block: 0 env(safe-area-inset-bottom);
+    border-block-start: var(--divider-width) solid var(--divider);
+    background: var(--surface);
+}
+
+.bar-area {
+    position: relative;
+}
+
+.bottom-bar > *,
+.editing-toolbar > * {
+    flex: 1 1 0;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: var(--bar-height);
+}
+
+.bottom-bar > :last-child,
+.editing-toolbar > :last-child {
+    flex: none;
+    min-inline-size: var(--touch-target);
+}
+
+.bar-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-block: 0;
+    padding-inline: var(--space);
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    line-height: var(--line-height-compact);
+    cursor: pointer;
+}
+
+.bar-icon {
+    flex: none;
+    inline-size: var(--text-size-symbol-large);
+    block-size: var(--text-size-symbol-large);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--icon-stroke-width);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.add-here > .bar-icon {
+    stroke: var(--accent);
+}
+
+.bar-label {
+    font-size: var(--text-size-small);
+    white-space: nowrap;
+}
+
+.tool {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+.focus-top-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space);
+    padding-inline-start: var(--space-small);
+}
+
+.focus-top-bar > .tree-name {
+    color: var(--text-muted);
+    font-weight: normal;
+}
+
+.back-button {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--touch-target);
+    block-size: var(--touch-target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--selection);
+    color: var(--accent-text);
+    cursor: pointer;
+}
+
+.back-button:focus-visible,
+.sheet-button:focus-visible,
+.capture-button:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: var(--focus-width);
+}
+
+.focus-screen {
+    display: contents;
+}
+
+.focus-page {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--surface-content);
+}
+
+.focus-content {
+    max-inline-size: var(--reading-width);
+    padding-block: var(--space) 0;
+    padding-inline: var(--title-start) var(--space);
+}
+
+.focus-title-field {
+    position: relative;
+    margin-block-end: var(--space);
+    font-size: var(--text-size-focus-title);
+}
+
+.note-field {
+    margin-block-end: var(--space);
+    line-height: var(--line-height-note);
+}
+
+.focus-title-input,
+.focus-title-field::after {
+    box-sizing: border-box;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    line-height: inherit;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.focus-title-input {
+    overflow: hidden;
+    color: var(--text);
+    font-weight: normal;
+}
+
+.focus-title-reader {
+    z-index: 1;
+    grid-area: 1 / 1;
+    min-block-size: 1lh;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    pointer-events: none;
+}
+
+.focus-title-field[data-writing="true"] > .focus-title-reader {
+    visibility: hidden;
+}
+
+.focus-title-field:not([data-writing="true"]) > .focus-title-input {
+    position: absolute;
+    inset: 0;
+    color: transparent;
+}
+
+.focus-title-field:not([data-writing="true"])::after {
+    display: none;
+}
+
+.focus-title-input::placeholder {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.note-field {
+    display: grid;
+}
+
+.note-field > .note-reader,
+.note-field > .note-editor {
+    position: relative;
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+}
+
+.note-field[data-writing="true"] > .note-reader {
+    visibility: hidden;
+}
+
+.note-field:not([data-writing="true"]) > .note-editor {
+    opacity: 0;
+}
+
+.note-reader,
+.note-editor {
+    min-block-size: calc(var(--line-height-note) * 1em);
+    overflow-wrap: anywhere;
+    color: var(--text);
+}
+
+.note-reader {
+    z-index: 1;
+}
+
+.note-placeholder {
+    color: var(--text-muted);
+}
+
+.note-editor .cm-editor {
+    background-color: transparent;
+    color: var(--text);
+    font-size: inherit;
+}
+
+.note-editor .cm-editor.cm-focused {
+    outline: none;
+}
+
+.note-editor .cm-scroller {
+    overflow: visible;
+    font-family: inherit;
+    line-height: inherit;
+}
+
+.note-editor .cm-content {
+    padding: 0;
+    caret-color: var(--accent);
+}
+
+.note-editor .cm-line {
+    padding: 0;
+}
+
+.note-editor .cm-placeholder {
+    color: var(--text-muted);
+}
+
+.note-editor .cm-cursor,
+.note-editor .cm-dropCursor {
+    border-inline-start: var(--caret-width) solid var(--accent);
+    border-inline-end: 0;
+}
+
+.note-editor .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground,
+.note-editor .cm-selectionBackground,
+.note-editor .cm-content ::selection {
+    background-color: var(--selection);
+}
+
+.note-editor .cm-md-marker {
+    color: var(--text-muted);
+    opacity: var(--marker-opacity);
+}
+
+.note-editor .cm-md-bullet {
+    color: var(--text-muted);
+}
+
+.note-editor .cm-md-table-line {
+    font-family: var(--font-code);
+    font-size: var(--text-size-code);
+}
+
+.formatted-note > :first-child {
+    margin-block-start: 0;
+}
+
+.formatted-note p,
+.formatted-note ul,
+.formatted-note ol,
+.formatted-note blockquote,
+.formatted-note table {
+    margin-block: 0 var(--space-small);
+}
+
+.formatted-note h1,
+.formatted-note h2,
+.formatted-note h3,
+.formatted-note h4,
+.formatted-note h5,
+.formatted-note h6,
+.note-heading {
+    font-size: var(--text-size);
+    font-weight: var(--font-weight-strong);
+}
+
+.formatted-note h1,
+.formatted-note h2,
+.formatted-note h3,
+.formatted-note h4,
+.formatted-note h5,
+.formatted-note h6 {
+    margin-block: var(--space) var(--space-small);
+}
+
+.formatted-note ul,
+.formatted-note ol {
+    padding-inline-start: calc(var(--space) * 1.75);
+}
+
+.formatted-note li > p {
+    margin-block: 0;
+}
+
+.formatted-note blockquote {
+    margin-inline: 0;
+    padding-inline-start: var(--space);
+    border-inline-start: var(--focus-width) solid var(--divider-strong);
+}
+
+.formatted-note blockquote,
+.note-quote,
+.note-address {
+    color: var(--text-muted);
+}
+
+.formatted-note a,
+.note-link,
+.link-text {
+    color: var(--accent-text);
+    text-decoration: underline;
+}
+
+.formatted-note strong,
+.note-strong {
+    font-weight: var(--font-weight-strong);
+}
+
+.formatted-note em,
+.note-emphasis {
+    font-style: italic;
+}
+
+.formatted-note s,
+.note-struck {
+    text-decoration: line-through;
+}
+
+.formatted-note code,
+.note-code {
+    border-radius: var(--space-small);
+    background: var(--selection);
+    font-family: var(--font-code);
+    font-size: var(--text-size-code);
+}
+
+.formatted-note code {
+    padding-inline: var(--space-small);
+}
+
+.formatted-note table {
+    border-collapse: collapse;
+}
+
+.formatted-note th,
+.formatted-note td {
+    padding-block: var(--space-small);
+    padding-inline: 0 var(--space);
+    border-block-end: var(--divider-width) solid var(--divider);
+    text-align: start;
+}
+
+.formatted-note th {
+    font-weight: var(--font-weight-strong);
+}
+
+.formatted-note hr {
+    border: 0;
+    border-block-start: var(--divider-width) solid var(--divider-strong);
+}
+
+.picture-placeholder,
+.note-editor .cm-md-picture {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.focus-top-bar {
+    order: -2;
+}
+
+.note-toolbar-place {
+    container: note-toolbar / inline-size;
+    anchor-name: --note-toolbar;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--column-width);
+    padding-block-end: env(safe-area-inset-bottom);
+    border-block-start: var(--divider-width) solid var(--divider);
+    background: var(--surface);
+}
+
+.screen:not([data-keyboard="on-screen"]) .note-toolbar-place {
+    order: -1;
+    padding-block-end: 0;
+    border-block: 0 var(--divider-width) solid var(--divider);
+}
+
+@media (pointer: coarse) {
+    .screen[data-keyboard="none"] .note-toolbar-place {
+        display: none;
+    }
+}
+
+.note-toolbar {
+    display: flex;
+    flex-direction: column;
+    padding-inline: var(--space-small);
+}
+
+.note-toolbar-row {
+    display: flex;
+    align-items: center;
+}
+
+.note-toolbar .second-row {
+    justify-content: space-between;
+    border-block-start: var(--divider-width) solid var(--divider);
+}
+
+.note-toolbar[data-second-row="closed"] .second-row {
+    display: none;
+}
+
+.note-toolbar .tool {
+    flex: none;
+    box-sizing: border-box;
+    min-inline-size: var(--touch-target-compact);
+    block-size: var(--bar-height);
+    padding-inline: var(--space-small);
+}
+
+.note-toolbar .tool[aria-pressed="true"],
+.note-toolbar .expand-tool[aria-expanded="true"] {
+    background: var(--selection);
+    color: var(--accent-text);
+}
+
+.note-toolbar .tool[aria-disabled="true"] {
+    opacity: 0.4;
+}
+
+.note-toolbar .tool:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--focus-width));
+}
+
+.note-toolbar .mark {
+    inline-size: var(--mark-size);
+    block-size: var(--mark-size);
+    fill: currentColor;
+}
+
+.expand-divider {
+    flex: none;
+    align-self: center;
+    inline-size: var(--divider-width);
+    block-size: calc(var(--bar-height) - 2 * var(--space-small));
+    margin-inline: var(--space-small);
+    background: var(--divider);
+}
+
+.row-gap {
+    flex: 1 1 0;
+}
+
+@container note-toolbar (min-width: 37rem) {
+    .note-toolbar {
+        flex-direction: row;
+    }
+
+    .note-toolbar-row,
+    .note-toolbar[data-second-row] .second-row {
+        display: contents;
+    }
+
+    .note-toolbar .expand-tool,
+    .note-toolbar .expand-divider {
+        display: none;
+    }
+
+    .note-toolbar [data-command="Undo"] { order: 1; }
+    .note-toolbar [data-command="Redo"] { order: 2; }
+    .note-toolbar [data-command="Bold"] { order: 3; }
+    .note-toolbar [data-command="Italic"] { order: 4; }
+    .note-toolbar [data-command="Strikethrough"] { order: 5; }
+    .note-toolbar [data-command="Code"] { order: 6; }
+    .note-toolbar [data-command="Heading"] { order: 7; }
+    .note-toolbar [data-command="BulletList"] { order: 8; }
+    .note-toolbar [data-command="NumberedList"] { order: 9; }
+    .note-toolbar [data-command="Quote"] { order: 10; }
+    .note-toolbar [data-command="Outdent"] { order: 11; }
+    .note-toolbar [data-command="Indent"] { order: 12; }
+    .note-toolbar [data-command="Table"] { order: 13; }
+    .note-toolbar [data-command="WebLink"] { order: 14; }
+    .note-toolbar [data-command="Divider"] { order: 15; }
+    .note-toolbar .row-gap { order: 16; }
+    .note-toolbar .first-row > :last-child { order: 17; }
+}
+
+.branch {
+    flex: none;
+    overflow: visible;
+    border-block-start: var(--divider-width) solid var(--divider);
+    --indent: var(--indent-step);
+    --indent-of-odd-level: var(--indent-step);
+    --indent-of-even-level: var(--indent-step);
+}
+
+@media (min-width: 48rem) {
+    .focus-page {
+        display: flex;
+        flex-direction: column;
+        background: var(--surface);
+    }
+
+    .focus-content,
+    .focus-page > .branch {
+        box-sizing: border-box;
+        inline-size: 100%;
+        max-inline-size: var(--column-width);
+        margin-inline: auto;
+        border-inline: var(--divider-width) solid var(--divider-strong);
+        background: var(--surface-content);
+    }
+
+    .focus-page > .branch {
+        flex-grow: 1;
+    }
+
+    .note-toolbar-place {
+        margin-inline: auto;
+    }
+
+    .note-toolbar {
+        border-inline: var(--divider-width) solid var(--divider-strong);
+    }
+
+    .screen:not([data-keyboard="on-screen"]:has(.note-toolbar)):has(.focus-page) .capture-button {
+        inset-inline-end: calc((100% - var(--column-width)) / 2 + var(--space));
+    }
+}
+
+.sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--layer-sheet);
+    background: var(--scrim);
+}
+
+.paste-sheet {
+    position: fixed;
+    z-index: var(--layer-sheet);
+    inset-inline: 0;
+    inset-block-end: 0;
+    max-inline-size: var(--reading-width);
+    margin-inline: auto;
+    padding: var(--space);
+    padding-block-end: calc(var(--space) + env(safe-area-inset-bottom));
+    border-block-start: var(--divider-width) solid var(--divider-strong);
+    border-start-start-radius: var(--radius);
+    border-start-end-radius: var(--radius);
+    background: var(--surface);
+}
+
+.sheet-title {
+    margin: 0;
+    font-size: var(--text-size);
+    font-weight: var(--font-weight-strong);
+}
+
+.sheet-text {
+    margin-block: var(--space-small) var(--space);
+    color: var(--text-muted);
+    font-size: var(--text-size-small);
+}
+
+.sheet-button {
+    display: block;
+    inline-size: 100%;
+    min-block-size: var(--touch-target);
+    margin-block-start: var(--space-small);
+    border: var(--divider-width) solid var(--divider-strong);
+    border-radius: var(--radius);
+    background: var(--surface-content);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.sheet-button.default-answer {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.capture-button {
+    position: fixed;
+    z-index: var(--layer-menu);
+    inset-inline-end: var(--space);
+    inset-block-end: calc(var(--bar-height) + env(safe-area-inset-bottom) + var(--space));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--capture-button-size);
+    block-size: var(--capture-button-size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: var(--floating-shadow);
+    cursor: pointer;
+}
+
+.screen[data-keyboard="on-screen"]:has(.note-toolbar) .capture-button {
+    position-anchor: --note-toolbar;
+    inset-inline-end: calc(anchor(end, 0) + var(--space));
+    inset-block-end: calc(anchor(start, calc(var(--bar-height) + env(safe-area-inset-bottom))) + var(--space));
+}
+
+@supports not (anchor-name: --note-toolbar) {
+    .screen[data-keyboard="on-screen"]:has(.note-toolbar[data-second-row="open"]) .capture-button {
+        inset-block-end: calc(2 * var(--bar-height) + var(--divider-width) + env(safe-area-inset-bottom) + var(--space));
+    }
+}
+
+.capture-sheet {
+    position: fixed;
+    z-index: var(--layer-sheet);
+    inset-inline: 0;
+    inset-block-end: calc(var(--bar-height) + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    max-inline-size: var(--reading-width);
+    max-block-size: var(--sheet-max-height);
+    margin-inline: auto;
+    border-block-start: var(--divider-width) solid var(--divider-strong);
+    border-start-start-radius: var(--radius);
+    border-start-end-radius: var(--radius);
+    background: var(--surface-content);
+}
+
+.capture-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space);
+    padding-inline: var(--space) var(--space-small);
+    border-block-end: var(--divider-width) solid var(--divider);
+    color: var(--text-muted);
+    font-size: var(--text-size-small);
+}
+
+.capture-target {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.capture-close {
+    flex: none;
+    min-block-size: var(--touch-target);
+    padding-inline: var(--space);
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--accent-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.capture-lines {
+    flex: 1 1 auto;
+}
+
+.captured {
+    cursor: default;
+}
+
+
+.capture-toolbar {
+    position: fixed;
+    z-index: var(--layer-sheet);
+    inset-inline: 0;
+    inset-block-end: 0;
+}
+
+.message-area {
+    position: fixed;
+    z-index: var(--layer-sheet);
+    inset-inline: 0;
+    inset-block-start: calc(var(--touch-target) + var(--space));
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.message {
+    margin: 0;
+    padding: var(--space-small) var(--space);
+    border-radius: var(--radius);
+    background: var(--text);
+    color: var(--surface);
+    font-size: var(--text-size-small);
+    animation: message-fades var(--message-time) step-end forwards;
+}
+
+@keyframes message-fades {
+    to {
+        visibility: hidden;
+    }
+}
+</template>
+<template id="proposed-css">
+.sheet-header{display:flex;align-items:center;justify-content:space-between;gap:var(--space);margin-block-end:var(--space-small)}
+.sheet-header>.sheet-title{overflow-wrap:anywhere}
+.sheet-close{flex:none;display:flex;align-items:center;justify-content:center;inline-size:var(--touch-target);block-size:var(--touch-target);padding:0;border:0;border-radius:var(--radius);background:transparent;color:var(--accent-text);cursor:pointer}
+.sheet-options{margin:0 0 var(--space);padding:0;border:0}
+.sheet-options>legend{padding:0;color:var(--text-muted);font-size:var(--text-size-small)}
+.sheet-option{display:flex;align-items:center;gap:var(--space);min-block-size:var(--touch-target);border-block-end:var(--divider-width) solid var(--divider)}
+.sheet-option>input{flex:none;inline-size:var(--mark-size);block-size:var(--mark-size);margin:0 var(--space-small);accent-color:var(--accent)}
+.sheet-option small{display:block;color:var(--text-muted);font-size:var(--text-size-small)}
+.sheet-notice{margin:0 0 var(--space);padding:var(--space);border-radius:var(--radius);background:var(--selection);font-size:var(--text-size-small);line-height:var(--line-height-note)}
+.sheet-line{margin:0 0 var(--space);font-size:var(--text-size-small)}
+.sheet-link{padding:0;border:0;background:transparent;color:var(--accent-text);font:inherit;text-decoration:underline;cursor:pointer}
+.sheet-button[aria-disabled="true"]{opacity:.4}
+.file-name{margin:0;font-weight:var(--font-weight-strong);overflow-wrap:anywhere}
+.message{overflow-wrap:anywhere}
+.progress-band{display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--space-small) var(--space);padding:var(--space-small) var(--space);border-block-end:var(--divider-width) solid var(--divider);background:var(--selection);font-size:var(--text-size-small)}
+.progress-band>progress{inline-size:100%;accent-color:var(--accent)}
+.progress-band>.sheet-close{grid-area:1/2/3/3;inline-size:auto;padding-inline:var(--space);font:inherit}
+</template>
+<template id="mark-css">
+*{animation:none!important}
+[data-proposed]{outline:2px dashed #b0389a!important;outline-offset:-2px}
+[data-proposed]::before{content:"proposed";position:absolute;inset-block-end:100%;inset-inline-start:8px;padding:1px 6px;background:#b0389a;color:#fff;font:600 10px/1.5 system-ui,sans-serif;border-radius:4px 4px 0 0;text-decoration:none}
+.menu-entry[data-proposed],.message[data-proposed],.progress-band[data-proposed]{position:relative}
+.progress-band[data-proposed]{z-index:1}
+.menu-entry[data-proposed]::before{inset-block:12px auto;inset-inline:auto 100%;border-radius:4px 0 0 4px}
+.message[data-proposed]::before,.progress-band[data-proposed]::before{inset-block:100% auto;border-radius:0 0 4px 4px}
+</template>
+<script>
+const part=id=>document.getElementById(id);
+const text=id=>part(id).content.textContent;
+const icon=path=>`<svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"></path></svg>`;
+const close=`<button type="button" class="sheet-close" aria-label="Close">${icon("M6 6l12 12M18 6L6 18")}</button>`;
+const sheet=(title,body)=>`<div class="sheet-backdrop"></div><div class="paste-sheet" role="dialog" aria-modal="true" aria-label="${title}" data-proposed><div class="sheet-header"><h2 class="sheet-title">${title}</h2>${close}</div>${body}</div>`;
+const option=(kind,name,on,label,small="")=>`<label class="sheet-option"><input type="${kind}" name="${name}"${on?" checked":""}><span>${label}${small?`<small>${small}</small>`:""}</span></label>`;
+const options=(legend,...rows)=>`<fieldset class="sheet-options"><legend>${legend}</legend>${rows.join("")}</fieldset>`;
+const button=(label,kind="")=>`<button type="button" class="sheet-button${kind==="main"||kind==="off"?" default-answer":""}"${kind==="off"?' aria-disabled="true"':""}>${label}</button>`;
+const message=words=>`<p class="message" dir="auto" data-proposed>${words}</p>`;
+
+const formats=last=>options("Format",
+  option("radio","format",last!=="opml","One Markdown document",last==="markdown"?"as last time":"Each thought is a heading, its note the text under it"),
+  option("radio","format",last==="opml","OPML","For other outliners"));
+const fullWarning=`<p class="sheet-notice"><b>This copy is not encrypted.</b> Anyone who gets the file can read every thought in it. Keep it somewhere only you can reach, and delete it when you no longer need it. History, archived thoughts and devices are not included.</p>`;
+const exportTitle="Export ‘The product’ · 17 thoughts";
+const firstExport=ticked=>sheet(exportTitle,formats()+fullWarning+option("checkbox","read",ticked,"I understand that anyone with the file can read it")+button("Export unencrypted",ticked?"main":"off"));
+const laterExport=sheet(exportTitle,formats("markdown")+`<p class="sheet-line">🔓 Not encrypted: anyone with the file can read it · <button type="button" class="sheet-link">What this means</button></p>`+button("Export unencrypted","main"));
+const exported=message("Exported 17 thoughts as The-product-UNENCRYPTED.md");
+
+const importTitle="Import into ‘My thoughts’";
+const file=(name,words)=>`<p class="file-name">${name}</p><p class="sheet-text">${words}</p>`;
+const another=button("Choose another file…");
+const first="They come in as copies, first inside ‘My thoughts’.";
+const last="They come in as copies, at the end of ‘My thoughts’, which stays collapsed.";
+const counts=place=>file("The-product-UNENCRYPTED.md","17 thoughts, 2 of them with a note. "+place)+`<p class="sheet-notice"><b>The product</b><br>Hierarchical thought organizer · Zotero connection · Zettelkasten connection Obsidian · Export/Import · and 6 more</p>`+button("Import 17 thoughts","main")+another;
+const check=sheet(importTitle,counts(first)),checkFolded=sheet(importTitle,counts(last));
+const headings=sheet(importTitle,file("product-notes.md","This file has 6 headings. "+first.replace("They come in as copies, first","What it holds comes in as a copy, first"))+options("Headings",option("radio","headings",true,"Turn headings into thoughts","6 thoughts, the text under each as its note"),option("radio","headings",false,"Keep as one note","1 thought named ‘product-notes’, the headings as bold lines"))+button("Import 6 thoughts","main")+another);
+const split=sheet(importTitle,file("archive.opml","4 thoughts, 1 of them with a note. "+first)+`<p class="sheet-notice"><b>Two texts are too long for one thought.</b> They are divided; nothing is lost.<br>‘Meeting notes 2025’: the note is longer than 50,000 characters, 2 thoughts<br>‘Everything I still want to ask about…’: the title is longer than 1,000 characters, 2 thoughts<br>A thought “Import report” keeps this list.</p>`+button("Import 6 thoughts","main")+another);
+const leftOut=sheet(importTitle,file("The-product.opml","17 thoughts, 2 of them with a note. "+first)+
+  `<p class="sheet-notice"><b>Left out:</b> details ThoughtTree has no place for: created (17 thoughts), color (4 thoughts). The list is kept in a thought “Import report” at the end of the imported branch.</p>`+button("Import 17 thoughts","main")+another);
+const failed=(name,words)=>sheet(importTitle,file(name,words)+`<p class="sheet-line">Nothing was added. Your thoughts are as they were.</p>`+button("Choose another file…","main"));
+const band=`<div class="progress-band" role="status" data-proposed><span>Importing… 640 of 1,240 thoughts</span><button type="button" class="sheet-close">Cancel</button><progress max="1240" value="640"></progress></div>`;
+const imported="Imported 17 thoughts into ‘My thoughts’";
+
+const menuEntries=`<button type="button" class="menu-entry" role="menuitem" data-proposed>${icon("M12 15V4M8 8l4-4 4 4M5 13v6h14v-6")}<span>Export…</span></button><button type="button" class="menu-entry" role="menuitem" data-proposed>${icon("M12 4v11M8 11l4 4 4-4M5 13v6h14v-6")}<span>Import into this thought…</span></button>`;
+
+const sections=[
+ ["Export",[
+  ["export-menu","","light",doc=>doc.querySelector(".item-menu").insertAdjacentHTML("beforeend",menuEntries),"<b>1 · Item menu.</b> Two entries join Focus, in the order of D-167. The inbox's row has them too. Import opens the device's file picker at once; closing the picker changes nothing.","menu"],
+  ["export-first","","light",{sheet:firstExport(false)},"<b>2 · The first readable export on this device.</b> The full warning; the button works once the box is ticked. Until the app keeps data on the device (slice 2), “first” starts again with each reload, as the tree does.","product"],
+  ["export-first-dark","","dark",{sheet:firstExport(true)},"<b>2, dark, box ticked.</b>","product"],
+  ["export-later","","light",{sheet:laterExport},"<b>3 · Every later export.</b> One line; the button is the confirmation. “What this means” opens the text of frame 2. The format of this thought's last export is preselected.","product"],
+  ["export-later-dark","","dark",{sheet:laterExport},"<b>3, dark.</b>","product"],
+  ["export-done","","light",{message:exported},"<b>4 · After the export.</b> The message names the file and goes away like the app's other messages. No Undo (ADR-078). A browser does not tell the app whether a download was kept, so the message says what was handed over.","product"],
+  ["export-done-dark","","dark",{message:exported},"<b>4, dark.</b>","product"]]],
+ ["Import",[
+  ["import-check","","light",{sheet:check},"<b>5 · After choosing a file, before anything is added.</b> The file, the counts, the place, and the first thoughts in it. ‘My thoughts’ is expanded, so the copy goes first inside it, as ＋ Add here does (D-95). The same line shows for a thought with nothing inside.","target"],
+  ["import-check-dark","","dark",{sheet:check},"<b>5, dark.</b>","target"],
+  ["import-check-collapsed","","light",{sheet:checkFolded},"<b>6 · The same, ‘My thoughts’ collapsed.</b> The copy goes last inside it, as a drop into it does (D-89).","folded"],
+  ["import-left-out","","light",{sheet:leftOut},"<b>7 · A file that holds more than ThoughtTree takes.</b> The sheet names what stays out before the import (result: frame 13).","target"],
+  ["import-headings","","light",{sheet:headings},"<b>8 · Headings in a Markdown file from another app.</b> The sheet asks; “Turn headings into thoughts” is preselected, and the button counts what the choice gives. List lines stay in the notes. A file ThoughtTree wrote is not asked about, and its deep lists come back as thoughts.","target"],
+  ["import-split","","light",{sheet:split},"<b>9 · A title or note over the limit</b> (1,000 and 50,000 characters, ADR-087). Everything comes in; the sheet says before the import which texts are divided and why (result: frame 14).","target"],
+  ["import-progress","","light",{band},"<b>10 · While a large file comes in</b> (D-180). Nothing is added until all thoughts are in; Cancel leaves everything as it was. A small file shows no band.","target"]]],
+ ["After the import",[
+  ["import-done","","light",{message:message(imported)},"<b>11 · Into an expanded thought.</b> The copy stands first inside ‘My thoughts’, before ‘Ideas for later’. The selection stays where it was. The message goes away like the app's others; Undo comes with the queue item “Undo”.","after"],
+  ["import-done-dark","","dark",{message:message(imported)},"<b>11, dark.</b>","after"],
+  ["import-done-collapsed","","light",{message:message(imported)},"<b>12 · Into a collapsed thought.</b> It stays collapsed; the message says where the thoughts went.","afterFolded"],
+  ["import-done-collapsed-later","","light",{},"<b>12, once the message is gone.</b> The count went from +1 to +2.","afterFolded"],
+  ["import-done-report","","light",{message:message(imported+", with an import report"),scroll:true},"<b>13 · Something was left out.</b> The report is an ordinary thought at the end of the imported branch. It is there only when something was left out or divided.","report"],
+  ["import-split-done","","light",{message:message("Imported 6 thoughts into ‘My thoughts’, with an import report"),mark:["Meeting notes 2025 (2)","after that the boxes","Import report"]},"<b>14 · Texts that were divided.</b> The rest stands first inside the thought it belongs to. A long note goes on in ‘Meeting notes 2025 (2)’, then (3); the rest of a long title is itself the next title.","split"],
+  ["import-report-focus","","light",{markNote:true},"<b>15a · The report in Focus, something left out.</b> The file, each kind of detail, and how many thoughts had it.","reportFocus"],
+  ["import-report-divided","","light",{markNote:true},"<b>15b · The report, texts divided.</b> The thought, the limit, and into how many thoughts it was divided.","dividedFocus"],
+  ["import-report-both","","light",{markNote:true},"<b>15c · The report, both kinds.</b> Left out first, then divided.","bothFocus"]]],
+ ["When it does not work",[
+  ["error-unreadable","","light",{sheet:failed("scan.pdf","This is neither a Markdown nor an OPML file.")},"<b>16 · Not a readable file.</b>","target"],
+  ["error-damaged","","light",{sheet:failed("The-product.opml","This OPML file is damaged or incomplete: it can be read only up to line 212.")},"<b>17 · Damaged file.</b> Nothing of it is taken.","target"],
+  ["error-empty","","light",{sheet:failed("empty.md","This file has no thoughts in it.")},"<b>18 · Empty file.</b>","target"]]],
+ ["Tablet",[
+  ["tablet-export","","light",{sheet:firstExport(false)},"<b>19 · Tablet.</b> The same sheet, as wide as the app's sheets are (reading width).","tablet"]]]];
+
+const page=(look,screen,change)=>{
+ const doc=document.implementation.createHTMLDocument("");
+ doc.body.innerHTML=`<div id="app">${part("screen-"+screen).innerHTML}</div>`;
+ if(typeof change==="function")change(doc);
+ else{
+  if(change.sheet)doc.querySelector(".screen").insertAdjacentHTML("beforeend",change.sheet);
+  if(change.message)doc.querySelector(".message-area").innerHTML=change.message;
+  if(change.band)doc.querySelector(".top-bar").insertAdjacentHTML("afterend",change.band);
+  const nodes=[...doc.querySelectorAll(".node")];
+  for(const words of change.scroll?["Import report"]:change.mark??[]){const node=nodes.find(one=>one.querySelector(".node-title").textContent.startsWith(words)||one.textContent.includes("🧾 "+words));node.setAttribute("data-proposed","");node.style.position="relative";}
+  if(change.markNote)doc.querySelector(".note-reader").setAttribute("data-proposed","");
+ }
+ const css=text("app-css").replaceAll("@media (prefers-color-scheme: dark)",look==="dark"?"@media all":"@media not all");
+ return `<!doctype html><html lang="en" style="color-scheme:${look}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><style>${text("proposed-css")}</style><style class="marks">${text("mark-css")}</style></head><body>${doc.body.innerHTML}</body></html>`;
+};
+for(const [heading,frames] of sections){
+ const row=document.createElement("div");row.className="frames";
+ for(const [id,,look,change,caption,screen] of frames){
+  const figure=document.createElement("figure");figure.id=id;if(screen==="tablet")figure.className="tablet";
+  const frame=document.createElement("iframe");frame.title=id;frame.style.colorScheme=look;frame.srcdoc=page(look,screen,change);
+  if(change.scroll)frame.addEventListener("load",()=>{const outline=frame.contentDocument.querySelector(".outline");const report=outline.querySelector("[data-proposed]");outline.scrollTop+=report.getBoundingClientRect().top-430;});
+  const words=document.createElement("figcaption");words.innerHTML=caption;
+  figure.append(frame,words);row.append(figure);
+ }
+ const title=document.createElement("h2");title.textContent=heading;
+ part("sections").append(title,row);
+}
+part("unmarked").addEventListener("change",event=>{
+ for(const frame of document.querySelectorAll("iframe"))frame.contentDocument.querySelector("style.marks").disabled=event.target.checked;
+});
+</script>
+</body>
+</html>

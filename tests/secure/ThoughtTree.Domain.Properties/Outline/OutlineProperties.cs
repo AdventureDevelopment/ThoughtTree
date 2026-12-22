@@ -1,4 +1,5 @@
 using CsCheck;
+using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Model;
 using ThoughtTree.Domain.Outline;
 using ThoughtTree.Domain.Properties.Generators;
@@ -33,6 +34,7 @@ public sealed class OutlineProperties
         samples.Count(sample => RestoresAnArchivedItem(sample.History)).ShouldBeGreaterThan(samples.Count / 4);
         samples.Count(sample => ArchivesTheTree(sample.History)).ShouldBeGreaterThan(samples.Count / 10);
         samples.Count(sample => MarksAnInbox(sample.History)).ShouldBeGreaterThan(samples.Count / 10);
+        samples.Count(sample => ExportsAnItem(sample.History)).ShouldBeGreaterThan(samples.Count / 10);
         foreach (var kind in Enum.GetValues<AnomalyKind>())
         {
             samples.Count(sample => sample.Reports.Any(report => report.Kind == kind)).ShouldBeGreaterThan(samples.Count / 10, kind.ToString());
@@ -192,4 +194,6 @@ public sealed class OutlineProperties
         history.OfType<TreeLifecycleChanged>().Any(changed => changed.Lifecycle == Lifecycle.Archived);
 
     private static bool MarksAnInbox(TreeEvent[] history) => history.OfType<TreeInboxSet>().Any();
+
+    private static bool ExportsAnItem(TreeEvent[] history) => history.OfType<ItemExported>().Any();
 }

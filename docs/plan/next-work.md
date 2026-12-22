@@ -22,7 +22,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 ## Main queue
 
 - **Readable export and import** · `task` (owner, 2026-12-12; card C of the feature-list review; decision 3, D-179,
-  D-180, ADR-072): before the owner's own tree goes in, so it survives format changes; before search; round-trip tests for each format (owner, 2026-12-22). The export event of ADR-078 (`tree.exported` / `item.exported` with `seen`) is built with the first export, as ADR-078 requires; the owner approves teaching it to the reference model (`tests/secure/ThoughtTree.Domain.Model` and its `RULES.md`) for this (owner, 2026-12-22). A first step may export and import as a copy only, from the item menu (D-167, ADR-080), with the formats without ids (one Markdown document, OPML); the export sheet and warning (D-180) need a fresh sketch (ADR-064); open for the owner before the design note: whether 'Update from these files' (ADR-078) may come later with the formats that carry ids, whether a whole-tree export before More › Trees changes D-179, and the zip library's licence (ADR-050) (lookup, 2026-12-22). Before the storage chain, because it brings the owner's product tree in and bridges format changes and devices (owner, 2026-12-22); as a device bridge, import as a copy makes a new copy each time, the real bridge is 'Update from these files' (ADR-078) later.
+  D-180, D-204, ADR-072): before the owner's own tree goes in, so it survives format changes; before search. The export of one thought with its branch, the readers for ThoughtTree's own files and the round-trip properties are built (`docs/design/2026-12-22-readable-export.md`); left is the import as a copy into a thought, on its own branch (`docs/design/2026-12-22-readable-import.md`; accepted sketch `docs/ux/sketches/export-import-first-step.html`; owner, 2026-12-22). Before it starts: three more error frames drawn for the owner (a file over a limit, of a newer version, in an encoding ThoughtTree cannot read). Before its pull request is opened: the finished import measured on a phone, then the owner sets the limits for file size, number of thoughts and depth, kept in one place, and the export respects the same limits from then on (owner, 2026-12-22). Its preview steps warn that a phone may drop the page while the file picker is open, which loses the tree until "Slice 2: keep the tree on the device (local store)". What is left for later: "Readable export and import: the formats with ids" and "Export and import a whole tree". Before the storage chain, because it brings the owner's product tree in and bridges format changes and devices (owner, 2026-12-22); as a device bridge, import as a copy makes a new copy each time, the real bridge is 'Update from these files' (ADR-078) later.
 - **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
   of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.
@@ -37,7 +37,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   the heading that jumps to any level (D-77) and the focused thought's ⋯ at the end of the 🕘 ↗ ↙ line, which opens its
   item menu (D-166; L6 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E).
 - **Undo** · `task` (card D of the feature-list review, F4; ADR-059, ADR-067; D-200): quick undo, the ↩ slot and
-  Ctrl+Z, before slice 2. With it, the message after a drop gets Undo (D-89; `docs/design/2026-12-13-dragging.md`).
+  Ctrl+Z, before slice 2. With it, the message after a drop gets Undo (D-89; `docs/design/2026-12-13-dragging.md`), and so does the message after an import (D-204; owner, 2026-12-22).
 - **Focus returns where the user was** · `task` (found writing the full-width spec, now D-198, 2026-12-06; found with
   "Build capture: 📥 and the inbox", 2026-12-08; D-54, D-131; feature-list review, F12): after Done, a tap on the line
   just written selects it, but the focus check of the specs fails; closing the capture sheet reopens the edited line,
@@ -117,6 +117,12 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   (owner, 2026-12-13; card G and L9 of `docs/reviews/2026-12-12-ux-concept-trace.md`; D-181, ADR-085): once slice 2 stores data, the coordinator asks the owner
   whether the test environment gets the prompt of D-181 before testers or the owner's own tree use it; per-PR previews
   get none (decision 7).
+- **Readable export and import: the formats with ids** · `waiting: "Readable export and import"` (owner, 2026-12-22;
+  ADR-078, ADR-080, D-180, D-194; `docs/zettelkasten-claim.md`): the Obsidian form (folders, or flat files with `up`) and
+  JSON, "Update from these files", and a branch as a zip of files. Before a zip library is chosen, its licence is checked
+  against ADR-050; one outside the approved list goes to the owner as a card.
+- **Export and import a whole tree** · `waiting: "Several trees"` (owner, 2026-12-22; D-179, D-180, D-182, ADR-019,
+  ADR-078): "Export…" in More › Trees and "＋ Import a tree…", with the event `tree.exported`.
 - **Import from MLO** · `waiting: "Readable export and import"` (owner, 2026-12-22; comparison with MLO Web's announcement of 2026-12-19): people coming from MLO bring their outline; check which export formats current MLO offers (the MLO user's guide of 2018, Windows desktop, names MLO XML, tab-delimited text, Excel XML and MindManager XML, no OPML); the route follows from that (ADR-078, ADR-080) (owner, 2026-12-22).
 - **Trace the UX concept at the checkpoint** · `task` (owner, 2026-12-12; card D of
   `docs/reviews/2026-12-12-ux-concept-trace.md`): a full trace of `docs/ux-concept.md` to code, queue and later, as that

@@ -1054,7 +1054,8 @@ button {
     background: var(--scrim);
 }
 
-.paste-sheet {
+.paste-sheet,
+.file-sheet {
     position: fixed;
     z-index: var(--layer-sheet);
     inset-inline: 0;
@@ -1098,6 +1099,116 @@ button {
     border-color: var(--accent);
     background: var(--accent);
     color: var(--on-accent);
+}
+
+.sheet-button[aria-disabled="true"] {
+    opacity: var(--disabled-opacity);
+}
+
+.file-sheet {
+    box-sizing: border-box;
+    max-block-size: 100dvh;
+    overflow-y: auto;
+}
+
+.file-sheet:focus {
+    outline: none;
+}
+
+.sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space);
+    margin-block-end: var(--space-small);
+}
+
+.sheet-header > .sheet-title {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.sheet-close {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--touch-target);
+    block-size: var(--touch-target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--accent-text);
+    cursor: pointer;
+}
+
+.sheet-options {
+    min-inline-size: 0;
+    margin: 0 0 var(--space);
+    padding: 0;
+    border: 0;
+}
+
+.sheet-options > legend {
+    padding: 0;
+    color: var(--text-muted);
+    font-size: var(--text-size-small);
+}
+
+.sheet-option {
+    display: flex;
+    align-items: center;
+    gap: var(--space);
+    min-block-size: var(--touch-target);
+    border-block-end: var(--divider-width) solid var(--divider);
+    cursor: pointer;
+}
+
+.sheet-option > input {
+    flex: none;
+    inline-size: var(--mark-size);
+    block-size: var(--mark-size);
+    margin: 0 var(--space-small);
+    accent-color: var(--accent);
+}
+
+.sheet-option small {
+    display: block;
+    color: var(--text-muted);
+    font-size: var(--text-size-small);
+}
+
+.sheet-notice {
+    margin: 0 0 var(--space);
+    padding: var(--space);
+    border-radius: var(--radius);
+    background: var(--selection);
+    font-size: var(--text-size-small);
+    line-height: var(--line-height-note);
+}
+
+.sheet-line {
+    margin: 0 0 var(--space);
+    font-size: var(--text-size-small);
+}
+
+.sheet-link {
+    min-block-size: var(--touch-target-compact);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent-text);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.sheet-close:focus-visible,
+.sheet-link:focus-visible,
+.sheet-option > input:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: var(--focus-width);
 }
 
 .capture-button {
@@ -1204,6 +1315,7 @@ button {
 
 .message {
     margin: 0;
+    overflow-wrap: anywhere;
     padding: var(--space-small) var(--space);
     border-radius: var(--radius);
     background: var(--text);

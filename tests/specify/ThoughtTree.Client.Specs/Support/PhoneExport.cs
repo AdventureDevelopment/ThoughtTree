@@ -1,0 +1,86 @@
+using Microsoft.Playwright;
+using ThoughtTree.Client.Export;
+using ThoughtTree.Client.Outline;
+
+namespace ThoughtTree.Client.Specs.Support;
+
+public sealed class PhoneExport
+{
+    private readonly Phone phone;
+    private readonly PageCore core;
+    private IDownload? download;
+
+    public PhoneExport(Phone phone)
+    {
+        this.phone = phone;
+        this.core = phone.Core;
+    }
+
+    public async Task OpenExportOfAsync(string title)
+    {
+        await this.phone.SelectAsync(title);
+        await this.phone.Focus.TapItemMenuAsync();
+        await this.phone.Focus.ChooseInItemMenuAsync(OutlineTexts.Export);
+        await this.ShouldShowTheSheetWithTheKeyboardAsync();
+    }
+
+    public async Task ChooseOpmlAsync() => await this.core.TapThenWaitForNextFrameAsync(this.Sheet().GetByRole(AriaRole.Radio).Last);
+
+    public async Task TickTheWarningAsync() => await this.core.TapThenWaitForNextFrameAsync(this.Sheet().GetByRole(AriaRole.Checkbox));
+
+    public async Task AskWhatThisMeansAsync() => await this.core.TapThenWaitForNextFrameAsync(this.Button(ExportTexts.WhatThisMeans));
+
+    public async Task TapExportAsync() => await this.core.TapThenWaitForNextFrameAsync(this.Button(ExportTexts.ExportUnencrypted));
+
+    public async Task TapCloseAsync() => await this.core.TapThenWaitForNextFrameAsync(this.Button(ExportTexts.Close));
+
+    public async Task ExportAsync() => await this.SaveWhileAsync(this.TapExportAsync);
+
+    public async Task SaveWhileAsync(Func<Task> action) => this.download = await this.core.Page.RunAndWaitForDownloadAsync(action);
+
+    public async Task ExportForTheFirstTimeAsync(string title)
+    {
+        await this.OpenExportOfAsync(title);
+        await this.TickTheWarningAsync();
+        await this.ExportAsync();
+    }
+
+    public async Task ShouldHaveSavedAsync(string name, string text)
+    {
+        var saved = this.download.ShouldNotBeNull("No file was downloaded.");
+        saved.SuggestedFilename.ShouldBe(name);
+        (await File.ReadAllTextAsync(await saved.PathAsync())).ShouldBe(text);
+    }
+
+    public async Task ShouldShowTheSheetWithTheKeyboardAsync() => await Assertions.Expect(this.Sheet()).ToBeFocusedAsync();
+
+    public async Task ShouldNameTheItemAndItsCountAsync(string title, int items) =>
+        await Assertions.Expect(this.Sheet()).ToHaveAccessibleNameAsync(Texts.OfExport(this.core.Language, ExportTexts.TitleKeyOf(new(items)), title, items));
+
+    public async Task ShouldAskForATickAsync()
+    {
+        await Assertions.Expect(this.Sheet().GetByRole(AriaRole.Checkbox)).Not.ToBeCheckedAsync();
+        await Assertions.Expect(this.Button(ExportTexts.ExportUnencrypted)).ToBeDisabledAsync();
+    }
+
+    public async Task ShouldShowTheBriefWarningAsync()
+    {
+        await Assertions.Expect(this.Button(ExportTexts.WhatThisMeans)).ToBeVisibleAsync();
+        await Assertions.Expect(this.FullWarning()).ToHaveCountAsync(0);
+        await Assertions.Expect(this.Sheet().GetByRole(AriaRole.Checkbox)).ToHaveCountAsync(0);
+    }
+
+    public async Task ShouldShowTheFullWarningAsync() => await Assertions.Expect(this.FullWarning()).ToBeVisibleAsync();
+
+    public async Task ShouldShowNoSheetAsync() => await Assertions.Expect(this.Sheet()).ToHaveCountAsync(0);
+
+    public async Task ShouldAnnounceTheFileAsync(string name, int items) =>
+        await this.phone.Messages.ShouldAnnounceAsync(Texts.OfExport(this.core.Language, ExportTexts.ExportedKeyOf(new(items)), items, name));
+
+    private ILocator Sheet() => this.core.Page.GetByTestId(TestIds.ExportSheet);
+
+    private ILocator FullWarning() => this.Sheet().GetByText(Texts.OfExport(this.core.Language, ExportTexts.FullWarning));
+
+    private ILocator Button(string textKey) =>
+        this.Sheet().GetByRole(AriaRole.Button, new() { Name = Texts.OfExport(this.core.Language, textKey), Exact = true });
+}

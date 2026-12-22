@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ExportOne" xml:space="preserve"><value>Export ‘{0}’ · {1} thought</value></data>
+  <data name="ExportMany" xml:space="preserve"><value>Export ‘{0}’ · {1} thoughts</value></data>
+  <data name="Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Markdown" xml:space="preserve"><value>One Markdown document</value></data>
+  <data name="MarkdownDetail" xml:space="preserve"><value>Each thought is a heading, its note the text under it</value></data>
+  <data name="Opml" xml:space="preserve"><value>OPML</value></data>
+  <data name="OpmlDetail" xml:space="preserve"><value>For other outliners</value></data>
+  <data name="AsLastTime" xml:space="preserve"><value>as last time</value></data>
+  <data name="NotEncrypted" xml:space="preserve"><value>This copy is not encrypted.</value></data>
+  <data name="FullWarning" xml:space="preserve"><value>Anyone who gets the file can read every thought in it. Keep it somewhere only you can reach, and delete it when you no longer need it. History, archived thoughts and devices are not included.</value></data>
+  <data name="Understood" xml:space="preserve"><value>I understand that anyone with the file can read it</value></data>
+  <data name="BriefWarning" xml:space="preserve"><value>🔓 Not encrypted: anyone with the file can read it</value></data>
+  <data name="WhatThisMeans" xml:space="preserve"><value>What this means</value></data>
+  <data name="ExportUnencrypted" xml:space="preserve"><value>Export unencrypted</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="ExportedOne" xml:space="preserve"><value>Exported {0} thought as {1}</value></data>
+  <data name="ExportedMany" xml:space="preserve"><value>Exported {0} thoughts as {1}</value></data>
+  <data name="NotSaved" xml:space="preserve"><value>Couldn't save the file</value></data>
+</root>

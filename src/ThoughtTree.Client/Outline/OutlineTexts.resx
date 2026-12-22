@@ -28,6 +28,7 @@
   <data name="OpenLink" xml:space="preserve">
     <value>Open link</value>
   </data>
+  <data name="Export" xml:space="preserve"><value>Export…</value></data>
   <data name="Back" xml:space="preserve">
     <value>Back</value>
   </data>

@@ -1,4 +1,5 @@
 using ThoughtTree.Client.App.Capture;
+using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Outline;
@@ -26,6 +27,10 @@ public sealed class OutlineScreen : IDragTarget
     public MoreMenu More => this.state.More;
 
     public ItemMenu ItemMenu => this.state.ItemMenu;
+
+    public ExportSheet? ExportSheet => this.state.ExportSheet;
+
+    public HistoryEntry ShownEntry => this.state.ShownEntry;
 
     public FocusView? Focus => this.focus.Page(item => this.NodesNow().Under(item, ShownNotes.Full), this.state.Writing, this.state.Paste);
 
@@ -94,6 +99,12 @@ public sealed class OutlineScreen : IDragTarget
     public void OpenItemMenu() => this.Act(() => this.state.End(this.context).OpenItemMenu(this.context));
 
     public void CloseItemMenu() => this.Act(() => this.state.CloseItemMenu());
+
+    public void OpenExport() => this.Act(() => this.state.End(this.context).OpenExport(this.context));
+
+    public void Show(ExportSheet sheet) => this.Act(() => this.state.Show(sheet));
+
+    public void CloseSheet() => this.Act(() => this.state.CloseSheet());
 
     public void FocusSelected(ScrollOffset outlineScroll) => this.Act(() => this.state.End(this.context).Focus(outlineScroll, this.context));
 
@@ -198,12 +209,28 @@ public sealed class OutlineScreen : IDragTarget
 
     public void MoveDown() => this.Act(() => this.state.MoveDown(this.context));
 
+    internal PreparedExport? ConfirmExport()
+    {
+        var prepared = this.state.ConfirmExport(this.context);
+        if (prepared is not null)
+        {
+            this.CloseSheet();
+        }
+
+        return prepared;
+    }
+
+    internal void FinishExport(PreparedExport prepared, SaveOutcome outcome) => this.context.Show(BranchExport.Finish(prepared, outcome, this.tree));
+
     private void ArriveAt(HistoryEntry entry)
     {
-        switch (SheetHistory.Arrive(this.state.Capture, entry))
+        switch (SheetHistory.Arrive(this.state.ShownEntry, entry))
         {
             case SheetArrival.CloseSheet:
                 this.CloseCapture();
+                break;
+            case SheetArrival.CloseExportSheet:
+                this.CloseSheet();
                 break;
             case SheetArrival.OpenSheet:
                 this.StartCapture();

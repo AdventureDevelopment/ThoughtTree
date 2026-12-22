@@ -30,6 +30,8 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
 
     private const string SheetEntryState = "capture-sheet";
 
+    private const string ExportSheetEntryState = "export-sheet";
+
     private readonly NavigationManager navigation;
     private readonly JavaScriptModule module;
     private HistoryStepping stepping = HistoryStepping.Arrived;
@@ -53,17 +55,16 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
         HistoryStepping.Arrived => EntryOf(this.navigation.HistoryEntryState),
     };
 
-    public Task AddSheetEntryAsync()
-    {
-        this.navigation.NavigateTo(this.navigation.Uri, new NavigationOptions { HistoryEntryState = SheetEntryState });
-        return Task.CompletedTask;
-    }
+    public Task AddSheetEntryAsync() => this.AddEntryAsync(SheetEntryState);
+
+    public Task AddExportSheetEntryAsync() => this.AddEntryAsync(ExportSheetEntryState);
 
     public async Task LeaveReloadedSheetEntryAsync()
     {
         switch (EntryOf(await this.module.ResultOfAsync<string?>(BlazorEntryState, null)))
         {
             case HistoryEntry.Sheet:
+            case HistoryEntry.ExportSheet:
                 await this.GoBackAsync();
                 break;
             case HistoryEntry.Page:
@@ -91,7 +92,18 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
 
     public Task ScrollToAsync(ElementReference element, ScrollOffset offset) => this.module.CallAsync(ScrollTo, element, offset.Pixels);
 
-    private static HistoryEntry EntryOf(string? state) => state == SheetEntryState ? HistoryEntry.Sheet : HistoryEntry.Page;
+    private static HistoryEntry EntryOf(string? state) => state switch
+    {
+        SheetEntryState => HistoryEntry.Sheet,
+        ExportSheetEntryState => HistoryEntry.ExportSheet,
+        _ => HistoryEntry.Page,
+    };
+
+    private Task AddEntryAsync(string state)
+    {
+        this.navigation.NavigateTo(this.navigation.Uri, new NavigationOptions { HistoryEntryState = state });
+        return Task.CompletedTask;
+    }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs changed) => this.stepping = HistoryStepping.Arrived;
 }

@@ -63,6 +63,7 @@
     --lifted-opacity: 0.35;
     --marker-opacity: 0.6;
     --landing-width: 3px;
+    --disabled-opacity: 0.4;
 }
 
 @media (prefers-color-scheme: dark) {
