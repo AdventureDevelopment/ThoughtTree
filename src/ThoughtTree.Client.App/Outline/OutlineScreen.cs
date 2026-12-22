@@ -12,6 +12,8 @@ public sealed class OutlineScreen : IDragTarget
     private readonly Navigator navigator;
     private readonly FocusTrail focus;
     private readonly ScreenContext context;
+    private readonly ShownNodes shownOutline = new();
+    private readonly ShownNodes shownBranch = new();
     private ScreenState state = Browsing.With(null);
 
     public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start)
@@ -32,7 +34,7 @@ public sealed class OutlineScreen : IDragTarget
 
     public HistoryEntry ShownEntry => this.state.ShownEntry;
 
-    public FocusView? Focus => this.focus.Page(item => this.NodesNow().Under(item, ShownNotes.Full), this.state.Writing, this.state.Paste);
+    public FocusView? Focus => this.focus.Page(item => this.shownBranch.Show(this.NodesNow().Under(item, ShownNotes.Full)), this.state.Writing, this.state.Paste);
 
     public ScrollOffset? ScrollToRestore => this.state.ScrollToRestore;
 
@@ -48,7 +50,7 @@ public sealed class OutlineScreen : IDragTarget
 
     public ScreenMode Mode => this.state.Mode;
 
-    public IReadOnlyList<OutlineNode> Nodes => this.NodesNow().Under(null, ShownNotes.FirstLine);
+    public IReadOnlyList<OutlineNode> Nodes => this.shownOutline.Show(this.NodesNow().Under(null, ShownNotes.FirstLine));
 
     public NodeKey? KeyboardNode => this.state.KeyboardNode;
 
@@ -274,7 +276,7 @@ public sealed class OutlineScreen : IDragTarget
 
     private TitleText PlainTitleOf(ItemId item) => TitleText.PlainFrom(this.tree.Tree.Get(item).Title);
 
-    private OutlineNodes NodesNow() => new(this.tree.Tree, this.navigator.Collapsed, this.state);
+    private OutlineNodes NodesNow() => new(this.tree.Tree, this.navigator.Collapsed, this.state, this.TabStop);
 
     private ScreenState Selecting(ItemId? item) => item is { } shown && this.IsInBranch(shown) ? this.state.Select(shown) : this.state;
 
