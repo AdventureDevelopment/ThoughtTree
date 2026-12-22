@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Drawing the rows is by far the longest part of a large import; reading and storing are fast (tables 1 and 2). Drawing only the rows near the screen has the shortest wait; portions from top to bottom show rows at once but take longest in total; level by level still freezes for as long as its largest level takes (table 1). An indicator moved only by a CSS `transform` keeps moving while the app stands still, the browser's own progress bar does not (table 3). Very deep nesting ends the browser tab, in the outline and in a note (table 4). **None of this was measured on a phone.**
+Drawing the rows is by far the longest part of a large import; reading and storing are fast (tables 1 and 2). Drawing only the rows near the screen has the shortest wait; portions from top to bottom show rows at once but take longest in total; level by level still freezes for as long as its largest level takes (table 1). An indicator moved only by a CSS `transform` keeps moving while the app stands still, the browser's own progress bar does not (table 3). Very deep nesting ends the browser tab, in the outline and in a note (table 4). As built, the import draws 1,000 thoughts after 5.5 s and 5,000 after 20 s in this setup, and later taps are fast (table 5). **None of this was measured on a phone.**
 
 ## How it ran
 
@@ -55,3 +55,16 @@ Drawing the rows is by far the longest part of a large import; reading and stori
 | Levels of thoughts in the outline | 600 | 1,500 |
 | Nested list in a note, opened in Focus | 300 | 1,000 (`- ` repeated on one line) |
 | Nested quotes in a note, opened in Focus | 1,000 | 3,000 (`>` repeated on one line) |
+
+Since then `BlockReader` reads 100 levels and shows the rest as text, and an import puts thoughts below level 100 into a note.
+
+## Table 5: the import as built, main thread slowed 4 times, in seconds
+
+| File (`eng/phone-measurement/import_files.py`) | Until the sheet | From Import to the message | Longest freeze | Later tap | WebAssembly memory |
+| --- | --- | --- | --- | --- | --- |
+| 1,000 thoughts, OPML, into an expanded thought | 1.0 | 5.5 | 4.6 | 0.2 | 96 MB |
+| 5,000 thoughts, OPML, into an expanded thought | 1.6 | 19.8 | 17.3 | 0.6 | 286 MB |
+| 49,000 thoughts, 19 MB, into a collapsed thought | 6.2 | 18.9 | 1.4 | not measured | 403 MB |
+
+- Built app with the site's own security headers, Release without AOT; the tutorial stood in the outline too. One run each.
+- All thoughts of the first two files are drawn, so their freeze is the drawing; the third draws none.
