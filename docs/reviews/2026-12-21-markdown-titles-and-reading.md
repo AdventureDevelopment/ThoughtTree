@@ -230,6 +230,7 @@ Signs by reading: sign 8 in `FocusPage`, three switches over `Writing` that each
 
 **Card A · a code fence in a note: what the reading view and the line under a row show (D7)**
 - **Decided (owner, 2026-12-21): (b). The block reader learns fenced code blocks, D-74 gains code blocks (row rewritten), one grammar for both readings; rows keep skipping fence lines (D-42, owner 2026-12-20).**
+- **Card B of the design review of `docs/design/2026-12-21-review-85-findings.md` (which other readings learn code fences), decided (owner, 2026-12-22): (c). Pasted headings and the note editor learn fences too, as the queue entry "Code fences when pasting and while writing"; the pull request of this review builds card A only (reading view and row).**
 - (a) As built: the row skips a fence line (D-42); the reading view shows "```" as a paragraph and formats the lines inside. Consequence: no code change; a spec pins the reading view's behaviour so it is a decision. Risk: a pasted code block reads as broken in Focus and its first line shows formatted under the row.
 - (b) The reader learns fenced code blocks: Focus shows them as code (D-74 gains code blocks), the row shows the first code line as code or skips the block. Consequence: one grammar for both readings; `BlockReader`, `NoteMarkup` and a block component grow. Risk: one more block kind before the table spike lands.
 - (c) The row stops skipping fences and shows "```" like any line. Consequence: `CodeFence` goes; D-42's "lines of markers only" loses an example. Risk: rows of pasted code show a bare fence.
