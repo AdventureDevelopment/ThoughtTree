@@ -140,6 +140,10 @@ internal static class OutlinePageScripts
 
     public static string PageClockNow { get; } = Call(nameof(PageClockNow));
 
+    public static string WatchTheDrag { get; } = Call(nameof(WatchTheDrag));
+
+    public static string RecentDragEvents { get; } = Call(nameof(RecentDragEvents));
+
     public static string StartAgainWith { get; } = Call(nameof(StartAgainWith));
 
     public static string AdvanceTime { get; } = Call(nameof(AdvanceTime));
