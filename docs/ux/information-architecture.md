@@ -50,7 +50,7 @@ Status: **Decided** = place and path decided; **Partly** = place decided, flow o
 | Templates (may slip) | "Templates · n" row in a branch | `::`; hold ＋ › From template… | D-108 to D-113 | Partly (link slots, D-111) |
 | Sort mode, copy and paste | Band and action bar | Item ⋯ › Sort; More › Sort; ⋯ › Copy, Paste below; More › Paste at the top level | D-88, D-120 | Decided |
 | Diagnostics view (may slip) | Not placed | Not decided | Release 1 scope 3 | Missing (low) |
-| Back | Device back, ← Back, iPhone edge swipe | Everywhere | D-131, D-132 | Decided |
+| Back | Device back, ← Back, the browser's edge swipe on iPhone and iPad | Everywhere | D-131, D-132 | Decided |
 
 ## Gaps (G) and conflicts (C)
 

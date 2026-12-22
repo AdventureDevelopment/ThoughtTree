@@ -25,12 +25,12 @@ label.switch{display:inline-flex;gap:8px;align-items:center;font-size:14px}
 </style>
 </head>
 <body>
-<!-- Proposed sketch for "Swipes: a row to Focus, back from the edge" (docs/plan/next-work.md; design note docs/design/2026-12-22-swipes.md; ADR-064, D-72, D-151), not yet accepted. Built from the running app's own markup (captured for docs/ux/sketches/export-import-first-step.html with the owner's product tree), tokens.css and app.css as on claude/readable-import; only parts with a dashed outline and the label "proposed" are new. Where this sketch and docs/ux-concept.md differ, the concept wins. -->
+<!-- Sketch for "Swipes: a row to Focus, back from the edge" (docs/plan/next-work.md; design note docs/design/2026-12-22-swipes.md; ADR-064, D-72, D-151); variant B accepted by the owner, 2026-12-22, variant A not chosen and removed. Built from the running app's own markup (captured for docs/ux/sketches/export-import-first-step.html with the owner's product tree), tokens.css and app.css as on claude/readable-import; only parts with a dashed outline and the label "proposed" are new. Where this sketch and docs/ux-concept.md differ, the concept wins. -->
 <h1>Swiping a row to Focus</h1>
-<p class="lead">The finger moves a row towards the start of the line; the row follows it, and “Focus ›” appears in the space it leaves (D-72, with the word of D-151). Letting go far enough opens the thought in Focus, as ⋯ › Focus does; letting go earlier, or moving the finger back, lets the row slide back and changes nothing. <b>Only parts with a dashed outline and the label “proposed” are new</b>; the rest is the app as built. The grey circle is the finger, not part of the app.</p>
+<p class="lead"><b>Accepted by the owner, 2026-12-22,</b> with the rules below. The finger moves a row towards the start of the line; the row follows it, and a strip with “Focus ›” fills the space it leaves (D-72), pale at first, in the accent colour once letting go opens Focus. Letting go far enough opens the thought in Focus, as ⋯ › Focus does; letting go earlier, or moving the finger back, lets the row slide back and changes nothing. <b>Only parts with a dashed outline and the label “proposed” are new</b>; the rest is the app as built. The grey circle is the finger, not part of the app.</p>
 <label class="switch"><input type="checkbox" id="unmarked"> Hide the “proposed” marks</label>
 <div id="sections"></div>
-<h2>The same in both variants</h2>
+<h2>Rules</h2>
 <ul>
 <li><b>Distance.</b> The app decides after 8 px whether the finger swipes or scrolls: more sideways than up or down, and towards the start, is a swipe. 70 px opens Focus (as in the prototype). Speed does not count.</li>
 <li><b>Finger and pen only,</b> as in the prototype; a mouse has ⋯ › Focus.</li>
@@ -1569,9 +1569,8 @@ button {
 <template id="proposed-css">
 /* proposed: the row being swiped and the hint in the space it leaves; tokens only, --swiped is the finger's distance */
 .node[data-swiped] { transform: translateX(calc(-1 * var(--swiped))); }
-.swipe-hint { position: absolute; inset-block-start: 0; inset-inline-end: 0; box-sizing: border-box; inline-size: var(--swiped); block-size: var(--row-height); display: flex; align-items: center; justify-content: flex-end; overflow: hidden; padding-inline-end: var(--space-small); border-block-end: var(--divider-width) solid var(--divider); color: var(--accent-text); font-weight: var(--font-weight-strong); white-space: nowrap; }
-.swipe-hint.filled { background: var(--selection); }
-.swipe-hint.filled.reached { background: var(--accent); color: var(--on-accent); }
+.swipe-hint { position: absolute; inset-block-start: 0; inset-inline-end: 0; box-sizing: border-box; inline-size: var(--swiped); block-size: var(--row-height); display: flex; align-items: center; justify-content: flex-end; overflow: hidden; padding-inline-end: var(--space-small); border-block-end: var(--divider-width) solid var(--divider); background: var(--selection); color: var(--accent-text); font-weight: var(--font-weight-strong); white-space: nowrap; }
+.swipe-hint.reached { background: var(--accent); color: var(--on-accent); }
 </template>
 <template id="mark-css">
 *{animation:none!important}
@@ -1585,16 +1584,11 @@ button {
 const part=id=>document.getElementById(id);
 const text=id=>part(id).content.textContent;
 const sections=[
- ["Variant A: only the word (as in the prototype)",[
-  ["a-early","light",36,"","<b>A1 · On the way, 36 px.</b> The word is partly uncovered. Letting go now changes nothing."],
-  ["a-reached","light",84,"","<b>A2 · Far enough, 84 px.</b> The whole word stands free. Letting go opens Focus. Nothing else changes at 70 px."],
-  ["a-early-dark","dark",36,"","<b>A1, dark.</b>"],
-  ["a-reached-dark","dark",84,"","<b>A2, dark.</b>"]]],
- ["Variant B: a strip that changes colour when letting go opens Focus",[
-  ["b-early","light",36,"filled","<b>B1 · On the way, 36 px.</b> The space has the selection colour. Letting go now changes nothing."],
-  ["b-reached","light",84,"filled reached","<b>B2 · Far enough, 84 px.</b> From 70 px on the strip has the accent colour: letting go opens Focus."],
-  ["b-early-dark","dark",36,"filled","<b>B1, dark.</b>"],
-  ["b-reached-dark","dark",84,"filled reached","<b>B2, dark.</b>"]]]];
+ ["Swiping (variant B)",[
+  ["b-early","light",36,"","<b>B1 · On the way, 36 px.</b> The space has the selection colour. Letting go now changes nothing."],
+  ["b-reached","light",84,"reached","<b>B2 · Far enough, 84 px.</b> From 70 px on the strip has the accent colour: letting go opens Focus."],
+  ["b-early-dark","dark",36,"","<b>B1, dark.</b>"],
+  ["b-reached-dark","dark",84,"reached","<b>B2, dark.</b>"]]]];
 const page=look=>{
  const css=text("app-css").replaceAll("@media (prefers-color-scheme: dark)",look==="dark"?"@media all":"@media not all");
  return `<!doctype html><html lang="en" style="color-scheme:${look}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><style>${text("proposed-css")}</style><style>${text("finger-css")}</style><style class="marks">${text("mark-css")}</style></head><body><div id="app">${part("screen-product").innerHTML}</div></body></html>`;
