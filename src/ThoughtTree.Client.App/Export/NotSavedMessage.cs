@@ -1,9 +1,10 @@
 using ThoughtTree.Client.App.Capture;
+using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Export;
 
 public sealed record NotSavedMessage : ScreenMessage
 {
-    public override TShown TextOf<TShown>(Func<CaptureMessage, TShown> captured, Func<MoveMessage, TShown> moved, Func<ExportMessage, TShown> exported, Func<TShown> notSaved) => notSaved();
+    public override TShown TextOf<TShown>(Func<CaptureMessage, TShown> captured, Func<MoveMessage, TShown> moved, Func<ExportMessage, TShown> exported, Func<TShown> notSaved, Func<ImportMessage, TShown> imported) => notSaved();
 }

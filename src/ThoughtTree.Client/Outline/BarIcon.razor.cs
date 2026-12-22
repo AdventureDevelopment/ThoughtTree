@@ -22,6 +22,7 @@ public sealed partial class BarIcon
         BarIconShape.Back => Drawings.Back,
         BarIconShape.Capture => Drawings.Capture,
         BarIconShape.Export => Drawings.Export,
+        BarIconShape.Import => Drawings.Import,
         BarIconShape.Close => Drawings.Close,
     };
 }

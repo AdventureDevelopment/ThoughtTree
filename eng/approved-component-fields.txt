@@ -5,3 +5,4 @@
 # then the field name. Changes need the owner's review (CODEOWNERS).
 
 src/ThoughtTree.Client/Outline/OutlineLine.razor.cs :: drawn
+src/ThoughtTree.Client/Import/ImportProgressBand.razor.cs :: watched

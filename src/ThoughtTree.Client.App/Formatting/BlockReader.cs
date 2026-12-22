@@ -6,7 +6,7 @@ namespace ThoughtTree.Client.App.Formatting;
 
 internal sealed class BlockReader
 {
-    private const int MostNestedLevels = 100;
+    public const int MostNestedLevels = 100;
 
     private const string FirstNumber = "1";
 

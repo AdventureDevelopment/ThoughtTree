@@ -6,6 +6,7 @@
         </button>
         <span class="tree-name" dir="auto">@this.Screen.TreeName.Text</span>
     </header>
+    <ImportProgressBand Run="this.Screen.Import" />
     <main class="focus-page" data-testid="@TestIds.FocusPage">
         <div class="focus-content" data-testid="@TestIds.FocusContent" @ref="this.focusContent">
             <TitleField @key="this.View.TitleRevision" Text="this.View.Title" Place="TitlePlace.Focus" Hold="this.TitleHold" WritingMark="@this.Look.TitleMark"

@@ -148,6 +148,8 @@ internal static class OutlinePageScripts
 
     public static string AdvanceTime { get; } = Call(nameof(AdvanceTime));
 
+    public static string LetTimePassWithEachLook { get; } = Call(nameof(LetTimePassWithEachLook));
+
     public static string TimeNow { get; } = Call(nameof(TimeNow));
 
     public static string SetupOf(double subPixel, PageSettings settings)

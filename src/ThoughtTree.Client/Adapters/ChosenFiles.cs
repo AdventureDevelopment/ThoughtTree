@@ -1,0 +1,26 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.JSInterop;
+using ThoughtTree.Client.App.Import;
+using ThoughtTree.Contracts.Export;
+
+namespace ThoughtTree.Client.Adapters;
+
+public sealed class ChosenFiles : IChosenFiles
+{
+    private const string ModulePath = "./js/chosen-files.js";
+
+    private const string Choose = "choose";
+
+    private readonly JavaScriptModule module;
+
+    public ChosenFiles(IJSRuntime javaScript, ILogger<ChosenFiles> log)
+    {
+        this.module = new JavaScriptModule(javaScript, ModulePath, log);
+    }
+
+    public async Task<ChosenFile> ChooseAsync()
+    {
+        var chosen = await this.module.ResultOfAsync(Choose, ChosenFileReport.Closed, DocumentBounds.MostBytes);
+        return chosen.ToFile();
+    }
+}

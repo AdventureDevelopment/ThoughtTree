@@ -1,6 +1,7 @@
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Import;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Outline;
 
@@ -14,10 +15,11 @@ public sealed class OutlineScreen : IDragTarget
     private readonly ScreenContext context;
     private readonly ShownNodes shownOutline = new();
     private readonly ShownNodes shownBranch = new();
-    private ScreenState state = Browsing.With(null);
+    private readonly TimeProvider time;
 
     public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start)
     {
+        this.time = time;
         this.tree = new TreeInMemory(time, ids);
         this.tree.CreateInbox(start.Inbox.ToTitle());
         this.tree.CreateAll(start.Tutorial);
@@ -26,11 +28,17 @@ public sealed class OutlineScreen : IDragTarget
         this.context = new ScreenContext(this.tree, this.navigator, this.focus);
     }
 
+    public event Action? ChangedByItself;
+
     public MoreMenu More => this.state.More;
 
     public ItemMenu ItemMenu => this.state.ItemMenu;
 
     public ExportSheet? ExportSheet => this.state.ExportSheet;
+
+    public ImportSheet? ImportSheet => this.state.ArrivedFile?.Sheet;
+
+    public ImportRun? Import => this.context.Import;
 
     public HistoryEntry ShownEntry => this.state.ShownEntry;
 
@@ -59,6 +67,12 @@ public sealed class OutlineScreen : IDragTarget
     public NodeKey? TabStop => this.KeyboardNode ?? (this.tree.Tree.ChildrenOf(this.Root) is [var first, ..] ? NodeKey.Of(first) : null);
 
     private ItemId? Root => this.context.Root;
+
+    private ScreenState state
+    {
+        get;
+        set => field = this.WithTheWaitingFile(value);
+    } = Browsing.With(null);
 
     public void Tap(NodeKey node) => this.Act(() => this.state.Edits(node) ? this.state : this.state.End(this.context).Tap(node.ToItem(), this.context));
 
@@ -106,7 +120,9 @@ public sealed class OutlineScreen : IDragTarget
 
     public void Show(ExportSheet sheet) => this.Act(() => this.state.Show(sheet));
 
-    public void CloseSheet() => this.Act(() => this.state.CloseSheet());
+    public void Show(ImportSheet sheet) => this.Act(() => this.state.Show(sheet));
+
+    public void CloseSheet() => this.Act(() => this.state.CloseSheet(this.context));
 
     public void FocusSelected(ScrollOffset outlineScroll) => this.Act(() => this.state.End(this.context).Focus(outlineScroll, this.context));
 
@@ -211,6 +227,12 @@ public sealed class OutlineScreen : IDragTarget
 
     public void MoveDown() => this.Act(() => this.state.MoveDown(this.context));
 
+    public void CancelImport()
+    {
+        this.context.Import?.Cancel();
+        this.context.EndRequest();
+    }
+
     internal PreparedExport? ConfirmExport()
     {
         var prepared = this.state.ConfirmExport(this.context);
@@ -224,6 +246,96 @@ public sealed class OutlineScreen : IDragTarget
 
     internal void FinishExport(PreparedExport prepared, SaveOutcome outcome) => this.context.Show(BranchExport.Finish(prepared, outcome, this.tree));
 
+    internal ImportRun? RequestImport()
+    {
+        if (this.context.Import?.AddsItems() ?? false)
+        {
+            return null;
+        }
+
+        this.context.Show(null);
+        this.state = this.state.ArrivedFile is null ? this.state.End(this.context) : this.state;
+        if ((this.state.ArrivedFile?.Target ?? this.state.Selected) is not { } target)
+        {
+            return null;
+        }
+
+        var request = new ImportRun(target, ImportPhase.Choosing, this.time);
+        this.context.Begin(request);
+        return request;
+    }
+
+    internal ImportPlace PlaceIn(ItemId target) => ImportPlace.For(target, this.context);
+
+    internal TitleText PlainTitleOf(ItemId item) => TitleText.PlainFrom(this.tree.Tree.Get(item).Title);
+
+    internal void Arrive(ImportRun request, ArrivedFile file)
+    {
+        if (request.IsCancelled())
+        {
+            return;
+        }
+
+        this.context.Keep(file);
+        this.state = this.WithTheWaitingFile(this.state);
+        this.ChangedByItself?.Invoke();
+    }
+
+    internal void EndImport(ImportRun run)
+    {
+        if (ReferenceEquals(this.context.Import, run))
+        {
+            this.context.EndImport();
+        }
+
+        this.ChangedByItself?.Invoke();
+    }
+
+    internal ArrivedFile? OpenFile() => this.state.ArrivedFile;
+
+    internal ArrivedFile? ConfirmImport()
+    {
+        if (this.state.ArrivedFile is not { } file || !file.Sheet.MayImport())
+        {
+            return null;
+        }
+
+        this.CloseSheet();
+        return file;
+    }
+
+    internal ImportRun BeginAdding(ItemId target)
+    {
+        var run = new ImportRun(target, ImportPhase.Adding, this.time);
+        this.context.Begin(run);
+        return run;
+    }
+
+    internal PreparedBranch Prepare(ImportPlace place) => this.tree.Prepare(place.Place);
+
+    internal AdoptOutcome Adopt(PreparedBranch branch, ImportPlace place, ImportMessage message)
+    {
+        if (this.PlaceIn(this.context.Import!.Target) != place || this.tree.Adopt(branch) is AdoptOutcome.TreeChanged)
+        {
+            return AdoptOutcome.TreeChanged;
+        }
+
+        this.context.Show(message);
+        this.ChangedByItself?.Invoke();
+        return AdoptOutcome.Adopted;
+    }
+
+    private ScreenState WithTheWaitingFile(ScreenState next)
+    {
+        if (this.context.WaitingFile is not { } file || !next.TakesASheet())
+        {
+            return next;
+        }
+
+        this.context.EndImport();
+        return next.Open(file);
+    }
+
     private void ArriveAt(HistoryEntry entry)
     {
         switch (SheetHistory.Arrive(this.state.ShownEntry, entry))
@@ -231,7 +343,7 @@ public sealed class OutlineScreen : IDragTarget
             case SheetArrival.CloseSheet:
                 this.CloseCapture();
                 break;
-            case SheetArrival.CloseExportSheet:
+            case SheetArrival.CloseFileSheet:
                 this.CloseSheet();
                 break;
             case SheetArrival.OpenSheet:
@@ -273,8 +385,6 @@ public sealed class OutlineScreen : IDragTarget
         this.context.Show(null);
         this.state = command();
     }
-
-    private TitleText PlainTitleOf(ItemId item) => TitleText.PlainFrom(this.tree.Tree.Get(item).Title);
 
     private OutlineNodes NodesNow() => new(this.tree.Tree, this.navigator.Collapsed, this.state, this.TabStop);
 

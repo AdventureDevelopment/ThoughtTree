@@ -12,6 +12,7 @@
             <header class="top-bar">
                 <h1 class="tree-name" data-testid="@TestIds.TreeName" dir="auto">@this.Screen.TreeName.Text</h1>
             </header>
+            <ImportProgressBand Run="this.Screen.Import" />
             <ul class="outline" role="tree" data-testid="@TestIds.Outline" aria-label="@this.Texts[OutlineTexts.Outline]" @ref="this.outline" @ondragreport="this.OnDragReport">
                 @foreach (var node in this.Screen.Nodes)
                 {
@@ -72,6 +73,15 @@
     {
         case { } sheet:
             <ExportSheetView Sheet="sheet" OnChange="this.Screen.Show" OnClose="this.Screen.CloseSheet" OnExport="this.Files.ExportAsync" />
+            break;
+        case null:
+            break;
+    }
+
+    @switch (this.Screen.ImportSheet)
+    {
+        case { } sheet:
+            <ImportSheetView Sheet="sheet" OnChange="this.Screen.Show" OnReadAgain="this.FileImport.ReadAgainAsync" OnClose="this.Screen.CloseSheet" OnImport="this.FileImport.ImportAsync" OnChooseAnother="this.FileImport.ChooseAsync" />
             break;
         case null:
             break;

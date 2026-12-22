@@ -6,7 +6,9 @@ using ThoughtTree.Client.Adapters;
 using ThoughtTree.Client.App;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.Import;
 using ThoughtTree.Client.Outline;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
@@ -39,6 +41,11 @@ public partial class Program
         builder.Services.AddSingleton<PageKeyboard>();
         builder.Services.AddSingleton<IReadableFiles, ReadableFiles>();
         builder.Services.AddTransient<BranchFiles>();
+        builder.Services.AddSingleton<IChosenFiles, ChosenFiles>();
+        builder.Services.AddSingleton<ITextDecoding, TextDecoding>();
+        builder.Services.AddSingleton<IShownPicture, ShownPicture>();
+        builder.Services.AddSingleton<IImportTexts, ReportWords>();
+        builder.Services.AddTransient<FileImport>();
         builder.Services.AddTransient<KeyboardFocus>();
     }
 }

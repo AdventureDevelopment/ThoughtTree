@@ -29,6 +29,7 @@
     <value>Link öffnen</value>
   </data>
   <data name="Export" xml:space="preserve"><value>Exportieren…</value></data>
+  <data name="Import" xml:space="preserve"><value>In diesen Gedanken importieren…</value></data>
   <data name="Back" xml:space="preserve">
     <value>Zurück</value>
   </data>

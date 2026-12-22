@@ -74,6 +74,23 @@ internal sealed class TreeInMemory
     public void Export(ItemId item, ExportFormat format, ExportPoint seen) =>
         this.Write(this.NewAction(), stamp => OutlineCommands.Export(stamp, item, format, seen));
 
+    public PreparedBranch Prepare(Place place)
+    {
+        var action = this.NewAction();
+        return new PreparedBranch(this.projector, place, this.NewItemId, highest => this.StampAfter(highest, action));
+    }
+
+    public AdoptOutcome Adopt(PreparedBranch branch)
+    {
+        if (!ReferenceEquals(branch.MadeFrom, this.projector))
+        {
+            return AdoptOutcome.TreeChanged;
+        }
+
+        this.projector = branch.WithBranch;
+        return AdoptOutcome.Adopted;
+    }
+
     private void CreateUnder(ItemId? parent, IReadOnlyList<TutorialItem> items)
     {
         ItemId? above = null;
@@ -89,11 +106,13 @@ internal sealed class TreeInMemory
     private TEvent Write<TEvent>(ActionId action, Func<Stamp, TEvent> command)
         where TEvent : TreeEvent
     {
-        var stamp = Stamp.Next(this.device, this.time.GetUtcNow(), this.projector.HighestClock, new EventId(this.NextId()), action);
-        var treeEvent = command(stamp);
+        var treeEvent = command(this.StampAfter(this.projector.HighestClock, action));
         this.projector = this.projector.Add(treeEvent);
         return treeEvent;
     }
+
+    private Stamp StampAfter(EventClock? highest, ActionId action) =>
+        Stamp.Next(this.device, this.time.GetUtcNow(), highest, new EventId(this.NextId()), action);
 
     private ActionId NewAction() => new(this.NextId());
 

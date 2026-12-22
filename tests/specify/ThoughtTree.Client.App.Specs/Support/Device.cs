@@ -11,6 +11,7 @@ public sealed partial class Device
     private static readonly TitleText InboxTitle = new("Inbox");
 
     private readonly OutlineScreen screen;
+    private readonly SpecClock clock = new();
     private readonly FakeNoteEditor editor;
     private readonly NoteFormatting formatting;
 
@@ -21,7 +22,7 @@ public sealed partial class Device
 
     private Device(TutorialTree tutorial)
     {
-        this.screen = new OutlineScreen(new SpecClock(), new CountingIds(), new TreeStart(tutorial, InboxTitle));
+        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle));
         this.editor = new FakeNoteEditor(this.screen);
         this.formatting = new NoteFormatting(this.editor);
         this.editor.ReportTo(this.formatting);
