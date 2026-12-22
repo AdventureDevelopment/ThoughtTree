@@ -21,6 +21,11 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
+- **Review the user journeys** · `task` (owner, 2026-12-22; before "Use ThoughtTree for ThoughtTree", which needs the most used use cases covered): with the owner, review the journeys of `docs/ux-concept.md` ("Journeys"): give each journey how often it happens and the device per step; add the missing journeys (deep work at the desk, reviewing and reorganising a branch, opening the app to carry on where one left off, phone and desktop as a daily habit, rewording existing thoughts, growing a theme over weeks as `docs/ux/owner-product-tree.md` implies); mark each step built, queued (by entry) or missing; name the steps that need a sketch; correct out-of-date steps (journey A step 5, D-151 wording); then the queue is reordered from that map with the owner. Text only, no sketches.
+- **Sketch the path from capture to details** · `task` (owner, 2026-12-07; card E of the feature-list review; owner, 2026-12-22: after "Review the user journeys", built on the reviewed journey): before
+  "Notes: `##` moves the rest into the note", think through the flow from capturing a thought to adding its details,
+  Focus as a document included (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`). Note (owner,
+  2026-12-08): capture (📥 and the inbox) was built before this sketch; what the sketch decides may change it.
 - **Code fences when pasting and while writing** · `task` (owner, 2026-12-22: a fix of existing behaviour, before Paste as Markdown; card A of `docs/reviews/2026-12-21-markdown-titles-and-reading.md` and card B of the design review of `docs/design/2026-12-21-review-85-findings.md`, both moved here by the owner, 2026-12-22; D-61, D-74, D-155, D-70): all three readings learn code fences with one grammar (D-70, CommonMark): the reading view and the line under a row learn fenced code blocks (D-74, with a sketch first, ADR-064; a draft sketch is at `fe2a8eb` on `claude/review-85`, `docs/ux/sketches/code-block.html`), the headings question when pasting (built with #80, D-155) skips lines inside a fence, and the note editor's live formatting and toolbar state (D-61) know fences; today all three treat lines inside a fence as Markdown.
 - **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of `docs/design/2026-12-14-markdown.md`; D-61, D-62, ADR-052): pasted HTML becomes
   Markdown, "Paste as plain text" and Ctrl+Shift+V; copying gives Markdown as plain text and HTML (D-61). Release 1 core. Includes the owner's decision on headings, put as a card before its design note (owner, 2026-12-20): which
@@ -37,10 +42,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree".
 - **Emoji picker in titles and notes** · `task` (owner, 2026-12-14: typed emojis are enough for now): after the Markdown
   steps.
-- **Sketch the path from capture to details** · `task` (owner, 2026-12-07; card E of the feature-list review): before
-  "Notes: `##` moves the rest into the note", think through the flow from capturing a thought to adding its details,
-  Focus as a document included (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`). Note (owner,
-  2026-12-08): capture (📥 and the inbox) was built before this sketch; what the sketch decides may change it.
 - **Focus as a document** · `task` (owner, 2026-12-08; D-155, D-202): the rest of D-155's document look after its first step
   in D-202: the thoughts inside as headings, deeper thoughts as smaller headings, ● or ▾ marking them as thoughts, and
   their notes written in place, as "Sketch the path from capture to details" draws it. With it, the breadcrumb above
