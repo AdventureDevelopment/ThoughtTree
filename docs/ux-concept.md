@@ -218,7 +218,7 @@ The owner's clickable prototype of the phone UX is kept as a reference in [ux/pr
 
 ## Journeys
 
-Real moments of the owner, each with how often it happens and the device. Each step ends with its state on `main` (reviewed 2026-12-22): **built**; **queued** with its entry in [plan/next-work.md](plan/next-work.md); **missing** (no decision or no entry); **sketch** where a new or changed screen part needs one first (ADR-064). Open points carry "(open: card n)" until the owner answers.
+Real moments of the owner, each with how often it happens and the device. Each step ends with its state on `main` (reviewed 2026-12-22): **built**; **queued** with its entry in [plan/next-work.md](plan/next-work.md), or **waiting** where that entry waits for another feature; **missing** (no decision or no entry); **sketch** where a new or changed screen part needs one first (ADR-064).
 
 ### Journey A – The idea on waking
 
@@ -283,7 +283,7 @@ Principle candidates heard in journey B:
 
 ### Journey C – I know there was something
 
-The owner is planning something and knows there are already items about it somewhere in the tree; one word is remembered. Device and how often: (open: card 9).
+The owner is planning something and knows there are already items about it somewhere in the tree; one word is remembered. On the phone, a few times a week (owner, 2026-12-22).
 
 1. Starts a search and types the word (D-97) · queued: "The rest of the outline screen" (Search on the device, after "Readable export and import")
 2. **Key moment:** the tree itself is filtered: only the matching items and their parents stay visible, the word is highlighted (D-12) · queued with step 1
@@ -356,6 +356,34 @@ A theme starts as one short title among others, as in [ux/owner-product-tree.md]
 7. **Key moment:** read as one document (D-155) and taken out as a readable file (D-179, D-180) · queued: "Focus as a document", "Readable export and import"
 
 Not a journey of its own: rewording existing thoughts is step 2 of journey G and step 3 of journey E. Phone and desktop as a daily habit is not a journey of the owner's: the desktop is expected for capturing alongside other work (journey A), the tablet for Focus work (journey F), and changes move between devices now and then (journey D; owner, 2026-12-22).
+
+### Map: journey steps to the queue
+
+Entries of [plan/next-work.md](plan/next-work.md) that the journeys wait for, the most frequent journeys first (A and E several times a day, B daily, C a few times a week, all on the phone; owner, 2026-12-22).
+
+| Entry | Journey steps |
+| --- | --- |
+| "Slice 2: keep the tree on the device (local store)" | A1, A4, E1, E2 |
+| "Focus returns where the user was" | A7, E4 |
+| "Undo" | F7, G6; B3 waits for it through Move to… |
+| "Move to… with the target picker" | B2, B3, B4, G4 |
+| "Sort mode: tick several items, then move, tag or archive them together" | B2, G4 |
+| "More › Inbox" (decision) | B1 |
+| "The rest of the outline screen" (Search on the device) | C1, C2 |
+| "Archive sketches", "Archive and restore commands" | G3, G5 |
+| "Sketch the path from capture to details", "Focus as a document" | F8, F9, H7 |
+| "Readable export and import" | H7 |
+| "Code fences when pasting and while writing", "Table look while writing a note" | F3 |
+| "Paste as Markdown" | F5 |
+| "Focus: `##` in the note" | F4 |
+| "Keyboard path for moving a line" (decision) | F6 |
+| "Tablet and desktop: three columns" | F1 |
+| "Capture: the rest of the sheet", "Emoji picker in titles and notes" | A2, A3 |
+| "Exchange and pairing", "Conflicts" | D3 to D7 |
+| "Relations and links" | C3, H6 |
+| "Tags", "Themes" | H5, H6 |
+
+Missing, with no entry: journey C step 4 (staying in the filtered view after linking; U11 of [2026-12-12-ux-concept-trace.md](reviews/2026-12-12-ux-concept-trace.md)), which waits for "Relations and links".
 
 ## Open questions
 
