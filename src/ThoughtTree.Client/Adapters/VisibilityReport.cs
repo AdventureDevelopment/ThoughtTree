@@ -5,13 +5,19 @@ namespace ThoughtTree.Client.Adapters;
 
 public sealed class VisibilityReport
 {
+    private const string NoKeyboard = "none";
+    private const string OnScreenKeyboard = "onScreen";
+    private const string HardwareKeyboard = "hardware";
+
     private readonly Func<Task> hidden;
     private readonly Func<KeyboardReturn, Task> returned;
+    private readonly Func<KeyboardInUse, Task> keyboardChanged;
 
-    public VisibilityReport(Func<Task> hidden, Func<KeyboardReturn, Task> returned)
+    public VisibilityReport(Func<Task> hidden, Func<KeyboardReturn, Task> returned, Func<KeyboardInUse, Task> keyboardChanged)
     {
         this.hidden = hidden;
         this.returned = returned;
+        this.keyboardChanged = keyboardChanged;
     }
 
     [JSInvokable]
@@ -19,4 +25,15 @@ public sealed class VisibilityReport
 
     [JSInvokable]
     public Task Returned(bool keyboardUsable) => this.returned(keyboardUsable ? KeyboardReturn.Usable : KeyboardReturn.Closed);
+
+    [JSInvokable]
+    public Task KeyboardChanged(string keyboard) => this.keyboardChanged(KeyboardOf(keyboard));
+
+    private static KeyboardInUse KeyboardOf(string keyboard) => keyboard switch
+    {
+        NoKeyboard => KeyboardInUse.None,
+        OnScreenKeyboard => KeyboardInUse.OnScreen,
+        HardwareKeyboard => KeyboardInUse.Hardware,
+        _ => throw new ArgumentOutOfRangeException(nameof(keyboard), keyboard, null),
+    };
 }

@@ -1,10 +1,14 @@
 const keyboardThreshold = 120;
 const settleTime = 350;
-const keyboardAttribute = 'data-on-screen-keyboard';
-const hardwareAttribute = 'data-hardware-keyboard';
+const none = 'none';
+const onScreen = 'onScreen';
+const hardware = 'hardware';
+const now = 'now';
+const settled = 'settled';
 const touchFirst = window.matchMedia('(pointer: coarse)');
 const leftMethod = 'Left';
 const returnedMethod = 'Returned';
+const keyboardMethod = 'KeyboardChanged';
 const textFields = ['TEXTAREA', 'INPUT'];
 const fullHeights = new Map();
 const viewport = window.visualViewport;
@@ -13,12 +17,13 @@ let listening = false;
 let typedIn = null;
 let keyboardUp = false;
 let typedInWhenHidden = null;
+let reported = none;
 
 const orientation = () => (screen.orientation ? screen.orientation.type : String(window.innerWidth > window.innerHeight));
 const viewportHeight = () => (viewport ? viewport.height : window.innerHeight);
 const takesTyping = element => element !== null && (element.isContentEditable || textFields.includes(element.tagName));
 
-function lookAtTheKeyboard() {
+function lookAtTheKeyboard(moment) {
     if (document.hidden) {
         return;
     }
@@ -28,16 +33,30 @@ function lookAtTheKeyboard() {
     const active = document.activeElement;
     typedIn = takesTyping(active) ? active : null;
     keyboardUp = typedIn !== null && full - viewportHeight() > keyboardThreshold;
-    document.documentElement.toggleAttribute(keyboardAttribute, keyboardUp);
+    showKeyboard(keyboardInUse(), moment);
+}
+
+function keyboardInUse() {
     if (keyboardUp) {
-        document.documentElement.removeAttribute(hardwareAttribute);
+        return onScreen;
+    }
+    return typedIn !== null && touchFirst.matches ? hardware : none;
+}
+
+function showKeyboard(keyboard, moment) {
+    const shown = keyboard === onScreen || moment === settled ? keyboard : keptHardware();
+    if (receiver !== null && shown !== reported) {
+        reported = shown;
+        receiver.invokeMethodAsync(keyboardMethod, shown);
     }
 }
 
-function settleTheKeyboard() {
-    lookAtTheKeyboard();
-    document.documentElement.toggleAttribute(hardwareAttribute, touchFirst.matches && typedIn !== null && !keyboardUp);
+function keptHardware() {
+    return reported === hardware ? hardware : none;
 }
+
+const lookNow = () => lookAtTheKeyboard(now);
+const lookOnceSettled = () => setTimeout(() => lookAtTheKeyboard(settled), settleTime);
 
 async function keyboardUsable() {
     const field = typedInWhenHidden;
@@ -47,7 +66,7 @@ async function keyboardUsable() {
     }
     field.focus();
     await new Promise(resolve => setTimeout(resolve, settleTime));
-    lookAtTheKeyboard();
+    lookNow();
     return keyboardUp;
 }
 
@@ -65,11 +84,11 @@ export function watch(reportTo) {
     receiver = reportTo;
     if (!listening) {
         listening = true;
-        (viewport ?? window).addEventListener('resize', lookAtTheKeyboard);
-        document.addEventListener('focusin', () => { lookAtTheKeyboard(); setTimeout(settleTheKeyboard, settleTime); });
-        document.addEventListener('focusout', () => setTimeout(settleTheKeyboard, settleTime));
+        (viewport ?? window).addEventListener('resize', lookNow);
+        document.addEventListener('focusin', () => { lookNow(); lookOnceSettled(); });
+        document.addEventListener('focusout', lookOnceSettled);
         document.addEventListener('visibilitychange', onVisibilityChange);
-        lookAtTheKeyboard();
+        lookNow();
     }
 }
 

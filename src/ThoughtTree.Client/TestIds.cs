@@ -6,6 +6,8 @@ public static class TestIds
 {
     public const string BottomBar = "bottom-bar";
 
+    public const string Screen = "screen";
+
     public const string EditingToolbar = "editing-toolbar";
 
     public const string BarIcon = "bar-icon";

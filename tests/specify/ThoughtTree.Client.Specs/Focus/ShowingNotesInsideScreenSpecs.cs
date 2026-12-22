@@ -57,7 +57,10 @@ public sealed class ShowingNotesInsideScreenSpecs(BrowserFixture browser)
         "When the user goes back to Focus on 'Ideas'"
             .x(async () => await phone.GoBackInTheBrowserAsync());
 
-        "Then 'Draft' shows its note formatted, the link as its text with no link to follow"
+        "Then 'Draft' shows the link as its text in the link style, with no link to follow"
+            .x(async () => await phone.Rows.ShouldShowTheLinkAsItsTextUnderAsync("Draft", "the talk"));
+
+        "And the rest of the note formatted"
             .x(async () => await phone.Rows.ShouldShowNoteWithElementsUnderAsync("Draft", "p", "em", "span"));
     }
 

@@ -3,7 +3,7 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-internal sealed record MoreMenuOpen(ItemId? Selection, MoreHighlight Highlight) : ScreenState
+internal sealed record MoreMenuOpen(ItemId? Selection, Highlight<MoreEntry> Highlight) : ScreenState
 {
     public override ScreenMode Mode => ScreenMode.Browsing;
 

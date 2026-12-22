@@ -144,4 +144,19 @@ public sealed class DroppingSpecs
                 device.Lifted.ShouldBeNull();
             });
     }
+
+    [Scenario]
+    public void D_70_The_message_after_a_drop_names_the_new_parent_without_markers()
+    {
+        var device = new Device();
+
+        "Given the items '**Plans**' and 'Travel', with 'Travel' dragged over the middle of '**Plans**'"
+            .x(() => device.Write("**Plans**", "Travel").Lift("Travel").DragOverMiddleOf("**Plans**"));
+
+        "When the user lets go"
+            .x(() => device.Drop());
+
+        "Then the message names 'Plans' without its markers"
+            .x(() => device.Message.ShouldBe(new MoveMessage(new TitleText("Plans"))));
+    }
 }

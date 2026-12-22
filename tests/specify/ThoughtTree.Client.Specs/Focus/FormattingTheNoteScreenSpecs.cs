@@ -28,7 +28,7 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
         "When the user selects 'connect' with Shift and the arrow key and presses Ctrl+B"
             .x(async () =>
             {
-                await phone.Note.SelectBackAsync("connect".Length);
+                await phone.SelectBackAsync("connect".Length);
                 await phone.PressAsync("Control+b");
             });
 
@@ -64,7 +64,7 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
         "When the user selects 'the talk', presses Ctrl+K and types an address"
             .x(async () =>
             {
-                await phone.Note.SelectBackAsync("the talk".Length);
+                await phone.SelectBackAsync("the talk".Length);
                 await phone.PressAsync("Control+k");
                 await phone.TypeAsync("https://example.org");
             });
@@ -91,7 +91,7 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
         "When the user selects the address and presses Ctrl+K"
             .x(async () =>
             {
-                await phone.Note.SelectBackAsync("https://example.org".Length);
+                await phone.SelectBackAsync("https://example.org".Length);
                 await phone.PressAsync("Control+k");
             });
 
@@ -217,7 +217,7 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
                 await phone.WriteAsync("Ideas");
                 await phone.Focus.FocusOnAsync("Ideas");
                 await phone.TypeAsync("Read slowly");
-                await phone.Note.SelectBackAsync("slowly".Length);
+                await phone.SelectBackAsync("slowly".Length);
             })
             .Teardown(async () => await phone.CloseAsync());
 

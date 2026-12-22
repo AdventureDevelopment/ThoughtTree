@@ -49,16 +49,16 @@ internal sealed class InlineReader
     private enum BracketReading
     {
         Links,
-        Typed,
+        AsText,
     }
 
-    public static IReadOnlyList<InlineText> Read(string text) => Parse(text, 0).Parts;
+    public static IReadOnlyList<InlineText> ReadNote(string text) => ParseWithSpans(text, 0).Parts;
 
-    public static IReadOnlyList<InlineText> ReadTitle(string text) => Parse(text, 0, BracketReading.Typed).Parts;
+    public static IReadOnlyList<InlineText> ReadTitle(string text) => ParseWithSpans(text, 0, BracketReading.AsText).Parts;
 
-    public static (IReadOnlyList<InlineText> Parts, IReadOnlyList<FormatSpan> Spans) Parse(string text, int offset) => Parse(text, offset, BracketReading.Links);
+    public static (IReadOnlyList<InlineText> Parts, IReadOnlyList<FormatSpan> Spans) ParseWithSpans(string text, int offset) => ParseWithSpans(text, offset, BracketReading.Links);
 
-    private static (IReadOnlyList<InlineText> Parts, IReadOnlyList<FormatSpan> Spans) Parse(string text, int offset, BracketReading bracketReading)
+    private static (IReadOnlyList<InlineText> Parts, IReadOnlyList<FormatSpan> Spans) ParseWithSpans(string text, int offset, BracketReading bracketReading)
     {
         var reader = new InlineReader(text, offset, bracketReading);
         reader.ReadAll();
@@ -123,7 +123,7 @@ internal sealed class InlineReader
     private bool ReadsBrackets() => this.bracketReading switch
     {
         BracketReading.Links => true,
-        BracketReading.Typed => false,
+        BracketReading.AsText => false,
     };
 
     private char At(int index) => index >= 0 && index < this.text.Length ? this.text[index] : ' ';

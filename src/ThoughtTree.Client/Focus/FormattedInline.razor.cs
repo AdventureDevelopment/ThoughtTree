@@ -10,7 +10,7 @@ public sealed partial class FormattedInline
     public IReadOnlyList<InlineText> Parts { get; set; } = [];
 
     [CascadingParameter]
-    public IInlineVisitor<ComponentPiece>? InlineLook { get; set; }
+    public LinkLook LinkLook { get; set; }
 
-    private IEnumerable<ComponentPiece> Pieces => this.Parts.Select(part => part.Accept(this.InlineLook ?? InlinePieces.Instance));
+    private IEnumerable<ComponentPiece> Pieces => this.Parts.Select(part => part.Accept(InlinePieces.For(this.LinkLook)));
 }
