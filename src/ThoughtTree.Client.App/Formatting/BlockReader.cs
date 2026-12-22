@@ -6,20 +6,26 @@ namespace ThoughtTree.Client.App.Formatting;
 
 internal sealed class BlockReader
 {
+    private const int MostNestedLevels = 100;
+
     private const string FirstNumber = "1";
 
     private readonly IReadOnlyList<string> lines;
+    private readonly int level;
     private readonly List<NoteBlock> blocks = [];
     private int index;
 
-    private BlockReader(IReadOnlyList<string> lines)
+    private BlockReader(IReadOnlyList<string> lines, int level)
     {
         this.lines = lines;
+        this.level = level;
     }
 
-    public static IReadOnlyList<NoteBlock> Read(IReadOnlyList<string> lines)
+    public static IReadOnlyList<NoteBlock> Read(IReadOnlyList<string> lines) => ReadLevel(lines, 0);
+
+    private static List<NoteBlock> ReadLevel(IReadOnlyList<string> lines, int level)
     {
-        var reader = new BlockReader(lines);
+        var reader = new BlockReader(lines, level);
         reader.ReadAll();
         return reader.blocks;
     }
@@ -55,11 +61,11 @@ internal sealed class BlockReader
                 this.blocks.Add(new NoteBlock.Heading(level, InlineReader.ReadNote(heading.Groups[MarkdownLines.Content].Value)));
                 this.index++;
             }
-            else if (MarkdownLines.Quote().IsMatch(this.Line))
+            else if (this.MayNest() && MarkdownLines.Quote().IsMatch(this.Line))
             {
                 this.ReadQuote();
             }
-            else if (MarkdownLines.ListItem().IsMatch(this.Line))
+            else if (this.MayNest() && MarkdownLines.ListItem().IsMatch(this.Line))
             {
                 this.ReadList();
             }
@@ -73,6 +79,10 @@ internal sealed class BlockReader
             }
         }
     }
+
+    private bool MayNest() => this.level < MostNestedLevels;
+
+    private List<NoteBlock> ReadInside(IReadOnlyList<string> nested) => ReadLevel(nested, this.level + 1);
 
     private bool IsTableStart() =>
         MarkdownLines.TableDelimiter().IsMatch(this.lines[this.index + 1])
@@ -100,7 +110,7 @@ internal sealed class BlockReader
             this.index++;
         }
 
-        this.blocks.Add(new NoteBlock.Quote(Read(quoted)));
+        this.blocks.Add(new NoteBlock.Quote(this.ReadInside(quoted)));
     }
 
     private void ReadList()
@@ -110,7 +120,7 @@ internal sealed class BlockReader
         var items = new List<ListItem>();
         while (this.index < this.lines.Count && MarkdownLines.ListItem().Match(this.Line) is { Success: true } item && item.Groups[MarkdownLines.Number].Success == numbered)
         {
-            items.Add(new ListItem(Read(this.ItemLines(item))));
+            items.Add(new ListItem(this.ReadInside(this.ItemLines(item))));
         }
 
         this.blocks.Add(numbered ? new NoteBlock.NumberedList(items) : new NoteBlock.BulletList(items));
