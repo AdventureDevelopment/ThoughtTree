@@ -26,6 +26,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   heading levels become thoughts (D-155's minimal form of 2026-12-07 converts only `## `), whether a note may hold headings
   at all (D-155 'notes hold no headings' against D-152's heading button with levels 1 to 3 and the focus-branch-notes
   sketch), and what the H button does.
+- **Code fences when pasting and while writing** · `task` (owner, 2026-12-22; card B of the design review of `docs/design/2026-12-21-review-85-findings.md`; D-61, D-155, D-74): pasted headings skip lines inside a fence, and the note editor's live formatting and toolbar state know fences, so all readings share one grammar.
 - **Table look while writing a note** · `task` (owner, 2026-12-14; D-152; owner, 2026-12-20: go for the spike #81,
   decision 3 A of `docs/design/2026-12-14-markdown.md`, decorations on the text):
   a table formatted while the cursor is outside it, its Markdown text while inside (sketch frame 6 of
