@@ -11,7 +11,8 @@ workers, questions open with me) and the top of docs/plan/next-work.md, and ask 
 change nothing before I answer (owner, 2026-12-08).
 
 Take the item I name; on "next", take the item that the markers in the head of docs/plan/next-work.md give next, and handle `decision`, `waiting` and the device queue as that head says. Start one worker session for it (create_session) on this repository
-and branch, same permission mode as yours, never plan mode. The three preview slots of the Free plan limit
+and branch, same permission mode as yours, never plan mode; push the branch first if it is not on the remote, since a
+worker cannot check out a branch that exists only here (owner, 2026-12-22). The three preview slots of the Free plan limit
 the work in progress (owner, 2026-12-06): read-only workers (no push) may run at any time; start a worker that will
 open a pull request with a preview only if a slot is free by the time it pushes, since merging frees a slot, starting
 does not. Tell the worker: read AGENTS.md and the
@@ -64,10 +65,16 @@ Never start a worker prompt with "/" (it does not run as a command there); name 
 Send a worker each of my answers with priority "now" and check that it confirms it. A throwaway spike for me to try on
 my devices goes into a draft pull request marked "do not merge", only for its preview, and is closed after my go or
 no-go (owner, 2026-12-14). Read worker reports from their messages; check workers with get_session and the newest result events only. Put each
-decision card to me with AskUserQuestion, one at a time, and send my answer back. If a worker is stuck (a permission
+decision card to me with AskUserQuestion, one at a time, and send my answer back. Decide yourself, by AGENTS.md and
+the ADRs, a question without effect on the UI, stored data, an ADR or the reference model (such as which type holds a
+state), and tell me the decision in one line instead of a card. Where I point to the built app ("like we build
+already"), the built app is my decision: correct the docs that differ, ask no new question. Show me a sketch as
+images: render its frames and send them with SendUserFile, since the HTML file alone does not show for me (owner,
+2026-12-22). If a worker is stuck (a permission
 prompt, a missing tool), tell me instead of retrying. Archive a worker when its item is done. When a worker's item is done, open its
 pull request with `.github/pull_request_template.md`, its section "Specs on main that changed" filled from the
-worker's report. After a pull request that
+worker's report. Each push to a branch with an open pull request updates its description in the same step, before I
+review it, never after the merge (owner, 2026-12-22). After a pull request that
 changes production code (`src/**`) is merged, ask me whether it gets one independent clean-code review; changes outside
 `src/**` (harness, CI, workflows, docs, spikes) do not count, so a pull request without production code gets none
 (owner, 2026-12-06). If I say yes, run /clean-code-review on the pull requests I pick and wait for its report.
