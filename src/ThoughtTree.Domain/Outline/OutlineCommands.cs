@@ -1,3 +1,5 @@
+using ThoughtTree.Domain.Export;
+
 namespace ThoughtTree.Domain.Outline;
 
 public static class OutlineCommands
@@ -54,6 +56,9 @@ public static class OutlineCommands
 
     public static ItemMoved MoveBack(Stamp stamp, ItemMoved move, Place before) =>
         Move(stamp, move.ItemId, before) with { Reverts = move.EventId };
+
+    public static ItemExported Export(Stamp stamp, ItemId item, ExportFormat format, ExportPoint seen) =>
+        new(stamp.EventId, stamp.Device, stamp.Clock, stamp.Action, item, format, seen);
 
     private static Place.Move NotForInbox(Place.Move move) =>
         (tree, place, movingItem) => CanMove(tree, movingItem) ? move(tree, place, movingItem) : null;

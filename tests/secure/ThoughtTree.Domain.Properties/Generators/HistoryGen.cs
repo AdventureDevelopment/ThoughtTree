@@ -1,5 +1,6 @@
 using CsCheck;
 using ThoughtTree.Domain.Clock;
+using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
 using ThoughtTree.Testing.Outline;
 
@@ -38,6 +39,7 @@ public static class HistoryGen
         ArchiveTree,
         RestoreTree,
         MarkInbox,
+        Export,
         UnknownType,
         MissingText,
     }
@@ -46,9 +48,9 @@ public static class HistoryGen
 
     private static readonly Gen<(Kind Kind, int Item, int Parent, int After)> What = Gen.Select(
         Gen.OneOf(
-            Kind.Title, Kind.Note, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move,
+            Kind.Title, Kind.Note, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move, Kind.Move,
             Kind.Archive, Kind.Archive, Kind.Restore, Kind.ArchiveThenRestore, Kind.ArchiveThenRestore, Kind.ArchiveTree,
-            Kind.RestoreTree, Kind.MarkInbox, Kind.UnknownType, Kind.MissingText),
+            Kind.RestoreTree, Kind.MarkInbox, Kind.Export, Kind.UnknownType, Kind.MissingText),
         Gen.Int[0, ItemPool - 1],
         Gen.OneOf(Parents),
         Gen.OneOf(Afters));
@@ -118,6 +120,9 @@ public static class HistoryGen
                     break;
                 case Kind.MarkInbox:
                     result.Add(new TreeInboxSet(EventId(), device, clock, Action(), item));
+                    break;
+                case Kind.Export:
+                    result.Add(new ItemExported(EventId(), device, clock, Action(), item, ExportFormat.Markdown, Projector.Empty.AddRange(result).Seen()));
                     break;
                 case Kind.UnknownType:
                     result.Add(new FutureEvent(EventId(), device, clock, Action()));
