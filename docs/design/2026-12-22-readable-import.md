@@ -23,4 +23,4 @@
 - Download size: `XmlReader` adds about 0.2 MB Brotli (published twice on 2026-12-22 without AOT, 3.30 and 3.51 MB of framework files); PF5 allows 4.8 MB and measured 4.38 MB with AOT in spike 1, so it fits by that measure; the gate for PF5 does not exist yet.
 - Alternative considered: a small OPML reader of our own to save the download, not chosen because an XML parser of our own for untrusted files is the larger risk.
 - Verify lines: those of the export note, and `dotnet test --filter "ADR=ADR-087"` (newly tagged), 004, 032, 033, 066. No new dependency (`System.Xml` is part of .NET, MIT).
-- Decisions for the owner: **card C** (limits) and the three frames above, both before this pull request starts; the points still open in the export note bind this one too.
+- Decisions for the owner: the three frames above before this pull request starts; **card C**, answered (owner, 2026-12-22): the limits are measured with the finished import on a phone, then set by the owner, before this pull request is opened; `ReadLimits` is their one place, and the export takes them from there. Back closes the sheet as in the export (D-204); files hold no `item:` links (ADR-101).
