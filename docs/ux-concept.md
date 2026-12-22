@@ -222,7 +222,7 @@ Real moments of the owner, each with how often it happens and the device. Each s
 
 ### Journey A – The idea on waking
 
-The owner wakes up in bed, still half asleep; an idea comes up that must not be lost. Phone, probably one hand. How often: several times a day (owner, 2026-12-22).
+The owner wakes up in bed, still half asleep; an idea comes up that must not be lost. Phone, probably one hand. How often: several times a day (owner, 2026-12-22). Expected also on the desktop, capturing while working on other things (owner, 2026-12-22).
 
 1. Opens ThoughtTree from the home screen; it shows the place last worked on, with the bottom bar and the capture button 📥 floating at the thumb's corner (D-4, D-52) · bar and 📥 built; the place last worked on queued: "Slice 2: keep the tree on the device (local store)"
 2. Taps 📥: a light sheet slides up over the dimmed current view, with an empty line and the keyboard (D-18, D-203) · built; the name of the target tree and switching it (D-5) queued: "Capture: the rest of the sheet", once there are several trees
@@ -310,34 +310,34 @@ Remarks:
 
 ### Journey E – Carrying on where I left off
 
-The owner opens ThoughtTree again after hours or days, on the device used last, to go on with a thought. Mostly on the phone, where most of the product work happens (owner, 2026-12-22); how often: (open: card 6).
+The owner opens ThoughtTree again after hours or days, on the device used last, to go on with a thought. Mostly on the phone, where most of the product work happens; several times a day (owner, 2026-12-22).
 
 1. Opens ThoughtTree; the whole tree is there after the browser or the device was closed · queued: "Slice 2: keep the tree on the device (local store)"
 2. **Key moment:** it opens at the place last worked on: the same Focus, scroll position and collapsed items (D-4, ADR-013) · queued: "Slice 2: keep the tree on the device (local store)"
 3. Selects the thought and goes on writing: a second tap or Enter edits the title (D-91); Focus opens ready to write in the note (D-202) · built
 4. Back returns along the way the owner came, never one level up the tree (D-131) · built; "You're at the start" queued: "Focus returns where the user was"
 
-### Journey F – Deep work at the desk
+### Journey F – Deep work on one theme
 
-The owner sits at the desk with a keyboard and time, and works out one theme of the product, for example "Sync" of [ux/owner-product-tree.md](ux/owner-product-tree.md). Desktop; how often: (open: card 7).
+The owner has time and works out one theme of the product, for example "Sync" of [ux/owner-product-tree.md](ux/owner-product-tree.md). On the phone as of 2026-12-22; expected: on the tablet once Focus is complete, and on the desktop for deepening with research; how often is open (owner, 2026-12-22).
 
-1. Opens the tree on the wide screen: navigation, outline and the selected thought's details side by side (D-150, D-156, D-192) · queued: "Tablet and desktop: three columns" (sketch exists); built until then: Focus in a centred column (D-202)
+1. On the tablet or desktop, opens the tree on the wide screen: navigation, outline and the selected thought's details side by side (D-150, D-156, D-192) · queued: "Tablet and desktop: three columns" (sketch exists); built until then: Focus in a centred column (D-202)
 2. Goes into Focus on the theme: its title, its note, its branch (D-151, D-202) · built; the item menu by Shift+F10 (D-202) · built
 3. Writes the note in Markdown (D-152) · built; code fences queued: "Code fences when pasting and while writing"; tables queued: "Table look while writing a note"
 4. Adds thoughts inside: Enter for the next, a leading space to nest, Backspace to come back (D-2, D-3, D-93, D-196) · built; a `## ` line in the note becomes a thought inside (D-155) · built; its hint and message queued: "Focus: `##` in the note"
 5. Pastes text from a document or a web page as Markdown (D-61) · queued: "Paste as Markdown"
-6. Moves a line up, down, in and out by keyboard · Tab to the editing toolbar built (D-196); a shortcut missing: decision "Keyboard path for moving a line"
-7. Undoes a step with Ctrl+Z outside a text field (D-157) · queued: "Undo"
+6. On the desktop, moves a line up, down, in and out by keyboard · Tab to the editing toolbar built (D-196); a shortcut missing: decision "Keyboard path for moving a line"
+7. Undoes a step: ↩ in the bar, Ctrl+Z outside a text field on the desktop (D-52, D-157) · queued: "Undo"
 8. **Key moment:** reads the theme as a document, the thoughts inside as headings with their notes (D-155) · queued: "Focus as a document", after "Sketch the path from capture to details" (sketch)
 9. Leaves Focus with ← or Escape and is back at the same place (D-77, D-131) · built; the breadcrumb queued: "Focus as a document"
 
 ### Journey G – Reviewing and reorganising a branch
 
-The owner goes through one branch that has grown untidy: rewords titles, splits a question into its parts, regroups, archives what is settled. Device and how often: (open: card 7).
+The owner goes through one branch that has grown untidy: rewords titles, splits a question into its parts, regroups, archives what is settled. On the phone as of 2026-12-22; expected sometimes on the desktop; how often is open (owner, 2026-12-22).
 
 1. Focuses on the branch (D-151) · built
 2. Rewords a title in place: in the outline by a second tap (D-91), the focused title as the heading (D-77) · built
-3. Splits a question title into its parts ("Deletion? User Data? Git repo?" becomes three thoughts) · missing: how a title splits is not decided (open: card 5); related decision "Pasting several lines into a title"
+3. Splits a question title into its parts ("Deletion? User Data? Git repo?"): writes the parts as new thoughts inside, then rewords or archives the question; no split command (owner, 2026-12-22) · built; archiving queued (step 5)
 4. Regroups: drags nearby thoughts (D-88, D-89) · built; Move to… a farther place (D-6, D-9) · queued: "Move to… with the target picker"; several at once · queued: "Sort mode: tick several items, then move, tag or archive them together", sketch
 5. Archives what is settled or dropped; it can be restored (ADR-091, D-167) · queued: "Archive and restore commands" and "Archive sketches" (sketch)
 6. Takes back a wrong step (ADR-059, D-52's ↩) · queued: "Undo"
@@ -345,17 +345,17 @@ The owner goes through one branch that has grown untidy: rewords titles, splits 
 
 ### Journey H – Growing a theme over weeks
 
-A theme starts as one short title among others, as in [ux/owner-product-tree.md](ux/owner-product-tree.md), and grows over weeks into a project or a topic without changing what it is in the app (the vision's "items grow"). Mostly on the phone (owner, 2026-12-22); which later steps matter first: (open: card 8).
+A theme starts as one short title among others, as in [ux/owner-product-tree.md](ux/owner-product-tree.md), and grows over weeks into a project or a topic without changing what it is in the app (the vision's "items grow"). Mostly on the phone (owner, 2026-12-22). The note and the thoughts inside come first; steps 5 and 6 come later (owner, 2026-12-22).
 
 1. A short title among its siblings, collected rather than sorted · built
 2. Ideas about it are captured on the way (journey A) and sorted under it (journey B) · as journeys A and B
 3. Details go into its note; the title stays short (D-151, D-202) · built
-4. A question in its title splits up and grows its answers (journey G step 3) · missing (open: card 5)
+4. A question in its title grows its answers as thoughts inside (journey G step 3) · built
 5. It gets its own mood (themes per branch, D-34 to D-36) · waiting: "Themes"
 6. It is tied to other themes by tags and links (D-14, D-13) · waiting: "Tags", "Relations and links"
 7. **Key moment:** read as one document (D-155) and taken out as a readable file (D-179, D-180) · queued: "Focus as a document", "Readable export and import"
 
-Not a journey of its own: rewording existing thoughts is step 2 of journey G and step 3 of journey E. Phone and desktop as a daily habit is not the owner's: the second device is the tablet, now and then (journey D; owner, 2026-12-22).
+Not a journey of its own: rewording existing thoughts is step 2 of journey G and step 3 of journey E. Phone and desktop as a daily habit is not a journey of the owner's: the desktop is expected for capturing alongside other work (journey A), the tablet for Focus work (journey F), and changes move between devices now and then (journey D; owner, 2026-12-22).
 
 ## Open questions
 
