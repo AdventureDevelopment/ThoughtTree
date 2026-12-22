@@ -52,23 +52,7 @@ public sealed partial class FocusPage : IAsyncDisposable
 
     private bool HasNote => !this.View.Note.IsEmpty();
 
-    private string WritingNoteMark => this.View.Writing switch
-    {
-        Writing.Note => Aria.True,
-        Writing.Title or Writing.Nothing => Aria.False,
-    };
-
-    private string WritingTitleMark => this.View.Writing switch
-    {
-        Writing.Title => Aria.True,
-        Writing.Note or Writing.Nothing => Aria.False,
-    };
-
-    private string? EditorHidden => this.View.Writing switch
-    {
-        Writing.Note => null,
-        Writing.Title or Writing.Nothing => Aria.True,
-    };
+    private WritingLook Look => WritingLook.Of(this.View.Writing);
 
     private NoteEditorTexts EditorTexts => new(this.Texts[OutlineTexts.Note], this.Texts[OutlineTexts.WriteANote], this.Texts[OutlineTexts.Picture]);
 
