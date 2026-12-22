@@ -8,19 +8,19 @@ internal static class MarkdownReader
 
     public static LinkTarget? FirstLink(NoteText note) => FirstLinkFinder.In(Blocks(note));
 
-    public static IReadOnlyList<InlineText> Title(TitleText title) => InlineReader.ReadTitle(title.Text);
+    public static IReadOnlyList<InlineText> TitleParts(TitleText title) => InlineReader.ReadTitle(title.Text);
 
-    public static TitleText PlainTitle(TitleText title) => new(InlinePlainText.Of(Title(title)));
+    public static TitleText WithoutMarkers(TitleText title) => new(InlinePlainText.Of(TitleParts(title)));
 
     public static IReadOnlyList<NoteBlock> RowLine(NoteText note)
     {
-        var linesWithText = NoteLine.Of(note.Text).Where(line => line.HoldsText()).ToList();
+        var linesWithText = NoteLine.Of(note.Text).Where(line => !line.HoldsOnlyMarkers()).ToList();
         if (linesWithText.Count == 0)
         {
             return [];
         }
 
-        var firstLine = InlineReader.Read(linesWithText[0].Content());
+        var firstLine = InlineReader.ReadNote(linesWithText[0].Content());
         IReadOnlyList<InlineText> shown = linesWithText.Count > 1 ? [.. firstLine, new InlineText.Plain(NoteLines.MoreFollows)] : firstLine;
         return [new NoteBlock.Paragraph(shown)];
     }

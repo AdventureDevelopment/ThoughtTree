@@ -106,7 +106,7 @@ public sealed class WritingTheNoteScreenSpecs(BrowserFixture browser)
                 await phone.WriteAsync("Ideas");
                 await phone.Focus.FocusOnAsync("Ideas");
                 await phone.PressAsync("Escape");
-                await phone.LetTheKeyboardSettleAsync();
+                await phone.WaitUntilNoHardwareKeyboardIsAssumedAsync();
                 await phone.Note.WatchTheToolbarAsync();
             })
             .Teardown(async () => await phone.CloseAsync());

@@ -121,4 +121,19 @@ public sealed class EditingSpecs
                 device.KeyboardTarget.ShouldBe(KeyboardTarget.Title);
             });
     }
+
+    [Scenario]
+    public void D_70_A_title_being_edited_keeps_its_markers()
+    {
+        var device = new Device();
+
+        "Given the item 'Read **slowly**'"
+            .x(() => device.Write("Read **slowly**"));
+
+        "When the user edits it"
+            .x(() => device.Edit("Read **slowly**"));
+
+        "Then the field holds the title with its markers"
+            .x(() => device.Outline.ShouldBe("- Read **slowly**|"));
+    }
 }

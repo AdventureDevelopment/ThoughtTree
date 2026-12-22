@@ -84,7 +84,7 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
     public Task MoveFocusOntoAsync(ElementReference onto, IReadOnlyList<ElementReference> from) => this.module.CallAsync(MoveFocusOnto, onto, from);
 
     public Task ReplaceTextAsync(ElementReference field, EditorChange change) =>
-        this.module.CallAsync(ReplaceText, field, change.From.Offset, change.To.Offset, change.Inserted.Text, change.Selection.Anchor.Offset, change.Selection.Head.Offset);
+        this.module.CallAsync(ReplaceText, field, new { From = change.From.Offset, To = change.To.Offset, Inserted = change.Inserted.Text, Anchor = change.Selection.Anchor.Offset, Head = change.Selection.Head.Offset });
 
     public async Task<ScrollOffset> ScrollOffsetOfAsync(ElementReference element) =>
         new(await this.module.ResultOfAsync(ScrollOffsetOf, ScrollOffset.Top.Pixels, element));

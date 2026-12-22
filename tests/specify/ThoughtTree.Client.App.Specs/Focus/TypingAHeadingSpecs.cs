@@ -27,7 +27,7 @@ public sealed class TypingAHeadingSpecs
             .x(() => device.Branch.ShouldBe("- Where it sticks\n- Draft"));
 
         "And 'Where it sticks' shows the text that was below the heading as its note"
-            .x(() => device.NoteShownUnder("Where it sticks").ShouldBe("Right after reading."));
+            .x(() => device.NoteTextUnder("Where it sticks").ShouldBe("Right after reading."));
     }
 
     [Scenario]

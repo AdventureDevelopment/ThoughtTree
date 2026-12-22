@@ -23,7 +23,7 @@ public sealed class LeavingThePageSpecs
         "Then the saved note reads 'First thoughts' and is still being written"
             .x(() =>
             {
-                device.SavedNoteLineOf("Ideas").ShouldBe("First thoughts");
+                device.OutlineNoteTextUnder("Ideas").ShouldBe("First thoughts");
                 device.Writing.ShouldBe(Writing.Note);
             });
     }
@@ -42,7 +42,7 @@ public sealed class LeavingThePageSpecs
         "Then the saved note ends with its text, and the note being written keeps the empty line"
             .x(() =>
             {
-                device.SavedNoteLineOf("Ideas").ShouldBe("We keep what we connect.");
+                device.OutlineNoteTextUnder("Ideas").ShouldBe("We keep what we connect.");
                 device.Note.ShouldBe("We keep what we connect.\n");
             });
     }
@@ -80,7 +80,7 @@ public sealed class LeavingThePageSpecs
         "Then the saved note starts with the pasted text as typed, more lines following, and the question is still open"
             .x(() =>
             {
-                device.SavedNoteLineOf("Ideas").ShouldBe("Notes: Why it matters. …");
+                device.OutlineNoteTextUnder("Ideas").ShouldBe("Notes: Why it matters. …");
                 device.PasteQuestion.ShouldBe(PasteQuestion.Asked);
             });
     }

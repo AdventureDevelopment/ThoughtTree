@@ -24,7 +24,7 @@ internal static class OutlinePageScripts
 
     public static string LinesOfTitle { get; } = Call(nameof(LinesOfTitle));
 
-    public static string LineOfNote { get; } = Call(nameof(LineOfNote));
+    public static string LinesOf { get; } = Call(nameof(LinesOf));
 
     public static string ElementsInside { get; } = Call(nameof(ElementsInside));
 
@@ -73,6 +73,8 @@ internal static class OutlinePageScripts
     public static string ButtonsUnderCaptureButton { get; } = Call(nameof(ButtonsUnderCaptureButton));
 
     public static string OnScreenKeyboardPlaced { get; } = Call(nameof(OnScreenKeyboardPlaced));
+
+    public static string PastTheKeyboardSettleTime { get; } = Call(nameof(PastTheKeyboardSettleTime));
 
     public static string ReaderTakesTouchOn { get; } = Call(nameof(ReaderTakesTouchOn));
 
@@ -137,6 +139,10 @@ internal static class OutlinePageScripts
     public static string PullsToRefresh { get; } = Call(nameof(PullsToRefresh));
 
     public static string PageClockNow { get; } = Call(nameof(PageClockNow));
+
+    public static string WatchTheDrag { get; } = Call(nameof(WatchTheDrag));
+
+    public static string RecentDragEvents { get; } = Call(nameof(RecentDragEvents));
 
     public static string StartAgainWith { get; } = Call(nameof(StartAgainWith));
 

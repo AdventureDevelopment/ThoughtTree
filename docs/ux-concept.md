@@ -218,14 +218,14 @@ The owner's clickable prototype of the phone UX is kept as a reference in [ux/pr
 
 ## Journeys
 
-Real moments of the owner, each with how often it happens and the device. Each step ends with its state on `main` (reviewed 2026-12-22): **built**; **queued** with its entry in [plan/next-work.md](plan/next-work.md), or **waiting** where that entry waits for another feature; **missing** (no decision or no entry); **sketch** where a new or changed screen part needs one first (ADR-064).
+Real moments of the owner, each with how often it happens and the device. Each step ends with its state on `main` (reviewed 2026-12-22): **built**; **queued** with its entry in [plan/next-work.md](plan/next-work.md), or **waiting** where that entry waits for another feature; **decision** where an owner decision of the queue comes first; **missing** (no decision and no entry); **sketch** where a new or changed screen part needs one first (ADR-064).
 
 ### Journey A – The idea on waking
 
 The owner wakes up in bed, still half asleep; an idea comes up that must not be lost. Phone, probably one hand. How often: several times a day (owner, 2026-12-22). Expected also on the desktop, capturing while working on other things (owner, 2026-12-22).
 
 1. Opens ThoughtTree from the home screen; it shows the place last worked on, with the bottom bar and the capture button 📥 floating at the thumb's corner (D-4, D-52) · bar and 📥 built; the place last worked on queued: "Slice 2: keep the tree on the device (local store)"
-2. Taps 📥: a light sheet slides up over the dimmed current view, with an empty line and the keyboard (D-18, D-203) · built; the name of the target tree and switching it (D-5) queued: "Capture: the rest of the sheet", once there are several trees
+2. Taps 📥: a light sheet slides up over the dimmed current view, with an empty line and the keyboard (D-18, D-203) · built; switching to another tree's inbox (D-5) queued: "Capture: the rest of the sheet", once there are several trees; the target tree's name (D-18) built
 3. Types the title right away, often starting with an emoji · built (typed emojis; the picker queued: "Emoji picker in titles and notes")
 4. **Key moment:** the idea is saved; from now on nothing can be lost · queued: "Slice 2: keep the tree on the device (local store)" (until then a reload loses it)
 5. Adds only the title; the details come later in Focus (journey E; owner, 2026-12-22) · built (Focus with its note, D-202); `##` (D-11) and `@@` (D-14) in the sheet are not part of this journey
@@ -240,9 +240,9 @@ Remarks:
 - Backspace in an empty title moves it one level up; at the top level of the inbox it removes the empty line (decision D-3)
 - The capture view shows the tree the idea goes into (the open tree); one tap switches to another tree (decision D-5)
 - Inside the app, capture happens directly in the outline: a new line in the tree, typed in place; there is one way of entering titles, the note is written in Focus on the item (decisions D-10, D-151)
-- Fast typers write `Title ## Note` in one go; what follows `##` becomes the item's note (decision D-11)
+- Fast typers write `Title ## Note` in one go; what follows `##` becomes the item's note (decision D-11); not part of this journey (owner, 2026-12-22)
 - The light capture sheet of MLO comes from its home-screen widget; a PWA cannot offer widgets, so this waits for the later store app or package; until then app shortcuts (press and hold the app icon: "New idea", Android and Windows only, not iPhone) are an option to consider
-- Tags are added while typing with `@@` (decision D-14)
+- Tags are added while typing with `@@` (decision D-14); not part of this journey (owner, 2026-12-22)
 - Emojis in titles are already supported (section 8, text)
 - Design target U1 (new item within two taps of opening the app) applies directly
 
@@ -257,7 +257,7 @@ Principle candidates heard in this journey (confirmed as principles 1, 3 and 7):
 
 The next morning the owner has made a coffee and drinks it in bed; awake, relaxed, with time. Phone in one hand, coffee in the other. How often: daily (owner, 2026-12-22).
 
-1. Opens the inbox with the ideas of the night · built (the inbox as the tree's last item, ADR-066); its own entry in More waits: "More › Inbox"
+1. Opens the inbox with the ideas of the night · built (the inbox as the tree's last item, ADR-066); its own entry in More: decision "More › Inbox"
 2. Sorts them one by one into the tree, choosing the way of moving by distance (D-6):
    - next to another item nearby: drag and drop (D-88, D-89) · built
    - into a project the owner has in mind: "Move to…", choose the project, see what is already there, place the idea where it belongs (D-9) · queued: "Move to… with the target picker"
@@ -326,10 +326,10 @@ The owner has time and works out one theme of the product, for example "Sync" of
 3. Writes the note in Markdown (D-152) · built; code fences queued: "Code fences when pasting and while writing"; tables queued: "Table look while writing a note"
 4. Adds thoughts inside: Enter for the next, a leading space to nest, Backspace to come back (D-2, D-3, D-93, D-196) · built; a `## ` line in the note becomes a thought inside (D-155) · built; its hint and message queued: "Focus: `##` in the note"
 5. Pastes text from a document or a web page as Markdown (D-61) · queued: "Paste as Markdown"
-6. On the desktop, moves a line up, down, in and out by keyboard · Tab to the editing toolbar built (D-196); a shortcut missing: decision "Keyboard path for moving a line"
+6. On the desktop, moves a line up, down, in and out by keyboard · Tab to the editing toolbar built (D-196); a shortcut: decision "Keyboard path for moving a line"
 7. Undoes a step: ↩ in the bar, Ctrl+Z outside a text field on the desktop (D-52, D-157) · queued: "Undo"
 8. **Key moment:** reads the theme as a document, the thoughts inside as headings with their notes (D-155) · queued: "Focus as a document", after "Sketch the path from capture to details" (sketch)
-9. Leaves Focus with ← or Escape and is back at the same place (D-77, D-131) · built; the breadcrumb queued: "Focus as a document"
+9. Leaves Focus with ← or Escape and is back at the same place (D-77, D-131, D-202) · built; the breadcrumb queued: "Focus as a document"
 
 ### Journey G – Reviewing and reorganising a branch
 
