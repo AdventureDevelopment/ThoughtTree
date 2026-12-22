@@ -57,4 +57,6 @@ public sealed record ImportPlan
 
     public override string ToString() =>
         $"Plan of {this.Imported.Value} items, {this.LeftOut.Count} kinds left out, {this.Divided.Count} texts divided, {this.Listed.Count} branches listed, {this.Completeness}";
+
+    internal ItemCount WithReport() => this.HasReport() ? new(this.Imported.Value + 1) : this.Imported;
 }

@@ -44,7 +44,9 @@ public sealed class ImportTexts
 
     public const string PlaceAllAbove = nameof(PlaceAllAbove);
 
-    public const string TargetTooDeep = nameof(TargetTooDeep);
+    public const string TargetTooDeepForOne = nameof(TargetTooDeepForOne);
+
+    public const string TargetTooDeepForMany = nameof(TargetTooDeepForMany);
 
     public const string AndMoreInside = nameof(AndMoreInside);
 

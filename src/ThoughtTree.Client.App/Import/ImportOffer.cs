@@ -6,7 +6,8 @@ public sealed record ImportOffer(ImportPlan Plan, ImportPosition Position, Title
 {
     private const int MostItemsDrawnAtOnce = 500;
 
-    public bool IsPlain() => !this.Plan.HasReport() && this.Encoding.Match(() => true, _ => false, _ => false);
+    public bool IsPlain() =>
+        !this.Plan.HasReport() && !this.StandsStillToDraw() && this.Position is not ImportPosition.LastAbove && this.Encoding.Match(() => true, _ => false, _ => false);
 
     public bool StandsStillToDraw() => DrawsMany(this.Plan, this.Position);
 

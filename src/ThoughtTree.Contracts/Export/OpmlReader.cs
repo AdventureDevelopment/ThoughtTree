@@ -19,7 +19,7 @@ internal sealed class OpmlReader
     private readonly XmlReader xml;
     private readonly List<ReadableItem> items = [];
     private readonly LeftOutDetails leftOut = new();
-    private int openOutlines;
+    private readonly Stack<int> openItems = [];
     private bool isInBody;
     private bool isDamaged;
 
@@ -135,10 +135,10 @@ internal sealed class OpmlReader
                 this.ReadOutline();
                 break;
             case XmlNodeType.EndElement when this.isInBody && this.xml.Name == OpmlDocument.Outline:
-                this.openOutlines--;
+                this.openItems.Pop();
                 break;
-            case XmlNodeType.Element when this.openOutlines > 0:
-                this.leftOut.Add(this.xml.Name);
+            case XmlNodeType.Element when this.openItems.TryPeek(out var owner):
+                this.leftOut.Add(this.xml.Name, owner);
                 break;
         }
     }
@@ -146,17 +146,18 @@ internal sealed class OpmlReader
     private void ReadOutline()
     {
         var text = this.xml.GetAttribute(OpmlDocument.Text);
-        this.items.Add(new ReadableItem(this.openOutlines, text ?? this.xml.GetAttribute(Title) ?? "", this.xml.GetAttribute(OpmlDocument.Note) ?? ""));
+        var item = this.items.Count;
+        this.items.Add(new ReadableItem(this.openItems.Count, text ?? this.xml.GetAttribute(Title) ?? "", this.xml.GetAttribute(OpmlDocument.Note) ?? ""));
         if (!this.xml.IsEmptyElement)
         {
-            this.openOutlines++;
+            this.openItems.Push(item);
         }
 
         while (this.xml.MoveToNextAttribute())
         {
             if (!this.IsTaken(text))
             {
-                this.leftOut.Add(this.xml.Name);
+                this.leftOut.Add(this.xml.Name, item);
             }
         }
 

@@ -71,7 +71,7 @@ internal sealed class ImportSheets
 
         public ImportSheet Visit(ReadDocument.NeitherFormat neitherFormat) => this.Refused(RefusalReason.NeitherFormat);
 
-        private static bool FitsTheDevice(ImportPlan plan) => plan.Imported.Value < DocumentBounds.MostItems;
+        private static bool FitsTheDevice(ImportPlan plan) => plan.WithReport().Value <= DocumentBounds.MostItems;
 
         private ImportSheet Ready(ImportSource source)
         {

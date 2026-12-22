@@ -127,7 +127,7 @@ public sealed class ImportSheetWords
     {
         if (offer.Position is ImportPosition.LastAbove)
         {
-            yield return this.texts[ImportTexts.TargetTooDeep, this.sheet.Target.Text, offer.Into.Text];
+            yield return this.texts[offer.Plan.InFile.OneOrMany(ImportTexts.TargetTooDeepForOne, ImportTexts.TargetTooDeepForMany), this.sheet.Target.Text, offer.Into.Text];
         }
 
         if (offer.Encoding.Match<EncodingName?>(() => null, name => name, _ => null) is { } name)

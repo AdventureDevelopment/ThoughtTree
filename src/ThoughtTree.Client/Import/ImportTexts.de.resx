@@ -24,7 +24,8 @@
   <data name="PlaceOneAbove" xml:space="preserve"><value>Er kommt als Kopie ans Ende von „{0}“.</value></data>
   <data name="PlaceManyAbove" xml:space="preserve"><value>Sie kommen als Kopien ans Ende von „{0}“.</value></data>
   <data name="PlaceAllAbove" xml:space="preserve"><value>Ihr Inhalt kommt als Kopie ans Ende von „{0}“.</value></data>
-  <data name="TargetTooDeep" xml:space="preserve"><value>„{0}“ steht auf der letzten Ebene, die die Gliederung zeigt, und kann nichts aufnehmen. Darum kommt alles in „{1}“ darüber.</value></data>
+  <data name="TargetTooDeepForOne" xml:space="preserve"><value>„{0}“ steht auf der letzten Ebene, die die Gliederung zeigt, und kann nichts aufnehmen. Darum kommt er in „{1}“ darüber.</value></data>
+  <data name="TargetTooDeepForMany" xml:space="preserve"><value>„{0}“ steht auf der letzten Ebene, die die Gliederung zeigt, und kann nichts aufnehmen. Darum kommen sie in „{1}“ darüber.</value></data>
   <data name="AndMoreInside" xml:space="preserve"><value>und {0:N0} weitere</value></data>
   <data name="Headings" xml:space="preserve"><value>Überschriften</value></data>
   <data name="TurnIntoThoughts" xml:space="preserve"><value>Überschriften zu Gedanken machen</value></data>

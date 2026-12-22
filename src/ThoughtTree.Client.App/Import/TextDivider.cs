@@ -33,7 +33,7 @@ internal sealed class TextDivider
     {
         var addition = $" ({number.ToString(CultureInfo.InvariantCulture)})";
         var room = new TextLength(Title.Longest.Characters - addition.Length);
-        if (!(TextLength.Of(title) > room))
+        if (!TextLength.Of(title).Exceeds(room))
         {
             return title + addition;
         }
@@ -66,7 +66,7 @@ internal sealed class TextDivider
         }
 
         var next = text.Substring(start, units);
-        return TextLength.Of(next) > longest ? next : null;
+        return TextLength.Of(next).Exceeds(longest) ? next : null;
     }
 
     private static (int Cut, int Next) AtASpace(string title, int end)

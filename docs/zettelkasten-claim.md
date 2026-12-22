@@ -51,7 +51,7 @@ Decided by the owner, 2026-11-17 (decision 4c): properties other than tags, alia
 
 ## Headings in notes
 
-Decided by the owner, 2026-11-17 (ADR-079): "Headings become thoughts" is a tree feature, on by default, shared by all devices of the tree. Off, notes keep their headings when typed, pasted or imported; on, "Keep as one note" keeps real headings instead of bold lines. "Turn headings into thoughts" stays available per note. The Obsidian import offers to switch it off for a new tree.
+Decided by the owner, 2026-11-17 (ADR-079): "Headings become thoughts" is a tree feature, on by default, shared by all devices of the tree. Off, notes keep their headings when typed, pasted or imported; on, "Keep as one note" keeps real headings instead of bold lines (from the release that brings the feature, ADR-102). "Turn headings into thoughts" stays available per note. The Obsidian import offers to switch it off for a new tree.
 
 ## Export and import where the user is
 

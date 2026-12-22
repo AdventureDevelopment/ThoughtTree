@@ -16,6 +16,8 @@ internal sealed partial record MarkdownProperties(string? Version, int LineCount
 
     private const string NameGroup = "name";
 
+    private const int WholeFile = 0;
+
     private static readonly MarkdownProperties None = new(null, 0, []);
 
     public static MarkdownProperties In(IReadOnlyList<string> lines)
@@ -50,7 +52,7 @@ internal sealed partial record MarkdownProperties(string? Version, int LineCount
         var others = new LeftOutDetails();
         foreach (var name in block.Select(line => PropertyLine().Match(line)).Where(match => match.Success).Select(match => match.Groups[NameGroup].Value.Trim()).Where(name => name != VersionName))
         {
-            others.Add(name);
+            others.Add(name, WholeFile);
         }
 
         return others.Counted;

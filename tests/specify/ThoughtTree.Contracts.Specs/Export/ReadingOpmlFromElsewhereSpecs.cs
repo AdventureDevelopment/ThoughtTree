@@ -19,15 +19,15 @@ public sealed class ReadingOpmlFromElsewhereSpecs
                 <?xml version="1.0"?>
                 <opml version="2.0"><head><title>Plans</title></head><body>
                 <outline text="Trip" created="2020" _note="Pack light&#10;and early"><outline text="Train" created="2021" color="red"/></outline>
-                <outline title="Books"><comment>later</comment></outline>
+                <outline title="Books"><comment>later</comment><outline text="Novel"><comment>x</comment></outline><comment>again</comment></outline>
                 </body></opml>
                 """));
 
         "Then each outline is an item with its text, or its title where it has no text, and its note"
-            .x(() => ReadFile.Items(read).ShouldBe("0 Trip: Pack light\nand early\n1 Train: \n0 Books: "));
+            .x(() => ReadFile.Items(read).ShouldBe("0 Trip: Pack light\nand early\n1 Train: \n0 Books: \n1 Novel: "));
 
         "And the rest is left out, by kind"
-            .x(() => ReadFile.LeftOut(read).ShouldBe("created 2, color 1, comment 1"));
+            .x(() => ReadFile.LeftOut(read).ShouldBe("created 2, color 1, comment 2"));
     }
 
     [Scenario]

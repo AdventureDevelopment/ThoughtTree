@@ -24,7 +24,8 @@
   <data name="PlaceOneAbove" xml:space="preserve"><value>It comes in as a copy, at the end of ‘{0}’.</value></data>
   <data name="PlaceManyAbove" xml:space="preserve"><value>They come in as copies, at the end of ‘{0}’.</value></data>
   <data name="PlaceAllAbove" xml:space="preserve"><value>What it holds comes in as a copy, at the end of ‘{0}’.</value></data>
-  <data name="TargetTooDeep" xml:space="preserve"><value>‘{0}’ is on the last level the outline shows and can take nothing in, so everything goes into ‘{1}’ above it.</value></data>
+  <data name="TargetTooDeepForOne" xml:space="preserve"><value>‘{0}’ is on the last level the outline shows and can take nothing in, so it goes into ‘{1}’ above it.</value></data>
+  <data name="TargetTooDeepForMany" xml:space="preserve"><value>‘{0}’ is on the last level the outline shows and can take nothing in, so they go into ‘{1}’ above it.</value></data>
   <data name="AndMoreInside" xml:space="preserve"><value>and {0:N0} more</value></data>
   <data name="Headings" xml:space="preserve"><value>Headings</value></data>
   <data name="TurnIntoThoughts" xml:space="preserve"><value>Turn headings into thoughts</value></data>

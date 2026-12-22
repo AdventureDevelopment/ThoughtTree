@@ -2,10 +2,6 @@ namespace ThoughtTree.Domain.Outline;
 
 public readonly record struct TextLength(int Characters)
 {
-    public static bool operator >(TextLength longer, TextLength shorter) => longer.Characters > shorter.Characters;
-
-    public static bool operator <(TextLength shorter, TextLength longer) => shorter.Characters < longer.Characters;
-
     public static TextLength Of(string text)
     {
         var characters = 0;
@@ -16,4 +12,6 @@ public readonly record struct TextLength(int Characters)
 
         return new(characters);
     }
+
+    public bool Exceeds(TextLength longest) => this.Characters > longest.Characters;
 }

@@ -2,9 +2,18 @@ namespace ThoughtTree.Contracts.Export;
 
 internal sealed class LeftOutDetails
 {
-    private readonly OrderedDictionary<string, int> counts = new(StringComparer.Ordinal);
+    private readonly OrderedDictionary<string, HashSet<int>> owners = new(StringComparer.Ordinal);
 
-    public IReadOnlyList<LeftOutDetail> Counted => this.counts.Select(detail => new LeftOutDetail(detail.Key, detail.Value)).ToList();
+    public IReadOnlyList<LeftOutDetail> Counted => this.owners.Select(detail => new LeftOutDetail(detail.Key, detail.Value.Count)).ToList();
 
-    public void Add(string kind) => this.counts[kind] = this.counts.GetValueOrDefault(kind) + 1;
+    public void Add(string kind, int owner)
+    {
+        if (!this.owners.TryGetValue(kind, out var known))
+        {
+            known = [];
+            this.owners.Add(kind, known);
+        }
+
+        known.Add(owner);
+    }
 }

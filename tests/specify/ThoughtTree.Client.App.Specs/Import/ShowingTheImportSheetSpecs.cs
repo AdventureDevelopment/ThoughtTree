@@ -135,4 +135,22 @@ public sealed class ShowingTheImportSheetSpecs
         "Then it has too many items"
             .x(() => device.ImportSheet.ShouldBe("long.opml into Ideas: TooManyItems"));
     }
+
+    [Scenario]
+    [InlineData(50_000, "", "50000 items, 0 with a note, 50000 imported, first in Ideas")]
+    [InlineData(50_000, " created=\"1\"", "TooManyItems")]
+    [InlineData(49_999, " created=\"1\"", "49999 items, 0 with a note, 49999 imported, first in Ideas")]
+    public void D_204_The_bound_counts_the_report_as_well(int items, string detail, string shown)
+    {
+        var device = new Device();
+
+        "Given 'Ideas'"
+            .x(() => device.Write("Ideas"));
+
+        $"When the user chooses a file with {items} items under one top item{(detail.Length > 0 ? ", one with a detail left out" : "")}"
+            .x(async () => await device.ChooseFileAsync("Ideas", "many.opml", $"<opml><body><outline text=\"Top\"{detail}>{string.Concat(Enumerable.Repeat("<outline text=\"a\"/>", items - 1))}</outline></body></opml>"));
+
+        "Then it is offered up to the bound, and refused above it"
+            .x(() => device.ImportSheet.ShouldBe($"many.opml into Ideas: {shown}"));
+    }
 }

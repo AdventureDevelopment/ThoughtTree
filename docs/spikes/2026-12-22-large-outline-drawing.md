@@ -8,14 +8,14 @@ Drawing the rows is by far the longest part of a large import; reading and stori
 
 - Code: scratch copies of the app at 2da3f63, thrown away; built as Release without AOT, as the previews are. Headless Chromium of the session container (4 cores), viewport 390 × 800, main thread slowed 4 times (`Emulation.setCPUThrottlingRate`) unless a table says otherwise. One run each, so small differences mean nothing.
 - Drawing: the thoughts were stored before; "Expand all" on one collapsed thought drew them. Two trees: 3 levels (500 groups of 9 at 5,000), and 8 levels (3 inside each). A freeze is the longest time in which no other script ran. A tap is counted from the pointer event to the next picture with the row selected.
-- "Unchanged rows not redrawn": rows whose content is the same as before are skipped; as built, every action draws every row again.
+- "Unchanged rows not redrawn": rows whose content is the same as before are skipped; at 2da3f63, every action drew every row again.
 
 ## Table 1: drawing, 1,000 / 5,000 thoughts, in seconds
 
 | Way | First rows | Longest freeze | Total | Tap meanwhile | Later tap |
 | --- | --- | --- | --- | --- | --- |
-| As built | 3.7 / 15.5 | 3.7 / 15.5 | 3.7 / 15.5 | not possible | 1.0 / 3.8 |
-| As built, unchanged rows not redrawn | 3.0 / 12.2 | 3.0 / 12.2 | 3.0 / 12.2 | not possible | 0.3 / 0.8 |
+| As at 2da3f63 | 3.7 / 15.5 | 3.7 / 15.5 | 3.7 / 15.5 | not possible | 1.0 / 3.8 |
+| As at 2da3f63, unchanged rows not redrawn | 3.0 / 12.2 | 3.0 / 12.2 | 3.0 / 12.2 | not possible | 0.3 / 0.8 |
 | Level by level, 3 levels | 2.7 / 11.2 | 2.5 / 10.6 | 2.7 / 11.2 | 0.5 / 1.5 | 0.2 / 0.9 |
 | Level by level, 8 levels | 0.2 / 0.8 | 2.1 / 12.3 | 3.9 / 16.0 | 0.2 / 2.4 | 0.2 / 0.8 |
 | Portions of 50 rows, top to bottom | 0.3 / 0.7 | 0.5 / 1.1 | 4.6 / 22.0 | 0.4 / 0.9 | 0.2 / 0.8 |
