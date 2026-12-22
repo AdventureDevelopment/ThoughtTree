@@ -27,6 +27,14 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   2026-12-08): capture (📥 and the inbox) was built before this sketch; what the sketch decides may change it.
 - **Readable export and import** · `task` (owner, 2026-12-12; card C of the feature-list review; decision 3, D-179,
   D-180, ADR-072): before the owner's own tree goes in, so it survives format changes; before search; round-trip tests for each format (owner, 2026-12-22). The export event of ADR-078 (`tree.exported` / `item.exported` with `seen`) is built with the first export, as ADR-078 requires; the owner approves teaching it to the reference model (`tests/secure/ThoughtTree.Domain.Model` and its `RULES.md`) for this (owner, 2026-12-22). A first step may export and import as a copy only, from the item menu (D-167, ADR-080), with the formats without ids (one Markdown document, OPML); the export sheet and warning (D-180) need a fresh sketch (ADR-064); open for the owner before the design note: whether 'Update from these files' (ADR-078) may come later with the formats that carry ids, whether a whole-tree export before More › Trees changes D-179, and the zip library's licence (ADR-050) (lookup, 2026-12-22). Right after the sketch, so the owner's product tree can go in early (owner, 2026-12-22); before the storage chain, because it brings the owner's product tree in and bridges format changes and devices (owner, 2026-12-22); as a device bridge, import as a copy makes a new copy each time, the real bridge is 'Update from these files' (ADR-078) later.
+- **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
+  `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
+  of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.
+  Before "Use ThoughtTree for ThoughtTree" (owner, 2026-12-12); the iPhone and iPad check is in the device queue. (owner, 2026-12-22: the owner reached for it trying the app)
+- **Notes: `##` moves the rest into the note** · `task` (owner, 2026-12-07; D-11, D-78, D-200): the split when editing the
+  title ends, appended on a new line to an existing note, with the confirmation of D-78 (its "Open" button: see
+  "Wording after D-151"); the `##` slot of the editing toolbar and of the capture sheet's toolbar (D-75); `\##` keeps `##` in the title (D-11). The confirmation is a message with a button, the first after the capture message (D-203): a sketch first
+  (ADR-064, D-99, D-160), after "Sketch the path from capture to details". Needs "The full editing toolbar on small phones" decided before `##` fills its slot. With it, lesson 3 shows its approved `##` line (D-197). (owner, 2026-12-22: the owner reached for it trying the app)
 - **The full editing toolbar on small phones** · `decision` · blocks: "Undo", "Notes: `##` moves the rest into the note" (owner, 2026-12-06; D-200): D-54's nine slots
   left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
   before ↩ ↪ `##` `@@` fill their slots.
@@ -117,10 +125,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   whether the test environment gets the prompt of D-181 before testers or the owner's own tree use it; per-PR previews
   get none (decision 7).
 - **Import from MLO** · `waiting: "Readable export and import"` (owner, 2026-12-22; comparison with MLO Web's announcement of 2026-12-19): people coming from MLO bring their outline; check which export formats current MLO offers (the MLO user's guide of 2018, Windows desktop, names MLO XML, tab-delimited text, Excel XML and MindManager XML, no OPML); the route follows from that (ADR-078, ADR-080) (owner, 2026-12-22).
-- **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
-  `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
-  of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.
-  Before "Use ThoughtTree for ThoughtTree" (owner, 2026-12-12); the iPhone and iPad check is in the device queue.
 - **Trace the UX concept at the checkpoint** · `task` (owner, 2026-12-12; card D of
   `docs/reviews/2026-12-12-ux-concept-trace.md`): a full trace of `docs/ux-concept.md` to code, queue and later, as that
   review ran, by a reviewer that wrote none of the decisions; its cards go to the owner with "Use ThoughtTree for
@@ -143,10 +147,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Wording after D-151** · `task` (found planning the Notes slice, 2026-12-07; widened by C1 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card I): D-10, D-14, D-18, D-56, D-60, D-63, D-64, D-65, D-72, D-77,
   D-78, D-85, D-114, D-121 and D-132 in `docs/ux-concept.md` still name "Open", the detail view, the detail page or its strip that D-151 replaced; bring their wording in line with D-151 (owner review, ADR-035).
-- **Notes: `##` moves the rest into the note** · `task` (owner, 2026-12-07; D-11, D-78, D-200): the split when editing the
-  title ends, appended on a new line to an existing note, with the confirmation of D-78 (its "Open" button: see
-  "Wording after D-151"); the `##` slot of the editing toolbar and of the capture sheet's toolbar (D-75); `\##` keeps `##` in the title (D-11). The confirmation is a message with a button, the first after the capture message (D-203): a sketch first
-  (ADR-064, D-99, D-160), after "Sketch the path from capture to details". Needs "The full editing toolbar on small phones" decided before `##` fills its slot. With it, lesson 3 shows its approved `##` line (D-197).
 - **Focus: `##` in the note** · `task` (found building "Notes: Focus with its note", 2026-12-07; owner, 2026-12-09;
   D-155; F5 of the feature-list review): the hint "↵ new thought inside" while a `## ` line is typed, the message with
   Undo after it became a thought (its button waits for the sketch of "Notes: `##` moves the rest into the note", D-78,
