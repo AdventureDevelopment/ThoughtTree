@@ -81,7 +81,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   get none (decision 7).
 - **Readable export and import** · `task` (owner, 2026-12-12; card C of the feature-list review; decision 3, D-179,
   D-180, ADR-072): before the owner's own tree goes in, so it survives format changes; before search; round-trip tests for each format (owner, 2026-12-22).
-- **Import from MLO through OPML** · `waiting: "Readable export and import"` (owner, 2026-12-22; comparison with MLO Web's announcement of 2026-12-19): people coming from MLO bring their outline through OPML (ADR-078, ADR-080); check what MLO's OPML export holds.
+- **Import from MLO** · `waiting: "Readable export and import"` (owner, 2026-12-22; comparison with MLO Web's announcement of 2026-12-19): people coming from MLO bring their outline; check which export formats current MLO offers (the MLO user's guide of 2018, Windows desktop, names MLO XML, tab-delimited text, Excel XML and MindManager XML, no OPML); the route follows from that (ADR-078, ADR-080) (owner, 2026-12-22).
 - **Move to… with the target picker** · `task` (owner, 2026-12-12; moved out of "The rest of the outline screen", card E
   of `docs/reviews/2026-12-12-ux-concept-trace.md`; D-6, D-9, D-58, D-7, D-91): Move to… in the item menu with the search-first target picker; after "Undo",
   so after a move the user stays, a message names the target with Undo and Go there, and the next thought goes
