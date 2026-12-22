@@ -23,7 +23,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 - **Readable export and import** · `task` (owner, 2026-12-12; card C of the feature-list review; decision 3, D-179,
   D-180, D-204, ADR-072): before the owner's own tree goes in, so it survives format changes; before search. The export of one thought with its branch, the readers for ThoughtTree's own files and the round-trip properties are built (`docs/design/2026-12-22-readable-export.md`); left is the import as a copy into a thought, on its own branch (`docs/design/2026-12-22-readable-import.md`; accepted sketch `docs/ux/sketches/export-import-first-step.html`; owner, 2026-12-22). Before it starts: three more error frames drawn for the owner (a file over a limit, of a newer version, in an encoding ThoughtTree cannot read). Before its pull request is opened: the finished import measured on a phone, then the owner sets the limits for file size, number of thoughts and depth, kept in one place, and the export respects the same limits from then on (owner, 2026-12-22). Its preview steps warn that a phone may drop the page while the file picker is open, which loses the tree until "Slice 2: keep the tree on the device (local store)". What is left for later: "Readable export and import: the formats with ids" and "Export and import a whole tree". Before the storage chain, because it brings the owner's product tree in and bridges format changes and devices (owner, 2026-12-22); as a device bridge, import as a copy makes a new copy each time, the real bridge is 'Update from these files' (ADR-078) later.
-- **Tutorial from Markdown, without its own parser** · `waiting: "Readable export and import"` (owner, 2026-12-22; D-197, ADR-032, ADR-072, ADR-095): part of the clean-code review of export and import (#91 and the import's pull request), not an item of its own. The review checks independently whether the tutorial's parser (`TutorialTree.Parse`, `TutorialItem`) can give way to the Markdown reader of #91 and whether that makes the code simpler; the text stays one per language in the resource files (ADR-032). First a spec that fixes the tutorial's current tree in every language, then the change as its own commit in the review's pull request, with exactly the same tree; if it proves larger than a refactoring, it becomes its own `task`. The review's worker removes this entry. It does not decide the open points of ADR-095. Markdown rather than OPML, because its text is easier to write and check.
+- **Tutorial from Markdown, without its own parser** · `waiting: "Readable export and import"` (owner, 2026-12-08, card F of the feature-list review; owner, 2026-12-22; D-155, D-197, ADR-032, ADR-072, ADR-095): part of the clean-code review of export and import (#91 and the import's pull request), not an item of its own. The review checks independently whether the tutorial's parser (`TutorialTree.Parse`, `TutorialItem`) can give way to the Markdown reader of #91 and whether that makes the code simpler; the text stays one per language in the resource files (ADR-032). Levels deeper than six headings are read as nested lists (ADR-072); a title that starts with `#` needs escaping (lesson 3 teaches `##`). First a spec that fixes the tutorial's current tree in every language, then the change as its own commit in the review's pull request, with exactly the same tree; if it proves larger than a refactoring, it becomes its own `task`. The review's worker removes this entry. It comes before new lessons, whose lesson keys the format then has to carry, and does not decide the open points of ADR-095. Markdown rather than OPML, because its text is easier to write and check.
 - **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
   of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.
@@ -111,9 +111,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Load spec trees instead of typing them** · `task` (measurement of the spec host pull request, 2026-12-13: typing long
   titles takes about 109 s in four UI spec classes): Given steps get their tree through the spec host's load; step texts
   stay unchanged.
-- **New lessons in an existing tutorial** · `decision` · blocks: "The tutorial through the import format" (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
+- **New lessons in an existing tutorial** · `decision` · blocks: "Tutorial from Markdown, without its own parser" (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
-  release 1 fixes the stored formats; their specs and events follow "The tutorial through the import format".
+  release 1 fixes the stored formats; their specs and events follow "Tutorial from Markdown, without its own parser".
 - **The format-change prompt in the test environment** · `waiting: "Slice 2: keep the tree on the device (local store)"`
   (owner, 2026-12-13; card G and L9 of `docs/reviews/2026-12-12-ux-concept-trace.md`; D-181, ADR-085): once slice 2 stores data, the coordinator asks the owner
   whether the test environment gets the prompt of D-181 before testers or the owner's own tree use it; per-PR previews
@@ -138,12 +138,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   three columns on wide screens (navigation, outline, details of the selected thought), draggable dividers remembered
   per device, the bar under the middle column, a keyboard shortcut for each bar button, the navigation column listing
   places only; it replaces D-202's centred Focus column of 2026-12-15 (sketch `focus-centred.html`). Design note first (ADR-097); it touches navigation state in Client.App (open question 14 of `docs/ux-concept.md`).
-- **The tutorial through the import format** · `task` (owner, 2026-12-08; D-197, D-155; card F of the feature-list
-  review): the tutorial comes in through the readable import (for example Markdown headings with their notes, D-155, ADR-072)
-  instead of its own indented outline and parser (`TutorialTree`). Found while looking at it: Markdown reaches six
-  heading levels, deeper levels come through nested imports (owner; ADR-072 reads them as nested lists); a title that starts with `#` (lesson 3 teaches
-  `##`) needs escaping. Before new lessons, whose lesson keys the format then has to carry
-  (ADR-095).
 - **Wording after D-151** · `task` (found planning the Notes slice, 2026-12-07; widened by C1 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card I): D-10, D-14, D-18, D-56, D-60, D-63, D-64, D-65, D-72, D-77,
   D-85, D-114, D-121 and D-132 in `docs/ux-concept.md` still name "Open", the detail view, the detail page or its strip that D-151 replaced; bring their wording in line with D-151 (owner review, ADR-035).
@@ -246,7 +240,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **The export reminder** · `waiting: "Readable export and import"` (owner, 2026-12-12; card C of the same review; decision 3; D-126).
 - **Remove everything from this device** · `waiting: "Slice 2: keep the tree on the device (local store)"` (owner, 2026-12-12; card C of the same review; decision 3;
   D-189).
-- **The tutorial in Easy language** · `waiting: "The tutorial through the import format"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-032; D-146).
+- **The tutorial in Easy language** · `waiting: "Tutorial from Markdown, without its own parser"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-032; D-146).
 - **Trace the UX concept before release 1** · `waiting: the last of the release 1 feature entries above` (owner, 2026-12-12; card D of
   `docs/reviews/2026-12-12-ux-concept-trace.md`): a full trace as in "Trace the UX concept at the checkpoint", before
   release 1 fixes the stored formats.
