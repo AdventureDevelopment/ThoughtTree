@@ -31,14 +31,55 @@ public static class MarkdownDocument
         return string.Join(BlockSeparator, blocks) + LineBreak;
     }
 
-    public static ReadDocument Read(string text)
+    public static ReadDocument Read(string text) => ReadableDocument.Result(Reading(text));
+
+    internal static IEnumerable<ReadDocument?> Reading(string text)
     {
         var lines = text.TrimStart('\uFEFF').ReplaceLineEndings(LineBreak.ToString()).Split(LineBreak);
         var properties = MarkdownProperties.In(lines);
-        return DocumentVersion.Read(properties.Version, () => new ReadDocument.Own(MarkdownItemReader.Read(lines[properties.LineCount..])));
+        var content = new ArraySegment<string>(lines)[properties.LineCount..];
+        return DocumentVersion.Reading(properties.Version, () => ReadingItems(content, properties), () => ReadingText(content, properties));
     }
 
     internal static string IndentOf(int depth) => new(' ', SpacesPerLevel * (depth - HeadingLevels));
+
+    private static IEnumerable<ReadDocument?> ReadingItems(ArraySegment<string> lines, MarkdownProperties properties)
+    {
+        var reader = new MarkdownItemReader();
+        foreach (var step in lines.Chunk(ReadableDocument.PartsPerStep))
+        {
+            Array.ForEach(step, reader.ReadLine);
+            if (reader.Count > DocumentBounds.MostItems)
+            {
+                yield return new ReadDocument.BeyondDevice(DocumentBound.Items);
+                yield break;
+            }
+
+            yield return null;
+        }
+
+        var (items, lead) = reader.Finished();
+        yield return items.Count == 0 && lead.Length == 0 ? new ReadDocument.Empty() : new ReadDocument.Outline(items, lead, properties.Others);
+    }
+
+    private static IEnumerable<ReadDocument?> ReadingText(ArraySegment<string> lines, MarkdownProperties properties)
+    {
+        var reader = new HeadingSectionReader();
+        foreach (var step in lines.Chunk(ReadableDocument.PartsPerStep))
+        {
+            Array.ForEach(step, reader.Read);
+            if (reader.Count > DocumentBounds.MostItems)
+            {
+                yield return new ReadDocument.BeyondDevice(DocumentBound.Items);
+                yield break;
+            }
+
+            yield return null;
+        }
+
+        var content = string.Join(LineBreak, lines.AsSpan());
+        yield return string.IsNullOrWhiteSpace(content) ? new ReadDocument.Empty() : new ReadDocument.Text(content, reader.Finished(), properties.Others);
+    }
 
     private static IEnumerable<string> BlocksOf(ReadableItem item, int depthAbove)
     {

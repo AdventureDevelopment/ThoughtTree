@@ -12,7 +12,11 @@ public readonly record struct Title
 
     public static Title Empty { get; } = new("");
 
+    public static TextLength Longest { get; } = new(1_000);
+
     public string Text => this.value ?? "";
+
+    public TextLength Length() => TextLength.Of(this.Text);
 
     public bool Equals(Title other) => string.Equals(this.Text, other.Text, StringComparison.Ordinal);
 

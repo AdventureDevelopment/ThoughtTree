@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace ThoughtTree.Contracts.Export;
 
-internal sealed partial record MarkdownProperties(string? Version, int LineCount)
+internal sealed partial record MarkdownProperties(string? Version, int LineCount, IReadOnlyList<LeftOutDetail> Others)
 {
     public const string Written = $"{Fence}\n{VersionName}: {DocumentVersion.Current}\n{Fence}";
 
@@ -14,7 +14,9 @@ internal sealed partial record MarkdownProperties(string? Version, int LineCount
 
     private const string VersionGroup = "version";
 
-    private static readonly MarkdownProperties None = new(null, 0);
+    private const string NameGroup = "name";
+
+    private static readonly MarkdownProperties None = new(null, 0, []);
 
     public static MarkdownProperties In(IReadOnlyList<string> lines)
     {
@@ -25,12 +27,32 @@ internal sealed partial record MarkdownProperties(string? Version, int LineCount
 
         var block = lines.Skip(1).TakeWhile(line => line.TrimEnd() is not (Fence or OtherEnd)).ToList();
         var linesWithFences = block.Count + 2;
-        return linesWithFences > lines.Count ? None : new(VersionIn(block), linesWithFences);
+        var version = VersionIn(block);
+        return linesWithFences > lines.Count || (version is null && !block.All(IsPropertyLine)) ? None : new(version, linesWithFences, OthersIn(block));
     }
 
     [GeneratedRegex($"""^{VersionName}\s*:\s*(?<quote>["']?)(?<{VersionGroup}>\d+)\k<quote>\s*$""")]
     private static partial Regex VersionLine();
 
+    [GeneratedRegex($@"^(?<{NameGroup}>[^\s:#-][^:]*):(?:\s|$)")]
+    private static partial Regex PropertyLine();
+
+    [GeneratedRegex(@"^(?:\s|#|-\s|$)")]
+    private static partial Regex LineInsideAProperty();
+
+    private static bool IsPropertyLine(string line) => PropertyLine().IsMatch(line) || LineInsideAProperty().IsMatch(line);
+
     private static string? VersionIn(IEnumerable<string> block) =>
         block.Select(line => VersionLine().Match(line)).FirstOrDefault(match => match.Success)?.Groups[VersionGroup].Value;
+
+    private static IReadOnlyList<LeftOutDetail> OthersIn(IEnumerable<string> block)
+    {
+        var others = new LeftOutDetails();
+        foreach (var name in block.Select(line => PropertyLine().Match(line)).Where(match => match.Success).Select(match => match.Groups[NameGroup].Value.Trim()).Where(name => name != VersionName))
+        {
+            others.Add(name);
+        }
+
+        return others.Counted;
+    }
 }
