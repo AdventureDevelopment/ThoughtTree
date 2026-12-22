@@ -78,7 +78,18 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   whether the test environment gets the prompt of D-181 before testers or the owner's own tree use it; per-PR previews
   get none (decision 7).
 - **Readable export and import** · `task` (owner, 2026-12-12; card C of the feature-list review; decision 3, D-179,
-  D-180, ADR-072): before the owner's own tree goes in, so it survives format changes; before search.
+  D-180, ADR-072): before the owner's own tree goes in, so it survives format changes; before search. First step only:
+  one thought with its branch, exported and imported as a copy from the item menu, as one Markdown document and as OPML
+  (the formats without ids), with round-trip tests for each format and the export event `item.exported` with `seen`
+  (ADR-078), which the owner approved teaching to the reference model and its `RULES.md`. "Update from these files"
+  comes later, with the formats that carry ids; no whole-tree export until More › Trees exists, D-179 stays unchanged
+  (owner, 2026-12-22). What is left has the two entries below.
+- **Readable export and import: the formats with ids** · `waiting: "Readable export and import"` (owner, 2026-12-22;
+  ADR-078, ADR-080, D-180, D-194; `docs/zettelkasten-claim.md`): the Obsidian form (folders, or flat files with `up`) and
+  JSON, "Update from these files", and a branch as a zip of files. Before a zip library is chosen, its licence is checked
+  against ADR-050; one outside the approved list goes to the owner as a card.
+- **Export and import a whole tree** · `waiting: "Several trees"` (owner, 2026-12-22; D-179, D-180, D-182, ADR-019,
+  ADR-078): "Export…" in More › Trees and "＋ Import a tree…", with the event `tree.exported`.
 - **Move to… with the target picker** · `task` (owner, 2026-12-12; moved out of "The rest of the outline screen", card E
   of `docs/reviews/2026-12-12-ux-concept-trace.md`; D-6, D-9, D-58, D-7, D-91): Move to… in the item menu with the search-first target picker; after "Undo",
   so after a move the user stays, a message names the target with Undo and Go there, and the next thought goes
