@@ -32,6 +32,33 @@ public sealed class ExportPointProperties
     }
 
     [Fact]
+    public void An_event_of_another_device_gives_another_export_point()
+    {
+        HistoryGen.History.SampleFixed(history =>
+        {
+            var log = Projector.Empty.AddRange(history);
+            var ofAnother = new TreeLifecycleChanged(new EventId("another"), new DeviceId("another-device"), new EventClock(1), new ActionId("another"), Lifecycle.Live);
+            log.Add(ofAnother).Seen().ShouldNotBe(log.Seen());
+        });
+    }
+
+    [Fact]
+    [Trait("ADR", "ADR-089")]
+    public void An_export_point_prints_only_how_many_devices_it_names() =>
+        Projector.Empty.Seen().ToString().ShouldBe("Export point of 0 devices");
+
+    [Fact]
+    public void A_device_has_exported_exactly_when_the_log_holds_an_export_of_it()
+    {
+        HistoryGen.History.SampleFixed(history =>
+        {
+            var log = Projector.Empty.AddRange(history);
+            var exporting = history.OfType<ItemExported>().Select(exported => exported.DeviceId).ToHashSet();
+            HistoryGen.Devices.Select(device => new DeviceId(device)).Where(log.HasExportFrom).ToHashSet().SetEquals(exporting).ShouldBeTrue();
+        });
+    }
+
+    [Fact]
     public void A_history_with_exports_gives_the_tree_of_the_history_without_them()
     {
         HistoryGen.History.SampleFixed(history =>
