@@ -48,6 +48,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Buttons for a selected line** · `decision` · blocks: "The rest of the outline screen" (owner, 2026-12-06): outdent, indent, move up and move down also
   while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
   bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
+- **Measure a large expanded outline in the browser** · `task` (owner, 2026-12-22; comparison with MLO Web's announcement of 2026-12-19): rendering and scrolling of a large, fully expanded outline in the browser (goal 6, PF1, PF2); PF6 checks only the growth of replay and projection, and virtualisation is "partly, not measured" in `docs/spikes/2026-12-12-component-library-evaluation.md`.
 - **Slice 2: keep the tree on the device (local store)** · `task` (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06), and the place last worked on, so the app opens there: Focus and the scroll position (D-4; L5 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E); its UI specs load the stored state through the spec host, whose loaded state and reset grow with it (`tests/support/README.md`); the spec helpers wait only for the next animation frame after each tap and key, so slice 2 adds a real idle signal that also waits for pending storage writes (review of the spec host pull request, 2026-12-13).
 - **Formatting buttons for titles** · `decision` · blocks: nothing (owner, 2026-12-20; D-54, D-70, D-152, D-200, D-202): a title is formatted only with typed markers or Ctrl+B and Ctrl+I; no toolbar offers bold or italic for a title, in the outline or in Focus, and D-202 does not say what shows while Focus's title is edited. Options: a B/I button in the empty slot of the editing toolbar (D-200), the note toolbar for the title too, or as now; a sketch first (ADR-064).
 - **Focus returns where the user was** · `task` (found writing the full-width spec, now D-198, 2026-12-06; found with
@@ -78,7 +79,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   whether the test environment gets the prompt of D-181 before testers or the owner's own tree use it; per-PR previews
   get none (decision 7).
 - **Readable export and import** · `task` (owner, 2026-12-12; card C of the feature-list review; decision 3, D-179,
-  D-180, ADR-072): before the owner's own tree goes in, so it survives format changes; before search.
+  D-180, ADR-072): before the owner's own tree goes in, so it survives format changes; before search; round-trip tests for each format (owner, 2026-12-22).
+- **Import from MLO through OPML** · `waiting: "Readable export and import"` (owner, 2026-12-22; comparison with MLO Web's announcement of 2026-12-19): people coming from MLO bring their outline through OPML (ADR-078, ADR-080); check what MLO's OPML export holds.
 - **Move to… with the target picker** · `task` (owner, 2026-12-12; moved out of "The rest of the outline screen", card E
   of `docs/reviews/2026-12-12-ux-concept-trace.md`; D-6, D-9, D-58, D-7, D-91): Move to… in the item menu with the search-first target picker; after "Undo",
   so after a move the user stays, a message names the target with Undo and Go there, and the next thought goes
@@ -230,6 +232,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   ADR-084; D-13, D-114, D-121, D-154, D-175, D-176, D-190, D-191).
 - **The connection map** · `waiting: "Relations and links"` (owner, 2026-12-12; card C of the same review; decision 3; D-168 to D-174).
 - **Item history** · `waiting: "Undo"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-059, ADR-067; D-85).
+- **Line-level merge of note conflicts** · `waiting: "Exchange and pairing"` (owner, 2026-12-22; comparison with MLO Web's announcement of 2026-12-19): then a `decision` that blocks nothing: whether edits to different lines of one note on two devices merge automatically instead of showing a conflict (ADR-009, ADR-018).
 - **Conflicts** · `waiting: "Exchange and pairing"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-018; D-22, D-23, D-127, D-165): which of the two flows
   stands, or both, is decided when conflicts are built (card H of the same review, owner, 2026-12-12).
 - **Exchange and pairing** · `waiting: "Slice 3: encrypt local data"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-007; D-19 to D-21, D-182, D-187,
