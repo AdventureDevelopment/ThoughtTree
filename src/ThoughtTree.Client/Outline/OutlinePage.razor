@@ -68,6 +68,15 @@
             break;
     }
 
+    @switch (this.Screen.ExportSheet)
+    {
+        case { } sheet:
+            <ExportSheetView Sheet="sheet" OnChange="this.Screen.Show" OnClose="this.Screen.CloseSheet" OnExport="this.Files.ExportAsync" />
+            break;
+        case null:
+            break;
+    }
+
     @if (this.ShowsCaptureButton)
     {
         <CaptureButton OnCapture="this.Screen.StartCapture" />

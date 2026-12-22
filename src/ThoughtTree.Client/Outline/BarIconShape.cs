@@ -13,4 +13,6 @@ public enum BarIconShape
     OpenLink,
     Back,
     Capture,
+    Export,
+    Close,
 }

@@ -1,0 +1,23 @@
+using ThoughtTree.Client.App.Outline;
+
+namespace ThoughtTree.Client.App.Export;
+
+public sealed class BranchFiles
+{
+    private readonly OutlineScreen screen;
+    private readonly IReadableFiles files;
+
+    public BranchFiles(OutlineScreen screen, IReadableFiles files)
+    {
+        this.screen = screen;
+        this.files = files;
+    }
+
+    public async Task ExportAsync()
+    {
+        if (this.screen.ConfirmExport() is { } prepared)
+        {
+            this.screen.FinishExport(prepared, await this.files.SaveAsync(prepared.File));
+        }
+    }
+}

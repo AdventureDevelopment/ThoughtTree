@@ -1,0 +1,34 @@
+<SheetFrame Title="@this.Title" TestId="@TestIds.ExportSheet" OnClose="this.OnClose">
+    <fieldset class="sheet-options">
+        <legend>@this.Texts[ExportTexts.Format]</legend>
+        @foreach (var format in Enum.GetValues<FormatChoice>())
+        {
+            <label class="sheet-option" @key="format">
+                <input type="radio" name="format" checked="@this.IsChosen(format)" @onchange="() => this.Choose(format)" />
+                <span>
+                    @this.Texts[NameKeyOf(format)]
+                    <small>@this.Texts[this.DetailKeyOf(format)]</small>
+                </span>
+            </label>
+        }
+    </fieldset>
+    @if (this.ShowsBriefWarning)
+    {
+        <p class="sheet-line">
+            @this.Texts[ExportTexts.BriefWarning] ·
+            <button type="button" class="sheet-link" aria-expanded="@this.AriaExplained" @onclick="this.Explain">@this.Texts[ExportTexts.WhatThisMeans]</button>
+        </p>
+    }
+    @if (this.ShowsFullWarning)
+    {
+        <p class="sheet-notice"><strong>@this.Texts[ExportTexts.NotEncrypted]</strong> @this.Texts[ExportTexts.FullWarning]</p>
+    }
+    @if (this.AsksForATick)
+    {
+        <label class="sheet-option">
+            <input type="checkbox" checked="@this.IsTicked" @onchange="this.Tick" />
+            <span>@this.Texts[ExportTexts.Understood]</span>
+        </label>
+    }
+    <button type="button" class="sheet-button default-answer" aria-disabled="@this.AriaDisabled" @onclick="this.OnExport">@this.Texts[ExportTexts.ExportUnencrypted]</button>
+</SheetFrame>

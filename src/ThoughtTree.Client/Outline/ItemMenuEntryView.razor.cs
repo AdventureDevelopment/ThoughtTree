@@ -18,10 +18,8 @@ public sealed partial class ItemMenuEntryView
     public KeyboardHold Hold { get; set; }
 
     [Parameter]
-    public EventCallback OnFocus { get; set; }
-
-    [Parameter]
-    public EventCallback OnClose { get; set; }
+    [EditorRequired]
+    public EventCallback OnChoose { get; set; }
 
     [Inject]
     private KeyboardFocus Keyboard { get; set; } = default!;
@@ -32,9 +30,13 @@ public sealed partial class ItemMenuEntryView
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
 
-    private LinkAnchor? Anchor => this.Entry.Match<LinkAnchor?>(() => null, link => LinkAnchor.To(link, this.Navigation));
+    private LinkAnchor? Anchor => this.Entry.Match<LinkAnchor?>(() => null, link => LinkAnchor.To(link, this.Navigation), () => null);
 
     private bool OpensLink => this.Anchor is not null;
+
+    private BarIconShape Icon => this.Entry.Match(() => BarIconShape.Focus, _ => BarIconShape.OpenLink, () => BarIconShape.Export);
+
+    private string Text => this.Entry.Match(() => OutlineTexts.Focus, _ => OutlineTexts.OpenLink, () => OutlineTexts.Export);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

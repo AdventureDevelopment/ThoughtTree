@@ -2,19 +2,21 @@ namespace ThoughtTree.Client.App.Capture;
 
 public static class SheetHistory
 {
-    public static HistoryStep Step(CaptureView? sheet, HistoryEntry current) => (sheet, current) switch
+    public static HistoryStep Step(HistoryEntry shown, HistoryEntry current) => (shown, current) switch
     {
-        ({ }, HistoryEntry.Page) => HistoryStep.AddSheetEntry,
-        ({ }, HistoryEntry.Sheet) => HistoryStep.Stay,
-        (null, HistoryEntry.Page) => HistoryStep.Stay,
-        (null, HistoryEntry.Sheet) => HistoryStep.StepBack,
+        (HistoryEntry.Sheet, HistoryEntry.Page) => HistoryStep.AddSheetEntry,
+        (HistoryEntry.ExportSheet, HistoryEntry.Page) => HistoryStep.AddExportSheetEntry,
+        (HistoryEntry.Page, HistoryEntry.Sheet or HistoryEntry.ExportSheet) => HistoryStep.StepBack,
+        (HistoryEntry.Page, HistoryEntry.Page) => HistoryStep.Stay,
+        (HistoryEntry.Sheet or HistoryEntry.ExportSheet, HistoryEntry.Sheet or HistoryEntry.ExportSheet) => HistoryStep.Stay,
     };
 
-    internal static SheetArrival Arrive(CaptureSession? sheet, HistoryEntry arrivedAt) => (sheet, arrivedAt) switch
+    internal static SheetArrival Arrive(HistoryEntry shown, HistoryEntry arrivedAt) => (shown, arrivedAt) switch
     {
-        ({ }, HistoryEntry.Page) => SheetArrival.CloseSheet,
-        ({ }, HistoryEntry.Sheet) => SheetArrival.Stay,
-        (null, HistoryEntry.Page) => SheetArrival.Stay,
-        (null, HistoryEntry.Sheet) => SheetArrival.OpenSheet,
+        (HistoryEntry.Sheet, HistoryEntry.Page) => SheetArrival.CloseSheet,
+        (HistoryEntry.ExportSheet, HistoryEntry.Page) => SheetArrival.CloseExportSheet,
+        (HistoryEntry.Page, HistoryEntry.Sheet) => SheetArrival.OpenSheet,
+        (HistoryEntry.Page, HistoryEntry.Page or HistoryEntry.ExportSheet) => SheetArrival.Stay,
+        (HistoryEntry.Sheet or HistoryEntry.ExportSheet, HistoryEntry.Sheet or HistoryEntry.ExportSheet) => SheetArrival.Stay,
     };
 }

@@ -1,4 +1,5 @@
 using ThoughtTree.Client.App.Capture;
+using ThoughtTree.Client.App.Export;
 
 namespace ThoughtTree.Client.App.Outline;
 
@@ -8,5 +9,5 @@ public abstract record ScreenMessage
     {
     }
 
-    public abstract TShown TextOf<TShown>(Func<CaptureMessage, TShown> captured, Func<MoveMessage, TShown> moved);
+    public abstract TShown TextOf<TShown>(Func<CaptureMessage, TShown> captured, Func<MoveMessage, TShown> moved, Func<ExportMessage, TShown> exported, Func<TShown> notSaved);
 }

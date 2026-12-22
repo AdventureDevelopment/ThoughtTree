@@ -1,4 +1,5 @@
 using ThoughtTree.Client.App.Capture;
+using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Domain.Outline;
 
@@ -27,6 +28,10 @@ internal abstract record ScreenState
     public virtual MoreEntry? HighlightedMoreEntry => null;
 
     public virtual ItemMenu ItemMenu => ItemMenu.Closed;
+
+    public virtual ExportSheet? ExportSheet => null;
+
+    public virtual HistoryEntry ShownEntry => HistoryEntry.Page;
 
     public virtual ScrollOffset? ScrollToRestore => null;
 
@@ -65,6 +70,12 @@ internal abstract record ScreenState
     public virtual ScreenState CloseMore() => this;
 
     public virtual ScreenState CloseItemMenu() => this;
+
+    public virtual ScreenState Show(ExportSheet sheet) => this;
+
+    public virtual ScreenState CloseSheet() => this;
+
+    public virtual PreparedExport? ConfirmExport(ScreenContext context) => null;
 
     public virtual ScreenState Type(TitleText draft, ScreenContext context) => this;
 

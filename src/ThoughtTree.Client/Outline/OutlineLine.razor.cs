@@ -109,6 +109,7 @@ public sealed partial class OutlineLine
         KeyboardTarget.Line => this.Keyboard.KeepOnAsync(this.lineElement),
         KeyboardTarget.Title => this.ReleaseKeyboard(),
         KeyboardTarget.ItemMenu => this.ReleaseKeyboard(),
+        KeyboardTarget.Sheet => this.ReleaseKeyboard(),
     };
 
     private Task ReleaseKeyboard()

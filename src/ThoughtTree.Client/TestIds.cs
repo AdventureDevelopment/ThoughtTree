@@ -82,6 +82,8 @@ public static class TestIds
 
     public const string CaptureToolbar = "capture-toolbar";
 
+    public const string ExportSheet = "export-sheet";
+
     public const string Message = "message";
 
     public static string NoteTool(FormattingCommand command) => "note-tool-" + command.ToString().ToLowerInvariant();

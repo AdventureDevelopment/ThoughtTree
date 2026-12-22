@@ -24,7 +24,7 @@ public sealed class Phone
     private static readonly string[] ClipboardPermissions = ["clipboard-read", "clipboard-write"];
 
     private readonly BrowserFixture browser;
-    private readonly PageCore core;
+    internal PageCore Core { get; }
     private readonly IPage page;
     private readonly PageErrors errors;
     private bool keyboardOpen;
@@ -33,18 +33,18 @@ public sealed class Phone
     {
         this.browser = browser;
         this.page = page;
-        this.core = new PageCore(page, language);
-        this.Bars = new PhoneBars(this.core);
-        this.Capture = new PhoneCapture(this.core);
-        this.Drag = new PhoneDrag(this.core);
-        this.Note = new PhoneNote(this.core);
-        this.Focus = new PhoneFocus(this.core, this.Note);
-        this.Styles = new PhoneStyles(this.core);
-        this.Fonts = new PhoneFonts(this.core);
-        this.Marks = new PhoneMarks(this.core);
-        this.Messages = new PhoneMessages(this.core);
-        this.More = new PhoneMore(this.core);
-        this.Rows = new PhoneRows(this.core);
+        this.Core = new PageCore(page, language);
+        this.Bars = new PhoneBars(this.Core);
+        this.Capture = new PhoneCapture(this.Core);
+        this.Drag = new PhoneDrag(this.Core);
+        this.Note = new PhoneNote(this.Core);
+        this.Focus = new PhoneFocus(this.Core, this.Note);
+        this.Styles = new PhoneStyles(this.Core);
+        this.Fonts = new PhoneFonts(this.Core);
+        this.Marks = new PhoneMarks(this.Core);
+        this.Messages = new PhoneMessages(this.Core);
+        this.More = new PhoneMore(this.Core);
+        this.Rows = new PhoneRows(this.Core);
         this.errors = new PageErrors(page);
     }
 
@@ -91,7 +91,7 @@ public sealed class Phone
     {
         var tablet = await OpenTabletAsync(browser);
         await tablet.page.SetViewportSizeAsync(WideTabletWidth, WideTabletHeight);
-        await tablet.core.WaitForNextFrameAsync();
+        await tablet.Core.WaitForNextFrameAsync();
         return tablet;
     }
 
@@ -114,7 +114,7 @@ public sealed class Phone
 
     public async Task SaveScreenshotWithRunningAnimationsAsync(string state, Look look) => await this.SaveScreenshotAsync(state, look, ScreenshotAnimations.Allow);
 
-    public async Task TapAsync(string title) => await this.core.TapTitleAsync(title);
+    public async Task TapAsync(string title) => await this.Core.TapTitleAsync(title);
 
     public async Task EditAsync(string title)
     {
@@ -122,15 +122,15 @@ public sealed class Phone
         await this.TapAsync(title);
     }
 
-    public async Task WaitUntilSelectedAsync(string title) => await this.core.ShouldSelectAndFocusAsync(title);
+    public async Task WaitUntilSelectedAsync(string title) => await this.Core.ShouldSelectAndFocusAsync(title);
 
     public async Task WaitUntilShownAsync(string outline) => await this.ShouldShowAsync(outline);
 
-    public async Task TapControlAsync(string textKey) => await this.core.TapThenWaitForNextFrameAsync(this.core.Control(textKey));
+    public async Task TapControlAsync(string textKey) => await this.Core.TapThenWaitForNextFrameAsync(this.Core.Control(textKey));
 
     public async Task TabToControlAsync(string textKey)
     {
-        var control = this.core.Control(textKey);
+        var control = this.Core.Control(textKey);
         for (var press = 0; press < TabsUntilFocused; press++)
         {
             await this.PressAsync("Tab");
@@ -140,7 +140,7 @@ public sealed class Phone
             }
         }
 
-        throw new InvalidOperationException($"Tab did not reach the control '{Texts.In(this.core.Language, textKey)}' in {TabsUntilFocused} presses.");
+        throw new InvalidOperationException($"Tab did not reach the control '{Texts.In(this.Core.Language, textKey)}' in {TabsUntilFocused} presses.");
     }
 
     public async Task WriteAsync(params string[] lines)
@@ -178,29 +178,29 @@ public sealed class Phone
     public async Task TypeAsync(string text)
     {
         await this.page.Keyboard.TypeAsync(text);
-        await this.core.WaitForNextFrameAsync();
+        await this.Core.WaitForNextFrameAsync();
     }
 
-    public async Task PressAsync(string key) => await this.core.PressAsync(key);
+    public async Task PressAsync(string key) => await this.Core.PressAsync(key);
 
     public async Task SelectBackAsync(int characters)
     {
         for (var step = 0; step < characters; step++)
         {
-            await this.core.PressAsync(SelectOneBack);
+            await this.Core.PressAsync(SelectOneBack);
         }
     }
 
     public async Task OpenTheOnScreenKeyboardAsync()
     {
         await this.SlideTheOnScreenKeyboardInAsync();
-        await this.core.LookUntilAsync(async () => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardPlaced, new { screen = TestIds.Screen, attribute = PageCore.Keyboard, onScreen = PageCore.OnScreenKeyboard }), true);
+        await this.Core.LookUntilAsync(async () => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardPlaced, new { screen = TestIds.Screen, attribute = PageCore.Keyboard, onScreen = PageCore.OnScreenKeyboard }), true);
     }
 
     public async Task WaitUntilNoHardwareKeyboardIsAssumedAsync()
     {
         await this.page.EvaluateAsync(OutlinePageScripts.PastTheKeyboardSettleTime, new { milliseconds = PastTheKeyboardSettleTime.TotalMilliseconds });
-        await this.core.WaitForNextFrameAsync();
+        await this.Core.WaitForNextFrameAsync();
         await Assertions.Expect(this.page.GetByTestId(TestIds.Screen)).Not.ToHaveAttributeAsync(PageCore.Keyboard, PageCore.HardwareKeyboard);
     }
 
@@ -228,22 +228,22 @@ public sealed class Phone
             this.keyboardOpen = false;
         }
 
-        await this.core.WaitForNextFrameAsync();
+        await this.Core.WaitForNextFrameAsync();
     }
 
     public async Task SwitchBackToTheAppAsync()
     {
-        await this.core.WhileThePageClockStandsAsync(PastTheKeyboardSettleTime, async () => await this.page.EvaluateAsync(OutlinePageScripts.ShowPageAs, new { hidden = false }));
-        await this.core.WaitForNextFrameAsync();
+        await this.Core.WhileThePageClockStandsAsync(PastTheKeyboardSettleTime, async () => await this.page.EvaluateAsync(OutlinePageScripts.ShowPageAs, new { hidden = false }));
+        await this.Core.WaitForNextFrameAsync();
     }
 
     public async Task ShouldShowAsync(string expected) =>
-        (await this.core.LookUntilAsync(this.ShownOutlineAsync, expected)).ShouldBe(expected);
+        (await this.Core.LookUntilAsync(this.ShownOutlineAsync, expected)).ShouldBe(expected);
 
     public async Task ShouldShowLastAsync(string title)
     {
         var lastLine = OutlineText.Of([new OutlineTextLine(0, title, false)]);
-        var shown = await this.core.LookUntilAsync(async () => (await this.ShownOutlineAsync()).Split('\n')[^1], lastLine);
+        var shown = await this.Core.LookUntilAsync(async () => (await this.ShownOutlineAsync()).Split('\n')[^1], lastLine);
         shown.ShouldBe(lastLine);
     }
 
@@ -257,7 +257,7 @@ public sealed class Phone
     public async Task ShouldMarkOnlyAsSelectedAsync(string title)
     {
         var onlyThisLine = new PageCore.SelectionMarks(title, title);
-        (await this.core.LookUntilAsync(this.core.SelectionMarksAsync, onlyThisLine)).ShouldBe(onlyThisLine);
+        (await this.Core.LookUntilAsync(this.Core.SelectionMarksAsync, onlyThisLine)).ShouldBe(onlyThisLine);
     }
 
     public async Task ShouldMarkSelectedLineOnlyByItsTintAsync(string title)
@@ -272,28 +272,28 @@ public sealed class Phone
         await Assertions.Expect(this.page.GetByTestId(TestIds.TreeName)).ToHaveTextAsync(name);
 
     public async Task ShouldShowItemAsync(string title) =>
-        await Assertions.Expect(this.core.TitleLocator(title)).ToBeVisibleAsync();
+        await Assertions.Expect(this.Core.TitleLocator(title)).ToBeVisibleAsync();
 
     public async Task ShouldShowFirstItemAsync(string title) =>
         await Assertions.Expect(this.page.GetByTestId(TestIds.ItemTitle).First).ToHaveTextAsync(title);
 
-    public async Task SelectAsync(string title) => await this.core.SelectAsync(title);
+    public async Task SelectAsync(string title) => await this.Core.SelectAsync(title);
 
-    public async Task ShouldSelectAndFocusAsync(string title) => await this.core.ShouldSelectAndFocusAsync(title);
+    public async Task ShouldSelectAndFocusAsync(string title) => await this.Core.ShouldSelectAndFocusAsync(title);
 
     public async Task ShouldFocusLineAsync(string title) =>
         await Assertions.Expect(this.page.GetByRole(AriaRole.Tree).GetByRole(AriaRole.Treeitem, new() { Name = title, Exact = true })).ToBeFocusedAsync();
 
-    public async Task ShouldFocusControlAsync(string textKey) => await Assertions.Expect(this.core.Control(textKey)).ToBeFocusedAsync();
+    public async Task ShouldFocusControlAsync(string textKey) => await Assertions.Expect(this.Core.Control(textKey)).ToBeFocusedAsync();
 
     public async Task ShouldFocusTitleFieldAsync(string title)
     {
-        var field = this.page.GetByRole(AriaRole.Textbox, new() { Name = Texts.In(this.core.Language, OutlineTexts.Title), Exact = true });
+        var field = this.page.GetByRole(AriaRole.Textbox, new() { Name = Texts.In(this.Core.Language, OutlineTexts.Title), Exact = true });
         await Assertions.Expect(field).ToBeFocusedAsync();
         await Assertions.Expect(field).ToHaveValueAsync(title);
     }
 
-    public async Task ShouldOfferAsync(string textKey) => await Assertions.Expect(this.core.Control(textKey)).ToBeVisibleAsync();
+    public async Task ShouldOfferAsync(string textKey) => await Assertions.Expect(this.Core.Control(textKey)).ToBeVisibleAsync();
 
     public async Task GoBackInTheBrowserAsync() => await this.page.GoBackAsync();
 
@@ -315,7 +315,7 @@ public sealed class Phone
     public async Task ScrollTheOutlineToTheEndAsync() =>
         await this.page.GetByTestId(TestIds.Outline).EvaluateAsync(OutlinePageScripts.ScrollToTheEnd);
 
-    public async Task<double> OutlineScrollOffsetAsync() => await this.core.OutlineScrollOffsetAsync();
+    public async Task<double> OutlineScrollOffsetAsync() => await this.Core.OutlineScrollOffsetAsync();
 
     public async Task ShouldShowNoAppAsync() => await Assertions.Expect(this.page).ToHaveURLAsync(BlankPage);
 
@@ -335,7 +335,7 @@ public sealed class Phone
     {
         this.errors.StopRecording();
         await this.Drag.LetGoOfTheTouchscreenAsync();
-        await this.browser.GiveBackAsync(this.page, this.core.HasReplacedThePageClock ? PageCondition.OnThePageClock : this.errors.Condition);
+        await this.browser.GiveBackAsync(this.page, this.Core.HasReplacedThePageClock ? PageCondition.OnThePageClock : this.errors.Condition);
         this.errors.ShouldBeNone();
     }
 
@@ -349,7 +349,7 @@ public sealed class Phone
     {
         await this.page.GetByTestId(TestIds.Outline).WaitForAsync();
         await this.page.EvaluateAsync(OutlinePageScripts.FontsLoaded);
-        await this.core.WaitForNextFrameAsync();
+        await this.Core.WaitForNextFrameAsync();
     }
 
     private static async Task<Phone> OpenAsync(BrowserFixture browser, string device, string locale, ColorScheme colorScheme, PageSettings settings, string? tree = null) =>

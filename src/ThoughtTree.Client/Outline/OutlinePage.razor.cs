@@ -3,8 +3,10 @@ using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Capture;
+using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.Export;
 using ThoughtTree.Client.Focus;
 
 namespace ThoughtTree.Client.Outline;
@@ -22,6 +24,12 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
+
+    [Inject]
+    private IStringLocalizer<ExportTexts> ExportTexts { get; set; } = default!;
+
+    [Inject]
+    private BranchFiles Files { get; set; } = default!;
 
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
@@ -60,7 +68,7 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     private bool ShowsMessage => this.Screen.Message is not null;
 
-    private string MessageText => this.Screen.Message?.TextOf(this.CapturedText, this.MovedText) ?? "";
+    private string MessageText => this.Screen.Message?.TextOf(this.CapturedText, this.MovedText, this.ExportedText, () => this.ExportTexts[Export.ExportTexts.NotSaved]) ?? "";
 
     public async ValueTask DisposeAsync()
     {
@@ -97,6 +105,9 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     private string MovedText(MoveMessage message) => this.Texts[OutlineTexts.MovedTo, message.Target.Text];
 
+    private string ExportedText(ExportMessage message) =>
+        this.ExportTexts[Export.ExportTexts.ExportedKeyOf(message.Exported), message.Exported.Value, message.File.Text];
+
     private void OnDragReport(DragReportEventArgs reported) => reported.ApplyTo(this.Screen);
 
     private LiftOutcome Lift(NodeKey row)
@@ -126,9 +137,10 @@ public sealed partial class OutlinePage : IAsyncDisposable
         }
     }
 
-    private Task KeepTheSheetEntryInStepAsync() => SheetHistory.Step(this.Screen.Capture, this.History.CurrentEntry) switch
+    private Task KeepTheSheetEntryInStepAsync() => SheetHistory.Step(this.Screen.ShownEntry, this.History.CurrentEntry) switch
     {
         HistoryStep.AddSheetEntry => this.History.AddSheetEntryAsync(),
+        HistoryStep.AddExportSheetEntry => this.History.AddExportSheetEntryAsync(),
         HistoryStep.StepBack => this.History.GoBackAsync(),
         HistoryStep.Stay => Task.CompletedTask,
     };
