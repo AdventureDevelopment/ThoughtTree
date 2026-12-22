@@ -34,6 +34,6 @@
     <!-- MIT (ADR-050): UI specifications drive the real client in a browser (docs/architecture.md section 8); the version matches the preinstalled browsers. -->
     <PackageVersion Include="Microsoft.Playwright" Version="1.63.0" />
     <!-- MIT (ADR-050): the specs' clock, whose timers follow the time a spec sets (ADR-034). -->
-    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
   </ItemGroup>
 </Project>
