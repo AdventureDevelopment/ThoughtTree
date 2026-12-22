@@ -18,6 +18,9 @@ public sealed partial class OutlinePage : IAsyncDisposable
     private OutlineScreen Screen { get; set; } = default!;
 
     [Inject]
+    private PageKeyboard PageKeyboard { get; set; } = default!;
+
+    [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
 
     [Inject]
@@ -37,6 +40,13 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     [Inject]
     private IPageVisibility Visibility { get; set; } = default!;
+
+    private string KeyboardMark => this.PageKeyboard.Keyboard switch
+    {
+        KeyboardInUse.None => "none",
+        KeyboardInUse.OnScreen => "on-screen",
+        KeyboardInUse.Hardware => "hardware",
+    };
 
     private bool IsMoreOpen => this.Screen.More switch
     {
@@ -69,7 +79,7 @@ public sealed partial class OutlinePage : IAsyncDisposable
         if (firstRender)
         {
             await this.History.LeaveReloadedSheetEntryAsync();
-            await this.Visibility.WatchAsync(this.LeavePage, this.ReturnToPage);
+            await this.Visibility.WatchAsync(this.LeavePage, this.ReturnToPage, this.KeyboardChanged);
         }
 
         await this.KeepTheSheetEntryInStepAsync();
@@ -129,6 +139,8 @@ public sealed partial class OutlinePage : IAsyncDisposable
     private Task LeavePage() => this.ActAndRender(this.Screen.LeavePage);
 
     private Task ReturnToPage(KeyboardReturn keyboard) => this.ActAndRender(() => this.Screen.ReturnToPage(keyboard));
+
+    private Task KeyboardChanged(KeyboardInUse keyboard) => this.ActAndRender(() => this.PageKeyboard.Report(keyboard));
 
     private Task ActAndRender(Action action) => this.InvokeAsync(() =>
     {

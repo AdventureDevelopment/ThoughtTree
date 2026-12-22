@@ -46,5 +46,5 @@ internal sealed record Dragging(ItemId Item, Landing? Landing, ItemId? Selection
 
     public override NodeState StateOf(ItemId item) => item == this.Item ? NodeState.Lifted : this.Landing?.StateOf(item) ?? NodeState.Plain;
 
-    private static TitleText TargetOf(Place place, Tree tree) => place.Parent is { } parent ? TitleText.From(tree.Get(parent).Title).WithoutMarkers() : TitleText.From(tree.Name);
+    private static TitleText TargetOf(Place place, Tree tree) => place.Parent is { } parent ? TitleText.PlainFrom(tree.Get(parent).Title) : TitleText.From(tree.Name);
 }

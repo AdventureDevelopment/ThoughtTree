@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ThoughtTree.Client.Outline;
 using ThoughtTree.Testing.Outline;
@@ -11,6 +10,8 @@ public sealed class Phone
     private const int TabsUntilFocused = 20;
 
     private const string BlankPage = "about:blank";
+
+    private const string SelectOneBack = "Shift+ArrowLeft";
 
     private const int OnScreenKeyboardHeight = 320;
 
@@ -182,14 +183,26 @@ public sealed class Phone
 
     public async Task PressAsync(string key) => await this.core.PressAsync(key);
 
+    public async Task SelectBackAsync(int characters)
+    {
+        for (var step = 0; step < characters; step++)
+        {
+            await this.core.PressAsync(SelectOneBack);
+        }
+    }
+
     public async Task OpenTheOnScreenKeyboardAsync()
     {
         await this.SlideTheOnScreenKeyboardInAsync();
-        await this.core.LookUntilAsync(async () => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardPlaced), true);
+        await this.core.LookUntilAsync(async () => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardPlaced, new { screen = TestIds.Screen, attribute = PageCore.Keyboard, onScreen = PageCore.OnScreenKeyboard }), true);
     }
 
-    public async Task LetTheKeyboardSettleAsync() =>
-        await Assertions.Expect(this.page.Locator(":root")).Not.ToHaveAttributeAsync("data-hardware-keyboard", new Regex(".*"));
+    public async Task WaitUntilNoHardwareKeyboardIsAssumedAsync()
+    {
+        await this.page.EvaluateAsync(OutlinePageScripts.PastTheKeyboardSettleTime, new { milliseconds = PastTheKeyboardSettleTime.TotalMilliseconds });
+        await this.core.WaitForNextFrameAsync();
+        await Assertions.Expect(this.page.GetByTestId(TestIds.Screen)).Not.ToHaveAttributeAsync(PageCore.Keyboard, PageCore.HardwareKeyboard);
+    }
 
     public async Task TapIntoTheNoteAndOpenTheOnScreenKeyboardAsync()
     {

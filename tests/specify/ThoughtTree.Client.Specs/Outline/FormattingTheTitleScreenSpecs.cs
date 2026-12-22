@@ -21,7 +21,7 @@ public sealed class FormattingTheTitleScreenSpecs(BrowserFixture browser)
                 await phone.WriteAsync("Read slowly");
                 await phone.TapAsync("Read slowly");
                 await phone.PressAsync("End");
-                await phone.Note.SelectBackAsync("slowly".Length);
+                await phone.SelectBackAsync("slowly".Length);
             })
             .Teardown(async () => await phone.CloseAsync());
 
@@ -51,7 +51,7 @@ public sealed class FormattingTheTitleScreenSpecs(BrowserFixture browser)
                 await phone.Focus.FocusOnAsync("Read slowly");
                 await phone.Focus.TapFocusTitleAsync();
                 await phone.PressAsync("End");
-                await phone.Note.SelectBackAsync("slowly".Length);
+                await phone.SelectBackAsync("slowly".Length);
             })
             .Teardown(async () => await phone.CloseAsync());
 

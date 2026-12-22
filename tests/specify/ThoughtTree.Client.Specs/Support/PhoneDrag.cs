@@ -28,6 +28,8 @@ public sealed class PhoneDrag
 
     private const double TrembleDistance = 3;
 
+    private const string RecentEventsHeading = "Recent drag events in the page (time, event):\n";
+
     private static readonly TimeSpan PastTheHoldTime = TimeSpan.FromMilliseconds(600);
 
     private static readonly TimeSpan PastTheRestTime = TimeSpan.FromMilliseconds(700);
@@ -55,6 +57,7 @@ public sealed class PhoneDrag
 
     public async Task HoldAsync(string title)
     {
+        await this.WatchTheDragAsync();
         var points = await this.PointsOfAsync(title);
         await this.core.WhileThePageClockStandsAsync(PastTheHoldTime, async () => await this.TouchAsync(TouchStart, new Finger(points.X, points.Middle)));
         await this.core.LookUntilAsync(() => this.LookOfDragRowAsync(title), Lifted);
@@ -62,6 +65,7 @@ public sealed class PhoneDrag
 
     public async Task HoldWithATremblingFingerAsync(string title)
     {
+        await this.WatchTheDragAsync();
         var points = await this.PointsOfAsync(title);
         await this.core.WhileThePageClockStandsAsync(PastTheHoldTime, async () =>
         {
@@ -111,6 +115,7 @@ public sealed class PhoneDrag
 
     public async Task HoldWithTheMouseAsync(string title)
     {
+        await this.WatchTheDragAsync();
         var points = await this.PointsOfAsync(title);
         await this.core.Page.Mouse.MoveAsync((float)points.X, (float)points.Middle);
         await this.core.WhileThePageClockStandsAsync(PastTheHoldTime, async () => await this.core.Page.Mouse.DownAsync());
@@ -206,8 +211,16 @@ public sealed class PhoneDrag
     private async Task<bool> PagePullsToRefreshAsync() =>
         await this.core.Page.EvaluateAsync<bool>(OutlinePageScripts.PullsToRefresh);
 
-    private async Task ShouldLookAsync(string title, DragRowLook expected) =>
-        (await this.core.LookUntilAsync(() => this.LookOfDragRowAsync(title), expected)).ShouldBe(expected);
+    private async Task ShouldLookAsync(string title, DragRowLook expected)
+    {
+        var seen = await this.core.LookUntilAsync(() => this.LookOfDragRowAsync(title), expected);
+        if (seen != expected)
+        {
+            seen.ShouldBe(expected, RecentEventsHeading + await this.core.Page.EvaluateAsync<string>(OutlinePageScripts.RecentDragEvents));
+        }
+    }
+
+    private async Task WatchTheDragAsync() => await this.core.Page.EvaluateAsync(OutlinePageScripts.WatchTheDrag);
 
     private async Task DragToAsync(string title, Func<RowPoints, double> height)
     {

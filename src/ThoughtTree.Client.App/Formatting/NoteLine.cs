@@ -52,15 +52,14 @@ internal sealed record NoteLine(int Start, string Text)
         return this.HeadingMark.Groups[MarkdownLines.Content] is { Success: true } content ? quote + content.Index : quote;
     }
 
-    public bool HoldsText()
+    public bool HoldsOnlyMarkers()
     {
-        var content = this.Text[this.ContentStart()..];
-        var onlyMarkers = MarkdownLines.IsBlank(content)
+        var content = this.Content();
+        return MarkdownLines.IsBlank(content)
             || MarkdownLines.Divider().IsMatch(content)
             || MarkdownLines.CodeFence().IsMatch(content)
             || MarkdownLines.TableDelimiter().IsMatch(content)
             || MarkdownLines.Heading().IsMatch(content);
-        return !onlyMarkers;
     }
 
     public string Content() => this.Text[this.ContentStart()..];
@@ -68,6 +67,6 @@ internal sealed record NoteLine(int Start, string Text)
     public IReadOnlyList<FormatSpan> Spans()
     {
         var content = this.ContentStart();
-        return InlineReader.Parse(this.Text[content..], this.Start + content).Spans;
+        return InlineReader.ParseWithSpans(this.Text[content..], this.Start + content).Spans;
     }
 }

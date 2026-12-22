@@ -30,7 +30,7 @@ public sealed class AnsweringThePasteQuestionSpecs
             .x(() => device.PasteQuestion.ShouldBe(PasteQuestion.NotAsked));
 
         "And 'What Mira said' shows the text under its heading as its note"
-            .x(() => device.NoteShownUnder("What Mira said").ShouldBe("Ask a question first."));
+            .x(() => device.NoteTextUnder("What Mira said").ShouldBe("Ask a question first."));
     }
 
     [Scenario]

@@ -27,7 +27,10 @@ public sealed class ShowingNoteLinesScreenSpecs(BrowserFixture browser)
         "When the user taps ← Back"
             .x(async () => await phone.TapControlAsync(OutlineTexts.Back));
 
-        "Then the line under 'Ideas' shows the link's text and the bold words, with no link to follow"
+        "Then the line under 'Ideas' shows the link's text in the link style, with no link to follow"
+            .x(async () => await phone.Rows.ShouldShowTheLinkAsItsTextUnderAsync("Ideas", "the talk"));
+
+        "And the bold words formatted"
             .x(async () => await phone.Rows.ShouldShowNoteWithElementsUnderAsync("Ideas", "p", "span", "strong"));
     }
 }

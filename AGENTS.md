@@ -130,7 +130,7 @@ public class Device { /* AddItem, Archive, Undo, Tree, Log */ }
 - A spec helper reads a page script's result into a record, never through `JsonElement` property names; page scripts are functions in `.js` files of the spec project's `Support/Scripts` (never JavaScript in C# strings) and share repeated lines through the page helpers; `SpecHelperRules` fails the branch check on `EvaluateAsync<JsonElement>` in a helper and on three equal lines in two scripts.
 - Assert outcomes the user or the log shows, not how the code gets there; no mocks of Domain internals.
 - No UI test ids in Domain or application specs; they belong only to UI tests: UI specs under `Client.Specs`, component rules under `Client.Rules` and end-to-end tests [architecture.md section 8].
-- Name a spec class after the behaviour its scenarios share (a glossary word for the feature or command); in command specs of Client.App and Client, put a scenario in the class named after what its When step does.
+- Name a spec class after the behaviour its scenarios share (a glossary word for the feature or command). In Client.App and Client, a command class (named after a command, such as `DroppingSpecs`) holds the scenarios whose When step does that command; a display class (`Showing…`, `Reading…`) holds the scenarios whose Then step shows what the class names, whatever the When step does.
 - A spec sets up and asserts only the part of the tree its feature needs; the inbox, and later tags and templates, shows only in the specs about it.
 - A test text format has one renderer, in `tests/support`; a second project reuses it.
 - When you rename a spec helper, read the step texts of every scenario that calls it.

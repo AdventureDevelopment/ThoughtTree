@@ -5,11 +5,8 @@
     {
         <div class="@this.NodeClass" data-testid="@TestIds.Node">
             <NodeMark Mark="this.Node.Mark" OnToggle="this.Toggle" />
-            <div class="growing-field title-field" data-draft="@this.Node.Title.Text">
-                <textarea class="growing-input title-input" rows="1" id="@this.TitleId" data-testid="@TestIds.ItemTitle" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]"
-                          data-title-field value="@this.Node.Title.Text" @ref="this.titleInput" @ontitlecommand="this.OnTitleCommand"
-                          @oninput="this.OnTyped" @onkeydown="this.OnTitleKey" @onkeydown:stopPropagation @onblur="this.Leave"></textarea>
-            </div>
+            <TitleField Text="this.Node.Title" Place="TitlePlace.Row" Hold="this.TitleHold" OnTyped="this.OnTyped" OnKey="this.OnTitleKey" OnLeave="this.Leave"
+                        id="@this.TitleId" data-testid="@TestIds.ItemTitle" />
             <ItemMenuButton Menu="this.ItemMenuOfLine" Tap="TapFocus.StaysInTitle" OnOpen="this.OpenItemMenu" />
         </div>
     }
@@ -38,7 +35,7 @@
             @if (this.ShowsNote)
             {
                 <div class="@this.NoteClass" id="@this.NoteId" data-testid="@TestIds.NodeNote" dir="auto">
-                    <CascadingValue TValue="IInlineVisitor<ComponentPiece>" Value="RowPieces.Instance" IsFixed="true">
+                    <CascadingValue TValue="LinkLook" Value="LinkLook.TextOnly" IsFixed="true">
                         <FormattedNote Blocks="this.Node.FormattedNote" />
                     </CascadingValue>
                 </div>
@@ -46,22 +43,7 @@
         </FocusKeepingNode>
         @if (this.ShowsItemMenu)
         {
-            <div class="menu-backdrop" @onclick="this.CloseItemMenu" @onclick:stopPropagation></div>
-            <div class="item-menu" role="menu" data-testid="@TestIds.ItemMenu" aria-label="@this.Texts[OutlineTexts.ItemMenu]"
-                 @onkeydown="this.OnItemMenuKey" @onkeydown:stopPropagation>
-                <button type="button" class="menu-entry" role="menuitem" tabindex="-1" @ref="this.focusEntry" @onclick="this.ChooseFocus" @onclick:stopPropagation>
-                    <BarIcon Shape="BarIconShape.Focus" />
-                    <span>@this.Texts[OutlineTexts.Focus]</span>
-                </button>
-                @if (this.OffersOpenLink)
-                {
-                    <a class="menu-entry" role="menuitem" tabindex="-1" data-testid="@TestIds.OpenLink" href="@this.OpenLinkAnchor.Href" target="@this.OpenLinkAnchor.Target" rel="@this.OpenLinkAnchor.Rel"
-                       @ref="this.openLinkEntry" @onclick="this.CloseItemMenu" @onclick:stopPropagation>
-                        <BarIcon Shape="BarIconShape.OpenLink" />
-                        <span>@this.Texts[OutlineTexts.OpenLink]</span>
-                    </a>
-                }
-            </div>
+            <ItemMenuPopover Menu="this.Screen.ItemMenu" OnAction="this.OnAction" OnFocusSelected="this.OnFocusSelected" />
         }
     }
     @if (this.ShowsChildren)
