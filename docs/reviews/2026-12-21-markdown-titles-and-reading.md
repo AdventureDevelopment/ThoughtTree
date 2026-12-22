@@ -43,7 +43,7 @@ Signs by reading: sign 8 in `FocusPage`, three switches over `Writing` that each
 - Done: L1 to L14 (L7 in part, below; L5, L10 after the design note's go, owner, 2026-12-22); D1 to D6 (D1, D2, D5, D6 after the go); D9 in part (one evaluation of the keyboard writes both attributes; the rest, the guess as App state behind `IPageVisibility`, decided by the owner on 2026-12-22, waits for the design note's go); S1 to S10 (S2 by renaming the scenario: a note holds no heading lines, D-155).
 - L7 in part: the class constant is done; the CSS keeps `.node-note.formatted-note`, whose doubled class outranks the later `.formatted-note h1` rules, so `.node-note` alone would change the look.
 - D7 and card A moved to the queue entry "Code fences when pasting and while writing" (owner, 2026-12-22); D8 needs no change (ADR-100).
-- Card R3: AGENTS.md section 4a and the review prompt follow it; the gerund check is not built (queue entry "The gerund check for command classes").
+- Card R3: AGENTS.md section 4a and the review prompt follow it; **no gerund check (owner, 2026-12-22): the clean-code review keeps finding misplaced scenarios.**
 
 ## Design findings
 
@@ -267,6 +267,7 @@ What slowed without catching: the When-step placement rule for display specs (R3
 
 **Card R3 · where a display spec goes (AGENTS.md section 4a: "named after the behaviour its scenarios share" and "in command specs …, put a scenario in the class named after what its When step does")**
 - **Decided (owner, 2026-12-21): (a). Command classes follow the When step, display classes (`Showing…`, `Reading…`) follow what the Then step shows; the gerund check runs on command classes only. AGENTS.md section 4a and the clean-code review prompt rewritten.**
+- **No gerund check (owner, 2026-12-22, card of the worker's report): the check as proposed flags 108 scenarios placed right; the clean-code review keeps finding misplaced scenarios.**
 - `ShowingTitlesSpecs`, `ShowingNoteLinesSpecs` and `ShowingTheTitleSpecs` are display classes whose When steps navigate ("goes back", "focuses it"); by the When-step rule they belong in `LeavingFocusSpecs` and `FocusingSpecs`, by the behaviour rule where they are. S1 is the case the rules agree on; the rest is a judgment each worker makes anew. The proposed gerund check (2026-12-15) would flag every display class.
 - (a) One rule: a command class is named after its When step's command, a display class (`Showing…`, `Reading…`) after what its Then step shows; the gerund check runs on command classes only. Consequence: the check can be built. Risk: a list of display gerunds to keep.
 - (b) The When-step rule for every class, enforced by the check. Consequence: no judgment. Risk: display scenarios scatter over navigation classes, and "what does a row show" has no one place.
