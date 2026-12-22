@@ -285,7 +285,7 @@ Principle candidates heard in journey B:
 
 The owner is planning something and knows there are already items about it somewhere in the tree; one word is remembered. On the phone, a few times a week (owner, 2026-12-22).
 
-1. Starts a search and types the word (D-97) · queued: "The rest of the outline screen" (Search on the device, after "Readable export and import")
+1. Starts a search and types the word (D-97) · queued: "Search on the device", after "Readable export and import"
 2. **Key moment:** the tree itself is filtered: only the matching items and their parents stay visible, the word is highlighted (D-12) · queued with step 1
 3. Links the found items to the plan instead of moving them; they stay where they are and the plan points to them (D-13) · waiting: "Relations and links"
 4. Stays in the filtered view after linking and continues with the next match [ASSUMPTION, by analogy with D-7] · missing (U11 of [2026-12-12-ux-concept-trace.md](reviews/2026-12-12-ux-concept-trace.md))
@@ -369,7 +369,7 @@ Entries of [plan/next-work.md](plan/next-work.md) that the journeys wait for, th
 | "Move to… with the target picker" | B2, B3, B4, G4 |
 | "Sort mode: tick several items, then move, tag or archive them together" | B2, G4 |
 | "More › Inbox" (decision) | B1 |
-| "The rest of the outline screen" (Search on the device) | C1, C2 |
+| "Search on the device" | C1, C2 |
 | "Archive sketches", "Archive and restore commands" | G3, G5 |
 | "Sketch the path from capture to details", "Focus as a document" | F8, F9, H7 |
 | "Readable export and import" | H7 |
