@@ -355,7 +355,7 @@ A theme starts as one short title among others, as in [ux/owner-product-tree.md]
 4. A question in its title grows its answers as thoughts inside (journey G step 3) · built
 5. It gets its own mood (themes per branch, D-34 to D-36) · waiting: "Themes"
 6. It is tied to other themes by tags and links (D-14, D-13) · waiting: "Tags", "Relations and links"
-7. **Key moment:** read as one document (D-155) and taken out as a readable file (D-179, D-180) · queued: "Focus as a document", "Readable export and import"
+7. **Key moment:** read as one document (D-155) and taken out as a readable file (D-179, D-180) · the file of one thought with its branch built; queued: "Focus as a document", "Export and import a whole tree"
 
 Not a journey of its own: rewording existing thoughts is step 2 of journey G and step 3 of journey E. Phone and desktop as a daily habit is not a journey of the owner's: the desktop is expected for capturing alongside other work (journey A), the tablet for Focus work (journey F), and changes move between devices now and then (journey D; owner, 2026-12-22).
 
