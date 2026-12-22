@@ -988,7 +988,7 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-099](adr/ADR-099-spec-changes-approved-in-the-pull-request-review.md) | The owner's pull request review approves the spec changes its description lists (amends ADR-035) | `tests/specify/**`, `.github/**`, `.claude/commands/**` |
 | [ADR-100](adr/ADR-100-one-design-note-per-pull-request.md) | One design note per pull request; earlier notes are frozen (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-101](adr/ADR-101-one-document-exports.md) | Readable exports as one document (amends ADR-019, ADR-078, ADR-080) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**`, `src/ThoughtTree.Client*/**` |
-| [ADR-102](adr/ADR-102-bold-lines-until-the-tree-feature.md) | "Keep as one note" makes bold lines until the tree feature exists (Proposed; amends ADR-079) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
+| [ADR-102](adr/ADR-102-bold-lines-until-the-tree-feature.md) | "Keep as one note" makes bold lines until the tree feature exists (amends ADR-079) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
 
 **Open decisions**
 
