@@ -450,8 +450,8 @@ docs/        architecture, ADRs
 | `item.untagged` | `itemId`, `tagId` |
 | `tree.feature-changed` | `feature`, `enabled`, `replaces` |
 | `tree.server-changed` | `address` (empty for no server), `joinCode` (optional), `replaces` |
-| `item.exported` | `itemId`, `form`, `format`, `seen`; a readable export of the item's branch; the files carry only this event's id (ADR-078) |
-| `tree.exported` | `form`, `format`, `seen`; a readable export of the whole tree (ADR-078) |
+| `item.exported` | `itemId`, `form` (only for an export with one file per thought; missing means it has none, ADR-101), `format`, `seen`; a readable export of the item's branch; the files carry only this event's id (ADR-078), one-document files not even that (ADR-101) |
+| `tree.exported` | `form` (as on `item.exported`), `format`, `seen`; a readable export of the whole tree (ADR-078) |
 
 - `afterItemId` names the sibling the item is placed directly after; empty means first child of the parent, or first top-level item when the parent is empty
 - `reverts` (optional, on events written by undo) names the event this event reverts, like git's "This reverts commit …"; the history shows it, and quick undo skips reverted events (ADR-059); export events (`item.exported`, `tree.exported`) record a fact and are never undone: quick undo skips them, and the history of their item or tree shows them without offering to revert them (ADR-078)
@@ -987,7 +987,7 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-098](adr/ADR-098-design-note-only-for-new-state.md) | A design note only for a new type, state or event, or when the large-class signs fire (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-099](adr/ADR-099-spec-changes-approved-in-the-pull-request-review.md) | The owner's pull request review approves the spec changes its description lists (amends ADR-035) | `tests/specify/**`, `.github/**`, `.claude/commands/**` |
 | [ADR-100](adr/ADR-100-one-design-note-per-pull-request.md) | One design note per pull request; earlier notes are frozen (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
-| [ADR-101](adr/ADR-101-one-document-exports.md) | Readable exports as one document (Proposed; amends ADR-019, ADR-078, ADR-080) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**`, `src/ThoughtTree.Client*/**` |
+| [ADR-101](adr/ADR-101-one-document-exports.md) | Readable exports as one document (amends ADR-019, ADR-078, ADR-080) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**`, `src/ThoughtTree.Client*/**` |
 
 **Open decisions**
 
