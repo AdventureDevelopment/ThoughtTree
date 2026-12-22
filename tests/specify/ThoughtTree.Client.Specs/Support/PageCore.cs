@@ -27,6 +27,8 @@ public sealed class PageCore
 
     private const string TitleSeparator = ", ";
 
+    private const int PauseAttempts = 5;
+
     private static readonly TimeSpan LookingTime = TimeSpan.FromSeconds(5);
 
     internal PageCore(IPage page, CultureInfo language)
@@ -77,8 +79,7 @@ public sealed class PageCore
             this.HasReplacedThePageClock = true;
         }
 
-        var now = await this.Page.EvaluateAsync<long>(OutlinePageScripts.PageClockNow);
-        await clock.PauseAtAsync(DateTimeOffset.FromUnixTimeMilliseconds(now + 1).UtcDateTime);
+        await this.PauseThePageClockAsync(clock);
         try
         {
             await gesture();
@@ -154,6 +155,22 @@ public sealed class PageCore
     public ILocator OwnNode(string title) => this.Line(title).GetByTestId(TestIds.Node).First;
 
     public ILocator Mark(string title) => this.OwnNode(title).GetByTestId(TestIds.Mark);
+
+    private async Task PauseThePageClockAsync(IClock clock)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            var now = await this.Page.EvaluateAsync<long>(OutlinePageScripts.PageClockNow);
+            try
+            {
+                await clock.PauseAtAsync(DateTimeOffset.FromUnixTimeMilliseconds(now + 1).UtcDateTime);
+                return;
+            }
+            catch (PlaywrightException) when (attempt < PauseAttempts)
+            {
+            }
+        }
+    }
 
     public sealed record SelectionMarks(string Selected, string Tinted);
 
