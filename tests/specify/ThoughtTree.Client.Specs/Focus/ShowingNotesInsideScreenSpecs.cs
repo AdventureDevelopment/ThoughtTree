@@ -38,6 +38,32 @@ public sealed class ShowingNotesInsideScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.ShouldSelectAndFocusAsync("Draft"));
     }
 
+    [Scenario]
+    public void D_202_The_note_of_an_item_inside_reads_formatted_under_its_row()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with 'Ideas' and its item 'Draft', and Focus on 'Draft' with a note with italics and a link"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "  Draft");
+                await phone.Focus.FocusOnAsync("Ideas");
+                await phone.Focus.FocusOnAsync("Draft");
+                await phone.TypeAsync("Close the *book*, see [the talk](https://example.org/talk).");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user goes back to Focus on 'Ideas'"
+            .x(async () => await phone.GoBackInTheBrowserAsync());
+
+        "Then 'Draft' shows the link as its text in the link style, with no link to follow"
+            .x(async () => await phone.Rows.ShouldShowTheLinkAsItsTextUnderAsync("Draft", "the talk"));
+
+        "And the rest of the note formatted"
+            .x(async () => await phone.Rows.ShouldShowNoteWithElementsUnderAsync("Draft", "p", "em", "span"));
+    }
+
     private async Task<Phone> OpenFocusWithTheNoteOfDraftAsync()
     {
         var phone = await Phone.OpenAsync(browser);

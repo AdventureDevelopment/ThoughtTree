@@ -21,24 +21,27 @@ public sealed partial class NoteToolbar
 
     [Parameter]
     [EditorRequired]
-    public EditorFormats Formats { get; set; } = EditorFormats.NotWriting;
+    public NoteToolbarState Toolbar { get; set; } = NoteToolbarState.NotWriting;
 
     [Inject]
-    private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
+    private IStringLocalizer<NoteToolbarTexts> Texts { get; set; } = default!;
 
-    private string SecondRowMark => this.Formats.Row switch
+    [Inject]
+    private IStringLocalizer<OutlineTexts> PageTexts { get; set; } = default!;
+
+    private string SecondRowMark => this.Toolbar.SecondRow switch
     {
         SecondRow.Open => "open",
         SecondRow.Closed => "closed",
     };
 
-    private string Expanded => this.Formats.Row switch
+    private string Expanded => this.Toolbar.SecondRow switch
     {
         SecondRow.Open => Aria.True,
         SecondRow.Closed => Aria.False,
     };
 
-    private string ExpandDrawing => this.Formats.Row switch
+    private string ExpandDrawing => this.Toolbar.SecondRow switch
     {
         SecondRow.Open => Drawings.ExpandedMark,
         SecondRow.Closed => Drawings.CollapsedMark,

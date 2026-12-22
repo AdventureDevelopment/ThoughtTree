@@ -1,4 +1,4 @@
-const NoteEditorModule = './js/note-editor.js';
+const WrittenNoteModule = './js/written-note.js';
 const CodeMirrorSheet = 'css/codemirror.css';
 const ListTags = ['UL', 'OL'];
 const LinkTag = 'A';
@@ -12,8 +12,8 @@ function startsOfFocus({ title, note, branch, mark }) {
 }
 
 async function noteText({ note }) {
-    const editor = await import(NoteEditorModule);
-    return editor.textOf(testElement(note));
+    const writtenNote = await import(WrittenNoteModule);
+    return writtenNote.textOf(testElement(note));
 }
 
 function writtenLines({ note }) {
@@ -68,9 +68,13 @@ function buttonsUnderCaptureButton({ capture, toolbar }) {
         .map(tool => tool.getAttribute('aria-label') ?? tool.textContent);
 }
 
-function onScreenKeyboardPlaced() {
+function pastTheKeyboardSettleTime({ milliseconds }) {
+    return new Promise(resolve => setTimeout(resolve, milliseconds));
+}
+
+function onScreenKeyboardPlaced({ screen, attribute, onScreen }) {
     const writesTheNote = document.activeElement?.closest('[data-note-field]') != null;
-    return !writesTheNote || document.documentElement.hasAttribute('data-on-screen-keyboard');
+    return !writesTheNote || testElement(screen).getAttribute(attribute) === onScreen;
 }
 
 function readerTakesTouchOn({ reader, text }) {
@@ -119,7 +123,7 @@ async function pageStyles() {
 }
 
 async function readAndWrittenStructure({ reader, note }) {
-    const editor = await import(NoteEditorModule);
+    const writtenNote = await import(WrittenNoteModule);
     const names = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'P', ...ListTags, 'LI', 'BLOCKQUOTE', 'TABLE', 'HR', 'STRONG', 'EM', 'S', 'CODE', LinkTag]);
     const read = [];
     const visit = element => {
@@ -131,9 +135,33 @@ async function readAndWrittenStructure({ reader, note }) {
         [...element.children].forEach(visit);
     };
     [...testElement(reader).children].forEach(visit);
-    return { read, written: editor.structureOf(testElement(note)) };
+    return { read, written: writtenNote.structureOf(testElement(note)) };
 }
 
 function activateLikeAScreenReader(element) {
     element.click();
+}
+
+function readNoteParts({ reader }) {
+    const read = testElement(reader);
+    return { elements: elementsInside(read), text: read.textContent };
+}
+
+function elementsInside(element) {
+    return [...element.querySelectorAll(AnyElement)].map(inside => inside.tagName.toLowerCase());
+}
+
+function watchTheNoteToolbar({ toolbar, title }) {
+    window.noteToolbarShownAtTheTop = false;
+    const look = () => {
+        const shown = testElement(toolbar);
+        if (shown !== null && shown.getClientRects().length > 0 && shown.getBoundingClientRect().top < testElement(title).getBoundingClientRect().top) {
+            window.noteToolbarShownAtTheTop = true;
+        }
+    };
+    new MutationObserver(look).observe(document.documentElement, { subtree: true, childList: true, attributes: true });
+}
+
+function noteToolbarShownAtTheTop() {
+    return window.noteToolbarShownAtTheTop;
 }

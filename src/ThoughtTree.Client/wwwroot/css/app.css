@@ -166,6 +166,28 @@ button {
     white-space: nowrap;
 }
 
+.node-note.formatted-note:not(.note-first-line) {
+    white-space: normal;
+}
+
+.node-note.formatted-note > :last-child {
+    margin-block-end: 0;
+}
+
+.node-note.formatted-note h1,
+.node-note.formatted-note h2,
+.node-note.formatted-note h3,
+.node-note.formatted-note h4,
+.node-note.formatted-note h5,
+.node-note.formatted-note h6 {
+    margin-block: var(--space-small) 0;
+    font-size: inherit;
+}
+
+.note-first-line > p {
+    display: inline;
+}
+
 .node.selected,
 .node.editing {
     background: var(--selection);
@@ -601,6 +623,7 @@ button {
 }
 
 .focus-title-field {
+    position: relative;
     margin-block-end: var(--space);
     font-size: var(--text-size-focus-title);
 }
@@ -625,6 +648,29 @@ button {
     overflow: hidden;
     color: var(--text);
     font-weight: normal;
+}
+
+.focus-title-reader {
+    z-index: 1;
+    grid-area: 1 / 1;
+    min-block-size: 1lh;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    pointer-events: none;
+}
+
+.focus-title-field[data-writing="true"] > .focus-title-reader {
+    visibility: hidden;
+}
+
+.focus-title-field:not([data-writing="true"]) > .focus-title-input {
+    position: absolute;
+    inset: 0;
+    color: transparent;
+}
+
+.focus-title-field:not([data-writing="true"])::after {
+    display: none;
 }
 
 .focus-title-input::placeholder {
@@ -666,6 +712,61 @@ button {
     color: var(--text-muted);
 }
 
+.note-editor .cm-editor {
+    background-color: transparent;
+    color: var(--text);
+    font-size: inherit;
+}
+
+.note-editor .cm-editor.cm-focused {
+    outline: none;
+}
+
+.note-editor .cm-scroller {
+    overflow: visible;
+    font-family: inherit;
+    line-height: inherit;
+}
+
+.note-editor .cm-content {
+    padding: 0;
+    caret-color: var(--accent);
+}
+
+.note-editor .cm-line {
+    padding: 0;
+}
+
+.note-editor .cm-placeholder {
+    color: var(--text-muted);
+}
+
+.note-editor .cm-cursor,
+.note-editor .cm-dropCursor {
+    border-inline-start: var(--caret-width) solid var(--accent);
+    border-inline-end: 0;
+}
+
+.note-editor .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground,
+.note-editor .cm-selectionBackground,
+.note-editor .cm-content ::selection {
+    background-color: var(--selection);
+}
+
+.note-editor .cm-md-marker {
+    color: var(--text-muted);
+    opacity: var(--marker-opacity);
+}
+
+.note-editor .cm-md-bullet {
+    color: var(--text-muted);
+}
+
+.note-editor .cm-md-table-line {
+    font-family: var(--font-code);
+    font-size: var(--text-size-code);
+}
+
 .formatted-note > :first-child {
     margin-block-start: 0;
 }
@@ -683,10 +784,19 @@ button {
 .formatted-note h3,
 .formatted-note h4,
 .formatted-note h5,
-.formatted-note h6 {
-    margin-block: var(--space) var(--space-small);
+.formatted-note h6,
+.note-heading {
     font-size: var(--text-size);
     font-weight: var(--font-weight-strong);
+}
+
+.formatted-note h1,
+.formatted-note h2,
+.formatted-note h3,
+.formatted-note h4,
+.formatted-note h5,
+.formatted-note h6 {
+    margin-block: var(--space) var(--space-small);
 }
 
 .formatted-note ul,
@@ -702,22 +812,46 @@ button {
     margin-inline: 0;
     padding-inline-start: var(--space);
     border-inline-start: var(--focus-width) solid var(--divider-strong);
+}
+
+.formatted-note blockquote,
+.note-quote,
+.note-address {
     color: var(--text-muted);
 }
 
-.formatted-note a {
+.formatted-note a,
+.note-link,
+.link-text {
     color: var(--accent-text);
     text-decoration: underline;
 }
 
-.formatted-note strong {
+.formatted-note strong,
+.note-strong {
     font-weight: var(--font-weight-strong);
+}
+
+.formatted-note em,
+.note-emphasis {
+    font-style: italic;
+}
+
+.formatted-note s,
+.note-struck {
+    text-decoration: line-through;
+}
+
+.formatted-note code,
+.note-code {
+    border-radius: var(--space-small);
+    background: var(--selection);
+    font-family: var(--font-code);
+    font-size: var(--text-size-code);
 }
 
 .formatted-note code {
     padding-inline: var(--space-small);
-    border-radius: var(--space-small);
-    background: var(--selection);
 }
 
 .formatted-note table {
@@ -741,7 +875,8 @@ button {
     border-block-start: var(--divider-width) solid var(--divider-strong);
 }
 
-.picture-placeholder {
+.picture-placeholder,
+.note-editor .cm-md-picture {
     color: var(--text-muted);
     font-style: italic;
 }
@@ -761,10 +896,16 @@ button {
     background: var(--surface);
 }
 
-:root:not([data-on-screen-keyboard]) .note-toolbar-place {
+.screen:not([data-keyboard="on-screen"]) .note-toolbar-place {
     order: -1;
     padding-block-end: 0;
     border-block: 0 var(--divider-width) solid var(--divider);
+}
+
+@media (pointer: coarse) {
+    .screen[data-keyboard="none"] .note-toolbar-place {
+        display: none;
+    }
 }
 
 .note-toolbar {
@@ -901,7 +1042,7 @@ button {
         border-inline: var(--divider-width) solid var(--divider-strong);
     }
 
-    :root:not([data-on-screen-keyboard]):has(.focus-page) .capture-button {
+    .screen:not([data-keyboard="on-screen"]:has(.note-toolbar)):has(.focus-page) .capture-button {
         inset-inline-end: calc((100% - var(--column-width)) / 2 + var(--space));
     }
 }
@@ -978,14 +1119,14 @@ button {
     cursor: pointer;
 }
 
-:root[data-on-screen-keyboard] .capture-button {
+.screen[data-keyboard="on-screen"]:has(.note-toolbar) .capture-button {
     position-anchor: --note-toolbar;
     inset-inline-end: calc(anchor(end, 0) + var(--space));
     inset-block-end: calc(anchor(start, calc(var(--bar-height) + env(safe-area-inset-bottom))) + var(--space));
 }
 
 @supports not (anchor-name: --note-toolbar) {
-    :root[data-on-screen-keyboard]:has(.note-toolbar[data-second-row="open"]) .capture-button {
+    .screen[data-keyboard="on-screen"]:has(.note-toolbar[data-second-row="open"]) .capture-button {
         inset-block-end: calc(2 * var(--bar-height) + var(--divider-width) + env(safe-area-inset-bottom) + var(--space));
     }
 }

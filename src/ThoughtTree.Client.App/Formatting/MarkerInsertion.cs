@@ -4,7 +4,6 @@ namespace ThoughtTree.Client.App.Formatting;
 
 internal static class MarkerInsertion
 {
-    private const string HeadingMarker = "## ";
     private const string QuoteMarker = "> ";
     private const string BulletMarker = "- ";
     private const string NumberEnd = ". ";
@@ -12,26 +11,29 @@ internal static class MarkerInsertion
     private const string DividerLine = "---\n";
     private const string TableRows = "|  |  |\n| --- | --- |\n|  |  |";
     private const string EmptyLineBefore = "\n\n";
+    private const int FirstCellOffset = 2;
+    private const string LinkStart = "[";
+    private const string AddressOpening = "](";
+    private const string LinkEnd = ")";
 
-    public static EditorChange For(FormattingCommand command, string text, TextRange selection) => command switch
+    public static EditorChange For(MarkerCommand command, string text, TextRange selection) => command switch
     {
-        FormattingCommand.Bold => ToggleInline(text, selection, InlineElement.Strong, "**"),
-        FormattingCommand.Italic => ToggleInline(text, selection, InlineElement.Emphasis, "*"),
-        FormattingCommand.Strikethrough => ToggleInline(text, selection, InlineElement.Strikethrough, "~~"),
-        FormattingCommand.Code => ToggleInline(text, selection, InlineElement.Code, "`"),
-        FormattingCommand.Heading => LineEdits.Apply(text, selection, [NoteLine.At(text, selection.From)], ToggleHeading),
-        FormattingCommand.Quote => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), ToggleQuote),
-        FormattingCommand.BulletList => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), (line, _) => ToggleList(line, BulletMarker)),
-        FormattingCommand.NumberedList => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), (line, number) => ToggleList(line, $"{number}{NumberEnd}")),
-        FormattingCommand.Indent => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), (line, _) => ListIndent.Indent(text, line)),
-        FormattingCommand.Outdent => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), (line, _) => ListIndent.Outdent(text, line)),
-        FormattingCommand.WebLink => Link(text, selection),
-        FormattingCommand.Divider => InsertBlock(text, selection, DividerLine, DividerLine.Length),
-        FormattingCommand.Table => InsertBlock(text, selection, TableRows, 2),
-        FormattingCommand.Undo or FormattingCommand.Redo => throw new ArgumentOutOfRangeException(nameof(command), command, "undo and redo of typing belong to the editor"),
+        MarkerCommand.Bold => ToggleInline(text, selection, SpanStyle.Strong, "**"),
+        MarkerCommand.Italic => ToggleInline(text, selection, SpanStyle.Emphasis, "*"),
+        MarkerCommand.Strikethrough => ToggleInline(text, selection, SpanStyle.Strikethrough, "~~"),
+        MarkerCommand.Code => ToggleInline(text, selection, SpanStyle.Code, "`"),
+        MarkerCommand.Heading => LineEdits.Apply(text, selection, [NoteLine.At(text, selection.From)], ToggleHeading),
+        MarkerCommand.Quote => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), ToggleQuote),
+        MarkerCommand.BulletList => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), line => ToggleList(line, ListKind.Bulleted, BulletMarker)),
+        MarkerCommand.NumberedList => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), (line, number) => ToggleList(line, ListKind.Numbered, $"{number}{NumberEnd}")),
+        MarkerCommand.Indent => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), line => ListIndent.Indent(text, line)),
+        MarkerCommand.Outdent => LineEdits.Apply(text, selection, NoteLine.Touched(text, selection), line => ListIndent.Outdent(text, line)),
+        MarkerCommand.WebLink => Link(text, selection),
+        MarkerCommand.Divider => InsertBlock(text, selection, DividerLine, DividerLine.Length),
+        MarkerCommand.Table => InsertBlock(text, selection, TableRows, FirstCellOffset),
     };
 
-    private static EditorChange ToggleInline(string text, TextRange selection, InlineElement style, string marker)
+    private static EditorChange ToggleInline(string text, TextRange selection, SpanStyle style, string marker)
     {
         var line = NoteLine.At(text, selection.From);
         if (line.Spans().FirstOrDefault(span => span.Style == style && span.Encloses(selection.From, selection.To)) is { } span)
@@ -41,24 +43,24 @@ internal static class MarkerInsertion
             int Shift(int position) => position > span.To
                 ? position - span.OpenLength - span.CloseLength
                 : Math.Max(span.From, Math.Min(position, closeStart) - span.OpenLength);
-            return EditorChange.Of(text, TextChange.Between(text, unwrapped), TextRange.Between(Shift(selection.Anchor.Offset), Shift(selection.Head.Offset)));
+            return EditorChange.Replacing(text, unwrapped, TextRange.Between(Shift(selection.Anchor.Offset), Shift(selection.Head.Offset)));
         }
 
         var wrapped = text[..selection.From] + marker + text[selection.From..selection.To] + marker + text[selection.To..];
-        return EditorChange.Of(text, TextChange.Between(text, wrapped), TextRange.Between(selection.From + marker.Length, selection.To + marker.Length));
+        return EditorChange.Replacing(text, wrapped, TextRange.Between(selection.From + marker.Length, selection.To + marker.Length));
     }
 
-    private static LineEdit ToggleHeading(NoteLine line, int number) =>
+    private static LineEdit ToggleHeading(NoteLine line) =>
         MarkdownLines.Heading().Match(line.Text) is { Success: true } heading
             ? new LineEdit(line.Start, heading.Groups[MarkdownLines.Content].Success ? heading.Groups[MarkdownLines.Content].Index : heading.Length, "")
-            : new LineEdit(line.Start, 0, HeadingMarker);
+            : new LineEdit(line.Start, 0, MarkdownHeading.TypedMarker);
 
-    private static LineEdit ToggleQuote(NoteLine line, int number) =>
+    private static LineEdit ToggleQuote(NoteLine line) =>
         MarkdownLines.Quote().Match(line.Text) is { Success: true } quote
             ? new LineEdit(line.Start, quote.Length, "")
             : new LineEdit(line.Start, 0, QuoteMarker);
 
-    private static LineEdit ToggleList(NoteLine line, string marker)
+    private static LineEdit ToggleList(NoteLine line, ListKind kind, string marker)
     {
         var item = line.ListItem;
         if (!item.Success)
@@ -68,19 +70,18 @@ internal static class MarkerInsertion
 
         var markerStart = line.Start + item.Groups[MarkdownLines.Indent].Length;
         var markerLength = item.Length - item.Groups[MarkdownLines.Indent].Length;
-        var sameKind = line.IsNumbered() == char.IsDigit(marker[0]);
-        return new LineEdit(markerStart, markerLength, sameKind ? "" : marker);
+        return new LineEdit(markerStart, markerLength, line.ListKind() == kind ? "" : marker);
     }
 
     private static EditorChange Link(string text, TextRange selection)
     {
         var words = text[selection.From..selection.To];
         var (description, address) = LinkTarget.IsWebAddress(words) ? ("", words) : (words, LinkAddress);
-        var linked = text[..selection.From] + "[" + description + "](" + address + ")" + text[selection.To..];
+        var linked = text[..selection.From] + LinkStart + description + AddressOpening + address + LinkEnd + text[selection.To..];
         var descriptionStart = selection.From + 1;
-        var addressStart = descriptionStart + description.Length + 2;
+        var addressStart = descriptionStart + description.Length + AddressOpening.Length;
         var after = description.Length == 0 ? TextRange.Between(descriptionStart, descriptionStart) : TextRange.Between(addressStart, addressStart + address.Length);
-        return EditorChange.Of(text, TextChange.Between(text, linked), after);
+        return EditorChange.Replacing(text, linked, after);
     }
 
     private static EditorChange InsertBlock(string text, TextRange selection, string block, int cursorInBlock)
@@ -90,6 +91,6 @@ internal static class MarkerInsertion
         var at = MarkdownLines.IsBlank(line.Text) ? line.Start : line.End;
         var inserted = text[..at] + lead + block + text[at..];
         var cursor = at + lead.Length + cursorInBlock;
-        return EditorChange.Of(text, TextChange.Between(text, inserted), TextRange.Between(cursor, cursor));
+        return EditorChange.Replacing(text, inserted, TextRange.Between(cursor, cursor));
     }
 }

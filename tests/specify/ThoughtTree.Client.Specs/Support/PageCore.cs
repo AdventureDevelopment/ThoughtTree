@@ -17,7 +17,17 @@ public sealed class PageCore
 
     public const string AriaExpanded = "aria-expanded";
 
+    public const string AriaHidden = "aria-hidden";
+
+    public const string Keyboard = "data-keyboard";
+
+    public const string HardwareKeyboard = "hardware";
+
+    public const string OnScreenKeyboard = "on-screen";
+
     private const string TitleSeparator = ", ";
+
+    private const int PauseAttempts = 5;
 
     private static readonly TimeSpan LookingTime = TimeSpan.FromSeconds(5);
 
@@ -47,6 +57,12 @@ public sealed class PageCore
 
     public static string NoItemWithTitle(string title) => $"No item has the title '{title}'.";
 
+    public static async Task ShouldOpenInANewTabAsync(ILocator link)
+    {
+        await Assertions.Expect(link).ToHaveAttributeAsync("target", "_blank");
+        await Assertions.Expect(link).ToHaveAttributeAsync("rel", "noopener noreferrer");
+    }
+
     public static async Task<LocatorBoundingBoxResult> BoxOfAsync(ILocator element)
     {
         var box = await element.BoundingBoxAsync();
@@ -63,8 +79,7 @@ public sealed class PageCore
             this.HasReplacedThePageClock = true;
         }
 
-        var now = await this.Page.EvaluateAsync<long>(OutlinePageScripts.PageClockNow);
-        await clock.PauseAtAsync(DateTimeOffset.FromUnixTimeMilliseconds(now + 1).UtcDateTime);
+        await this.PauseThePageClockAsync(clock);
         try
         {
             await gesture();
@@ -140,6 +155,22 @@ public sealed class PageCore
     public ILocator OwnNode(string title) => this.Line(title).GetByTestId(TestIds.Node).First;
 
     public ILocator Mark(string title) => this.OwnNode(title).GetByTestId(TestIds.Mark);
+
+    private async Task PauseThePageClockAsync(IClock clock)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            var now = await this.Page.EvaluateAsync<long>(OutlinePageScripts.PageClockNow);
+            try
+            {
+                await clock.PauseAtAsync(DateTimeOffset.FromUnixTimeMilliseconds(now + 1).UtcDateTime);
+                return;
+            }
+            catch (PlaywrightException) when (attempt < PauseAttempts)
+            {
+            }
+        }
+    }
 
     public sealed record SelectionMarks(string Selected, string Tinted);
 

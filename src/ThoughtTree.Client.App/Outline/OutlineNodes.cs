@@ -19,12 +19,6 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, ScreenSt
 
     public IReadOnlyList<OutlineNode> CapturedUnder(ItemId parent) => this.NodesUnder(parent, ShownNotes.FirstLine, Listing.CaptureSheet);
 
-    private static NoteText NoteOf(Item item, ShownNotes notes) => notes switch
-    {
-        ShownNotes.FirstLine => NoteText.From(item.Note).FirstLine(),
-        ShownNotes.Full => NoteText.From(item.Note),
-    };
-
     private List<OutlineNode> NodesUnder(ItemId? parent, ShownNotes notes, Listing listing)
     {
         var nodes = new List<OutlineNode>();
@@ -47,7 +41,7 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, ScreenSt
             Mark.Collapsed => [],
             Mark.Dot or Mark.Expanded => this.NodesUnder(item.Id, notes, listing),
         };
-        var note = NoteOf(item, notes);
+        var note = NoteText.From(item.Note);
         return this.state.Line is { } line && line.ExistingItem == item.Id
             ? new OutlineNode(line.Key, line.Draft, note, notes, NodeState.Editing, inside, expansion, children)
             : new OutlineNode(NodeKey.Of(item.Id), TitleText.From(item.Title), note, notes, this.state.StateOf(item.Id), inside, expansion, children);

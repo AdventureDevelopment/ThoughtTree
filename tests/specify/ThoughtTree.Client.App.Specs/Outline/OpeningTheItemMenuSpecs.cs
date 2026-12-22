@@ -20,7 +20,7 @@ public sealed class OpeningTheItemMenuSpecs
             .x(() => device.OpenItemMenu());
 
         "Then the item menu is open"
-            .x(() => device.ItemMenu.ShouldBe(ItemMenu.Open));
+            .x(() => device.ItemMenu.ShouldBe("[Focus]"));
     }
 
     [Scenario]
@@ -35,7 +35,7 @@ public sealed class OpeningTheItemMenuSpecs
             .x(() => device.OpenItemMenu());
 
         "Then the item menu is closed"
-            .x(() => device.ItemMenu.ShouldBe(ItemMenu.Closed));
+            .x(() => device.ItemMenu.ShouldBe("closed"));
     }
 
     [Scenario]
@@ -54,7 +54,7 @@ public sealed class OpeningTheItemMenuSpecs
             {
                 device.Outline.ShouldBe("- Ideas and plans\n- Reading");
                 device.Selected.ShouldBe("Ideas and plans");
-                device.ItemMenu.ShouldBe(ItemMenu.Open);
+                device.ItemMenu.ShouldBe("[Focus]");
             });
     }
 
@@ -74,7 +74,7 @@ public sealed class OpeningTheItemMenuSpecs
             {
                 device.Outline.ShouldBe("- Ideas\n- Travel");
                 device.Selected.ShouldBe("Travel");
-                device.ItemMenu.ShouldBe(ItemMenu.Open);
+                device.ItemMenu.ShouldBe("[Focus]");
             });
     }
 
@@ -95,5 +95,51 @@ public sealed class OpeningTheItemMenuSpecs
                 device.Focused.ShouldBe("Ideas");
                 device.KeyboardTarget.ShouldBe(KeyboardTarget.ItemMenu);
             });
+    }
+
+    [Scenario]
+    public void D_70_The_item_menu_offers_Open_link_after_Focus_when_the_note_holds_a_link()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' selected, with the note 'Slides: [the talk](https://example.org/talk)'"
+            .x(() => device.Write("Ideas").Focus("Ideas").TypeInNote("Slides: [the talk](https://example.org/talk)").GoBack().SelectItem("Ideas"));
+
+        "When the user opens the item menu"
+            .x(() => device.OpenItemMenu());
+
+        "Then the item menu offers Focus, highlighted, and Open link after it"
+            .x(() => device.ItemMenu.ShouldBe("[Focus], Open link"));
+    }
+
+    [Scenario]
+    public void D_70_Open_link_opens_the_first_link_of_the_note()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' selected, with a note that links to two web pages"
+            .x(() => device.Write("Ideas").Focus("Ideas")
+                .TypeInNote("Plain words first.\n\nSee [the talk](https://example.org/talk) and [the book](https://example.org/book).").GoBack().SelectItem("Ideas"));
+
+        "When the user opens the item menu"
+            .x(() => device.OpenItemMenu());
+
+        "Then Open link opens the first link of the note"
+            .x(() => device.LinkToOpen.ShouldBe("https://example.org/talk"));
+    }
+
+    [Scenario]
+    public void D_70_A_note_with_a_link_only_in_a_picture_offers_no_Open_link()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' selected, with the note 'Look: ![a chart](https://example.org/chart.png)'"
+            .x(() => device.Write("Ideas").Focus("Ideas").TypeInNote("Look: ![a chart](https://example.org/chart.png)").GoBack().SelectItem("Ideas"));
+
+        "When the user opens the item menu"
+            .x(() => device.OpenItemMenu());
+
+        "Then the item menu offers only Focus"
+            .x(() => device.ItemMenu.ShouldBe("[Focus]"));
     }
 }

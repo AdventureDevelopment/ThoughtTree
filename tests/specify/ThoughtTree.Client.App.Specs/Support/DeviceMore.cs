@@ -16,9 +16,9 @@ public sealed partial class Device
 
     public Device CloseMore() => this.Do(this.screen.CloseMore);
 
-    public Device NextInMore() => this.Do(this.screen.HighlightNextMoreEntry);
+    public Device NextInMore() => this.Do(this.screen.HighlightNextEntry);
 
-    public Device PreviousInMore() => this.Do(this.screen.HighlightPreviousMoreEntry);
+    public Device PreviousInMore() => this.Do(this.screen.HighlightPreviousEntry);
 
     private Device ChooseInMore(MoreEntry entry)
     {

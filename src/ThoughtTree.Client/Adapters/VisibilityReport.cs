@@ -1,22 +1,39 @@
 using Microsoft.JSInterop;
-using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.Adapters;
 
 public sealed class VisibilityReport
 {
-    private readonly Func<Task> left;
-    private readonly Func<KeyboardReturn, Task> returned;
+    private const string NoKeyboard = "none";
+    private const string OnScreenKeyboard = "onScreen";
+    private const string HardwareKeyboard = "hardware";
 
-    public VisibilityReport(Func<Task> left, Func<KeyboardReturn, Task> returned)
+    private readonly Func<Task> hidden;
+    private readonly Func<KeyboardReturn, Task> returned;
+    private readonly Func<KeyboardInUse, Task> keyboardChanged;
+
+    public VisibilityReport(Func<Task> hidden, Func<KeyboardReturn, Task> returned, Func<KeyboardInUse, Task> keyboardChanged)
     {
-        this.left = left;
+        this.hidden = hidden;
         this.returned = returned;
+        this.keyboardChanged = keyboardChanged;
     }
 
     [JSInvokable]
-    public Task Left() => this.left();
+    public Task Left() => this.hidden();
 
     [JSInvokable]
-    public Task Returned(bool keyboardCameBack) => this.returned(keyboardCameBack ? KeyboardReturn.Usable : KeyboardReturn.Closed);
+    public Task Returned(bool keyboardUsable) => this.returned(keyboardUsable ? KeyboardReturn.Usable : KeyboardReturn.Closed);
+
+    [JSInvokable]
+    public Task KeyboardChanged(string keyboard) => this.keyboardChanged(KeyboardOf(keyboard));
+
+    private static KeyboardInUse KeyboardOf(string keyboard) => keyboard switch
+    {
+        NoKeyboard => KeyboardInUse.None,
+        OnScreenKeyboard => KeyboardInUse.OnScreen,
+        HardwareKeyboard => KeyboardInUse.Hardware,
+        _ => throw new ArgumentOutOfRangeException(nameof(keyboard), keyboard, null),
+    };
 }

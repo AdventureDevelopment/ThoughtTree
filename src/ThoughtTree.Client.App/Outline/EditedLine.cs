@@ -35,7 +35,7 @@ internal abstract record EditedLine
 
     public abstract ItemId? Save(TreeInMemory tree);
 
-    public abstract EditedLine Stored(TreeInMemory tree);
+    public abstract StoredLine Stored(TreeInMemory tree);
 
     public abstract EditedLine MovedTo(Place place, TreeInMemory tree);
 
@@ -78,8 +78,8 @@ internal sealed record NewLine : EditedLine
         return this.CreatedItem;
     }
 
-    public override EditedLine Stored(TreeInMemory tree) =>
-        this.Save(tree) is { } created ? this.KeepingMovesIn(new ExistingLine(created, this.Draft)) : this;
+    public override StoredLine Stored(TreeInMemory tree) =>
+        this.Save(tree) is { } created ? new StoredLine(this.KeepingMovesIn(new ExistingLine(created, this.Draft)), created) : new StoredLine(this, null);
 
     public override EditedLine MovedTo(Place place, TreeInMemory tree) => (this with { Place = place }).WithOneMoreMove();
 
@@ -112,18 +112,14 @@ internal sealed record ExistingLine : EditedLine
 
     public override ItemId? Save(TreeInMemory tree)
     {
-        if (this.Draft != this.Original)
-        {
-            tree.Rename(this.Item, this.Draft.ToTitle());
-        }
-
+        this.RenameIn(tree);
         return this.Item;
     }
 
-    public override EditedLine Stored(TreeInMemory tree)
+    public override StoredLine Stored(TreeInMemory tree)
     {
-        _ = this.Save(tree);
-        return this with { Original = this.Draft, MadeMoves = [] };
+        this.RenameIn(tree);
+        return new StoredLine(this with { Original = this.Draft, MadeMoves = [] }, null);
     }
 
     public override EditedLine MovedTo(Place place, TreeInMemory tree)
@@ -137,6 +133,14 @@ internal sealed record ExistingLine : EditedLine
         if (!this.MadeMoves.IsEmpty)
         {
             tree.MoveBack(this.MadeMoves);
+        }
+    }
+
+    private void RenameIn(TreeInMemory tree)
+    {
+        if (this.Draft != this.Original)
+        {
+            tree.Rename(this.Item, this.Draft.ToTitle());
         }
     }
 }

@@ -1,7 +1,5 @@
 import { EditorSelection, Transaction } from "@codemirror/state";
-import { syntaxTree } from "@codemirror/language";
 import { createEditor, undo, redo } from "./editor.js";
-import { watchKeyboard } from "./keyboard.js";
 
 const editEvent = "noteedit";
 const commandEvent = "notecommand";
@@ -75,7 +73,6 @@ export function mount(host, reader, text, texts) {
   reader.addEventListener("click", (event) => {
     if (!event.target.closest(linkSelector)) { startWritingWhereTapped(host, view, event); }
   });
-  watchKeyboard(host, view);
 }
 
 function changedPart(before, after) {
@@ -110,27 +107,4 @@ export function redoTyping(host) {
 export function unmount(host) {
   views.get(host)?.destroy();
   views.delete(host);
-}
-
-export function textOf(host) {
-  return views.get(host)?.state.doc.toString() ?? null;
-}
-
-const readNames = {
-  ATXHeading1: "h1", ATXHeading2: "h2", ATXHeading3: "h3", ATXHeading4: "h4", ATXHeading5: "h5", ATXHeading6: "h6",
-  Paragraph: "p", BulletList: "ul", OrderedList: "ol", ListItem: "li", Blockquote: "blockquote", Table: "table",
-  HorizontalRule: "hr", StrongEmphasis: "strong", Emphasis: "em", Strikethrough: "s", InlineCode: "code", Link: "a", Image: "picture",
-};
-
-export function structureOf(host) {
-  const view = views.get(host);
-  const names = [];
-  syntaxTree(view.state).iterate({
-    enter: (node) => {
-      const name = readNames[node.name];
-      if (name) { names.push(name); }
-      return name !== "picture";
-    },
-  });
-  return names;
 }

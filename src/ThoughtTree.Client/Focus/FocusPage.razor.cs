@@ -11,8 +11,8 @@ namespace ThoughtTree.Client.Focus;
 public sealed partial class FocusPage : IAsyncDisposable
 {
     private ElementReference backButton;
-    private ElementReference titleInput;
-    private ElementReference noteInput;
+    private ElementReference focusContent;
+    private ElementReference noteEditor;
     private ElementReference noteReader;
     private ElementReference turnButton;
 
@@ -49,19 +49,19 @@ public sealed partial class FocusPage : IAsyncDisposable
 
     private bool HasNote => !this.View.Note.IsEmpty();
 
-    private string WritingNoteMark => this.View.Writing switch
-    {
-        Writing.Note => Aria.True,
-        Writing.Title or Writing.Nothing => Aria.False,
-    };
+    private WritingLook Look => WritingLook.Of(this.View.Writing);
 
-    private string? EditorHidden => this.View.Writing switch
-    {
-        Writing.Note => null,
-        Writing.Title or Writing.Nothing => Aria.True,
-    };
+    private KeyboardHold TitleHold => this.View is { Paste: PasteQuestion.NotAsked, Writing: Writing.Title } ? KeyboardHold.Held : KeyboardHold.Free;
 
     private NoteEditorTexts EditorTexts => new(this.Texts[OutlineTexts.Note], this.Texts[OutlineTexts.WriteANote], this.Texts[OutlineTexts.Picture]);
+
+    private bool AsksAboutPaste => this.View.Paste is PasteQuestion.Asked;
+
+    private string PasteQuestionTitle => this.Texts[OutlineTexts.HeadingsInPaste, this.View.HeadingsInPaste.Value];
+
+    private string PasteQuestionText => this.Texts[OutlineTexts.HeadingsBecomeThoughts, this.PlainTitle];
+
+    private string PlainTitle => this.View.Title.WithoutMarkers().Text;
 
     public async ValueTask DisposeAsync()
     {
@@ -69,29 +69,10 @@ public sealed partial class FocusPage : IAsyncDisposable
         await this.Editor.UnmountAsync();
     }
 
-    private bool WritesTheNote => this.View is { Paste: PasteQuestion.NotAsked, Writing: Writing.Note };
-
-    private bool AsksAboutPaste => this.View.Paste is PasteQuestion.Asked;
-
-    private string PasteQuestionTitle => this.Texts[OutlineTexts.HeadingsInPaste, this.View.HeadingsInPaste.Value];
-
-    private string PasteQuestionText => this.Texts[OutlineTexts.HeadingsBecomeThoughts, this.View.Title.Text];
-
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        await this.Editor.ShowAsync(new NoteEditorPlace(this.noteInput, this.noteReader, this.View.Key, this.EditorTexts), () => this.View.Note);
-        switch (this.KeyboardHolder())
-        {
-            case { } editor when this.WritesTheNote:
-                await this.Keyboard.KeepInsideAsync(editor);
-                break;
-            case { } holder:
-                await this.Keyboard.KeepOnAsync(holder);
-                break;
-            case null:
-                await this.Keyboard.LeaveOntoAsync(this.backButton, this.titleInput, this.noteInput);
-                break;
-        }
+        await this.Editor.ShowAsync(new NoteEditorPlace(this.noteEditor, this.noteReader, this.View.Key, this.EditorTexts), () => this.View.Note);
+        await this.KeepKeyboardAsync();
     }
 
     private static Task OnEscape(KeyboardEventArgs pressed, Func<Task> escape) => PressedKeys.Focus(pressed) switch
@@ -100,12 +81,12 @@ public sealed partial class FocusPage : IAsyncDisposable
         FocusKey.Other => Task.CompletedTask,
     };
 
-    private ElementReference? KeyboardHolder() => (this.View.Paste, this.View.Writing) switch
+    private Task KeepKeyboardAsync() => (this.View.Paste, this.View.Writing) switch
     {
-        (PasteQuestion.Asked, _) => this.turnButton,
-        (PasteQuestion.NotAsked, Writing.Note) => this.noteInput,
-        (PasteQuestion.NotAsked, Writing.Title) => this.titleInput,
-        (PasteQuestion.NotAsked, Writing.Nothing) => null,
+        (PasteQuestion.Asked, _) => this.Keyboard.KeepOnAsync(this.turnButton),
+        (PasteQuestion.NotAsked, Writing.Note) => this.Keyboard.KeepInsideAsync(this.noteEditor),
+        (PasteQuestion.NotAsked, Writing.Title) => this.Keyboard.KeepInsideAsync(this.focusContent),
+        (PasteQuestion.NotAsked, Writing.Nothing) => this.Keyboard.LeaveOntoAsync(this.backButton, this.focusContent, this.noteEditor),
     };
 
     private Task Act(Action action) => this.OnAction.InvokeAsync(action);

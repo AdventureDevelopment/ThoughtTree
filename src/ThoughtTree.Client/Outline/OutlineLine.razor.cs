@@ -3,16 +3,16 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.Focus;
 
 namespace ThoughtTree.Client.Outline;
 
 public sealed partial class OutlineLine
 {
     private const string InsideCountSign = "+";
+    private const string NoteClasses = "node-note formatted-note";
 
     private ElementReference lineElement;
-    private ElementReference titleInput;
-    private ElementReference focusEntry;
 
     [Parameter]
     [EditorRequired]
@@ -57,14 +57,14 @@ public sealed partial class OutlineLine
 
     private string NoteId => $"note-{this.Node.Key}";
 
-    private bool ShowsNote => !this.IsEdited && !this.Node.Note.IsEmpty();
+    private bool ShowsNote => !this.IsEdited && this.Node.FormattedNote.Count > 0;
 
     private string? NoteIdIfShown => this.ShowsNote ? this.NoteId : null;
 
     private string NoteClass => this.Node.Notes switch
     {
-        ShownNotes.FirstLine => "node-note note-first-line",
-        ShownNotes.Full => "node-note",
+        ShownNotes.FirstLine => NoteClasses + " note-first-line",
+        ShownNotes.Full => NoteClasses,
     };
 
     private int TabIndex => this.Node.Key == this.Screen.TabStop ? 0 : -1;
@@ -82,19 +82,21 @@ public sealed partial class OutlineLine
 
     private bool ShowsMenuButton => this.Look.ShowsMenuButton;
 
-    private bool ShowsItemMenu => this.IsSelected && this.Screen.ItemMenu is ItemMenu.Open;
+    private bool ShowsItemMenu => this.IsSelected && this.Screen.ItemMenu.IsOpen();
 
-    private ItemMenu ItemMenuOfLine => this.ShowsItemMenu ? ItemMenu.Open : ItemMenu.Closed;
+    private ItemMenu ItemMenuOfLine => this.ShowsItemMenu ? this.Screen.ItemMenu : ItemMenu.Closed;
 
     private string AriaSelected => this.Look.AriaSelected;
 
     private string NodeClass => this.Look.Class;
 
+    private KeyboardHold TitleHold => this.Screen.KeyboardNode == this.Node.Key && this.Screen.KeyboardTarget is KeyboardTarget.Title ? KeyboardHold.Held : KeyboardHold.Free;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (this.Screen.KeyboardNode == this.Node.Key)
         {
-            await this.Keyboard.KeepOnAsync(this.ElementFor(this.Screen.KeyboardTarget));
+            await this.KeepKeyboardOnAsync(this.Screen.KeyboardTarget);
         }
         else
         {
@@ -102,12 +104,18 @@ public sealed partial class OutlineLine
         }
     }
 
-    private ElementReference ElementFor(KeyboardTarget target) => target switch
+    private Task KeepKeyboardOnAsync(KeyboardTarget target) => target switch
     {
-        KeyboardTarget.Line => this.lineElement,
-        KeyboardTarget.Title => this.titleInput,
-        KeyboardTarget.ItemMenu => this.focusEntry,
+        KeyboardTarget.Line => this.Keyboard.KeepOnAsync(this.lineElement),
+        KeyboardTarget.Title => this.ReleaseKeyboard(),
+        KeyboardTarget.ItemMenu => this.ReleaseKeyboard(),
     };
+
+    private Task ReleaseKeyboard()
+    {
+        this.Keyboard.Release();
+        return Task.CompletedTask;
+    }
 
     private Task Tap() => this.Act(() => this.Screen.Tap(this.Node.Key));
 
@@ -148,21 +156,7 @@ public sealed partial class OutlineLine
 
     private Task OpenItemMenu() => this.Act(this.Screen.OpenItemMenu);
 
-    private Task CloseItemMenu() => this.Act(this.Screen.CloseItemMenu);
-
     private Task ChooseFocus() => this.OnFocusSelected.InvokeAsync();
-
-    private async Task OnItemMenuKey(KeyboardEventArgs pressed)
-    {
-        switch (PressedKeys.Menu(pressed))
-        {
-            case MenuKey.Escape or MenuKey.Tab:
-                await this.CloseItemMenu();
-                break;
-            case MenuKey.ArrowDown or MenuKey.ArrowUp or MenuKey.Other:
-                break;
-        }
-    }
 
     private void Release(BrowsingKey key)
     {

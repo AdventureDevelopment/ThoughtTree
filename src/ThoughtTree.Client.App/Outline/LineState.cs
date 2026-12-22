@@ -76,9 +76,8 @@ internal abstract record LineState : ScreenState
 
     public override ScreenState LeavePage(ScreenContext context)
     {
-        var created = this.Edited.CreatedItem;
         var stored = this.Edited.Stored(context.Tree);
-        return (created is { } item ? this.WithCreated(item) : this) with { Edited = stored };
+        return (stored.Created is { } item ? this.WithCreated(item) : this) with { Edited = stored.Line };
     }
 
     public override ScreenState ReturnToPage(KeyboardReturn keyboard, ScreenContext context) => keyboard switch

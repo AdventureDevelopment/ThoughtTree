@@ -25,6 +25,9 @@
   <data name="Focus" xml:space="preserve">
     <value>Fokus</value>
   </data>
+  <data name="OpenLink" xml:space="preserve">
+    <value>Link öffnen</value>
+  </data>
   <data name="Back" xml:space="preserve">
     <value>Zurück</value>
   </data>
@@ -56,22 +59,6 @@
   <data name="CapturedOne" xml:space="preserve"><value>{0} Gedanke in „{1}“ festgehalten</value></data>
   <data name="CapturedMany" xml:space="preserve"><value>{0} Gedanken in „{1}“ festgehalten</value></data>
   <data name="MovedTo" xml:space="preserve"><value>Verschoben nach ‘{0}’</value></data>
-  <data name="UndoTyping" xml:space="preserve"><value>Tippen rückgängig</value></data>
-  <data name="RedoTyping" xml:space="preserve"><value>Tippen wiederholen</value></data>
-  <data name="Bold" xml:space="preserve"><value>Fett</value></data>
-  <data name="Italic" xml:space="preserve"><value>Kursiv</value></data>
-  <data name="Strikethrough" xml:space="preserve"><value>Durchgestrichen</value></data>
-  <data name="Code" xml:space="preserve"><value>Code</value></data>
-  <data name="Heading" xml:space="preserve"><value>Überschrift</value></data>
-  <data name="BulletedList" xml:space="preserve"><value>Aufzählung</value></data>
-  <data name="NumberedList" xml:space="preserve"><value>Nummerierte Liste</value></data>
-  <data name="Quote" xml:space="preserve"><value>Zitat</value></data>
-  <data name="OutdentListLine" xml:space="preserve"><value>Listenzeile ausrücken</value></data>
-  <data name="IndentListLine" xml:space="preserve"><value>Listenzeile einrücken</value></data>
-  <data name="Table" xml:space="preserve"><value>Tabelle</value></data>
-  <data name="WebLink" xml:space="preserve"><value>Weblink</value></data>
-  <data name="Divider" xml:space="preserve"><value>Trennlinie</value></data>
-  <data name="MoreFormatting" xml:space="preserve"><value>Mehr Formatierung</value></data>
   <data name="PictureAt" xml:space="preserve"><value>Bild: {0}</value></data>
   <data name="Picture" xml:space="preserve"><value>Bild</value></data>
 </root>

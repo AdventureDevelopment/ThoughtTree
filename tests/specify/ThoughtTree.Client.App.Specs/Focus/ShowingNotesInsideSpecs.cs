@@ -20,6 +20,23 @@ public sealed class ShowingNotesInsideSpecs
             .x(() => device.Focus("Ideas"));
 
         "Then 'Draft' shows its whole note under it"
-            .x(() => device.NoteShownUnder("Draft").ShouldBe("Sketch it first.\nThen write."));
+            .x(() => device.NoteTextUnder("Draft").ShouldBe("Sketch it first.\nThen write."));
+    }
+
+    [Scenario]
+    public void D_202_The_whole_note_of_an_item_inside_reads_formatted()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with 'Draft' inside, and 'Draft' with a note of a quote, a list and a paragraph"
+            .x(() => device.Write("Ideas", "  Draft").Focus("Ideas").Focus("Draft")
+                .TypeInNote("> Right after reading\n\n- Close the *book*\n\nThen *write*.").GoBack().GoBack());
+
+        "When the user focuses 'Ideas'"
+            .x(() => device.Focus("Ideas"));
+
+        "Then 'Draft' shows its whole note formatted"
+            .x(() => device.NoteMarkupUnder("Draft").ShouldBe(
+                "<blockquote><p>Right after reading</p></blockquote><ul><li><p>Close the <em>book</em></p></li></ul><p>Then <em>write</em>.</p>"));
     }
 }

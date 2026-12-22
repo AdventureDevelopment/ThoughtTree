@@ -96,11 +96,11 @@ internal sealed class FocusTrail
 
     public void Save()
     {
-        this.Store();
+        this.SaveKeepingTheDraft();
         this.Update(focused => focused with { Note = NoteText.From(SavedNote(focused)) });
     }
 
-    public void Store()
+    public void SaveKeepingTheDraft()
     {
         if (this.Current is not { } focused)
         {

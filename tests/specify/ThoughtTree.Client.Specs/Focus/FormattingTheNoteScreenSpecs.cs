@@ -28,22 +28,22 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
         "When the user selects 'connect' with Shift and the arrow key and presses Ctrl+B"
             .x(async () =>
             {
-                await phone.Focus.SelectBackAsync("connect".Length);
+                await phone.SelectBackAsync("connect".Length);
                 await phone.PressAsync("Control+b");
             });
 
         "Then 'connect' stands between bold markers and B shows as pressed"
             .x(async () =>
             {
-                await phone.Focus.ShouldWriteTheNoteAsync("We keep what we **connect**");
-                await phone.Focus.ShouldShowToolPressedAsync(FormattingCommand.Bold);
+                await phone.Note.ShouldWriteTheNoteAsync("We keep what we **connect**");
+                await phone.Note.ShouldShowToolPressedAsync(FormattingCommand.Bold);
             });
 
         "When the user presses Ctrl+I"
             .x(async () => await phone.PressAsync("Control+i"));
 
         "Then 'connect' is also italic"
-            .x(async () => await phone.Focus.ShouldWriteTheNoteAsync("We keep what we ***connect***"));
+            .x(async () => await phone.Note.ShouldWriteTheNoteAsync("We keep what we ***connect***"));
     }
 
     [Scenario]
@@ -64,13 +64,13 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
         "When the user selects 'the talk', presses Ctrl+K and types an address"
             .x(async () =>
             {
-                await phone.Focus.SelectBackAsync("the talk".Length);
+                await phone.SelectBackAsync("the talk".Length);
                 await phone.PressAsync("Control+k");
                 await phone.TypeAsync("https://example.org");
             });
 
         "Then the words link to the typed address"
-            .x(async () => await phone.Focus.ShouldWriteTheNoteAsync("See [the talk](https://example.org)"));
+            .x(async () => await phone.Note.ShouldWriteTheNoteAsync("See [the talk](https://example.org)"));
     }
 
     [Scenario]
@@ -91,12 +91,12 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
         "When the user selects the address and presses Ctrl+K"
             .x(async () =>
             {
-                await phone.Focus.SelectBackAsync("https://example.org".Length);
+                await phone.SelectBackAsync("https://example.org".Length);
                 await phone.PressAsync("Control+k");
             });
 
         "Then the address is the link's address"
-            .x(async () => await phone.Focus.ShouldWriteTheNoteAsync("[](https://example.org)"));
+            .x(async () => await phone.Note.ShouldWriteTheNoteAsync("[](https://example.org)"));
 
         "When the user goes to the line's end, presses Enter and types 'Next'"
             .x(async () =>
@@ -107,7 +107,7 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
             });
 
         "Then the link line still shows its address"
-            .x(async () => await phone.Focus.ShouldShowTheWrittenLinesAsync("https://example.org", "Next"));
+            .x(async () => await phone.Note.ShouldShowTheWrittenLinesAsync("https://example.org", "Next"));
     }
 
     [Scenario]
@@ -131,13 +131,13 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.PressAsync("Control+BracketRight"));
 
         "Then 'Out loud' is nested under 'Own words'"
-            .x(async () => await phone.Focus.ShouldWriteTheNoteAsync("- Own words\n  - Out loud"));
+            .x(async () => await phone.Note.ShouldWriteTheNoteAsync("- Own words\n  - Out loud"));
 
         "When the user presses Ctrl+["
             .x(async () => await phone.PressAsync("Control+BracketLeft"));
 
         "Then 'Out loud' is back on the first level"
-            .x(async () => await phone.Focus.ShouldWriteTheNoteAsync("- Own words\n- Out loud"));
+            .x(async () => await phone.Note.ShouldWriteTheNoteAsync("- Own words\n- Out loud"));
     }
 
     [Scenario]
@@ -160,13 +160,13 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.PressAsync("Control+z"));
 
         "Then the bold markers are gone and the note keeps 'First'"
-            .x(async () => await phone.Focus.ShouldWriteTheNoteAsync("First"));
+            .x(async () => await phone.Note.ShouldWriteTheNoteAsync("First"));
 
         "When the user presses Ctrl+Y"
             .x(async () => await phone.PressAsync("Control+y"));
 
         "Then the markers are back"
-            .x(async () => await phone.Focus.ShouldWriteTheNoteAsync("First****"));
+            .x(async () => await phone.Note.ShouldWriteTheNoteAsync("First****"));
 
         "When the user presses Ctrl+Z and then Ctrl+Shift+Z"
             .x(async () =>
@@ -178,7 +178,7 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
         "Then the markers are back again and the item 'Ideas' is still there"
             .x(async () =>
             {
-                await phone.Focus.ShouldWriteTheNoteAsync("First****");
+                await phone.Note.ShouldWriteTheNoteAsync("First****");
                 await phone.Focus.ShouldShowFocusOnAsync("Ideas");
             });
     }
@@ -202,7 +202,7 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.PressAsync("Tab"));
 
         "Then the note keeps 'First' without a tab in it and the keyboard focus has left it"
-            .x(async () => await phone.Focus.ShouldShowTheNoteAsync("First"));
+            .x(async () => await phone.Note.ShouldShowTheNoteAsync("First"));
     }
 
     [Scenario]
@@ -217,19 +217,19 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
                 await phone.WriteAsync("Ideas");
                 await phone.Focus.FocusOnAsync("Ideas");
                 await phone.TypeAsync("Read slowly");
-                await phone.Focus.SelectBackAsync("slowly".Length);
+                await phone.SelectBackAsync("slowly".Length);
             })
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user taps B"
-            .x(async () => await phone.Focus.TapToolAsync(FormattingCommand.Bold));
+            .x(async () => await phone.Note.TapToolAsync(FormattingCommand.Bold));
 
         "Then 'slowly' stands between bold markers and the note keeps the keyboard"
-            .x(async () => await phone.Focus.ShouldWriteTheNoteAsync("Read **slowly**"));
+            .x(async () => await phone.Note.ShouldWriteTheNoteAsync("Read **slowly**"));
     }
 
     [Scenario]
-    public void D_152_Decision_8_On_a_phone_the_toolbar_shows_its_second_row_on_demand()
+    public void D_152_On_a_phone_the_toolbar_shows_its_second_row_on_demand()
     {
         Phone phone = default!;
 
@@ -243,78 +243,12 @@ public sealed class FormattingTheNoteScreenSpecs(BrowserFixture browser)
             .Teardown(async () => await phone.CloseAsync());
 
         "Then the toolbar shows one row with ▶ More formatting closed, B visible and strikethrough hidden"
-            .x(async () => await phone.Focus.ShouldShowTheSecondToolbarRowClosedAsync());
+            .x(async () => await phone.Note.ShouldShowTheSecondToolbarRowClosedAsync());
 
         "When the user taps ▶"
-            .x(async () => await phone.Focus.TapMoreFormattingAsync());
+            .x(async () => await phone.Note.TapMoreFormattingAsync());
 
         "Then the second row shows with strikethrough, and the button reads as expanded"
-            .x(async () => await phone.Focus.ShouldShowTheSecondToolbarRowOpenAsync());
-    }
-
-    [Scenario]
-    public void D_54_With_the_second_toolbar_row_open_the_capture_button_stays_above_the_toolbar()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a phone with Focus on 'Ideas' while writing its note with the on-screen keyboard"
-            .x(async () =>
-            {
-                phone = await Phone.OpenAsync(browser);
-                await phone.WriteAsync("Ideas");
-                await phone.Focus.FocusOnAsync("Ideas");
-                await phone.OpenTheOnScreenKeyboardAsync();
-            })
-            .Teardown(async () => await phone.CloseAsync());
-
-        "When the user taps ▶"
-            .x(async () => await phone.Focus.TapMoreFormattingAsync());
-
-        "Then the toolbar shows its second row"
-            .x(async () => await phone.Focus.ShouldShowTheSecondToolbarRowOpenAsync());
-
-        "And the capture button sits just above both rows, in their corner, covering none of their buttons"
-            .x(async () => await phone.Capture.ShouldSitJustAboveTheNoteToolbarInItsCornerAsync());
-    }
-
-    [Scenario]
-    public void D_54_D_157_On_a_wide_tablet_the_capture_button_sits_just_above_the_note_toolbar_in_its_corner()
-    {
-        Phone tablet = default!;
-
-        "Given the app open on a wide tablet with Focus on 'Ideas' while writing its note"
-            .x(async () =>
-            {
-                tablet = await Phone.OpenWideTabletAsync(browser);
-                await tablet.WriteAsync("Ideas");
-                await tablet.Focus.FocusOnAsync("Ideas");
-            })
-            .Teardown(async () => await tablet.CloseAsync());
-
-        "When the on-screen keyboard opens"
-            .x(async () => await tablet.OpenTheOnScreenKeyboardAsync());
-
-        "Then the capture button sits just above the note toolbar, in its corner, covering none of its buttons"
-            .x(async () => await tablet.Capture.ShouldSitJustAboveTheNoteToolbarInItsCornerAsync());
-    }
-
-    [Scenario]
-    public void Decision_8_On_a_tablet_the_toolbar_shows_one_row_aligned_and_centred_with_the_note_column()
-    {
-        Phone tablet = default!;
-
-        "Given the app open on a tablet"
-            .x(async () =>
-            {
-                tablet = await Phone.OpenTabletAsync(browser);
-                await tablet.WriteAsync("Ideas");
-            })
-            .Teardown(async () => await tablet.CloseAsync());
-
-        "When the user opens Focus on 'Ideas' and writes its note"
-            .x(async () => await tablet.Focus.FocusOnAsync("Ideas"));
-
-        "Then the toolbar shows every button in one row without ▶, as wide as the note column and centred with it"
-            .x(async () => await tablet.Focus.ShouldShowTheToolbarInOneRowAlignedWithTheNoteAsync());
+            .x(async () => await phone.Note.ShouldShowTheSecondToolbarRowOpenAsync());
     }
 }

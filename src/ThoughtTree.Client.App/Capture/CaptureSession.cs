@@ -15,5 +15,5 @@ internal sealed record CaptureSession(ItemId Inbox, ItemId? ReturnTo)
     public CaptureSession WithCaptured(ItemId item) => this with { Captured = this.Captured.Add(item) };
 
     public CaptureMessage? Close(Tree tree) =>
-        this.Captured.IsEmpty ? null : new CaptureMessage(new ItemCount(this.Captured.Count), TitleText.From(tree.Get(this.Inbox).Title));
+        this.Captured.IsEmpty ? null : new CaptureMessage(new ItemCount(this.Captured.Count), TitleText.PlainFrom(tree.Get(this.Inbox).Title));
 }

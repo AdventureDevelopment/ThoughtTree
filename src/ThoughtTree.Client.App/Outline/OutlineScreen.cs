@@ -37,7 +37,7 @@ public sealed class OutlineScreen : IDragTarget
 
     public TreeName TreeName => TreeName.From(this.tree.Tree.Name);
 
-    public CaptureView? Capture => this.state.Capture is { } session ? new CaptureView(this.TitleOf(session.Inbox), this.TreeName, this.NodesNow().CapturedUnder(session.Inbox)) : null;
+    public CaptureView? Capture => this.state.Capture is { } session ? new CaptureView(this.PlainTitleOf(session.Inbox), this.TreeName, this.NodesNow().CapturedUnder(session.Inbox)) : null;
 
     public ScreenMessage? Message => this.context.Message;
 
@@ -83,15 +83,15 @@ public sealed class OutlineScreen : IDragTarget
 
     public void CloseMore() => this.Act(() => this.state.CloseMore());
 
-    public void HighlightNextMoreEntry() => this.Act(() => this.state.HighlightNextMoreEntry());
+    public void HighlightNextEntry() => this.Act(() => this.state.HighlightNextEntry());
 
-    public void HighlightPreviousMoreEntry() => this.Act(() => this.state.HighlightPreviousMoreEntry());
+    public void HighlightPreviousEntry() => this.Act(() => this.state.HighlightPreviousEntry());
 
     public void Choose(MoreEntry entry) => this.Act(() => this.state.End(this.context).Choose(entry, this.context));
 
     public void AddHere() => this.Act(() => this.state.End(this.context).AddHere(this.context));
 
-    public void OpenItemMenu() => this.Act(() => this.state.End(this.context).OpenItemMenu());
+    public void OpenItemMenu() => this.Act(() => this.state.End(this.context).OpenItemMenu(this.context));
 
     public void CloseItemMenu() => this.Act(() => this.state.CloseItemMenu());
 
@@ -245,7 +245,7 @@ public sealed class OutlineScreen : IDragTarget
         this.state = command();
     }
 
-    private TitleText TitleOf(ItemId item) => TitleText.From(this.tree.Tree.Get(item).Title);
+    private TitleText PlainTitleOf(ItemId item) => TitleText.PlainFrom(this.tree.Tree.Get(item).Title);
 
     private OutlineNodes NodesNow() => new(this.tree.Tree, this.navigator.Collapsed, this.state);
 

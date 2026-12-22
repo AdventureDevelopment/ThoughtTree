@@ -72,28 +72,6 @@
 .ͼ1 .cm-textfield {vertical-align: middle; color: inherit; font-size: 70%; border: 1px solid silver; padding: .2em .5em;}
 .ͼ2 .cm-textfield {background-color: white;}
 .ͼ3 .cm-textfield {border: 1px solid #555; background-color: inherit;}
-.ͼy {color: var(--text); background-color: transparent; font-size: inherit;}
-.ͼy.cm-focused {outline: none;}
-.ͼy .cm-scroller {font-family: inherit; line-height: inherit; overflow: visible;}
-.ͼy .cm-content {padding: 0; caret-color: var(--accent);}
-.ͼy .cm-line {padding: 0;}
-.ͼy .cm-placeholder {color: var(--text-muted);}
-.ͼy .cm-cursor, .ͼy .cm-dropCursor {border-left-color: var(--accent); border-left-width: 2px;}
-.ͼy.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .ͼy .cm-selectionBackground, .ͼy .cm-content ::selection {background-color: var(--selection);}
-.ͼy .cm-md-marker {color: var(--text-muted); opacity: 0.6;}
-.ͼy .cm-md-bullet {color: var(--text-muted);}
-.ͼy .cm-md-picture {color: var(--text-muted); font-style: italic;}
-.ͼy .cm-md-table-line {font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.875em;}
-.ͼo {font-size: 1.375em; font-weight: var(--font-weight-strong);}
-.ͼp {font-size: 1.2em; font-weight: var(--font-weight-strong);}
-.ͼq {font-size: 1.05em; font-weight: var(--font-weight-strong);}
-.ͼr {font-weight: var(--font-weight-strong);}
-.ͼs {font-style: italic;}
-.ͼt {text-decoration: line-through;}
-.ͼu {font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.875em; background-color: var(--selection); border-radius: var(--space-small);}
-.ͼv {color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px;}
-.ͼw {color: var(--text-muted);}
-.ͼx {color: var(--text-muted);}
 .ͼ4 .cm-line ::selection, .ͼ4 .cm-line::selection {background-color: transparent !important;}
 .ͼ4 .cm-line {caret-color: transparent !important;}
 .ͼ4 .cm-content :focus::selection, .ͼ4 .cm-content :focus ::selection {background-color: Highlight !important;}

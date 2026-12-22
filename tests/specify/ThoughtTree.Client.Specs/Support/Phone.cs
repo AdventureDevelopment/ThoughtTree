@@ -11,6 +11,8 @@ public sealed class Phone
 
     private const string BlankPage = "about:blank";
 
+    private const string SelectOneBack = "Shift+ArrowLeft";
+
     private const int OnScreenKeyboardHeight = 320;
 
     private const int WideTabletWidth = 2000;
@@ -35,7 +37,9 @@ public sealed class Phone
         this.Bars = new PhoneBars(this.core);
         this.Capture = new PhoneCapture(this.core);
         this.Drag = new PhoneDrag(this.core);
-        this.Focus = new PhoneFocus(this.core);
+        this.Note = new PhoneNote(this.core);
+        this.Focus = new PhoneFocus(this.core, this.Note);
+        this.Styles = new PhoneStyles(this.core);
         this.Fonts = new PhoneFonts(this.core);
         this.Marks = new PhoneMarks(this.core);
         this.Messages = new PhoneMessages(this.core);
@@ -53,6 +57,10 @@ public sealed class Phone
     public PhoneFocus Focus { get; }
 
     public PhoneFonts Fonts { get; }
+
+    public PhoneNote Note { get; }
+
+    public PhoneStyles Styles { get; }
 
     public PhoneMarks Marks { get; }
 
@@ -175,12 +183,39 @@ public sealed class Phone
 
     public async Task PressAsync(string key) => await this.core.PressAsync(key);
 
+    public async Task SelectBackAsync(int characters)
+    {
+        for (var step = 0; step < characters; step++)
+        {
+            await this.core.PressAsync(SelectOneBack);
+        }
+    }
+
     public async Task OpenTheOnScreenKeyboardAsync()
+    {
+        await this.SlideTheOnScreenKeyboardInAsync();
+        await this.core.LookUntilAsync(async () => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardPlaced, new { screen = TestIds.Screen, attribute = PageCore.Keyboard, onScreen = PageCore.OnScreenKeyboard }), true);
+    }
+
+    public async Task WaitUntilNoHardwareKeyboardIsAssumedAsync()
+    {
+        await this.page.EvaluateAsync(OutlinePageScripts.PastTheKeyboardSettleTime, new { milliseconds = PastTheKeyboardSettleTime.TotalMilliseconds });
+        await this.core.WaitForNextFrameAsync();
+        await Assertions.Expect(this.page.GetByTestId(TestIds.Screen)).Not.ToHaveAttributeAsync(PageCore.Keyboard, PageCore.HardwareKeyboard);
+    }
+
+    public async Task TapIntoTheNoteAndOpenTheOnScreenKeyboardAsync()
+    {
+        await this.Note.TapTheReadNoteAtItsStartAsync();
+        await this.Note.WaitForTheToolbarAsync();
+        await this.OpenTheOnScreenKeyboardAsync();
+    }
+
+    private async Task SlideTheOnScreenKeyboardInAsync()
     {
         var viewport = this.page.ViewportSize!;
         await this.page.SetViewportSizeAsync(viewport.Width, viewport.Height - OnScreenKeyboardHeight);
         this.keyboardOpen = true;
-        await this.core.LookUntilAsync(async () => await this.page.EvaluateAsync<bool>(OutlinePageScripts.OnScreenKeyboardPlaced), true);
     }
 
     public async Task SwitchToAnotherAppAsync()

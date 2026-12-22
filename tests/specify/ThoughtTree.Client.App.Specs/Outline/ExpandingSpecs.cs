@@ -73,8 +73,8 @@ public sealed class ExpandingSpecs
         "And Focus on 'Ideas'"
             .x(() => device.Focus("Ideas"));
 
-        "When the user chooses Expand all and goes back to the outline"
-            .x(() => device.ExpandAll().GoBack());
+        "When the user chooses Expand all"
+            .x(() => device.ExpandAll());
 
         "Then 'Notes' shows inside 'Draft' and 'Reading' stays collapsed"
             .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n    - Notes\n- Reading"));

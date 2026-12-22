@@ -63,7 +63,7 @@ public sealed class LeavingFocusScreenSpecs(BrowserFixture browser)
             });
 
         "Then the note reads 'First thoughts'"
-            .x(async () => await phone.Focus.ShouldWriteTheNoteAsync("First thoughts"));
+            .x(async () => await phone.Note.ShouldWriteTheNoteAsync("First thoughts"));
     }
 
     [Scenario]
@@ -87,7 +87,7 @@ public sealed class LeavingFocusScreenSpecs(BrowserFixture browser)
         "Then the note keeps 'First thoughts', the bottom bar is back, and ← Back has the focus"
             .x(async () =>
             {
-                await phone.Focus.ShouldShowTheNoteAsync("First thoughts");
+                await phone.Note.ShouldShowTheNoteAsync("First thoughts");
                 await phone.Focus.ShouldHaveTheKeyboardOnBackAsync();
             });
 

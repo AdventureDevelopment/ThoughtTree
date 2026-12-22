@@ -1,5 +1,6 @@
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
@@ -48,7 +49,7 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
 
     public Browsing Toggle(ItemId item, ScreenContext context) => this with { Selection = context.Navigator.Toggle(item, this.Selection) };
 
-    public ScreenState OpenMore() => new MoreMenuOpen(this.Selection, MoreHighlight.First);
+    public ScreenState OpenMore() => new MoreMenuOpen(this.Selection, Highlight<MoreEntry>.First(MoreEntries.All));
 
     public Browsing Choose(MoreEntry entry, ScreenContext context) => entry switch
     {
@@ -59,7 +60,8 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
     public ScreenState AddHere(ScreenContext context) =>
         EditingLine.New(context.Navigator.AddHerePlace(context.Root, this.Selection), this.Selection, context);
 
-    public ScreenState OpenItemMenu() => this.Selection is { } item ? new ItemMenuOpen(item) : this;
+    public ScreenState OpenItemMenu(ScreenContext context) =>
+        this.Selection is { } item ? new ItemMenuOpen(item, ItemMenu.For(NoteText.From(context.Tree.Tree.Get(item).Note))) : this;
 
     public ScreenState Focus(ScrollOffset outlineScroll, ScreenContext context)
     {
