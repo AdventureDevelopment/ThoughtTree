@@ -14,3 +14,10 @@
 - Warning signs (measured with `eng/measure/measure_types.py --at origin/main`, before -> after): `OutlineLine` none, fields not readonly 4 -> 1 (the line element), lines 185 -> about 120 (sign 5 by reading goes); `FocusPage` signs 2 and 7, fields not readonly 5 -> 5 (the title input leaves, the content area joins), sign 2 stays, sign 8 (three `Writing` switches) goes; `FormattedInline` sign 7 (#80, #83, #85), unchanged in kind; `RowPieces` sign 9 goes with the type; `ItemMenuOpen` sign 14 went with D3 (done), `ItemMenu.Open` holds its count once (sign 14); sign 10: about 8 existing members change.
 - Alternative considered: for D6, one component per title field with a shared base class, not chosen: components are sealed (AGENTS.md section 4b) and the parts differ only in attributes.
 - Decisions for the owner: none open. **Card A of the review and card B of the design review (code fences in all readings) moved to the queue entry "Code fences when pasting and while writing" (owner, 2026-12-22); this pull request stays cleanup only.**
+
+## Changes while building (2026-12-22)
+
+- `KeyboardFocus` is one instance per component (transient), so its holder is the component's own: a non-highlighted `ItemMenuEntryView` and a `TitleField` that is not `Held` release their own holder, and `OutlineLine` releases its holder while the item menu or the title has the keyboard; render order decides nothing.
+- `TitleField` takes its classes and the field's test id from `TitleFieldLook.Of(TitlePlace)` (as `NodeLook`), one switch; `WritingMark` passes Focus's `data-writing`; the input's other attributes (`id`, `data-testid`, `placeholder`, `@onfocus`) are captured.
+- `FocusPage` keeps the keyboard inside the content area while the title is written (`KeepInsideAsync(focusContent)`), so leaving writing moves it onto Back as before; `WritesTheNote`, `KeyboardHolder` and the `IBrowserPage` injection go.
+
