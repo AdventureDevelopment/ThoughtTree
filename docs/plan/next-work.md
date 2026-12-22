@@ -111,7 +111,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Load spec trees instead of typing them** · `task` (measurement of the spec host pull request, 2026-12-13: typing long
   titles takes about 109 s in four UI spec classes): Given steps get their tree through the spec host's load; step texts
   stay unchanged.
-- **New lessons in an existing tutorial** · `decision` · blocks: "Tutorial from Markdown, without its own parser" (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
+- **New lessons in an existing tutorial** · `decision` · blocks: nothing (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
   release 1 fixes the stored formats; their specs and events follow "Tutorial from Markdown, without its own parser".
 - **The format-change prompt in the test environment** · `waiting: "Slice 2: keep the tree on the device (local store)"`
