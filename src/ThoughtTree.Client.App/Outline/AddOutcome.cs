@@ -1,7 +1,8 @@
 namespace ThoughtTree.Client.App.Outline;
 
-internal enum AdoptOutcome
+internal enum AddOutcome
 {
-    Adopted,
+    Added,
     TreeChanged,
+    Cancelled,
 }

@@ -7,13 +7,13 @@ namespace ThoughtTree.Client.App.Import;
 
 internal sealed class ImportSheets
 {
-    private readonly OutlineScreen screen;
+    private readonly ImportSteps steps;
     private readonly ImportPlanner planner;
     private readonly IImportTexts texts;
 
-    public ImportSheets(OutlineScreen screen, ImportPlanner planner, IImportTexts texts)
+    public ImportSheets(ImportSteps steps, ImportPlanner planner, IImportTexts texts)
     {
-        this.screen = screen;
+        this.steps = steps;
         this.planner = planner;
         this.texts = texts;
     }
@@ -31,8 +31,8 @@ internal sealed class ImportSheets
         public SheetMaker(ImportSheets sheets, ItemId target, ChosenFileName file, FileEncoding encoding)
         {
             this.sheets = sheets;
-            this.place = sheets.screen.PlaceIn(target);
-            this.target = sheets.screen.PlainTitleOf(target);
+            this.place = sheets.steps.PlaceIn(target);
+            this.target = sheets.steps.PlainTitleOf(target);
             this.file = file;
             this.encoding = encoding;
         }
@@ -89,7 +89,7 @@ internal sealed class ImportSheets
 
         private ImportPlan PlanOf(ImportSource source) => this.sheets.planner.PlanInside(this.place.Depth, source);
 
-        private ImportOffer OfferOf(ImportPlan plan) => new(plan, this.place.Position, this.sheets.screen.PlainTitleOf(this.place.Into), this.encoding, SheetReading.Done);
+        private ImportOffer OfferOf(ImportPlan plan) => new(plan, this.place.Position, this.sheets.steps.PlainTitleOf(this.place.Into), this.encoding, SheetReading.Done);
 
         private ImportSheet Refused(RefusalReason reason) => ImportSheet.Refused(this.file, this.target, Refusal.For(reason));
     }

@@ -19,7 +19,7 @@ public sealed class CancellingAnImportSpecs
             {
                 await device.Write("Ideas").ChooseFileAsync("Ideas", "many.opml", $"<opml><body><outline text=\"Many\">{string.Concat(Enumerable.Repeat("<outline text=\"a\"/>", 299))}</outline></body></opml>");
                 device.StartASlowImport();
-                await device.LetItGoOnAsync(2);
+                device.LetItGoOn(2);
             });
 
         "When the user cancels"

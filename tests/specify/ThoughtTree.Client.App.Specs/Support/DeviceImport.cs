@@ -1,5 +1,6 @@
 using System.Text;
 using ThoughtTree.Client.App.Capture;
+using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
 
@@ -65,7 +66,7 @@ public sealed partial class Device
 
     public Device OpenThePickerAgain()
     {
-        this.running = Task.WhenAll(this.running, this.NewImport().ChooseAsync());
+        OneAfterTheOther(() => this.running = Task.WhenAll(this.running, this.NewImport().ChooseAsync()));
         return this;
     }
 
@@ -76,62 +77,83 @@ public sealed partial class Device
     }
 
     public Device AnswerTheFirstPicker(string name, string content) =>
-        this.Do(() => this.chosenFiles.AnswerTheFirstPicker(ChosenFile.Of(new ChosenFileName(name), Encoding.UTF8.GetBytes(content))));
+        this.Do(() => OneAfterTheOther(() => this.chosenFiles.AnswerTheFirstPicker(ChosenFile.Of(new ChosenFileName(name), Encoding.UTF8.GetBytes(content)))));
 
-    public Device CloseTheFirstPicker() => this.Do(() => this.chosenFiles.AnswerTheFirstPicker(ChosenFile.Closed));
+    public Device CloseTheFirstPicker() => this.Do(() => OneAfterTheOther(() => this.chosenFiles.AnswerTheFirstPicker(ChosenFile.Closed)));
 
     public Device WhenThePageDraws(Action action) => this.Do(() => this.picture.WhenAsked(action));
 
     public Device StartASlowImport()
     {
-        this.clock.AutoAdvanceAmount = LongerThanASlice;
-        this.running = this.ImportAsync();
+        this.TakeSlowTurn(() => this.running = this.ImportAsync());
         return this;
     }
 
     public Device StartReadingASlowFile(string target, string name, string content)
     {
-        this.clock.AutoAdvanceAmount = LongerThanASlice;
-        this.running = this.ChooseFileAsync(target, name, content);
+        this.TakeSlowTurn(() => this.running = this.ChooseFileAsync(target, name, content));
         return this;
     }
 
     public Device StartReadingAgainSlowly(TextEncoding encoding)
     {
-        this.clock.AutoAdvanceAmount = LongerThanASlice;
-        this.running = this.ReadAgainAsync(encoding);
+        this.TakeSlowTurn(() => this.running = this.ReadAgainAsync(encoding));
         return this;
     }
 
-    public async Task LetItGoOnAsync(int slices = 1)
+    public Device LetItGoOn(int slices = 1)
     {
         for (var slice = 0; slice < slices; slice++)
         {
-            this.clock.Advance(LongerThanASlice);
-            await Task.Yield();
+            this.TakeSlowTurn(() => this.clock.Advance(LongerThanASlice));
         }
+
+        return this;
     }
 
     public async Task FinishItAsync()
     {
         while (!this.running.IsCompleted)
         {
-            await this.LetItGoOnAsync();
+            this.LetItGoOn();
         }
 
         await this.running;
     }
 
-    public string StoredNoteOf(string title) => this.InFocus(title, () => this.Note);
+    public string StoredNoteOf(string title) => this.InFocus(title, () => this.Note) ?? "";
 
-    public string FormattedNoteOf(string title) => this.InFocus(title, () => this.FormattedNote);
+    public string FormattedNoteOf(string title) => this.InFocus(title, () => this.FormattedNote) ?? "";
 
-    private string InFocus(string title, Func<string?> read)
+    public IReadOnlyList<NoteBlock> NoteBlocksOf(string title) => this.InFocus(title, () => this.screen.Focus?.FormattedNote) ?? [];
+
+    private static void OneAfterTheOther(Action action)
+    {
+        var context = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(null);
+        try
+        {
+            action();
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(context);
+        }
+    }
+
+    private TRead? InFocus<TRead>(string title, Func<TRead?> read)
     {
         var shown = this.Focus(title).Done();
-        var text = read() ?? "";
+        var seen = read();
         shown.GoBack();
-        return text;
+        return seen;
+    }
+
+    private void TakeSlowTurn(Action turn)
+    {
+        this.clock.AutoAdvanceAmount = LongerThanASlice;
+        OneAfterTheOther(turn);
+        this.clock.AutoAdvanceAmount = TimeSpan.Zero;
     }
 
     private FileImport NewImport() => new(this.screen, this.chosenFiles, new FakeTextDecoding(), this.picture, new FakeImportTexts(), this.clock);

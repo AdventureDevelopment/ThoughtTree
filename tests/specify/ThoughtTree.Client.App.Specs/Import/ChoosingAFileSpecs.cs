@@ -203,7 +203,7 @@ public sealed class ChoosingAFileSpecs
             .x(async () =>
             {
                 shown.Add(device.ShowsTheImportBand);
-                await device.LetItGoOnAsync(3);
+                device.LetItGoOn(3);
                 shown.Add(device.ShowsTheImportBand);
                 device.CancelImport();
                 await device.FinishItAsync();

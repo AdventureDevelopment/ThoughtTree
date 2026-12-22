@@ -91,18 +91,17 @@ public sealed partial class OutlineLine
 
     private KeyboardHold TitleHold => this.Node.Keyboard is NodeKeyboard.Title ? KeyboardHold.Held : KeyboardHold.Free;
 
-    protected override bool ShouldRender()
-    {
-        var isDrawnAlready = ReferenceEquals(this.drawn, this.Node);
-        this.drawn = this.Node;
-        return !isDrawnAlready;
-    }
+    protected override bool ShouldRender() => !ReferenceEquals(this.drawn, this.Node);
 
-    protected override Task OnAfterRenderAsync(bool firstRender) => this.Node.Keyboard switch
+    protected override Task OnAfterRenderAsync(bool firstRender)
     {
-        NodeKeyboard.Line => this.Keyboard.KeepOnAsync(this.lineElement),
-        NodeKeyboard.Title or NodeKeyboard.TabStop or NodeKeyboard.Elsewhere => this.ReleaseKeyboard(),
-    };
+        this.drawn = this.Node;
+        return this.Node.Keyboard switch
+        {
+            NodeKeyboard.Line => this.Keyboard.KeepOnAsync(this.lineElement),
+            NodeKeyboard.Title or NodeKeyboard.TabStop or NodeKeyboard.Elsewhere => this.ReleaseKeyboard(),
+        };
+    }
 
     private Task ReleaseKeyboard()
     {

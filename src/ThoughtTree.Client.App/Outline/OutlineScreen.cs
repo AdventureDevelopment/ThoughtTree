@@ -15,17 +15,16 @@ public sealed class OutlineScreen : IDragTarget
     private readonly ScreenContext context;
     private readonly ShownNodes shownOutline = new();
     private readonly ShownNodes shownBranch = new();
-    private readonly TimeProvider time;
 
     public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start)
     {
-        this.time = time;
         this.tree = new TreeInMemory(time, ids);
         this.tree.CreateInbox(start.Inbox.ToTitle());
         this.tree.CreateAll(start.Tutorial);
         this.focus = new FocusTrail(this.tree);
         this.navigator = new Navigator(this.tree);
         this.context = new ScreenContext(this.tree, this.navigator, this.focus);
+        this.Steps = new ImportSteps(this.context, time, this.DrawAgain);
     }
 
     public event Action? ChangedByItself;
@@ -65,6 +64,8 @@ public sealed class OutlineScreen : IDragTarget
     public KeyboardTarget KeyboardTarget => this.state.KeyboardTarget;
 
     public NodeKey? TabStop => this.KeyboardNode ?? (this.tree.Tree.ChildrenOf(this.Root) is [var first, ..] ? NodeKey.Of(first) : null);
+
+    internal ImportSteps Steps { get; }
 
     private ItemId? Root => this.context.Root;
 
@@ -248,50 +249,27 @@ public sealed class OutlineScreen : IDragTarget
 
     internal ImportRun? RequestImport()
     {
-        if (this.context.Import?.AddsItems() ?? false)
+        if (this.Import?.AddsItems() ?? false)
         {
             return null;
         }
 
         this.context.Show(null);
         this.state = this.state.ArrivedFile is null ? this.state.End(this.context) : this.state;
-        if ((this.state.ArrivedFile?.Target ?? this.state.Selected) is not { } target)
-        {
-            return null;
-        }
-
-        var request = new ImportRun(target, ImportPhase.Choosing, this.time);
-        this.context.Begin(request);
-        return request;
-    }
-
-    internal ImportPlace PlaceIn(ItemId target) => ImportPlace.For(target, this.context);
-
-    internal TitleText PlainTitleOf(ItemId item) => TitleText.PlainFrom(this.tree.Tree.Get(item).Title);
-
-    internal void Arrive(ImportRun request, ArrivedFile file)
-    {
-        if (request.IsCancelled())
-        {
-            return;
-        }
-
-        this.context.Keep(file);
-        this.state = this.WithTheWaitingFile(this.state);
-        this.ChangedByItself?.Invoke();
-    }
-
-    internal void EndImport(ImportRun run)
-    {
-        if (ReferenceEquals(this.context.Import, run))
-        {
-            this.context.EndImport();
-        }
-
-        this.ChangedByItself?.Invoke();
+        return (this.state.ArrivedFile?.Target ?? this.state.Selected) is { } target ? this.Steps.Begin(target, ImportPhase.Choosing) : null;
     }
 
     internal ArrivedFile? OpenFile() => this.state.ArrivedFile;
+
+    internal void Arrive(ImportRun request, ArrivedFile file)
+    {
+        if (!request.IsCancelled())
+        {
+            this.context.Keep(file);
+            this.state = this.WithTheWaitingFile(this.state);
+            this.DrawAgain();
+        }
+    }
 
     internal ArrivedFile? ConfirmImport()
     {
@@ -304,27 +282,6 @@ public sealed class OutlineScreen : IDragTarget
         return file;
     }
 
-    internal ImportRun BeginAdding(ItemId target)
-    {
-        var run = new ImportRun(target, ImportPhase.Adding, this.time);
-        this.context.Begin(run);
-        return run;
-    }
-
-    internal PreparedBranch Prepare(ImportPlace place) => this.tree.Prepare(place.Place);
-
-    internal AdoptOutcome Adopt(PreparedBranch branch, ImportPlace place, ImportMessage message)
-    {
-        if (this.PlaceIn(this.context.Import!.Target) != place || this.tree.Adopt(branch) is AdoptOutcome.TreeChanged)
-        {
-            return AdoptOutcome.TreeChanged;
-        }
-
-        this.context.Show(message);
-        this.ChangedByItself?.Invoke();
-        return AdoptOutcome.Adopted;
-    }
-
     private ScreenState WithTheWaitingFile(ScreenState next)
     {
         if (this.context.WaitingFile is not { } file || !next.TakesASheet())
@@ -335,6 +292,8 @@ public sealed class OutlineScreen : IDragTarget
         this.context.EndImport();
         return next.Open(file);
     }
+
+    private void DrawAgain() => this.ChangedByItself?.Invoke();
 
     private void ArriveAt(HistoryEntry entry)
     {
@@ -385,6 +344,8 @@ public sealed class OutlineScreen : IDragTarget
         this.context.Show(null);
         this.state = command();
     }
+
+    private TitleText PlainTitleOf(ItemId item) => TitleText.PlainFrom(this.tree.Tree.Get(item).Title);
 
     private OutlineNodes NodesNow() => new(this.tree.Tree, this.navigator.Collapsed, this.state, this.TabStop);
 

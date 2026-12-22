@@ -80,15 +80,15 @@ internal sealed class TreeInMemory
         return new PreparedBranch(this.projector, place, this.NewItemId, highest => this.StampAfter(highest, action));
     }
 
-    public AdoptOutcome Adopt(PreparedBranch branch)
+    public AddOutcome Adopt(PreparedBranch branch)
     {
         if (!ReferenceEquals(branch.MadeFrom, this.projector))
         {
-            return AdoptOutcome.TreeChanged;
+            return AddOutcome.TreeChanged;
         }
 
         this.projector = branch.WithBranch;
-        return AdoptOutcome.Adopted;
+        return AddOutcome.Added;
     }
 
     private void CreateUnder(ItemId? parent, IReadOnlyList<TutorialItem> items)

@@ -142,7 +142,7 @@ public sealed class ImportingSpecs
             {
                 await device.Write("Ideas", "Books").ChooseFileAsync("Ideas", "many.opml", ManyItems);
                 device.StartASlowImport();
-                await device.LetItGoOnAsync(2);
+                device.LetItGoOn(2);
             });
 
         "When the user adds 'Novel' in 'Books' meanwhile"
@@ -179,7 +179,7 @@ public sealed class ImportingSpecs
                 while (device.ImportPhase is not null && written < 100)
                 {
                     device.Write($"Thought {++written}");
-                    await device.LetItGoOnAsync();
+                    device.LetItGoOn();
                 }
             });
 
