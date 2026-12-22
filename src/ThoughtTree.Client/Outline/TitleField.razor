@@ -1,0 +1,5 @@
+<div class="@this.Look.FieldClass" data-testid="@this.Look.FieldTestId" data-draft="@this.Text.Text" data-writing="@this.WritingMark">
+    <textarea class="@this.Look.InputClass" rows="1" dir="auto" aria-label="@this.Texts[OutlineTexts.Title]" data-title-field value="@this.Text.Text" @attributes="this.InputAttributes"
+              @ref="this.input" @ontitlecommand="this.OnTitleCommand" @oninput="this.OnTyped" @onkeydown="this.OnKey" @onkeydown:stopPropagation @onblur="this.OnLeave"></textarea>
+    @this.ChildContent
+</div>

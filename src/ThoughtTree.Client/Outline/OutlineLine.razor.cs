@@ -13,7 +13,6 @@ public sealed partial class OutlineLine
     private const string NoteClasses = "node-note formatted-note";
 
     private ElementReference lineElement;
-    private ElementReference titleInput;
 
     [Parameter]
     [EditorRequired]
@@ -39,9 +38,6 @@ public sealed partial class OutlineLine
 
     [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
-
-    [Inject]
-    private IBrowserPage Page { get; set; } = default!;
 
     private int ChildLevel => ChildList.LevelBelow(this.Level);
 
@@ -94,6 +90,8 @@ public sealed partial class OutlineLine
 
     private string NodeClass => this.Look.Class;
 
+    private KeyboardHold TitleHold => this.Screen.KeyboardNode == this.Node.Key && this.Screen.KeyboardTarget is KeyboardTarget.Title ? KeyboardHold.Held : KeyboardHold.Free;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (this.Screen.KeyboardNode == this.Node.Key)
@@ -109,7 +107,7 @@ public sealed partial class OutlineLine
     private Task KeepKeyboardOnAsync(KeyboardTarget target) => target switch
     {
         KeyboardTarget.Line => this.Keyboard.KeepOnAsync(this.lineElement),
-        KeyboardTarget.Title => this.Keyboard.KeepOnAsync(this.titleInput),
+        KeyboardTarget.Title => this.ReleaseKeyboard(),
         KeyboardTarget.ItemMenu => this.ReleaseKeyboard(),
     };
 
@@ -118,8 +116,6 @@ public sealed partial class OutlineLine
         this.Keyboard.Release();
         return Task.CompletedTask;
     }
-
-    private Task OnTitleCommand(TitleCommandEventArgs pressed) => this.Page.ReplaceTextAsync(this.titleInput, pressed.Change);
 
     private Task Tap() => this.Act(() => this.Screen.Tap(this.Node.Key));
 
