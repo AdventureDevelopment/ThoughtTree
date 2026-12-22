@@ -134,8 +134,8 @@ src/
   ThoughtTree.Domain  ThoughtTree.Contracts  ThoughtTree.Client.App  ThoughtTree.Client
   ThoughtTree.Server.Core  ThoughtTree.Server
 tests/
-  specify/   ThoughtTree.Domain.Specs  ThoughtTree.Client.App.Specs  ThoughtTree.Client.Specs  ThoughtTree.Server.Specs
-  secure/    ThoughtTree.Domain.Properties  ThoughtTree.Domain.Model  ThoughtTree.Formats.Compatibility
+  specify/   ThoughtTree.Domain.Specs  ThoughtTree.Contracts.Specs  ThoughtTree.Client.App.Specs  ThoughtTree.Client.Specs  ThoughtTree.Server.Specs
+  secure/    ThoughtTree.Domain.Properties  ThoughtTree.Contracts.Properties  ThoughtTree.Domain.Model  ThoughtTree.Formats.Compatibility
              ThoughtTree.Simulation  ThoughtTree.Client.Rules  ThoughtTree.Client.App.Rules  ThoughtTree.Server.Contract
              ThoughtTree.Server.Security  ThoughtTree.Architecture.Rules  ThoughtTree.Performance.Budgets
   confirm/   ThoughtTree.EndToEnd  ThoughtTree.Deployment.Smoke
@@ -146,7 +146,7 @@ deploy/      Docker Compose example for self-hosting
 docs/        architecture, ADRs
 ```
 
-- Where tests of each kind live: Domain specs in `Domain.Specs`; invariants and properties in `Domain.Properties`; use cases in `Client.App.Specs` (Specify); privacy confirmations and language resources as rules in `Client.App.Rules` (Secure); generic component rules (test ids, accessible names, pseudo-localisation) in `Client.Rules`; UI and accessibility specifications in `Client.Specs`; store contract tests in `Server.Contract`
+- Where tests of each kind live: Domain specs in `Domain.Specs`; file formats in `Contracts.Specs`, their round trips in `Contracts.Properties`; invariants and properties in `Domain.Properties`; use cases in `Client.App.Specs` (Specify); privacy confirmations and language resources as rules in `Client.App.Rules` (Secure); generic component rules (test ids, accessible names, pseudo-localisation) in `Client.Rules`; UI and accessibility specifications in `Client.Specs`; store contract tests in `Server.Contract`
 - `tests/specify/` is protected as a whole: specs may be added, changing or deleting one needs human approval, given by the owner's review of a pull request whose description lists it (ADR-099); every runtime scenario of section 6 is covered by at least one spec that names it
 - Specs are written with LambdaTale in domain language at every level (Domain, application layer, UI, server); end-to-end tests use LambdaTale too but confirm rather than specify
 
@@ -987,6 +987,7 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-098](adr/ADR-098-design-note-only-for-new-state.md) | A design note only for a new type, state or event, or when the large-class signs fire (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-099](adr/ADR-099-spec-changes-approved-in-the-pull-request-review.md) | The owner's pull request review approves the spec changes its description lists (amends ADR-035) | `tests/specify/**`, `.github/**`, `.claude/commands/**` |
 | [ADR-100](adr/ADR-100-one-design-note-per-pull-request.md) | One design note per pull request; earlier notes are frozen (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
+| [ADR-101](adr/ADR-101-one-document-exports.md) | Readable exports as one document (Proposed; amends ADR-019, ADR-078, ADR-080) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**`, `src/ThoughtTree.Client*/**` |
 
 **Open decisions**
 

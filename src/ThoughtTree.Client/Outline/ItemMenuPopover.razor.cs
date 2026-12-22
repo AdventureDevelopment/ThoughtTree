@@ -29,6 +29,8 @@ public sealed partial class ItemMenuPopover
 
     private Task Act(Action action) => this.OnAction.InvokeAsync(action);
 
+    private Task Choose(ItemMenuEntry entry) => entry.Match(this.OnFocusSelected.InvokeAsync, _ => this.Close(), () => this.Act(this.Screen.OpenExport));
+
     private Task Close() => this.Act(this.Screen.CloseItemMenu);
 
     private Task OnKey(KeyboardEventArgs pressed) => PressedKeys.Menu(pressed) switch

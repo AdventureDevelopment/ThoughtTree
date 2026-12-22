@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="CsCheck" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\ThoughtTree.Domain.Properties\Support\Deterministic.cs" Link="Support\Deterministic.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\ThoughtTree.Contracts\ThoughtTree.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

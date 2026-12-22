@@ -1,3 +1,5 @@
+using ThoughtTree.Domain.Export;
+
 namespace ThoughtTree.Domain.Outline;
 
 public static class Projection
@@ -55,6 +57,8 @@ public static class Projection
                 break;
             case TreeInboxSet inboxSet:
                 builder.MarkInbox(inboxSet.ItemId);
+                break;
+            case ItemExported:
                 break;
             default:
                 builder.AddAnomaly(AnomalyKind.UnknownEventType, treeEvent, null);

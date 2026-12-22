@@ -41,6 +41,8 @@ public sealed class OutlineTexts
 
     public const string OpenLink = nameof(OpenLink);
 
+    public const string Export = nameof(Export);
+
     public const string Back = nameof(Back);
 
     public const string Note = nameof(Note);

@@ -21,25 +21,23 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **Sketch the path from capture to details** · `task` (owner, 2026-12-07; card E of the feature-list review; owner, 2026-12-22: after the journey review, built on the reviewed journeys of `docs/ux-concept.md`): before
-  "Notes: `##` moves the rest into the note", think through the flow from capturing a thought to adding its details,
-  Focus as a document included (sketches first, ADR-064); the owner's own product tree is the real case (`docs/ux/owner-product-tree.md`). Note (owner,
-  2026-12-08): capture (📥 and the inbox) was built before this sketch; what the sketch decides may change it.
 - **Readable export and import** · `task` (owner, 2026-12-12; card C of the feature-list review; decision 3, D-179,
-  D-180, ADR-072): before the owner's own tree goes in, so it survives format changes; before search; round-trip tests for each format (owner, 2026-12-22). The export event of ADR-078 (`tree.exported` / `item.exported` with `seen`) is built with the first export, as ADR-078 requires; the owner approves teaching it to the reference model (`tests/secure/ThoughtTree.Domain.Model` and its `RULES.md`) for this (owner, 2026-12-22). A first step may export and import as a copy only, from the item menu (D-167, ADR-080), with the formats without ids (one Markdown document, OPML); the export sheet and warning (D-180) need a fresh sketch (ADR-064); open for the owner before the design note: whether 'Update from these files' (ADR-078) may come later with the formats that carry ids, whether a whole-tree export before More › Trees changes D-179, and the zip library's licence (ADR-050) (lookup, 2026-12-22). Right after the sketch, so the owner's product tree can go in early (owner, 2026-12-22); before the storage chain, because it brings the owner's product tree in and bridges format changes and devices (owner, 2026-12-22); as a device bridge, import as a copy makes a new copy each time, the real bridge is 'Update from these files' (ADR-078) later.
+  D-180, D-204, ADR-072): before the owner's own tree goes in, so it survives format changes; before search. The export of one thought with its branch, the readers for ThoughtTree's own files and the round-trip properties are built (`docs/design/2026-12-22-readable-export.md`); left is the import as a copy into a thought, on its own branch (`docs/design/2026-12-22-readable-import.md`; accepted sketch `docs/ux/sketches/export-import-first-step.html`; owner, 2026-12-22). Before it starts: three more error frames drawn for the owner (a file over a limit, of a newer version, in an encoding ThoughtTree cannot read). Before its pull request is opened: the finished import measured on a phone, then the owner sets the limits for file size, number of thoughts and depth, kept in one place, and the export respects the same limits from then on (owner, 2026-12-22). Its preview steps warn that a phone may drop the page while the file picker is open, which loses the tree until "Slice 2: keep the tree on the device (local store)". What is left for later: "Readable export and import: the formats with ids" and "Export and import a whole tree". Before the storage chain, because it brings the owner's product tree in and bridges format changes and devices (owner, 2026-12-22); as a device bridge, import as a copy makes a new copy each time, the real bridge is 'Update from these files' (ADR-078) later.
 - **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
   of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.
   Before "Use ThoughtTree for ThoughtTree" (owner, 2026-12-12); the iPhone and iPad check is in the device queue. (owner, 2026-12-22: the owner reached for it trying the app)
 - **Notes: `##` moves the rest into the note** · `task` (owner, 2026-12-07; D-11, D-78, D-200): the split when editing the
-  title ends, appended on a new line to an existing note, with the confirmation of D-78 (its "Open" button: see
-  "Wording after D-151"); the `##` slot of the editing toolbar and of the capture sheet's toolbar (D-75); `\##` keeps `##` in the title (D-11). The confirmation is a message with a button, the first after the capture message (D-203): a sketch first
-  (ADR-064, D-99, D-160), after "Sketch the path from capture to details". Needs "The full editing toolbar on small phones" decided before `##` fills its slot. With it, lesson 3 shows its approved `##` line (D-197). (owner, 2026-12-22: the owner reached for it trying the app)
-- **The full editing toolbar on small phones** · `decision` · blocks: "Undo", "Notes: `##` moves the rest into the note" (owner, 2026-12-06; D-200): D-54's nine slots
-  left of ✓ are about 34 px wide on a 360 px phone; whether the full list shrinks, scrolls or wraps is open. Decide
-  before ↩ ↪ `##` `@@` fill their slots.
+  title ends, appended on a new line to an existing note, with the message of D-78
+  (no button; none after `##` in Focus's title); the `##` slot of the editing toolbar and of the capture sheet's toolbar (D-75); `\##` keeps `##` in the title (D-11). The message is drawn in section 5 of
+  `docs/ux/sketches/capture-to-details.html`. The `##` button stands in the first row of the editing toolbar (D-200); the worker stops for the owner's decision, on the preview, at which width the toolbar switches from one row to two (D-200; owner, 2026-12-22). With it, lesson 3 shows its approved `##` line (D-197). (owner, 2026-12-22: the owner reached for it trying the app)
+- **Focus as a document** · `task` (owner, 2026-12-08; D-155, D-202; owner, 2026-12-22: it carries the details step of the path from capture to details; its look is accepted in the capture-to-details sketch): the rest of D-155's document look after its first step
+  in D-202: the thoughts inside as headings, deeper thoughts as smaller headings, ● or ▾ marking them as thoughts, and
+  their notes written in place, as section 4 of `docs/ux/sketches/capture-to-details.html` draws it (D-155), plus the four-arrow move icon on every heading, which section 4 does not draw (D-155, D-88; owner, 2026-12-22). With it, the breadcrumb above
+  the heading that jumps to any level (D-77) and the focused thought's ⋯ at the end of the 🕘 ↗ ↙ line, which opens its
+  item menu (D-166; L6 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E).
 - **Undo** · `task` (card D of the feature-list review, F4; ADR-059, ADR-067; D-200): quick undo, the ↩ slot and
-  Ctrl+Z, before slice 2. With it, the message after a drop gets Undo (D-89; `docs/design/2026-12-13-dragging.md`).
+  Ctrl+Z, before slice 2. With it, the message after a drop gets Undo (D-89; `docs/design/2026-12-13-dragging.md`), and so does the message after an import (D-204; owner, 2026-12-22).
 - **Focus returns where the user was** · `task` (found writing the full-width spec, now D-198, 2026-12-06; found with
   "Build capture: 📥 and the inbox", 2026-12-08; D-54, D-131; feature-list review, F12): after Done, a tap on the line
   just written selects it, but the focus check of the specs fails; closing the capture sheet reopens the edited line,
@@ -83,11 +81,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   follows in step 3; its tests carry `ADR-087` and `ADR-092`, and ADR-081 needs a tagged test before release 1 (card B
   of `docs/reviews/2026-11-29-doc-pointer-rules.md`).
 - **Slice 2: keep the tree on the device (local store)** · `waiting: "Rest of foundation step 2a"` (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06), and the place last worked on, so the app opens there: Focus and the scroll position (D-4; L5 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E); its UI specs load the stored state through the spec host, whose loaded state and reset grow with it (`tests/support/README.md`); the spec helpers wait only for the next animation frame after each tap and key, so slice 2 adds a real idle signal that also waits for pending storage writes (review of the spec host pull request, 2026-12-13); it writes the stored-format version with each tree and shows a tree of another format as "not readable" (ADR-085), and stores events only after the payload wrapper of "Rest of foundation step 2a", so the stored format changes once less; from when real notes may be stored is open (see "Notes on shared and public devices") (owner, 2026-12-22).
-- **Focus as a document** · `task` (owner, 2026-12-08; D-155, D-202): the rest of D-155's document look after its first step
-  in D-202: the thoughts inside as headings, deeper thoughts as smaller headings, ● or ▾ marking them as thoughts, and
-  their notes written in place, as "Sketch the path from capture to details" draws it. With it, the breadcrumb above
-  the heading that jumps to any level (D-77) and the focused thought's ⋯ at the end of the 🕘 ↗ ↙ line, which opens its
-  item menu (D-166; L6 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E).
 - **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of `docs/design/2026-12-14-markdown.md`; D-61, D-62, ADR-052): pasted HTML becomes
   Markdown, "Paste as plain text" and Ctrl+Shift+V; copying gives Markdown as plain text and HTML (D-61). Release 1 core. Includes the owner's decision on headings, put as a card before its design note (owner, 2026-12-20): which
   heading levels become thoughts (D-155's minimal form of 2026-12-07 converts only `## `), whether a note may hold headings
@@ -107,7 +100,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
   bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
 - **Measure a large expanded outline in the browser** · `task` (owner, 2026-12-22; comparison with MLO Web's announcement of 2026-12-19): rendering and scrolling of a large, fully expanded outline in the browser (goal 6, PF1, PF2); PF6 checks only the growth of replay and projection, and virtualisation is "partly, not measured" in `docs/spikes/2026-12-12-component-library-evaluation.md`.
-- **Formatting buttons for titles** · `decision` · blocks: nothing (owner, 2026-12-20; D-54, D-70, D-152, D-200, D-202): a title is formatted only with typed markers or Ctrl+B and Ctrl+I; no toolbar offers bold or italic for a title, in the outline or in Focus, and D-202 does not say what shows while Focus's title is edited. Options: a B/I button in the empty slot of the editing toolbar (D-200), the note toolbar for the title too, or as now; a sketch first (ADR-064).
+- **Formatting buttons for titles** · `decision` · blocks: nothing (owner, 2026-12-20; D-54, D-70, D-152, D-200, D-202): a title is formatted only with typed markers or Ctrl+B and Ctrl+I; no toolbar offers bold or italic for a title, in the outline or in Focus, and D-202 does not say what shows while Focus's title is edited. Options: a B/I button in the editing toolbar (its place there is open: the two-row layout of D-200 has no empty slot), the note toolbar for the title too, or as now; a sketch first (ADR-064).
 - **Announcements for indent, outdent and move** · `task` (owner, 2026-12-06): live-region announcements when a line is
   indented, outdented or moved.
 - **Size of partial types** · `task` (owner, 2026-12-12; card D of the design baseline, D7): `SizeRules` counts a
@@ -124,6 +117,12 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   (owner, 2026-12-13; card G and L9 of `docs/reviews/2026-12-12-ux-concept-trace.md`; D-181, ADR-085): once slice 2 stores data, the coordinator asks the owner
   whether the test environment gets the prompt of D-181 before testers or the owner's own tree use it; per-PR previews
   get none (decision 7).
+- **Readable export and import: the formats with ids** · `waiting: "Readable export and import"` (owner, 2026-12-22;
+  ADR-078, ADR-080, D-180, D-194; `docs/zettelkasten-claim.md`): the Obsidian form (folders, or flat files with `up`) and
+  JSON, "Update from these files", and a branch as a zip of files. Before a zip library is chosen, its licence is checked
+  against ADR-050; one outside the approved list goes to the owner as a card.
+- **Export and import a whole tree** · `waiting: "Several trees"` (owner, 2026-12-22; D-179, D-180, D-182, ADR-019,
+  ADR-078): "Export…" in More › Trees and "＋ Import a tree…", with the event `tree.exported`.
 - **Import from MLO** · `waiting: "Readable export and import"` (owner, 2026-12-22; comparison with MLO Web's announcement of 2026-12-19): people coming from MLO bring their outline; check which export formats current MLO offers (the MLO user's guide of 2018, Windows desktop, names MLO XML, tab-delimited text, Excel XML and MindManager XML, no OPML); the route follows from that (ADR-078, ADR-080) (owner, 2026-12-22).
 - **Trace the UX concept at the checkpoint** · `task` (owner, 2026-12-12; card D of
   `docs/reviews/2026-12-12-ux-concept-trace.md`): a full trace of `docs/ux-concept.md` to code, queue and later, as that
@@ -146,11 +145,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   (ADR-095).
 - **Wording after D-151** · `task` (found planning the Notes slice, 2026-12-07; widened by C1 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card I): D-10, D-14, D-18, D-56, D-60, D-63, D-64, D-65, D-72, D-77,
-  D-78, D-85, D-114, D-121 and D-132 in `docs/ux-concept.md` still name "Open", the detail view, the detail page or its strip that D-151 replaced; bring their wording in line with D-151 (owner review, ADR-035).
+  D-85, D-114, D-121 and D-132 in `docs/ux-concept.md` still name "Open", the detail view, the detail page or its strip that D-151 replaced; bring their wording in line with D-151 (owner review, ADR-035).
 - **Focus: `##` in the note** · `task` (found building "Notes: Focus with its note", 2026-12-07; owner, 2026-12-09;
-  D-155; F5 of the feature-list review): the hint "↵ new thought inside" while a `## ` line is typed, the message with
-  Undo after it became a thought (its button waits for the sketch of "Notes: `##` moves the rest into the note", D-78,
-  D-99, D-160), and the caret moves into the new item's note, so the user goes on writing its details without a tap.
+  D-155; F5 of the feature-list review): the message with Undo after a `## ` line became a thought (its Undo button
+  needs a sketch, D-99, D-160); no hint while the line is typed (D-155). The caret stays in the focused thought's note (D-202; owner, 2026-12-22).
 - **Capture: the rest of the sheet** · `task` (found with "Build capture: 📥 and the inbox", 2026-12-08): the empty
   inbox's sentence (D-129), ready now; switching to another tree's inbox in the sheet (D-5) once there are several
   trees, and `@@` in the sheet's toolbar (D-75) with relations, stay in this item until then.

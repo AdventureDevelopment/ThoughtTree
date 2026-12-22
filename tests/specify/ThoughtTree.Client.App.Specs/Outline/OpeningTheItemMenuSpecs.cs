@@ -20,7 +20,7 @@ public sealed class OpeningTheItemMenuSpecs
             .x(() => device.OpenItemMenu());
 
         "Then the item menu is open"
-            .x(() => device.ItemMenu.ShouldBe("[Focus]"));
+            .x(() => device.ItemMenu.ShouldBe("[Focus], Export"));
     }
 
     [Scenario]
@@ -54,7 +54,7 @@ public sealed class OpeningTheItemMenuSpecs
             {
                 device.Outline.ShouldBe("- Ideas and plans\n- Reading");
                 device.Selected.ShouldBe("Ideas and plans");
-                device.ItemMenu.ShouldBe("[Focus]");
+                device.ItemMenu.ShouldBe("[Focus], Export");
             });
     }
 
@@ -74,7 +74,7 @@ public sealed class OpeningTheItemMenuSpecs
             {
                 device.Outline.ShouldBe("- Ideas\n- Travel");
                 device.Selected.ShouldBe("Travel");
-                device.ItemMenu.ShouldBe("[Focus]");
+                device.ItemMenu.ShouldBe("[Focus], Export");
             });
     }
 
@@ -108,8 +108,8 @@ public sealed class OpeningTheItemMenuSpecs
         "When the user opens the item menu"
             .x(() => device.OpenItemMenu());
 
-        "Then the item menu offers Focus, highlighted, and Open link after it"
-            .x(() => device.ItemMenu.ShouldBe("[Focus], Open link"));
+        "Then the item menu offers Focus, highlighted, Open link after it and Export last"
+            .x(() => device.ItemMenu.ShouldBe("[Focus], Open link, Export"));
     }
 
     [Scenario]
@@ -139,7 +139,7 @@ public sealed class OpeningTheItemMenuSpecs
         "When the user opens the item menu"
             .x(() => device.OpenItemMenu());
 
-        "Then the item menu offers only Focus"
-            .x(() => device.ItemMenu.ShouldBe("[Focus]"));
+        "Then the item menu offers Focus and Export, and no Open link"
+            .x(() => device.ItemMenu.ShouldBe("[Focus], Export"));
     }
 }

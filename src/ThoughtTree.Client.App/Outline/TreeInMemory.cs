@@ -1,4 +1,5 @@
 using ThoughtTree.Domain.Clock;
+using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
@@ -63,6 +64,15 @@ internal sealed class TreeInMemory
             this.Write(action, stamp => OutlineCommands.MoveBack(stamp, made.Move, made.Before));
         }
     }
+
+    public ExportPoint Seen() => this.projector.Seen();
+
+    public ItemExported? LatestExportOf(ItemId item) => this.projector.LatestExportOf(item);
+
+    public bool HasExported() => this.projector.HasExportFrom(this.device);
+
+    public void Export(ItemId item, ExportFormat format, ExportPoint seen) =>
+        this.Write(this.NewAction(), stamp => OutlineCommands.Export(stamp, item, format, seen));
 
     private void CreateUnder(ItemId? parent, IReadOnlyList<TutorialItem> items)
     {

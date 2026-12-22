@@ -14,6 +14,8 @@ public abstract record LinkTarget
 
     public abstract LinkOpening Opening { get; }
 
+    internal virtual NodeKey? Item => null;
+
     public abstract string Href(Func<NodeKey, string> focusAddress);
 
     internal static LinkTarget? Parse(string address)
@@ -43,6 +45,8 @@ public abstract record LinkTarget
     private sealed record ItemLink(NodeKey Key) : LinkTarget
     {
         public override LinkOpening Opening => LinkOpening.SameTab;
+
+        internal override NodeKey? Item => this.Key;
 
         public override string Href(Func<NodeKey, string> focusAddress) => focusAddress(this.Key);
     }

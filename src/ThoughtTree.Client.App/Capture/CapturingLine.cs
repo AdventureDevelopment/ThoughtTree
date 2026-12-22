@@ -20,6 +20,8 @@ internal sealed record CapturingLine : LineState
 
     public override CaptureSession? Capture => this.Session;
 
+    public override HistoryEntry ShownEntry => HistoryEntry.Sheet;
+
     public static CapturingLine Start(CaptureSession session, ItemId? selectionBeforeCapture, ScreenContext context)
     {
         var place = session.FirstPlace(context.Tree.Tree, context.Navigator.Collapsed);

@@ -10,6 +10,7 @@
   <Folder Name="/tests/" />
   <Folder Name="/tests/secure/">
     <Project Path="tests/secure/ThoughtTree.Architecture.Rules/ThoughtTree.Architecture.Rules.csproj" />
+    <Project Path="tests/secure/ThoughtTree.Contracts.Properties/ThoughtTree.Contracts.Properties.csproj" />
     <Project Path="tests/secure/ThoughtTree.Domain.Budgets/ThoughtTree.Domain.Budgets.csproj" />
     <Project Path="tests/secure/ThoughtTree.Domain.Model/ThoughtTree.Domain.Model.csproj" />
     <Project Path="tests/secure/ThoughtTree.Domain.Properties/ThoughtTree.Domain.Properties.csproj" />
@@ -21,6 +22,7 @@
   <Folder Name="/tests/specify/">
     <Project Path="tests/specify/ThoughtTree.Client.App.Specs/ThoughtTree.Client.App.Specs.csproj" />
     <Project Path="tests/specify/ThoughtTree.Client.Specs/ThoughtTree.Client.Specs.csproj" />
+    <Project Path="tests/specify/ThoughtTree.Contracts.Specs/ThoughtTree.Contracts.Specs.csproj" />
     <Project Path="tests/specify/ThoughtTree.Domain.Specs/ThoughtTree.Domain.Specs.csproj" />
   </Folder>
 </Solution>

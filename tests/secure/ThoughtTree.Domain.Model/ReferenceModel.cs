@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Domain.Model;
@@ -146,6 +147,9 @@ public static partial class ReferenceModel
                         this.inbox = inboxNode.Id; // R29
                     }
 
+                    break;
+                case ItemExported exportEvent:
+                    _ = this.Existing(exportEvent, exportEvent.ItemId); // R31
                     break;
                 default:
                     this.reports.Add(new Report("unknown-event-type", treeEvent.EventId.Value, null)); // R16
