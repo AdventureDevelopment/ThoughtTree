@@ -1,4 +1,8 @@
+import { set } from './step-marks.js';
+
 const nothing = { name: null, size: 0, content: null };
+
+const formatOf = name => /\.(md|markdown)$/i.test(name) ? 'markdown' : /\.opml$/i.test(name) ? 'opml' : 'other';
 
 export function choose(mostBytes) {
     return new Promise(resolve => {
@@ -9,15 +13,20 @@ export function choose(mostBytes) {
             input.remove();
             resolve(file);
         };
-        input.addEventListener('cancel', () => answer(nothing));
+        input.addEventListener('cancel', () => {
+            set('import.unchosen');
+            answer(nothing);
+        });
         input.addEventListener('change', async () => answer(input.files.length > 0 ? await read(input.files[0], mostBytes) : nothing));
         document.body.append(input);
+        set('import.choosing');
         input.click();
     });
 }
 
 async function read(file, mostBytes) {
     const { name, size } = file;
+    set('import.fetching', { format: formatOf(name), bytes: size });
     if (size > mostBytes) {
         return { name, size, content: null };
     }

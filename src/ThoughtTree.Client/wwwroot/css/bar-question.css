@@ -1,0 +1,14 @@
+.bar-question {
+    position: fixed;
+    z-index: var(--layer-menu);
+    inset-block-start: var(--touch-target);
+    inset-inline: 0;
+    padding-inline: var(--space);
+    border-block-end: var(--divider-width) solid var(--divider-strong);
+    background: var(--surface);
+    font-size: var(--text-size-small);
+}
+
+.bar-question[hidden] {
+    display: none;
+}

@@ -156,5 +156,5 @@ public sealed partial class Device
         this.clock.AutoAdvanceAmount = TimeSpan.Zero;
     }
 
-    private FileImport NewImport() => new(this.screen, this.chosenFiles, new FakeTextDecoding(), this.picture, new FakeImportTexts(), this.clock);
+    private FileImport NewImport() => new(this.screen, this.chosenFiles, new FakeTextDecoding(), this.picture, new FakeImportTexts(), this.clock, new FakeStepMarks());
 }

@@ -1,4 +1,5 @@
 using System.Globalization;
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Contracts.Export;
 using ThoughtTree.Domain.Outline;
@@ -15,16 +16,18 @@ public sealed class FileImport
     private readonly IChosenFiles files;
     private readonly IShownPicture picture;
     private readonly TimeProvider time;
+    private readonly IStepMarks marks;
     private readonly FileReading reading;
     private readonly ImportPlanner planner;
     private readonly ImportSheets sheets;
 
-    public FileImport(OutlineScreen screen, IChosenFiles files, ITextDecoding decoding, IShownPicture picture, IImportTexts texts, TimeProvider time)
+    public FileImport(OutlineScreen screen, IChosenFiles files, ITextDecoding decoding, IShownPicture picture, IImportTexts texts, TimeProvider time, IStepMarks marks)
     {
         this.screen = screen;
         this.files = files;
         this.picture = picture;
         this.time = time;
+        this.marks = marks;
         this.reading = new FileReading(decoding, time);
         this.planner = new ImportPlanner(texts);
         this.sheets = new ImportSheets(screen.Steps, this.planner, texts);
@@ -61,7 +64,7 @@ public sealed class FileImport
         if (this.screen.RequestImport() is { } request)
         {
             var read = await this.reading.ReadAsAsync(encoding, file.Content, request, ChoiceList.Unfolded);
-            this.Arrive(request, sheet.File, file.Content, read);
+            await this.ArriveAsync(request, sheet.File, file.Content, read);
         }
     }
 
@@ -73,6 +76,7 @@ public sealed class FileImport
         }
 
         var run = this.screen.Steps.Begin(file.Target, ImportPhase.Adding);
+        await this.marks.SetAsync(ImportStepNames.Adding, plan.Imported);
         var outcome = AddOutcome.TreeChanged;
         for (var round = 1; outcome is AddOutcome.TreeChanged; round++)
         {
@@ -80,6 +84,10 @@ public sealed class FileImport
         }
 
         this.screen.Steps.End(run);
+        if (outcome is AddOutcome.Cancelled)
+        {
+            await this.marks.SetAsync(ImportStepNames.Cancelled);
+        }
     }
 
     private async Task<AddOutcome> AddAsync(ImportRun run, ImportSource source, AddingPace pace)
@@ -110,39 +118,55 @@ public sealed class FileImport
         var message = new ImportMessage(plan.Imported, this.screen.Steps.PlainTitleOf(place.Into), plan.HasReport() ? ReportKept.InTheBranch : ReportKept.NoReport);
         if (!ImportOffer.DrawsMany(plan, place.Position))
         {
-            return this.screen.Steps.Adopt(run, branch, place, message);
+            return await this.AdoptAndMarkAsync(run, branch, place, message);
         }
 
         run.Report(plan.Imported, plan.Imported);
         run.Enter(ImportPhase.Drawing);
+        await this.marks.SetAsync(ImportStepNames.Drawing);
         await this.picture.NextAsync();
+        var outcome = await this.AdoptAndMarkAsync(run, branch, place, message);
+        await this.picture.NextAsync();
+        return outcome;
+    }
+
+    private async Task<AddOutcome> AdoptAndMarkAsync(ImportRun run, PreparedBranch branch, ImportPlace place, ImportMessage message)
+    {
         var outcome = this.screen.Steps.Adopt(run, branch, place, message);
-        await this.picture.NextAsync();
+        if (outcome is AddOutcome.Added)
+        {
+            await this.marks.SetAsync(ImportStepNames.Shown);
+        }
+
         return outcome;
     }
 
     private async Task ReadAsync(ImportRun request, ChosenFileName name, ReadOnlyMemory<byte> content)
     {
         request.Read(name);
-        this.Arrive(request, name, content, await this.reading.ReadAsync(content, request, CultureInfo.CurrentUICulture));
+        await this.marks.SetAsync(ImportStepNames.Reading);
+        await this.ArriveAsync(request, name, content, await this.reading.ReadAsync(content, request, CultureInfo.CurrentUICulture));
     }
 
-    private void Arrive(ImportRun request, ChosenFileName name, ReadOnlyMemory<byte> content, ReadFile? read)
+    private async Task ArriveAsync(ImportRun request, ChosenFileName name, ReadOnlyMemory<byte> content, ReadFile? read)
     {
         if (read is not null && !request.IsCancelled())
         {
-            this.screen.Arrive(request, new ArrivedFile(request.Target, this.sheets.For(request.Target, name, read), content));
+            var sheet = this.sheets.For(request.Target, name, read);
+            this.screen.Arrive(request, new ArrivedFile(request.Target, sheet, content));
+            await this.marks.SetAsync(sheet.MayImport() ? ImportStepNames.Sheet : ImportStepNames.Refused);
         }
         else
         {
             this.screen.Steps.End(request);
+            await this.marks.SetAsync(ImportStepNames.Cancelled);
         }
     }
 
-    private Task RefuseAsync(ImportRun request, ChosenFileName name, Refusal refusal)
+    private async Task RefuseAsync(ImportRun request, ChosenFileName name, Refusal refusal)
     {
         this.screen.Arrive(request, new ArrivedFile(request.Target, ImportSheet.Refused(name, this.screen.Steps.PlainTitleOf(request.Target), refusal), default));
-        return Task.CompletedTask;
+        await this.marks.SetAsync(ImportStepNames.Refused);
     }
 
     private Task EndAsync(ImportRun request)
