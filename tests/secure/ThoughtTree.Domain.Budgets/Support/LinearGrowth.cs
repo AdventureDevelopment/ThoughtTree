@@ -5,7 +5,7 @@ namespace ThoughtTree.Domain.Budgets.Support;
 
 internal static class LinearGrowth
 {
-    private const double MostGrowthAgainstReference = 2;
+    public const double MostGrowthAgainstReference = 2;
 
     private const int WarmUpRuns = 2;
 
