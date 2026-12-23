@@ -19,8 +19,8 @@ public sealed class DividingLongTextsSpecs
         "Given 'Ideas'"
             .x(() => device.Write("Ideas"));
 
-        "When the user imports an item with a note of three long paragraphs and an item inside"
-            .x(async () => await device.ImportFileAsync("Ideas", "a.opml", Opml("Meeting", $"{LongLine}\n\n{LongLine}\n\n{LongLine}", "Inside")));
+        "When the user imports an item with a note of three long paragraphs and an item inside, and expands all"
+            .x(async () => await device.ImportFileAndExpandAllAsync("Ideas", "a.opml", Opml("Meeting", $"{LongLine}\n\n{LongLine}\n\n{LongLine}", "Inside")));
 
         "Then the parts stand first inside it, numbered"
             .x(() => device.Outline.ShouldBe("- Ideas\n  - Meeting\n    - Meeting (2)\n    - Meeting (3)\n    - Inside\n    - Report"));
@@ -38,8 +38,8 @@ public sealed class DividingLongTextsSpecs
         "Given 'Ideas'"
             .x(() => device.Write("Ideas"));
 
-        "When the user imports an item whose title and note are both too long"
-            .x(async () => await device.ImportFileAsync("Ideas", "a.opml", Opml($"{words} and the rest of it", $"{LongLine}\n\n{LongLine}")));
+        "When the user imports an item whose title and note are both too long, and expands all"
+            .x(async () => await device.ImportFileAndExpandAllAsync("Ideas", "a.opml", Opml($"{words} and the rest of it", $"{LongLine}\n\n{LongLine}")));
 
         "Then the title is cut at a space and its rest comes before the rest of the note"
             .x(() => device.Outline.ShouldBe($"- Ideas\n  - {words} and the\n    - rest of it\n    - {words} and (2)\n    - Report"));
@@ -59,10 +59,10 @@ public sealed class DividingLongTextsSpecs
         "Given 'Ideas'"
             .x(() => device.Write("Ideas"));
 
-        $"When the user imports a note that must be cut at {cut}"
+        $"When the user imports a note that must be cut at {cut}, and expands all"
             .x(async () =>
             {
-                await device.ImportFileAsync("Ideas", "a.opml", Opml("A", LongLine + end + new string('b', 50)));
+                await device.ImportFileAndExpandAllAsync("Ideas", "a.opml", Opml("A", LongLine + end + new string('b', 50)));
                 second = device.StoredNoteOf("A (2)");
             });
 
@@ -81,8 +81,8 @@ public sealed class DividingLongTextsSpecs
         "Given 'Ideas'"
             .x(() => device.Write("Ideas"));
 
-        "When the user imports a note whose limit falls into a block"
-            .x(async () => await device.ImportFileAsync("Ideas", "a.opml", Opml("A", $"{before}\n{start}{rest}")));
+        "When the user imports a note whose limit falls into a block, and expands all"
+            .x(async () => await device.ImportFileAndExpandAllAsync("Ideas", "a.opml", Opml("A", $"{before}\n{start}{rest}")));
 
         "Then the whole block goes into the second part"
             .x(() => device.StoredNoteOf("A (2)").ShouldBe(start + rest));
@@ -97,8 +97,8 @@ public sealed class DividingLongTextsSpecs
         "Given 'Ideas'"
             .x(() => device.Write("Ideas"));
 
-        "When the user imports a title without spaces that has an emoji of five characters at the limit"
-            .x(async () => await device.ImportFileAsync("Ideas", "a.opml", Opml(letters + Emoji + "b", "")));
+        "When the user imports a title without spaces that has an emoji of five characters at the limit, and expands all"
+            .x(async () => await device.ImportFileAndExpandAllAsync("Ideas", "a.opml", Opml(letters + Emoji + "b", "")));
 
         "Then the emoji stays whole in the second title"
             .x(() => device.Outline.ShouldBe($"- Ideas\n  - {letters}\n    - {Emoji}b\n    - Report"));
@@ -113,8 +113,8 @@ public sealed class DividingLongTextsSpecs
         "Given 'Ideas'"
             .x(() => device.Write("Ideas"));
 
-        "When the user imports an item with a title of 1,000 characters and a note that is too long"
-            .x(async () => await device.ImportFileAsync("Ideas", "a.opml", Opml(title, $"{LongLine}\n\n{LongLine}")));
+        "When the user imports an item with a title of 1,000 characters and a note that is too long, and expands all"
+            .x(async () => await device.ImportFileAndExpandAllAsync("Ideas", "a.opml", Opml(title, $"{LongLine}\n\n{LongLine}")));
 
         "Then the second part's title is shortened at a word"
             .x(() => device.Outline.ShouldContain($"    - {new string('t', 996)} (2)\n"));

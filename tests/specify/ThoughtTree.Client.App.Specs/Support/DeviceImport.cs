@@ -45,6 +45,12 @@ public sealed partial class Device
         await this.ImportAsync();
     }
 
+    public async Task ImportFileAndExpandAllAsync(string target, string name, string content)
+    {
+        await this.ImportFileAsync(target, name, content);
+        this.ExpandAll();
+    }
+
     public Task ImportAsync() => this.NewImport().ImportAsync();
 
     public Task ReadAgainAsync(TextEncoding encoding) => this.NewImport().ReadAgainAsync(encoding);

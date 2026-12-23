@@ -36,6 +36,7 @@ internal sealed class ImportSteps
             return AddOutcome.TreeChanged;
         }
 
+        this.context.Navigator.Collapse(branch.WithItemsInside);
         this.context.Show(message);
         this.drawAgain();
         return AddOutcome.Added;

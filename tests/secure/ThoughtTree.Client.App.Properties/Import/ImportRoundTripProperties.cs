@@ -61,7 +61,7 @@ public sealed class ImportRoundTripProperties
     private static (string Outline, string File) AfterImporting(string file, string name, FormatChoice format)
     {
         var device = new Device().Write("Ideas");
-        device.ImportFileAsync("Ideas", name, file).GetAwaiter().GetResult();
+        device.ImportFileAndExpandAllAsync("Ideas", name, file).GetAwaiter().GetResult();
         var outline = device.Outline;
         device.OpenExport(Top).ChooseFormat(format).TickTheWarning();
         device.ExportAsync().GetAwaiter().GetResult();

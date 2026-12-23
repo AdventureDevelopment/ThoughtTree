@@ -17,8 +17,8 @@ public sealed class ShowingTheImportReportSpecs
         "Given 'Ideas' with 'Draft' inside"
             .x(() => device.Write("Ideas", "  Draft"));
 
-        "When the user imports a file with details ThoughtTree has no place for"
-            .x(async () => await device.ImportFileAsync("Ideas", "plan.opml", """<opml><body><outline text="Plan" created="1"><outline text="Step" created="2" color="red"/></outline></body></opml>"""));
+        "When the user imports a file with details ThoughtTree has no place for, and expands all"
+            .x(async () => await device.ImportFileAndExpandAllAsync("Ideas", "plan.opml", """<opml><body><outline text="Plan" created="1"><outline text="Step" created="2" color="red"/></outline></body></opml>"""));
 
         "Then the report is the last item inside the imported one"
             .x(() => device.Outline.ShouldBe("- Ideas\n  - Plan\n    - Step\n    - Report\n  - Draft"));
@@ -35,8 +35,8 @@ public sealed class ShowingTheImportReportSpecs
         "Given 'Ideas'"
             .x(() => device.Write("Ideas"));
 
-        "When the user imports a file that breaks off in its fourth item, with two items at the top"
-            .x(async () => await device.ImportFileAsync("Ideas", "cut.opml", """<opml><body><outline text="One"><outline text="Inside"/></outline><outline text="Two"><outline text="Hal"""));
+        "When the user imports a file that breaks off in its fourth item, with two items at the top, and expands all"
+            .x(async () => await device.ImportFileAndExpandAllAsync("Ideas", "cut.opml", """<opml><body><outline text="One"><outline text="Inside"/></outline><outline text="Two"><outline text="Hal"""));
 
         "Then the items read whole are in, inside one named after the file"
             .x(() => device.Outline.ShouldBe("- Ideas\n  - cut\n    - One\n      - Inside\n    - Two\n    - Report"));
@@ -54,8 +54,8 @@ public sealed class ShowingTheImportReportSpecs
         "Given 'Ideas'"
             .x(() => device.Write("Ideas"));
 
-        "When the user imports a file with 53 kinds of details"
-            .x(async () => await device.ImportFileAsync("Ideas", "plan.opml", $"<opml><body><outline text=\"Plan\"{details}/></body></opml>"));
+        "When the user imports a file with 53 kinds of details, and expands all"
+            .x(async () => await device.ImportFileAndExpandAllAsync("Ideas", "plan.opml", $"<opml><body><outline text=\"Plan\"{details}/></body></opml>"));
 
         "Then the report names 50 and counts the rest"
             .x(() => device.StoredNoteOf("Report").ShouldEndWith("- d50: 1\n- 3 more"));
@@ -70,8 +70,8 @@ public sealed class ShowingTheImportReportSpecs
         "Given 'Ideas'"
             .x(() => device.Write("Ideas"));
 
-        "When the user imports a file named with Markdown signs, with a kind of detail of 60 letters"
-            .x(async () => await device.ImportFileAsync("Ideas", "[x](https://evil.example).opml", $"<opml><body><outline text=\"Plan\" {longKind}=\"1\"/></body></opml>"));
+        "When the user imports a file named with Markdown signs, with a kind of detail of 60 letters, and expands all"
+            .x(async () => await device.ImportFileAndExpandAllAsync("Ideas", "[x](https://evil.example).opml", $"<opml><body><outline text=\"Plan\" {longKind}=\"1\"/></body></opml>"));
 
         "Then the report holds no link and a short name"
             .x(() => device.StoredNoteOf("Report").ShouldBe($"From \\[x\\](https://evil.example).opml\n\nLeft out:\n\n- {longKind[..40]}…: 1"));

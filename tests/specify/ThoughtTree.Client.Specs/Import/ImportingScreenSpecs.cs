@@ -40,10 +40,12 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
         "When the user taps Import 3 thoughts"
             .x(async () => await import.TapImportAsync(3));
 
-        "Then the copy stands first inside 'Ideas', and a message says so"
+        "Then the copy stands first inside 'Ideas' as one collapsed line with its count, and a message says so"
             .x(async () =>
             {
-                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n  - The product\n    - Export\n    - Sync\n  - Draft"));
+                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n  - The product\n  - Draft"));
+                await phone.Marks.ShouldShowInsideCountAsync("The product", "+2");
+                await phone.Marks.ShouldAnnounceCollapsedAsync("The product");
                 await import.ShouldAnnounceTheImportAsync(3, "Ideas");
             });
 
@@ -52,6 +54,12 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
 
         "Then the line below 'Ideas' has the keyboard"
             .x(async () => await phone.ShouldSelectAndFocusAsync("The product"));
+
+        "When the user presses the right arrow"
+            .x(async () => await phone.PressAsync("ArrowRight"));
+
+        "Then the copy shows what is inside"
+            .x(async () => await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n  - The product\n    - Export\n    - Sync\n  - Draft")));
     }
 
     [Scenario]

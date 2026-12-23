@@ -10,6 +10,7 @@ internal sealed class PreparedBranch
     private readonly PlacesByDepth places;
     private readonly Func<ItemId> newId;
     private readonly Func<EventClock?, Stamp> nextStamp;
+    private readonly HashSet<ItemId> withItemsInside = [];
 
     public PreparedBranch(Projector tree, Place place, Func<ItemId> newId, Func<EventClock?, Stamp> nextStamp)
     {
@@ -24,6 +25,8 @@ internal sealed class PreparedBranch
 
     public Projector WithBranch { get; private set; }
 
+    public IEnumerable<ItemId> WithItemsInside => this.withItemsInside;
+
     public void Add(IReadOnlyList<ReadableItem> items)
     {
         var clock = this.WithBranch.HighestClock;
@@ -32,7 +35,13 @@ internal sealed class PreparedBranch
         {
             var stamp = this.nextStamp(clock);
             var id = this.newId();
-            created.Add(OutlineCommands.Create(stamp, id, this.places.Next(id, item.Depth), new Title(item.Title), new Note(item.Note)));
+            var place = this.places.Next(id, item.Depth);
+            created.Add(OutlineCommands.Create(stamp, id, place, new Title(item.Title), new Note(item.Note)));
+            if (item.Depth > 0 && place.Parent is { } parent)
+            {
+                this.withItemsInside.Add(parent);
+            }
+
             clock = stamp.Clock;
         }
 

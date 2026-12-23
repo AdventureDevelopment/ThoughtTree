@@ -45,7 +45,7 @@ public sealed class NestedListProperties
                 var device = new Device().Write("Ideas");
                 var chain = Enumerable.Range(0, LevelsThatFit).Select(depth => new ReadableItem(depth, depth == LevelsThatFit - 1 ? Holder : $"Step {depth}", ""));
 
-                device.ImportFileAsync("Ideas", "deep.opml", OpmlDocument.Write([.. chain, .. deeper])).GetAwaiter().GetResult();
+                device.ImportFileAndExpandAllAsync("Ideas", "deep.opml", OpmlDocument.Write([.. chain, .. deeper])).GetAwaiter().GetResult();
 
                 NoteOutline.Of(device.NoteBlocksOf(Holder)).ShouldBe(deeper.Select(item => (item.Depth - LevelsThatFit + 1, TextOf(item))));
             },

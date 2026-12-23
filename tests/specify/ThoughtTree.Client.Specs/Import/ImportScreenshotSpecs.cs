@@ -120,10 +120,10 @@ public sealed class ImportScreenshotSpecs(BrowserFixture browser)
                 await phone.SaveScreenshotAsync("import-drawing", Look.PhoneLight);
             }));
 
-        "Then the lines are there and the band is gone"
+        "Then the copy is there as one line and the band is gone"
             .x(async () =>
             {
-                await phone.ShouldShowItemAsync("Thought 600");
+                await phone.ShouldShowItemAsync("Archive");
                 await import.ShouldShowNoBandAsync();
             });
     }
@@ -141,7 +141,7 @@ public sealed class ImportScreenshotSpecs(BrowserFixture browser)
             })
             .Teardown(async () => await screens.CloseAsync());
 
-        "When the user imports a damaged file with details without a place, and opens the report in Focus"
+        "When the user imports a damaged file with details without a place, expands the copy and opens the report in Focus"
             .x(async () =>
             {
                 await screens.DoAsync(async phone =>
@@ -151,7 +151,11 @@ public sealed class ImportScreenshotSpecs(BrowserFixture browser)
                     await import.TapImportAsync(2);
                 });
                 await screens.SaveScreenshotsWithRunningAnimationsAsync("import-done-report");
-                await screens.DoAsync(phone => phone.Focus.FocusOnAsync("🧾 Import report"));
+                await screens.DoAsync(async phone =>
+                {
+                    await phone.Marks.TapArrowOfAsync("The product");
+                    await phone.Focus.FocusOnAsync("🧾 Import report");
+                });
             });
 
         "Then each screen is saved as a screenshot"

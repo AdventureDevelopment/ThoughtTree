@@ -26,8 +26,8 @@ public sealed class ImportingSpecs
         "When the user imports a file into it"
             .x(async () => await device.ImportFileAsync("Ideas", "product.md", OwnFile));
 
-        "Then its items stand before 'Draft', nested as in the file"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - The product\n    - Export\n    - Sync\n  - Draft"));
+        "Then the copy stands before 'Draft'"
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - The product\n  - Draft"));
 
         "And the note came with its item"
             .x(() => device.OutlineNoteTextUnder("The product").ShouldBe("A note"));
@@ -60,7 +60,7 @@ public sealed class ImportingSpecs
             .x(() => collapsed.ShouldBe("- Ideas"));
 
         "And the copy stands after 'Draft'"
-            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n  - The product\n    - Export\n    - Sync"));
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n  - The product"));
     }
 
     [Scenario]
@@ -74,8 +74,8 @@ public sealed class ImportingSpecs
         "When the user imports a file into it"
             .x(async () => await device.ImportFileAsync("Inbox", "product.md", OwnFile));
 
-        "Then the items stand inside it"
-            .x(() => device.OutlineWithInbox.ShouldBe("- Ideas\n- Inbox\n  - The product\n    - Export\n    - Sync"));
+        "Then the copy stands inside it"
+            .x(() => device.OutlineWithInbox.ShouldBe("- Ideas\n- Inbox\n  - The product"));
     }
 
     [Scenario]
@@ -86,8 +86,8 @@ public sealed class ImportingSpecs
         "Given 'Ideas'"
             .x(() => device.Write("Ideas"));
 
-        "When the user imports a file with text before its first heading and two headings at the top"
-            .x(async () => await device.ImportFileAsync("Ideas", "my notes.md", "Before\n\n# One\n\n- a\n- b\n\n### Deep\n\n# Two\n"));
+        "When the user imports a file with text before its first heading and two headings at the top, and expands all"
+            .x(async () => await device.ImportFileAndExpandAllAsync("Ideas", "my notes.md", "Before\n\n# One\n\n- a\n- b\n\n### Deep\n\n# Two\n"));
 
         "Then the headings stand inside an item named after the file, a deeper one inside the one above it"
             .x(() => device.Outline.ShouldBe("- Ideas\n  - my notes\n    - One\n      - Deep\n    - Two"));
@@ -104,8 +104,8 @@ public sealed class ImportingSpecs
         "Given 'Ideas'"
             .x(() => device.Write("Ideas"));
 
-        "When the user imports a file with one heading at the top and one inside it"
-            .x(async () => await device.ImportFileAsync("Ideas", "notes.md", "# One\n\n## Inside\n"));
+        "When the user imports a file with one heading at the top and one inside it, and expands all"
+            .x(async () => await device.ImportFileAndExpandAllAsync("Ideas", "notes.md", "# One\n\n## Inside\n"));
 
         "Then the heading itself comes first in 'Ideas'"
             .x(() => device.Outline.ShouldBe("- Ideas\n  - One\n    - Inside"));
@@ -157,7 +157,7 @@ public sealed class ImportingSpecs
             .x(() => whileAdding.ShouldBe("- Ideas\n- Books"));
 
         "And afterwards both are there"
-            .x(() => (device.Outline.Split('\n').Length, device.Outline.EndsWith("- Item 250\n- Books\n  - Novel", StringComparison.Ordinal)).ShouldBe((254, true)));
+            .x(() => (device.Outline, device.ItemsInside("Many")).ShouldBe(("- Ideas\n  - Many\n- Books\n  - Novel", 250)));
     }
 
     [Scenario]
@@ -184,7 +184,7 @@ public sealed class ImportingSpecs
             });
 
         "Then the file comes in all the same"
-            .x(() => device.Outline.ShouldContain("- Item 250"));
+            .x(() => device.ItemsInside("Many").ShouldBe(250));
     }
 
     [Scenario]
@@ -204,7 +204,7 @@ public sealed class ImportingSpecs
             });
 
         "Then the band stands before the lines are there and until they are drawn"
-            .x(() => pictures.ShouldBe(["Drawing, 1 lines", "Drawing, 602 lines"]));
+            .x(() => pictures.ShouldBe(["Drawing, 1 lines", "Drawing, 2 lines"]));
 
         "And then it is gone"
             .x(() => device.ImportPhase.ShouldBeNull());
