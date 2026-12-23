@@ -243,6 +243,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **The export reminder** · `waiting: "Readable export and import"` (owner, 2026-12-12; card C of the same review; decision 3; D-126).
 - **Remove everything from this device** · `waiting: "Slice 2: keep the tree on the device (local store)"` (owner, 2026-12-12; card C of the same review; decision 3;
   D-189).
+- **Long formatted notes: slow typing and raw formatting at the end** · `task` (owner, 2026-12-23: far down, moved up if it bothers the owner in daily use; ADR-052, ADR-072): a thought per heading keeps notes short, and "Headings become thoughts" will split long ones; long notes remain after "Keep as one note" and for long texts without headings.
+  - Typing at the end of a long note is slow. Median time per key, formatted notes: about 1,700 characters 0.14 s, 10,000 0.4 s, 25,000 0.7 s, 49,000 1.1 s (0.2 s not slowed); 60,000 plain 0.2 s. Opening in Focus, same order: 1.3, 2.4, 4.0, 5.9 and 1.0 s. Scrolling stayed smooth. Source: the coordinator's Playwright script on the preview of #92 at `b2257b4`, 2026-12-23; headless Chromium slowed 4 times, no phone, one run each of 4 to 16 keys, the three longer formatted notes at the same time. Cause not examined; `main` not measured.
+  - A note of 20,000 characters or more opens in Focus with raw Markdown in lines at its end until a scroll or tap; no text is lost (seen at 20,000 and 49,000, not at 1,700).
+  - A link with a blocked scheme (`javascript:`) is styled like a link in the note editor, although a tap does nothing; ADR-052 asks for plain text.
 - **The tutorial in Easy language** · `waiting: "Tutorial from Markdown, without its own parser"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-032; D-146).
 - **Trace the UX concept before release 1** · `waiting: the last of the release 1 feature entries above` (owner, 2026-12-12; card D of
   `docs/reviews/2026-12-12-ux-concept-trace.md`): a full trace as in "Trace the UX concept at the checkpoint", before
