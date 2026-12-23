@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Drawing the rows is by far the longest part of a large import; reading and storing are fast (tables 1 and 2). Drawing only the rows near the screen has the shortest wait; portions from top to bottom show rows at once but take longest in total; level by level still freezes for as long as its largest level takes (table 1). An indicator moved only by a CSS `transform` keeps moving while the app stands still, the browser's own progress bar does not (table 3). Very deep nesting ends the browser tab, in the outline and in a note (table 4). As built, the import draws 1,000 thoughts after 5.5 s and 5,000 after 20 s in this setup, and later taps are fast (table 5). **None of this was measured on a phone.**
+Drawing the rows is by far the longest part of a large import; reading and storing are fast (tables 1 and 2). Drawing only the rows near the screen has the shortest wait; portions from top to bottom show rows at once but take longest in total; level by level still freezes for as long as its largest level takes (table 1). An indicator moved only by a CSS `transform` keeps moving while the app stands still, the browser's own progress bar does not (table 3). Very deep nesting ends the browser tab, in the outline and in a note (table 4). As built, the import draws 1,000 thoughts after 5.5 s and 5,000 after 20 s in this setup, and later taps are fast (table 5). Since 2026-12-23 every import arrives collapsed: 20,000 thoughts are in after 10 s instead of 77 s, with a longest freeze of 0.7 s instead of 69 s; opening a copy with thousands directly inside still freezes (table 6). **None of this was measured on a phone.**
 
 ## How it ran
 
@@ -68,3 +68,22 @@ Since then `BlockReader` reads 100 levels and shows the rest as text, and an imp
 
 - Built app with the site's own security headers, Release without AOT; the tutorial stood in the outline too. One run each.
 - All thoughts of the first two files are drawn, so their freeze is the drawing; the third draws none.
+
+## Table 6: every import arrives collapsed, 2026-12-23, main thread slowed 4 times, in seconds
+
+| File, into an expanded thought | From Import to the message, before / after | Longest freeze, before / after | First key after it, before / after | WebAssembly memory, before / after |
+| --- | --- | --- | --- | --- |
+| 1,000 thoughts, OPML | 6.3 / 1.4 | 5.0 / 0.4 | 0.5 / 0.2 | 96 / 55 MB |
+| 5,000 thoughts, OPML | 21.8 / 3.1 | 19.0 / 0.4 | 1.5 / 0.2 | 286 / 80 MB |
+| 20,000 thoughts, OPML | 77.1 / 9.7 | 68.8 / 0.7 | 5.6 / 0.2 | 1,001 / 199 MB |
+| 49,000 thoughts, 19 MB | not measured / 24.5 | not measured / 1.5 | not measured / 0.4 | not measured / 403 MB |
+
+| Opening the copy afterwards | Directly inside | Until its first level shows | Next key |
+| --- | --- | --- | --- |
+| 1,000 thoughts | 100 | 1.0 | 0.2 |
+| 5,000 thoughts | 500 | 3.2 | 0.4 |
+| 20,000 thoughts | 2,000 | 10.2 | 1.5 |
+
+- Set up as in table 5, one run each; before and after measured one after the other on the same machine. "Before" differs from table 5 by 0.8 s in the first and 2.0 s in the second row, which shows how far single runs vary. "First key" is the down arrow until the next picture; table 5 measured a tap.
+- "Before" is the build of table 5. What is left of the freeze is no longer the drawing of the copy's rows: one row is drawn.
+- First result on a real device, before this change (owner, 2026-12-23; device and browser not named, nothing timed): 20,000 thoughts worked, but the app stood still "quite a bit"; it ran more smoothly once the tree was collapsed.
