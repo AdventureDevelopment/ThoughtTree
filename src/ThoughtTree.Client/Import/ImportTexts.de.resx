@@ -56,7 +56,7 @@
   <data name="DamagedTitle" xml:space="preserve"><value>Diese Datei ist beschädigt.</value></data>
   <data name="DamagedOne" xml:space="preserve"><value>{0:N0} Gedanke lässt sich lesen. Der Rest fehlt, und ThoughtTree kann nicht sagen, wie viel das ist.</value></data>
   <data name="DamagedMany" xml:space="preserve"><value>{0:N0} Gedanken lassen sich lesen. Der Rest fehlt, und ThoughtTree kann nicht sagen, wie viel das ist.</value></data>
-  <data name="LargeFile" xml:space="preserve"><value>Das ist eine große Datei. Du kannst weiterarbeiten, während sie hereinkommt. Am Ende steht die App kurz still, während sie die Gedanken zeigt.</value></data>
+  <data name="LargeFile" xml:space="preserve"><value>Das ist eine große Datei. Du kannst weiterarbeiten, während sie hereinkommt.</value></data>
   <data name="ConvertedFrom" xml:space="preserve"><value>Umgewandelt aus der Zeichenkodierung {0}, die die Datei nennt.</value></data>
   <data name="GuessedTitle" xml:space="preserve"><value>Diese Datei sagt nicht, wie ihre Buchstaben gespeichert sind.</value></data>
   <data name="GuessedText" xml:space="preserve"><value>Gelesen als {0} enthält sie diese Wörter:</value></data>
@@ -83,7 +83,6 @@
   <data name="NotHandedOver" xml:space="preserve"><value>Dieses Gerät konnte die Datei nicht übergeben. Liegt sie in der Cloud, geh online oder lade sie zuerst herunter und wähle sie dann noch einmal.</value></data>
   <data name="ReadingFile" xml:space="preserve"><value>{0} wird gelesen…</value></data>
   <data name="Adding" xml:space="preserve"><value>Importiere… {0:N0} von {1:N0} Gedanken</value></data>
-  <data name="Drawing" xml:space="preserve"><value>{0:N0} Gedanken werden gezeigt…</value></data>
   <data name="ImportedOne" xml:space="preserve"><value>{0:N0} Gedanke in „{1}“ importiert</value></data>
   <data name="ImportedMany" xml:space="preserve"><value>{0:N0} Gedanken in „{1}“ importiert</value></data>
   <data name="WithReport" xml:space="preserve"><value>{0}, mit einem Importbericht</value></data>

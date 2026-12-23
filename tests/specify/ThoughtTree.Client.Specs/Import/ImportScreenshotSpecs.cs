@@ -10,8 +10,6 @@ namespace ThoughtTree.Client.Specs.Import;
 [Collection(SharedBrowser.Name)]
 public sealed class ImportScreenshotSpecs(BrowserFixture browser)
 {
-    private static readonly TimeSpan LongerThanAPictureTakes = TimeSpan.FromSeconds(1);
-
     [Scenario]
     [InlineData("import-check", "product.md", ImportSamples.Product)]
     [InlineData("import-headings", "product-notes.md", ImportSamples.Notes)]
@@ -94,38 +92,6 @@ public sealed class ImportScreenshotSpecs(BrowserFixture browser)
 
         "And each screen is saved as a screenshot"
             .x(async () => await screens.SaveScreenshotsAsync("import-progress"));
-    }
-
-    [Scenario]
-    public void D_204_The_band_while_the_lines_are_drawn_is_saved_as_a_screenshot()
-    {
-        Phone phone = default!;
-        PhoneImport import = default!;
-
-        "Given a file with 601 thoughts chosen for 'Ideas' on a phone"
-            .x(async () =>
-            {
-                phone = await Phone.OpenAsync(browser);
-                import = new PhoneImport(phone);
-                await phone.WriteAsync("Ideas");
-                await import.ChooseFileForAsync("Ideas", "archive.opml", ImportSamples.Large(600));
-            })
-            .Teardown(async () => await phone.CloseAsync());
-
-        "When the user imports it, and the page's clock stands before the lines are drawn"
-            .x(async () => await phone.Core.WhileThePageClockStandsAsync(LongerThanAPictureTakes, async () =>
-            {
-                await import.TapImportWithoutWaitingAsync(601);
-                await import.ShouldSayThatItDrawsAsync(601);
-                await phone.SaveScreenshotAsync("import-drawing", Look.PhoneLight);
-            }));
-
-        "Then the copy is there as one line and the band is gone"
-            .x(async () =>
-            {
-                await phone.ShouldShowItemAsync("Archive");
-                await import.ShouldShowNoBandAsync();
-            });
     }
 
     [Scenario]

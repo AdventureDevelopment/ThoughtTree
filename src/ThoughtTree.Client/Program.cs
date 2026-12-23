@@ -43,7 +43,6 @@ public partial class Program
         builder.Services.AddTransient<BranchFiles>();
         builder.Services.AddSingleton<IChosenFiles, ChosenFiles>();
         builder.Services.AddSingleton<ITextDecoding, TextDecoding>();
-        builder.Services.AddSingleton<IShownPicture, ShownPicture>();
         builder.Services.AddSingleton<IImportTexts, ReportWords>();
         builder.Services.AddTransient<FileImport>();
         builder.Services.AddTransient<KeyboardFocus>();

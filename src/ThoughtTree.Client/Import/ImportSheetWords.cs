@@ -135,7 +135,7 @@ public sealed class ImportSheetWords
             yield return this.texts[ImportTexts.ConvertedFrom, name.Text];
         }
 
-        if (offer.StandsStillToDraw())
+        if (offer.IsLarge())
         {
             yield return this.texts[ImportTexts.LargeFile];
         }

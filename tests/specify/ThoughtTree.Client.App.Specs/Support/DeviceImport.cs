@@ -11,7 +11,6 @@ public sealed partial class Device
     private static readonly TimeSpan LongerThanASlice = TimeSpan.FromMilliseconds(60);
 
     private readonly FakeChosenFiles chosenFiles = new();
-    private readonly FakeShownPicture picture = new();
     private Task running = Task.CompletedTask;
 
     public string? ImportSheet => this.screen.ImportSheet is { } sheet ? ImportSheetText.Of(sheet) : null;
@@ -87,8 +86,6 @@ public sealed partial class Device
 
     public Device CloseTheFirstPicker() => this.Do(() => OneAfterTheOther(() => this.chosenFiles.AnswerTheFirstPicker(ChosenFile.Closed)));
 
-    public Device WhenThePageDraws(Action action) => this.Do(() => this.picture.WhenAsked(action));
-
     public Device StartASlowImport()
     {
         this.TakeSlowTurn(() => this.running = this.ImportAsync());
@@ -162,5 +159,5 @@ public sealed partial class Device
         this.clock.AutoAdvanceAmount = TimeSpan.Zero;
     }
 
-    private FileImport NewImport() => new(this.screen, this.chosenFiles, new FakeTextDecoding(), this.picture, new FakeImportTexts(), this.clock);
+    private FileImport NewImport() => new(this.screen, this.chosenFiles, new FakeTextDecoding(), new FakeImportTexts(), this.clock);
 }

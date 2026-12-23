@@ -49,8 +49,6 @@ public sealed class PhoneImport
 
     public async Task TapImportAsync(int items) => await this.core.TapThenWaitForNextFrameAsync(this.ImportButton(items));
 
-    public async Task TapImportWithoutWaitingAsync(int items) => await this.ImportButton(items).ClickAsync();
-
     public async Task TapCancelAsync() => await this.core.TapThenWaitForNextFrameAsync(this.Band().GetByRole(AriaRole.Button));
 
     public async Task SlowTheDeviceDownAsync() =>
@@ -76,8 +74,6 @@ public sealed class PhoneImport
         await this.phone.Messages.ShouldAnnounceAsync(this.Text(new ItemCount(items).OneOrMany(ImportTexts.ImportedOne, ImportTexts.ImportedMany), items, into));
 
     public async Task ShouldShowProgressAsync(int done, int total) => await Assertions.Expect(this.Band()).ToContainTextAsync(this.Text(ImportTexts.Adding, done, total));
-
-    public async Task ShouldSayThatItDrawsAsync(int items) => await Assertions.Expect(this.Band()).ToContainTextAsync(this.Text(ImportTexts.Drawing, items));
 
     public async Task ShouldShowNoBandAsync() => await Assertions.Expect(this.Band()).ToHaveCountAsync(0);
 

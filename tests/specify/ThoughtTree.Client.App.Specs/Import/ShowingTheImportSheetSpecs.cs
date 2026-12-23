@@ -100,6 +100,24 @@ public sealed class ShowingTheImportSheetSpecs
     }
 
     [Scenario]
+    [InlineData(500, false)]
+    [InlineData(501, true)]
+    public void D_204_The_sheet_says_that_a_file_with_more_than_500_items_is_large(int items, bool large)
+    {
+        var device = new Device();
+        var inside = string.Concat(Enumerable.Repeat("<outline text=\"Item\"/>", items - 1));
+
+        "Given 'Ideas'"
+            .x(() => device.Write("Ideas"));
+
+        $"When the user chooses a file with {items} items"
+            .x(async () => await device.ChooseFileAsync("Ideas", "many.opml", $"<opml><body><outline text=\"Many\">{inside}</outline></body></opml>"));
+
+        "Then the sheet tells a large file from a small one"
+            .x(() => device.ImportOffer.IsLarge().ShouldBe(large));
+    }
+
+    [Scenario]
     public void D_204_A_file_too_large_or_kept_back_by_the_device_is_told()
     {
         var device = new Device();

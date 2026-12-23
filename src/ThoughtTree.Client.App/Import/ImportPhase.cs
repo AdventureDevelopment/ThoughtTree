@@ -6,5 +6,4 @@ public enum ImportPhase
     Reading,
     Waiting,
     Adding,
-    Drawing,
 }

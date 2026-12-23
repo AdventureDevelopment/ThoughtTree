@@ -21,8 +21,6 @@ public sealed partial class ImportProgressBand : IDisposable
 
     private bool IsShown => this.Run?.ShowsItself() ?? false;
 
-    private bool MayBeCancelled => this.Run?.MayBeCancelled() ?? false;
-
     private bool IsCounted => this.Run?.Phase is ImportPhase.Adding;
 
     private string Words => this.Run is { } run ? this.WordsFor(run) : "";
@@ -35,7 +33,6 @@ public sealed partial class ImportProgressBand : IDisposable
     {
         ImportPhase.Choosing or ImportPhase.Reading or ImportPhase.Waiting => this.Texts[ImportTexts.ReadingFile, run.File.Text],
         ImportPhase.Adding => this.Texts[ImportTexts.Adding, run.Done.Value, run.Total.Value],
-        ImportPhase.Drawing => this.Texts[ImportTexts.Drawing, run.Total.Value],
     };
 
     private void Watch(ImportRun? run)

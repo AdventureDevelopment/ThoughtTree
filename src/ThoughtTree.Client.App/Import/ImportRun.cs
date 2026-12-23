@@ -48,16 +48,14 @@ public sealed class ImportRun
     {
         ImportPhase.Choosing => false,
         ImportPhase.Reading or ImportPhase.Adding => this.taking is Taking.Longer,
-        ImportPhase.Waiting or ImportPhase.Drawing => true,
+        ImportPhase.Waiting => true,
     };
 
     public bool AddsItems() => this.Phase switch
     {
-        ImportPhase.Adding or ImportPhase.Drawing => true,
+        ImportPhase.Adding => true,
         ImportPhase.Choosing or ImportPhase.Reading or ImportPhase.Waiting => false,
     };
-
-    public bool MayBeCancelled() => this.Phase is not ImportPhase.Drawing;
 
     public void Cancel()
     {

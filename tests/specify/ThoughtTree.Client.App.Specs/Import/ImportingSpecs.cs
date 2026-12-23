@@ -188,26 +188,34 @@ public sealed class ImportingSpecs
     }
 
     [Scenario]
-    public void D_204_The_band_says_that_the_lines_are_being_drawn_before_they_are()
+    public void D_204_The_band_counts_the_items_until_the_copy_is_there()
     {
         var device = new Device();
-        var pictures = new List<string>();
+        var seen = new List<string>();
 
-        "Given the sheet of a file with 601 items for 'Ideas'"
-            .x(async () => await device.Write("Ideas").ChooseFileAsync("Ideas", "many.opml", Items(600)));
-
-        "When the user imports it"
+        "Given a file with 601 items being added to 'Ideas' for longer than half a second on a slow device"
             .x(async () =>
             {
-                device.WhenThePageDraws(() => pictures.Add($"{device.ImportPhase}, {device.Outline.Split('\n').Length} lines"));
-                await device.ImportAsync();
+                await device.Write("Ideas").ChooseFileAsync("Ideas", "many.opml", Items(600));
+                device.StartASlowImport();
+                device.LetItGoOn(8);
             });
 
-        "Then the band stands before the lines are there and until they are drawn"
-            .x(() => pictures.ShouldBe(["Drawing, 1 lines", "Drawing, 2 lines"]));
+        "When the import goes on to its end"
+            .x(() =>
+            {
+                while (device.ShowsTheImportBand)
+                {
+                    seen.Add($"{device.ImportPhase}: {device.Outline}");
+                    device.LetItGoOn();
+                }
+            });
 
-        "And then it is gone"
-            .x(() => device.ImportPhase.ShouldBeNull());
+        "Then the band counted for as long as the copy was not there"
+            .x(() => seen.Distinct().ShouldBe(["Adding: - Ideas"]));
+
+        "And it went when the copy came"
+            .x(() => device.Outline.ShouldBe("- Ideas\n  - Many"));
     }
 
     [Scenario]

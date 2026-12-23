@@ -13,17 +13,15 @@ public sealed class FileImport
 
     private readonly OutlineScreen screen;
     private readonly IChosenFiles files;
-    private readonly IShownPicture picture;
     private readonly TimeProvider time;
     private readonly FileReading reading;
     private readonly ImportPlanner planner;
     private readonly ImportSheets sheets;
 
-    public FileImport(OutlineScreen screen, IChosenFiles files, ITextDecoding decoding, IShownPicture picture, IImportTexts texts, TimeProvider time)
+    public FileImport(OutlineScreen screen, IChosenFiles files, ITextDecoding decoding, IImportTexts texts, TimeProvider time)
     {
         this.screen = screen;
         this.files = files;
-        this.picture = picture;
         this.time = time;
         this.reading = new FileReading(decoding, time);
         this.planner = new ImportPlanner(texts);
@@ -88,7 +86,7 @@ public sealed class FileImport
         var plan = this.planner.PlanInside(place.Depth, source);
         var branch = this.screen.Steps.Prepare(place);
         await this.AddItemsAsync(run, branch, this.planner.WithReport(plan, place.Depth), pace);
-        return run.IsCancelled() ? AddOutcome.Cancelled : await this.AdoptAsync(run, branch, place, plan);
+        return run.IsCancelled() ? AddOutcome.Cancelled : this.Adopt(run, branch, place, plan);
     }
 
     private async Task AddItemsAsync(ImportRun run, PreparedBranch branch, IReadOnlyList<ReadableItem> items, AddingPace pace)
@@ -105,20 +103,10 @@ public sealed class FileImport
         }
     }
 
-    private async Task<AddOutcome> AdoptAsync(ImportRun run, PreparedBranch branch, ImportPlace place, ImportPlan plan)
+    private AddOutcome Adopt(ImportRun run, PreparedBranch branch, ImportPlace place, ImportPlan plan)
     {
         var message = new ImportMessage(plan.Imported, this.screen.Steps.PlainTitleOf(place.Into), plan.HasReport() ? ReportKept.InTheBranch : ReportKept.NoReport);
-        if (!ImportOffer.DrawsMany(plan, place.Position))
-        {
-            return this.screen.Steps.Adopt(run, branch, place, message);
-        }
-
-        run.Report(plan.Imported, plan.Imported);
-        run.Enter(ImportPhase.Drawing);
-        await this.picture.NextAsync();
-        var outcome = this.screen.Steps.Adopt(run, branch, place, message);
-        await this.picture.NextAsync();
-        return outcome;
+        return this.screen.Steps.Adopt(run, branch, place, message);
     }
 
     private async Task ReadAsync(ImportRun request, ChosenFileName name, ReadOnlyMemory<byte> content)

@@ -4,12 +4,12 @@ namespace ThoughtTree.Client.App.Import;
 
 public sealed record ImportOffer(ImportPlan Plan, ImportPosition Position, TitleText Into, FileEncoding Encoding, SheetReading Reading)
 {
-    private const int MostItemsDrawnAtOnce = 500;
+    private const int MostItemsInASmallFile = 500;
 
     public bool IsPlain() =>
-        !this.Plan.HasReport() && !this.StandsStillToDraw() && this.Position is not ImportPosition.LastAbove && this.Encoding.Match(() => true, _ => false, _ => false);
+        !this.Plan.HasReport() && !this.IsLarge() && this.Position is not ImportPosition.LastAbove && this.Encoding.Match(() => true, _ => false, _ => false);
 
-    public bool StandsStillToDraw() => DrawsMany(this.Plan, this.Position);
+    public bool IsLarge() => this.Plan.Imported.Value > MostItemsInASmallFile;
 
     public bool IsRead() => this.Reading switch
     {
@@ -18,12 +18,6 @@ public sealed record ImportOffer(ImportPlan Plan, ImportPosition Position, Title
     };
 
     public override string ToString() => $"{this.Plan}, {this.Position}, {this.Reading}";
-
-    internal static bool DrawsMany(ImportPlan plan, ImportPosition position) => plan.Imported.Value > MostItemsDrawnAtOnce && position switch
-    {
-        ImportPosition.First or ImportPosition.LastAbove => true,
-        ImportPosition.LastInCollapsed => false,
-    };
 
     internal ImportOffer ReadAgain() => this with { Reading = SheetReading.Again };
 
