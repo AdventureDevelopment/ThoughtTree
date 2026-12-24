@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Support\Scripts\*.js" />
+    <EmbeddedResource Include="Outline\Tutorials\*.txt" LogicalName="Tutorials/%(Filename)" WithCulture="false" />
   </ItemGroup>
 
   <ItemGroup>
