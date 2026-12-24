@@ -33,6 +33,7 @@ public sealed class PhoneFocus
         await this.TapItemMenuAsync();
         await this.ChooseFocusInItemMenuAsync();
         await this.ShouldShowFocusOnAsync(title);
+        await this.note.WaitUntilTheToolbarHasItsPlaceAsync();
     }
 
     public async Task TapTheEmptyTopOfThePageAsync() =>

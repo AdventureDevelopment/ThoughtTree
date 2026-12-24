@@ -19,6 +19,8 @@ public sealed class Phone
 
     private const int WideTabletHeight = 1200;
 
+    private const int PageClockStep = 10;
+
     private static readonly TimeSpan PastTheKeyboardSettleTime = TimeSpan.FromMilliseconds(400);
 
     private static readonly string[] ClipboardPermissions = ["clipboard-read", "clipboard-write"];
@@ -202,6 +204,29 @@ public sealed class Phone
         await this.page.EvaluateAsync(OutlinePageScripts.PastTheKeyboardSettleTime, new { milliseconds = PastTheKeyboardSettleTime.TotalMilliseconds });
         await this.Core.WaitForNextFrameAsync();
         await Assertions.Expect(this.page.GetByTestId(TestIds.Screen)).Not.ToHaveAttributeAsync(PageCore.Keyboard, PageCore.HardwareKeyboard);
+    }
+
+    public async Task TapIntoTheNoteAndPressPastTheKeyboardSettleTimeAsync(string title)
+    {
+        await this.Core.WhileThePageClockStandsAsync(PastTheKeyboardSettleTime, async () =>
+        {
+            await this.page.GetByTestId(TestIds.NoteReader).TapAsync();
+            await this.LetThePageClockRunUntilAsync(this.page.GetByTestId(TestIds.NoteToolbar));
+            var box = await PageCore.BoxOfAsync(this.Core.TitleLocator(title));
+            await this.page.Mouse.MoveAsync(box.X + 1, box.Y + (box.Height / 2));
+            await this.page.Mouse.DownAsync();
+        });
+        await this.Core.WaitForNextFrameAsync();
+        await this.page.Mouse.UpAsync();
+        await this.Core.WaitForNextFrameAsync();
+    }
+
+    private async Task LetThePageClockRunUntilAsync(ILocator shown)
+    {
+        for (var elapsed = 0; elapsed < PastTheKeyboardSettleTime.TotalMilliseconds && await shown.CountAsync() == 0; elapsed += PageClockStep)
+        {
+            await this.page.Clock.RunForAsync(PageClockStep);
+        }
     }
 
     public async Task TapIntoTheNoteAndOpenTheOnScreenKeyboardAsync()
