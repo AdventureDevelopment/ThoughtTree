@@ -120,10 +120,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   (owner, 2026-12-13; card G and L9 of `docs/reviews/2026-12-12-ux-concept-trace.md`; D-181, ADR-085): once slice 2 stores data, the coordinator asks the owner
   whether the test environment gets the prompt of D-181 before testers or the owner's own tree use it; per-PR previews
   get none (decision 7).
-- **Readable export and import: the formats with ids** · `task` (owner, 2026-12-22;
+- **Readable export and import: the formats with ids** · `decision` · blocks: nothing (owner, 2026-12-22;
   ADR-078, ADR-080, D-180, D-194; `docs/zettelkasten-claim.md`): the Obsidian form (folders, or flat files with `up`) and
   JSON, "Update from these files", and a branch as a zip of files. Among the readable imports "Update from these files" is the bridge between devices (ADR-078), since an import as a copy makes a new copy each time (owner, 2026-12-22). Before a zip library is chosen, its licence is checked
-  against ADR-050; one outside the approved list goes to the owner as a card.
+  against ADR-050; one outside the approved list goes to the owner as a card. Open: updates from a file create conflicts (ADR-078), while "Conflicts" waits for "Exchange and pairing"; what does an update show until then? (coordinator, 2026-12-24)
 - **Export and import a whole tree** · `waiting: "Several trees"` (owner, 2026-12-22; D-179, D-180, D-182, ADR-019,
   ADR-078): "Export…" in More › Trees and "＋ Import a tree…", with the event `tree.exported`.
 - **Import from MLO** · `task` (owner, 2026-12-22; comparison with MLO Web's announcement of 2026-12-19): people coming from MLO bring their outline; check which export formats current MLO offers (the MLO user's guide of 2018, Windows desktop, names MLO XML, tab-delimited text, Excel XML and MindManager XML, no OPML); the route follows from that (ADR-078, ADR-080) (owner, 2026-12-22).
@@ -239,7 +239,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   D-164).
 - **This tree… settings** · `task` (owner, 2026-12-12; card C of the same review; decision 3; ADR-079; D-183 to D-185). With the switch "Headings become thoughts", "Keep as one note" changes from bold lines to real headings, for pasting and importing in the same pull request (owner, 2026-12-22; ADR-102).
 - **Feedback** · `waiting: the owner's answer to "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-051, ADR-070; D-123, D-124).
-- **The export reminder** · `decision` · blocks: nothing (owner, 2026-12-12; card C of the same review; decision 3; D-126): first the open decision "Which copies reset the export reminder" in `docs/architecture.md` section 9.
+- **The export reminder** · `waiting: "Slice 2: keep the tree on the device (local store)"` (owner, 2026-12-12; card C of the same review; decision 3; D-126): before slice 2 nothing stays on the device to count days from (coordinator, 2026-12-24). Then a `decision` first: "Which copies reset the export reminder" in `docs/architecture.md` section 9.
 - **Remove everything from this device** · `waiting: "Slice 2: keep the tree on the device (local store)"` (owner, 2026-12-12; card C of the same review; decision 3;
   D-189).
 - **Turn a nested list into thoughts** · `waiting: "Undo"` (owner, 2026-12-22: later, moved up when the owner needs it; D-153, ADR-067): on request, the lines of a list in a note become thoughts inside the current one, nesting and order kept, text under a line as its note; the rest of the note stays. A sketch first. Open: all lists of a note or a chosen one, checklists and numbered lists, no room below the depth limit.
