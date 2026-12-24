@@ -11,6 +11,8 @@ public sealed partial class Device
 
     public string? FormattedNote => this.screen.Focus is { } page ? NoteMarkup.Of(page.FormattedNote) : null;
 
+    public string? NoteReadAsText => this.screen.Focus is { } page ? NoteMarkup.TextOf(page.FormattedNote) : null;
+
     public string NoteWithSelection => WithSelectionMarks(this.Note ?? "", this.editor.Selection);
 
     public SecondRow SecondToolbarRow => this.formatting.Toolbar.SecondRow;

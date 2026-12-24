@@ -35,5 +35,8 @@ public sealed class SpecHooks
     public void AdvanceTime(double seconds) => this.run.Clock.Advance(TimeSpan.FromSeconds(seconds));
 
     [JSInvokable]
+    public void LetTimePassWithEachLook(double seconds) => this.run.Clock.AutoAdvanceAmount = TimeSpan.FromSeconds(seconds);
+
+    [JSInvokable]
     public DateTimeOffset Now() => this.run.Clock.GetUtcNow();
 }

@@ -20,7 +20,7 @@ public sealed class MovingInTheItemMenuSpecs
             .x(() => device.NextInMenu());
 
         "Then Open link is highlighted"
-            .x(() => device.ItemMenu.ShouldBe("Focus, [Open link], Export"));
+            .x(() => device.ItemMenu.ShouldBe("Focus, [Open link], Export, Import"));
     }
 
     [Scenario]
@@ -28,14 +28,14 @@ public sealed class MovingInTheItemMenuSpecs
     {
         var device = new Device();
 
-        "Given 'Ideas' with a note that holds a link, and its item menu open on Export"
-            .x(() => device.Write("Ideas").Focus("Ideas").TypeInNote("See [the talk](https://example.org/talk)").GoBack().SelectItem("Ideas").OpenItemMenu().NextInMenu().NextInMenu());
+        "Given 'Ideas' with a note that holds a link, and its item menu open on Import"
+            .x(() => device.Write("Ideas").Focus("Ideas").TypeInNote("See [the talk](https://example.org/talk)").GoBack().SelectItem("Ideas").OpenItemMenu().NextInMenu().NextInMenu().NextInMenu());
 
         "When the user moves to the next entry"
             .x(() => device.NextInMenu());
 
         "Then Focus is highlighted again"
-            .x(() => device.ItemMenu.ShouldBe("[Focus], Open link, Export"));
+            .x(() => device.ItemMenu.ShouldBe("[Focus], Open link, Export, Import"));
     }
 
     [Scenario]
@@ -49,7 +49,7 @@ public sealed class MovingInTheItemMenuSpecs
         "When the user moves to the previous entry"
             .x(() => device.PreviousInMenu());
 
-        "Then Export is highlighted"
-            .x(() => device.ItemMenu.ShouldBe("Focus, Open link, [Export]"));
+        "Then Import is highlighted"
+            .x(() => device.ItemMenu.ShouldBe("Focus, Open link, Export, [Import]"));
     }
 }

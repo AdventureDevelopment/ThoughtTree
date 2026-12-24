@@ -192,4 +192,25 @@ public sealed class ReadingTheNoteSpecs
         "Then every one reads as text, with no element, attribute, script address or loaded picture of its own"
             .x(() => device.FormattedNote.ShouldBe(AttackStrings.ReadAsText));
     }
+
+    [Scenario]
+    [InlineData("- ", "<ul>")]
+    [InlineData("1. ", "<ol>")]
+    [InlineData("> ", "<blockquote>")]
+    public void A_note_nested_thousands_of_levels_deep_reads_as_text_below_level_100(string marker, string opening)
+    {
+        var device = new Device();
+
+        "Given Focus on 'Ideas'"
+            .x(() => device.Write("Ideas").Focus("Ideas"));
+
+        "When the note repeats a list or quote marker 5,000 times before 'end'"
+            .x(() => device.TypeInNote(string.Concat(Enumerable.Repeat(marker, 5_000)) + "end"));
+
+        "Then 100 levels are read"
+            .x(() => device.FormattedNote!.Split(opening).Length.ShouldBe(101));
+
+        "And the markers below them stay as text, up to 'end'"
+            .x(() => device.NoteReadAsText.ShouldBe(string.Concat(Enumerable.Repeat(marker, 4_900)) + "end"));
+    }
 }

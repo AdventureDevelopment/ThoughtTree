@@ -53,5 +53,5 @@ public sealed class RoundTripProperties
         });
     }
 
-    private static IReadOnlyList<ReadableItem> ItemsOf(ReadDocument document) => document.ShouldBeOfType<ReadDocument.Own>().Items;
+    private static IReadOnlyList<ReadableItem> ItemsOf(ReadDocument document) => document.ShouldBeOfType<ReadDocument.Outline>().Items;
 }

@@ -124,12 +124,11 @@ public sealed class ExportingScreenSpecs(BrowserFixture browser)
             })
             .Teardown(async () => await phone.CloseAsync());
 
-        "When the user opens the item menu with Shift+F10 and chooses its last entry"
+        "When the user opens the item menu with Shift+F10 and chooses Export, the entry above the last"
             .x(async () =>
             {
                 await phone.PressAsync("Shift+F10");
-                await phone.PressAsync("ArrowUp");
-                await phone.PressAsync("Enter");
+                await PressEachAsync(phone, "ArrowUp", "ArrowUp", "Enter");
             });
 
         "Then the sheet has the keyboard"

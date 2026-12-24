@@ -4,5 +4,5 @@ public enum HistoryEntry
 {
     Page,
     Sheet,
-    ExportSheet,
+    FileSheet,
 }

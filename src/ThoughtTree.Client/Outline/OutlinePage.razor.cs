@@ -5,9 +5,11 @@ using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Export;
 using ThoughtTree.Client.Focus;
+using ThoughtTree.Client.Import;
 
 namespace ThoughtTree.Client.Outline;
 
@@ -30,6 +32,12 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     [Inject]
     private BranchFiles Files { get; set; } = default!;
+
+    [Inject]
+    private IStringLocalizer<ImportTexts> ImportTexts { get; set; } = default!;
+
+    [Inject]
+    private FileImport FileImport { get; set; } = default!;
 
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
@@ -68,17 +76,19 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     private bool ShowsMessage => this.Screen.Message is not null;
 
-    private string MessageText => this.Screen.Message?.TextOf(this.CapturedText, this.MovedText, this.ExportedText, () => this.ExportTexts[Export.ExportTexts.NotSaved]) ?? "";
+    private string MessageText => this.Screen.Message?.TextOf(this.CapturedText, this.MovedText, this.ExportedText, () => this.ExportTexts[Export.ExportTexts.NotSaved], this.ImportedText) ?? "";
 
     public async ValueTask DisposeAsync()
     {
         this.Navigation.LocationChanged -= this.OnLocationChanged;
+        this.Screen.ChangedByItself -= this.DrawAgain;
         await this.Visibility.UnwatchAsync();
     }
 
     protected override void OnInitialized()
     {
         this.Navigation.LocationChanged += this.OnLocationChanged;
+        this.Screen.ChangedByItself += this.DrawAgain;
         this.Screen.Arrive(FocusAddress.In(this.Navigation.Uri), HistoryEntry.Page);
     }
 
@@ -107,6 +117,18 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     private string ExportedText(ExportMessage message) =>
         this.ExportTexts[Export.ExportTexts.ExportedKeyOf(message.Exported), message.Exported.Value, message.File.Text];
+
+    private string ImportedText(ImportMessage message)
+    {
+        var words = this.ImportTexts[message.Imported.OneOrMany(Import.ImportTexts.ImportedOne, Import.ImportTexts.ImportedMany), message.Imported.Value, message.Into.Text];
+        return message.Report switch
+        {
+            ReportKept.NoReport => words,
+            ReportKept.InTheBranch => this.ImportTexts[Import.ImportTexts.WithReport, words.Value],
+        };
+    }
+
+    private void DrawAgain() => _ = this.InvokeAsync(this.StateHasChanged);
 
     private void OnDragReport(DragReportEventArgs reported) => reported.ApplyTo(this.Screen);
 
@@ -140,7 +162,7 @@ public sealed partial class OutlinePage : IAsyncDisposable
     private Task KeepTheSheetEntryInStepAsync() => SheetHistory.Step(this.Screen.ShownEntry, this.History.CurrentEntry) switch
     {
         HistoryStep.AddSheetEntry => this.History.AddSheetEntryAsync(),
-        HistoryStep.AddExportSheetEntry => this.History.AddExportSheetEntryAsync(),
+        HistoryStep.AddFileSheetEntry => this.History.AddFileSheetEntryAsync(),
         HistoryStep.StepBack => this.History.GoBackAsync(),
         HistoryStep.Stay => Task.CompletedTask,
     };

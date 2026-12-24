@@ -4,3 +4,5 @@
 # a field is approved only for bookkeeping of the browser after rendering. Format: repository-relative path, " :: ",
 # then the field name. Changes need the owner's review (CODEOWNERS).
 
+src/ThoughtTree.Client/Outline/OutlineLine.razor.cs :: drawn
+src/ThoughtTree.Client/Import/ImportProgressBand.razor.cs :: watched

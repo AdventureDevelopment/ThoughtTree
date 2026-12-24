@@ -15,7 +15,7 @@ public sealed partial class Device
         ? string.Join(", ", this.screen.ItemMenu.Entries.Select(entry => entry == this.screen.ItemMenu.Highlighted ? $"[{NameOf(entry)}]" : NameOf(entry)))
         : "closed";
 
-    public string? LinkToOpen => this.screen.ItemMenu.Entries.Select(entry => entry.Match<string?>(() => null, link => link.Href(key => key.Value), () => null)).OfType<string>().FirstOrDefault();
+    public string? LinkToOpen => this.screen.ItemMenu.Entries.Select(entry => entry.Match<string?>(() => null, link => link.Href(key => key.Value), () => null, () => null)).OfType<string>().FirstOrDefault();
 
     public string? FocusTitle => this.screen.Focus?.Title.Text;
 
@@ -112,5 +112,5 @@ public sealed partial class Device
 
     private void ReportTyped(string note) => this.Report(new NoteReport.Typed(new NoteText(note), CursorAtEnd(note)));
 
-    private static string NameOf(ItemMenuEntry entry) => entry.Match(() => "Focus", _ => "Open link", () => "Export");
+    private static string NameOf(ItemMenuEntry entry) => entry.Match(() => "Focus", _ => "Open link", () => "Export", () => "Import");
 }

@@ -13,6 +13,7 @@ public sealed partial class OutlineLine
     private const string NoteClasses = "node-note formatted-note";
 
     private ElementReference lineElement;
+    private OutlineNode? drawn;
 
     [Parameter]
     [EditorRequired]
@@ -67,7 +68,7 @@ public sealed partial class OutlineLine
         ShownNotes.Full => NoteClasses,
     };
 
-    private int TabIndex => this.Node.Key == this.Screen.TabStop ? 0 : -1;
+    private int TabIndex => this.Node.Keyboard is NodeKeyboard.Elsewhere ? -1 : 0;
 
     private string? AriaExpanded => this.Node.Mark switch
     {
@@ -76,41 +77,31 @@ public sealed partial class OutlineLine
         Mark.Collapsed => Aria.False,
     };
 
-    private bool IsSelected => this.Node.State is NodeState.Selected;
-
     private NodeLook Look => NodeLook.Of(this.Node.State);
 
     private bool ShowsMenuButton => this.Look.ShowsMenuButton;
 
-    private bool ShowsItemMenu => this.IsSelected && this.Screen.ItemMenu.IsOpen();
+    private bool ShowsItemMenu => this.Node.Menu.IsOpen();
 
-    private ItemMenu ItemMenuOfLine => this.ShowsItemMenu ? this.Screen.ItemMenu : ItemMenu.Closed;
+    private ItemMenu ItemMenuOfLine => this.Node.Menu;
 
     private string AriaSelected => this.Look.AriaSelected;
 
     private string NodeClass => this.Look.Class;
 
-    private KeyboardHold TitleHold => this.Screen.KeyboardNode == this.Node.Key && this.Screen.KeyboardTarget is KeyboardTarget.Title ? KeyboardHold.Held : KeyboardHold.Free;
+    private KeyboardHold TitleHold => this.Node.Keyboard is NodeKeyboard.Title ? KeyboardHold.Held : KeyboardHold.Free;
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override bool ShouldRender() => !ReferenceEquals(this.drawn, this.Node);
+
+    protected override Task OnAfterRenderAsync(bool firstRender)
     {
-        if (this.Screen.KeyboardNode == this.Node.Key)
+        this.drawn = this.Node;
+        return this.Node.Keyboard switch
         {
-            await this.KeepKeyboardOnAsync(this.Screen.KeyboardTarget);
-        }
-        else
-        {
-            this.Keyboard.Release();
-        }
+            NodeKeyboard.Line => this.Keyboard.KeepOnAsync(this.lineElement),
+            NodeKeyboard.Title or NodeKeyboard.TabStop or NodeKeyboard.Elsewhere => this.ReleaseKeyboard(),
+        };
     }
-
-    private Task KeepKeyboardOnAsync(KeyboardTarget target) => target switch
-    {
-        KeyboardTarget.Line => this.Keyboard.KeepOnAsync(this.lineElement),
-        KeyboardTarget.Title => this.ReleaseKeyboard(),
-        KeyboardTarget.ItemMenu => this.ReleaseKeyboard(),
-        KeyboardTarget.Sheet => this.ReleaseKeyboard(),
-    };
 
     private Task ReleaseKeyboard()
     {

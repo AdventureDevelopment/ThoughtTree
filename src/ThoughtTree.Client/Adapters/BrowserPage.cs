@@ -30,7 +30,7 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
 
     private const string SheetEntryState = "capture-sheet";
 
-    private const string ExportSheetEntryState = "export-sheet";
+    private const string FileSheetEntryState = "file-sheet";
 
     private readonly NavigationManager navigation;
     private readonly JavaScriptModule module;
@@ -57,14 +57,14 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
 
     public Task AddSheetEntryAsync() => this.AddEntryAsync(SheetEntryState);
 
-    public Task AddExportSheetEntryAsync() => this.AddEntryAsync(ExportSheetEntryState);
+    public Task AddFileSheetEntryAsync() => this.AddEntryAsync(FileSheetEntryState);
 
     public async Task LeaveReloadedSheetEntryAsync()
     {
         switch (EntryOf(await this.module.ResultOfAsync<string?>(BlazorEntryState, null)))
         {
             case HistoryEntry.Sheet:
-            case HistoryEntry.ExportSheet:
+            case HistoryEntry.FileSheet:
                 await this.GoBackAsync();
                 break;
             case HistoryEntry.Page:
@@ -95,7 +95,7 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
     private static HistoryEntry EntryOf(string? state) => state switch
     {
         SheetEntryState => HistoryEntry.Sheet,
-        ExportSheetEntryState => HistoryEntry.ExportSheet,
+        FileSheetEntryState => HistoryEntry.FileSheet,
         _ => HistoryEntry.Page,
     };
 

@@ -43,7 +43,7 @@
         </FocusKeepingNode>
         @if (this.ShowsItemMenu)
         {
-            <ItemMenuPopover Menu="this.Screen.ItemMenu" OnAction="this.OnAction" OnFocusSelected="this.OnFocusSelected" />
+            <ItemMenuPopover Menu="this.Node.Menu" OnAction="this.OnAction" OnFocusSelected="this.OnFocusSelected" />
         }
     }
     @if (this.ShowsChildren)

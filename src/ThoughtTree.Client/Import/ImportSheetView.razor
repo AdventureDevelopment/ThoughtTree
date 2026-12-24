@@ -1,0 +1,69 @@
+<SheetFrame Title="@this.Texts[ImportTexts.Title, this.Sheet.Target.Text]" TestId="@TestIds.ImportSheet" OnClose="this.OnClose">
+    <p class="file-name" dir="auto">@this.Sheet.File.Text</p>
+    <p class="sheet-text" dir="auto">@this.Words.Summary</p>
+    @if (this.ShowsPreview)
+    {
+        <p class="sheet-notice" dir="auto"><strong>@this.Words.PreviewTitle</strong><br />@this.Words.Preview</p>
+    }
+    @if (this.AsksAboutHeadings)
+    {
+        <fieldset class="sheet-options">
+            <legend>@this.Texts[ImportTexts.Headings]</legend>
+            @foreach (var choice in Enum.GetValues<HeadingChoice>())
+            {
+                <label class="sheet-option" @key="choice">
+                    <input type="radio" name="headings" checked="@this.IsChosen(choice)" @onchange="() => this.Choose(choice)" />
+                    <span>
+                        @this.Texts[NameKeyOf(choice)]
+                        <small>@this.Words.DetailOf(choice)</small>
+                    </span>
+                </label>
+            }
+        </fieldset>
+    }
+    @foreach (var notice in this.Words.Notices)
+    {
+        <div class="sheet-notice" @key="notice.Title">
+            <p dir="auto"><strong>@notice.Title</strong> @notice.Text</p>
+            @foreach (var line in notice.Lines)
+            {
+                <p dir="auto">@line</p>
+            }
+        </div>
+    }
+    @foreach (var line in this.Words.Lines)
+    {
+        <p class="sheet-line" dir="auto" @key="line">@line</p>
+    }
+    @if (this.OffersOtherEncodings)
+    {
+        <p class="sheet-line">
+            <button type="button" class="sheet-link" aria-expanded="false" @onclick="this.UnfoldEncodings">@this.Texts[ImportTexts.OtherEncoding]</button>
+        </p>
+    }
+    @if (this.ListsEncodings)
+    {
+        <fieldset class="sheet-options">
+            <legend>@this.Texts[ImportTexts.OtherEncoding]</legend>
+            @foreach (var choice in this.EncodingChoices)
+            {
+                <label class="sheet-option" @key="choice.Encoding">
+                    <input type="radio" name="encoding" checked="@this.IsChosen(choice.Encoding)" @onchange="() => this.OnReadAgain.InvokeAsync(choice.Encoding)" />
+                    <span>
+                        @this.Texts[ImportTexts.NameKeyOf(choice.Encoding)]
+                        <small dir="auto">@choice.Words.Text</small>
+                    </span>
+                </label>
+            }
+        </fieldset>
+    }
+    @if (this.IsRefused)
+    {
+        <button type="button" class="sheet-button default-answer" @onclick="this.OnChooseAnother">@this.Texts[ImportTexts.ChooseAnother]</button>
+    }
+    else
+    {
+        <button type="button" class="sheet-button default-answer" aria-disabled="@this.AriaDisabled" @onclick="this.OnImport">@this.Words.ImportButton</button>
+        <button type="button" class="sheet-button" @onclick="this.OnChooseAnother">@this.Texts[ImportTexts.ChooseAnother]</button>
+    }
+</SheetFrame>

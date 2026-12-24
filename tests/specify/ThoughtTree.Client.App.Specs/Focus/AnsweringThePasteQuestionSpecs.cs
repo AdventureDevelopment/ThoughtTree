@@ -7,6 +7,7 @@ namespace ThoughtTree.Client.App.Specs.Focus;
 [Trait("Intent", "Specify")]
 [Trait("ADR", "ADR-041")]
 [Trait("ADR", "ADR-072")]
+[Trait("ADR", "ADR-102")]
 public sealed class AnsweringThePasteQuestionSpecs
 {
     [Scenario]
@@ -81,5 +82,34 @@ public sealed class AnsweringThePasteQuestionSpecs
 
         "Then the note holds the heading as the bold line 'Plans'"
             .x(() => device.Note.ShouldBe("**Plans**\nNext steps"));
+    }
+
+    [Scenario]
+    public void D_155_A_number_sign_inside_a_pasted_code_block_is_no_heading()
+    {
+        var turned = new Device();
+        var kept = new Device();
+
+        "Given Focus on 'Ideas' on two devices, with a heading and a code block with a comment pasted into the note"
+            .x(() =>
+            {
+                foreach (var device in new[] { turned, kept })
+                {
+                    device.Write("Ideas").Focus("Ideas").PasteInNote("# Setup\n```\n# install\n```");
+                }
+            });
+
+        "When one turns headings into thoughts and the other keeps one note"
+            .x(() =>
+            {
+                turned.TurnHeadingsIntoThoughts();
+                kept.KeepAsOneNote();
+            });
+
+        "Then only the heading becomes an item"
+            .x(() => turned.Branch.ShouldBe("- Setup"));
+
+        "And only the heading becomes a bold line"
+            .x(() => kept.Note.ShouldBe("**Setup**\n```\n# install\n```"));
     }
 }

@@ -15,4 +15,11 @@ public sealed partial class Device
     private static OutlineNode NodeTitled(IReadOnlyList<OutlineNode> nodes, string title) => AllNodes(nodes).Single(node => node.Title.Text == title);
 
     private OutlineNode ShownNodeTitled(string title) => NodeTitled(this.screen.Focus?.Branch ?? this.screen.Nodes, title);
+
+    public IReadOnlyList<string> LinesChangedBy(Action action)
+    {
+        var before = AllNodes(this.screen.Nodes).ToHashSet(ReferenceEqualityComparer.Instance);
+        action();
+        return AllNodes(this.screen.Nodes).Where(node => !before.Contains(node)).Select(node => node.Title.Text).ToList();
+    }
 }

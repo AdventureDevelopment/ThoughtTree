@@ -17,31 +17,19 @@ internal sealed partial class MarkdownItemReader
     private int depth = -1;
     private int deepestList = NoList;
     private string title = "";
+    private string lead = "";
 
-    private MarkdownItemReader()
-    {
-    }
+    public int Count => this.items.Count;
 
     private string TextIndent => this.depth < MarkdownDocument.HeadingLevels ? "" : MarkdownDocument.IndentOf(this.depth + 1);
 
-    public static IReadOnlyList<ReadableItem> Read(IEnumerable<string> lines)
+    public (IReadOnlyList<ReadableItem> Items, string Lead) Finished()
     {
-        var reader = new MarkdownItemReader();
-        foreach (var line in lines)
-        {
-            reader.ReadLine(line);
-        }
-
-        reader.EndItem();
-        return reader.items;
+        this.EndItem();
+        return (this.items, this.lead);
     }
 
-    [GeneratedRegex($"^(?<{Marks}>#{{1,6}})(?: (?<{Title}>.*))?$")]
-    private static partial Regex HeadingLine();
-
-    private static string TitleOfListItem(string item) => item == MarkdownDocument.ListItemMark ? "" : item[(MarkdownDocument.ListItemMark.Length + 1)..];
-
-    private void ReadLine(string line)
+    public void ReadLine(string line)
     {
         if (this.fence.IsOpen())
         {
@@ -64,6 +52,11 @@ internal sealed partial class MarkdownItemReader
             this.ReadText(line);
         }
     }
+
+    [GeneratedRegex($"^(?<{Marks}>#{{1,6}})(?: (?<{Title}>.*))?$")]
+    private static partial Regex HeadingLine();
+
+    private static string TitleOfListItem(string item) => item == MarkdownDocument.ListItemMark ? "" : item[(MarkdownDocument.ListItemMark.Length + 1)..];
 
     private bool WaitsForAListItem() => this.deepestList > Math.Max(NoList, this.depth);
 
@@ -103,10 +96,14 @@ internal sealed partial class MarkdownItemReader
 
     private void EndItem()
     {
-        var note = string.Join(MarkdownDocument.LineBreak, this.textBelowTitle.Skip(1).SkipLast(1));
         if (this.depth >= 0)
         {
+            var note = string.Join(MarkdownDocument.LineBreak, this.textBelowTitle.Skip(1).SkipLast(1));
             this.items.Add(new ReadableItem(this.depth, this.title, note));
+        }
+        else
+        {
+            this.lead = string.Join(MarkdownDocument.LineBreak, this.textBelowTitle).Trim(MarkdownDocument.LineBreak);
         }
 
         this.textBelowTitle.Clear();

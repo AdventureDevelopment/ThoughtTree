@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Import into ‘{0}’</value></data>
+  <data name="ImportOne" xml:space="preserve"><value>Import {0:N0} thought</value></data>
+  <data name="ImportMany" xml:space="preserve"><value>Import {0:N0} thoughts</value></data>
+  <data name="ChooseAnother" xml:space="preserve"><value>Choose another file…</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="CountOneWithNote" xml:space="preserve"><value>{0:N0} thought with a note.</value></data>
+  <data name="CountOneWithoutNote" xml:space="preserve"><value>{0:N0} thought without a note.</value></data>
+  <data name="CountMany" xml:space="preserve"><value>{0:N0} thoughts, {1:N0} of them with a note.</value></data>
+  <data name="CountManyWithoutNote" xml:space="preserve"><value>{0:N0} thoughts, none with a note.</value></data>
+  <data name="CountHeadingOne" xml:space="preserve"><value>This file has {0:N0} heading.</value></data>
+  <data name="CountHeadingMany" xml:space="preserve"><value>This file has {0:N0} headings.</value></data>
+  <data name="PlaceOneFirst" xml:space="preserve"><value>It comes in as a copy, first inside ‘{0}’.</value></data>
+  <data name="PlaceManyFirst" xml:space="preserve"><value>They come in as copies, first inside ‘{0}’.</value></data>
+  <data name="PlaceAllFirst" xml:space="preserve"><value>What it holds comes in as a copy, first inside ‘{0}’.</value></data>
+  <data name="PlaceOneCollapsed" xml:space="preserve"><value>It comes in as a copy, at the end of ‘{0}’, which stays collapsed.</value></data>
+  <data name="PlaceManyCollapsed" xml:space="preserve"><value>They come in as copies, at the end of ‘{0}’, which stays collapsed.</value></data>
+  <data name="PlaceAllCollapsed" xml:space="preserve"><value>What it holds comes in as a copy, at the end of ‘{0}’, which stays collapsed.</value></data>
+  <data name="PlaceOneAbove" xml:space="preserve"><value>It comes in as a copy, at the end of ‘{0}’.</value></data>
+  <data name="PlaceManyAbove" xml:space="preserve"><value>They come in as copies, at the end of ‘{0}’.</value></data>
+  <data name="PlaceAllAbove" xml:space="preserve"><value>What it holds comes in as a copy, at the end of ‘{0}’.</value></data>
+  <data name="TargetTooDeepForOne" xml:space="preserve"><value>‘{0}’ is on the last level the outline shows and can take nothing in, so it goes into ‘{1}’ above it.</value></data>
+  <data name="TargetTooDeepForMany" xml:space="preserve"><value>‘{0}’ is on the last level the outline shows and can take nothing in, so they go into ‘{1}’ above it.</value></data>
+  <data name="AndMoreInside" xml:space="preserve"><value>and {0:N0} more</value></data>
+  <data name="Headings" xml:space="preserve"><value>Headings</value></data>
+  <data name="TurnIntoThoughts" xml:space="preserve"><value>Turn headings into thoughts</value></data>
+  <data name="KeepAsOneNote" xml:space="preserve"><value>Keep as one note</value></data>
+  <data name="TurnedOne" xml:space="preserve"><value>{0:N0} thought, the text under the heading as its note</value></data>
+  <data name="TurnedMany" xml:space="preserve"><value>{0:N0} thoughts, the text under each as its note</value></data>
+  <data name="TurnedInside" xml:space="preserve"><value>{0:N0} thoughts: one named ‘{1}’, the headings inside it, the text under each as its note</value></data>
+  <data name="KeptOne" xml:space="preserve"><value>{0:N0} thought named ‘{1}’, the headings as bold lines</value></data>
+  <data name="KeptMany" xml:space="preserve"><value>{0:N0} thoughts, the first named ‘{1}’, the headings as bold lines</value></data>
+  <data name="LeftOutTitle" xml:space="preserve"><value>Left out:</value></data>
+  <data name="LeftOutText" xml:space="preserve"><value>details ThoughtTree has no place for: {0}. The list is kept in a thought “Import report” at the end of the imported branch.</value></data>
+  <data name="KindOne" xml:space="preserve"><value>{0} ({1:N0} thought)</value></data>
+  <data name="KindMany" xml:space="preserve"><value>{0} ({1:N0} thoughts)</value></data>
+  <data name="DividedOne" xml:space="preserve"><value>One text is too long for one thought.</value></data>
+  <data name="DividedMany" xml:space="preserve"><value>{0:N0} texts are too long for one thought.</value></data>
+  <data name="DividedText" xml:space="preserve"><value>They are divided; nothing is lost.</value></data>
+  <data name="DividedTextOne" xml:space="preserve"><value>It is divided; nothing is lost.</value></data>
+  <data name="DividedNote" xml:space="preserve"><value>‘{0}’: the note is longer than 50,000 characters, {1:N0} thoughts</value></data>
+  <data name="DividedTitle" xml:space="preserve"><value>‘{0}’: the title is longer than 1,000 characters, {1:N0} thoughts</value></data>
+  <data name="AndMoreLines" xml:space="preserve"><value>and {0:N0} more</value></data>
+  <data name="ReportKeepsList" xml:space="preserve"><value>A thought “Import report” keeps this list.</value></data>
+  <data name="ReportKeepsThis" xml:space="preserve"><value>A thought “Import report” keeps this.</value></data>
+  <data name="ListedOne" xml:space="preserve"><value>{0:N0} thought is nested too deep for the outline,</value></data>
+  <data name="ListedMany" xml:space="preserve"><value>{0:N0} thoughts are nested too deep for the outline,</value></data>
+  <data name="ListedTextOne" xml:space="preserve"><value>which shows 100 levels. It comes in as a list in the note of ‘{0}’ and is no longer a thought. Its text stays.</value></data>
+  <data name="ListedTextMany" xml:space="preserve"><value>which shows 100 levels. They come in as a nested list in the note of ‘{0}’ and are no longer thoughts. Their text, order and nesting stay.</value></data>
+  <data name="ListedTextInNotes" xml:space="preserve"><value>which shows 100 levels. They come in as nested lists in the notes of {0:N0} thoughts and are no longer thoughts. Their text, order and nesting stay.</value></data>
+  <data name="DamagedTitle" xml:space="preserve"><value>This file is damaged.</value></data>
+  <data name="DamagedOne" xml:space="preserve"><value>{0:N0} thought can be read. The rest is missing, and ThoughtTree cannot tell how much that is.</value></data>
+  <data name="DamagedMany" xml:space="preserve"><value>{0:N0} thoughts can be read. The rest is missing, and ThoughtTree cannot tell how much that is.</value></data>
+  <data name="LargeFile" xml:space="preserve"><value>This is a large file. You can go on working while it comes in.</value></data>
+  <data name="ConvertedFrom" xml:space="preserve"><value>Converted from the character encoding {0}, which the file names.</value></data>
+  <data name="GuessedTitle" xml:space="preserve"><value>This file does not say how its letters are stored.</value></data>
+  <data name="GuessedText" xml:space="preserve"><value>Read as {0}, it has these words:</value></data>
+  <data name="OtherEncoding" xml:space="preserve"><value>Letters look wrong? Choose another</value></data>
+  <data name="WesternEuropean" xml:space="preserve"><value>Western European</value></data>
+  <data name="CentralEuropean" xml:space="preserve"><value>Central European</value></data>
+  <data name="Cyrillic" xml:space="preserve"><value>Cyrillic</value></data>
+  <data name="Greek" xml:space="preserve"><value>Greek</value></data>
+  <data name="Turkish" xml:space="preserve"><value>Turkish</value></data>
+  <data name="Baltic" xml:space="preserve"><value>Baltic</value></data>
+  <data name="Hebrew" xml:space="preserve"><value>Hebrew</value></data>
+  <data name="Arabic" xml:space="preserve"><value>Arabic</value></data>
+  <data name="Japanese" xml:space="preserve"><value>Japanese</value></data>
+  <data name="ChineseSimplified" xml:space="preserve"><value>Chinese, simplified</value></data>
+  <data name="ChineseTraditional" xml:space="preserve"><value>Chinese, traditional</value></data>
+  <data name="Korean" xml:space="preserve"><value>Korean</value></data>
+  <data name="NothingAdded" xml:space="preserve"><value>Nothing was added. Your thoughts are as they were.</value></data>
+  <data name="NeitherFormat" xml:space="preserve"><value>This is neither a Markdown nor an OPML file.</value></data>
+  <data name="Empty" xml:space="preserve"><value>This file has no thoughts in it.</value></data>
+  <data name="NothingReadable" xml:space="preserve"><value>This OPML file is damaged: no thought in it can be read.</value></data>
+  <data name="NewerVersion" xml:space="preserve"><value>This file comes from a newer version of ThoughtTree. Update ThoughtTree on this device, then import the file again.</value></data>
+  <data name="TooLarge" xml:space="preserve"><value>This file is {0:N0} MB. ThoughtTree takes in up to {1:N0} MB at once, because a larger file could end the app on this device, and thoughts not saved to a file would be lost.</value></data>
+  <data name="TooManyThoughts" xml:space="preserve"><value>This file has more than {0:N0} thoughts. ThoughtTree takes in up to {0:N0} at once, because a larger file could end the app on this device, and thoughts not saved to a file would be lost.</value></data>
+  <data name="NotHandedOver" xml:space="preserve"><value>This device could not hand over the file. If it is stored in the cloud, go online or download it first, then choose it again.</value></data>
+  <data name="ReadingFile" xml:space="preserve"><value>Reading {0}…</value></data>
+  <data name="Adding" xml:space="preserve"><value>Importing… {0:N0} of {1:N0} thoughts</value></data>
+  <data name="ImportedOne" xml:space="preserve"><value>Imported {0:N0} thought into ‘{1}’</value></data>
+  <data name="ImportedMany" xml:space="preserve"><value>Imported {0:N0} thoughts into ‘{1}’</value></data>
+  <data name="WithReport" xml:space="preserve"><value>{0}, with an import report</value></data>
+</root>

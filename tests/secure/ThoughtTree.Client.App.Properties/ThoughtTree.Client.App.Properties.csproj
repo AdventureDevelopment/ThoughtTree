@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="CsCheck" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\ThoughtTree.Domain.Properties\Support\Deterministic.cs" Link="Support\Deterministic.cs" />
+    <Compile Include="..\ThoughtTree.Contracts.Properties\Export\BranchGen.cs" Link="Support\BranchGen.cs" />
+    <Compile Include="..\..\specify\ThoughtTree.Client.App.Specs\Support\*.cs" LinkBase="Support" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\ThoughtTree.Client.App\ThoughtTree.Client.App.csproj" />
+    <ProjectReference Include="..\..\support\ThoughtTree.Testing\ThoughtTree.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

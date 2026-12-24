@@ -6,7 +6,19 @@ namespace ThoughtTree.Contracts.Export;
 
 public static class OpmlDocument
 {
-    private const string Root = "opml";
+    internal const string Root = "opml";
+
+    internal const string Namespace = "urn:thoughttree:opml";
+
+    internal const string DocumentName = "document";
+
+    internal const string Body = "body";
+
+    internal const string Outline = "outline";
+
+    internal const string Text = "text";
+
+    internal const string Note = "_note";
 
     private const string OpmlVersion = "2.0";
 
@@ -14,21 +26,9 @@ public static class OpmlDocument
 
     private const string Prefix = "thoughttree";
 
-    private const string Namespace = "urn:thoughttree:opml";
-
-    private const string DocumentName = "document";
-
     private const string Head = "head";
 
     private const string HeadTitle = "title";
-
-    private const string Body = "body";
-
-    private const string Outline = "outline";
-
-    private const string Text = "text";
-
-    private const string Note = "_note";
 
     private const char Replacement = '\uFFFD';
 
@@ -50,24 +50,9 @@ public static class OpmlDocument
         return text.ToString();
     }
 
-    public static ReadDocument Read(string text)
-    {
-        using var input = new StringReader(text);
-        using var xml = XmlReader.Create(input, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null });
-        if (!StartsWithOpml(xml))
-        {
-            return new ReadDocument.NotOwn();
-        }
+    public static ReadDocument Read(string text) => ReadableDocument.Result(Reading(text));
 
-        try
-        {
-            return DocumentVersion.Read(xml.GetAttribute(DocumentName, Namespace), () => new ReadDocument.Own(ItemsIn(xml)));
-        }
-        catch (XmlException damage)
-        {
-            return new ReadDocument.Damaged(damage.LineNumber);
-        }
-    }
+    internal static IEnumerable<ReadDocument?> Reading(string text) => OpmlReader.Reading(text);
 
     private static void WriteOutline(XmlWriter xml, IReadOnlyList<ReadableItem> items)
     {
@@ -88,33 +73,6 @@ public static class OpmlDocument
 
             open++;
         }
-    }
-
-    private static bool StartsWithOpml(XmlReader xml)
-    {
-        try
-        {
-            return xml.MoveToContent() == XmlNodeType.Element && xml.Name == Root;
-        }
-        catch (XmlException)
-        {
-            return false;
-        }
-    }
-
-    private static List<ReadableItem> ItemsIn(XmlReader xml)
-    {
-        const int topLevel = 2;
-        var items = new List<ReadableItem>();
-        while (xml.Read())
-        {
-            if (xml.NodeType == XmlNodeType.Element && xml.Name == Outline)
-            {
-                items.Add(new ReadableItem(xml.Depth - topLevel, xml.GetAttribute(Text) ?? "", xml.GetAttribute(Note) ?? ""));
-            }
-        }
-
-        return items;
     }
 
     private static string Allowed(string text)

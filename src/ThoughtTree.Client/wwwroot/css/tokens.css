@@ -49,6 +49,7 @@
     --focus-width: 2px;
     --caret-width: 2px;
     --motion-short: 150ms;
+    --motion-bar: 1500ms;
     --reading-width: 40rem;
     --column-width: calc(var(--reading-width) + var(--title-start) + var(--space));
     --text-size-focus-title: 1.25rem;

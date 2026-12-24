@@ -1,4 +1,3 @@
-using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Contracts.Formatting;
 
@@ -6,32 +5,13 @@ namespace ThoughtTree.Client.App.Focus;
 
 internal sealed record PastedHeadings(NoteText Lead, IReadOnlyList<NewItem> Items)
 {
-    public static PastedHeadings Of(string pasted)
-    {
-        var lead = new List<string>();
-        var sections = new List<Section>();
-        foreach (var line in NoteLines.Of(pasted))
-        {
-            if (MarkdownLines.TitledHeading(line) is { } heading)
-            {
-                sections.Add(new Section(heading.Level, new TitleText(heading.Title)));
-            }
-            else if (sections is [.., var current])
-            {
-                current.Lines.Add(line);
-            }
-            else
-            {
-                lead.Add(line);
-            }
-        }
+    public static PastedHeadings Of(string pasted) => From(HeadingSections.Of(NoteLines.Of(pasted)));
 
-        return new(new NoteText(NoteLines.Joined(lead)), ItemsOf(sections));
-    }
+    public static NoteText AsBoldLines(string text) => new(string.Join(NoteLines.Break, HeadingLines.AllAsBold(NoteLines.Of(text))));
 
-    public static NoteText AsBoldLines(string text) => new(string.Join(NoteLines.Break, NoteLines.Of(text).Select(HeadingLines.AsBold)));
+    public static PastedHeadings From(HeadingSections headings) => new(new NoteText(headings.Lead), ItemsOf(headings.Sections));
 
-    private static List<NewItem> ItemsOf(List<Section> sections)
+    private static List<NewItem> ItemsOf(IReadOnlyList<HeadingSection> sections)
     {
         var openLevels = new Stack<int>();
         var items = new List<NewItem>();
@@ -42,15 +22,10 @@ internal sealed record PastedHeadings(NoteText Lead, IReadOnlyList<NewItem> Item
                 openLevels.Pop();
             }
 
-            items.Add(new NewItem(openLevels.Count, section.Title, new NoteText(NoteLines.Joined(section.Lines))));
+            items.Add(new NewItem(openLevels.Count, new TitleText(section.Title), new NoteText(section.Text)));
             openLevels.Push(section.Level);
         }
 
         return items;
-    }
-
-    private sealed record Section(int Level, TitleText Title)
-    {
-        public List<string> Lines { get; } = [];
     }
 }

@@ -84,6 +84,10 @@ public static class TestIds
 
     public const string ExportSheet = "export-sheet";
 
+    public const string ImportSheet = "import-sheet";
+
+    public const string ImportBand = "import-band";
+
     public const string Message = "message";
 
     public static string NoteTool(FormattingCommand command) => "note-tool-" + command.ToString().ToLowerInvariant();

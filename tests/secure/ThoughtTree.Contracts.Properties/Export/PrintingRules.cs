@@ -1,4 +1,5 @@
 using ThoughtTree.Contracts.Export;
+using ThoughtTree.Contracts.Formatting;
 
 namespace ThoughtTree.Contracts.Properties.Export;
 
@@ -11,8 +12,30 @@ public sealed class PrintingRules
     {
         var item = new ReadableItem(0, "secret-title", "secret-note");
 
-        string[] printed = [item.ToString(), new ReadDocument.Own([item]).ToString()];
+        string[] printed = [item.ToString(), .. Documents(item).Select(document => document.ToString())];
 
         printed.ShouldAllBe(text => !text.Contains("secret"));
+    }
+
+    [Fact]
+    public void Sections_and_details_print_without_their_words()
+    {
+        var section = new HeadingSection(1, "secret-title", "secret-text");
+
+        string[] printed = [section.ToString(), new HeadingSections("secret-lead", [section]).ToString(), new LeftOutDetail("secret-kind", 1).ToString()];
+
+        printed.ShouldAllBe(text => !text.Contains("secret"));
+    }
+
+    private static ReadDocument[] Documents(ReadableItem item)
+    {
+        LeftOutDetail[] leftOut = [new("secret-kind", 1)];
+        return
+        [
+            new ReadDocument.Outline([item], "secret-lead", leftOut),
+            new ReadDocument.Text("secret-text", new HeadingSections("secret-lead", []), leftOut),
+            new ReadDocument.Damaged([item], leftOut),
+            new ReadDocument.OtherEncoding("secret-encoding"),
+        ];
     }
 }

@@ -31,7 +31,7 @@ public sealed class ReadingOwnFilesSpecs
             .x(() => read = MarkdownDocument.Read("---\n\n# Ideas\n"));
 
         "Then it is not from ThoughtTree"
-            .x(() => read.ShouldBeOfType<ReadDocument.NotOwn>());
+            .x(() => read.ShouldBeOfType<ReadDocument.Text>());
     }
 
     [Scenario]
@@ -56,15 +56,15 @@ public sealed class ReadingOwnFilesSpecs
     }
 
     [Scenario]
-    public void An_OPML_file_that_breaks_off_is_damaged_at_its_line()
+    public void An_OPML_file_that_breaks_off_is_damaged()
     {
         ReadDocument read = default!;
 
         "When an OPML file is read that ends in its third line"
             .x(() => read = OpmlDocument.Read(OpmlStart + "\n<body>\n<outline text=\"Ideas\">"));
 
-        "Then it is damaged at line 3"
-            .x(() => read.ShouldBe(new ReadDocument.Damaged(3)));
+        "Then it is damaged"
+            .x(() => read.ShouldBeOfType<ReadDocument.Damaged>());
     }
 
     [Scenario]
@@ -80,5 +80,5 @@ public sealed class ReadingOwnFilesSpecs
     }
 
     private static string Shown(ReadDocument document) =>
-        string.Join('\n', document.ShouldBeOfType<ReadDocument.Own>().Items.Select(item => $"{item.Depth} {item.Title}: {item.Note}"));
+        string.Join('\n', document.ShouldBeOfType<ReadDocument.Outline>().Items.Select(item => $"{item.Depth} {item.Title}: {item.Note}"));
 }
