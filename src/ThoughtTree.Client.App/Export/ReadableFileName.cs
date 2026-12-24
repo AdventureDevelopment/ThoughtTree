@@ -14,8 +14,6 @@ public readonly record struct ReadableFileName
 
     private const int LongestInBytes = 255;
 
-    private const int ZeroWidthJoiner = 0x200D;
-
     private const string RefusedByFileSystems = "/\\:*?\"<>|";
 
     private readonly string? text;
@@ -41,14 +39,10 @@ public readonly record struct ReadableFileName
 
     private static string SafePartOf(string title)
     {
-        var visible = string.Concat(title.EnumerateRunes().Where(rune => !IsHidden(rune)).Select(rune => rune.ToString()));
+        var visible = VisibleCharacters.Joined(VisibleCharacters.In(title));
         var words = visible.Split([.. RefusedByFileSystems, ' ', '\u00A0', Separator], StringSplitOptions.RemoveEmptyEntries);
         return string.Join(Separator, words).TrimStart('.');
     }
-
-    private static bool IsHidden(Rune rune) =>
-        rune.Value != ZeroWidthJoiner
-        && Rune.GetUnicodeCategory(rune) is UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator;
 
     private static string Shortened(string name, int bytes)
     {

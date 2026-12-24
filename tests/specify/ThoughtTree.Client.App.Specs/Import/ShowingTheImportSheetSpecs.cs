@@ -63,6 +63,21 @@ public sealed class ShowingTheImportSheetSpecs
     }
 
     [Scenario]
+    public void D_204_A_joined_emoji_in_the_file_name_stays_whole_in_the_title()
+    {
+        var device = new Device();
+
+        "Given 'Ideas'"
+            .x(() => device.Write("Ideas"));
+
+        "When the user chooses a file with two top items, named with a family emoji and an invisible character"
+            .x(async () => await device.ChooseFileAsync("Ideas", "Our \U0001F468\u200D\U0001F469\u200D\U0001F467\u200E trip.opml", "<opml><body><outline text=\"A\"/><outline text=\"B\"/></body></opml>"));
+
+        "Then the item named after the file keeps the emoji and drops the invisible character"
+            .x(() => device.ImportOffer.Plan.First.Text.ShouldBe("Our \U0001F468\u200D\U0001F469\u200D\U0001F467 trip"));
+    }
+
+    [Scenario]
     public void D_204_The_other_answer_about_headings_changes_the_counts()
     {
         var device = new Device();
