@@ -206,9 +206,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Check the More popover outdoors** · `decision` · blocks: nothing (owner, 2026-12-06): look at the More popover (P5, D-201) in bright daylight
   on the owner's phone; if its edge is too weak, fall back to variant P2, a soft shadow in addition to the border (D-201, "Not chosen").
 - **The rest of the tutorial** · `waiting: each lesson's feature` (found with the tutorial as first data, 2026-12-05; D-143, D-197, ADR-074): lessons 2
-  and 4 to 8 come with their features, in the outline of D-197 under the top-level item "Tutorial" (D-199); the
+  and 5 to 9 come with their features, in the outline of D-197 under the top-level item "Tutorial" (D-199); the
   Welcome's line that thoughts stay on the device and are protected (D-134) with slices 2 and 3, the link to "My
-  thoughts" in lesson 9 (D-145) with a second tree; the owner's wording of lessons 1, 3 and 9 in pull request #29.
+  thoughts" in lesson 10 (D-145) with a second tree; the owner's wording of lessons 1, 3 and 10 (then 9) in pull request #29.
 - **The inbox's theme "Inbox"** · `waiting: themes` (owner, 2026-12-08, found with "Build capture: 📥 and the inbox"; ADR-066, D-68,
   D-82): a new inbox starts with the predefined theme "Inbox" by `theme.set`, a MUST of ADR-066 the built inbox does not
   meet yet.
