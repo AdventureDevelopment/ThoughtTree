@@ -3,7 +3,6 @@
 # exists. A value with more meaning than its type (an id, a point in time, a unit, an outcome) gets its own type first.
 # Format: the member as PrimitiveRules names it, then "#" and the reason. Changes need the owner's review (CODEOWNERS).
 
-ThoughtTree.Client.App.Outline.TutorialTree.Parse(outline)  # the tutorial's resource text, one line per item; parsed once into items
 ThoughtTree.Client.App.Formatting.InlineText+Plain.Text  # the characters of a run of note text as the reader shows them; formats and links are their own cases
 ThoughtTree.Client.App.Formatting.InlineText+Code.Text  # the characters of a code span as typed, shown in the code font
 ThoughtTree.Client.App.Formatting.InlineText+Picture.Address  # the address a picture names, shown in the placeholder until pictures are shown (ADR-022)

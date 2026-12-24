@@ -1,9 +1,11 @@
 using System.Globalization;
 using System.Resources;
+using System.Text;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using ThoughtTree.Client.App.Capture;
+using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Outline;
@@ -47,6 +49,18 @@ public sealed class TutorialOnTheDevice
         return reader.ReadToEnd().TrimEnd();
     }
 
+    public static string TextIn(string language) => Texts.GetString(TutorialTexts.Document, CultureInfo.GetCultureInfo(language))!;
+
+    public async Task<string> ExportAsync()
+    {
+        this.screen.SelectFirst();
+        this.screen.OpenExport();
+        this.screen.Show(this.screen.ExportSheet!.Choose(FormatChoice.Markdown).Tick());
+        var files = new WrittenFile();
+        await new BranchFiles(this.screen, files).ExportAsync();
+        return files.Content;
+    }
+
     public string Tree()
     {
         this.screen.Choose(MoreEntry.ExpandAll);
@@ -68,5 +82,16 @@ public sealed class TutorialOnTheDevice
         this.screen.Arrive(null, HistoryEntry.Page);
         this.screen.Cancel();
         return note.Length > 0 ? note.Split('\n') : [];
+    }
+
+    private sealed class WrittenFile : IReadableFiles
+    {
+        public string Content { get; private set; } = "";
+
+        public Task<SaveOutcome> SaveAsync(ReadableFile file)
+        {
+            this.Content = Encoding.UTF8.GetString(file.Content.Span);
+            return Task.FromResult(SaveOutcome.Saved);
+        }
     }
 }

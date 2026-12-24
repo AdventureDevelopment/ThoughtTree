@@ -4,83 +4,161 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Outline" xml:space="preserve"><value>Tutorial
-  1 👋 Willkommen
-    ThoughtTree fängt einen Gedanken ein, sobald er kommt
-      Dann kann er zu etwas mit Struktur wachsen
-        Ein Projekt, ein Thema, eine Idee, eine Vision
-    Dieser Baum erklärt sich selbst. Probier alles darin aus.
-      Tippe einen Gedanken einmal an, um ihn auszuwählen
-        Tippe ihn noch einmal an, um ihn zu ändern
-      Mit der Tastatur
-        Die Pfeiltasten gehen durch den Baum
-          Hoch und runter
-          Rechts in einen Gedanken hinein
-          Links wieder heraus
-        ↵ Enter öffnet den ausgewählten Gedanken
-          So kannst du ihn bearbeiten
-    In dieser frühen Version wird noch nichts gespeichert
-      Wenn du neu lädst, beginnt alles wieder hier
-  2 📥 Erst festhalten, später strukturieren
-    Ein Gedanke ist in Sekunden verflogen
-      Seinen Platz zu finden kann warten
-    📥 hält ihn fest, wo du auch bist
-      Auch während du einen anderen Gedanken schreibst
-      Er kommt in den Eingang, den letzten Gedanken des Baums
-    Der Eingang bewahrt ihn ohne Druck
-      Bis du Zeit hast, ihm einen Platz zu finden
-    Probier es aus: Tippe auf 📥 und schreib einen Gedanken
-  3 ✍️ Gedanken beim Schreiben formen
-    Gedanken schreiben
-      ↵ Enter beginnt den nächsten Gedanken
-      + Hier hinzufügen beginnt einen neuen Gedanken
-        Er kommt unter den ausgewählten
-      ✓ Fertig beendet das Schreiben
-    Einen Gedanken vertiefen
-      Gedanken unter einem Gedanken können ihn
-        vertiefen,
-        gliedern
-        oder zerlegen
-      Beginne einen neuen Gedanken mit einem ␣ Leerzeichen
-        Er kommt unter den darüber, so wie dieser Gedanke
-          Und dieser, eine Stufe tiefer
-      ⌫ Die Rücktaste, bevor du schreibst, holt ihn wieder heraus
-      Keine ␣ Leertaste oder ⌫ Rücktaste?
-        ⇥ Einrücken und ⇤ Ausrücken tun dasselbe
-      Tippe auf ▶︎, um einen Gedanken aufzuklappen
-      Tippe auf ▽︎, um ihn wieder zuzuklappen
-      Mit der Tastatur
-        ← klappt einen aufgeklappten Gedanken zu
-        → klappt einen zugeklappten auf
-    Die Reihenfolge ändern
-      ↑ Nach oben und ↓ Nach unten ändern die Reihenfolge
-        Probier es aus: Bring diese in die richtige Reihenfolge
-          2 Zweitens
-          1 Erstens
-      Halte einen Gedanken, um ihn anzuheben
-    📄 Notizen und Fokus
-      Eine Notiz zeigt ihre erste Zeile unter dem Gedanken
-      > So wie hier: die erste Zeile dieser Notiz
-      > Der Rest zeigt sich im Fokus.
-      ⋯ › Fokus zeigt einen Gedanken mit seiner ganzen Notiz
-        Du kannst gleich darin schreiben
-        Probier es aus: Wähle diesen Gedanken, dann ⋯ › Fokus
-        > Das ist die Notiz dieses Gedankens.
-        > Schreib hier weiter oder geh zurück:
-        > - Tippe oben links auf ←
-        > - Drück Esc, beim Schreiben zweimal
-        > - Nimm die Zurück-Taste von Handy oder Browser
-      Zurück, wo du warst
-        Tippe oben links auf ←
-        Drück Esc, beim Schreiben zweimal
-        Oder nimm die Zurück-Taste von Handy oder Browser
-      Mit der Tastatur
-        Alt+↵ Enter öffnet den Fokus
-  9 ✨ Bereit?
-    Deine eigenen Gedanken warten
-      Wähle einen Gedanken und tippe auf Hier hinzufügen
-    Der Name oben kommt vom ersten Gedanken
-      Benenne „Tutorial“ um
-      Oder stelle deinen eigenen Gedanken an den Anfang
-    Noch nicht? Lass dir Zeit. Dieses Tutorial bleibt, solange du willst.</value></data>
+  <data name="Document" xml:space="preserve"><value>---
+thoughttree-document: 1
+---
+
+# Tutorial
+
+## 1 👋 Willkommen
+
+### ThoughtTree fängt einen Gedanken ein, sobald er kommt
+
+#### Dann kann er zu etwas mit Struktur wachsen
+
+##### Ein Projekt, ein Thema, eine Idee, eine Vision
+
+### Dieser Baum erklärt sich selbst. Probier alles darin aus.
+
+#### Tippe einen Gedanken einmal an, um ihn auszuwählen
+
+##### Tippe ihn noch einmal an, um ihn zu ändern
+
+#### Mit der Tastatur
+
+##### Die Pfeiltasten gehen durch den Baum
+
+###### Hoch und runter
+
+###### Rechts in einen Gedanken hinein
+
+###### Links wieder heraus
+
+##### ↵ Enter öffnet den ausgewählten Gedanken
+
+###### So kannst du ihn bearbeiten
+
+### In dieser frühen Version wird noch nichts gespeichert
+
+#### Wenn du neu lädst, beginnt alles wieder hier
+
+## 2 📥 Erst festhalten, später strukturieren
+
+### Ein Gedanke ist in Sekunden verflogen
+
+#### Seinen Platz zu finden kann warten
+
+### 📥 hält ihn fest, wo du auch bist
+
+#### Auch während du einen anderen Gedanken schreibst
+
+#### Er kommt in den Eingang, den letzten Gedanken des Baums
+
+### Der Eingang bewahrt ihn ohne Druck
+
+#### Bis du Zeit hast, ihm einen Platz zu finden
+
+### Probier es aus: Tippe auf 📥 und schreib einen Gedanken
+
+## 3 ✍️ Gedanken beim Schreiben formen
+
+### Gedanken schreiben
+
+#### ↵ Enter beginnt den nächsten Gedanken
+
+#### + Hier hinzufügen beginnt einen neuen Gedanken
+
+##### Er kommt unter den ausgewählten
+
+#### ✓ Fertig beendet das Schreiben
+
+### Einen Gedanken vertiefen
+
+#### Gedanken unter einem Gedanken können ihn
+
+##### vertiefen,
+
+##### gliedern
+
+##### oder zerlegen
+
+#### Beginne einen neuen Gedanken mit einem ␣ Leerzeichen
+
+##### Er kommt unter den darüber, so wie dieser Gedanke
+
+###### Und dieser, eine Stufe tiefer
+
+#### ⌫ Die Rücktaste, bevor du schreibst, holt ihn wieder heraus
+
+#### Keine ␣ Leertaste oder ⌫ Rücktaste?
+
+##### ⇥ Einrücken und ⇤ Ausrücken tun dasselbe
+
+#### Tippe auf ▶︎, um einen Gedanken aufzuklappen
+
+#### Tippe auf ▽︎, um ihn wieder zuzuklappen
+
+#### Mit der Tastatur
+
+##### ← klappt einen aufgeklappten Gedanken zu
+
+##### → klappt einen zugeklappten auf
+
+### Die Reihenfolge ändern
+
+#### ↑ Nach oben und ↓ Nach unten ändern die Reihenfolge
+
+##### Probier es aus: Bring diese in die richtige Reihenfolge
+
+###### 2 Zweitens
+
+###### 1 Erstens
+
+#### Halte einen Gedanken, um ihn anzuheben
+
+### 📄 Notizen und Fokus
+
+#### Eine Notiz zeigt ihre erste Zeile unter dem Gedanken
+
+So wie hier: die erste Zeile dieser Notiz
+Der Rest zeigt sich im Fokus.
+
+#### ⋯ › Fokus zeigt einen Gedanken mit seiner ganzen Notiz
+
+##### Du kannst gleich darin schreiben
+
+##### Probier es aus: Wähle diesen Gedanken, dann ⋯ › Fokus
+
+Das ist die Notiz dieses Gedankens.
+Schreib hier weiter oder geh zurück:
+- Tippe oben links auf ←
+- Drück Esc, beim Schreiben zweimal
+- Nimm die Zurück-Taste von Handy oder Browser
+
+#### Zurück, wo du warst
+
+##### Tippe oben links auf ←
+
+##### Drück Esc, beim Schreiben zweimal
+
+##### Oder nimm die Zurück-Taste von Handy oder Browser
+
+#### Mit der Tastatur
+
+##### Alt+↵ Enter öffnet den Fokus
+
+## 9 ✨ Bereit?
+
+### Deine eigenen Gedanken warten
+
+#### Wähle einen Gedanken und tippe auf Hier hinzufügen
+
+### Der Name oben kommt vom ersten Gedanken
+
+#### Benenne „Tutorial“ um
+
+#### Oder stelle deinen eigenen Gedanken an den Anfang
+
+### Noch nicht? Lass dir Zeit. Dieses Tutorial bleibt, solange du willst.
+</value></data>
 </root>

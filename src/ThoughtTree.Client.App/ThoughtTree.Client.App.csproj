@@ -4,6 +4,7 @@
     <InternalsVisibleTo Include="ThoughtTree.Client.App.Specs" />
     <InternalsVisibleTo Include="ThoughtTree.Client.App.Properties" />
     <InternalsVisibleTo Include="ThoughtTree.Domain.Budgets" />
+    <InternalsVisibleTo Include="ThoughtTree.Testing" />
   </ItemGroup>
 
   <ItemGroup>

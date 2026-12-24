@@ -23,6 +23,24 @@ public sealed class ReadingTheTutorialSpecs
     }
 
     [Scenario]
+    [Trait("ADR", "ADR-101")]
+    [MemberData(nameof(Languages))]
+    public void D_69_The_tutorial_s_text_is_the_document_the_app_writes_for_its_tree_so_no_line_is_lost(string language)
+    {
+        TutorialOnTheDevice device = default!;
+        var written = "";
+
+        $"Given the tutorial in the language '{language}'"
+            .x(() => device = TutorialOnTheDevice.StartedIn(language));
+
+        "When the user exports it as Markdown"
+            .x(async () => written = await device.ExportAsync());
+
+        "Then the file is the tutorial's text, blank lines around every title and note included"
+            .x(() => written.ShouldBe(TutorialOnTheDevice.TextIn(language)));
+    }
+
+    [Scenario]
     public void D_69_The_tutorial_exists_in_English_and_German()
     {
         IReadOnlyList<string> languages = [];

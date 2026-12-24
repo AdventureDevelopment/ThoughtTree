@@ -5,7 +5,7 @@ namespace ThoughtTree.Client.Outline;
 
 public sealed class TutorialTexts
 {
-    public const string Outline = nameof(Outline);
+    public const string Document = nameof(Document);
 
-    public static TutorialTree Tree(IStringLocalizer<TutorialTexts> texts) => TutorialTree.Parse(texts[Outline].Value);
+    public static Tutorial Tree(IStringLocalizer<TutorialTexts> texts) => Tutorial.From(new NoteText(texts[Document].Value));
 }

@@ -19,7 +19,6 @@ public static class Texts
     private static readonly ResourceManager Export = new(typeof(ExportTexts));
     private static readonly ResourceManager Import = new(typeof(ImportTexts));
     private static readonly ResourceManager Sheet = new(typeof(SheetTexts));
-    private static readonly ResourceManager Tutorial = new(typeof(TutorialTexts));
 
     public static string Of(string key) => In(English, key);
 
@@ -34,17 +33,14 @@ public static class Texts
     public static string OfImport(CultureInfo language, string key, params object[] values) =>
         string.Format(language, Import.GetString(key, language) ?? throw new KeyNotFoundException(key), values);
 
-    public static string TutorialFollowedBy(string lines) => string.Join(LineBreak, OutlineText.Of(LinesOf(TutorialTree().TopLevelItems, 0)), lines, InboxLine);
+    public static string TutorialFollowedBy(string lines) => string.Join(LineBreak, OutlineText.Of(TutorialLines()), lines, InboxLine);
 
     public static string InboxLine => OutlineText.Of([new OutlineTextLine(0, Of(OutlineTexts.Inbox), false)]);
 
     public static string CapturedIntoTheInbox(int count) =>
         string.Format(English, CompositeFormat.Parse(Of(OutlineTexts.CapturedKeyOf(new ItemCount(count)))), count, Of(OutlineTexts.Inbox));
 
-    public static string TutorialFirstLine => TutorialTree().TopLevelItems[0].Title.Text;
+    public static string TutorialFirstLine => TutorialLines().First().Title;
 
-    private static TutorialTree TutorialTree() => App.Outline.TutorialTree.Parse(Tutorial.GetString(TutorialTexts.Outline, English)!);
-
-    private static IEnumerable<OutlineTextLine> LinesOf(IReadOnlyList<TutorialItem> items, int depth) =>
-        items.SelectMany(item => LinesOf(item.Children, depth + 1).Prepend(new OutlineTextLine(depth, item.Title.Text, false)));
+    private static IEnumerable<OutlineTextLine> TutorialLines() => IndentedTree.LinesOf(TutorialOnTheDevice.FixedTreeIn(English.Name));
 }
