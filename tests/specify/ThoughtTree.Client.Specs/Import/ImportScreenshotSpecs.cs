@@ -31,7 +31,7 @@ public sealed class ImportScreenshotSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_204_The_notices_about_long_and_left_out_and_deep_texts_are_saved_as_screenshots()
+    public void D_204_The_notices_about_long_and_left_out_texts_are_saved_as_screenshots()
     {
         EveryLook screens = default!;
 
@@ -39,13 +39,28 @@ public sealed class ImportScreenshotSpecs(BrowserFixture browser)
             .x(async () => screens = await OpenWithIdeasAsync(browser, Look.ForPullRequests))
             .Teardown(async () => await screens.CloseAsync());
 
-        "When the user chooses a file with a long note and details without a place, and then one nested very deep"
+        "When the user chooses a file with a long note and details without a place"
+            .x(async () => await screens.DoAsync(phone => new PhoneImport(phone).ChooseFileForAsync("Ideas", "archive.opml", ImportSamples.WithALongNote)));
+
+        "Then each screen is saved as a screenshot"
+            .x(async () => await screens.SaveScreenshotsAsync("import-divided-and-left-out"));
+    }
+
+    [Scenario]
+    public void D_204_The_notice_about_deep_items_is_saved_as_screenshots()
+    {
+        EveryLook screens = default!;
+
+        "Given the sheet of a file for 'Ideas' on phone and tablet, in light and dark"
             .x(async () =>
             {
+                screens = await OpenWithIdeasAsync(browser, Look.ForPullRequests);
                 await screens.DoAsync(phone => new PhoneImport(phone).ChooseFileForAsync("Ideas", "archive.opml", ImportSamples.WithALongNote));
-                await screens.SaveScreenshotsAsync("import-divided-and-left-out");
-                await screens.DoAsync(phone => new PhoneImport(phone).ChooseAnotherAsync("steps.opml", ImportSamples.Deep(152)));
-            });
+            })
+            .Teardown(async () => await screens.CloseAsync());
+
+        "When the user chooses another one, nested very deep"
+            .x(async () => await screens.DoAsync(phone => new PhoneImport(phone).ChooseAnotherAsync("steps.opml", ImportSamples.Deep(152))));
 
         "Then each sheet says what becomes a list"
             .x(async () => await screens.DoAsync(phone => new PhoneImport(phone).ShouldOfferAsync(99)));

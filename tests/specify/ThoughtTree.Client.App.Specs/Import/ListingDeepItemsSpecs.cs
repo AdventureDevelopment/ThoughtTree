@@ -33,26 +33,32 @@ public sealed class ListingDeepItemsSpecs
     }
 
     [Scenario]
-    public void D_204_The_sheet_and_the_report_say_that_listed_items_are_no_items_any_more()
+    public void D_204_The_message_counts_only_what_became_an_item()
     {
         var device = new Device();
-        var imported = "";
 
         "Given 'Ideas'"
             .x(() => device.Write("Ideas"));
 
-        "When the user imports a chain of 152 steps, and then expands all"
-            .x(async () =>
-            {
-                await device.ImportFileAsync("Ideas", "steps.opml", Chain(152));
-                imported = $"{device.ImportMessage.Imported.Value}";
-                device.ExpandAll();
-            });
+        "When the user imports a chain of 152 steps"
+            .x(async () => await device.ImportFileAsync("Ideas", "steps.opml", Chain(152)));
 
-        "Then the message counts only what became an item"
-            .x(() => imported.ShouldBe("99"));
+        "Then the message counts 99 items"
+            .x(() => device.ImportMessage.Imported.Value.ShouldBe(99));
+    }
 
-        "And the report names the item and how many it lists"
+    [Scenario]
+    public void D_204_The_report_says_that_listed_items_are_no_items_any_more()
+    {
+        var device = new Device();
+
+        "Given a chain of 152 steps imported into 'Ideas'"
+            .x(async () => await device.Write("Ideas").ImportFileAsync("Ideas", "steps.opml", Chain(152)));
+
+        "When the user expands all"
+            .x(() => device.ExpandAll());
+
+        "Then the report names the item and how many it lists"
             .x(() => device.StoredNoteOf("Report").ShouldBe("From steps.opml\n\nListed, 53 in all:\n\n- Step 99: 53"));
     }
 

@@ -315,10 +315,10 @@ Carried out on 2026-12-24 in the refactoring order, with these differences:
 - **D5, L3, L11, L19** came after the move, as the order asks; **D9** went with D3, **L14 to L16** with D1.
 - **L6:** `ChosenFileReport` keeps its name, as the other answers of scripts do (`DragReport`, `VisibilityReport`).
 - **L16:** `ItemLinks` keeps its own title lookup, because it knows only the tree and answers for an item that is missing.
-- **S2, S4:** the places the findings name are changed. `ArrivingCollapsedSpecs` still writes two small OPML trees by hand, and four other When steps that import and then expand or choose twice stay.
+- **S2, S4:** the places the findings name are changed. `ArrivingCollapsedSpecs` still writes two small OPML trees by hand. When steps that join two actions in other words ("and expands all", "and imports it") stay; the check does not look for them.
 - **S7:** no scenario of its own; the generated equality of D8 covers it.
 - **Not from this review:** the pull request also fixes a tap lost when the note toolbar appears in Focus (D-152, D-202), found by a UI spec that failed once on #93. That the rows move when the toolbar appears stays as it is (owner, 2026-12-24; D-152).
-- **The checks proposed under "Overlap"** (L7, S4) are not built; they are proposals for the owner.
+- **The checks proposed under "Overlap"** for L7 and S4 are built (owner, 2026-12-24): `ResourceTextRules` finds a count compared with 1 to choose a text, `SpecHelperRules` a When step that joins two actions with ", and the user" or ", and then".
 
 ## Overlap with earlier reviews
 

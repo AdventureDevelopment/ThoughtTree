@@ -41,26 +41,32 @@ public sealed class ImportingSpecs
     }
 
     [Scenario]
-    public void D_204_The_copy_comes_last_into_a_collapsed_item_which_stays_collapsed()
+    public void D_204_A_collapsed_item_stays_collapsed_when_it_gets_the_copy()
     {
         var device = new Device();
-        var collapsed = "";
 
         "Given 'Ideas' collapsed, with 'Draft' inside"
             .x(() => device.Write("Ideas", "  Draft").TapArrowOf("Ideas"));
 
-        "When the user imports a file into it, and then expands it"
-            .x(async () =>
-            {
-                await device.ImportFileAsync("Ideas", "product.md", OwnFile);
-                collapsed = device.Outline;
-                device.TapArrowOf("Ideas");
-            });
+        "When the user imports a file into it"
+            .x(async () => await device.ImportFileAsync("Ideas", "product.md", OwnFile));
 
-        "Then it had stayed collapsed"
-            .x(() => collapsed.ShouldBe("- Ideas"));
+        "Then it stays collapsed"
+            .x(() => device.Outline.ShouldBe("- Ideas"));
+    }
 
-        "And the copy stands after 'Draft'"
+    [Scenario]
+    public void D_204_The_copy_stands_last_inside_an_item_that_was_collapsed()
+    {
+        var device = new Device();
+
+        "Given a file imported into 'Ideas' while it was collapsed, with 'Draft' inside"
+            .x(async () => await device.Write("Ideas", "  Draft").TapArrowOf("Ideas").ImportFileAsync("Ideas", "product.md", OwnFile));
+
+        "When the user expands it"
+            .x(() => device.TapArrowOf("Ideas"));
+
+        "Then the copy stands after 'Draft'"
             .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n  - The product"));
     }
 
