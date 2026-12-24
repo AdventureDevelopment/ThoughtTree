@@ -17,7 +17,7 @@ public sealed record ImportPlan
         this.First = ShortTitle.Of(source.Items[0].Title);
         this.FirstInside = source.Items.Where(item => item.Depth == 1).Take(MostShownInside).Select(item => ShortTitle.Of(item.Title)).ToList();
         this.MoreInside = new ItemCount(source.Items.Count(item => item.Depth == 1) - this.FirstInside.Count);
-        this.LeftOut = source.LeftOut.Select(detail => new LeftOutKind(new DetailKind(ShortTitle.Shorten(detail.Kind)), new ItemCount(detail.Items))).ToList();
+        this.LeftOut = source.LeftOut.Select(detail => detail with { Kind = new DetailKind(ShortTitle.Shorten(detail.Kind.Text)) }).ToList();
         this.Divided = divided;
         this.Listed = listed;
     }
@@ -36,7 +36,7 @@ public sealed record ImportPlan
 
     public ItemCount MoreInside { get; }
 
-    public IReadOnlyList<LeftOutKind> LeftOut { get; }
+    public IReadOnlyList<LeftOutDetail> LeftOut { get; }
 
     public IReadOnlyList<DividedText> Divided { get; }
 

@@ -1,5 +1,6 @@
 using ThoughtTree.Client.App.Export.Formats;
 using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Properties.Export;
 
@@ -22,14 +23,14 @@ public sealed class PrintingRules
     {
         var section = new HeadingSection(1, "secret-title", "secret-text");
 
-        string[] printed = [section.ToString(), new HeadingSections("secret-lead", [section]).ToString(), new LeftOutDetail("secret-kind", 1).ToString()];
+        string[] printed = [section.ToString(), new HeadingSections("secret-lead", [section]).ToString(), new LeftOutDetail(new DetailKind("secret-kind"), new ItemCount(1)).ToString()];
 
         printed.ShouldAllBe(text => !text.Contains("secret"));
     }
 
     private static ReadDocument[] Documents(ReadableItem item)
     {
-        LeftOutDetail[] leftOut = [new("secret-kind", 1)];
+        LeftOutDetail[] leftOut = [new(new DetailKind("secret-kind"), new ItemCount(1))];
         return
         [
             new ReadDocument.Outline([item], "secret-lead", leftOut),

@@ -1,4 +1,4 @@
-namespace ThoughtTree.Client.App.Import;
+namespace ThoughtTree.Client.App.Export.Formats;
 
 public readonly record struct DetailKind
 {

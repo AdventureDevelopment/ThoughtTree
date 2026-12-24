@@ -22,7 +22,7 @@ internal static class ReadFile
         ReadDocument.Text text => text.LeftOut,
         ReadDocument.Damaged damaged => damaged.LeftOut,
         _ => throw new ShouldAssertException($"{document} leaves nothing out."),
-    }).Select(detail => $"{detail.Kind} {detail.Items}"));
+    }).Select(detail => $"{detail.Kind.Text} {detail.Items.Value}"));
 
     private static string Shown(IReadOnlyList<ReadableItem> items) => string.Join('\n', items.Select(item => $"{item.Depth} {item.Title}: {item.Note}"));
 }

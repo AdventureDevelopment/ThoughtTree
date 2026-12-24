@@ -37,8 +37,7 @@ internal sealed class SheetMaker : IDocumentVisitor<ImportSheet>
         }
 
         var headings = PastedHeadings.From(text.Headings);
-        var turned = headings.Items.Select(item => new ReadableItem(item.Depth, item.Title.Text, item.Note.Text)).ToList();
-        return this.Asking(this.SourceOf(turned, headings.Lead.Text, text.LeftOut), keptAsOneNote);
+        return this.Asking(this.SourceOf(headings.Items, headings.Lead.Text, text.LeftOut), keptAsOneNote);
     }
 
     public ImportSheet Visit(ReadDocument.Damaged damaged) => damaged.Items.Count == 0
