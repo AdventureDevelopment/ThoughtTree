@@ -311,13 +311,13 @@ The owner decides in card B, because `docs/architecture.md` section 5, ADR-027 (
 Carried out on 2026-12-24 in the refactoring order, with these differences:
 
 - **Card A:** the tutorial's tree is fixed by a spec per language. A second spec exports the tutorial and compares the file with its text, so a note without its blank lines fails. `IndentedTree` in `tests/support` keeps the small indented form as a test text format, because changing the 23 calls that write a tree that way would touch 8 spec classes; no scenario changed for it. `MarkdownDocument.Read` stays (L18), since the tutorial uses it.
-- **Card B:** the formats stand in `ThoughtTree.Client.App.Export.Formats`, `Formatting/` joined the folder of that name. The types are internal, with access for their test projects, except what the UI and the adapters name (`DocumentBounds`, `LeftOutDetail`, `DetailKind`). `NewItem` and `LeftOutKind` are gone. `TypeDependencyRules` fails when one of them uses a use case directly (`eng/untrusted-readers.txt`). The `applies_to` lines of ADR-078, ADR-080 and ADR-101 still name Contracts beside `Client*`; they match the moved files.
+- **Card B:** the formats stand in `ThoughtTree.Client.App.Export.Formats`, `Formatting/` joined the folder of that name. The types are internal, with access for their test projects, except what the UI and the adapters name (`DocumentBounds`, `LeftOutDetail`, `DetailKind`). `NewItem` and `LeftOutKind` are gone. `TypeDependencyRules` fails when one of them uses a use case directly (`eng/untrusted-readers.txt`). ADR-078, ADR-080 and ADR-101 no longer name Contracts in `applies_to` (owner, 2026-12-24). `eng/untrusted-readers.txt` needs no owner review (owner, 2026-12-24).
 - **D5, L3, L11, L19** came after the move, as the order asks; **D9** went with D3, **L14 to L16** with D1.
 - **L6:** `ChosenFileReport` keeps its name, as the other answers of scripts do (`DragReport`, `VisibilityReport`).
 - **L16:** `ItemLinks` keeps its own title lookup, because it knows only the tree and answers for an item that is missing.
 - **S2, S4:** the places the findings name are changed. `ArrivingCollapsedSpecs` still writes two small OPML trees by hand, and four other When steps that import and then expand or choose twice stay.
 - **S7:** no scenario of its own; the generated equality of D8 covers it.
-- **Not from this review:** the pull request also fixes a tap lost when the note toolbar appears in Focus (D-152, D-202), found by a UI spec that failed once on #93.
+- **Not from this review:** the pull request also fixes a tap lost when the note toolbar appears in Focus (D-152, D-202), found by a UI spec that failed once on #93. That the rows move when the toolbar appears stays as it is (owner, 2026-12-24; D-152).
 - **The checks proposed under "Overlap"** (L7, S4) are not built; they are proposals for the owner.
 
 ## Overlap with earlier reviews

@@ -964,9 +964,9 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-075](adr/ADR-075-xunit-v2-lambdatale.md) | xUnit v2 and LambdaTale 2.9.x for all test projects | `tests/**`, `Directory.Packages.props`, `**/*.csproj` |
 | [ADR-076](adr/ADR-076-no-code-plugins.md) | No code plugins; extend by data, readable files or a fork | `src/**` |
 | [ADR-077](adr/ADR-077-relation-notes.md) | A note on a relation (amends ADR-018) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**`, `src/ThoughtTree.Client*/**` |
-| [ADR-078](adr/ADR-078-update-import.md) | Re-importing a readable export updates the tree it came from (amends ADR-019, ADR-059) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**`, `src/ThoughtTree.Client*/**` |
+| [ADR-078](adr/ADR-078-update-import.md) | Re-importing a readable export updates the tree it came from (amends ADR-019, ADR-059) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
 | [ADR-079](adr/ADR-079-keep-headings-tree-feature.md) | Headings become thoughts is a tree feature (amends ADR-072, ADR-029, ADR-019) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
-| [ADR-080](adr/ADR-080-branch-export.md) | Readable export and import of a branch, where the user is (amends ADR-019) | `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Contracts/**` |
+| [ADR-080](adr/ADR-080-branch-export.md) | Readable export and import of a branch, where the user is (amends ADR-019) | `src/ThoughtTree.Client*/**` |
 | [ADR-081](adr/ADR-081-one-name-no-translation.md) | One name per structural element, no translation inside the tree (superseded by ADR-084; amends ADR-026) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**`, `src/ThoughtTree.Client*/**` |
 | [ADR-082](adr/ADR-082-tags-are-items.md) | Tags are items in the tree's Tags branch (supersedes ADR-058; amends ADR-019, ADR-066, ADR-069) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**`, `src/ThoughtTree.Client*/**` |
 | [ADR-083](adr/ADR-083-relation-ids.md) | Relations have an id (amends ADR-018, ADR-024, ADR-077) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**`, `src/ThoughtTree.Client*/**` |
@@ -987,7 +987,7 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-098](adr/ADR-098-design-note-only-for-new-state.md) | A design note only for a new type, state or event, or when the large-class signs fire (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-099](adr/ADR-099-spec-changes-approved-in-the-pull-request-review.md) | The owner's pull request review approves the spec changes its description lists (amends ADR-035) | `tests/specify/**`, `.github/**`, `.claude/commands/**` |
 | [ADR-100](adr/ADR-100-one-design-note-per-pull-request.md) | One design note per pull request; earlier notes are frozen (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
-| [ADR-101](adr/ADR-101-one-document-exports.md) | Readable exports as one document (amends ADR-019, ADR-078, ADR-080) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**`, `src/ThoughtTree.Client*/**` |
+| [ADR-101](adr/ADR-101-one-document-exports.md) | Readable exports as one document (amends ADR-019, ADR-078, ADR-080) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
 | [ADR-102](adr/ADR-102-bold-lines-until-the-tree-feature.md) | "Keep as one note" makes bold lines until the tree feature exists (amends ADR-079) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
 
 **Open decisions**

@@ -2,13 +2,15 @@
 
 id: ADR-078 · status: Accepted · kind: constraint
 
-applies_to: `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**`, `src/ThoughtTree.Client*/**`
+applies_to: `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**`
 
 Amends ADR-019 (new ids only for items the tree does not know) and ADR-059 (quick undo and the history skip export events, which record a fact, not a change); owner decisions 2026-11-17 (Zettelkasten decision 4b) and 2026-11-18 (export events), accepted by the owner 2026-11-19.
 
 Amended by ADR-091 (missing files archive, not delete; its `seen` is defined on its own); owner decisions 2026-11-27 to 2026-11-29, accepted by the owner 2026-11-29.
 
 Amended by ADR-101 (an export event carries `form` only for one file per thought; one-document files carry no event id); owner decisions 2026-12-22, accepted by the owner 2026-12-22.
+
+`applies_to` changed by the owner 2026-12-24: without `src/ThoughtTree.Contracts/**`, because the readable formats live in Client.App (card B of `docs/reviews/2026-12-24-readable-export-and-import.md`).
 
 - **MUST** write into every readable export the id of each item (Obsidian form: a `thoughttree` property in each file's frontmatter; JSON: the item id; the one-document Markdown and OPML forms carry no ids and always import as a copy) and once per export the id of its export event (amended by ADR-101: one Markdown document and OPML carry no id of the export event either)
 - **MUST** write, for every readable export, an export event into the log: `item.exported` (`itemId`, `form`, `format`, `seen`) when exported from an item's actions, `tree.exported` (`form`, `format`, `seen`) for the whole tree; `seen` is the export point (the highest clock received per device, as on `item.deleted`), `form` is folders or flat files with an `up` property (amended by ADR-091: `seen` is defined here on its own; `item.deleted` is replaced and carries no `seen`) (amended by ADR-101: `form` is written only for an export with one file per thought; an event without it has none)

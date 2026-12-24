@@ -2,7 +2,7 @@
 
 id: ADR-080 · status: Accepted · kind: constraint
 
-applies_to: `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Contracts/**`
+applies_to: `src/ThoughtTree.Client*/**`
 
 Amends ADR-019 (a branch, not only the whole tree); owner decision 2026-11-17 (Zettelkasten session), accepted by the owner 2026-11-19.
 
@@ -11,6 +11,8 @@ Amended by ADR-091 ("deleted" reads "archived"); owner decisions 2026-11-27 to 2
 Amended by ADR-101 (a zip only for exports with one file per thought); owner decisions 2026-12-22, accepted by the owner 2026-12-22.
 
 Menu entry changed by the owner 2026-12-24: "Import into this thought…" reads "Import…" (D-204).
+
+`applies_to` changed by the owner 2026-12-24: without `src/ThoughtTree.Contracts/**`, because the readable formats live in Client.App (card B of `docs/reviews/2026-12-24-readable-export-and-import.md`).
 
 - **MUST** offer readable export of an item with its whole branch from the item's actions (its ⋯ menu and Focus), in every readable format, the Obsidian form included
 - **MUST** write a single item without children as one `.md` file, and a branch as a zip of files (amended by ADR-101: a branch exported as one Markdown document or OPML is one file, with or without children)
