@@ -1,6 +1,6 @@
 # What the code that reads untrusted files may use of the source projects (ADR-052). The first line is the namespace of
 # that code. A line that ends with a dot is a namespace, any other line one type. TypeDependencyRules in
-# tests/secure/ThoughtTree.Architecture.Rules fails on any other type, so such code cannot reach a use case.
+# tests/secure/ThoughtTree.Architecture.Rules fails on any other type, so such code cannot use a use case directly.
 
 ThoughtTree.Client.App.Export.Formats.
 ThoughtTree.Client.App.Formatting.

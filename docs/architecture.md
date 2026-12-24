@@ -117,7 +117,7 @@ ThoughtTree is a hierarchical note-taking Progressive Web App for structuring th
 | --- | --- |
 | ThoughtTree.Domain (class library) | Pure core: events, tree, projection, conflict detection, hybrid logical clock, command logic, validation; used by the client, the simulation and a later native app |
 | ThoughtTree.Contracts (class library) | Event envelope, format of the encrypted export file, pairing code, API data; shared by client and server |
-| ThoughtTree.Client.App (class library) | Application layer: use cases, UI state, view models, ports; no browser APIs |
+| ThoughtTree.Client.App (class library) | Application layer: use cases, UI state, view models, ports, readable export and import formats; no browser APIs |
 | ThoughtTree.Client (Blazor WASM) | Razor components and browser adapters (separated by namespace), resources, composition root |
 | ThoughtTree.Server.Core (class library) | Server logic and its ports, independent of ASP.NET Core |
 | ThoughtTree.Server (ASP.NET Core) | Shell around the core: sync API, SignalR hub, stores (in-memory, SQLite, Azure), serves the client app |

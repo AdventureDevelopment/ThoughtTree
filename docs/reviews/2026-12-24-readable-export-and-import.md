@@ -1,6 +1,6 @@
 # Clean-code review of #91 and #92 (readable export and import), 2026-12-24
 
-TL;DR: an independent review of the production code of #91 (export a thought with its branch, `2da3f63`) and #92 (import a file into a thought, `54903e5`), with the specs and tests that changed with it. The formats are well guarded: round-trip properties, arbitrary bytes and cut files hold, nothing recurses, the import is one action on an immutable copy, and the Domain grew only by one event and its export point. The weight is in Client.App: `OutlineScreen` took on the arrival of a file and is again over 80 % of its size limit (D1, a known kind), and several import states can say something that is not so (D2 to D4). Four behaviours were found wrong by running or reading the code: choosing another encoding forgets "Keep as one note" (L1), the "too large" text can say 0 MB (D4), reading ThoughtTree's own Markdown costs depth squared per line (D6), and the progress band speaks every step to a screen reader (L2). The two owner questions: the tutorial can come in through the heading reader that exists, with exactly the same tree and less code (card A); no server code uses the readable formats, and no rule is broken by where they are (card B). 37 findings: 9 design, 21 line, 7 in specs and tests (all 7 protected). Two decision cards (A, B; decided by the owner, 2026-12-24), four rules cards (R1 to R4; open). Carried out except D7 and what waits for R1 to R4, see "Outcome".
+TL;DR: an independent review of the production code of #91 (export a thought with its branch, `2da3f63`) and #92 (import a file into a thought, `54903e5`), with the specs and tests that changed with it. The formats are well guarded: round-trip properties, arbitrary bytes and cut files hold, nothing recurses, the import is one action on an immutable copy, and the Domain grew only by one event and its export point. The weight is in Client.App: `OutlineScreen` took on the arrival of a file and is again over 80 % of its size limit (D1, a known kind), and several import states can say something that is not so (D2 to D4). Four behaviours were found wrong by running or reading the code: choosing another encoding forgets "Keep as one note" (L1), the "too large" text can say 0 MB (D4), reading ThoughtTree's own Markdown costs depth squared per line (D6), and the progress band speaks every step to a screen reader (L2). The two owner questions: the tutorial can come in through the heading reader that exists, with exactly the same tree and less code (card A); no server code uses the readable formats, and no rule is broken by where they are (card B). 37 findings: 9 design, 21 line, 7 in specs and tests (all 7 protected). Two decision cards (A, B; decided by the owner, 2026-12-24), four rules cards (R1 to R4), all decided by the owner on 2026-12-24. Carried out; what differs is in "Outcome".
 
 ## How the review ran
 
@@ -311,12 +311,13 @@ The owner decides in card B, because `docs/architecture.md` section 5, ADR-027 (
 Carried out on 2026-12-24 in the refactoring order, with these differences:
 
 - **Card A:** the tutorial's tree is fixed by a spec per language. A second spec exports the tutorial and compares the file with its text, so a note without its blank lines fails. `IndentedTree` in `tests/support` keeps the small indented form as a test text format, because changing the 23 calls that write a tree that way would touch 8 spec classes; no scenario changed for it. `MarkdownDocument.Read` stays (L18), since the tutorial uses it.
-- **Card B:** the formats stand in `ThoughtTree.Client.App.Export.Formats`, internal, with access for their test projects. `NewItem` and `LeftOutKind` are gone. `TypeDependencyRules` keeps them away from use cases (`eng/untrusted-readers.txt`). The `applies_to` lines of ADR-078, ADR-080 and ADR-101 still name Contracts beside `Client*`; they match the moved files.
+- **Card B:** the formats stand in `ThoughtTree.Client.App.Export.Formats`, `Formatting/` joined the folder of that name. The types are internal, with access for their test projects, except what the UI and the adapters name (`DocumentBounds`, `LeftOutDetail`, `DetailKind`). `NewItem` and `LeftOutKind` are gone. `TypeDependencyRules` fails when one of them uses a use case directly (`eng/untrusted-readers.txt`). The `applies_to` lines of ADR-078, ADR-080 and ADR-101 still name Contracts beside `Client*`; they match the moved files.
 - **D5, L3, L11, L19** came after the move, as the order asks; **D9** went with D3, **L14 to L16** with D1.
 - **L6:** `ChosenFileReport` keeps its name, as the other answers of scripts do (`DragReport`, `VisibilityReport`).
 - **L16:** `ItemLinks` keeps its own title lookup, because it knows only the tree and answers for an item that is missing.
+- **S2, S4:** the places the findings name are changed. `ArrivingCollapsedSpecs` still writes two small OPML trees by hand, and four other When steps that import and then expand or choose twice stay.
 - **S7:** no scenario of its own; the generated equality of D8 covers it.
-- **Not done, waiting for the rules cards:** D7 and the member `Guess` of L21 (R3), the `Empty` members (R1), the private flags of `ImportRun` and `DeepList` (R2), the length of a design note (R4).
+- **Not from this review:** the pull request also fixes a tap lost when the note toolbar appears in Focus (D-152, D-202), found by a UI spec that failed once on #93.
 - **The checks proposed under "Overlap"** (L7, S4) are not built; they are proposals for the owner.
 
 ## Overlap with earlier reviews
@@ -337,22 +338,26 @@ What helped: closed records with a visitor made a new kind of file fail the buil
 **Card R1 · `Empty` on every type that wraps a string (AGENTS.md section 4b, `StringWrapperRules`)**
 - #91 and #92 added `ReadableFileName`, `ChosenFileName`, `DetailKind` and `EncodingName`, each with an `Empty` that nothing in `src/` or `tests/` uses. The rule was decided on 2026-12-06 and stands against "name what needs it in the current change".
 - (a) Ask only for the guard and `""` for the default value; `Empty` where something uses it. Consequence: four unused members go, the rule gets shorter. Risk: a later caller writes `new("")` once before someone adds `Empty`.
+- **Decided by the owner, 2026-12-24: (b), as it is.**
 - (b) As it is. Consequence: all wrappers look the same. Risk: unused members in each new one.
 
 **Card R2 · a flag in a private field (AGENTS.md section 4b, "store or pass a `bool`")**
 - The text covers every stored flag, `PrimitiveRules` only public ones. `ImportRun` follows the text with `Going` and `Taking`, `DeepList` keeps `isListOpen`; both are in Client.App and merged together.
 - (a) The rule speaks of public members and parameters only, as the check does. Consequence: `ImportRun` can say `isCancelled`; the text gets shorter. Risk: two private flags that exclude each other are found only by a reviewer.
+- **Decided by the owner, 2026-12-24: (b).** `PrimitiveRules` fails on any `bool` field; the three there were became states.
 - (b) The check covers private fields as well. Consequence: text and check agree. Risk: enums with one reader, as here.
 - (c) As it is. Risk: each worker decides anew.
 
 **Card R3 · how callers ask a closed record (D7)**
 - AGENTS.md section 4b asks for "abstract members instead of a switch" and says no more, so both ways were built.
+- **Decided by the owner, 2026-12-24: (a).** `VisitorRules` checks it; D7 is carried out with it.
 - (a) Up to three cases functions, from four on a visitor, replacing that half sentence. Consequence: `ChosenFile`, `ItemMenuEntry` and `ScreenMessage` change; a new case edits one interface and its visitors. Risk: more small classes.
 - (b) Functions everywhere. Consequence: `ReadDocument` and `NoteBlock` change; short callers. Risk: signatures with eight functions.
 - (c) As it is. Risk: a third way appears, as `NeedsDecoding` did.
 
 **Card R4 · "at most 30 lines" for a design note (ADR-097, ADR-100)**
 - The notes of #91 and #92 keep to 30 lines with 2,094 and 2,857 words (`wc`); the note before them had 1,509. The length limit no longer limits the reading, and the owner reads on a phone.
+- **Decided by the owner, 2026-12-24: (a), 1,000 words.** No check of the length exists.
 - (a) A limit in words instead of lines, for example 1,000, with details in the specs. Consequence: ADR-097, ADR-100 and `docs/design/README.md` change. Risk: a decision not in the note is found only in the diff.
 - (b) Two parts: what the owner decides on (behaviour, events, formats, cards), then the part for the design reviewer without a limit. Consequence: the owner reads the first part only. Risk: something that matters stands in the second.
 - (c) As it is.
