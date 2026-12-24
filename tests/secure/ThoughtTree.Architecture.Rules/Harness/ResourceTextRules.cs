@@ -8,6 +8,8 @@ namespace ThoughtTree.Architecture.Rules.Harness;
 [Trait("ADR", "ADR-032")]
 public sealed partial class ResourceTextRules
 {
+    private const string TheOneChoice = "CountedTexts.cs";
+
     [Fact]
     public void Every_text_is_looked_up_by_a_named_key()
     {
@@ -26,6 +28,30 @@ public sealed partial class ResourceTextRules
     {
         LiteralKeyLookups("A.cs", code).Count().ShouldBe(expected);
     }
+
+    [Fact]
+    public void No_count_is_compared_with_one_to_choose_a_text()
+    {
+        var folders = Repository.Files("src", "*.resx").Select(file => string.Join('/', Repository.Relative(file).Split('/').Take(2))).Distinct().ToList();
+        var offenders = folders.SelectMany(folder => Repository.Files(folder, "*.cs").Concat(Repository.Files(folder, "*.razor")))
+            .Where(file => Path.GetFileName(file) != TheOneChoice)
+            .SelectMany(file => ChoicesByOne(Repository.Relative(file), File.ReadAllText(file)))
+            .ToList();
+
+        offenders.ShouldBeEmpty($"choose between one and many in {TheOneChoice} (AGENTS.md section 4b)");
+    }
+
+    [Theory]
+    [InlineData("var key = count.Value == 1 ? One : Many;", 1)]
+    [InlineData("var key = files.Count != 1\n    ? Many : One;", 1)]
+    [InlineData("var key = count > 1 ? Many : One;", 1)]
+    [InlineData("var key = count is 1 ? One : Many;", 1)]
+    [InlineData("var key = count switch { 1 => One, _ => Many };", 1)]
+    [InlineData("var key = count.OneOrMany(One, Many);", 0)]
+    [InlineData("var isFull = count == 10 ? Full : Open;", 0)]
+    [InlineData("var isFirst = level == 1;", 0)]
+    public void A_choice_by_comparing_with_one_is_found(string code, int expected) =>
+        ChoicesByOne("A.cs", code).Count().ShouldBe(expected);
 
     [Fact]
     public void Every_resource_file_has_a_language_file_with_the_same_keys_and_no_empty_text()
@@ -83,6 +109,12 @@ public sealed partial class ResourceTextRules
 
     private static IEnumerable<string> LiteralKeyLookups(string file, string code) =>
         LiteralKeyLookup().Matches(code).Select(match => $"{file}: {match.Value}");
+
+    private static IEnumerable<string> ChoicesByOne(string file, string code) =>
+        ChoiceByOne().Matches(code).Select(match => $"{file}: {match.Value}");
+
+    [GeneratedRegex(@"[\w.]+\s*(?:==|!=|>|<=|\bis(?:\s+not)?\b)\s*1\s*\?|(?<=[{,]\s*)1\s*=>")]
+    private static partial Regex ChoiceByOne();
 
     [GeneratedRegex(@"\b[Tt]exts\[\s*""[^""]*""\s*\]")]
     private static partial Regex LiteralKeyLookup();

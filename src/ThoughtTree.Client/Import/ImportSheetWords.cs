@@ -114,8 +114,8 @@ public sealed class ImportSheetWords
     private SheetNotice ListedNotice(IReadOnlyList<ListedBranch> listed)
     {
         var items = new ItemCount(listed.Sum(branch => branch.Items.Value));
-        var text = listed.Count == 1
-            ? this.texts[items.OneOrMany(ImportTexts.ListedTextOne, ImportTexts.ListedTextMany), listed[0].Title.Text, OutlineLimits.Levels.Value]
+        var text = listed is [var only]
+            ? this.texts[items.OneOrMany(ImportTexts.ListedTextOne, ImportTexts.ListedTextMany), only.Title.Text, OutlineLimits.Levels.Value]
             : this.texts[ImportTexts.ListedTextInNotes, listed.Count, OutlineLimits.Levels.Value];
         return new(this.texts[items.OneOrMany(ImportTexts.ListedOne, ImportTexts.ListedMany), items.Value], text, [this.texts[ImportTexts.ReportKeepsThis]]);
     }
