@@ -6,7 +6,5 @@ public enum RefusalReason
     Empty,
     NothingReadable,
     NewerVersion,
-    TooLarge,
-    TooManyItems,
     NotHandedOver,
 }

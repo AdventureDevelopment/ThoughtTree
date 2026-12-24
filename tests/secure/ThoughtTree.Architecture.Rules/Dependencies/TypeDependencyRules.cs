@@ -109,6 +109,18 @@ public sealed class TypeDependencyRules
     }
 
     [Fact]
+    [Trait("ADR", "ADR-053")]
+    public void Ui_source_files_name_no_contracts_even_where_only_a_constant_is_used()
+    {
+        var adapters = $"src/{ClientProject}/{ClientAdapters.Split('.')[^1]}/";
+        var offenders = Repository.Files($"src/{ClientProject}", "*.cs").Concat(Repository.Files($"src/{ClientProject}", "*.razor"))
+            .Where(file => !Repository.Relative(file).StartsWith(adapters, StringComparison.Ordinal) && File.ReadAllText(file).Contains(ContractsProject, StringComparison.Ordinal))
+            .Select(Repository.Relative);
+
+        offenders.ShouldBeEmpty("ADR-053: the UI references Application only; the compiler copies a constant, so the assembly does not show it");
+    }
+
+    [Fact]
     [Trait("ADR", "ADR-042")]
     public void Javascript_interop_only_in_the_adapters_namespace()
     {

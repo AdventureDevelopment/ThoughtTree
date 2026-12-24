@@ -16,6 +16,8 @@ public abstract record ImportSheet
 
     internal virtual ImportPlan? ChosenPlan => null;
 
+    internal virtual HeadingChoice Headings => HeadingChoice.TurnIntoItems;
+
     public abstract TResult Match<TResult>(Func<ImportOffer, TResult> ready, Func<ImportOffer, HeadingQuestion, TResult> asksAboutHeadings, Func<Refusal, TResult> refused);
 
     public virtual ImportSheet Choose(HeadingChoice choice) => this;
@@ -51,6 +53,8 @@ public abstract record ImportSheet
     {
         internal override ImportPlan ChosenPlan => this.Question.PlanOf(this.Question.Chosen);
 
+        internal override HeadingChoice Headings => this.Question.Chosen;
+
         public override TResult Match<TResult>(Func<ImportOffer, TResult> ready, Func<ImportOffer, HeadingQuestion, TResult> asksAboutHeadings, Func<Refusal, TResult> refused) => asksAboutHeadings(this.Offer, this.Question);
 
         public override ImportSheet Choose(HeadingChoice choice) => this with { Question = this.Question with { Chosen = choice }, Offer = this.Offer with { Plan = this.Question.PlanOf(choice) } };
@@ -68,6 +72,6 @@ public abstract record ImportSheet
     {
         public override TResult Match<TResult>(Func<ImportOffer, TResult> ready, Func<ImportOffer, HeadingQuestion, TResult> asksAboutHeadings, Func<Refusal, TResult> refused) => refused(this.Refusal);
 
-        public override string ToString() => $"Refused: {this.Refusal.Reason}";
+        public override string ToString() => $"Refused: {this.Refusal}";
     }
 }

@@ -29,13 +29,13 @@ internal sealed class FileReading
 
         if (!document.NeedsDecoding())
         {
-            return new ReadFile(document, FileEncoding.Unicode);
+            return new ReadFile(document, FileEncoding.Unicode, new ByteCount(content.Length));
         }
 
         if (document.NamedEncoding is { } name && await this.decoding.DecodeAsync(new EncodingName(name), content, DecodingFit.Exact) is { } text)
         {
             var read = await this.InSlicesAsync(ReadableDocument.Reading(text.Text), request);
-            return read is null ? null : new ReadFile(read, FileEncoding.NamedBy(new EncodingName(name)));
+            return read is null ? null : new ReadFile(read, FileEncoding.NamedBy(new EncodingName(name)), new ByteCount(content.Length));
         }
 
         return await this.ReadAsAsync(TextEncodings.UsualFor(language), content, request, ChoiceList.Folded);
@@ -52,7 +52,7 @@ internal sealed class FileReading
         }
 
         var read = await this.InSlicesAsync(ReadableDocument.Reading(await this.TextIn(encoding, content)), request);
-        return read is null ? null : new ReadFile(read, FileEncoding.GuessedAs(encoding, choices, list));
+        return read is null ? null : new ReadFile(read, FileEncoding.GuessedAs(encoding, choices, list), new ByteCount(content.Length));
     }
 
     private async Task<string> TextIn(TextEncoding encoding, ReadOnlyMemory<byte> content) =>

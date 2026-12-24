@@ -18,7 +18,8 @@ internal sealed class ImportSheets
         this.texts = texts;
     }
 
-    public ImportSheet For(ItemId target, ChosenFileName file, ReadFile read) => read.Document.Accept(new SheetMaker(this, target, file, read.Encoding));
+    public ImportSheet For(ItemId target, ChosenFileName file, ReadFile read, HeadingChoice headings) =>
+        read.Document.Accept(new SheetMaker(this, target, file, read, headings));
 
     private sealed class SheetMaker : IDocumentVisitor<ImportSheet>
     {
@@ -26,15 +27,19 @@ internal sealed class ImportSheets
         private readonly ImportPlace place;
         private readonly ChosenFileName file;
         private readonly FileEncoding encoding;
+        private readonly ByteCount size;
+        private readonly HeadingChoice headings;
         private readonly TitleText target;
 
-        public SheetMaker(ImportSheets sheets, ItemId target, ChosenFileName file, FileEncoding encoding)
+        public SheetMaker(ImportSheets sheets, ItemId target, ChosenFileName file, ReadFile read, HeadingChoice headings)
         {
             this.sheets = sheets;
             this.place = sheets.steps.PlaceIn(target);
             this.target = sheets.steps.PlainTitleOf(target);
             this.file = file;
-            this.encoding = encoding;
+            this.encoding = read.Encoding;
+            this.size = read.Size;
+            this.headings = headings;
         }
 
         public ImportSheet Visit(ReadDocument.Outline outline) => this.Ready(new(this.file, outline.Items, outline.Lead, outline.LeftOut, Completeness.Whole));
@@ -61,8 +66,8 @@ internal sealed class ImportSheets
 
         public ImportSheet Visit(ReadDocument.BeyondDevice beyondDevice) => this.Refused(beyondDevice.Bound switch
         {
-            DocumentBound.Bytes => RefusalReason.TooLarge,
-            DocumentBound.Items => RefusalReason.TooManyItems,
+            DocumentBound.Bytes => ImportBounds.TooLarge(this.size),
+            DocumentBound.Items => ImportBounds.TooManyItems,
         });
 
         public ImportSheet Visit(ReadDocument.NewerVersion newerVersion) => this.Refused(RefusalReason.NewerVersion);
@@ -76,21 +81,23 @@ internal sealed class ImportSheets
         private ImportSheet Ready(ImportSource source)
         {
             var plan = this.PlanOf(source);
-            return FitsTheDevice(plan) ? ImportSheet.Ready(this.file, this.target, this.OfferOf(plan)) : this.Refused(RefusalReason.TooManyItems);
+            return FitsTheDevice(plan) ? ImportSheet.Ready(this.file, this.target, this.OfferOf(plan)) : this.Refused(ImportBounds.TooManyItems);
         }
 
         private ImportSheet Asking(ImportSource turned, ImportSource kept)
         {
-            var question = new HeadingQuestion(turned.Read, this.PlanOf(turned), this.PlanOf(kept), HeadingChoice.TurnIntoItems);
+            var question = new HeadingQuestion(turned.Read, this.PlanOf(turned), this.PlanOf(kept), this.headings);
             return FitsTheDevice(question.Turned) && FitsTheDevice(question.Kept)
-                ? ImportSheet.AskingAboutHeadings(this.file, this.target, this.OfferOf(question.Turned), question)
-                : this.Refused(RefusalReason.TooManyItems);
+                ? ImportSheet.AskingAboutHeadings(this.file, this.target, this.OfferOf(question.PlanOf(question.Chosen)), question)
+                : this.Refused(ImportBounds.TooManyItems);
         }
 
         private ImportPlan PlanOf(ImportSource source) => this.sheets.planner.PlanInside(this.place.Depth, source);
 
         private ImportOffer OfferOf(ImportPlan plan) => new(plan, this.place.Position, this.sheets.steps.PlainTitleOf(this.place.Into), this.encoding, SheetReading.Done);
 
-        private ImportSheet Refused(RefusalReason reason) => ImportSheet.Refused(this.file, this.target, Refusal.For(reason));
+        private ImportSheet Refused(RefusalReason reason) => this.Refused(Refusal.For(reason));
+
+        private ImportSheet Refused(Refusal refusal) => ImportSheet.Refused(this.file, this.target, refusal);
     }
 }

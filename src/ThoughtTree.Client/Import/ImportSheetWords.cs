@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
-using ThoughtTree.Contracts.Export;
 
 namespace ThoughtTree.Client.Import;
 
@@ -156,14 +155,17 @@ public sealed class ImportSheetWords
         return entries.Count > MostLines ? lines.Append(this.texts[ImportTexts.AndMoreLines, entries.Count - MostLines]) : lines;
     }
 
-    private string ReasonFor(Refusal refusal) => refusal.Reason switch
+    private string ReasonFor(Refusal refusal) => refusal.Match(
+        this.ReasonFor,
+        (size, most) => this.texts[ImportTexts.TooLarge, size.InMegabytes().Value, most.InMegabytes().Value],
+        most => this.texts[ImportTexts.TooManyThoughts, most.Value]);
+
+    private string ReasonFor(RefusalReason reason) => reason switch
     {
         RefusalReason.NeitherFormat => this.texts[ImportTexts.NeitherFormat],
         RefusalReason.Empty => this.texts[ImportTexts.Empty],
         RefusalReason.NothingReadable => this.texts[ImportTexts.NothingReadable],
         RefusalReason.NewerVersion => this.texts[ImportTexts.NewerVersion],
-        RefusalReason.TooLarge => this.texts[ImportTexts.TooLarge, refusal.Size.InMegabytes().Value, DocumentBounds.MostMegabytes],
-        RefusalReason.TooManyItems => this.texts[ImportTexts.TooManyThoughts, DocumentBounds.MostItems],
         RefusalReason.NotHandedOver => this.texts[ImportTexts.NotHandedOver],
     };
 }

@@ -17,7 +17,7 @@ public sealed partial class Device
 
     public ImportSheet OpenImportSheet => this.screen.ImportSheet ?? throw new InvalidOperationException("The import sheet is not open.");
 
-    public ImportOffer ImportOffer => this.OpenImportSheet.Match(offer => offer, (offer, _) => offer, refusal => throw new InvalidOperationException($"The file was refused: {refusal.Reason}."));
+    public ImportOffer ImportOffer => this.OpenImportSheet.Match(offer => offer, (offer, _) => offer, refusal => throw new InvalidOperationException($"The file was refused: {refusal}."));
 
     public ImportPhase? ImportPhase => this.screen.Import?.Phase;
 

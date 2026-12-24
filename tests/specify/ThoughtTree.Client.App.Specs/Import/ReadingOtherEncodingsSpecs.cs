@@ -88,6 +88,25 @@ public sealed class ReadingOtherEncodingsSpecs
     }
 
     [Scenario]
+    public void D_204_The_answer_about_headings_stays_when_the_file_is_read_again()
+    {
+        var device = new Device();
+
+        "Given the question about the headings of a file in windows-1252, answered with one note"
+            .x(async () =>
+            {
+                await device.Write("Ideas").ChooseFileAsync("Ideas", "old.md", Device.InWindows1252(Umlauts));
+                device.ChooseHeadings(HeadingChoice.KeepAsOneNote);
+            });
+
+        "When the user chooses another encoding"
+            .x(async () => await device.ReadAgainAsync(TextEncoding.CentralEuropean));
+
+        "Then the sheet still offers one note"
+            .x(() => device.ImportSheet.ShouldBe("old.md into Ideas: 1 headings, KeepAsOneNote (1 or 1); 1 items, 1 with a note, 1 imported, first in Ideas"));
+    }
+
+    [Scenario]
     public void D_204_Nothing_can_be_imported_while_the_file_is_read_again()
     {
         var device = new Device();

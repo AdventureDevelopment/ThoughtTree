@@ -140,6 +140,21 @@ public sealed class ShowingTheImportSheetSpecs
     }
 
     [Scenario]
+    public void D_204_A_file_over_the_bound_is_told_with_its_size_when_its_content_was_handed_over()
+    {
+        var device = new Device();
+
+        "Given 'Ideas'"
+            .x(() => device.Write("Ideas"));
+
+        "When the user chooses a file one byte over 20 MB"
+            .x(async () => await device.ChooseFileAsync("Ideas", "all.md", new byte[(20 * 1024 * 1024) + 1]));
+
+        "Then the sheet says how large it is"
+            .x(() => device.ImportSheet.ShouldBe("all.md into Ideas: TooLarge 21 MB"));
+    }
+
+    [Scenario]
     public void D_204_More_items_after_dividing_than_the_device_can_take_are_refused()
     {
         var device = new Device();

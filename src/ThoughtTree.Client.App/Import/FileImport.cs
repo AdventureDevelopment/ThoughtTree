@@ -44,7 +44,7 @@ public sealed class FileImport
         await chosen.Match(
             (name, content) => this.ReadAsync(request, name, content),
             () => this.EndAsync(request),
-            (name, size) => this.RefuseAsync(request, name, new Refusal(RefusalReason.TooLarge, size)),
+            (name, size) => this.RefuseAsync(request, name, ImportBounds.TooLarge(size)),
             name => this.RefuseAsync(request, name, Refusal.For(RefusalReason.NotHandedOver)));
     }
 
@@ -59,7 +59,7 @@ public sealed class FileImport
         if (this.screen.RequestImport() is { } request)
         {
             var read = await this.reading.ReadAsAsync(encoding, file.Content, request, ChoiceList.Unfolded);
-            this.Arrive(request, sheet.File, file.Content, read);
+            this.Arrive(request, sheet.File, file.Content, read, sheet.Headings);
         }
     }
 
@@ -112,14 +112,14 @@ public sealed class FileImport
     private async Task ReadAsync(ImportRun request, ChosenFileName name, ReadOnlyMemory<byte> content)
     {
         request.Read(name);
-        this.Arrive(request, name, content, await this.reading.ReadAsync(content, request, CultureInfo.CurrentUICulture));
+        this.Arrive(request, name, content, await this.reading.ReadAsync(content, request, CultureInfo.CurrentUICulture), HeadingChoice.TurnIntoItems);
     }
 
-    private void Arrive(ImportRun request, ChosenFileName name, ReadOnlyMemory<byte> content, ReadFile? read)
+    private void Arrive(ImportRun request, ChosenFileName name, ReadOnlyMemory<byte> content, ReadFile? read, HeadingChoice headings)
     {
         if (read is not null && !request.IsCancelled())
         {
-            this.screen.Arrive(request, new ArrivedFile(request.Target, this.sheets.For(request.Target, name, read), content));
+            this.screen.Arrive(request, new ArrivedFile(request.Target, this.sheets.For(request.Target, name, read, headings), content));
         }
         else
         {
