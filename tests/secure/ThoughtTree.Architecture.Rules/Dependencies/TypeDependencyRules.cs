@@ -11,6 +11,7 @@ public sealed class TypeDependencyRules
 {
     private const string BrowserInterop = @"^(Microsoft\.JSInterop|System\.Runtime\.InteropServices\.JavaScript)\.";
     private const string AspNetCore = @"^Microsoft\.AspNetCore\.";
+    private const string RootNamespace = "ThoughtTree.";
     private const string DomainTypes = @"^ThoughtTree\.Domain\.";
 
     [Fact]
@@ -105,6 +106,18 @@ public sealed class TypeDependencyRules
             .Should().FollowCustomCondition(UsesNoTypeMatching(@"^(ThoughtTree\.Client\.Adapters|ThoughtTree\.Contracts)\."), "use neither adapters nor Contracts")
             .Because("ADR-053: the UI references Application only; ADR-054: UI does not use browser adapters directly (the composition root wires them)")
             .WithoutRequiringPositiveResults()
+            .ShouldHold();
+    }
+
+    [Fact]
+    [Trait("ADR", "ADR-052")]
+    public void Readers_of_untrusted_files_use_no_use_case()
+    {
+        var allowed = Repository.ListedLines("eng", "untrusted-readers.txt").ToList();
+        var anythingElse = $"^(?!{string.Join('|', allowed.Select(entry => entry.EndsWith('.') ? Escape(entry) : Escape(entry) + "$"))}){Escape(RootNamespace)}";
+        Types().That().ResideInNamespace(allowed[0].TrimEnd('.'))
+            .Should().FollowCustomCondition(UsesNoTypeMatching(anythingElse), "use only what eng/untrusted-readers.txt lists")
+            .Because("ADR-052: a file is untrusted input, so what reads it cannot reach stored data or a use case")
             .ShouldHold();
     }
 
