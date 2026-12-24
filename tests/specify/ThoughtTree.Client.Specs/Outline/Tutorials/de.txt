@@ -15,6 +15,7 @@ Tutorial
           So kannst du ihn bearbeiten
     In dieser frühen Version wird noch nichts gespeichert
       Wenn du neu lädst, beginnt alles wieder hier
+      ⋯ › Exportieren… bewahrt einen Gedanken als Datei auf
   2 📥 Erst festhalten, später strukturieren
     Ein Gedanke ist in Sekunden verflogen
       Seinen Platz zu finden kann warten
@@ -43,6 +44,9 @@ Tutorial
         ⇥ Einrücken und ⇤ Ausrücken tun dasselbe
       Tippe auf ▶︎, um einen Gedanken aufzuklappen
       Tippe auf ▽︎, um ihn wieder zuzuklappen
+      ⋯ Mehr ganz unten macht das für jeden Gedanken
+        Alle aufklappen zeigt den ganzen Baum
+        Alle zuklappen lässt nur die obersten Gedanken stehen
       Mit der Tastatur
         ← klappt einen aufgeklappten Gedanken zu
         → klappt einen zugeklappten auf
@@ -68,9 +72,40 @@ Tutorial
         Tippe oben links auf ←
         Drück Esc, beim Schreiben zweimal
         Oder nimm die Zurück-Taste von Handy oder Browser
+      Text mit Überschriften kann zu Gedanken werden
+        Füge ihn in eine Notiz ein, dann fragt ThoughtTree dich
+        Jede Überschrift kann ein Gedanke darin werden
+          Der Text darunter wird seine Notiz
+        Oder alles bleibt eine Notiz
+          Ihre Überschriften werden fette Zeilen
+        Oder tippe ## und einen Titel, dann ↵ Enter
+          Die Zeile wird ein Gedanke darin
       Mit der Tastatur
         Alt+↵ Enter öffnet den Fokus
-  9 ✨ Bereit?
+    Text formatieren
+      Beim Schreiben einer Notiz erscheint eine Leiste
+        **B** macht Wörter fett, *I* macht sie kursiv
+        Auf dem Handy zeigt ▶︎ an ihrem Anfang den Rest
+      Auch Titel können **fette** und *kursive* Wörter haben
+        Sterne um die Wörter machen das
+          Zwei für fett, einer für kursiv
+        Probier es aus: Tippe diesen **fetten** Gedanken zweimal an
+          Beim Bearbeiten siehst du seine Sterne
+      Mit der Tastatur
+        Strg+B macht Wörter fett, Strg+I kursiv
+          Auf dem Mac Cmd statt Strg
+  4 📂 Beginne mit dem, was du schon hast
+    ⋯ › Importieren… holt eine Datei in einen Gedanken
+      Vielleicht ein Projekt, das du schon begonnen hast
+      Das geht mit Markdown- und OPML-Dateien
+      Die Gedanken kommen als Kopie, zunächst zugeklappt
+    ⋯ › Exportieren… speichert einen Gedanken als Datei
+      Mit allem darunter und allen Notizen
+      Markdown liest sich wie ein Dokument
+      OPML ist für andere Outliner
+      Die Datei ist nicht verschlüsselt
+        Wer sie hat, kann sie lesen
+  10 ✨ Bereit?
     Deine eigenen Gedanken warten
       Wähle einen Gedanken und tippe auf Hier hinzufügen
     Der Name oben kommt vom ersten Gedanken
