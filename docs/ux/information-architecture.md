@@ -38,7 +38,7 @@ Status: **Decided** = place and path decided; **Partly** = place decided, flow o
 | Pairing a device | More › This tree… › Pair another device… (shows the code); tree list › ＋ Pair with a device… (scans); also prompted by a file from another tree | More › This tree…; tree list | D-81, D-84, D-187, D-193 | Decided |
 | Import a tree into another (may slip) | Step after pairing | Not placed | D-84 | Partly |
 | Readable export of a branch | Item menu and Focus | Item ⋯ › Export…; in Focus the ⋯ of D-166 | ADR-080, D-180 | Decided |
-| Readable import into a thought | Item menu and Focus | Item ⋯ › Import into this thought… | ADR-080, ADR-078, D-180, D-204 | Decided |
+| Readable import into a thought | Item menu and Focus | Item ⋯ › Import… | ADR-080, ADR-078, D-180, D-204 | Decided |
 | Readable export of the tree, import as a new tree (vault) | More › Trees › ⋯ › Export… (encrypted copy first, D-182); tree list › ＋ Import a tree… | More › Trees; the tree's name at the top | D-179, ADR-019, ADR-078, D-180 | Decided |
 | Import report | An ordinary thought at the end of the imported branch | Outline | Zettelkasten decision 4d | Decided |
 | Settings (device) | More › Settings: you and this device, look and language, reminders, feedback, app (version, updates, performance report) | More › Settings; wide: navigation column | D-122, D-126, D-146, D-188, ADR-036, ADR-051, ADR-070 | Decided |
@@ -59,7 +59,7 @@ Status: **Decided** = place and path decided; **Partly** = place decided, flow o
 - **G3 Readable import and export (closed by D-179, D-180).**
 - **G4 Tree-level settings (closed by D-183 to D-185; D-185 provisional until the owner has tried an export).**
 - **G5 The focused thought's ⋯ (closed by D-166):** D-151 removed the strip with its ⋯ (D-65, D-66); Focus now has no item menu of its own, but ADR-080 needs one there, and Move to…, Theme and Archive of the focused thought have no path except ← Back first.
-- **G6 Length of the item menu (deferred by D-167; simplest form built first, ideas in open question 20):** D-59 had 9 entries; with Copy, Paste below, Sort, Export…, Import into this thought… and the map it grows to about 14. D-80 allows one level only, so it needs grouping or a decision on what stays.
+- **G6 Length of the item menu (deferred by D-167; simplest form built first, ideas in open question 20):** D-59 had 9 entries; with Copy, Paste below, Sort, Export…, Import… and the map it grows to about 14. D-80 allows one level only, so it needs grouping or a decision on what stays.
 - **G7 All-trees search (closed by D-186):** not in release 1; search stays per tree.
 - **G8 Pairing (closed by D-187, D-193).**
 - **G9 Linked thought in the Links sheet (closed by D-190).**

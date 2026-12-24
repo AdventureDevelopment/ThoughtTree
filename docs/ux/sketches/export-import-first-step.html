@@ -1668,11 +1668,11 @@ const steps=(number,last)=>number>last?"":`<ul><li dir="auto"><p dir="auto">Step
 const deepNote=doc=>{for(const title of doc.querySelectorAll(".focus-title-reader,.focus-title-field textarea"))title.textContent="Step 99";doc.querySelector(".focus-title-field").dataset.draft="Step 99";reportText("Check the list twice.","Nested deeper in the file:")(doc);doc.querySelector(".note-reader").insertAdjacentHTML("beforeend",steps(100,152));};
 const imported="Imported 17 thoughts into ‘My thoughts’";
 
-const menuEntries=`<button type="button" class="menu-entry" role="menuitem" data-proposed>${icon("M12 15V4M8 8l4-4 4 4M5 13v6h14v-6")}<span>Export…</span></button><button type="button" class="menu-entry" role="menuitem" data-proposed>${icon("M12 4v11M8 11l4 4 4-4M5 13v6h14v-6")}<span>Import into this thought…</span></button>`;
+const menuEntries=`<button type="button" class="menu-entry" role="menuitem" data-proposed>${icon("M12 15V4M8 8l4-4 4 4M5 13v6h14v-6")}<span>Export…</span></button><button type="button" class="menu-entry" role="menuitem" data-proposed>${icon("M12 4v11M8 11l4 4 4-4M5 13v6h14v-6")}<span>Import…</span></button>`;
 
 const sections=[
  ["Export",[
-  ["export-menu","","light",doc=>doc.querySelector(".item-menu").insertAdjacentHTML("beforeend",menuEntries),"<b>1 · Item menu.</b> Two entries join Focus, in the order of D-167. The inbox's row has them too. Import opens the device's file picker at once; closing the picker changes nothing.","menu"],
+  ["export-menu","","light",doc=>doc.querySelector(".item-menu").insertAdjacentHTML("beforeend",menuEntries),"<b>1 · Item menu.</b> Two entries join Focus, in the order of D-167. The entry for the import reads “Import…”, in German “Importieren…”; the sheet names the place (owner, 2026-12-24). The inbox's row has them too. Import opens the device's file picker at once; closing the picker changes nothing.","menu"],
   ["export-first","","light",{sheet:firstExport(false)},"<b>2 · The first readable export on this device.</b> The full warning; the button works once the box is ticked. Until the app keeps data on the device (slice 2), “first” starts again with each reload, as the tree does.","product"],
   ["export-first-dark","","dark",{sheet:firstExport(true)},"<b>2, dark, box ticked.</b>","product"],
   ["export-later","","light",{sheet:laterExport},"<b>3 · Every later export.</b> One line; the button is the confirmation. “What this means” opens the text of frame 2. The format of this thought's last export is preselected.","product"],

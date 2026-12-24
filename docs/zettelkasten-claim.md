@@ -55,7 +55,7 @@ Decided by the owner, 2026-11-17 (ADR-079): "Headings become thoughts" is a tree
 
 ## Export and import where the user is
 
-Decided by the owner, 2026-11-17 (ADR-080): a thought's ⋯ menu and Focus offer "Export…" of the thought with its branch (one `.md` file for a single thought, a zip for a branch) and "Import into this thought…"; files carrying ids update their thoughts (ADR-078). The ADR-019 warning stays.
+Decided by the owner, 2026-11-17 (ADR-080): a thought's ⋯ menu and Focus offer "Export…" of the thought with its branch (one `.md` file for a single thought, a zip for a branch) and "Import…"; files carrying ids update their thoughts (ADR-078). The ADR-019 warning stays.
 
 ## Import: files, attachments, size and report
 

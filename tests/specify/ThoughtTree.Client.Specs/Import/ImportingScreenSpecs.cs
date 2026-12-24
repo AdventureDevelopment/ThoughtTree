@@ -25,7 +25,7 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
             .x(async () => (phone, import) = await OpenWithIdeasAsync(browser))
             .Teardown(async () => await phone.CloseAsync());
 
-        "When the user chooses Import into this thought… for 'Ideas' and picks a file"
+        "When the user chooses Import… for 'Ideas' and picks a file"
             .x(async () => await import.ChooseFileForAsync("Ideas", "product.md", ImportSamples.Product));
 
         "Then the sheet has the keyboard, names 'Ideas' and says what the file holds and where it goes"
