@@ -20,12 +20,24 @@ internal sealed class OpmlReader : DocumentReading
     private readonly List<ReadableItem> items = [];
     private readonly LeftOutDetails leftOut = new();
     private readonly Stack<int> openItems = [];
-    private bool isInBody;
-    private bool isDamaged;
+    private Section section = Section.OutsideTheBody;
 
     private OpmlReader(XmlReader xml)
     {
         this.xml = xml;
+    }
+
+    private enum Section
+    {
+        OutsideTheBody,
+        Body,
+    }
+
+    private enum Move
+    {
+        ToAPart,
+        ToTheEnd,
+        IntoDamage,
     }
 
     public static bool Recognises(string text)
@@ -47,13 +59,19 @@ internal sealed class OpmlReader : DocumentReading
 
         for (var part = 0; part < PartsPerStep; part++)
         {
-            if (!this.MovesOn())
+            switch (this.MoveOn())
             {
-                this.Finish(this.Document());
-                return;
+                case Move.ToAPart:
+                    this.ReadPart();
+                    break;
+                case Move.ToTheEnd:
+                    this.Finish(this.items.Count == 0 ? new ReadDocument.Empty() : new ReadDocument.Outline(this.items, "", this.leftOut.Counted));
+                    return;
+                case Move.IntoDamage:
+                    this.Finish(new ReadDocument.Damaged(this.items, this.leftOut.Counted));
+                    return;
             }
 
-            this.ReadPart();
             if (this.items.Count > DocumentBounds.MostItems)
             {
                 this.Finish(new ReadDocument.BeyondDevice(DocumentBound.Items));
@@ -105,26 +123,15 @@ internal sealed class OpmlReader : DocumentReading
         }
     }
 
-    private ReadDocument Document()
-    {
-        if (this.isDamaged)
-        {
-            return new ReadDocument.Damaged(this.items, this.leftOut.Counted);
-        }
-
-        return this.items.Count == 0 ? new ReadDocument.Empty() : new ReadDocument.Outline(this.items, "", this.leftOut.Counted);
-    }
-
-    private bool MovesOn()
+    private Move MoveOn()
     {
         try
         {
-            return this.xml.Read();
+            return this.xml.Read() ? Move.ToAPart : Move.ToTheEnd;
         }
         catch (XmlException)
         {
-            this.isDamaged = true;
-            return false;
+            return Move.IntoDamage;
         }
     }
 
@@ -133,15 +140,15 @@ internal sealed class OpmlReader : DocumentReading
         switch (this.xml.NodeType)
         {
             case XmlNodeType.Element when this.xml is { Depth: 1, Name: OpmlDocument.Body }:
-                this.isInBody = !this.xml.IsEmptyElement;
+                this.section = this.xml.IsEmptyElement ? Section.OutsideTheBody : Section.Body;
                 break;
             case XmlNodeType.EndElement when this.xml is { Depth: 1, Name: OpmlDocument.Body }:
-                this.isInBody = false;
+                this.section = Section.OutsideTheBody;
                 break;
-            case XmlNodeType.Element when this.isInBody && this.xml.Name == OpmlDocument.Outline:
+            case XmlNodeType.Element when this.section is Section.Body && this.xml.Name == OpmlDocument.Outline:
                 this.ReadOutline();
                 break;
-            case XmlNodeType.EndElement when this.isInBody && this.xml.Name == OpmlDocument.Outline:
+            case XmlNodeType.EndElement when this.section is Section.Body && this.xml.Name == OpmlDocument.Outline:
                 this.openItems.Pop();
                 break;
             case XmlNodeType.Element when this.openItems.TryPeek(out var owner):

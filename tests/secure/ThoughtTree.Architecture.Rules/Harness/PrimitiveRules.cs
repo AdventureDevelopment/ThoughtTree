@@ -8,6 +8,8 @@ public sealed class PrimitiveRules
 {
     private const string ApprovedList = "eng/approved-primitives.txt";
 
+    private const char GeneratedNameMark = '<';
+
     private static readonly Type[] Primitives = [typeof(string), typeof(long), typeof(int), typeof(long?), typeof(int?)];
 
     private static readonly Type[] Flags = [typeof(bool), typeof(bool?)];
@@ -36,6 +38,15 @@ public sealed class PrimitiveRules
 
         Approved().Where(entry => !existing.Contains(entry)).ToList().ShouldBeEmpty($"remove stale lines from {ApprovedList}");
     }
+
+    [Fact]
+    public void No_field_stores_a_flag() =>
+        Checked.SelectMany(assembly => assembly.GetTypes()).SelectMany(StoredFlagsIn)
+            .ShouldBeEmpty("give the state its own type, private fields included (AGENTS.md section 4b)");
+
+    [Fact]
+    public void Private_flags_are_found_and_constants_are_not() =>
+        StoredFlagsIn(typeof(SampleWithAFlag)).ShouldBe([$"{typeof(SampleWithAFlag).FullName}.isOpen"]);
 
     [Fact]
     public void Properties_parameters_and_results_are_found_and_single_value_types_and_bool_questions_are_allowed()
@@ -89,6 +100,13 @@ public sealed class PrimitiveRules
         }
     }
 
+    private static IEnumerable<string> StoredFlagsIn(Type type) =>
+        type.FullName!.Contains(GeneratedNameMark)
+            ? []
+            : type.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                .Where(field => !field.IsLiteral && Holds(field.FieldType, Flags))
+                .Select(field => $"{type.FullName}.{field.Name}");
+
     private static bool HoldsPrimitiveOrFlag(Type type) => HoldsPrimitive(type) || Holds(type, Flags);
 
     private static bool HoldsPrimitive(Type type) => Holds(type, Primitives);
@@ -121,6 +139,15 @@ public sealed class PrimitiveRules
         public bool IsEmpty() => name.Length == 0;
 
         public IReadOnlyList<(SampleValue Value, long Position)> Rows() => [(new SampleValue(name), 0)];
+    }
+
+    private sealed class SampleWithAFlag
+    {
+        private const bool Always = true;
+
+        private bool isOpen = Always;
+
+        public void Toggle() => this.isOpen = !this.isOpen;
     }
 
     public readonly record struct SampleValue(string Value);
