@@ -112,7 +112,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   stay unchanged.
 - **New lessons in an existing tutorial** · `decision` · blocks: nothing (owner, 2026-12-06; D-197, ADR-095 Proposed, open decision of the same
   name in `docs/architecture.md` section 9): with "Slice 2: keep the tree on the device (local store)", the owner chooses among the options of ADR-095, before
-  release 1 fixes the stored formats; the tutorial's text is ThoughtTree's own document since the clean-code review of export and import, so the lesson keys go into that format.
+  release 1 fixes the stored formats; the tutorial's text is ThoughtTree's own document since the clean-code review of export and import; that format has no place for a lesson key yet, so a lesson key on each lesson (ADR-095, question 1, option (a)) would need one.
 - **The format-change prompt in the test environment** · `waiting: "Slice 2: keep the tree on the device (local store)"`
   (owner, 2026-12-13; card G and L9 of `docs/reviews/2026-12-12-ux-concept-trace.md`; D-181, ADR-085): once slice 2 stores data, the coordinator asks the owner
   whether the test environment gets the prompt of D-181 before testers or the owner's own tree use it; per-PR previews
