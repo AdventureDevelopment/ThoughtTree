@@ -16,8 +16,6 @@ public readonly record struct Note
 
     public string Text => this.value ?? "";
 
-    public TextLength Length() => TextLength.Of(this.Text);
-
     public bool Equals(Note other) => string.Equals(this.Text, other.Text, StringComparison.Ordinal);
 
     public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(this.Text);

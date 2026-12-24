@@ -11,6 +11,7 @@ public sealed class TypeDependencyRules
 {
     private const string BrowserInterop = @"^(Microsoft\.JSInterop|System\.Runtime\.InteropServices\.JavaScript)\.";
     private const string AspNetCore = @"^Microsoft\.AspNetCore\.";
+    private const string RootNamespace = "ThoughtTree.";
     private const string DomainTypes = @"^ThoughtTree\.Domain\.";
 
     [Fact]
@@ -106,6 +107,30 @@ public sealed class TypeDependencyRules
             .Because("ADR-053: the UI references Application only; ADR-054: UI does not use browser adapters directly (the composition root wires them)")
             .WithoutRequiringPositiveResults()
             .ShouldHold();
+    }
+
+    [Fact]
+    [Trait("ADR", "ADR-052")]
+    public void Readers_of_untrusted_files_use_no_use_case()
+    {
+        var allowed = Repository.ListedLines("eng", "untrusted-readers.txt").ToList();
+        var anythingElse = $"^(?!{string.Join('|', allowed.Select(entry => entry.EndsWith('.') ? Escape(entry) : Escape(entry) + "$"))}){Escape(RootNamespace)}";
+        Types().That().ResideInNamespace(allowed[0].TrimEnd('.'))
+            .Should().FollowCustomCondition(UsesNoTypeMatching(anythingElse), "use only what eng/untrusted-readers.txt lists")
+            .Because("ADR-052: a file is untrusted input, so what reads it cannot reach stored data or a use case")
+            .ShouldHold();
+    }
+
+    [Fact]
+    [Trait("ADR", "ADR-053")]
+    public void Ui_source_files_name_no_contracts_even_where_only_a_constant_is_used()
+    {
+        var adapters = $"src/{ClientProject}/{ClientAdapters.Split('.')[^1]}/";
+        var offenders = Repository.Files($"src/{ClientProject}", "*.cs").Concat(Repository.Files($"src/{ClientProject}", "*.razor"))
+            .Where(file => !Repository.Relative(file).StartsWith(adapters, StringComparison.Ordinal) && File.ReadAllText(file).Contains(ContractsProject, StringComparison.Ordinal))
+            .Select(Repository.Relative);
+
+        offenders.ShouldBeEmpty("ADR-053: the UI references Application only; the compiler copies a constant, so the assembly does not show it");
     }
 
     [Fact]

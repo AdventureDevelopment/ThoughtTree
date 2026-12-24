@@ -1,6 +1,7 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Specs.Support;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Import;
 
@@ -13,7 +14,7 @@ public sealed class ImportingSpecs
 {
     private const string OwnFile = "---\nthoughttree-document: 1\n---\n\n# The product\n\nA note\n\n## Export\n\n## Sync\n";
 
-    private static readonly string ManyItems = Items(250);
+    private static readonly string ManyItems = OpmlText.Wide("Many", 250);
 
     [Scenario]
     public void D_204_The_copy_comes_first_inside_an_expanded_item()
@@ -40,26 +41,32 @@ public sealed class ImportingSpecs
     }
 
     [Scenario]
-    public void D_204_The_copy_comes_last_into_a_collapsed_item_which_stays_collapsed()
+    public void D_204_A_collapsed_item_stays_collapsed_when_it_gets_the_copy()
     {
         var device = new Device();
-        var collapsed = "";
 
         "Given 'Ideas' collapsed, with 'Draft' inside"
             .x(() => device.Write("Ideas", "  Draft").TapArrowOf("Ideas"));
 
-        "When the user imports a file into it, and then expands it"
-            .x(async () =>
-            {
-                await device.ImportFileAsync("Ideas", "product.md", OwnFile);
-                collapsed = device.Outline;
-                device.TapArrowOf("Ideas");
-            });
+        "When the user imports a file into it"
+            .x(async () => await device.ImportFileAsync("Ideas", "product.md", OwnFile));
 
-        "Then it had stayed collapsed"
-            .x(() => collapsed.ShouldBe("- Ideas"));
+        "Then it stays collapsed"
+            .x(() => device.Outline.ShouldBe("- Ideas"));
+    }
 
-        "And the copy stands after 'Draft'"
+    [Scenario]
+    public void D_204_The_copy_stands_last_inside_an_item_that_was_collapsed()
+    {
+        var device = new Device();
+
+        "Given a file imported into 'Ideas' while it was collapsed, with 'Draft' inside"
+            .x(async () => await device.Write("Ideas", "  Draft").TapArrowOf("Ideas").ImportFileAsync("Ideas", "product.md", OwnFile));
+
+        "When the user expands it"
+            .x(() => device.TapArrowOf("Ideas"));
+
+        "Then the copy stands after 'Draft'"
             .x(() => device.Outline.ShouldBe("- Ideas\n  - Draft\n  - The product"));
     }
 
@@ -196,7 +203,7 @@ public sealed class ImportingSpecs
         "Given a file with 601 items being added to 'Ideas' for longer than half a second on a slow device"
             .x(async () =>
             {
-                await device.Write("Ideas").ChooseFileAsync("Ideas", "many.opml", Items(600));
+                await device.Write("Ideas").ChooseFileAsync("Ideas", "many.opml", OpmlText.Wide("Many", 600));
                 device.StartASlowImport();
                 device.LetItGoOn(8);
             });
@@ -218,29 +225,5 @@ public sealed class ImportingSpecs
             .x(() => device.Outline.ShouldBe("- Ideas\n  - Many"));
     }
 
-    [Scenario]
-    public void D_204_No_second_import_is_offered_while_one_is_being_added()
-    {
-        var device = new Device();
-        var offered = "";
-
-        "Given a file being added to 'Ideas' on a slow device"
-            .x(async () =>
-            {
-                await device.Write("Ideas").ChooseFileAsync("Ideas", "many.opml", ManyItems);
-                device.StartASlowImport();
-            });
-
-        "When the user opens the item menu"
-            .x(() => offered = device.OpenItemMenu().ItemMenu);
-
-        "Then Import is not in it"
-            .x(() => offered.ShouldBe("[Focus], Export"));
-    }
-
-    private static string Items(int inside) =>
-        $"<opml><body><outline text=\"Many\">{string.Concat(Enumerable.Range(1, inside).Select(number => $"<outline text=\"Item {number}\"/>"))}</outline></body></opml>";
-
-    private static string Shown(Device device) =>
-        device.Message!.TextOf(_ => "", _ => "", _ => "", () => "", message => $"{message.Imported.Value} into {message.Into.Text}, {message.Report}");
+    private static string Shown(Device device) => $"{device.ImportMessage.Imported.Value} into {device.ImportMessage.Into.Text}, {device.ImportMessage.Report}";
 }

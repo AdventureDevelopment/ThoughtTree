@@ -1,7 +1,6 @@
 using System.Text;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
-using ThoughtTree.Contracts.Formatting;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Export;

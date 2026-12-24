@@ -17,11 +17,13 @@ public sealed partial class Device
 
     public ImportSheet OpenImportSheet => this.screen.ImportSheet ?? throw new InvalidOperationException("The import sheet is not open.");
 
-    public ImportOffer ImportOffer => this.OpenImportSheet.Match(offer => offer, (offer, _) => offer, refusal => throw new InvalidOperationException($"The file was refused: {refusal.Reason}."));
+    public ImportOffer ImportOffer => this.OpenImportSheet.Match(offer => offer, (offer, _) => offer, refusal => throw new InvalidOperationException($"The file was refused: {refusal}."));
+
+    public ImportMessage ImportMessage => this.screen.Message.ShouldBeOfType<ImportMessage>();
 
     public ImportPhase? ImportPhase => this.screen.Import?.Phase;
 
-    public string ImportProgress => $"{this.screen.Import?.Done.Value} of {this.screen.Import?.Total.Value}";
+    public string ImportProgress => $"{this.screen.Import?.Progress.Done.Value} of {this.screen.Import?.Progress.Total.Value}";
 
     public bool ShowsTheImportBand => this.screen.Import?.ShowsItself() ?? false;
 

@@ -18,6 +18,8 @@ let typedIn = null;
 let keyboardUp = false;
 let typedInWhenHidden = null;
 let reported = none;
+let pressing = false;
+let lookWaits = false;
 
 const orientation = () => (screen.orientation ? screen.orientation.type : String(window.innerWidth > window.innerHeight));
 const viewportHeight = () => (viewport ? viewport.height : window.innerHeight);
@@ -56,7 +58,27 @@ function keptHardware() {
 }
 
 const lookNow = () => lookAtTheKeyboard(now);
-const lookOnceSettled = () => setTimeout(() => lookAtTheKeyboard(settled), settleTime);
+const lookOnceSettled = () => setTimeout(lookUnlessPressing, settleTime);
+
+function lookUnlessPressing() {
+    if (pressing) {
+        lookWaits = true;
+    } else {
+        lookAtTheKeyboard(settled);
+    }
+}
+
+function press() {
+    pressing = true;
+}
+
+function letGo() {
+    pressing = false;
+    if (lookWaits) {
+        lookWaits = false;
+        lookOnceSettled();
+    }
+}
 
 async function keyboardUsable() {
     const field = typedInWhenHidden;
@@ -88,6 +110,9 @@ export function watch(reportTo) {
         document.addEventListener('focusin', () => { lookNow(); lookOnceSettled(); });
         document.addEventListener('focusout', lookOnceSettled);
         document.addEventListener('visibilitychange', onVisibilityChange);
+        document.addEventListener('pointerdown', press, true);
+        document.addEventListener('pointerup', letGo, true);
+        document.addEventListener('pointercancel', letGo, true);
         lookNow();
     }
 }

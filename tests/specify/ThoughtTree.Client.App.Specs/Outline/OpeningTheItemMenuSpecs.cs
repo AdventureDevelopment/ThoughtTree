@@ -1,6 +1,7 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Specs.Support;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Outline;
 
@@ -141,5 +142,25 @@ public sealed class OpeningTheItemMenuSpecs
 
         "Then the item menu offers Focus, Export and Import, and no Open link"
             .x(() => device.ItemMenu.ShouldBe("[Focus], Export, Import"));
+    }
+
+    [Scenario]
+    public void D_204_No_second_import_is_offered_while_one_is_being_added()
+    {
+        var device = new Device();
+        var offered = "";
+
+        "Given a file being added to 'Ideas' on a slow device"
+            .x(async () =>
+            {
+                await device.Write("Ideas").ChooseFileAsync("Ideas", "many.opml", OpmlText.Wide("Many", 250));
+                device.StartASlowImport();
+            });
+
+        "When the user opens the item menu"
+            .x(() => offered = device.OpenItemMenu().ItemMenu);
+
+        "Then Import is not in it"
+            .x(() => offered.ShouldBe("[Focus], Export"));
     }
 }

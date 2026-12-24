@@ -6,7 +6,6 @@
 
   <ItemGroup>
     <Compile Include="..\ThoughtTree.Domain.Properties\Support\Deterministic.cs" Link="Support\Deterministic.cs" />
-    <Compile Include="..\ThoughtTree.Contracts.Properties\Export\BranchGen.cs" Link="Support\BranchGen.cs" />
     <Compile Include="..\..\specify\ThoughtTree.Client.App.Specs\Support\*.cs" LinkBase="Support" />
   </ItemGroup>
 

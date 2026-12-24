@@ -11,10 +11,10 @@
   <data name="KindOne" xml:space="preserve"><value>{0} ({1:N0} Gedanke)</value></data>
   <data name="KindMany" xml:space="preserve"><value>{0} ({1:N0} Gedanken)</value></data>
   <data name="Divided" xml:space="preserve"><value>Diese Texte waren zu lang für einen Gedanken, darum wurden sie aufgeteilt. Nichts fehlt:</value></data>
-  <data name="DividedNote" xml:space="preserve"><value>„{0}“: Die Notiz war länger als 50.000 Zeichen und steht jetzt in {1:N0} Gedanken</value></data>
-  <data name="DividedTitle" xml:space="preserve"><value>„{0}“: Der Titel war länger als 1.000 Zeichen und steht jetzt in {1:N0} Gedanken</value></data>
-  <data name="ListedOne" xml:space="preserve"><value>{0:N0} Gedanke lag zu tief für die Gliederung, die 100 Ebenen zeigt. Er ist jetzt eine Liste in einer Notiz und kein Gedanke mehr, lässt sich also nicht einzeln verschieben oder öffnen. Sein Text ist erhalten:</value></data>
-  <data name="ListedMany" xml:space="preserve"><value>{0:N0} Gedanken lagen zu tief für die Gliederung, die 100 Ebenen zeigt. Sie sind jetzt eine verschachtelte Liste in einer Notiz und keine Gedanken mehr, lassen sich also nicht einzeln verschieben oder öffnen. Text, Reihenfolge und Verschachtelung sind erhalten:</value></data>
+  <data name="DividedNote" xml:space="preserve"><value>„{0}“: Die Notiz war länger als {2:N0} Zeichen und steht jetzt in {1:N0} Gedanken</value></data>
+  <data name="DividedTitle" xml:space="preserve"><value>„{0}“: Der Titel war länger als {2:N0} Zeichen und steht jetzt in {1:N0} Gedanken</value></data>
+  <data name="ListedOne" xml:space="preserve"><value>{0:N0} Gedanke lag zu tief für die Gliederung, die {1:N0} Ebenen zeigt. Er ist jetzt eine Liste in einer Notiz und kein Gedanke mehr, lässt sich also nicht einzeln verschieben oder öffnen. Sein Text ist erhalten:</value></data>
+  <data name="ListedMany" xml:space="preserve"><value>{0:N0} Gedanken lagen zu tief für die Gliederung, die {1:N0} Ebenen zeigt. Sie sind jetzt eine verschachtelte Liste in einer Notiz und keine Gedanken mehr, lassen sich also nicht einzeln verschieben oder öffnen. Text, Reihenfolge und Verschachtelung sind erhalten:</value></data>
   <data name="ListedInOne" xml:space="preserve"><value>„{0}“: {1:N0} Gedanke in der Notiz</value></data>
   <data name="ListedInMany" xml:space="preserve"><value>„{0}“: {1:N0} Gedanken in der Notiz</value></data>
   <data name="DamagedOne" xml:space="preserve"><value>Die Datei war beschädigt. {0:N0} Gedanke ließ sich lesen und wurde importiert. Der Rest fehlt; ThoughtTree kann nicht sagen, wie viel das ist.</value></data>

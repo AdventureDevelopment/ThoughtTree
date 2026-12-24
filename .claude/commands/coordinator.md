@@ -18,7 +18,7 @@ open a pull request with a preview only if a slot is free by the time it pushes,
 does not. Tell the worker: read AGENTS.md and the
 files the item names; if the item adds a type, a stored or synced state or an event, or makes warning signs 1 to 3
 fire on a type it changes, write its design note first (ADR-097, ADR-098, ADR-100): before the first
-spec, write one note for this pull request, `docs/design/<date>-<topic>.md`, at most 30 lines, from the template in
+spec, write one note for this pull request, `docs/design/<date>-<topic>.md`, at most 1,000 words, from the template in
 `docs/design/README.md`, naming and leaving unchanged any note of an earlier pull request of the feature, after
 reading the queue entry, the D-n and ADRs it names and the code on `main` the feature will change; fill in the
 measured warning signs 1 to 10 for every existing type it will change, before and as planned after; commit the note

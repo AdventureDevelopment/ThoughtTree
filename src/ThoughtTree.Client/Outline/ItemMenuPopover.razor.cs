@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
+using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.Outline;
 
-public sealed partial class ItemMenuPopover
+public sealed partial class ItemMenuPopover : IItemMenuEntryVisitor<Task>
 {
     [Parameter]
     [EditorRequired]
@@ -29,13 +30,21 @@ public sealed partial class ItemMenuPopover
     [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
 
+    public Task VisitFocus() => this.OnFocusSelected.InvokeAsync();
+
+    public Task VisitOpenLink(LinkTarget target) => this.Close();
+
+    public Task VisitExport() => this.Act(this.Screen.OpenExport);
+
+    public Task VisitImport() => this.OpenPickerDuringTheTap();
+
     private KeyboardHold HoldOf(ItemMenuEntry entry) => entry == this.Menu.Highlighted ? KeyboardHold.Held : KeyboardHold.Free;
 
     private Task Act(Action action) => this.OnAction.InvokeAsync(action);
 
-    private Task Choose(ItemMenuEntry entry) => entry.Match(this.OnFocusSelected.InvokeAsync, _ => this.Close(), () => this.Act(this.Screen.OpenExport), this.ChooseFile);
+    private Task Choose(ItemMenuEntry entry) => entry.Accept(this);
 
-    private async Task ChooseFile()
+    private async Task OpenPickerDuringTheTap()
     {
         var chosen = this.FileImport.ChooseAsync();
         await this.Close();

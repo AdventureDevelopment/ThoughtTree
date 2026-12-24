@@ -16,11 +16,11 @@ public sealed partial class Device
     private readonly NoteFormatting formatting;
 
     public Device()
-        : this(new TutorialTree([]))
+        : this(IndentedTree.Parse(""))
     {
     }
 
-    private Device(TutorialTree tutorial)
+    private Device(Tutorial tutorial)
     {
         this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle));
         this.editor = new FakeNoteEditor(this.screen);
@@ -32,10 +32,9 @@ public sealed partial class Device
 
     public string OutlineWithInbox => OutlineText.Of(Lines(this.screen.Nodes, 0));
 
-    public static Device FirstStart(params string[] tutorialLines)
-    {
-        return new Device(TutorialTree.Parse(string.Join('\n', tutorialLines)));
-    }
+    public static Device FirstStart(params string[] tutorialLines) => new(IndentedTree.Parse(string.Join('\n', tutorialLines)));
+
+    public static Device FirstStartWith(string tutorialDocument) => new(Tutorial.From(new NoteText(tutorialDocument)));
 
     public string? Selected => AllNodes(this.screen.Nodes).SingleOrDefault(node => node.State == NodeState.Selected)?.Title.Text;
 

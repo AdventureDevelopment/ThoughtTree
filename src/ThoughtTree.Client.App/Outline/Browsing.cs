@@ -67,7 +67,7 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
         EditingLine.New(context.Navigator.AddHerePlace(context.Root, this.Selection), this.Selection, context);
 
     public ScreenState OpenItemMenu(ScreenContext context) =>
-        this.Selection is { } item ? new ItemMenuOpen(item, ItemMenu.For(NoteText.From(context.Tree.Tree.Get(item).Note), context.ImportEntries())) : this;
+        this.Selection is { } item ? new ItemMenuOpen(item, ItemMenu.For(NoteText.From(context.Tree.Tree.Get(item).Note), context.IsAddingItems() ? ImportEntryState.HiddenWhileAdding : ImportEntryState.Offered)) : this;
 
     public ScreenState OpenExport(ScreenContext context) => this.Selection is { } item ? Exporting.Of(item, context) : this;
 

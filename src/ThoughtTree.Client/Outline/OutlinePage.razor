@@ -92,10 +92,5 @@
         <CaptureButton OnCapture="this.Screen.StartCapture" />
     }
 
-    <div class="message-area" role="status">
-        @if (this.ShowsMessage)
-        {
-            <p class="message" data-testid="@TestIds.Message" dir="auto">@this.MessageText</p>
-        }
-    </div>
+    <MessageArea Message="this.Screen.Message" />
 </div>

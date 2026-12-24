@@ -39,6 +39,29 @@ public sealed class ShowingNotesInsideScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_202_D_152_A_press_on_an_item_inside_reaches_it_when_the_note_toolbar_is_about_to_appear()
+    {
+        Phone phone = default!;
+
+        "Given the app open on a phone with Focus on 'Ideas', its note left, and 'Draft' inside"
+            .x(async () =>
+            {
+                phone = await Phone.OpenAsync(browser);
+                await phone.WriteAsync("Ideas", "  Draft");
+                await phone.Focus.FocusOnAsync("Ideas");
+                await phone.PressAsync("Escape");
+                await phone.WaitUntilNoHardwareKeyboardIsAssumedAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user, having just tapped into the note, presses 'Draft' until the toolbar would appear, and lets go"
+            .x(async () => await phone.TapIntoTheNoteAndPressPastTheKeyboardSettleTimeAsync("Draft"));
+
+        "Then 'Draft' is selected"
+            .x(async () => await phone.ShouldSelectAndFocusAsync("Draft"));
+    }
+
+    [Scenario]
     public void D_202_The_note_of_an_item_inside_reads_formatted_under_its_row()
     {
         Phone phone = default!;

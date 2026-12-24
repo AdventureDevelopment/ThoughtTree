@@ -1,3 +1,4 @@
+using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
@@ -35,7 +36,15 @@ internal sealed class TreeInMemory
         this.Write(action, stamp => OutlineCommands.MarkInbox(stamp, inbox));
     }
 
-    public void CreateAll(TutorialTree tutorial) => this.CreateUnder(null, tutorial.TopLevelItems);
+    public void CreateAll(Tutorial tutorial)
+    {
+        var places = new PlacesByDepth(new Place(null, null));
+        foreach (var tutorialItem in tutorial.Items)
+        {
+            var item = this.NewItemId();
+            this.Create(item, places.Next(item, tutorialItem.Depth), new Title(tutorialItem.Title), new Note(tutorialItem.Note));
+        }
+    }
 
     public void Rename(ItemId item, Title title) =>
         this.Write(this.NewAction(), stamp => OutlineCommands.Rename(stamp, item, title));
@@ -89,18 +98,6 @@ internal sealed class TreeInMemory
 
         this.projector = branch.WithBranch;
         return AddOutcome.Added;
-    }
-
-    private void CreateUnder(ItemId? parent, IReadOnlyList<TutorialItem> items)
-    {
-        ItemId? above = null;
-        foreach (var tutorialItem in items)
-        {
-            var item = this.NewItemId();
-            this.Create(item, new Place(parent, above), tutorialItem.Title.ToTitle(), tutorialItem.Note.ToNote());
-            this.CreateUnder(item, tutorialItem.Children);
-            above = item;
-        }
     }
 
     private TEvent Write<TEvent>(ActionId action, Func<Stamp, TEvent> command)

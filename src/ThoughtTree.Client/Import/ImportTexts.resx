@@ -43,16 +43,16 @@
   <data name="DividedMany" xml:space="preserve"><value>{0:N0} texts are too long for one thought.</value></data>
   <data name="DividedText" xml:space="preserve"><value>They are divided; nothing is lost.</value></data>
   <data name="DividedTextOne" xml:space="preserve"><value>It is divided; nothing is lost.</value></data>
-  <data name="DividedNote" xml:space="preserve"><value>‘{0}’: the note is longer than 50,000 characters, {1:N0} thoughts</value></data>
-  <data name="DividedTitle" xml:space="preserve"><value>‘{0}’: the title is longer than 1,000 characters, {1:N0} thoughts</value></data>
+  <data name="DividedNote" xml:space="preserve"><value>‘{0}’: the note is longer than {2:N0} characters, {1:N0} thoughts</value></data>
+  <data name="DividedTitle" xml:space="preserve"><value>‘{0}’: the title is longer than {2:N0} characters, {1:N0} thoughts</value></data>
   <data name="AndMoreLines" xml:space="preserve"><value>and {0:N0} more</value></data>
   <data name="ReportKeepsList" xml:space="preserve"><value>A thought “Import report” keeps this list.</value></data>
   <data name="ReportKeepsThis" xml:space="preserve"><value>A thought “Import report” keeps this.</value></data>
   <data name="ListedOne" xml:space="preserve"><value>{0:N0} thought is nested too deep for the outline,</value></data>
   <data name="ListedMany" xml:space="preserve"><value>{0:N0} thoughts are nested too deep for the outline,</value></data>
-  <data name="ListedTextOne" xml:space="preserve"><value>which shows 100 levels. It comes in as a list in the note of ‘{0}’ and is no longer a thought. Its text stays.</value></data>
-  <data name="ListedTextMany" xml:space="preserve"><value>which shows 100 levels. They come in as a nested list in the note of ‘{0}’ and are no longer thoughts. Their text, order and nesting stay.</value></data>
-  <data name="ListedTextInNotes" xml:space="preserve"><value>which shows 100 levels. They come in as nested lists in the notes of {0:N0} thoughts and are no longer thoughts. Their text, order and nesting stay.</value></data>
+  <data name="ListedTextOne" xml:space="preserve"><value>which shows {1:N0} levels. It comes in as a list in the note of ‘{0}’ and is no longer a thought. Its text stays.</value></data>
+  <data name="ListedTextMany" xml:space="preserve"><value>which shows {1:N0} levels. They come in as a nested list in the note of ‘{0}’ and are no longer thoughts. Their text, order and nesting stay.</value></data>
+  <data name="ListedTextInNotes" xml:space="preserve"><value>which shows {1:N0} levels. They come in as nested lists in the notes of {0:N0} thoughts and are no longer thoughts. Their text, order and nesting stay.</value></data>
   <data name="DamagedTitle" xml:space="preserve"><value>This file is damaged.</value></data>
   <data name="DamagedOne" xml:space="preserve"><value>{0:N0} thought can be read. The rest is missing, and ThoughtTree cannot tell how much that is.</value></data>
   <data name="DamagedMany" xml:space="preserve"><value>{0:N0} thoughts can be read. The rest is missing, and ThoughtTree cannot tell how much that is.</value></data>
@@ -82,7 +82,8 @@
   <data name="TooManyThoughts" xml:space="preserve"><value>This file has more than {0:N0} thoughts. ThoughtTree takes in up to {0:N0} at once, because a larger file could end the app on this device, and thoughts not saved to a file would be lost.</value></data>
   <data name="NotHandedOver" xml:space="preserve"><value>This device could not hand over the file. If it is stored in the cloud, go online or download it first, then choose it again.</value></data>
   <data name="ReadingFile" xml:space="preserve"><value>Reading {0}…</value></data>
-  <data name="Adding" xml:space="preserve"><value>Importing… {0:N0} of {1:N0} thoughts</value></data>
+  <data name="Adding" xml:space="preserve"><value>Importing…</value></data>
+  <data name="AddedSoFar" xml:space="preserve"><value>{0:N0} of {1:N0} thoughts</value></data>
   <data name="ImportedOne" xml:space="preserve"><value>Imported {0:N0} thought into ‘{1}’</value></data>
   <data name="ImportedMany" xml:space="preserve"><value>Imported {0:N0} thoughts into ‘{1}’</value></data>
   <data name="WithReport" xml:space="preserve"><value>{0}, with an import report</value></data>

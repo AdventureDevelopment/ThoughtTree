@@ -24,7 +24,8 @@ public sealed class OutlineScreen : IDragTarget
         this.focus = new FocusTrail(this.tree);
         this.navigator = new Navigator(this.tree);
         this.context = new ScreenContext(this.tree, this.navigator, this.focus);
-        this.Steps = new ImportSteps(this.context, time, this.DrawAgain);
+        this.ImportSteps = new ImportSteps(this.context, time, this.DrawAgain);
+        this.ExportSteps = new ExportSteps(this.context);
     }
 
     public event Action? ChangedByItself;
@@ -51,7 +52,7 @@ public sealed class OutlineScreen : IDragTarget
 
     public TreeName TreeName => TreeName.From(this.tree.Tree.Name);
 
-    public CaptureView? Capture => this.state.Capture is { } session ? new CaptureView(this.PlainTitleOf(session.Inbox), this.TreeName, this.NodesNow().CapturedUnder(session.Inbox)) : null;
+    public CaptureView? Capture => this.state.Capture is { } session ? new CaptureView(this.context.PlainTitleOf(session.Inbox), this.TreeName, this.NodesNow().CapturedUnder(session.Inbox)) : null;
 
     public ScreenMessage? Message => this.context.Message;
 
@@ -65,15 +66,13 @@ public sealed class OutlineScreen : IDragTarget
 
     public NodeKey? TabStop => this.KeyboardNode ?? (this.tree.Tree.ChildrenOf(this.Root) is [var first, ..] ? NodeKey.Of(first) : null);
 
-    internal ImportSteps Steps { get; }
+    internal ImportSteps ImportSteps { get; }
+
+    internal ExportSteps ExportSteps { get; }
 
     private ItemId? Root => this.context.Root;
 
-    private ScreenState state
-    {
-        get;
-        set => field = this.WithTheWaitingFile(value);
-    } = Browsing.With(null);
+    private ScreenState state => this.context.State;
 
     public void Tap(NodeKey node) => this.Act(() => this.state.Edits(node) ? this.state : this.state.End(this.context).Tap(node.ToItem(), this.context));
 
@@ -81,7 +80,7 @@ public sealed class OutlineScreen : IDragTarget
 
     public void PressEnter() => this.Act(() => this.state.PressEnter());
 
-    public void ReleaseEnter() => this.state = this.state.ReleaseEnter(this.context);
+    public void ReleaseEnter() => this.context.Enter(this.state.ReleaseEnter(this.context));
 
     public void SelectBelow() => this.Act(() => this.Selecting(this.navigator.Below(this.state.Selected, this.Root)));
 
@@ -123,13 +122,13 @@ public sealed class OutlineScreen : IDragTarget
 
     public void Show(ImportSheet sheet) => this.Act(() => this.state.Show(sheet));
 
-    public void CloseSheet() => this.Act(() => this.state.CloseSheet(this.context));
+    public void CloseSheet() => this.context.CloseSheet();
 
     public void FocusSelected(ScrollOffset outlineScroll) => this.Act(() => this.state.End(this.context).Focus(outlineScroll, this.context));
 
     public void Arrive(NodeKey? page, HistoryEntry entry)
     {
-        this.ArriveAt(entry);
+        this.ArriveAtEntry(entry);
         switch (page is { } key ? this.tree.Tree.Find(this.state.ItemOf(key)) : null)
         {
             case { } item:
@@ -141,17 +140,17 @@ public sealed class OutlineScreen : IDragTarget
         }
     }
 
-    public void ScrollRestored() => this.state = this.state.ScrollRestored();
+    public void ScrollRestored() => this.context.Enter(this.state.ScrollRestored());
 
     public void StartWriting(Writing field)
     {
         if (this.focus.Current is not null)
         {
-            this.state = this.state.StartWriting(field, this.context);
+            this.context.Enter(this.state.StartWriting(field, this.context));
         }
     }
 
-    public void LeaveWriting(Writing field) => this.state = this.state.LeaveWriting(field, this.context);
+    public void LeaveWriting(Writing field) => this.context.Enter(this.state.LeaveWriting(field, this.context));
 
     public TitleEntry WriteTitle(TitleText draft)
     {
@@ -200,7 +199,7 @@ public sealed class OutlineScreen : IDragTarget
 
     public void ShiftTabFromTitleField() => this.Act(() => this.state.ShiftTabFromTitleField());
 
-    public void Leave(NodeKey node) => this.state = this.state.Leave(node, this.context);
+    public void Leave(NodeKey node) => this.context.Enter(this.state.Leave(node, this.context));
 
     public void Cancel() => this.Act(() => this.state.Cancel(this.context));
 
@@ -228,74 +227,11 @@ public sealed class OutlineScreen : IDragTarget
 
     public void MoveDown() => this.Act(() => this.state.MoveDown(this.context));
 
-    public void CancelImport()
-    {
-        this.context.Import?.Cancel();
-        this.context.EndRequest();
-    }
-
-    internal PreparedExport? ConfirmExport()
-    {
-        var prepared = this.state.ConfirmExport(this.context);
-        if (prepared is not null)
-        {
-            this.CloseSheet();
-        }
-
-        return prepared;
-    }
-
-    internal void FinishExport(PreparedExport prepared, SaveOutcome outcome) => this.context.Show(BranchExport.Finish(prepared, outcome, this.tree));
-
-    internal ImportRun? RequestImport()
-    {
-        if (this.Import?.AddsItems() ?? false)
-        {
-            return null;
-        }
-
-        this.context.Show(null);
-        this.state = this.state.ArrivedFile is null ? this.state.End(this.context) : this.state;
-        return (this.state.ArrivedFile?.Target ?? this.state.Selected) is { } target ? this.Steps.Begin(target, ImportPhase.Choosing) : null;
-    }
-
-    internal ArrivedFile? OpenFile() => this.state.ArrivedFile;
-
-    internal void Arrive(ImportRun request, ArrivedFile file)
-    {
-        if (!request.IsCancelled())
-        {
-            this.context.Keep(file);
-            this.state = this.WithTheWaitingFile(this.state);
-            this.DrawAgain();
-        }
-    }
-
-    internal ArrivedFile? ConfirmImport()
-    {
-        if (this.state.ArrivedFile is not { } file || !file.Sheet.MayImport())
-        {
-            return null;
-        }
-
-        this.CloseSheet();
-        return file;
-    }
-
-    private ScreenState WithTheWaitingFile(ScreenState next)
-    {
-        if (this.context.WaitingFile is not { } file || !next.TakesASheet())
-        {
-            return next;
-        }
-
-        this.context.EndImport();
-        return next.Open(file);
-    }
+    public void CancelImport() => this.context.CancelImport();
 
     private void DrawAgain() => this.ChangedByItself?.Invoke();
 
-    private void ArriveAt(HistoryEntry entry)
+    private void ArriveAtEntry(HistoryEntry entry)
     {
         switch (SheetHistory.Arrive(this.state.ShownEntry, entry))
         {
@@ -318,7 +254,7 @@ public sealed class OutlineScreen : IDragTarget
         switch (this.focus.PagesAbove(item.Id))
         {
             case null:
-                this.state = this.state.End(this.context);
+                this.context.Enter(this.state.End(this.context));
                 this.focus.Open(item.Id, ScrollOffset.Top);
                 break;
             case { } count:
@@ -336,16 +272,14 @@ public sealed class OutlineScreen : IDragTarget
 
         var ended = this.state.End(this.context);
         var left = this.focus.Leave(count);
-        this.state = ended.BackOnPage(left.Item, this.focus.Current is null ? left.ReturnScroll : null);
+        this.context.Enter(ended.BackOnPage(left.Item, this.focus.Current is null ? left.ReturnScroll : null));
     }
 
     private void Act(Func<ScreenState> command)
     {
         this.context.Show(null);
-        this.state = command();
+        this.context.Enter(command());
     }
-
-    private TitleText PlainTitleOf(ItemId item) => TitleText.PlainFrom(this.tree.Tree.Get(item).Title);
 
     private OutlineNodes NodesNow() => new(this.tree.Tree, this.navigator.Collapsed, this.state, this.TabStop);
 

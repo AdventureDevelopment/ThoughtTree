@@ -1,3 +1,4 @@
+using ThoughtTree.Client.App.Export.Formats;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Domain.Outline;
 
@@ -9,7 +10,7 @@ internal sealed class PlacesByDepth
 
     public PlacesByDepth(Place first) => this.nextPlaces = [first];
 
-    public static IReadOnlyList<PlacedItem> Of(ItemId focused, IEnumerable<NewItem> items, Func<ItemId> newId)
+    public static IReadOnlyList<PlacedItem> Of(ItemId focused, IEnumerable<ReadableItem> items, Func<ItemId> newId)
     {
         var places = new PlacesByDepth(OutlineCommands.FirstChildOf(focused));
         return items.Select(item => places.Placed(newId(), item)).ToList();
@@ -24,6 +25,6 @@ internal sealed class PlacesByDepth
         return place;
     }
 
-    private PlacedItem Placed(ItemId created, NewItem item) =>
-        new(created, this.Next(created, item.Depth), item.Title.ToTitle(), item.Note.ToNote());
+    private PlacedItem Placed(ItemId created, ReadableItem item) =>
+        new(created, this.Next(created, item.Depth), new Title(item.Title), new Note(item.Note));
 }

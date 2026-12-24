@@ -60,27 +60,33 @@ public sealed class KeyboardNavigationSpecs
     }
 
     [Scenario]
-    public void Home_and_End_select_the_first_and_the_last_visible_line()
+    public void Home_selects_the_first_visible_line()
     {
         var device = new Device();
-        var first = "";
 
         "Given 'Ideas' with the child 'Draft', then 'Reading', with 'Draft' selected"
             .x(() => device.Write("Ideas", "  Draft", "Reading").Tap("Draft"));
 
-        "When the user goes to the first line, notes it, and then to the last"
-            .x(() =>
-            {
-                first = device.Home().Selected!;
-                device.End();
-            });
+        "When the user goes to the first line"
+            .x(() => device.Home());
 
-        "Then the first was 'Ideas' and the inbox, the last line, is selected"
-            .x(() =>
-            {
-                first.ShouldBe("Ideas");
-                device.Selected.ShouldBe("Inbox");
-            });
+        "Then 'Ideas' is selected"
+            .x(() => device.Selected.ShouldBe("Ideas"));
+    }
+
+    [Scenario]
+    public void End_selects_the_last_visible_line()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' with the child 'Draft', then 'Reading', with 'Ideas' selected"
+            .x(() => device.Write("Ideas", "  Draft", "Reading").Tap("Ideas"));
+
+        "When the user goes to the last line"
+            .x(() => device.End());
+
+        "Then the inbox, the last line, is selected"
+            .x(() => device.Selected.ShouldBe("Inbox"));
     }
 
     [Scenario]

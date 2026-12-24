@@ -1,9 +1,8 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using ThoughtTree.Client.App.Export.Formats;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
-using ThoughtTree.Contracts.Export;
-using ThoughtTree.Contracts.Formatting;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Import;
@@ -22,15 +21,14 @@ internal sealed partial class DeepList
     private readonly Stack<string> openTitles = [];
     private readonly StringBuilder note = new();
     private int characters;
-    private int listDepth;
-    private bool isListOpen;
+    private OpenList? open;
 
     private DeepList(ReadableItem holder, IImportTexts texts)
     {
         this.holder = holder;
         this.texts = texts;
         this.openTitles.Push(holder.Title);
-        this.Write(WithClosedFence(holder.Note.Split(NoteLines.Break)));
+        this.Write(MarkdownFence.Closing(holder.Note.Split(NoteLines.Break)));
     }
 
     public static (IReadOnlyList<ReadableItem> Items, IReadOnlyList<ListedBranch> Listed) Below(int deepest, IReadOnlyList<ReadableItem> items, IImportTexts texts)
@@ -62,21 +60,6 @@ internal sealed partial class DeepList
         var text = title.Trim();
         var start = StartOfStructure().Match(text);
         return !start.Success ? text : char.IsAsciiDigit(text[0]) ? text.Insert(start.Length, Escape) : Escape + text;
-    }
-
-    private static IEnumerable<string> WithClosedFence(IEnumerable<string> lines)
-    {
-        var fence = MarkdownFence.None;
-        foreach (var line in lines)
-        {
-            fence = fence.After(line);
-            yield return line;
-        }
-
-        if (fence.IsOpen())
-        {
-            yield return fence.ClosingLine;
-        }
     }
 
     private static IEnumerable<string> WithSingleBlankLines(IEnumerable<string> lines)
@@ -113,41 +96,35 @@ internal sealed partial class DeepList
             this.openTitles.Pop();
         }
 
-        var noteLines = WithSingleBlankLines(WithClosedFence(item.Note.TrimEnd(NoteLines.Break).Split(NoteLines.Break))).ToList();
+        var noteLines = WithSingleBlankLines(MarkdownFence.Closing(item.Note.TrimEnd(NoteLines.Break).Split(NoteLines.Break))).ToList();
         var nested = MarkdownReader.NestingOf(new NoteText(item.Note));
-        if (this.isListOpen && !this.Fits(item, noteLines, nested))
+        if (this.open is { } tried && !this.Fits(item, Math.Max(0, item.Depth - tried.Depth), noteLines, nested))
         {
             this.EndPart();
         }
 
-        if (!this.isListOpen || item.Depth < this.listDepth)
-        {
-            this.StartList(item);
-        }
-
-        this.WriteItem(item, noteLines);
+        var list = this.open is { } current && item.Depth >= current.Depth ? current : this.StartList(item);
+        this.WriteItem(item, item.Depth - list.Depth, noteLines);
         this.openTitles.Push(item.Title);
     }
 
-    private bool Fits(ReadableItem item, List<string> noteLines, int nested)
+    private bool Fits(ReadableItem item, int level, List<string> noteLines, int nested)
     {
-        var level = Math.Max(0, item.Depth - this.listDepth);
         var indent = IndentPerLevel * (level + 1);
         var length = TextLength.Of(item.Title).Characters + indent + noteLines.Sum(line => TextLength.Of(line).Characters + indent + 1) + this.texts.GoesOnInside(ShortTitle.Of(this.openTitles.Peek())).Text.Length;
         return level + 1 + nested <= BlockReader.MostNestedLevels && this.characters + length <= Note.Longest.Characters;
     }
 
-    private void StartList(ReadableItem item)
+    private OpenList StartList(ReadableItem item)
     {
-        var isFirst = this.parts.Count == 0 && !this.isListOpen;
+        var isFirst = this.parts.Count == 0 && this.open is null;
         this.Write("", (isFirst ? this.texts.NestedDeeper : this.texts.GoesOnInside(ShortTitle.Of(this.openTitles.Peek()))).Text, "");
-        this.listDepth = item.Depth;
-        this.isListOpen = true;
+        this.open = new OpenList(item.Depth);
+        return this.open;
     }
 
-    private void WriteItem(ReadableItem item, List<string> noteLines)
+    private void WriteItem(ReadableItem item, int level, List<string> noteLines)
     {
-        var level = item.Depth - this.listDepth;
         var title = AsListed(item.Title);
         var indent = new string(' ', IndentPerLevel * level);
         if (title.Length == 0)
@@ -181,6 +158,8 @@ internal sealed partial class DeepList
         this.parts.Add(new ReadableItem(this.holder.Depth, title, this.note.ToString().Trim(NoteLines.Break)));
         this.note.Clear();
         this.characters = 0;
-        this.isListOpen = false;
+        this.open = null;
     }
+
+    private sealed record OpenList(int Depth);
 }

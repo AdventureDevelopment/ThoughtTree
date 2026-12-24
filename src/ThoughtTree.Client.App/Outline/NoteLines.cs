@@ -1,8 +1,10 @@
+using ThoughtTree.Client.App.Formatting;
+
 namespace ThoughtTree.Client.App.Outline;
 
 internal static class NoteLines
 {
-    public const char Break = '\n';
+    public const char Break = MarkdownLines.Break;
 
     public const string MoreFollows = " …";
 

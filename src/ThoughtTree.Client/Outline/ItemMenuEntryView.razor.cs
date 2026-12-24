@@ -30,13 +30,11 @@ public sealed partial class ItemMenuEntryView
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
 
-    private LinkAnchor? Anchor => this.Entry.Match<LinkAnchor?>(() => null, link => LinkAnchor.To(link, this.Navigation), () => null, () => null);
+    private ItemMenuEntryLook Look => ItemMenuEntryLook.Of(this.Entry);
+
+    private LinkAnchor? Anchor => this.Look.Link is { } link ? LinkAnchor.To(link, this.Navigation) : null;
 
     private bool OpensLink => this.Anchor is not null;
-
-    private BarIconShape Icon => this.Entry.Match(() => BarIconShape.Focus, _ => BarIconShape.OpenLink, () => BarIconShape.Export, () => BarIconShape.Import);
-
-    private string Text => this.Entry.Match(() => OutlineTexts.Focus, _ => OutlineTexts.OpenLink, () => OutlineTexts.Export, () => OutlineTexts.Import);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

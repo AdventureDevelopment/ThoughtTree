@@ -38,15 +38,13 @@ public sealed class ImportRun
 
     public ChosenFileName File { get; private set; }
 
-    public ItemCount Done { get; private set; }
-
-    public ItemCount Total { get; private set; }
+    public ItemProgress Progress { get; private set; } = ItemProgress.None;
 
     internal ItemId Target { get; }
 
     public bool ShowsItself() => this.Phase switch
     {
-        ImportPhase.Choosing => false,
+        ImportPhase.Choosing or ImportPhase.ReadingAgain => false,
         ImportPhase.Reading or ImportPhase.Adding => this.taking is Taking.Longer,
         ImportPhase.Waiting => true,
     };
@@ -54,7 +52,7 @@ public sealed class ImportRun
     public bool AddsItems() => this.Phase switch
     {
         ImportPhase.Adding => true,
-        ImportPhase.Choosing or ImportPhase.Reading or ImportPhase.Waiting => false,
+        ImportPhase.Choosing or ImportPhase.Reading or ImportPhase.ReadingAgain or ImportPhase.Waiting => false,
     };
 
     public void Cancel()
@@ -65,9 +63,9 @@ public sealed class ImportRun
 
     public bool IsCancelled() => this.going is Going.Cancelled;
 
-    public override string ToString() => $"{this.Phase}, {this.Done.Value} of {this.Total.Value} items";
+    public override string ToString() => $"{this.Phase}, {this.Progress}";
 
-    internal void Read(ChosenFileName file)
+    internal void StartReading(ChosenFileName file)
     {
         this.File = file;
         this.Enter(ImportPhase.Reading);
@@ -79,10 +77,14 @@ public sealed class ImportRun
         this.Changed?.Invoke();
     }
 
-    internal void Report(ItemCount done, ItemCount total)
+    internal void Add(ItemProgress progress)
     {
-        this.Done = done;
-        this.Total = total;
+        this.Progress = progress;
+        this.GoOn();
+    }
+
+    internal void GoOn()
+    {
         this.taking = this.time.GetElapsedTime(this.started) >= ShownAfter ? Taking.Longer : Taking.AMoment;
         this.Changed?.Invoke();
     }

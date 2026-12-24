@@ -18,7 +18,6 @@
   <data name="BriefWarning" xml:space="preserve"><value>🔓 Not encrypted: anyone with the file can read it</value></data>
   <data name="WhatThisMeans" xml:space="preserve"><value>What this means</value></data>
   <data name="ExportUnencrypted" xml:space="preserve"><value>Export unencrypted</value></data>
-  <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="ExportedOne" xml:space="preserve"><value>Exported {0} thought as {1}</value></data>
   <data name="ExportedMany" xml:space="preserve"><value>Exported {0} thoughts as {1}</value></data>
   <data name="NotSaved" xml:space="preserve"><value>Couldn't save the file</value></data>

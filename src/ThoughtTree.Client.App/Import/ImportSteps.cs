@@ -16,16 +16,56 @@ internal sealed class ImportSteps
         this.drawAgain = drawAgain;
     }
 
-    public ImportRun Begin(ItemId target, ImportPhase phase)
+    public ArrivedFile? OpenFile => this.context.State.ArrivedFile;
+
+    public ImportRun? Request()
     {
-        var run = new ImportRun(target, phase, this.time);
-        this.context.Begin(run);
-        return run;
+        if (this.context.IsAddingItems())
+        {
+            return null;
+        }
+
+        this.context.Show(null);
+        if (this.OpenFile is null)
+        {
+            this.context.Enter(this.context.State.End(this.context));
+        }
+
+        return (this.OpenFile?.Target ?? this.context.State.Selected) is { } target ? this.Begin(target, ImportPhase.Choosing) : null;
     }
+
+    public ImportRun ReadAgain(ArrivedFile file)
+    {
+        this.context.Show(null);
+        this.context.Enter(this.context.State.Show(file.Sheet.ReadAgain()));
+        return this.Begin(file.Target, ImportPhase.ReadingAgain);
+    }
+
+    public void TakeFile(ImportRun request, ArrivedFile file)
+    {
+        if (!request.IsCancelled())
+        {
+            this.context.Keep(file);
+            this.drawAgain();
+        }
+    }
+
+    public (ArrivedFile File, ImportPlan Plan)? Confirm()
+    {
+        if (this.OpenFile is not { Sheet: { Offer.Plan: { } plan } sheet } file || !sheet.MayImport())
+        {
+            return null;
+        }
+
+        this.context.CloseSheet();
+        return (file, plan);
+    }
+
+    public ImportRun StartAdding(ItemId target) => this.Begin(target, ImportPhase.Adding);
 
     public ImportPlace PlaceIn(ItemId target) => ImportPlace.For(target, this.context);
 
-    public TitleText PlainTitleOf(ItemId item) => TitleText.PlainFrom(this.context.Tree.Tree.Get(item).Title);
+    public TitleText PlainTitleOf(ItemId item) => this.context.PlainTitleOf(item);
 
     public PreparedBranch Prepare(ImportPlace place) => this.context.Tree.Prepare(place.Place);
 
@@ -50,5 +90,12 @@ internal sealed class ImportSteps
         }
 
         this.drawAgain();
+    }
+
+    private ImportRun Begin(ItemId target, ImportPhase phase)
+    {
+        var run = new ImportRun(target, phase, this.time);
+        this.context.Begin(run);
+        return run;
     }
 }

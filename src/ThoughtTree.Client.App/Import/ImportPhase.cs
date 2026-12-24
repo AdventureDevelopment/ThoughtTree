@@ -4,6 +4,7 @@ public enum ImportPhase
 {
     Choosing,
     Reading,
+    ReadingAgain,
     Waiting,
     Adding,
 }

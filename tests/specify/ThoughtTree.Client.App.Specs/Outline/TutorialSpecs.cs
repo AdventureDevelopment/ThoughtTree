@@ -34,14 +34,35 @@ public sealed class TutorialSpecs
     }
 
     [Scenario]
-    public void A_note_line_away_from_the_level_of_its_item_fails_the_tutorial()
+    public void D_69_A_tutorial_in_ThoughtTree_s_own_document_starts_with_its_items_and_notes()
+    {
+        Device device = default!;
+
+        "When the app starts for the first time with a document of ThoughtTree as its tutorial, deeper than six levels"
+            .x(() => device = Device.FirstStartWith("---\nthoughttree-document: 1\n---\n\n# 1\n\n## 2\n\n### 3\n\n#### 4\n\n##### 5\n\n###### 6\n\n<!-- thoughts -->\n\n- 7\n\n  Its note\n"));
+
+        "Then the outline shows every level"
+            .x(() => device.Outline.ShouldBe("- 1\n  - 2\n    - 3\n      - 4\n        - 5\n          - 6\n            - 7"));
+
+        "And the deepest item has its note"
+            .x(() => device.NoteTextUnder("7").ShouldBe("Its note"));
+    }
+
+    [Scenario]
+    [InlineData("")]
+    [InlineData("# Tutorial\n")]
+    [InlineData("---\nthoughttree-document: 1\n---\n")]
+    [InlineData("---\nthoughttree-document: 2\n---\n\n# Tutorial\n")]
+    [InlineData("---\nthoughttree-document: 1\n---\n\nA lost line\n\n# Tutorial\n")]
+    [InlineData("---\nthoughttree-document: 1\nlesson: 1\n---\n\n# Tutorial\n")]
+    public void D_69_A_tutorial_that_is_no_whole_document_of_ThoughtTree_fails_to_load(string document)
     {
         Exception? failure = null;
 
-        "When the app starts for the first time with a tutorial whose note line sits one level below the line 'Try it'"
-            .x(() => failure = Record.Exception(() => Device.FirstStart("Welcome", "  Try it", "    > First line")));
+        "When the app starts for the first time with an empty, foreign, newer or partly readable tutorial"
+            .x(() => failure = Record.Exception(() => Device.FirstStartWith(document)));
 
-        "Then the tutorial fails to load instead of showing the note line as an item"
+        "Then the start fails instead of showing an empty or half tutorial"
             .x(() => failure.ShouldBeOfType<FormatException>());
     }
 

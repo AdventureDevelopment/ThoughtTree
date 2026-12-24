@@ -1,5 +1,6 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Specs.Support;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Import;
 
@@ -17,7 +18,7 @@ public sealed class CancellingAnImportSpecs
         "Given a file with 300 items being added to 'Ideas' on a slow device"
             .x(async () =>
             {
-                await device.Write("Ideas").ChooseFileAsync("Ideas", "many.opml", $"<opml><body><outline text=\"Many\">{string.Concat(Enumerable.Repeat("<outline text=\"a\"/>", 299))}</outline></body></opml>");
+                await device.Write("Ideas").ChooseFileAsync("Ideas", "many.opml", OpmlText.Wide("Many", 299));
                 device.StartASlowImport();
                 device.LetItGoOn(2);
             });
@@ -51,6 +52,26 @@ public sealed class CancellingAnImportSpecs
 
         "When the user cancels it and ends typing"
             .x(() => device.CancelImport().Done());
+
+        "Then no sheet opens"
+            .x(() => (device.ImportSheet, device.ImportPhase).ShouldBe((null, null)));
+    }
+
+    [Scenario]
+    public void D_204_Cancel_ends_reading_a_large_file()
+    {
+        var device = new Device();
+        var longFile = "---\nthoughttree-document: 1\n---\n" + string.Concat(Enumerable.Repeat("\n# New\n", 100));
+
+        "Given a long file being read on a slow device for longer than half a second"
+            .x(() => device.Write("Ideas").StartReadingASlowFile("Ideas", "long.md", longFile).LetItGoOn(3));
+
+        "When the user cancels"
+            .x(async () =>
+            {
+                device.CancelImport();
+                await device.FinishItAsync();
+            });
 
         "Then no sheet opens"
             .x(() => (device.ImportSheet, device.ImportPhase).ShouldBe((null, null)));

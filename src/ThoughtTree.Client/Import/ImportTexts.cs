@@ -162,6 +162,8 @@ public sealed class ImportTexts
 
     public const string Adding = nameof(Adding);
 
+    public const string AddedSoFar = nameof(AddedSoFar);
+
     public const string ImportedOne = nameof(ImportedOne);
 
     public const string ImportedMany = nameof(ImportedMany);

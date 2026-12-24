@@ -1,0 +1,114 @@
+Tutorial
+  1 👋 Welcome
+    ThoughtTree catches a thought the moment it comes
+      Then it can grow into something with structure
+        A project, a topic, an idea, a vision
+    This tree explains itself. Try everything in it.
+      Tap a thought once to select it
+        Tap it again to change it
+      With the keyboard
+        The arrow keys walk the tree
+          Up and down
+          Right into a thought
+          Left back out
+        ↵ Enter opens the selected thought
+          So you can edit it
+    In this early version nothing is saved yet
+      Reloading starts again here
+      ⋯ › Export… keeps a thought as a file
+  2 📥 Capture first, structure later
+    A thought slips away within seconds
+      Finding its place can wait
+    📥 catches it wherever you are
+      Even while you write another thought
+      It goes into the inbox, the last thought of the tree
+    The inbox keeps it without pressure
+      Until you have time to find it a place
+    Try it: tap 📥 and write a thought
+  3 ✍️ Shape thoughts while writing
+    Writing thoughts
+      ↵ Enter starts the next thought
+      + Add here starts a new thought
+        It goes below the selected one
+      ✓ Done ends the writing
+    Deepening a thought
+      Thoughts under a thought can
+        deepen it,
+        group it
+        or break it down
+      Start a new thought with a ␣ space
+        It goes under the one above, like this thought
+          And this one, one deeper
+      ⌫ Backspace before you type moves it back out
+      No ␣ space or ⌫ Backspace?
+        ⇥ Indent and ⇤ Outdent do the same
+      Tap ▶︎ to expand a thought
+      Tap ▽︎ to collapse it again
+      ⋯ More at the bottom does it for every thought
+        Expand all shows the whole tree
+        Collapse all leaves only the top thoughts
+      With the keyboard
+        ← collapses an expanded thought
+        → expands a collapsed one
+    Changing the order
+      ↑ Move up and ↓ Move down change the order
+        Try it: put these in order
+          2 Second
+          1 First
+      Hold a thought to pick it up
+    📄 Notes and Focus
+      A note shows its first line under the thought
+      > Like this: the first line of this note
+      > The rest of it shows in Focus.
+      ⋯ › Focus shows a thought with its whole note
+        You can write in it right away
+        Try it: select this thought, then ⋯ › Focus
+        > This is the note of this thought.
+        > Write on here, or go back:
+        > - Tap ← at the top left
+        > - Press Esc, twice while you write
+        > - Use the back button of your phone or browser
+      Back to where you were
+        Tap ← at the top left
+        Press Esc, twice while you write
+        Or use the back button of your phone or browser
+      Text with headings can become thoughts
+        Paste it into a note, and ThoughtTree asks you
+        Each heading can become a thought inside
+          The text under it becomes its note
+        Or everything stays one note
+          Its headings turn into bold lines
+        Or type ## and a title, then ↵ Enter
+          The line becomes a thought inside
+      With the keyboard
+        Alt+↵ Enter opens Focus
+    Formatting text
+      A toolbar appears while you write a note
+        **B** makes words bold, *I* makes them italic
+        On a phone, ▶︎ at its start shows the rest
+      Titles can have **bold** and *italic* words too
+        Stars around the words do it
+          Two for bold, one for italic
+        Try it: tap this **bold** thought twice
+          You see its stars while you edit it
+      With the keyboard
+        Ctrl+B makes words bold, Ctrl+I italic
+          On a Mac, Cmd instead of Ctrl
+  4 📂 Start with what you already have
+    ⋯ › Import… brings a file into a thought
+      Perhaps a project you have already started
+      It takes Markdown and OPML files
+      The thoughts come in as a copy, collapsed at first
+    ⋯ › Export… saves a thought as a file
+      With everything under it and all the notes
+      Markdown reads like a document
+      OPML is for other outliners
+      The file is not encrypted
+        Anyone who has it can read it
+  10 ✨ Ready?
+    Your own thoughts are waiting
+      Select a thought and tap Add here
+    The name at the top comes from the first thought
+      Rename "Tutorial"
+      Or put your own thought first
+    Not yet? Take your time. This tutorial stays as long as you like.

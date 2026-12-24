@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using ThoughtTree.Contracts.Formatting;
+using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Domain.Budgets.Support;
 
 namespace ThoughtTree.Domain.Budgets.Formatting;

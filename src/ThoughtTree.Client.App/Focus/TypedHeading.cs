@@ -1,9 +1,10 @@
+using ThoughtTree.Client.App.Export.Formats;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Focus;
 
-internal sealed record TypedHeading(NoteText NoteAbove, NewItem Item)
+internal sealed record TypedHeading(NoteText NoteAbove, ReadableItem Item)
 {
     public static TypedHeading? In(TextChange change)
     {
@@ -21,6 +22,6 @@ internal sealed record TypedHeading(NoteText NoteAbove, NewItem Item)
 
         var noteAbove = change.Before[..lineStart].TrimEnd(NoteLines.Break);
         var noteBelow = change.After.StartsWith(NoteLines.Break) ? change.After[1..] : change.After;
-        return new(new NoteText(noteAbove), new NewItem(0, new TitleText(title), new NoteText(noteBelow)));
+        return new(new NoteText(noteAbove), new ReadableItem(0, title, noteBelow));
     }
 }

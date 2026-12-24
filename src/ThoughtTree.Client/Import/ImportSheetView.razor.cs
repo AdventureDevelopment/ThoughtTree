@@ -35,11 +35,9 @@ public sealed partial class ImportSheetView
 
     private ImportSheetWords Words => new(this.Sheet, this.Texts);
 
-    private ImportOffer? Offer => this.Sheet.Match<ImportOffer?>(offer => offer, (offer, _) => offer, _ => null);
-
     private HeadingQuestion? Question => this.Sheet.Match<HeadingQuestion?>(_ => null, (_, question) => question, _ => null);
 
-    private EncodingGuess? Guess => this.Offer?.Encoding.Match<EncodingGuess?>(() => null, _ => null, guess => guess);
+    private EncodingGuess? Guess => this.Sheet.Offer?.Encoding.Guess;
 
     private bool AsksAboutHeadings => this.Question is not null;
 
@@ -51,7 +49,7 @@ public sealed partial class ImportSheetView
 
     private IReadOnlyList<EncodingChoice> EncodingChoices => this.Guess?.Choices ?? [];
 
-    private bool IsRefused => this.Offer is null;
+    private bool IsRefused => this.Sheet.Offer is null;
 
     private string AriaDisabled => this.Sheet.MayImport() ? Aria.False : Aria.True;
 

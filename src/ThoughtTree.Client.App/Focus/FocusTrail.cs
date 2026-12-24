@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using ThoughtTree.Client.App.Export.Formats;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Domain.Outline;
 
@@ -133,7 +134,7 @@ internal sealed class FocusTrail
 
     private static Note SavedNote(FocusedItem focused) => focused.Note.WithoutTrailingLineBreaks().ToNote();
 
-    private void AddInside(ItemId focused, NoteText note, IEnumerable<NewItem> items) =>
+    private void AddInside(ItemId focused, NoteText note, IEnumerable<ReadableItem> items) =>
         this.tree.ChangeNoteAndCreate(focused, note.ToNote(), PlacesByDepth.Of(focused, items, this.tree.NewItemId));
 
     private void Update(Func<FocusedItem, FocusedItem> change)

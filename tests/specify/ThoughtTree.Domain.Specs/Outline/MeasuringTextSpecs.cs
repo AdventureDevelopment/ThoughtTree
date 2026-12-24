@@ -13,7 +13,7 @@ public sealed class MeasuringTextSpecs
         IReadOnlyList<int> lengths = [];
 
         "When 'Café' with a combining accent, and an inbox tray followed by a line break and 'a', are measured"
-            .x(() => lengths = [new Title("Cafe\u0301").Length().Characters, new Note("\U0001F4E5\r\na").Length().Characters]);
+            .x(() => lengths = [TextLength.Of(new Title("Cafe\u0301").Text).Characters, TextLength.Of(new Note("\U0001F4E5\r\na").Text).Characters]);
 
         "Then the accent counts with its letter, and the tray and the line break count one each"
             .x(() => lengths.ShouldBe([4, 3]));
@@ -40,7 +40,7 @@ public sealed class MeasuringTextSpecs
         var exceeds = !isTooLong;
 
         $"When a title of {characters} characters is measured against the limit"
-            .x(() => exceeds = new Title(new string('a', characters)).Length().Exceeds(Title.Longest));
+            .x(() => exceeds = TextLength.Of(new Title(new string('a', characters)).Text).Exceeds(Title.Longest));
 
         "Then it is too long only beyond it"
             .x(() => exceeds.ShouldBe(isTooLong));

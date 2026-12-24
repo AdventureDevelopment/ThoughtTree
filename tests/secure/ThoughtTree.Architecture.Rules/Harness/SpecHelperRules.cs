@@ -92,6 +92,24 @@ public sealed partial class SpecHelperRules
     }
 
     [Fact]
+    public void No_when_step_names_two_actions()
+    {
+        var offenders = Repository.Files(Path.Combine("tests", "specify"), "*Specs.cs")
+            .SelectMany(file => DoubleWhenStepsIn(Repository.Relative(file), File.ReadAllText(file)))
+            .ToList();
+
+        offenders.ShouldBeEmpty("give each action its own step or scenario (AGENTS.md section 4a)");
+    }
+
+    [Theory]
+    [InlineData("\"When the file arrives, and the user closes it\".x(() => {});", 1)]
+    [InlineData("\"When the user opens it\".x(() => {}); $\"And taps {name}, and then waits\".x(() => {});", 1)]
+    [InlineData("\"Given a file that arrived, and then a closed sheet\".x(() => {}); \"When the user opens it\".x(() => {});", 0)]
+    [InlineData("\"When the user opens a file with a title, and a note\".x(() => {}); \"Then it shows, and then it stays\".x(() => {});", 0)]
+    public void When_steps_with_two_actions_are_found(string steps, int expected) =>
+        DoubleWhenStepsIn("A.cs", "class A { void B() { " + steps + " } }").Count().ShouldBe(expected);
+
+    [Fact]
     public void No_scenario_outside_the_path_projects_acts_again_after_a_then_step()
     {
         var pathProjects = Repository.ListedLines(PathProjects).ToList();
@@ -218,6 +236,23 @@ public sealed partial class SpecHelperRules
         }
     }
 
+    private static IEnumerable<string> DoubleWhenStepsIn(string file, string code)
+    {
+        foreach (var method in CSharpSyntaxTree.ParseText(code).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>())
+        {
+            var kind = GivenStep;
+            foreach (var text in method.DescendantNodes().OfType<InvocationExpressionSyntax>().Where(IsStep).Select(StepText))
+            {
+                var firstWord = text.Split(' ', 2)[0];
+                kind = firstWord == AndStep ? kind : firstWord;
+                if (kind == WhenStep && SecondAction().IsMatch(text))
+                {
+                    yield return $"{file}: {method.Identifier.ValueText}: \"{text}\"";
+                }
+            }
+        }
+    }
+
     private static bool IsStep(InvocationExpressionSyntax invocation) =>
         invocation.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "x", Expression: LiteralExpressionSyntax or InterpolatedStringExpressionSyntax };
 
@@ -232,6 +267,9 @@ public sealed partial class SpecHelperRules
 
     [GeneratedRegex("^\\$?\"|\"$")]
     private static partial Regex Quotes();
+
+    [GeneratedRegex(", and (?:the user|then)\\b")]
+    private static partial Regex SecondAction();
 
     [GeneratedRegex(@"^(?=function )", RegexOptions.Multiline)]
     private static partial Regex TopLevelFunction();

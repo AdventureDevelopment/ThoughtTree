@@ -1,5 +1,6 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Specs.Support;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Import;
 
@@ -19,7 +20,7 @@ public sealed class ListingDeepItemsSpecs
             .x(() => device.Write("Ideas"));
 
         "When the user imports a chain of 102 steps, the 99th and the 101st with a note, and expands all"
-            .x(async () => await device.ImportFileAndExpandAllAsync("Ideas", "steps.opml", Chain(102, new() { [99] = "Its own note", [101] = "Ask first&#10;&#10;&#10;then go" })));
+            .x(async () => await device.ImportFileAndExpandAllAsync("Ideas", "steps.opml", Chain(102, new() { [99] = "Its own note", [101] = "Ask first\n\n\nthen go" })));
 
         "Then the outline ends with the 99th, on level 100, and the report"
             .x(() => (device.Outline.Split('\n').Length, device.Outline.Contains("- Step 100", StringComparison.Ordinal), device.Outline.EndsWith("    - Report", StringComparison.Ordinal)).ShouldBe((101, false, true)));
@@ -32,26 +33,32 @@ public sealed class ListingDeepItemsSpecs
     }
 
     [Scenario]
-    public void D_204_The_sheet_and_the_report_say_that_listed_items_are_no_items_any_more()
+    public void D_204_The_message_counts_only_what_became_an_item()
     {
         var device = new Device();
-        var imported = "";
 
         "Given 'Ideas'"
             .x(() => device.Write("Ideas"));
 
-        "When the user imports a chain of 152 steps, and then expands all"
-            .x(async () =>
-            {
-                await device.ImportFileAsync("Ideas", "steps.opml", Chain(152));
-                imported = device.Message!.TextOf(_ => "", _ => "", _ => "", () => "", message => $"{message.Imported.Value}");
-                device.ExpandAll();
-            });
+        "When the user imports a chain of 152 steps"
+            .x(async () => await device.ImportFileAsync("Ideas", "steps.opml", Chain(152)));
 
-        "Then the message counts only what became an item"
-            .x(() => imported.ShouldBe("99"));
+        "Then the message counts 99 items"
+            .x(() => device.ImportMessage.Imported.Value.ShouldBe(99));
+    }
 
-        "And the report names the item and how many it lists"
+    [Scenario]
+    public void D_204_The_report_says_that_listed_items_are_no_items_any_more()
+    {
+        var device = new Device();
+
+        "Given a chain of 152 steps imported into 'Ideas'"
+            .x(async () => await device.Write("Ideas").ImportFileAsync("Ideas", "steps.opml", Chain(152)));
+
+        "When the user expands all"
+            .x(() => device.ExpandAll());
+
+        "Then the report names the item and how many it lists"
             .x(() => device.StoredNoteOf("Report").ShouldBe("From steps.opml\n\nListed, 53 in all:\n\n- Step 99: 53"));
     }
 
@@ -112,7 +119,7 @@ public sealed class ListingDeepItemsSpecs
             .x(async () => await device.Write("Ideas").ImportFileAndExpandAllAsync("Ideas", "steps.opml", Chain(98)));
 
         "When the user imports an item with a title that is too long, and an item inside it, into the last step, and expands all"
-            .x(async () => await device.ImportFileAndExpandAllAsync("Step 98", "a.opml", $"<opml><body><outline text=\"{title} rest\"><outline text=\"Inside\"/></outline></body></opml>"));
+            .x(async () => await device.ImportFileAndExpandAllAsync("Step 98", "a.opml", OpmlText.Of(OpmlText.Outline($"{title} rest", inside: OpmlText.Outline("Inside")))));
 
         "Then the rest of the title and the report are its siblings"
             .x(() => device.Outline.Split('\n')[^3..].Select(line => line.Trim()).ShouldBe([$"- {title}", "- rest", "- Report"]));
@@ -122,35 +129,41 @@ public sealed class ListingDeepItemsSpecs
     }
 
     [Scenario]
-    public void D_204_An_item_on_the_last_level_passes_the_copy_on_to_the_one_on_level_90()
+    public void D_204_The_sheet_for_an_item_on_the_last_level_names_the_one_on_level_90()
     {
         var device = new Device();
-        var sheet = device.ImportSheet;
 
         "Given a chain of 99 steps in 'Ideas', all expanded"
             .x(async () => await device.Write("Ideas").ImportFileAndExpandAllAsync("Ideas", "steps.opml", Chain(LevelsBelowTheTarget)));
 
-        "When the user chooses a file for the last step and imports it"
-            .x(async () =>
-            {
-                await device.ChooseFileAsync("Step 99", "new.opml", "<opml><body><outline text=\"New\"/></body></opml>");
-                sheet = device.ImportSheet;
-                await device.ImportAsync();
-            });
+        "When the user chooses a file for the last step"
+            .x(async () => await device.ChooseFileAsync("Step 99", "new.opml", OpmlText.Of(OpmlText.Outline("New"))));
 
         "Then the sheet names the step on level 90"
-            .x(() => sheet.ShouldBe("new.opml into Step 99: 1 items, 0 with a note, 1 imported, last in Step 89 above"));
+            .x(() => device.ImportSheet.ShouldBe("new.opml into Step 99: 1 items, 0 with a note, 1 imported, last in Step 89 above"));
+    }
 
-        "And the copy stands last inside it"
+    [Scenario]
+    public void D_204_An_item_on_the_last_level_passes_the_copy_on_to_the_one_on_level_90()
+    {
+        var device = new Device();
+
+        "Given a chain of 99 steps in 'Ideas', all expanded, and the sheet of a file for the last step"
+            .x(async () =>
+            {
+                await device.Write("Ideas").ImportFileAndExpandAllAsync("Ideas", "steps.opml", Chain(LevelsBelowTheTarget));
+                await device.ChooseFileAsync("Step 99", "new.opml", OpmlText.Of(OpmlText.Outline("New")));
+            });
+
+        "When the user imports it"
+            .x(async () => await device.ImportAsync());
+
+        "Then the copy stands last inside the step on level 90"
             .x(() => device.Outline.ShouldEndWith($"\n{new string(' ', 2 * 90)}- New"));
 
         "And the step the file was chosen for stays selected"
             .x(() => device.Selected.ShouldBe("Step 99"));
     }
 
-    private static string Chain(int steps, Dictionary<int, string>? notes = null) =>
-        "<opml><body>"
-        + string.Concat(Enumerable.Range(1, steps).Select(number => $"<outline text=\"Step {number}\" _note=\"{notes?.GetValueOrDefault(number)}\">"))
-        + string.Concat(Enumerable.Repeat("</outline>", steps))
-        + "</body></opml>";
+    private static string Chain(int steps, Dictionary<int, string>? notes = null) => OpmlText.Chain("Step", steps, notes);
 }

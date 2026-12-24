@@ -1,8 +1,8 @@
 using CsCheck;
 using ThoughtTree.Client.App.Export;
+using ThoughtTree.Client.App.Export.Formats;
+using ThoughtTree.Client.App.Properties.Export;
 using ThoughtTree.Client.App.Specs.Support;
-using ThoughtTree.Contracts.Export;
-using ThoughtTree.Contracts.Properties.Export;
 using ThoughtTree.Domain.Properties.Support;
 
 namespace ThoughtTree.Client.App.Properties.Import;

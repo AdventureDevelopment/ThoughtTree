@@ -1,5 +1,4 @@
 using ThoughtTree.Client.App.Focus;
-using ThoughtTree.Contracts.Formatting;
 
 namespace ThoughtTree.Client.App.Formatting;
 

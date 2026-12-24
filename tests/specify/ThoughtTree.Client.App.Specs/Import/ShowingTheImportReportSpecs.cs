@@ -89,6 +89,6 @@ public sealed class ShowingTheImportReportSpecs
             .x(async () => await device.ImportFileAsync("Ideas", "plan.opml", """<opml><body><outline text="Plan" created="1"/></body></opml>"""));
 
         "Then the message counts the items of the file and names the report"
-            .x(() => device.Message!.TextOf(_ => "", _ => "", _ => "", () => "", message => $"{message.Imported.Value}, {message.Report}").ShouldBe("1, InTheBranch"));
+            .x(() => $"{device.ImportMessage.Imported.Value}, {device.ImportMessage.Report}".ShouldBe("1, InTheBranch"));
     }
 }

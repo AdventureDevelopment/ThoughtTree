@@ -1,9 +1,10 @@
+using ThoughtTree.Client.App.Export.Formats;
+using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
-using ThoughtTree.Contracts.Formatting;
 
 namespace ThoughtTree.Client.App.Focus;
 
-internal sealed record PastedHeadings(NoteText Lead, IReadOnlyList<NewItem> Items)
+internal sealed record PastedHeadings(NoteText Lead, IReadOnlyList<ReadableItem> Items)
 {
     public static PastedHeadings Of(string pasted) => From(HeadingSections.Of(NoteLines.Of(pasted)));
 
@@ -11,10 +12,10 @@ internal sealed record PastedHeadings(NoteText Lead, IReadOnlyList<NewItem> Item
 
     public static PastedHeadings From(HeadingSections headings) => new(new NoteText(headings.Lead), ItemsOf(headings.Sections));
 
-    private static List<NewItem> ItemsOf(IReadOnlyList<HeadingSection> sections)
+    private static List<ReadableItem> ItemsOf(IReadOnlyList<HeadingSection> sections)
     {
         var openLevels = new Stack<int>();
-        var items = new List<NewItem>();
+        var items = new List<ReadableItem>();
         foreach (var section in sections)
         {
             while (openLevels.Count > 0 && openLevels.Peek() >= section.Level)
@@ -22,7 +23,7 @@ internal sealed record PastedHeadings(NoteText Lead, IReadOnlyList<NewItem> Item
                 openLevels.Pop();
             }
 
-            items.Add(new NewItem(openLevels.Count, new TitleText(section.Title), new NoteText(section.Text)));
+            items.Add(new ReadableItem(openLevels.Count, section.Title, section.Text));
             openLevels.Push(section.Level);
         }
 

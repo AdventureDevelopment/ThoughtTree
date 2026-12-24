@@ -34,6 +34,8 @@ public sealed class PhoneNote
 
     public async Task WaitForTheToolbarAsync() => await Assertions.Expect(this.core.Page.GetByTestId(TestIds.NoteToolbar)).ToBeAttachedAsync();
 
+    public async Task WaitUntilTheToolbarHasItsPlaceAsync() => await Assertions.Expect(this.core.Page.GetByTestId(TestIds.NoteToolbar)).ToBeVisibleAsync();
+
     public async Task WatchTheToolbarAsync() =>
         await this.core.Page.EvaluateAsync(OutlinePageScripts.WatchTheNoteToolbar, new { toolbar = TestIds.NoteToolbar, title = TestIds.FocusTitleField });
 

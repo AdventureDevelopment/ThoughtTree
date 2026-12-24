@@ -32,15 +32,13 @@ public sealed class ExportTexts
 
     public const string ExportUnencrypted = nameof(ExportUnencrypted);
 
-    public const string Close = nameof(Close);
-
     public const string ExportedOne = nameof(ExportedOne);
 
     public const string ExportedMany = nameof(ExportedMany);
 
     public const string NotSaved = nameof(NotSaved);
 
-    public static string TitleKeyOf(ItemCount items) => items.Value == 1 ? ExportOne : ExportMany;
+    public static string TitleKeyOf(ItemCount items) => items.OneOrMany(ExportOne, ExportMany);
 
-    public static string ExportedKeyOf(ItemCount items) => items.Value == 1 ? ExportedOne : ExportedMany;
+    public static string ExportedKeyOf(ItemCount items) => items.OneOrMany(ExportedOne, ExportedMany);
 }
