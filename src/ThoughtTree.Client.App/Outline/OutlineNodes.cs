@@ -42,16 +42,15 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, ScreenSt
             Mark.Collapsed => [],
             Mark.Dot or Mark.Expanded => this.NodesUnder(item.Id, notes, listing),
         };
-        var note = NoteText.From(item.Note);
-        return this.state.Line is { } line && line.ExistingItem == item.Id
-            ? new OutlineNode(line.Key, line.Draft, note, notes, NodeState.Editing, this.KeyboardOn(line.Key), this.MenuOf(NodeState.Editing), inside, expansion, children)
-            : this.StoredNode(item, note, notes, this.state.StateOf(item.Id), inside, expansion, children);
+        return new OutlineNode(this.ReadingOf(item, notes, inside, expansion), children);
     }
 
-    private OutlineNode StoredNode(Item item, NoteText note, ShownNotes notes, NodeState nodeState, ItemCount inside, Expansion expansion, IReadOnlyList<OutlineNode> children)
+    private NodeReading ReadingOf(Item item, ShownNotes notes, ItemCount inside, Expansion expansion)
     {
-        var key = NodeKey.Of(item.Id);
-        return new OutlineNode(key, TitleText.From(item.Title), note, notes, nodeState, this.KeyboardOn(key), this.MenuOf(nodeState), inside, expansion, children);
+        var (key, title, nodeState) = this.state.Line is { } line && line.ExistingItem == item.Id
+            ? (line.Key, line.Draft, NodeState.Editing)
+            : (NodeKey.Of(item.Id), TitleText.From(item.Title), this.state.StateOf(item.Id));
+        return new NodeReading(key, title, NoteText.From(item.Note), notes, nodeState, this.KeyboardOn(key), this.MenuOf(nodeState), inside, expansion);
     }
 
     private NodeKeyboard KeyboardOn(NodeKey key)
@@ -75,7 +74,8 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, ScreenSt
     {
         if (this.state.Line is { } line && line.NewPlace == place && this.ShowsNewLine(listing))
         {
-            nodes.Add(new OutlineNode(line.Key, line.Draft, NoteText.Empty, notes, NodeState.Editing, this.KeyboardOn(line.Key), this.MenuOf(NodeState.Editing), ItemCount.None, Expansion.Expanded, []));
+            var reading = new NodeReading(line.Key, line.Draft, NoteText.Empty, notes, NodeState.Editing, this.KeyboardOn(line.Key), this.MenuOf(NodeState.Editing), ItemCount.None, Expansion.Expanded);
+            nodes.Add(new OutlineNode(reading, []));
         }
     }
 

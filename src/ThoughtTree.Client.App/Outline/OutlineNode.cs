@@ -2,64 +2,49 @@ using ThoughtTree.Client.App.Formatting;
 
 namespace ThoughtTree.Client.App.Outline;
 
-public sealed record OutlineNode
+public sealed class OutlineNode
 {
-    private readonly NoteText note;
+    private readonly NodeReading reading;
 
-    internal OutlineNode(NodeKey key, TitleText title, NoteText note, ShownNotes notes, NodeState state, NodeKeyboard keyboard, ItemMenu menu, ItemCount inside, Expansion expansion, IReadOnlyList<OutlineNode> children)
+    internal OutlineNode(NodeReading reading, IReadOnlyList<OutlineNode> children)
     {
-        this.Key = key;
-        this.Title = title;
-        this.note = note;
-        this.Notes = notes;
-        this.State = state;
-        this.Keyboard = keyboard;
-        this.Menu = menu;
-        this.Inside = inside;
-        this.Expansion = expansion;
+        this.reading = reading;
         this.Children = children;
     }
 
-    public NodeKey Key { get; }
+    public NodeKey Key => this.reading.Key;
 
-    public TitleText Title { get; }
+    public TitleText Title => this.reading.Title;
 
     public IReadOnlyList<InlineText> FormattedTitle => field ??= MarkdownReader.TitleParts(this.Title);
 
     public IReadOnlyList<NoteBlock> FormattedNote => field ??= this.Notes switch
     {
-        ShownNotes.FirstLine => MarkdownReader.RowLine(this.note),
-        ShownNotes.Full => MarkdownReader.Blocks(this.note),
+        ShownNotes.FirstLine => MarkdownReader.RowLine(this.reading.Note),
+        ShownNotes.Full => MarkdownReader.Blocks(this.reading.Note),
     };
 
-    public ShownNotes Notes { get; }
+    public ShownNotes Notes => this.reading.Notes;
 
-    public NodeState State { get; }
+    public NodeState State => this.reading.State;
 
-    public NodeKeyboard Keyboard { get; }
+    public NodeKeyboard Keyboard => this.reading.Keyboard;
 
-    public ItemMenu Menu { get; }
+    public ItemMenu Menu => this.reading.Menu;
 
-    public ItemCount Inside { get; }
+    public ItemCount Inside => this.reading.Inside;
 
-    public Expansion Expansion { get; }
+    public Expansion Expansion => this.reading.Expansion;
 
-    public IReadOnlyList<OutlineNode> Children { get; private init; }
+    public IReadOnlyList<OutlineNode> Children { get; }
 
     public Mark Mark => Marks.Of(this.Inside, this.Expansion);
 
     public bool IsEdited() => this.State is NodeState.Editing;
 
-    internal OutlineNode With(IReadOnlyList<OutlineNode> children) => this with { Children = children };
+    public override string ToString() => this.reading.ToString();
 
-    internal bool ReadsTheSameAs(OutlineNode other) =>
-        this.Key == other.Key
-        && this.Title == other.Title
-        && this.note == other.note
-        && this.Notes == other.Notes
-        && this.State == other.State
-        && this.Keyboard == other.Keyboard
-        && this.Menu == other.Menu
-        && this.Inside == other.Inside
-        && this.Expansion == other.Expansion;
+    internal OutlineNode With(IReadOnlyList<OutlineNode> children) => new(this.reading, children);
+
+    internal bool ReadsTheSameAs(OutlineNode other) => this.reading == other.reading;
 }
