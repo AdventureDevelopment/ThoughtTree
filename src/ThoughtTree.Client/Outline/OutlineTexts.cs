@@ -43,6 +43,8 @@ public sealed class OutlineTexts
 
     public const string Export = nameof(Export);
 
+    public const string Import = nameof(Import);
+
     public const string Back = nameof(Back);
 
     public const string Note = nameof(Note);

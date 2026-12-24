@@ -1,0 +1,15 @@
+@if (this.IsShown)
+{
+    <div class="progress-band" role="status" data-testid="@TestIds.ImportBand">
+        <span dir="auto">@this.Words</span>
+        <button type="button" class="band-button" @onclick="this.Screen.CancelImport">@this.Texts[ImportTexts.Cancel]</button>
+        @if (this.IsCounted)
+        {
+            <progress max="@this.Run?.Total.Value" value="@this.Run?.Done.Value" aria-hidden="true"></progress>
+        }
+        else
+        {
+            <div class="moving-bar"></div>
+        }
+    </div>
+}

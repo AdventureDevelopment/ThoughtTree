@@ -1204,6 +1204,80 @@ button {
     cursor: pointer;
 }
 
+.sheet-notice > p {
+    margin: 0;
+}
+
+.file-name {
+    margin: 0;
+    font-weight: var(--font-weight-strong);
+    overflow-wrap: anywhere;
+}
+
+.progress-band {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-small) var(--space);
+    padding: var(--space-small) var(--space);
+    border-block-end: var(--divider-width) solid var(--divider);
+    background: var(--selection);
+    font-size: var(--text-size-small);
+    overflow-wrap: anywhere;
+}
+
+.progress-band > progress {
+    inline-size: 100%;
+    accent-color: var(--accent);
+}
+
+.progress-band > .band-button {
+    grid-area: 1 / 2 / 3 / 3;
+    min-block-size: var(--touch-target);
+    padding: 0 var(--space);
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--accent-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.moving-bar {
+    overflow: hidden;
+    block-size: var(--space-small);
+    border-radius: var(--radius);
+    background: var(--divider);
+}
+
+.moving-bar::before {
+    content: "";
+    display: block;
+    inline-size: 25%;
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    animation: bar-moves var(--motion-bar) linear infinite;
+}
+
+@keyframes bar-moves {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(400%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .moving-bar::before {
+        animation: none;
+        transform: translateX(150%);
+    }
+}
+
+.band-button:focus-visible,
 .sheet-close:focus-visible,
 .sheet-link:focus-visible,
 .sheet-option > input:focus-visible {

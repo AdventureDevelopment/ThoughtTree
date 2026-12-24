@@ -24,6 +24,8 @@ public static class Drawings
 
     public const string Export = "M12 15V4M8 8l4-4 4 4M5 13v6h14v-6";
 
+    public const string Import = "M12 4v11M8 11l4 4 4-4M5 13v6h14v-6";
+
     public const string Close = "M6 6l12 12M18 6L6 18";
 
     public const string More = "M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0";

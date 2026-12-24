@@ -12,7 +12,7 @@ public static partial class MarkdownLines
 
     public const string Number = "number";
 
-    [GeneratedRegex(@"^ {0,3}(?<marker>#{1,6})(?:[ \t]+(?<content>.*?))?(?:[ \t]+#+)?[ \t]*$")]
+    [GeneratedRegex(@"^ {0,3}(?<marker>#{1,6})(?:[ \t]+(?<content>(?:[^ \t\n]+(?:[ \t]+[^ \t\n]+)*?)?))?(?:[ \t]+#+)?[ \t]*$")]
     public static partial Regex Heading();
 
     [GeneratedRegex(@"^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$")]
@@ -27,7 +27,7 @@ public static partial class MarkdownLines
     [GeneratedRegex(@"^(?<indent> *)(?<marker>[-*+]|(?<number>\d{1,9})[.)])(?: +|$)")]
     public static partial Regex ListItem();
 
-    [GeneratedRegex(@"^ *\|?(?: *:?-+:? *\|)* *:?-+:? *\|? *$")]
+    [GeneratedRegex(@"^ *(?:\| *)?(?::?-+:? *\| *)*:?-+:? *(?:\| *)?$")]
     public static partial Regex TableDelimiter();
 
     public static bool IsBlank(string line) => line.Trim().Length == 0;

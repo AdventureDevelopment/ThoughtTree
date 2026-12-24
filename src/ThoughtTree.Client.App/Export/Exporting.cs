@@ -17,7 +17,7 @@ internal sealed record Exporting(ItemId Selection, ExportSheet Sheet) : ScreenSt
 
     public override ExportSheet? ExportSheet => this.Sheet;
 
-    public override HistoryEntry ShownEntry => HistoryEntry.ExportSheet;
+    public override HistoryEntry ShownEntry => HistoryEntry.FileSheet;
 
     public static Exporting Of(ItemId item, ScreenContext context) => new(item, BranchExport.SheetFor(item, context.Tree));
 
@@ -25,7 +25,7 @@ internal sealed record Exporting(ItemId Selection, ExportSheet Sheet) : ScreenSt
 
     public override ScreenState Show(ExportSheet sheet) => this with { Sheet = sheet };
 
-    public override ScreenState CloseSheet() => Browsing.With(this.Selection);
+    public override ScreenState CloseSheet(ScreenContext context) => Browsing.With(this.Selection);
 
     public override PreparedExport? ConfirmExport(ScreenContext context) =>
         this.Sheet.MayExport() ? BranchExport.Prepare(this.Selection, this.Sheet, context.Tree) : null;

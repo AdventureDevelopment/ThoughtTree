@@ -8,14 +8,14 @@ internal static class DocumentVersion
 
     private const int Newest = 1;
 
-    public static ReadDocument Read(string? version, Func<ReadDocument> readItems)
+    public static IEnumerable<ReadDocument?> Reading(string? version, Func<IEnumerable<ReadDocument?>> readOwn, Func<IEnumerable<ReadDocument?>> readOther)
     {
         if (string.IsNullOrEmpty(version) || !version.All(char.IsAsciiDigit))
         {
-            return new ReadDocument.NotOwn();
+            return readOther();
         }
 
         var isKnown = int.TryParse(version, NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number <= Newest;
-        return isKnown ? readItems() : new ReadDocument.NewerVersion();
+        return isKnown ? readOwn() : [new ReadDocument.NewerVersion()];
     }
 }

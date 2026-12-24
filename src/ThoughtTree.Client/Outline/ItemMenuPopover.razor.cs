@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
+using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.Outline;
@@ -23,13 +24,23 @@ public sealed partial class ItemMenuPopover
     private OutlineScreen Screen { get; set; } = default!;
 
     [Inject]
+    private FileImport FileImport { get; set; } = default!;
+
+    [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
 
     private KeyboardHold HoldOf(ItemMenuEntry entry) => entry == this.Menu.Highlighted ? KeyboardHold.Held : KeyboardHold.Free;
 
     private Task Act(Action action) => this.OnAction.InvokeAsync(action);
 
-    private Task Choose(ItemMenuEntry entry) => entry.Match(this.OnFocusSelected.InvokeAsync, _ => this.Close(), () => this.Act(this.Screen.OpenExport));
+    private Task Choose(ItemMenuEntry entry) => entry.Match(this.OnFocusSelected.InvokeAsync, _ => this.Close(), () => this.Act(this.Screen.OpenExport), this.ChooseFile);
+
+    private async Task ChooseFile()
+    {
+        var chosen = this.FileImport.ChooseAsync();
+        await this.Close();
+        await chosen;
+    }
 
     private Task Close() => this.Act(this.Screen.CloseItemMenu);
 

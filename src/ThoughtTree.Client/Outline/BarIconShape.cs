@@ -14,5 +14,6 @@ public enum BarIconShape
     Back,
     Capture,
     Export,
+    Import,
     Close,
 }

@@ -2,6 +2,7 @@ using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.Import;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
@@ -46,6 +47,10 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
         return Dragging.Lift(item, this.Selection);
     }
 
+    public override bool TakesASheet() => true;
+
+    public override ScreenState Open(ArrivedFile file) => new Importing(this.Selection, file);
+
     public ScreenState Tap(ItemId item, ScreenContext context) => this.Selection == item ? this.Open(context) : this.Select(item);
 
     public Browsing Toggle(ItemId item, ScreenContext context) => this with { Selection = context.Navigator.Toggle(item, this.Selection) };
@@ -62,7 +67,7 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
         EditingLine.New(context.Navigator.AddHerePlace(context.Root, this.Selection), this.Selection, context);
 
     public ScreenState OpenItemMenu(ScreenContext context) =>
-        this.Selection is { } item ? new ItemMenuOpen(item, ItemMenu.For(NoteText.From(context.Tree.Tree.Get(item).Note))) : this;
+        this.Selection is { } item ? new ItemMenuOpen(item, ItemMenu.For(NoteText.From(context.Tree.Tree.Get(item).Note), context.ImportEntries())) : this;
 
     public ScreenState OpenExport(ScreenContext context) => this.Selection is { } item ? Exporting.Of(item, context) : this;
 

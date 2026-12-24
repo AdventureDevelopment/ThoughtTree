@@ -12,7 +12,11 @@ public readonly record struct Note
 
     public static Note Empty { get; } = new("");
 
+    public static TextLength Longest { get; } = new(50_000);
+
     public string Text => this.value ?? "";
+
+    public TextLength Length() => TextLength.Of(this.Text);
 
     public bool Equals(Note other) => string.Equals(this.Text, other.Text, StringComparison.Ordinal);
 

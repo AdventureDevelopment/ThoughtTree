@@ -53,6 +53,8 @@ internal sealed class Navigator
         }
     }
 
+    public void Collapse(IEnumerable<ItemId> items) => this.Collapsed = this.Collapsed.CollapseAll(items);
+
     public ItemId? CollapseAll(ItemId? selected, ItemId? root)
     {
         var withChildren = this.ItemsInView(root).Where(item => this.tree.Tree.ChildrenOf(item).Count > 0);

@@ -7,6 +7,8 @@ internal static class MarkdownReader
 {
     public static IReadOnlyList<NoteBlock> Blocks(NoteText note) => BlockReader.Read(NoteLines.Of(note.Text).ToList());
 
+    public static int NestingOf(NoteText note) => BlockNesting.Of(Blocks(note));
+
     public static LinkTarget? FirstLink(NoteText note) => FirstLinkFinder.In(Blocks(note));
 
     public static IReadOnlyList<InlineText> TitleParts(TitleText title) => InlineReader.ReadTitle(title.Text);

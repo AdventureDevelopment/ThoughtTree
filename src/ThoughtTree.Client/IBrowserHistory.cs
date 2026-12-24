@@ -8,7 +8,7 @@ public interface IBrowserHistory
 
     public Task AddSheetEntryAsync();
 
-    public Task AddExportSheetEntryAsync();
+    public Task AddFileSheetEntryAsync();
 
     public Task LeaveReloadedSheetEntryAsync();
 

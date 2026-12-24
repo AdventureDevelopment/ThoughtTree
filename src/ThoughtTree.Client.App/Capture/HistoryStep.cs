@@ -4,6 +4,6 @@ public enum HistoryStep
 {
     Stay,
     AddSheetEntry,
-    AddExportSheetEntry,
+    AddFileSheetEntry,
     StepBack,
 }

@@ -16,8 +16,11 @@ public abstract record ItemMenu
 
     public abstract bool IsOpen();
 
-    internal static Open For(NoteText note) =>
-        new(Highlight<ItemMenuEntry>.First(MarkdownReader.FirstLink(note) is { } link ? [ItemMenuEntry.Focus, ItemMenuEntry.OpenLink(link), ItemMenuEntry.Export] : [ItemMenuEntry.Focus, ItemMenuEntry.Export]));
+    internal static Open For(NoteText note, IReadOnlyList<ItemMenuEntry> importEntries)
+    {
+        IReadOnlyList<ItemMenuEntry> link = MarkdownReader.FirstLink(note) is { } target ? [ItemMenuEntry.OpenLink(target)] : [];
+        return new(Highlight<ItemMenuEntry>.First([ItemMenuEntry.Focus, .. link, ItemMenuEntry.Export, .. importEntries]));
+    }
 
     internal sealed record Open(Highlight<ItemMenuEntry> Highlight) : ItemMenu
     {

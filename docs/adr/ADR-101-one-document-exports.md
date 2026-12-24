@@ -1,10 +1,10 @@
 # ADR-101: Readable exports as one document
 
-id: ADR-101 · status: Proposed · kind: constraint
+id: ADR-101 · status: Accepted · kind: constraint
 
 applies_to: `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**`, `src/ThoughtTree.Client*/**`
 
-Amends ADR-078 (when an export event carries `form`; no event id in one-document files), ADR-080 (a zip only for exports with one file per thought) and ADR-019 (`item:` links are rewritten only where the files carry ids); owner decisions 2026-12-22; relies on ADR-016 (new information in new fields, a missing field is never a default) and ADR-078 (the export events and their fields).
+Amends ADR-078 (when an export event carries `form`; no event id in one-document files), ADR-080 (a zip only for exports with one file per thought) and ADR-019 (`item:` links are rewritten only where the files carry ids); owner decisions 2026-12-22, accepted by the owner 2026-12-22; relies on ADR-016 (new information in new fields, a missing field is never a default) and ADR-078 (the export events and their fields).
 
 - **MUST** write a branch exported as one document (one Markdown document, OPML) into one file, with or without children; the zip of ADR-080 applies only to exports with one file per thought
 - **MUST** write `form` into `item.exported` and `tree.exported` only for an export with one file per thought (folders, or flat files with an `up` property); **MUST** read an export event without `form` as an export that has none

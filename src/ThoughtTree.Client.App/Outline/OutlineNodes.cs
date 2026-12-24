@@ -3,11 +3,12 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, ScreenState state)
+internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, ScreenState state, NodeKey? tabStop)
 {
     private readonly Tree tree = tree;
     private readonly CollapsedItems collapsed = collapsed;
     private readonly ScreenState state = state;
+    private readonly NodeKey? tabStop = tabStop;
 
     private enum Listing
     {
@@ -43,15 +44,38 @@ internal sealed class OutlineNodes(Tree tree, CollapsedItems collapsed, ScreenSt
         };
         var note = NoteText.From(item.Note);
         return this.state.Line is { } line && line.ExistingItem == item.Id
-            ? new OutlineNode(line.Key, line.Draft, note, notes, NodeState.Editing, inside, expansion, children)
-            : new OutlineNode(NodeKey.Of(item.Id), TitleText.From(item.Title), note, notes, this.state.StateOf(item.Id), inside, expansion, children);
+            ? new OutlineNode(line.Key, line.Draft, note, notes, NodeState.Editing, this.KeyboardOn(line.Key), this.MenuOf(NodeState.Editing), inside, expansion, children)
+            : this.StoredNode(item, note, notes, this.state.StateOf(item.Id), inside, expansion, children);
     }
+
+    private OutlineNode StoredNode(Item item, NoteText note, ShownNotes notes, NodeState nodeState, ItemCount inside, Expansion expansion, IReadOnlyList<OutlineNode> children)
+    {
+        var key = NodeKey.Of(item.Id);
+        return new OutlineNode(key, TitleText.From(item.Title), note, notes, nodeState, this.KeyboardOn(key), this.MenuOf(nodeState), inside, expansion, children);
+    }
+
+    private NodeKeyboard KeyboardOn(NodeKey key)
+    {
+        if (this.state.KeyboardNode == key)
+        {
+            return this.state.KeyboardTarget switch
+            {
+                KeyboardTarget.Line => NodeKeyboard.Line,
+                KeyboardTarget.Title => NodeKeyboard.Title,
+                KeyboardTarget.ItemMenu or KeyboardTarget.Sheet => NodeKeyboard.TabStop,
+            };
+        }
+
+        return this.tabStop == key ? NodeKeyboard.TabStop : NodeKeyboard.Elsewhere;
+    }
+
+    private ItemMenu MenuOf(NodeState nodeState) => nodeState is NodeState.Selected ? this.state.ItemMenu : ItemMenu.Closed;
 
     private void AddNewLineIfPlacedAt(List<OutlineNode> nodes, Place place, ShownNotes notes, Listing listing)
     {
         if (this.state.Line is { } line && line.NewPlace == place && this.ShowsNewLine(listing))
         {
-            nodes.Add(new OutlineNode(line.Key, line.Draft, NoteText.Empty, notes, NodeState.Editing, ItemCount.None, Expansion.Expanded, []));
+            nodes.Add(new OutlineNode(line.Key, line.Draft, NoteText.Empty, notes, NodeState.Editing, this.KeyboardOn(line.Key), this.MenuOf(NodeState.Editing), ItemCount.None, Expansion.Expanded, []));
         }
     }
 

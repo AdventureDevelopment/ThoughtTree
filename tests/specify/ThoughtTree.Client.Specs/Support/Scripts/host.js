@@ -30,6 +30,10 @@ async function advanceTime(seconds) {
     await window.specHost.hooks.invokeMethodAsync('AdvanceTime', seconds);
 }
 
+async function letTimePassWithEachLook(seconds) {
+    await window.specHost.hooks.invokeMethodAsync('LetTimePassWithEachLook', seconds);
+}
+
 async function timeNow() {
     return await window.specHost.hooks.invokeMethodAsync('Now');
 }

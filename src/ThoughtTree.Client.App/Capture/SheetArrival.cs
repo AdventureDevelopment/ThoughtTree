@@ -5,5 +5,5 @@ internal enum SheetArrival
     Stay,
     OpenSheet,
     CloseSheet,
-    CloseExportSheet,
+    CloseFileSheet,
 }
