@@ -73,7 +73,9 @@ public sealed class PhoneImport
     public async Task ShouldAnnounceTheImportAsync(int items, string into) =>
         await this.phone.Messages.ShouldAnnounceAsync(this.Text(new ItemCount(items).OneOrMany(ImportTexts.ImportedOne, ImportTexts.ImportedMany), items, into));
 
-    public async Task ShouldShowProgressAsync(int done, int total) => await Assertions.Expect(this.Band()).ToContainTextAsync(this.Text(ImportTexts.Adding, done, total));
+    public async Task ShouldShowProgressAsync(int done, int total) => await Assertions.Expect(this.Band()).ToContainTextAsync($"{this.Text(ImportTexts.Adding)} {this.Text(ImportTexts.AddedSoFar, done, total)}");
+
+    public async Task ShouldAnnounceTheImportWithoutItsCountAsync() => await Assertions.Expect(this.Band().GetByRole(AriaRole.Status)).ToHaveTextAsync(this.Text(ImportTexts.Adding));
 
     public async Task ShouldShowNoBandAsync() => await Assertions.Expect(this.Band()).ToHaveCountAsync(0);
 

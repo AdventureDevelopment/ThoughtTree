@@ -23,16 +23,18 @@ public sealed partial class ImportProgressBand : IDisposable
 
     private bool IsCounted => this.Run?.Phase is ImportPhase.Adding;
 
-    private string Words => this.Run is { } run ? this.WordsFor(run) : "";
+    private string Activity => this.Run is { } run ? this.ActivityOf(run) : "";
+
+    private string CountSoFar => this.Run is { Phase: ImportPhase.Adding } run ? this.Texts[ImportTexts.AddedSoFar, run.Done.Value, run.Total.Value] : "";
 
     public void Dispose() => this.Watch(null);
 
     protected override void OnParametersSet() => this.Watch(this.Run);
 
-    private string WordsFor(ImportRun run) => run.Phase switch
+    private string ActivityOf(ImportRun run) => run.Phase switch
     {
         ImportPhase.Choosing or ImportPhase.Reading or ImportPhase.Waiting => this.Texts[ImportTexts.ReadingFile, run.File.Text],
-        ImportPhase.Adding => this.Texts[ImportTexts.Adding, run.Done.Value, run.Total.Value],
+        ImportPhase.Adding => this.Texts[ImportTexts.Adding],
     };
 
     private void Watch(ImportRun? run)

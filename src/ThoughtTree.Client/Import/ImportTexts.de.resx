@@ -82,7 +82,8 @@
   <data name="TooManyThoughts" xml:space="preserve"><value>Diese Datei hat mehr als {0:N0} Gedanken. ThoughtTree nimmt höchstens {0:N0} auf einmal auf, denn eine größere Datei könnte die App auf diesem Gerät beenden, und Gedanken, die in keiner Datei gespeichert sind, wären verloren.</value></data>
   <data name="NotHandedOver" xml:space="preserve"><value>Dieses Gerät konnte die Datei nicht übergeben. Liegt sie in der Cloud, geh online oder lade sie zuerst herunter und wähle sie dann noch einmal.</value></data>
   <data name="ReadingFile" xml:space="preserve"><value>{0} wird gelesen…</value></data>
-  <data name="Adding" xml:space="preserve"><value>Importiere… {0:N0} von {1:N0} Gedanken</value></data>
+  <data name="Adding" xml:space="preserve"><value>Importiere…</value></data>
+  <data name="AddedSoFar" xml:space="preserve"><value>{0:N0} von {1:N0} Gedanken</value></data>
   <data name="ImportedOne" xml:space="preserve"><value>{0:N0} Gedanke in „{1}“ importiert</value></data>
   <data name="ImportedMany" xml:space="preserve"><value>{0:N0} Gedanken in „{1}“ importiert</value></data>
   <data name="WithReport" xml:space="preserve"><value>{0}, mit einem Importbericht</value></data>

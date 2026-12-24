@@ -305,6 +305,33 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    [Trait("ADR", "ADR-033")]
+    public void D_204_A_screen_reader_hears_that_items_are_added_but_not_every_count()
+    {
+        Phone phone = default!;
+        PhoneImport import = default!;
+
+        "Given the sheet of a file with 301 thoughts for 'Ideas' on a slow phone"
+            .x(async () =>
+            {
+                (phone, import) = await OpenWithIdeasAsync(browser);
+                await import.ChooseFileForAsync("Ideas", "archive.opml", ImportSamples.Large(300));
+                await import.SlowTheDeviceDownAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the thoughts are being added for longer than half a second"
+            .x(async () =>
+            {
+                await import.TapImportAsync(301);
+                await phone.AdvanceTimeAsync(TimeSpan.FromSeconds(1));
+            });
+
+        "Then the band announces the import without its count"
+            .x(async () => await import.ShouldAnnounceTheImportWithoutItsCountAsync());
+    }
+
+    [Scenario]
     public void D_204_The_keyboard_stays_with_the_line_after_every_menu_and_sheet()
     {
         Phone phone = default!;

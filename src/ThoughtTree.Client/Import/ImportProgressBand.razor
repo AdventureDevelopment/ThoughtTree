@@ -1,7 +1,7 @@
 @if (this.IsShown)
 {
-    <div class="progress-band" role="status" data-testid="@TestIds.ImportBand">
-        <span dir="auto">@this.Words</span>
+    <div class="progress-band" data-testid="@TestIds.ImportBand">
+        <span dir="auto"><span role="status">@this.Activity</span> @this.CountSoFar</span>
         <button type="button" class="band-button" @onclick="this.Screen.CancelImport">@this.Texts[ImportTexts.Cancel]</button>
         @if (this.IsCounted)
         {
