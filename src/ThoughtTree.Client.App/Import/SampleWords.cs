@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace ThoughtTree.Client.App.Import;
 
 internal static class SampleWords
@@ -10,7 +12,11 @@ internal static class SampleWords
 
     private const byte FirstOtherLetter = 0x80;
 
-    private static readonly byte[] Separator = [.. " | "u8];
+    private const string Separator = " | ";
+
+    private const string ShownSeparator = " · ";
+
+    public static string AsShown(string decoded) => decoded.Replace(Separator, ShownSeparator, StringComparison.Ordinal);
 
     public static byte[] In(ReadOnlySpan<byte> content)
     {
@@ -28,7 +34,8 @@ internal static class SampleWords
             start += length + 1;
         }
 
-        return words.SelectMany((word, index) => index == 0 ? word : [.. Separator, .. word]).ToArray();
+        var separator = Encoding.UTF8.GetBytes(Separator);
+        return words.SelectMany((word, index) => index == 0 ? word : [.. separator, .. word]).ToArray();
     }
 
     private static bool Holds(List<byte[]> words, ReadOnlySpan<byte> word)

@@ -24,7 +24,7 @@ public sealed record ImportPlan
 
     public ItemCount InFile { get; }
 
-    public ItemCount Read => this.Source.Read;
+    public ItemCount ItemsRead => this.Source.ItemsRead;
 
     public ItemCount WithNote { get; }
 

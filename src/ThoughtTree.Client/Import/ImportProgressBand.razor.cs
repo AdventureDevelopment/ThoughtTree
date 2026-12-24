@@ -25,7 +25,7 @@ public sealed partial class ImportProgressBand : IDisposable
 
     private string Activity => this.Run is { } run ? this.ActivityOf(run) : "";
 
-    private string CountSoFar => this.Run is { Phase: ImportPhase.Adding } run ? this.Texts[ImportTexts.AddedSoFar, run.Done.Value, run.Total.Value] : "";
+    private string CountSoFar => this.Run is { Phase: ImportPhase.Adding } run ? this.Texts[ImportTexts.AddedSoFar, run.Progress.Done.Value, run.Progress.Total.Value] : "";
 
     public void Dispose() => this.Watch(null);
 
@@ -33,7 +33,7 @@ public sealed partial class ImportProgressBand : IDisposable
 
     private string ActivityOf(ImportRun run) => run.Phase switch
     {
-        ImportPhase.Choosing or ImportPhase.Reading or ImportPhase.Waiting => this.Texts[ImportTexts.ReadingFile, run.File.Text],
+        ImportPhase.Choosing or ImportPhase.Reading or ImportPhase.ReadingAgain or ImportPhase.Waiting => this.Texts[ImportTexts.ReadingFile, run.File.Text],
         ImportPhase.Adding => this.Texts[ImportTexts.Adding],
     };
 

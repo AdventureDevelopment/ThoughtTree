@@ -43,16 +43,16 @@
   <data name="DividedMany" xml:space="preserve"><value>{0:N0} Texte sind zu lang für einen Gedanken.</value></data>
   <data name="DividedText" xml:space="preserve"><value>Sie werden aufgeteilt, nichts geht verloren.</value></data>
   <data name="DividedTextOne" xml:space="preserve"><value>Er wird aufgeteilt, nichts geht verloren.</value></data>
-  <data name="DividedNote" xml:space="preserve"><value>„{0}“: Die Notiz ist länger als 50.000 Zeichen, {1:N0} Gedanken</value></data>
-  <data name="DividedTitle" xml:space="preserve"><value>„{0}“: Der Titel ist länger als 1.000 Zeichen, {1:N0} Gedanken</value></data>
+  <data name="DividedNote" xml:space="preserve"><value>„{0}“: Die Notiz ist länger als {2:N0} Zeichen, {1:N0} Gedanken</value></data>
+  <data name="DividedTitle" xml:space="preserve"><value>„{0}“: Der Titel ist länger als {2:N0} Zeichen, {1:N0} Gedanken</value></data>
   <data name="AndMoreLines" xml:space="preserve"><value>und {0:N0} weitere</value></data>
   <data name="ReportKeepsList" xml:space="preserve"><value>Ein Gedanke „Importbericht“ hält diese Liste fest.</value></data>
   <data name="ReportKeepsThis" xml:space="preserve"><value>Ein Gedanke „Importbericht“ hält das fest.</value></data>
   <data name="ListedOne" xml:space="preserve"><value>{0:N0} Gedanke liegt zu tief für die Gliederung,</value></data>
   <data name="ListedMany" xml:space="preserve"><value>{0:N0} Gedanken liegen zu tief für die Gliederung,</value></data>
-  <data name="ListedTextOne" xml:space="preserve"><value>die 100 Ebenen zeigt. Er kommt als Liste in die Notiz von „{0}“ und ist kein Gedanke mehr. Sein Text bleibt.</value></data>
-  <data name="ListedTextMany" xml:space="preserve"><value>die 100 Ebenen zeigt. Sie kommen als verschachtelte Liste in die Notiz von „{0}“ und sind keine Gedanken mehr. Text, Reihenfolge und Verschachtelung bleiben.</value></data>
-  <data name="ListedTextInNotes" xml:space="preserve"><value>die 100 Ebenen zeigt. Sie kommen als verschachtelte Listen in die Notizen von {0:N0} Gedanken und sind keine Gedanken mehr. Text, Reihenfolge und Verschachtelung bleiben.</value></data>
+  <data name="ListedTextOne" xml:space="preserve"><value>die {1:N0} Ebenen zeigt. Er kommt als Liste in die Notiz von „{0}“ und ist kein Gedanke mehr. Sein Text bleibt.</value></data>
+  <data name="ListedTextMany" xml:space="preserve"><value>die {1:N0} Ebenen zeigt. Sie kommen als verschachtelte Liste in die Notiz von „{0}“ und sind keine Gedanken mehr. Text, Reihenfolge und Verschachtelung bleiben.</value></data>
+  <data name="ListedTextInNotes" xml:space="preserve"><value>die {1:N0} Ebenen zeigt. Sie kommen als verschachtelte Listen in die Notizen von {0:N0} Gedanken und sind keine Gedanken mehr. Text, Reihenfolge und Verschachtelung bleiben.</value></data>
   <data name="DamagedTitle" xml:space="preserve"><value>Diese Datei ist beschädigt.</value></data>
   <data name="DamagedOne" xml:space="preserve"><value>{0:N0} Gedanke lässt sich lesen. Der Rest fehlt, und ThoughtTree kann nicht sagen, wie viel das ist.</value></data>
   <data name="DamagedMany" xml:space="preserve"><value>{0:N0} Gedanken lassen sich lesen. Der Rest fehlt, und ThoughtTree kann nicht sagen, wie viel das ist.</value></data>

@@ -98,11 +98,11 @@ internal sealed class TextDivider
         this.items.Add(new ReadableItem(item.Depth, titles[0], notes[0]));
         this.items.AddRange(titles.Skip(1).Select(rest => new ReadableItem(below, rest, "")));
         this.items.AddRange(notes.Skip(1).Select((rest, index) => new ReadableItem(below, Numbered(titles[0], index + 2), rest)));
-        this.Report(LongText.Title, titles);
-        this.Report(LongText.Note, notes, titles[0]);
+        this.Remember(LongText.Title, titles);
+        this.Remember(LongText.Note, notes, titles[0]);
     }
 
-    private void Report(LongText text, List<string> parts, string? title = null)
+    private void Remember(LongText text, List<string> parts, string? title = null)
     {
         if (parts.Count > 1)
         {

@@ -29,11 +29,11 @@ public sealed class ReportWords : IImportTexts
 
     public NoteText LeftOutKind(DetailKind kind, ItemCount items) => new(this.texts[items.OneOrMany(ReportTexts.KindOne, ReportTexts.KindMany), kind.Text, items.Value]);
 
-    public NoteText DividedTitle(TitleText title, ItemCount parts) => new(this.texts[ReportTexts.DividedTitle, title.Text, parts.Value]);
+    public NoteText DividedTitle(TitleText title, ItemCount parts) => new(this.texts[ReportTexts.DividedTitle, title.Text, parts.Value, OutlineLimits.TitleCharacters.Value]);
 
-    public NoteText DividedNote(TitleText title, ItemCount parts) => new(this.texts[ReportTexts.DividedNote, title.Text, parts.Value]);
+    public NoteText DividedNote(TitleText title, ItemCount parts) => new(this.texts[ReportTexts.DividedNote, title.Text, parts.Value, OutlineLimits.NoteCharacters.Value]);
 
-    public NoteText Listed(ItemCount items) => new(this.texts[items.OneOrMany(ReportTexts.ListedOne, ReportTexts.ListedMany), items.Value]);
+    public NoteText Listed(ItemCount items) => new(this.texts[items.OneOrMany(ReportTexts.ListedOne, ReportTexts.ListedMany), items.Value, OutlineLimits.Levels.Value]);
 
     public NoteText ListedIn(TitleText title, ItemCount items) => new(this.texts[items.OneOrMany(ReportTexts.ListedInOne, ReportTexts.ListedInMany), title.Text, items.Value]);
 

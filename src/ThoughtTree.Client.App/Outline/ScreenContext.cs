@@ -6,6 +6,8 @@ namespace ThoughtTree.Client.App.Outline;
 
 internal sealed class ScreenContext
 {
+    private ArrivedFile? waitingFile;
+
     public ScreenContext(TreeInMemory tree, Navigator navigator, FocusTrail focus)
     {
         this.Tree = tree;
@@ -19,11 +21,11 @@ internal sealed class ScreenContext
 
     public FocusTrail Focus { get; }
 
+    public ScreenState State { get; private set; } = Browsing.With(null);
+
     public ScreenMessage? Message { get; private set; }
 
     public ImportRun? Import { get; private set; }
-
-    public ArrivedFile? WaitingFile { get; private set; }
 
     public ItemId? Root => this.Focus.Current?.Item;
 
@@ -31,33 +33,65 @@ internal sealed class ScreenContext
 
     public void Show(ScreenMessage? message) => this.Message = message;
 
-    public IReadOnlyList<ItemMenuEntry> ImportEntries() => this.Import?.AddsItems() ?? false ? [] : [ItemMenuEntry.Import];
+    public void Enter(ScreenState next)
+    {
+        this.State = next;
+        this.LetTheWaitingFileIn();
+    }
+
+    public void CloseSheet()
+    {
+        this.Show(null);
+        this.Enter(this.State.CloseSheet(this));
+    }
+
+    public TitleText PlainTitleOf(ItemId item) => TitleText.PlainFrom(this.Tree.Tree.Get(item).Title);
+
+    public bool IsAddingItems() => this.Import?.AddsItems() ?? false;
 
     public void Begin(ImportRun run)
     {
         this.Import?.Cancel();
         this.Import = run;
-        this.WaitingFile = null;
+        this.waitingFile = null;
     }
 
     public void Keep(ArrivedFile file)
     {
-        this.WaitingFile = file;
+        this.waitingFile = file;
         this.Import?.Enter(ImportPhase.Waiting);
+        this.LetTheWaitingFileIn();
+    }
+
+    public void CancelImport()
+    {
+        this.Import?.Cancel();
+        if (!this.IsAddingItems())
+        {
+            this.EndImport();
+        }
     }
 
     public void EndRequest()
     {
-        if (this.Import is { } run && !run.AddsItems())
+        if (!this.IsAddingItems())
         {
-            run.Cancel();
-            this.EndImport();
+            this.CancelImport();
         }
     }
 
     public void EndImport()
     {
         this.Import = null;
-        this.WaitingFile = null;
+        this.waitingFile = null;
+    }
+
+    private void LetTheWaitingFileIn()
+    {
+        if (this.waitingFile is { } file && this.State.TakesASheet())
+        {
+            this.EndImport();
+            this.State = this.State.Open(file);
+        }
     }
 }

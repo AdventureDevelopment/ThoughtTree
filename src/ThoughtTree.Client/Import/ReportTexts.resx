@@ -11,10 +11,10 @@
   <data name="KindOne" xml:space="preserve"><value>{0} ({1:N0} thought)</value></data>
   <data name="KindMany" xml:space="preserve"><value>{0} ({1:N0} thoughts)</value></data>
   <data name="Divided" xml:space="preserve"><value>These texts were too long for one thought, so they were divided. Nothing is missing:</value></data>
-  <data name="DividedNote" xml:space="preserve"><value>‘{0}’: the note was longer than 50,000 characters and now stands in {1:N0} thoughts</value></data>
-  <data name="DividedTitle" xml:space="preserve"><value>‘{0}’: the title was longer than 1,000 characters and now stands in {1:N0} thoughts</value></data>
-  <data name="ListedOne" xml:space="preserve"><value>{0:N0} thought was nested too deep for the outline, which shows 100 levels. It is now a list in a note and no longer a thought, so it cannot be moved or opened on its own. Its text is kept:</value></data>
-  <data name="ListedMany" xml:space="preserve"><value>{0:N0} thoughts were nested too deep for the outline, which shows 100 levels. They are now a nested list in a note and no longer thoughts, so they cannot be moved or opened one by one. Their text, order and nesting are kept:</value></data>
+  <data name="DividedNote" xml:space="preserve"><value>‘{0}’: the note was longer than {2:N0} characters and now stands in {1:N0} thoughts</value></data>
+  <data name="DividedTitle" xml:space="preserve"><value>‘{0}’: the title was longer than {2:N0} characters and now stands in {1:N0} thoughts</value></data>
+  <data name="ListedOne" xml:space="preserve"><value>{0:N0} thought was nested too deep for the outline, which shows {1:N0} levels. It is now a list in a note and no longer a thought, so it cannot be moved or opened on its own. Its text is kept:</value></data>
+  <data name="ListedMany" xml:space="preserve"><value>{0:N0} thoughts were nested too deep for the outline, which shows {1:N0} levels. They are now a nested list in a note and no longer thoughts, so they cannot be moved or opened one by one. Their text, order and nesting are kept:</value></data>
   <data name="ListedInOne" xml:space="preserve"><value>‘{0}’: {1:N0} thought in its note</value></data>
   <data name="ListedInMany" xml:space="preserve"><value>‘{0}’: {1:N0} thoughts in its note</value></data>
   <data name="DamagedOne" xml:space="preserve"><value>The file was damaged. {0:N0} thought could be read and was imported. The rest is missing; ThoughtTree cannot tell how much that is.</value></data>

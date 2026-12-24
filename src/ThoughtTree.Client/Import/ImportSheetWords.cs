@@ -26,17 +26,15 @@ public sealed class ImportSheetWords
         (offer, question) => $"{this.texts[question.Headings.OneOrMany(ImportTexts.CountHeadingOne, ImportTexts.CountHeadingMany), question.Headings.Value]} {this.texts[PlaceKeyOf(offer.Position), offer.Into.Text]}",
         this.ReasonFor);
 
-    public string PreviewTitle => this.Offer?.Plan.First.Text ?? "";
+    public string PreviewTitle => this.sheet.Offer?.Plan.First.Text ?? "";
 
-    public string Preview => this.Offer is { } offer && offer.IsPlain() ? this.InsideOf(offer.Plan) : "";
+    public string Preview => this.sheet.Offer is { } offer && offer.IsPlain() ? this.InsideOf(offer.Plan) : "";
 
-    public IReadOnlyList<SheetNotice> Notices => this.Offer is { } offer ? [.. this.NoticesOf(offer)] : [];
+    public IReadOnlyList<SheetNotice> Notices => this.sheet.Offer is { } offer ? [.. this.NoticesOf(offer)] : [];
 
-    public IReadOnlyList<string> Lines => this.Offer is { } offer ? [.. this.LinesOf(offer)] : [this.texts[ImportTexts.NothingAdded]];
+    public IReadOnlyList<string> Lines => this.sheet.Offer is { } offer ? [.. this.LinesOf(offer)] : [this.texts[ImportTexts.NothingAdded]];
 
-    public string ImportButton => this.Offer is { Plan: { } plan } ? this.texts[plan.Imported.OneOrMany(ImportTexts.ImportOne, ImportTexts.ImportMany), plan.Imported.Value] : "";
-
-    private ImportOffer? Offer => this.sheet.Match<ImportOffer?>(offer => offer, (offer, _) => offer, _ => null);
+    public string ImportButton => this.sheet.Offer is { Plan: { } plan } ? this.texts[plan.Imported.OneOrMany(ImportTexts.ImportOne, ImportTexts.ImportMany), plan.Imported.Value] : "";
 
     public string DetailOf(HeadingChoice choice) => this.sheet.Match(_ => "", (_, question) => this.DetailOf(choice, question), _ => "");
 
@@ -85,7 +83,7 @@ public sealed class ImportSheetWords
         var plan = offer.Plan;
         if (plan.Completeness is Completeness.Damaged)
         {
-            yield return new(this.texts[ImportTexts.DamagedTitle], this.texts[plan.Read.OneOrMany(ImportTexts.DamagedOne, ImportTexts.DamagedMany), plan.Read.Value], [this.texts[ImportTexts.ReportKeepsThis]]);
+            yield return new(this.texts[ImportTexts.DamagedTitle], this.texts[plan.ItemsRead.OneOrMany(ImportTexts.DamagedOne, ImportTexts.DamagedMany), plan.ItemsRead.Value], [this.texts[ImportTexts.ReportKeepsThis]]);
         }
 
         if (plan.LeftOut.Count > 0)
@@ -117,8 +115,8 @@ public sealed class ImportSheetWords
     {
         var items = new ItemCount(listed.Sum(branch => branch.Items.Value));
         var text = listed.Count == 1
-            ? this.texts[items.OneOrMany(ImportTexts.ListedTextOne, ImportTexts.ListedTextMany), listed[0].Title.Text]
-            : this.texts[ImportTexts.ListedTextInNotes, listed.Count];
+            ? this.texts[items.OneOrMany(ImportTexts.ListedTextOne, ImportTexts.ListedTextMany), listed[0].Title.Text, OutlineLimits.Levels.Value]
+            : this.texts[ImportTexts.ListedTextInNotes, listed.Count, OutlineLimits.Levels.Value];
         return new(this.texts[items.OneOrMany(ImportTexts.ListedOne, ImportTexts.ListedMany), items.Value], text, [this.texts[ImportTexts.ReportKeepsThis]]);
     }
 
@@ -145,8 +143,8 @@ public sealed class ImportSheetWords
 
     private string LineOf(DividedText divided) => divided.Text switch
     {
-        LongText.Title => this.texts[ImportTexts.DividedTitle, divided.Title.Text, divided.Parts.Value],
-        LongText.Note => this.texts[ImportTexts.DividedNote, divided.Title.Text, divided.Parts.Value],
+        LongText.Title => this.texts[ImportTexts.DividedTitle, divided.Title.Text, divided.Parts.Value, OutlineLimits.TitleCharacters.Value],
+        LongText.Note => this.texts[ImportTexts.DividedNote, divided.Title.Text, divided.Parts.Value, OutlineLimits.NoteCharacters.Value],
     };
 
     private IEnumerable<string> Shortened<TEntry>(IReadOnlyList<TEntry> entries, Func<TEntry, string> lineOf)

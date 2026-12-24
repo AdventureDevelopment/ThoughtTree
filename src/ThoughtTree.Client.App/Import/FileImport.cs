@@ -11,26 +11,26 @@ public sealed class FileImport
 
     private const int RoundsInSlices = 2;
 
-    private readonly OutlineScreen screen;
+    private readonly ImportSteps steps;
     private readonly IChosenFiles files;
     private readonly TimeProvider time;
     private readonly FileReading reading;
     private readonly ImportPlanner planner;
-    private readonly ImportSheets sheets;
+    private readonly IImportTexts texts;
 
     public FileImport(OutlineScreen screen, IChosenFiles files, ITextDecoding decoding, IImportTexts texts, TimeProvider time)
     {
-        this.screen = screen;
+        this.steps = screen.ImportSteps;
         this.files = files;
         this.time = time;
         this.reading = new FileReading(decoding, time);
         this.planner = new ImportPlanner(texts);
-        this.sheets = new ImportSheets(screen.Steps, this.planner, texts);
+        this.texts = texts;
     }
 
     public async Task ChooseAsync()
     {
-        if (this.screen.RequestImport() is not { } request)
+        if (this.steps.Request() is not { } request)
         {
             return;
         }
@@ -50,41 +50,38 @@ public sealed class FileImport
 
     public async Task ReadAgainAsync(TextEncoding encoding)
     {
-        if (this.screen.ImportSheet is not { } sheet || !sheet.MayImport() || this.screen.OpenFile() is not { } file)
+        if (this.steps.OpenFile is not { Sheet: { } sheet } file || !sheet.MayImport())
         {
             return;
         }
 
-        this.screen.Show(sheet.ReadAgain());
-        if (this.screen.RequestImport() is { } request)
-        {
-            var read = await this.reading.ReadAsAsync(encoding, file.Content, request, ChoiceList.Unfolded);
-            this.Arrive(request, sheet.File, file.Content, read, sheet.Headings);
-        }
+        var request = this.steps.ReadAgain(file);
+        var read = await this.reading.ReadAsAsync(encoding, sheet.EncodingChoices, file.Content, request, ChoiceList.Unfolded);
+        this.TakeFile(request, sheet.File, file.Content, read, sheet.Headings);
     }
 
     public async Task ImportAsync()
     {
-        if (this.screen.ConfirmImport() is not { Sheet.ChosenPlan: { } plan } file)
+        if (this.steps.Confirm() is not { } confirmed)
         {
             return;
         }
 
-        var run = this.screen.Steps.Begin(file.Target, ImportPhase.Adding);
+        var run = this.steps.StartAdding(confirmed.File.Target);
         var outcome = AddOutcome.TreeChanged;
         for (var round = 1; outcome is AddOutcome.TreeChanged; round++)
         {
-            outcome = await this.AddAsync(run, plan.Source, round <= RoundsInSlices ? AddingPace.InSlices : AddingPace.InOneStep);
+            outcome = await this.AddAsync(run, confirmed.Plan.Source, round <= RoundsInSlices ? AddingPace.InSlices : AddingPace.InOneStep);
         }
 
-        this.screen.Steps.End(run);
+        this.steps.End(run);
     }
 
     private async Task<AddOutcome> AddAsync(ImportRun run, ImportSource source, AddingPace pace)
     {
-        var place = this.screen.Steps.PlaceIn(run.Target);
+        var place = this.steps.PlaceIn(run.Target);
         var plan = this.planner.PlanInside(place.Depth, source);
-        var branch = this.screen.Steps.Prepare(place);
+        var branch = this.steps.Prepare(place);
         await this.AddItemsAsync(run, branch, this.planner.WithReport(plan, place.Depth), pace);
         return run.IsCancelled() ? AddOutcome.Cancelled : this.Adopt(run, branch, place, plan);
     }
@@ -97,7 +94,7 @@ public sealed class FileImport
             branch.Add(items.Skip(done).Take(ItemsPerStep).ToList());
             if (pace is AddingPace.InSlices && slices.IsOver())
             {
-                run.Report(new ItemCount(Math.Min(done + ItemsPerStep, items.Count)), new ItemCount(items.Count));
+                run.Add(new ItemProgress(new ItemCount(Math.Min(done + ItemsPerStep, items.Count)), new ItemCount(items.Count)));
                 await slices.LetThePageDrawAsync();
             }
         }
@@ -105,37 +102,38 @@ public sealed class FileImport
 
     private AddOutcome Adopt(ImportRun run, PreparedBranch branch, ImportPlace place, ImportPlan plan)
     {
-        var message = new ImportMessage(plan.Imported, this.screen.Steps.PlainTitleOf(place.Into), plan.HasReport() ? ReportKept.InTheBranch : ReportKept.NoReport);
-        return this.screen.Steps.Adopt(run, branch, place, message);
+        var message = new ImportMessage(plan.Imported, this.steps.PlainTitleOf(place.Into), plan.HasReport() ? ReportKept.InTheBranch : ReportKept.NoReport);
+        return this.steps.Adopt(run, branch, place, message);
     }
 
     private async Task ReadAsync(ImportRun request, ChosenFileName name, ReadOnlyMemory<byte> content)
     {
-        request.Read(name);
-        this.Arrive(request, name, content, await this.reading.ReadAsync(content, request, CultureInfo.CurrentUICulture), HeadingChoice.TurnIntoItems);
+        request.StartReading(name);
+        this.TakeFile(request, name, content, await this.reading.ReadAsync(content, request, CultureInfo.CurrentUICulture), HeadingChoice.TurnIntoItems);
     }
 
-    private void Arrive(ImportRun request, ChosenFileName name, ReadOnlyMemory<byte> content, ReadFile? read, HeadingChoice headings)
+    private void TakeFile(ImportRun request, ChosenFileName name, ReadOnlyMemory<byte> content, ReadFile? read, HeadingChoice headings)
     {
         if (read is not null && !request.IsCancelled())
         {
-            this.screen.Arrive(request, new ArrivedFile(request.Target, this.sheets.For(request.Target, name, read, headings), content));
+            var sheet = new SheetMaker(this.steps, this.planner, this.texts, new OpenedFile(request.Target, name, read, headings)).Sheet();
+            this.steps.TakeFile(request, new ArrivedFile(request.Target, sheet, content));
         }
         else
         {
-            this.screen.Steps.End(request);
+            this.steps.End(request);
         }
     }
 
     private Task RefuseAsync(ImportRun request, ChosenFileName name, Refusal refusal)
     {
-        this.screen.Arrive(request, new ArrivedFile(request.Target, ImportSheet.Refused(name, this.screen.Steps.PlainTitleOf(request.Target), refusal), default));
+        this.steps.TakeFile(request, new ArrivedFile(request.Target, ImportSheet.Refused(name, this.steps.PlainTitleOf(request.Target), refusal), default));
         return Task.CompletedTask;
     }
 
     private Task EndAsync(ImportRun request)
     {
-        this.screen.Steps.End(request);
+        this.steps.End(request);
         return Task.CompletedTask;
     }
 }

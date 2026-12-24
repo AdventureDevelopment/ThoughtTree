@@ -7,10 +7,6 @@ namespace ThoughtTree.Client.App.Import;
 
 internal sealed class FileReading
 {
-    private const string BetweenSamples = " | ";
-
-    private const string BetweenShownWords = " · ";
-
     private readonly ITextDecoding decoding;
     private readonly TimeProvider time;
 
@@ -38,25 +34,31 @@ internal sealed class FileReading
             return read is null ? null : new ReadFile(read, FileEncoding.NamedBy(new EncodingName(name)), new ByteCount(content.Length));
         }
 
-        return await this.ReadAsAsync(TextEncodings.UsualFor(language), content, request, ChoiceList.Folded);
+        return await this.ReadAsAsync(TextEncodings.UsualFor(language), await this.ChoicesForAsync(content), content, request, ChoiceList.Folded);
     }
 
-    public async Task<ReadFile?> ReadAsAsync(TextEncoding encoding, ReadOnlyMemory<byte> content, ImportRun request, ChoiceList list)
+    public async Task<ReadFile?> ReadAsAsync(TextEncoding encoding, IReadOnlyList<EncodingChoice> choices, ReadOnlyMemory<byte> content, ImportRun request, ChoiceList list)
+    {
+        var read = await this.InSlicesAsync(ReadableDocument.Reading(await this.TextIn(encoding, content)), request);
+        return read is null ? null : new ReadFile(read, FileEncoding.GuessedAs(encoding, choices, list), new ByteCount(content.Length));
+    }
+
+    private static string AsUtf8ForABrowserWithoutTheEncoding(ReadOnlyMemory<byte> content) => Encoding.UTF8.GetString(content.Span);
+
+    private async Task<IReadOnlyList<EncodingChoice>> ChoicesForAsync(ReadOnlyMemory<byte> content)
     {
         var samples = SampleWords.In(content.Span);
         var choices = new List<EncodingChoice>();
         foreach (var candidate in TextEncodings.All)
         {
-            var words = await this.TextIn(candidate, samples);
-            choices.Add(new EncodingChoice(candidate, new NoteText(words.Replace(BetweenSamples, BetweenShownWords, StringComparison.Ordinal))));
+            choices.Add(new EncodingChoice(candidate, new NoteText(SampleWords.AsShown(await this.TextIn(candidate, samples)))));
         }
 
-        var read = await this.InSlicesAsync(ReadableDocument.Reading(await this.TextIn(encoding, content)), request);
-        return read is null ? null : new ReadFile(read, FileEncoding.GuessedAs(encoding, choices, list), new ByteCount(content.Length));
+        return choices;
     }
 
     private async Task<string> TextIn(TextEncoding encoding, ReadOnlyMemory<byte> content) =>
-        await this.decoding.DecodeAsync(TextEncodings.NameOf(encoding), content, DecodingFit.Replacing) is { } text ? text.Text : Encoding.UTF8.GetString(content.Span);
+        await this.decoding.DecodeAsync(TextEncodings.NameOf(encoding), content, DecodingFit.Replacing) is { } text ? text.Text : AsUtf8ForABrowserWithoutTheEncoding(content);
 
     private async Task<ReadDocument?> InSlicesAsync(IEnumerable<ReadDocument?> reading, ImportRun request)
     {
@@ -70,7 +72,7 @@ internal sealed class FileReading
 
             if (slices.IsOver())
             {
-                request.Report(ItemCount.None, ItemCount.None);
+                request.GoOn();
                 await slices.LetThePageDrawAsync();
             }
 

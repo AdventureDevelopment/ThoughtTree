@@ -18,7 +18,7 @@ internal sealed partial class ImportReport
         this.texts = texts;
     }
 
-    public static ReadableItem On(ImportPlan plan, IImportTexts texts)
+    public static ReadableItem On(ImportPlan plan, int depth, IImportTexts texts)
     {
         var report = new ImportReport(texts);
         report.Tell(texts.From(new ChosenFileName(AsPlainText(ShortTitle.Shorten(plan.Source.File.Text)))));
@@ -26,7 +26,7 @@ internal sealed partial class ImportReport
         report.TellEach(texts.LeftOut, plan.LeftOut, kind => texts.LeftOutKind(new DetailKind(AsPlainText(kind.Kind.Text)), kind.Items));
         report.TellEach(texts.Divided, plan.Divided, report.LineOf);
         report.TellEach(texts.Listed(new ItemCount(plan.Listed.Sum(branch => branch.Items.Value))), plan.Listed, branch => texts.ListedIn(AsPlainText(branch.Title), branch.Items));
-        return new ReadableItem(1, texts.ReportTitle.Text, string.Join("\n\n", report.paragraphs));
+        return new ReadableItem(depth, texts.ReportTitle.Text, string.Join("\n\n", report.paragraphs));
     }
 
     [GeneratedRegex(@"[\\`*_~\[\]<>#|!]")]
@@ -49,7 +49,7 @@ internal sealed partial class ImportReport
         switch (plan.Completeness)
         {
             case Completeness.Damaged:
-                this.Tell(this.texts.Damaged(plan.Read));
+                this.Tell(this.texts.Damaged(plan.ItemsRead));
                 break;
             case Completeness.Whole:
                 break;

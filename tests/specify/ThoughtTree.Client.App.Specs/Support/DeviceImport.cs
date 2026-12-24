@@ -21,7 +21,7 @@ public sealed partial class Device
 
     public ImportPhase? ImportPhase => this.screen.Import?.Phase;
 
-    public string ImportProgress => $"{this.screen.Import?.Done.Value} of {this.screen.Import?.Total.Value}";
+    public string ImportProgress => $"{this.screen.Import?.Progress.Done.Value} of {this.screen.Import?.Progress.Total.Value}";
 
     public bool ShowsTheImportBand => this.screen.Import?.ShowsItself() ?? false;
 
