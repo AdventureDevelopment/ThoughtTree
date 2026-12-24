@@ -13,15 +13,12 @@ internal sealed partial class MarkdownItemReader
 
     private readonly List<ReadableItem> items = [];
     private readonly List<string> textBelowTitle = [];
+    private OpenItem open = OpenItem.None;
     private MarkdownFence fence = MarkdownFence.None;
-    private int depth = -1;
     private int deepestList = NoList;
-    private string title = "";
     private string lead = "";
 
     public int Count => this.items.Count;
-
-    private string TextIndent => this.depth < MarkdownDocument.HeadingLevels ? "" : MarkdownDocument.IndentOf(this.depth + 1);
 
     public (IReadOnlyList<ReadableItem> Items, string Lead) Finished()
     {
@@ -39,9 +36,9 @@ internal sealed partial class MarkdownItemReader
         {
             this.StartItem(heading.Groups[Marks].Length - 1, MarkdownEscapes.TitleFrom(heading.Groups[Title].Value));
         }
-        else if (this.depth >= NoList && line == this.TextIndent + MarkdownDocument.ListMarker)
+        else if (this.open.Depth >= NoList && line == this.open.ListMarkerLine)
         {
-            this.deepestList = this.depth + 1;
+            this.deepestList = this.open.Depth + 1;
         }
         else if (this.ListedDepthOf(line) is { } listed)
         {
@@ -58,20 +55,15 @@ internal sealed partial class MarkdownItemReader
 
     private static string TitleOfListItem(string item) => item == MarkdownDocument.ListItemMark ? "" : item[(MarkdownDocument.ListItemMark.Length + 1)..];
 
-    private bool WaitsForAListItem() => this.deepestList > Math.Max(NoList, this.depth);
+    private static bool IsListItem(ReadOnlySpan<char> text) =>
+        text.StartsWith(MarkdownDocument.ListItemMark, StringComparison.Ordinal) && (text.Length == MarkdownDocument.ListItemMark.Length || text[MarkdownDocument.ListItemMark.Length] == ' ');
+
+    private bool WaitsForAListItem() => this.deepestList > Math.Max(NoList, this.open.Depth);
 
     private int? ListedDepthOf(string line)
     {
-        for (var listed = this.deepestList; listed > NoList; listed--)
-        {
-            var item = MarkdownDocument.IndentOf(listed) + MarkdownDocument.ListItemMark;
-            if (line == item || line.StartsWith(item + " ", StringComparison.Ordinal))
-            {
-                return listed;
-            }
-        }
-
-        return null;
+        var indent = MarkdownLines.IndentOf(line);
+        return MarkdownDocument.DepthAt(indent) is { } listed && listed <= this.deepestList && IsListItem(line.AsSpan(indent)) ? listed : null;
     }
 
     private void ReadText(string line)
@@ -81,7 +73,8 @@ internal sealed partial class MarkdownItemReader
             return;
         }
 
-        var text = line.StartsWith(this.TextIndent, StringComparison.Ordinal) ? line[this.TextIndent.Length..] : line.TrimStart(' ');
+        var indent = this.open.TextIndent;
+        var text = line.StartsWith(indent, StringComparison.Ordinal) ? line[indent.Length..] : line.TrimStart(' ');
         this.textBelowTitle.Add(this.fence.IsOpen() ? text : MarkdownEscapes.NoteLineFrom(text));
         this.fence = this.fence.After(text);
     }
@@ -89,17 +82,16 @@ internal sealed partial class MarkdownItemReader
     private void StartItem(int newDepth, string newTitle)
     {
         this.EndItem();
-        this.depth = Math.Min(newDepth, this.depth + 1);
-        this.deepestList = Math.Max(NoList, this.depth);
-        this.title = newTitle;
+        this.open = OpenItem.At(Math.Min(newDepth, this.open.Depth + 1), newTitle);
+        this.deepestList = Math.Max(NoList, this.open.Depth);
     }
 
     private void EndItem()
     {
-        if (this.depth >= 0)
+        if (this.open.Depth >= 0)
         {
             var note = string.Join(MarkdownDocument.LineBreak, this.textBelowTitle.Skip(1).SkipLast(1));
-            this.items.Add(new ReadableItem(this.depth, this.title, note));
+            this.items.Add(new ReadableItem(this.open.Depth, this.open.Title, note));
         }
         else
         {
@@ -108,5 +100,14 @@ internal sealed partial class MarkdownItemReader
 
         this.textBelowTitle.Clear();
         this.fence = MarkdownFence.None;
+    }
+
+    private sealed record OpenItem(int Depth, string Title, string TextIndent)
+    {
+        public static OpenItem None { get; } = new(-1, "", "");
+
+        public string ListMarkerLine { get; } = TextIndent + MarkdownDocument.ListMarker;
+
+        public static OpenItem At(int depth, string title) => new(depth, title, depth < MarkdownDocument.HeadingLevels ? "" : MarkdownDocument.IndentOf(depth + 1));
     }
 }

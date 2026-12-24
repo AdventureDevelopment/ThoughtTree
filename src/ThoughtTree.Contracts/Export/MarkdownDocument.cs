@@ -43,6 +43,8 @@ public static class MarkdownDocument
 
     internal static string IndentOf(int depth) => new(' ', SpacesPerLevel * (depth - HeadingLevels));
 
+    internal static int? DepthAt(int indent) => indent % SpacesPerLevel == 0 ? HeadingLevels + (indent / SpacesPerLevel) : null;
+
     private static IEnumerable<ReadDocument?> ReadingItems(ArraySegment<string> lines, MarkdownProperties properties)
     {
         var reader = new MarkdownItemReader();
