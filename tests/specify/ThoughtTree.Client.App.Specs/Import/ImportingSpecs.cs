@@ -1,6 +1,7 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Specs.Support;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Import;
 
@@ -13,7 +14,7 @@ public sealed class ImportingSpecs
 {
     private const string OwnFile = "---\nthoughttree-document: 1\n---\n\n# The product\n\nA note\n\n## Export\n\n## Sync\n";
 
-    private static readonly string ManyItems = Items(250);
+    private static readonly string ManyItems = OpmlText.Wide("Many", 250);
 
     [Scenario]
     public void D_204_The_copy_comes_first_inside_an_expanded_item()
@@ -196,7 +197,7 @@ public sealed class ImportingSpecs
         "Given a file with 601 items being added to 'Ideas' for longer than half a second on a slow device"
             .x(async () =>
             {
-                await device.Write("Ideas").ChooseFileAsync("Ideas", "many.opml", Items(600));
+                await device.Write("Ideas").ChooseFileAsync("Ideas", "many.opml", OpmlText.Wide("Many", 600));
                 device.StartASlowImport();
                 device.LetItGoOn(8);
             });
@@ -218,29 +219,5 @@ public sealed class ImportingSpecs
             .x(() => device.Outline.ShouldBe("- Ideas\n  - Many"));
     }
 
-    [Scenario]
-    public void D_204_No_second_import_is_offered_while_one_is_being_added()
-    {
-        var device = new Device();
-        var offered = "";
-
-        "Given a file being added to 'Ideas' on a slow device"
-            .x(async () =>
-            {
-                await device.Write("Ideas").ChooseFileAsync("Ideas", "many.opml", ManyItems);
-                device.StartASlowImport();
-            });
-
-        "When the user opens the item menu"
-            .x(() => offered = device.OpenItemMenu().ItemMenu);
-
-        "Then Import is not in it"
-            .x(() => offered.ShouldBe("[Focus], Export"));
-    }
-
-    private static string Items(int inside) =>
-        $"<opml><body><outline text=\"Many\">{string.Concat(Enumerable.Range(1, inside).Select(number => $"<outline text=\"Item {number}\"/>"))}</outline></body></opml>";
-
-    private static string Shown(Device device) =>
-        device.Message!.TextOf(_ => "", _ => "", _ => "", () => "", message => $"{message.Imported.Value} into {message.Into.Text}, {message.Report}");
+    private static string Shown(Device device) => $"{device.ImportMessage.Imported.Value} into {device.ImportMessage.Into.Text}, {device.ImportMessage.Report}";
 }

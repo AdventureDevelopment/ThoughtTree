@@ -1,6 +1,7 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Specs.Support;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Import;
 
@@ -120,38 +121,45 @@ public sealed class ShowingTheImportSheetSpecs
     public void D_204_The_sheet_says_that_a_file_with_more_than_500_items_is_large(int items, bool large)
     {
         var device = new Device();
-        var inside = string.Concat(Enumerable.Repeat("<outline text=\"Item\"/>", items - 1));
 
         "Given 'Ideas'"
             .x(() => device.Write("Ideas"));
 
         $"When the user chooses a file with {items} items"
-            .x(async () => await device.ChooseFileAsync("Ideas", "many.opml", $"<opml><body><outline text=\"Many\">{inside}</outline></body></opml>"));
+            .x(async () => await device.ChooseFileAsync("Ideas", "many.opml", OpmlText.Wide("Many", items - 1)));
 
         "Then the sheet tells a large file from a small one"
             .x(() => device.ImportOffer.IsLarge().ShouldBe(large));
     }
 
     [Scenario]
-    public void D_204_A_file_too_large_or_kept_back_by_the_device_is_told()
+    public void D_204_A_file_too_large_for_the_device_is_told_with_its_size()
     {
         var device = new Device();
-        IReadOnlyList<string?> sheets = [];
 
         "Given 'Ideas'"
             .x(() => device.Write("Ideas"));
 
-        "When the user chooses a file of 340 MB, and then one the device does not hand over"
-            .x(async () =>
-            {
-                await device.ChooseAsync("Ideas", ChosenFile.TooLarge(new ChosenFileName("all.opml"), new ByteCount(340L * 1024 * 1024)));
-                var tooLarge = device.ImportSheet;
-                await device.ChooseAsync("Ideas", ChosenFile.NotHandedOver(new ChosenFileName("cloud.opml")));
-                sheets = [tooLarge, device.ImportSheet];
-            });
+        "When the user chooses a file of 340 MB"
+            .x(async () => await device.ChooseAsync("Ideas", ChosenFile.TooLarge(new ChosenFileName("all.opml"), new ByteCount(340L * 1024 * 1024))));
 
-        "Then the sheet says each"
-            .x(() => sheets.ShouldBe(["all.opml into Ideas: TooLarge 340 MB", "cloud.opml into Ideas: NotHandedOver"]));
+        "Then the sheet says how large it is"
+            .x(() => device.ImportSheet.ShouldBe("all.opml into Ideas: TooLarge 340 MB"));
+    }
+
+    [Scenario]
+    public void D_204_A_file_the_device_keeps_back_is_told()
+    {
+        var device = new Device();
+
+        "Given 'Ideas'"
+            .x(() => device.Write("Ideas"));
+
+        "When the user chooses a file the device does not hand over"
+            .x(async () => await device.ChooseAsync("Ideas", ChosenFile.NotHandedOver(new ChosenFileName("cloud.opml"))));
+
+        "Then the sheet says so"
+            .x(() => device.ImportSheet.ShouldBe("cloud.opml into Ideas: NotHandedOver"));
     }
 
     [Scenario]
@@ -196,7 +204,7 @@ public sealed class ShowingTheImportSheetSpecs
             .x(() => device.Write("Ideas"));
 
         $"When the user chooses a file with {items} items under one top item{(detail.Length > 0 ? ", one with a detail left out" : "")}"
-            .x(async () => await device.ChooseFileAsync("Ideas", "many.opml", $"<opml><body><outline text=\"Top\"{detail}>{string.Concat(Enumerable.Repeat("<outline text=\"a\"/>", items - 1))}</outline></body></opml>"));
+            .x(async () => await device.ChooseFileAsync("Ideas", "many.opml", OpmlText.Wide("Top", items - 1, detail)));
 
         "Then it is offered up to the bound, and refused above it"
             .x(() => device.ImportSheet.ShouldBe($"many.opml into Ideas: {shown}"));

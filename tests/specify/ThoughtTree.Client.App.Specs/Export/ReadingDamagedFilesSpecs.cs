@@ -57,4 +57,16 @@ public sealed class ReadingDamagedFilesSpecs
         "Then it is damaged and holds what came before"
             .x(() => ReadFile.Items(read.ShouldBeOfType<ReadDocument.Damaged>()).ShouldBe("0 Ideas: A note\n1 Draft: "));
     }
+
+    [Scenario]
+    public void An_entity_in_an_OPML_file_is_never_expanded()
+    {
+        ReadDocument read = default!;
+
+        "When an OPML file is read whose document type defines an entity that its title uses"
+            .x(() => read = ReadFile.Of("<!DOCTYPE opml [<!ENTITY many \"many\">]>" + "<opml><body><outline text=\"&many;\" /></body></opml>"));
+
+        "Then it is damaged"
+            .x(() => read.ShouldBeOfType<ReadDocument.Damaged>());
+    }
 }

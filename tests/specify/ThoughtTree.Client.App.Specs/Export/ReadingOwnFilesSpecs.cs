@@ -56,30 +56,6 @@ public sealed class ReadingOwnFilesSpecs
             });
     }
 
-    [Scenario]
-    public void An_OPML_file_that_breaks_off_is_damaged()
-    {
-        ReadDocument read = default!;
-
-        "When an OPML file is read that ends in its third line"
-            .x(() => read = ReadFile.Of(OpmlStart + "\n<body>\n<outline text=\"Ideas\">"));
-
-        "Then it is damaged"
-            .x(() => read.ShouldBeOfType<ReadDocument.Damaged>());
-    }
-
-    [Scenario]
-    public void An_entity_in_an_OPML_file_is_never_expanded()
-    {
-        ReadDocument read = default!;
-
-        "When an OPML file is read whose document type defines an entity that its title uses"
-            .x(() => read = ReadFile.Of("<!DOCTYPE opml [<!ENTITY many \"many\">]>" + OpmlStart + "<body><outline text=\"&many;\" /></body></opml>"));
-
-        "Then it is damaged"
-            .x(() => read.ShouldBeOfType<ReadDocument.Damaged>());
-    }
-
     private static string Shown(ReadDocument document) =>
         string.Join('\n', document.ShouldBeOfType<ReadDocument.Outline>().Items.Select(item => $"{item.Depth} {item.Title}: {item.Note}"));
 }

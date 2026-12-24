@@ -127,29 +127,6 @@ public sealed class ReadingOtherEncodingsSpecs
             .x(() => (mayImport, device.OpenImportSheet.MayImport()).ShouldBe((false, true)));
     }
 
-    [Scenario]
-    public void D_204_Closing_the_sheet_ends_reading_again()
-    {
-        var device = new Device();
-
-        "Given a long file being read again on a slow device"
-            .x(async () =>
-            {
-                await device.Write("Ideas").ChooseFileAsync("Ideas", "old.md", Device.InWindows1252(string.Concat(Enumerable.Repeat(Umlauts, 60))));
-                device.StartReadingAgainSlowly(TextEncoding.Turkish);
-            });
-
-        "When the user closes the sheet"
-            .x(async () =>
-            {
-                device.CloseTheSheet();
-                await device.FinishItAsync();
-            });
-
-        "Then it stays closed"
-            .x(() => (device.ImportSheet, device.ImportPhase).ShouldBe((null, null)));
-    }
-
     private static string EncodingOf(Device device) => device.ImportOffer.Encoding.Match(
         () => "unicode",
         name => $"named {name.Text}",

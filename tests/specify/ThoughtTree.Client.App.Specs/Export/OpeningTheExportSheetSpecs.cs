@@ -116,4 +116,24 @@ public sealed class OpeningTheExportSheetSpecs
         "Then no sheet is open"
             .x(() => device.ExportSheet.ShouldBeNull());
     }
+
+    [Scenario]
+    [Trait("ADR", "ADR-078")]
+    public void D_180_An_export_that_could_not_be_saved_does_not_count_as_one()
+    {
+        var device = new Device();
+
+        "Given an export of 'Ideas' that the device could not save"
+            .x(async () => await device.Write("Ideas").RefuseToSave().ExportAsync("Ideas"));
+
+        "When the user opens its export again"
+            .x(() => device.OpenExport("Ideas"));
+
+        "Then the full warning of the first export shows, without a last format"
+            .x(() =>
+            {
+                device.ExportSheet?.Warning.ShouldBe(ExportWarning.FullUnread);
+                device.ExportSheet?.LastFormat.ShouldBeNull();
+            });
+    }
 }

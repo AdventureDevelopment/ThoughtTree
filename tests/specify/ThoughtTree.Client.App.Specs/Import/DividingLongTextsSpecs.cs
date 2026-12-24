@@ -1,5 +1,6 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Specs.Support;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Import;
 
@@ -121,5 +122,5 @@ public sealed class DividingLongTextsSpecs
     }
 
     private static string Opml(string title, string note, string? inside = null) =>
-        $"<opml><body><outline text=\"{title}\" _note=\"{note.Replace("\n", "&#10;", StringComparison.Ordinal)}\">{(inside is null ? "" : $"<outline text=\"{inside}\"/>")}</outline></body></opml>";
+        OpmlText.Of(OpmlText.Outline(title, note, inside: inside is null ? "" : OpmlText.Outline(inside)));
 }

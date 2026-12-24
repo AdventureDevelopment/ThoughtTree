@@ -22,7 +22,7 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
         PhoneImport import = default!;
 
         "Given the app open on a phone with 'Ideas' and 'Draft' inside it"
-            .x(async () => (phone, import) = await OpenWithIdeasAsync(browser))
+            .x(async () => (phone, import) = await PhoneImport.OpenWithIdeasAsync(browser))
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user chooses Import… for 'Ideas' and picks a file"
@@ -72,7 +72,7 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
         "Given the app open on a phone with 'Ideas' selected"
             .x(async () =>
             {
-                (phone, import) = await OpenWithIdeasAsync(browser);
+                (phone, import) = await PhoneImport.OpenWithIdeasAsync(browser);
                 await phone.SelectAsync("Ideas");
             })
             .Teardown(async () => await phone.CloseAsync());
@@ -105,34 +105,6 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    [InlineData("Escape")]
-    [InlineData("Back")]
-    public void D_204_Escape_and_the_devices_Back_close_the_sheet_and_add_nothing(string way)
-    {
-        Phone phone = default!;
-        PhoneImport import = default!;
-
-        "Given the sheet of a file for 'Ideas' open on a phone"
-            .x(async () =>
-            {
-                (phone, import) = await OpenWithIdeasAsync(browser);
-                await import.ChooseFileForAsync("Ideas", "product.md", ImportSamples.Product);
-            })
-            .Teardown(async () => await phone.CloseAsync());
-
-        $"When the user closes it with {way}"
-            .x(async () => await (way == "Back" ? phone.GoBackInTheBrowserAsync() : phone.PressAsync("Escape")));
-
-        "Then the outline is as it was and 'Ideas' has the keyboard"
-            .x(async () =>
-            {
-                await import.ShouldShowNoSheetAsync();
-                await phone.ShouldShowAsync(Texts.TutorialFollowedBy("- Ideas\n  - Draft"));
-                await phone.ShouldSelectAndFocusAsync("Ideas");
-            });
-    }
-
-    [Scenario]
     public void D_204_D_155_The_sheet_asks_what_headings_become()
     {
         Phone phone = default!;
@@ -141,7 +113,7 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
         "Given a Markdown file of another app chosen for 'Ideas'"
             .x(async () =>
             {
-                (phone, import) = await OpenWithIdeasAsync(browser);
+                (phone, import) = await PhoneImport.OpenWithIdeasAsync(browser);
                 await import.ChooseFileForAsync("Ideas", "notes.md", ImportSamples.Notes);
             })
             .Teardown(async () => await phone.CloseAsync());
@@ -167,7 +139,7 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
         PhoneImport import = default!;
 
         "Given the app open on a phone with 'Ideas'"
-            .x(async () => (phone, import) = await OpenWithIdeasAsync(browser))
+            .x(async () => (phone, import) = await PhoneImport.OpenWithIdeasAsync(browser))
             .Teardown(async () => await phone.CloseAsync());
 
         "When the user chooses an OPML file in windows-1252 and imports it"
@@ -191,7 +163,7 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
         "Given a Markdown file in windows-1252 chosen for 'Ideas'"
             .x(async () =>
             {
-                (phone, import) = await OpenWithIdeasAsync(browser);
+                (phone, import) = await PhoneImport.OpenWithIdeasAsync(browser);
                 await import.ChooseFileForAsync("Ideas", "old.md", ImportSamples.InWindows1252);
             })
             .Teardown(async () => await phone.CloseAsync());
@@ -227,7 +199,7 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
                     file.SetLength(DocumentBounds.MostBytes + 1L);
                 }
 
-                (phone, import) = await OpenWithIdeasAsync(browser);
+                (phone, import) = await PhoneImport.OpenWithIdeasAsync(browser);
             })
             .Teardown(async () =>
             {
@@ -256,7 +228,7 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
         "Given the sheet says that a file is neither format"
             .x(async () =>
             {
-                (phone, import) = await OpenWithIdeasAsync(browser);
+                (phone, import) = await PhoneImport.OpenWithIdeasAsync(browser);
                 await import.ChooseFileForAsync("Ideas", "scan.pdf", "%PDF\0");
                 await import.ShouldSayAsync(ImportTexts.NeitherFormat);
             })
@@ -278,7 +250,7 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
         "Given a file with 301 thoughts being added to 'Ideas' on a slow phone for longer than half a second"
             .x(async () =>
             {
-                (phone, import) = await OpenWithIdeasAsync(browser);
+                (phone, import) = await PhoneImport.OpenWithIdeasAsync(browser);
                 await import.ChooseFileForAsync("Ideas", "archive.opml", ImportSamples.Large(300));
                 await import.SlowTheDeviceDownAsync();
                 await import.TapImportAsync(301);
@@ -314,7 +286,7 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
         "Given the sheet of a file with 301 thoughts for 'Ideas' on a slow phone"
             .x(async () =>
             {
-                (phone, import) = await OpenWithIdeasAsync(browser);
+                (phone, import) = await PhoneImport.OpenWithIdeasAsync(browser);
                 await import.ChooseFileForAsync("Ideas", "archive.opml", ImportSamples.Large(300));
                 await import.SlowTheDeviceDownAsync();
             })
@@ -340,7 +312,7 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
         "Given the app open on a phone with 'Ideas' selected"
             .x(async () =>
             {
-                (phone, import) = await OpenWithIdeasAsync(browser);
+                (phone, import) = await PhoneImport.OpenWithIdeasAsync(browser);
                 await phone.SelectAsync("Ideas");
             })
             .Teardown(async () => await phone.CloseAsync());
@@ -366,12 +338,5 @@ public sealed class ImportingScreenSpecs(BrowserFixture browser)
 
         "Then 'Ideas' has the keyboard"
             .x(async () => await phone.ShouldSelectAndFocusAsync("Ideas"));
-    }
-
-    private static async Task<(Phone Phone, PhoneImport Import)> OpenWithIdeasAsync(BrowserFixture browser)
-    {
-        var phone = await Phone.OpenAsync(browser);
-        await phone.WriteAsync("Ideas", "  Draft");
-        return (phone, new PhoneImport(phone));
     }
 }

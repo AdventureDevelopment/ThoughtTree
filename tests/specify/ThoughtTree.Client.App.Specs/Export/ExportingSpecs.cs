@@ -147,28 +147,4 @@ public sealed class ExportingSpecs
         "Then one file is saved"
             .x(() => device.SavedFiles.Count.ShouldBe(1));
     }
-
-    [Scenario]
-    [Trait("ADR", "ADR-078")]
-    public void D_180_An_export_that_could_not_be_saved_does_not_count_as_one()
-    {
-        var device = new Device();
-
-        "Given a device that cannot save files"
-            .x(() => device.Write("Ideas").RefuseToSave());
-
-        "When the user exports 'Ideas' and opens its export again"
-            .x(async () =>
-            {
-                await device.ExportAsync("Ideas");
-                device.OpenExport("Ideas");
-            });
-
-        "Then the full warning of the first export shows, without a last format"
-            .x(() =>
-            {
-                device.ExportSheet?.Warning.ShouldBe(ExportWarning.FullUnread);
-                device.ExportSheet?.LastFormat.ShouldBeNull();
-            });
-    }
 }

@@ -1,4 +1,5 @@
 using System.Text;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
 
@@ -28,11 +29,11 @@ public static class ImportSamples
         Encoding.Latin1.GetBytes("<?xml version=\"1.0\" encoding=\"windows-1252\"?><opml><body><outline text=\"Gr\u00FC\u00DFe\"/></body></opml>");
 
     public static string Large(int inside) =>
-        $"<opml><body><outline text=\"Archive\">{string.Concat(Enumerable.Range(1, inside).Select(number => $"<outline text=\"Thought {number}\"/>"))}</outline></body></opml>";
+        OpmlText.Wide("Archive", inside);
 
     public static string WithALongNote { get; } =
         $"<opml><body><outline text=\"Archive\" color=\"red\"><outline text=\"Meeting notes\" created=\"1\" _note=\"{string.Join("&#10;&#10;", Enumerable.Repeat(string.Join(' ', Enumerable.Repeat("words", 100)), 100))}\"/></outline></body></opml>";
 
     public static string Deep(int steps) =>
-        $"<opml><body>{string.Concat(Enumerable.Range(1, steps).Select(number => $"<outline text=\"Step {number}\">"))}{string.Concat(Enumerable.Repeat("</outline>", steps))}</body></opml>";
+        OpmlText.Chain("Step", steps);
 }

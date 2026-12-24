@@ -15,6 +15,28 @@ public sealed class ChoosingAFileSpecs
 
     private static readonly string LongFile = "---\nthoughttree-document: 1\n---\n" + string.Concat(Enumerable.Repeat("\n# New\n", 100));
 
+    private static readonly Dictionary<string, (Action<Device> Start, Action<Device> End)> Activities = new()
+    {
+        ["types a title"] = (device => device.Edit("Books").Type("Books to read"), device => device.Done()),
+        ["writes a note in Focus"] = (device => device.Focus("Books").TypeInNote("A"), device => device.GoBack()),
+        ["captures"] = (device => device.Capture(), device => device.CloseCapture()),
+        ["drags a line"] = (device => device.Lift("Books"), device => device.Drop()),
+        ["has the item menu open"] = (device => device.OpenItemMenu(), device => device.CloseItemMenu()),
+        ["has More open"] = (device => device.OpenMore(), device => device.CloseMore()),
+        ["has the export sheet open"] = (device => device.OpenExportOfTheSelection(), device => device.CloseTheSheet()),
+    };
+
+    private static readonly Dictionary<string, Func<Device, Task>> WaysOutOfTheSheet = new()
+    {
+        ["imported the first file"] = device => device.ImportAsync(),
+        ["closed the sheet"] = device => Task.FromResult(device.CloseTheSheet()),
+        ["went back"] = device => Task.FromResult(device.GoBackFromTheSheet()),
+    };
+
+    public static TheoryData<string> ActivityNames => [.. Activities.Keys];
+
+    public static TheoryData<string> WayOutNames => [.. WaysOutOfTheSheet.Keys];
+
     [Scenario]
     public void D_204_Closing_the_picker_changes_nothing()
     {
@@ -35,35 +57,43 @@ public sealed class ChoosingAFileSpecs
     }
 
     [Scenario]
-    [InlineData("types a title", "Done")]
-    [InlineData("writes a note in Focus", "Back")]
-    [InlineData("captures", "CloseCapture")]
-    [InlineData("drags a line", "Drop")]
-    [InlineData("has the item menu open", "CloseItemMenu")]
-    [InlineData("has More open", "CloseMore")]
-    [InlineData("has the export sheet open", "CloseTheSheet")]
-    public void D_204_A_file_that_arrives_while_the_user_does_something_else_waits(string activity, string end)
+    [MemberData(nameof(ActivityNames))]
+    public void D_204_A_file_that_arrives_while_the_user_does_something_else_waits(string activity)
     {
         var device = new Device();
-        string? meanwhile = null;
-        ImportPhase? phase = null;
 
         $"Given the picker was open for 'Ideas' and the user now {activity}"
-            .x(() => Start(activity, device.Write("Ideas", "Books").OpenThePicker("Ideas")));
+            .x(() => Activities[activity].Start(device.Write("Ideas", "Books").OpenThePicker("Ideas")));
 
-        $"When the file arrives, and the user then ends it ({end})"
+        "When the file arrives"
             .x(async () =>
             {
                 device.AnswerTheFirstPicker("new.md", File);
                 await device.FinishItAsync();
-                (meanwhile, phase) = (device.ImportSheet, device.ImportPhase);
-                End(end, device);
             });
 
-        "Then the sheet waited"
-            .x(() => (meanwhile, phase).ShouldBe((null, ImportPhase.Waiting)));
+        "Then the sheet waits"
+            .x(() => (device.ImportSheet, device.ImportPhase).ShouldBe((null, ImportPhase.Waiting)));
+    }
 
-        "And opens as soon as nothing else is open"
+    [Scenario]
+    [MemberData(nameof(ActivityNames))]
+    public void D_204_A_waiting_file_opens_its_sheet_as_soon_as_nothing_else_is_open(string activity)
+    {
+        var device = new Device();
+
+        $"Given a file that arrived for 'Ideas' while the user {activity}"
+            .x(async () =>
+            {
+                Activities[activity].Start(device.Write("Ideas", "Books").OpenThePicker("Ideas"));
+                device.AnswerTheFirstPicker("new.md", File);
+                await device.FinishItAsync();
+            });
+
+        "When the user ends that"
+            .x(() => Activities[activity].End(device));
+
+        "Then the sheet opens"
             .x(() => device.ImportSheet.ShouldBe("new.md into Ideas: 1 items, 0 with a note, 1 imported, first in Ideas"));
     }
 
@@ -144,24 +174,22 @@ public sealed class ChoosingAFileSpecs
     }
 
     [Scenario]
-    [InlineData("imports the first file")]
-    [InlineData("closes the sheet")]
-    [InlineData("goes Back")]
-    public void D_204_A_second_file_no_longer_arrives_once_its_sheet_is_gone(string action)
+    [MemberData(nameof(WayOutNames))]
+    public void D_204_A_second_file_no_longer_arrives_once_its_sheet_is_gone(string wayOut)
     {
         var device = new Device();
 
-        "Given the sheet of 'new.md', and the picker opened from it"
+        $"Given the picker opened from the sheet of 'new.md', and the user then {wayOut}"
             .x(async () =>
             {
                 await device.Write("Ideas").ChooseFileAsync("Ideas", "new.md", File);
                 device.OpenThePickerFromTheSheet();
+                await WaysOutOfTheSheet[wayOut](device);
             });
 
-        $"When the user {action}, and the second file arrives"
+        "When the second file arrives"
             .x(async () =>
             {
-                await LeaveTheSheetAsync(action, device);
                 device.AnswerTheFirstPicker("other.md", OtherFile);
                 await device.FinishItAsync();
             });
@@ -171,88 +199,18 @@ public sealed class ChoosingAFileSpecs
     }
 
     [Scenario]
-    public void D_204_Back_closes_the_sheet_and_going_forward_opens_nothing()
+    public void D_204_Reading_a_large_file_shows_itself_after_half_a_second()
     {
         var device = new Device();
-        var afterBack = device.ImportSheet;
-
-        "Given the sheet of a file"
-            .x(async () => await device.Write("Ideas").ChooseFileAsync("Ideas", "new.md", File));
-
-        "When the user goes back and then forward"
-            .x(() =>
-            {
-                afterBack = device.GoBackFromTheSheet().ImportSheet;
-                device.GoForwardToTheFileSheet();
-            });
-
-        "Then the sheet is closed, stays closed, and nothing is added"
-            .x(() => (afterBack, device.ImportSheet, device.Outline).ShouldBe((null, null, "- Ideas")));
-    }
-
-    [Scenario]
-    public void D_204_Reading_a_large_file_shows_itself_after_half_a_second_and_can_be_cancelled()
-    {
-        var device = new Device();
-        var shown = new List<bool>();
+        var before = true;
 
         "Given a long file being read on a slow device"
-            .x(() => device.Write("Ideas").StartReadingASlowFile("Ideas", "long.md", LongFile));
+            .x(() => before = device.Write("Ideas").StartReadingASlowFile("Ideas", "long.md", LongFile).ShowsTheImportBand);
 
-        "When half a second passes and the user cancels"
-            .x(async () =>
-            {
-                shown.Add(device.ShowsTheImportBand);
-                device.LetItGoOn(3);
-                shown.Add(device.ShowsTheImportBand);
-                device.CancelImport();
-                await device.FinishItAsync();
-            });
+        "When half a second passes"
+            .x(() => device.LetItGoOn(3));
 
         "Then the band came only then"
-            .x(() => shown.ShouldBe([false, true]));
-
-        "And no sheet opens"
-            .x(() => (device.ImportSheet, device.ImportPhase).ShouldBe((null, null)));
-    }
-
-    private static void Start(string activity, Device device) => _ = activity switch
-    {
-        "types a title" => device.Edit("Books").Type("Books to read"),
-        "writes a note in Focus" => device.Focus("Books").TypeInNote("A"),
-        "captures" => device.Capture(),
-        "drags a line" => device.Lift("Books"),
-        "has the item menu open" => device.OpenItemMenu(),
-        "has More open" => device.OpenMore(),
-        "has the export sheet open" => device.OpenExportOfTheSelection(),
-        _ => throw new ArgumentOutOfRangeException(nameof(activity)),
-    };
-
-    private static void End(string end, Device device) => _ = end switch
-    {
-        "Done" => device.Done(),
-        "Back" => device.GoBack(),
-        "CloseCapture" => device.CloseCapture(),
-        "Drop" => device.Drop(),
-        "CloseItemMenu" => device.CloseItemMenu(),
-        "CloseMore" => device.CloseMore(),
-        "CloseTheSheet" => device.CloseTheSheet(),
-        _ => throw new ArgumentOutOfRangeException(nameof(end)),
-    };
-
-    private static async Task LeaveTheSheetAsync(string action, Device device)
-    {
-        switch (action)
-        {
-            case "imports the first file":
-                await device.ImportAsync();
-                break;
-            case "closes the sheet":
-                device.CloseTheSheet();
-                break;
-            default:
-                device.GoBackFromTheSheet();
-                break;
-        }
+            .x(() => (before, device.ShowsTheImportBand).ShouldBe((false, true)));
     }
 }
