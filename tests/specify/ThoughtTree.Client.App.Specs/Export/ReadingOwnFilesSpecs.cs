@@ -1,5 +1,6 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Export.Formats;
+using ThoughtTree.Client.App.Specs.Support;
 
 namespace ThoughtTree.Client.App.Specs.Export;
 
@@ -16,7 +17,7 @@ public sealed class ReadingOwnFilesSpecs
         var read = "";
 
         "When a file is read whose block another app reordered, quoted and extended"
-            .x(() => read = Shown(MarkdownDocument.Read("---\r\ntags: [product]\r\nthoughttree-document: \"1\"\r\n---\r\n\r\n# Ideas\r\n\r\nA note\r\n")));
+            .x(() => read = Shown(ReadFile.Of("---\r\ntags: [product]\r\nthoughttree-document: \"1\"\r\n---\r\n\r\n# Ideas\r\n\r\nA note\r\n")));
 
         "Then its item is read"
             .x(() => read.ShouldBe("0 Ideas: A note"));
@@ -28,7 +29,7 @@ public sealed class ReadingOwnFilesSpecs
         ReadDocument read = default!;
 
         "When a file is read that starts with a divider and a heading"
-            .x(() => read = MarkdownDocument.Read("---\n\n# Ideas\n"));
+            .x(() => read = ReadFile.Of("---\n\n# Ideas\n"));
 
         "Then it is not from ThoughtTree"
             .x(() => read.ShouldBeOfType<ReadDocument.Text>());
@@ -43,8 +44,8 @@ public sealed class ReadingOwnFilesSpecs
         "When a Markdown and an OPML file of format version 2 are read"
             .x(() =>
             {
-                markdown = MarkdownDocument.Read("---\nthoughttree-document: 2\n---\n\n# Ideas\n");
-                opml = OpmlDocument.Read("""<opml version="2.0" xmlns:t="urn:thoughttree:opml" t:document="2"><body /></opml>""");
+                markdown = ReadFile.Of("---\nthoughttree-document: 2\n---\n\n# Ideas\n");
+                opml = ReadFile.Of("""<opml version="2.0" xmlns:t="urn:thoughttree:opml" t:document="2"><body /></opml>""");
             });
 
         "Then both are from a newer version"
@@ -61,7 +62,7 @@ public sealed class ReadingOwnFilesSpecs
         ReadDocument read = default!;
 
         "When an OPML file is read that ends in its third line"
-            .x(() => read = OpmlDocument.Read(OpmlStart + "\n<body>\n<outline text=\"Ideas\">"));
+            .x(() => read = ReadFile.Of(OpmlStart + "\n<body>\n<outline text=\"Ideas\">"));
 
         "Then it is damaged"
             .x(() => read.ShouldBeOfType<ReadDocument.Damaged>());
@@ -73,7 +74,7 @@ public sealed class ReadingOwnFilesSpecs
         ReadDocument read = default!;
 
         "When an OPML file is read whose document type defines an entity that its title uses"
-            .x(() => read = OpmlDocument.Read("<!DOCTYPE opml [<!ENTITY many \"many\">]>" + OpmlStart + "<body><outline text=\"&many;\" /></body></opml>"));
+            .x(() => read = ReadFile.Of("<!DOCTYPE opml [<!ENTITY many \"many\">]>" + OpmlStart + "<body><outline text=\"&many;\" /></body></opml>"));
 
         "Then it is damaged"
             .x(() => read.ShouldBeOfType<ReadDocument.Damaged>());

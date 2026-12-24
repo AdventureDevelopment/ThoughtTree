@@ -4,6 +4,8 @@ namespace ThoughtTree.Client.App.Formatting;
 
 internal static partial class MarkdownLines
 {
+    public const char Break = '\n';
+
     public const string Marker = "marker";
 
     public const string Indent = "indent";

@@ -47,7 +47,7 @@ public sealed class DeepDocumentBudgets
     private static double TimeToRead(string text)
     {
         var start = TimeProvider.System.GetTimestamp();
-        GC.KeepAlive(ReadableDocument.Reading(text).Last());
+        GC.KeepAlive(ReadableDocument.Reading(text).ReadToTheEnd());
         return TimeProvider.System.GetElapsedTime(start).TotalMilliseconds;
     }
 }

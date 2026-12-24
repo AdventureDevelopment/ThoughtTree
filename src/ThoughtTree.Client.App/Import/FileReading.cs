@@ -60,16 +60,11 @@ internal sealed class FileReading
     private async Task<string> TextIn(TextEncoding encoding, ReadOnlyMemory<byte> content) =>
         await this.decoding.DecodeAsync(TextEncodings.NameOf(encoding), content, DecodingFit.Replacing) is { } text ? text.Text : AsUtf8ForABrowserWithoutTheEncoding(content);
 
-    private async Task<ReadDocument?> InSlicesAsync(IEnumerable<ReadDocument?> reading, ImportRun request)
+    private async Task<ReadDocument?> InSlicesAsync(DocumentReading reading, ImportRun request)
     {
         var slices = new ImportSlices(this.time);
-        foreach (var step in reading)
+        while (reading.GoOn())
         {
-            if (step is not null)
-            {
-                return step;
-            }
-
             if (slices.IsOver())
             {
                 request.GoOn();
@@ -82,6 +77,6 @@ internal sealed class FileReading
             }
         }
 
-        return null;
+        return reading.Result;
     }
 }

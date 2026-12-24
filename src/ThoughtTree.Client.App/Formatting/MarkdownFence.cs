@@ -13,7 +13,30 @@ internal sealed record MarkdownFence
 
     public static MarkdownFence None { get; } = new("");
 
-    public string ClosingLine => this.marker;
+    public static IEnumerable<string> ChangingLinesOutside(IEnumerable<string> lines, Func<string, string> change)
+    {
+        var fence = None;
+        foreach (var line in lines)
+        {
+            yield return fence.IsOpen() ? line : change(line);
+            fence = fence.After(line);
+        }
+    }
+
+    public static IEnumerable<string> Closing(IEnumerable<string> lines)
+    {
+        var fence = None;
+        foreach (var line in lines)
+        {
+            fence = fence.After(line);
+            yield return line;
+        }
+
+        if (fence.IsOpen())
+        {
+            yield return fence.marker;
+        }
+    }
 
     public bool IsOpen() => this.marker.Length > 0;
 

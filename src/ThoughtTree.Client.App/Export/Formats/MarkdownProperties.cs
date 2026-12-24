@@ -33,7 +33,7 @@ internal sealed partial record MarkdownProperties(string? Version, int LineCount
         return linesWithFences > lines.Count || (version is null && !block.All(IsPropertyLine)) ? None : new(version, linesWithFences, OthersIn(block));
     }
 
-    [GeneratedRegex($"""^{VersionName}\s*:\s*(?<quote>["']?)(?<{VersionGroup}>\d+)\k<quote>\s*$""")]
+    [GeneratedRegex($"""^{VersionName}\s*:\s*(?<quote>["']?)(?<{VersionGroup}>[0-9]+)\k<quote>\s*$""")]
     private static partial Regex VersionLine();
 
     [GeneratedRegex($@"^(?<{NameGroup}>[^\s:#-][^:]*):(?:\s|$)")]

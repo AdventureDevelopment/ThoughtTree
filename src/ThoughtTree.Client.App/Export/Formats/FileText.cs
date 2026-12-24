@@ -10,14 +10,16 @@ internal static partial class FileText
 
     private const int LongestXmlDeclaration = 200;
 
-    private const char ByteOrderMark = '\uFEFF';
+    private const byte EscapeOfJapaneseEncodings = 0x1B;
 
     private static readonly SearchValues<byte> BinaryControls =
-        SearchValues.Create(Enumerable.Range(0, ' ').Select(value => (byte)value).Except("\t\n\v\f\r\u001B"u8.ToArray()).ToArray());
+        SearchValues.Create(Enumerable.Range(0, ' ').Select(value => (byte)value).Except([.. "\t\n\v\f\r"u8, EscapeOfJapaneseEncodings]).ToArray());
 
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
-    private static readonly string[] Utf8Names = ["utf-8", "utf8", "us-ascii", "ascii", "utf-16"];
+    private static readonly string[] NamesOfUtf8 = ["utf-8", "utf8", "us-ascii", "ascii"];
+
+    private static readonly string[] NamesThatDoNotHelp = [.. NamesOfUtf8, "utf-16"];
 
     public static ReadDocument? Refused(ReadOnlySpan<byte> content, out string text)
     {
@@ -33,14 +35,14 @@ internal static partial class FileText
             return new ReadDocument.NeitherFormat();
         }
 
-        if (content.ContainsAnyInRange((byte)0x80, (byte)0xFF) && DeclaredIn(content) is { } declared && !Utf8Names.Contains(declared, StringComparer.OrdinalIgnoreCase))
+        if (content.ContainsAnyInRange((byte)0x80, (byte)0xFF) && DeclaredIn(content) is { } declared && !NamesThatDoNotHelp.Contains(declared, StringComparer.OrdinalIgnoreCase))
         {
             return new ReadDocument.OtherEncoding(declared);
         }
 
         try
         {
-            text = WithoutHalfALetterAtTheEnd(content).TrimStart(ByteOrderMark);
+            text = WithoutHalfALetterAtTheEnd(content);
             return null;
         }
         catch (DecoderFallbackException)

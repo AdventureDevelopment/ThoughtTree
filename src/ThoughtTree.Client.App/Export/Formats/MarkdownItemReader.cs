@@ -3,7 +3,7 @@ using ThoughtTree.Client.App.Formatting;
 
 namespace ThoughtTree.Client.App.Export.Formats;
 
-internal sealed partial class MarkdownItemReader
+internal sealed partial class MarkdownItemReader : ILineReader
 {
     private const int NoList = MarkdownDocument.HeadingLevels - 1;
 
@@ -11,6 +11,7 @@ internal sealed partial class MarkdownItemReader
 
     private const string Title = "title";
 
+    private readonly IReadOnlyList<LeftOutDetail> leftOut;
     private readonly List<ReadableItem> items = [];
     private readonly List<string> textBelowTitle = [];
     private OpenItem open = OpenItem.None;
@@ -18,12 +19,17 @@ internal sealed partial class MarkdownItemReader
     private int deepestList = NoList;
     private string lead = "";
 
-    public int Count => this.items.Count;
+    public MarkdownItemReader(IReadOnlyList<LeftOutDetail> leftOut)
+    {
+        this.leftOut = leftOut;
+    }
 
-    public (IReadOnlyList<ReadableItem> Items, string Lead) Finished()
+    public int ItemsSoFar => this.items.Count;
+
+    public ReadDocument Document()
     {
         this.EndItem();
-        return (this.items, this.lead);
+        return this.items.Count == 0 && this.lead.Length == 0 ? new ReadDocument.Empty() : new ReadDocument.Outline(this.items, this.lead, this.leftOut);
     }
 
     public void ReadLine(string line)
@@ -90,12 +96,12 @@ internal sealed partial class MarkdownItemReader
     {
         if (this.open.Depth >= 0)
         {
-            var note = string.Join(MarkdownDocument.LineBreak, this.textBelowTitle.Skip(1).SkipLast(1));
+            var note = string.Join(MarkdownLines.Break, this.textBelowTitle.Skip(1).SkipLast(1));
             this.items.Add(new ReadableItem(this.open.Depth, this.open.Title, note));
         }
         else
         {
-            this.lead = string.Join(MarkdownDocument.LineBreak, this.textBelowTitle).Trim(MarkdownDocument.LineBreak);
+            this.lead = string.Join(MarkdownLines.Break, this.textBelowTitle).Trim(MarkdownLines.Break);
         }
 
         this.textBelowTitle.Clear();

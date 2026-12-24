@@ -48,7 +48,7 @@ public sealed class UntrustedFileProperties
 
     private static void AssertOneAnswer(byte[] content) => Read(content).ShouldNotBeNull();
 
-    private static ReadDocument Read(byte[] content) => ReadableDocument.Reading(content).OfType<ReadDocument>().Single();
+    private static ReadDocument Read(byte[] content) => ReadableDocument.Reading(content).ReadToTheEnd();
 
     private static IReadOnlyList<ReadableItem> ItemsOf(ReadDocument document) => document switch
     {

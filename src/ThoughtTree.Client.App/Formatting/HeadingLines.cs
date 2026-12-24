@@ -6,13 +6,5 @@ internal static class HeadingLines
 
     public static string AsBold(string line) => MarkdownLines.TitledHeading(line) is { } heading ? BoldMarker + heading.Title + BoldMarker : line;
 
-    public static IEnumerable<string> AllAsBold(IEnumerable<string> lines)
-    {
-        var fence = MarkdownFence.None;
-        foreach (var line in lines)
-        {
-            yield return fence.IsOpen() ? line : AsBold(line);
-            fence = fence.After(line);
-        }
-    }
+    public static IEnumerable<string> AllAsBold(IEnumerable<string> lines) => MarkdownFence.ChangingLinesOutside(lines, AsBold);
 }

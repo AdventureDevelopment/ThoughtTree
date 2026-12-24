@@ -2,8 +2,6 @@ namespace ThoughtTree.Client.App.Formatting;
 
 internal sealed class HeadingSectionReader
 {
-    private const char LineBreak = '\n';
-
     private readonly List<HeadingSection> sections = [];
     private readonly List<string> lines = [];
     private MarkdownFence fence = MarkdownFence.None;
@@ -33,7 +31,7 @@ internal sealed class HeadingSectionReader
 
     private void EndSection()
     {
-        var text = string.Join(LineBreak, this.lines).Trim(LineBreak);
+        var text = string.Join(MarkdownLines.Break, this.lines).Trim(MarkdownLines.Break);
         this.lines.Clear();
         if (this.heading is { } ended)
         {

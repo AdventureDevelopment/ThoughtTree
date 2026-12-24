@@ -29,7 +29,7 @@ internal sealed partial class DeepList
         this.holder = holder;
         this.texts = texts;
         this.openTitles.Push(holder.Title);
-        this.Write(WithClosedFence(holder.Note.Split(NoteLines.Break)));
+        this.Write(MarkdownFence.Closing(holder.Note.Split(NoteLines.Break)));
     }
 
     public static (IReadOnlyList<ReadableItem> Items, IReadOnlyList<ListedBranch> Listed) Below(int deepest, IReadOnlyList<ReadableItem> items, IImportTexts texts)
@@ -61,21 +61,6 @@ internal sealed partial class DeepList
         var text = title.Trim();
         var start = StartOfStructure().Match(text);
         return !start.Success ? text : char.IsAsciiDigit(text[0]) ? text.Insert(start.Length, Escape) : Escape + text;
-    }
-
-    private static IEnumerable<string> WithClosedFence(IEnumerable<string> lines)
-    {
-        var fence = MarkdownFence.None;
-        foreach (var line in lines)
-        {
-            fence = fence.After(line);
-            yield return line;
-        }
-
-        if (fence.IsOpen())
-        {
-            yield return fence.ClosingLine;
-        }
     }
 
     private static IEnumerable<string> WithSingleBlankLines(IEnumerable<string> lines)
@@ -112,7 +97,7 @@ internal sealed partial class DeepList
             this.openTitles.Pop();
         }
 
-        var noteLines = WithSingleBlankLines(WithClosedFence(item.Note.TrimEnd(NoteLines.Break).Split(NoteLines.Break))).ToList();
+        var noteLines = WithSingleBlankLines(MarkdownFence.Closing(item.Note.TrimEnd(NoteLines.Break).Split(NoteLines.Break))).ToList();
         var nested = MarkdownReader.NestingOf(new NoteText(item.Note));
         if (this.isListOpen && !this.Fits(item, noteLines, nested))
         {

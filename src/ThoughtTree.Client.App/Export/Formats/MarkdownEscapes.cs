@@ -20,21 +20,7 @@ internal static partial class MarkdownEscapes
             ? written.Remove(word.Index, Escape.Length)
             : written;
 
-    public static IEnumerable<string> OfNote(IEnumerable<string> lines)
-    {
-        var fence = MarkdownFence.None;
-        foreach (var line in lines)
-        {
-            var isInsideFence = fence.IsOpen();
-            fence = fence.After(line);
-            yield return isInsideFence ? line : OfNoteLine(line);
-        }
-
-        if (fence.IsOpen())
-        {
-            yield return fence.ClosingLine;
-        }
-    }
+    public static IEnumerable<string> OfNote(IEnumerable<string> lines) => MarkdownFence.Closing(MarkdownFence.ChangingLinesOutside(lines, OfNoteLine));
 
     public static string NoteLineFrom(string written) =>
         EscapedStructure(written) is { } match && match.Groups[Escapes].Length > 0 ? written.Remove(match.Groups[Escapes].Index, Escape.Length) : written;

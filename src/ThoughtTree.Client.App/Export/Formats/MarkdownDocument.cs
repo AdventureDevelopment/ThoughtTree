@@ -4,8 +4,6 @@ namespace ThoughtTree.Client.App.Export.Formats;
 
 internal static class MarkdownDocument
 {
-    internal const char LineBreak = '\n';
-
     internal const string ListMarker = "<!-- thoughts -->";
 
     internal const string ListItemMark = "-";
@@ -28,60 +26,29 @@ internal static class MarkdownDocument
             depthAbove = item.Depth;
         }
 
-        return string.Join(BlockSeparator, blocks) + LineBreak;
+        return string.Join(BlockSeparator, blocks) + MarkdownLines.Break;
     }
 
-    public static ReadDocument Read(string text) => ReadableDocument.Result(Reading(text));
+    public static ReadDocument Read(string text) => Reading(text).ReadToTheEnd();
 
-    internal static IEnumerable<ReadDocument?> Reading(string text)
+    internal static DocumentReading Reading(string text)
     {
-        var lines = text.TrimStart('\uFEFF').ReplaceLineEndings(LineBreak.ToString()).Split(LineBreak);
+        var lines = text.ReplaceLineEndings(MarkdownLines.Break.ToString()).Split(MarkdownLines.Break);
         var properties = MarkdownProperties.In(lines);
         var content = new ArraySegment<string>(lines)[properties.LineCount..];
-        return DocumentVersion.Reading(properties.Version, () => ReadingItems(content, properties), () => ReadingText(content, properties));
+        if (properties.Version is not { } version)
+        {
+            return new LineReading(content, new MarkdownTextReader(content, properties.Others));
+        }
+
+        return DocumentVersion.IsNewer(version)
+            ? DocumentReading.Finished(new ReadDocument.NewerVersion())
+            : new LineReading(content, new MarkdownItemReader(properties.Others));
     }
 
     internal static string IndentOf(int depth) => new(' ', SpacesPerLevel * (depth - HeadingLevels));
 
     internal static int? DepthAt(int indent) => indent % SpacesPerLevel == 0 ? HeadingLevels + (indent / SpacesPerLevel) : null;
-
-    private static IEnumerable<ReadDocument?> ReadingItems(ArraySegment<string> lines, MarkdownProperties properties)
-    {
-        var reader = new MarkdownItemReader();
-        foreach (var step in lines.Chunk(ReadableDocument.PartsPerStep))
-        {
-            Array.ForEach(step, reader.ReadLine);
-            if (reader.Count > DocumentBounds.MostItems)
-            {
-                yield return new ReadDocument.BeyondDevice(DocumentBound.Items);
-                yield break;
-            }
-
-            yield return null;
-        }
-
-        var (items, lead) = reader.Finished();
-        yield return items.Count == 0 && lead.Length == 0 ? new ReadDocument.Empty() : new ReadDocument.Outline(items, lead, properties.Others);
-    }
-
-    private static IEnumerable<ReadDocument?> ReadingText(ArraySegment<string> lines, MarkdownProperties properties)
-    {
-        var reader = new HeadingSectionReader();
-        foreach (var step in lines.Chunk(ReadableDocument.PartsPerStep))
-        {
-            Array.ForEach(step, reader.Read);
-            if (reader.Count > DocumentBounds.MostItems)
-            {
-                yield return new ReadDocument.BeyondDevice(DocumentBound.Items);
-                yield break;
-            }
-
-            yield return null;
-        }
-
-        var content = string.Join(LineBreak, lines.AsSpan());
-        yield return string.IsNullOrWhiteSpace(content) ? new ReadDocument.Empty() : new ReadDocument.Text(content, reader.Finished(), properties.Others);
-    }
 
     private static IEnumerable<string> BlocksOf(ReadableItem item, int depthAbove)
     {
@@ -95,12 +62,12 @@ internal static class MarkdownDocument
         yield return indent + (isListed ? TitleLine(ListItemMark, item.Title) : TitleLine(new string(HeadingMark, item.Depth + 1), MarkdownEscapes.OfTitle(item.Title)));
         if (item.Note.Length > 0)
         {
-            yield return Indented(MarkdownEscapes.OfNote(item.Note.Split(LineBreak)), isListed ? IndentOf(item.Depth + 1) : "");
+            yield return Indented(MarkdownEscapes.OfNote(item.Note.Split(MarkdownLines.Break)), isListed ? IndentOf(item.Depth + 1) : "");
         }
     }
 
     private static string TitleLine(string mark, string title) => title.Length > 0 ? $"{mark} {title}" : mark;
 
     private static string Indented(IEnumerable<string> lines, string indent) =>
-        string.Join(LineBreak, lines.Select(line => line.Length > 0 ? indent + line : line));
+        string.Join(MarkdownLines.Break, lines.Select(line => line.Length > 0 ? indent + line : line));
 }

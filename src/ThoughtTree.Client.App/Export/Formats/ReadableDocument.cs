@@ -2,19 +2,21 @@ namespace ThoughtTree.Client.App.Export.Formats;
 
 internal static class ReadableDocument
 {
-    internal const int PartsPerStep = 50;
+    private const char ByteOrderMark = '\uFEFF';
 
-    public static IEnumerable<ReadDocument?> Reading(ReadOnlyMemory<byte> content)
+    public static DocumentReading Reading(ReadOnlyMemory<byte> content)
     {
         if (content.Length > DocumentBounds.MostBytes)
         {
-            return [new ReadDocument.BeyondDevice(DocumentBound.Bytes)];
+            return DocumentReading.Finished(new ReadDocument.BeyondDevice(DocumentBound.Bytes));
         }
 
-        return FileText.Refused(content.Span, out var text) is { } refused ? [refused] : Reading(text);
+        return FileText.Refused(content.Span, out var text) is { } refused ? DocumentReading.Finished(refused) : Reading(text);
     }
 
-    public static IEnumerable<ReadDocument?> Reading(string text) => OpmlReader.Recognises(text) ? OpmlDocument.Reading(text) : MarkdownDocument.Reading(text);
-
-    internal static ReadDocument Result(IEnumerable<ReadDocument?> reading) => reading.OfType<ReadDocument>().Single();
+    public static DocumentReading Reading(string text)
+    {
+        var content = text.TrimStart(ByteOrderMark);
+        return OpmlReader.Recognises(content) ? OpmlReader.Reading(content) : MarkdownDocument.Reading(content);
+    }
 }

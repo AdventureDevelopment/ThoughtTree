@@ -1,5 +1,6 @@
 using CsCheck;
 using ThoughtTree.Client.App.Export.Formats;
+using ThoughtTree.Client.App.Specs.Support;
 using ThoughtTree.Domain.Properties.Support;
 
 namespace ThoughtTree.Client.App.Properties.Export;
@@ -24,24 +25,24 @@ public sealed class RoundTripProperties
 
     [Fact]
     public void A_branch_without_headings_or_open_code_blocks_in_notes_comes_back_exactly_from_Markdown() =>
-        BranchGen.KeptExactly.SampleFixed(branch => ItemsOf(MarkdownDocument.Read(MarkdownDocument.Write(branch))).ShouldBe(branch));
+        BranchGen.KeptExactly.SampleFixed(branch => ItemsOf(ReadFile.Of(MarkdownDocument.Write(branch))).ShouldBe(branch));
 
     [Fact]
     public void Every_branch_keeps_its_shape_and_titles_in_Markdown() =>
         Gen.OneOf(BranchGen.Any, BranchGen.OfMarkdownCharacters).SampleFixed(branch =>
-            ItemsOf(MarkdownDocument.Read(MarkdownDocument.Write(branch))).Select(item => (item.Depth, item.Title)).ShouldBe(branch.Select(item => (item.Depth, item.Title))));
+            ItemsOf(ReadFile.Of(MarkdownDocument.Write(branch))).Select(item => (item.Depth, item.Title)).ShouldBe(branch.Select(item => (item.Depth, item.Title))));
 
     [Fact]
     public void A_second_round_through_Markdown_changes_nothing() =>
         Gen.OneOf(BranchGen.Any, BranchGen.OfMarkdownCharacters).SampleFixed(branch =>
         {
             var file = MarkdownDocument.Write(branch);
-            MarkdownDocument.Write(ItemsOf(MarkdownDocument.Read(file))).ShouldBe(file);
+            MarkdownDocument.Write(ItemsOf(ReadFile.Of(file))).ShouldBe(file);
         });
 
     [Fact]
     public void Every_branch_comes_back_exactly_from_OPML() =>
-        BranchGen.Any.SampleFixed(branch => ItemsOf(OpmlDocument.Read(OpmlDocument.Write(branch))).ShouldBe(branch));
+        BranchGen.Any.SampleFixed(branch => ItemsOf(ReadFile.Of(OpmlDocument.Write(branch))).ShouldBe(branch));
 
     [Fact]
     public void Characters_XML_cannot_hold_are_replaced_once_and_then_stay()
@@ -49,7 +50,7 @@ public sealed class RoundTripProperties
         Gen.Char.Array[0, 40].Select(characters => new string(characters)).SampleFixed(text =>
         {
             var file = OpmlDocument.Write([new ReadableItem(0, text, text)]);
-            OpmlDocument.Write(ItemsOf(OpmlDocument.Read(file))).ShouldBe(file);
+            OpmlDocument.Write(ItemsOf(ReadFile.Of(file))).ShouldBe(file);
         });
     }
 

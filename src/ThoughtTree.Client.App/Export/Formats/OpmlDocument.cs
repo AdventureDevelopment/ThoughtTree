@@ -50,10 +50,6 @@ internal static class OpmlDocument
         return text.ToString();
     }
 
-    public static ReadDocument Read(string text) => ReadableDocument.Result(Reading(text));
-
-    internal static IEnumerable<ReadDocument?> Reading(string text) => OpmlReader.Reading(text);
-
     private static void WriteOutline(XmlWriter xml, IReadOnlyList<ReadableItem> items)
     {
         var open = 0;

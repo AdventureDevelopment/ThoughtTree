@@ -2,7 +2,7 @@ using System.Xml;
 
 namespace ThoughtTree.Client.App.Export.Formats;
 
-internal sealed class OpmlReader
+internal sealed class OpmlReader : DocumentReading
 {
     private const string Title = "title";
 
@@ -14,7 +14,7 @@ internal sealed class OpmlReader
 
     private const string CommentOrDocumentType = "<!";
 
-    private static readonly XmlReaderSettings Settings = new() { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null };
+    private static readonly XmlReaderSettings Settings = new() { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null, CloseInput = true };
 
     private readonly XmlReader xml;
     private readonly List<ReadableItem> items = [];
@@ -36,34 +36,61 @@ internal sealed class OpmlReader
             || (start.StartsWith(CommentOrDocumentType, StringComparison.Ordinal) && HasOpmlRoot(text));
     }
 
-    public static IEnumerable<ReadDocument?> Reading(string text)
+    public static DocumentReading Reading(string text) => new OpmlReader(XmlOf(text));
+
+    protected override void ReadStep()
     {
-        using var input = new StringReader(text.TrimStart());
-        using var xml = XmlReader.Create(input, Settings);
-        var reader = new OpmlReader(xml);
-        foreach (var step in reader.Reading())
+        if (this.xml.ReadState is ReadState.Initial && !this.StartsAsAKnownDocument())
         {
-            yield return step;
+            return;
+        }
+
+        for (var part = 0; part < PartsPerStep; part++)
+        {
+            if (!this.MovesOn())
+            {
+                this.Finish(this.Document());
+                return;
+            }
+
+            this.ReadPart();
+            if (this.items.Count > DocumentBounds.MostItems)
+            {
+                this.Finish(new ReadDocument.BeyondDevice(DocumentBound.Items));
+                return;
+            }
         }
     }
+
+    private static XmlReader XmlOf(string text) => XmlReader.Create(new StringReader(text.TrimStart()), Settings);
 
     private static bool HasOpmlRoot(string text)
     {
-        using var input = new StringReader(text.TrimStart());
-        using var xml = XmlReader.Create(input, Settings);
+        using var xml = XmlOf(text);
         return new OpmlReader(xml).MovesToRoot() && xml.Name == OpmlDocument.Root;
     }
 
-    private IEnumerable<ReadDocument?> Reading()
+    private bool StartsAsAKnownDocument()
     {
         if (!this.MovesToRoot())
         {
-            return [new ReadDocument.Damaged([], [])];
+            this.Finish(new ReadDocument.Damaged([], []));
+            return false;
         }
 
-        return this.xml.Name == OpmlDocument.Root
-            ? DocumentVersion.Reading(this.xml.GetAttribute(OpmlDocument.DocumentName, OpmlDocument.Namespace), this.ReadingItems, this.ReadingItems)
-            : [new ReadDocument.NeitherFormat()];
+        if (this.xml.Name != OpmlDocument.Root)
+        {
+            this.Finish(new ReadDocument.NeitherFormat());
+            return false;
+        }
+
+        if (this.xml.GetAttribute(OpmlDocument.DocumentName, OpmlDocument.Namespace) is { } version && DocumentVersion.IsNewer(version))
+        {
+            this.Finish(new ReadDocument.NewerVersion());
+            return false;
+        }
+
+        return true;
     }
 
     private bool MovesToRoot()
@@ -78,27 +105,7 @@ internal sealed class OpmlReader
         }
     }
 
-    private IEnumerable<ReadDocument?> ReadingItems()
-    {
-        for (var parts = 1; this.MovesOn(); parts++)
-        {
-            this.ReadPart();
-            if (this.items.Count > DocumentBounds.MostItems)
-            {
-                yield return new ReadDocument.BeyondDevice(DocumentBound.Items);
-                yield break;
-            }
-
-            if (parts % ReadableDocument.PartsPerStep == 0)
-            {
-                yield return null;
-            }
-        }
-
-        yield return this.Finished();
-    }
-
-    private ReadDocument Finished()
+    private ReadDocument Document()
     {
         if (this.isDamaged)
         {

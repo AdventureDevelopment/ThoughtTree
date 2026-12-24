@@ -7,7 +7,7 @@ internal static class ReadFile
 {
     public static ReadDocument Of(string text) => Of(Encoding.UTF8.GetBytes(text));
 
-    public static ReadDocument Of(byte[] content) => ReadableDocument.Reading(content).OfType<ReadDocument>().Single();
+    public static ReadDocument Of(byte[] content) => ReadableDocument.Reading(content).ReadToTheEnd();
 
     public static string Items(ReadDocument document) => Shown(document switch
     {
