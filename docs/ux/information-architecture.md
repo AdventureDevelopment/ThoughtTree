@@ -49,7 +49,7 @@ Status: **Decided** = place and path decided; **Partly** = place decided, flow o
 | Tutorial | A tree, opened first; back by More › Trees | First start; More › Trees › "Bring the tutorial back" | D-69, D-134 to D-147, D-163 | Decided (C4) |
 | Templates (may slip) | "Templates · n" row in a branch | `::`; hold ＋ › From template… | D-108 to D-113 | Partly (link slots, D-111) |
 | Sort mode, copy and paste | Band and action bar | Item ⋯ › Sort; More › Sort; ⋯ › Copy, Paste below; More › Paste at the top level | D-88, D-120 | Decided |
-| Diagnostics view (may slip) | Not placed | Not decided | Release 1 scope 3 | Missing (low) |
+| App log (the diagnostics view) | ⋯ More until the settings page exists, then More › Settings › App | More › App log | D-205, D-188, ADR-051 | Decided |
 | Back | Device back, ← Back, iPhone edge swipe | Everywhere | D-131, D-132 | Decided |
 
 ## Gaps (G) and conflicts (C)
