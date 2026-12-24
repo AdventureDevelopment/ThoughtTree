@@ -42,5 +42,6 @@ public static class Texts
 
     public static string TutorialFirstLine => TutorialLines().First().Title;
 
-    private static IEnumerable<OutlineTextLine> TutorialLines() => IndentedTree.LinesOf(TutorialOnTheDevice.FixedTreeIn(English.Name));
+    private static IEnumerable<OutlineTextLine> TutorialLines() =>
+        IndentedTree.LinesOf(TutorialOnTheDevice.FixedTreeIn(English.Name)).Select(line => line with { Title = new TitleText(line.Title).WithoutMarkers().Text });
 }

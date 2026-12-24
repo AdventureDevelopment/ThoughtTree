@@ -129,4 +129,17 @@ public sealed class WritingMarkdownSpecs
         "Then each of them has a backslash before it"
             .x(() => file.ShouldEndWith("# Learn C \\#\n\n\\##\n\\<!-- thoughts -->\n"));
     }
+
+    [Scenario]
+    public void Heading_marks_and_stars_inside_a_title_come_back_as_they_were()
+    {
+        IReadOnlyList<ReadableItem> branch = [new(0, "Or type ## and a title", "## and more"), new(1, "**B** makes words bold, *I* italic", "")];
+        var file = "";
+
+        "When titles with '##' and with stars in them are written as one Markdown document"
+            .x(() => file = MarkdownDocument.Write(branch));
+
+        "Then reading the document gives the same titles"
+            .x(() => MarkdownDocument.Read(file).ShouldBeOfType<ReadDocument.Outline>().Items.Select(item => item.Title).ShouldBe(branch.Select(item => item.Title)));
+    }
 }
