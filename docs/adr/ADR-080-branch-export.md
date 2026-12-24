@@ -10,10 +10,12 @@ Amended by ADR-091 ("deleted" reads "archived"); owner decisions 2026-11-27 to 2
 
 Amended by ADR-101 (a zip only for exports with one file per thought); owner decisions 2026-12-22, accepted by the owner 2026-12-22.
 
+Menu entry changed by the owner 2026-12-24: "Import into this thought…" reads "Import…" (D-204).
+
 - **MUST** offer readable export of an item with its whole branch from the item's actions (its ⋯ menu and Focus), in every readable format, the Obsidian form included
 - **MUST** write a single item without children as one `.md` file, and a branch as a zip of files (amended by ADR-101: a branch exported as one Markdown document or OPML is one file, with or without children)
 - **MUST** keep every rule of ADR-019 for a branch: unencrypted only after a confirmed warning, never automatic, no history, deleted items or device information, file name marked as unencrypted (amended by ADR-091: archived items, not deleted ones)
-- **MUST** offer "Import into this thought…" in the same place, accepting one or several files or a zip; files carrying ids of this tree update their items (ADR-078)
+- **MUST** offer "Import…" in the same place, accepting one or several files or a zip; files carrying ids of this tree update their items (ADR-078)
 - **MUST** write links to items outside the exported branch so that Obsidian can resolve them against earlier exports (the form is fixed with the Zettelkasten export, [zettelkasten-claim.md](../zettelkasten-claim.md))
 
 verify:

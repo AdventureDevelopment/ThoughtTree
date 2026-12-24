@@ -175,8 +175,8 @@ The six projects exist as a skeleton without business code (foundation stage 1, 
 | Project | Role |
 | --- | --- |
 | `src/ThoughtTree.Domain` | Pure functional core: events, projection, conflicts, clock, command logic. Client side only |
-| `src/ThoughtTree.Contracts` | Envelope, export formats, pairing code, API data. Shared by client and server |
-| `src/ThoughtTree.Client.App` | Application layer: use cases, UI state, view models, ports. No browser APIs |
+| `src/ThoughtTree.Contracts` | Envelope, format of the encrypted export file, pairing code, API data. Shared by client and server |
+| `src/ThoughtTree.Client.App` | Application layer: use cases, UI state, view models, ports, readable export and import formats. No browser APIs |
 | `src/ThoughtTree.Client` | Blazor WASM: Razor components and browser adapters (separate namespaces), composition root |
 | `src/ThoughtTree.Server.Core` | Server logic and ports, independent of ASP.NET Core |
 | `src/ThoughtTree.Server` | ASP.NET Core shell: sync API, SignalR hub, stores |

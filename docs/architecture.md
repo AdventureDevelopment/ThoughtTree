@@ -116,7 +116,7 @@ ThoughtTree is a hierarchical note-taking Progressive Web App for structuring th
 | Building block | Responsibility |
 | --- | --- |
 | ThoughtTree.Domain (class library) | Pure core: events, tree, projection, conflict detection, hybrid logical clock, command logic, validation; used by the client, the simulation and a later native app |
-| ThoughtTree.Contracts (class library) | Event envelope, export formats, pairing code, API data; shared by client and server |
+| ThoughtTree.Contracts (class library) | Event envelope, format of the encrypted export file, pairing code, API data; shared by client and server |
 | ThoughtTree.Client.App (class library) | Application layer: use cases, UI state, view models, ports; no browser APIs |
 | ThoughtTree.Client (Blazor WASM) | Razor components and browser adapters (separated by namespace), resources, composition root |
 | ThoughtTree.Server.Core (class library) | Server logic and its ports, independent of ASP.NET Core |
@@ -146,7 +146,7 @@ deploy/      Docker Compose example for self-hosting
 docs/        architecture, ADRs
 ```
 
-- Where tests of each kind live: Domain specs in `Domain.Specs`; file formats in `Contracts.Specs`, their round trips in `Contracts.Properties`, and those of a whole import in `Client.App.Properties`; invariants and properties in `Domain.Properties`; use cases in `Client.App.Specs` (Specify); privacy confirmations and language resources as rules in `Client.App.Rules` (Secure); generic component rules (test ids, accessible names, pseudo-localisation) in `Client.Rules`; UI and accessibility specifications in `Client.Specs`; store contract tests in `Server.Contract`
+- Where tests of each kind live: Domain specs in `Domain.Specs`; readable file formats in `Client.App.Specs`, their round trips and those of a whole import in `Client.App.Properties`; encrypted and shared formats in `Contracts.Specs` and `Contracts.Properties`; invariants and properties in `Domain.Properties`; use cases in `Client.App.Specs` (Specify); privacy confirmations and language resources as rules in `Client.App.Rules` (Secure); generic component rules (test ids, accessible names, pseudo-localisation) in `Client.Rules`; UI and accessibility specifications in `Client.Specs`; store contract tests in `Server.Contract`
 - `tests/specify/` is protected as a whole: specs may be added, changing or deleting one needs human approval, given by the owner's review of a pull request whose description lists it (ADR-099); every runtime scenario of section 6 is covered by at least one spec that names it
 - Specs are written with LambdaTale in domain language at every level (Domain, application layer, UI, server); end-to-end tests use LambdaTale too but confirm rather than specify
 
@@ -171,7 +171,7 @@ docs/        architecture, ADRs
 | Conflict View | Client (UI) with use case in Client.App | Lists the conflicts the projection derives from the log and lets the user resolve them by writing the resolving event |
 | Update Control | Client.App; service worker in Client | Checks for and applies app updates only with the user's consent; triggers rebuilding snapshots and search index after an update |
 | Storage Guard | Client.App; browser checks in Client (adapters) | Requests persistent storage, warns when the app runs in a plain browser tab instead of being installed, reminds the user to export |
-| Readable Export/Import | Client.App; formats in Contracts | Exports the current tree, or one branch from the item's actions (ADR-080), unencrypted as Markdown, OPML or JSON; imports such files as a new tree or into an item |
+| Readable Export/Import | Client.App | Exports the current tree, or one branch from the item's actions (ADR-080), unencrypted as Markdown, OPML or JSON; imports such files as a new tree or into an item |
 | Auth Client | Client (adapters) | Attaches the tree's device token, held by the Tree Manager, to sync requests |
 | Service Worker | Client (static files) | Caches app shell and assets for offline start; applies app updates only when the user allows it |
 
