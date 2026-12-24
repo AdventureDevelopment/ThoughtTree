@@ -1,6 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <InternalsVisibleTo Include="ThoughtTree.Client.App.Specs" />
+    <InternalsVisibleTo Include="ThoughtTree.Client.App.Properties" />
+    <InternalsVisibleTo Include="ThoughtTree.Domain.Budgets" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ThoughtTree.Domain\ThoughtTree.Domain.csproj" />
     <ProjectReference Include="..\ThoughtTree.Contracts\ThoughtTree.Contracts.csproj" />
   </ItemGroup>

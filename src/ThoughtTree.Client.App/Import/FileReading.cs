@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
+using ThoughtTree.Client.App.Export.Formats;
 using ThoughtTree.Client.App.Outline;
-using ThoughtTree.Contracts.Export;
 
 namespace ThoughtTree.Client.App.Import;
 

@@ -1,5 +1,5 @@
+using ThoughtTree.Client.App.Export.Formats;
 using ThoughtTree.Client.App.Focus;
-using ThoughtTree.Contracts.Export;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Outline;
 

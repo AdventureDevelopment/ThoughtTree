@@ -1,9 +1,8 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using ThoughtTree.Client.App.Export.Formats;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
-using ThoughtTree.Contracts.Export;
-using ThoughtTree.Contracts.Formatting;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Import;

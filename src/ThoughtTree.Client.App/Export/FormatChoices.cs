@@ -1,5 +1,5 @@
 using System.Text;
-using ThoughtTree.Contracts.Export;
+using ThoughtTree.Client.App.Export.Formats;
 using ThoughtTree.Domain.Export;
 
 namespace ThoughtTree.Client.App.Export;

@@ -1,4 +1,4 @@
-using ThoughtTree.Contracts.Export;
+using ThoughtTree.Client.App.Export.Formats;
 
 namespace ThoughtTree.Domain.Budgets.Export;
 

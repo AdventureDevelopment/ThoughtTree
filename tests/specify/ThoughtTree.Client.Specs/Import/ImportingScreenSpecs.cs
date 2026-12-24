@@ -1,8 +1,8 @@
 using System.Globalization;
 using LambdaTale;
+using ThoughtTree.Client.App.Export.Formats;
 using ThoughtTree.Client.Import;
 using ThoughtTree.Client.Specs.Support;
-using ThoughtTree.Contracts.Export;
 
 namespace ThoughtTree.Client.Specs.Import;
 
