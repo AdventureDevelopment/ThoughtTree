@@ -44,10 +44,10 @@ li{margin-block-end:4px}
 <li><b>Name</b>, from a fixed list in the code. Its first part says who acted: <code>user.</code> what the user did, named after the app's command (<code>toggle</code> expands or collapses), <code>app.</code> what the app or the device did, <code>import.</code> a feature at work; <code>item.</code> and <code>tree.</code> what changed in the tree, by the kind of the stored event. Always English, and “item” as in the code (ADR-063), in every language of the app.</li>
 <li><b>Values</b> are numbers, with their unit attached (<code>0.7s</code>, <code>2.4MB</code>), or words from a fixed list. No spaces, no quotation marks, a point before decimals, nothing between thousands. A text from the user, the file or the browser can never be a value.</li>
 <li><b>Something that takes time</b> has two lines with the same name, ending in <code>.start</code> and <code>.end</code>; the end says how it went. A start without an end was cut off.</li>
-<li><b>What the user did</b> names how (<code>by=tap</code>, <code>key</code>, <code>drag</code>, <code>touch</code>, <code>device</code>), the part it was on (<code>on=mark-arrow</code>, always a test id of the app's catalogue, <code>TestIds.cs</code>; a part without one gets one), and for a row its place counted from the top of the outline (<code>row=14</code>). The place is a number at that moment, not an id. <code>waited</code> stands there when the app reacted late, so the moment of the tap can be found.</li>
+<li><b>What the user did</b> names how (<code>by=tap</code>, <code>key</code>, <code>drag</code>, <code>touch</code>, <code>device</code>), the part it was on (<code>on=mark-arrow</code>, always a test id of the app's catalogue, <code>TestIds.cs</code>; a part without one gets one), and for a tap or drop on a row its place counted from the top of the outline (<code>row=14</code>). The place is a number at that moment, not an id. <code>waited</code> stands there when the app reacted late, so the moment of the tap can be found.</li>
 <li><b>Writing and scrolling</b> are one line each, written when they end: <code>lasted</code>, and the <code>slowest</code> answer to a key or the longest <code>stutter</code>. Never what was typed, how many characters, or which keys.</li>
 <li><b>How long until something is on screen</b> is the space from the action to the next <code>app.drawn</code>, which also gives the number of rows.</li>
-<li><b>Many tree events of one kind in a row</b> are one line with <code>count</code>; actions of the user are never joined, so repeated taps stay visible. <code>until</code> gives the second of the last one where it differs.</li>
+<li><b>Many tree events of one kind in a row</b> are one line with <code>count</code>; taps are never joined, so repeated taps stay visible; only the repeats of a held key are one line with <code>count</code>. <code>until</code> gives the second of the last one where it differs.</li>
 <li><b>A standstill</b> can only be noticed afterwards: its line stands where it ended, and <code>lasted</code> says how long it was. Together with the size of a file and the memory it is a value the app reads, not one it calculates from other lines.</li>
 <li><b>From OpenTelemetry's model:</b> named events, attributes with units, the start and end of a span with its outcome, and one description of device and app per loading. Left out: its library, ids and timestamps; what belongs together follows from the order and the names.</li>
 </ul>
@@ -55,9 +55,9 @@ li{margin-block-end:4px}
 <p>The app does not look for them; whoever reads the log finds them in its lines.</p>
 <pre class="scroller">Rapid taps on one part: the same “on” and “row” within a short time
 12.310 user.toggle by=tap on=mark-arrow row=14
-12.316 app.expanded rows=12
+12.316 app.expanded items=12
 12.622 user.toggle by=tap on=mark-arrow row=14 waited=0.2s
-12.625 app.collapsed rows=12
+12.625 app.collapsed items=12
 12.904 user.toggle by=tap on=mark-arrow row=14 waited=0.1s
 
 A tap that did nothing: no part took it
@@ -1890,18 +1890,17 @@ const loaded=(previous,where)=>`0.000 app.loaded previous=${previous}
 const openedLog=(at,second)=>`${at} user.open-more by=tap on=more
 ${second} user.choose by=tap on=open-app-log`;
 const importing=`4.902 user.toggle by=tap on=mark-arrow row=1
-4.908 app.collapsed rows=106
+4.908 app.collapsed items=5
 4.951 app.drawn rows=2
 6.204 user.open-item-menu by=tap on=item-menu-button row=1
 7.911 user.choose by=tap on=open-import
 7.914 import.choose.start
 15.320 import.choose.end outcome=chosen
-15.322 import.fetch.start format=opml size=2.4MB
+15.322 import.fetch.start size=2.4MB
 15.418 import.fetch.end outcome=done
 15.420 import.read.start
-16.311 import.read.end outcome=done items=20000
-16.352 import.sheet.start
-19.870 import.sheet.end outcome=import
+16.311 import.read.end outcome=done format=opml items=20000
+19.870 user.import by=tap on=import-now
 19.874 import.add.start items=20000 into=collapsed memory=80MB
 21.902 import.add.progress items=5000
 23.940 import.add.progress items=10000
@@ -1911,31 +1910,30 @@ const importing=`4.902 user.toggle by=tap on=mark-arrow row=1
 28.668 app.stood-still lasted=0.7s
 28.671 app.drawn rows=2`;
 const exploring=`31.240 user.toggle by=tap on=mark-arrow row=1
-31.246 app.expanded rows=107
+31.246 app.expanded items=6
 31.502 app.drawn rows=109
 33.018 user.toggle by=tap on=mark-arrow row=2
-33.027 app.expanded rows=2000
+33.027 app.expanded items=2000
 43.190 app.stood-still lasted=10.1s
 43.204 app.drawn rows=2109
 45.010 app.background
 52.733 app.foreground
-58.120 user.collapse-or-select-parent by=key on=node row=2
-58.126 app.collapsed rows=2000
+58.120 user.collapse-or-select-parent by=key on=node
+58.126 app.collapsed items=2000
 59.004 app.drawn rows=109
 60.214 user.toggle by=tap on=mark-arrow row=1
-60.219 app.collapsed rows=107
+60.219 app.collapsed items=6
 60.260 app.drawn rows=2
 61.377 app.error type=JSException`;
 const cutImport=(...reached)=>`4.118 user.open-item-menu by=tap on=item-menu-button row=1
 5.630 user.choose by=tap on=open-import
 5.634 import.choose.start
 11.207 import.choose.end outcome=chosen
-11.209 import.fetch.start format=opml size=19.1MB
+11.209 import.fetch.start size=19.1MB
 11.512 import.fetch.end outcome=done
 11.514 import.read.start
-15.630 import.read.end outcome=done items=49000
-15.702 import.sheet.start
-18.340 import.sheet.end outcome=import
+15.630 import.read.end outcome=done format=opml items=49000
+18.340 user.import by=tap on=import-now
 18.344 import.add.start items=49000 into=expanded memory=55MB
 ${reached.join("\n")}`;
 const day=`3.120 user.scroll by=touch on=outline lasted=2.4s stutter=0.1s
@@ -1952,12 +1950,11 @@ const day=`3.120 user.scroll by=touch on=outline lasted=2.4s stutter=0.1s
 23.940 user.choose by=tap on=open-import
 23.944 import.choose.start
 30.115 import.choose.end outcome=chosen
-30.117 import.fetch.start format=opml size=2.4MB
+30.117 import.fetch.start size=2.4MB
 30.214 import.fetch.end outcome=done
 30.216 import.read.start
-31.140 import.read.end outcome=done items=20000
-31.182 import.sheet.start
-33.871 import.sheet.end outcome=import
+31.140 import.read.end outcome=done format=opml items=20000
+33.871 user.import by=tap on=import-now
 33.874 import.add.start items=20000 into=empty memory=55MB
 35.902 import.add.progress items=5000
 36.480 user.cancel-import by=tap on=import-cancel waited=0.2s
@@ -1978,12 +1975,12 @@ const logs={
  explored:()=>[form,loaded("none"),importing,exploring,openedLog("70.115","71.302")].join("\n"),
  crashed:()=>[form,loaded("closed"),cutImport("20.391 import.add.progress items=5000","22.446 import.add.progress items=10000","24.513 import.add.progress items=15000","26.590 import.add.progress items=20000"),"",loaded("not-closed"),openedLog("3.905","5.018")].join("\n"),
  reloaded:()=>[form,loaded("closed"),cutImport("20.391 import.add.progress items=5000","21.077 app.closed"),"",loaded("closed"),openedLog("3.905","5.018")].join("\n"),
- switchedOn:()=>[form,"42.310 log.on",`42.310 ${about("production","42.310")}`,"42.310 tree.shape items=108 levels=6 widest=8"].join("\n"),
- user:()=>[form,loaded("closed","production"),day].join("\n"),
- stopped:()=>[form,loaded("closed","production"),day,"96.120 log.off"].join("\n"),
+ switchedOn:()=>[form,"42.310 log.on",`42.310 ${about("unknown","42.310")}`,"42.310 tree.shape items=108 levels=6 widest=8"].join("\n"),
+ user:()=>[form,loaded("closed","unknown"),day].join("\n"),
+ stopped:()=>[form,loaded("closed","unknown"),day,"96.120 log.off"].join("\n"),
  day:()=>[form,loaded("closed"),day].join("\n"),
  cleared:()=>[form,loaded("none"),"73.450 log.cleared"].join("\n"),
- full:()=>[form,"0.000 app.loaded previous=closed",`0.000 ${about()}`,"1912.044 log.dropped lines=340","1915.310 user.toggle by=tap on=mark-arrow row=14","1915.316 app.expanded rows=12","1915.402 app.drawn rows=121","1918.766 user.open-item-menu by=tap on=item-menu-button row=1","1920.031 user.choose by=tap on=open-focus","1920.118 app.drawn rows=9","1926.530 item.note-changed","1931.207 user.back by=device","1931.290 app.drawn rows=121","1940.002 user.drop by=drag on=node row=9 lasted=1.6s","1940.004 item.moved","1940.061 app.drawn rows=121","1950.664 user.toggle by=tap on=mark-arrow row=14","1950.669 app.collapsed rows=12"].join("\n"),
+ full:()=>[form,"0.000 app.loaded previous=closed",`0.000 ${about()}`,"1912.044 log.dropped lines=340","1915.310 user.toggle by=tap on=mark-arrow row=14","1915.316 app.expanded items=12","1915.402 app.drawn rows=121","1918.766 user.open-item-menu by=tap on=item-menu-button row=1","1920.031 user.choose by=tap on=open-focus","1920.118 app.drawn rows=9","1926.530 item.note-changed","1931.207 user.back by=device","1931.290 app.drawn rows=121","1940.002 user.drop by=drag on=node row=9 lasted=1.6s","1940.004 item.moved","1940.061 app.drawn rows=121","1950.664 user.toggle by=tap on=mark-arrow row=14","1950.669 app.collapsed items=12"].join("\n"),
 };
 
 const icon=path=>`<svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"></path></svg>`;
