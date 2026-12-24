@@ -7,7 +7,7 @@ Terms: **design note** (the worker's plan, one file per pull request, ADR-100), 
 ## Order
 
 1. The sketch, where ADR-064 asks for one.
-2. The design note, `docs/design/<date>-<topic>.md`, at most 1,000 words (`wc -w`), with details in the specs, the first commit of the branch (prefix `docs:`); one note per pull request, measured on `main` as the branch starts (ADR-100).
+2. The design note, `docs/design/<date>-<topic>.md`, at most 1,000 words (`wc -w`, checked by `DesignNoteRules`), with details in the specs, the first commit of the branch (prefix `docs:`); one note per pull request, measured on `main` as the branch starts (ADR-100).
 3. The design reviewer's check; then "go", design changes to the note, or "restructure first".
 4. The specs, then the code (AGENTS.md section 4).
 

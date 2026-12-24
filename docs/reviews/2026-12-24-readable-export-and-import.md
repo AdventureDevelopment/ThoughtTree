@@ -357,7 +357,7 @@ What helped: closed records with a visitor made a new kind of file fail the buil
 
 **Card R4 · "at most 30 lines" for a design note (ADR-097, ADR-100)**
 - The notes of #91 and #92 keep to 30 lines with 2,094 and 2,857 words (`wc`); the note before them had 1,509. The length limit no longer limits the reading, and the owner reads on a phone.
-- **Decided by the owner, 2026-12-24: (a), 1,000 words.** No check of the length exists.
+- **Decided by the owner, 2026-12-24: (a), 1,000 words.** `DesignNoteRules` checks notes dated after that day.
 - (a) A limit in words instead of lines, for example 1,000, with details in the specs. Consequence: ADR-097, ADR-100 and `docs/design/README.md` change. Risk: a decision not in the note is found only in the diff.
 - (b) Two parts: what the owner decides on (behaviour, events, formats, cards), then the part for the design reviewer without a limit. Consequence: the owner reads the first part only. Risk: something that matters stands in the second.
 - (c) As it is.
