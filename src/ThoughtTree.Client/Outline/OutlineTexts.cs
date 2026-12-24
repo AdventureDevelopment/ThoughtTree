@@ -79,7 +79,7 @@ public sealed class OutlineTexts
 
     public const string Picture = nameof(Picture);
 
-    public static string CapturedKeyOf(ItemCount captured) => captured.Value == 1 ? CapturedOne : CapturedMany;
+    public static string CapturedKeyOf(ItemCount captured) => captured.OneOrMany(CapturedOne, CapturedMany);
 
     public static TitleText InboxTitle(IStringLocalizer<OutlineTexts> texts) => new(texts[Inbox].Value);
 }

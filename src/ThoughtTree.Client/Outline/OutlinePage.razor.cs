@@ -7,9 +7,7 @@ using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
-using ThoughtTree.Client.Export;
 using ThoughtTree.Client.Focus;
-using ThoughtTree.Client.Import;
 
 namespace ThoughtTree.Client.Outline;
 
@@ -28,13 +26,7 @@ public sealed partial class OutlinePage : IAsyncDisposable
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
 
     [Inject]
-    private IStringLocalizer<ExportTexts> ExportTexts { get; set; } = default!;
-
-    [Inject]
     private BranchFiles Files { get; set; } = default!;
-
-    [Inject]
-    private IStringLocalizer<ImportTexts> ImportTexts { get; set; } = default!;
 
     [Inject]
     private FileImport FileImport { get; set; } = default!;
@@ -74,10 +66,6 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     private bool ShowsCaptureButton => this.Screen.Mode is not (ScreenMode.Capturing or ScreenMode.Dragging);
 
-    private bool ShowsMessage => this.Screen.Message is not null;
-
-    private string MessageText => this.Screen.Message?.TextOf(this.CapturedText, this.MovedText, this.ExportedText, () => this.ExportTexts[Export.ExportTexts.NotSaved], this.ImportedText) ?? "";
-
     public async ValueTask DisposeAsync()
     {
         this.Navigation.LocationChanged -= this.OnLocationChanged;
@@ -109,24 +97,6 @@ public sealed partial class OutlinePage : IAsyncDisposable
     }
 
     private static void Run(Action action) => action();
-
-    private string CapturedText(CaptureMessage message) =>
-        this.Texts[OutlineTexts.CapturedKeyOf(message.Captured), message.Captured.Value, message.Inbox.Text];
-
-    private string MovedText(MoveMessage message) => this.Texts[OutlineTexts.MovedTo, message.Target.Text];
-
-    private string ExportedText(ExportMessage message) =>
-        this.ExportTexts[Export.ExportTexts.ExportedKeyOf(message.Exported), message.Exported.Value, message.File.Text];
-
-    private string ImportedText(ImportMessage message)
-    {
-        var words = this.ImportTexts[message.Imported.OneOrMany(Import.ImportTexts.ImportedOne, Import.ImportTexts.ImportedMany), message.Imported.Value, message.Into.Text];
-        return message.Report switch
-        {
-            ReportKept.NoReport => words,
-            ReportKept.InTheBranch => this.ImportTexts[Import.ImportTexts.WithReport, words.Value],
-        };
-    }
 
     private void DrawAgain() => _ = this.InvokeAsync(this.StateHasChanged);
 

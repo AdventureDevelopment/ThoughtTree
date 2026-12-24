@@ -4,6 +4,7 @@ using System.Text;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Export;
 using ThoughtTree.Client.Import;
+using ThoughtTree.Client.Layout;
 using ThoughtTree.Client.Outline;
 using ThoughtTree.Testing.Outline;
 
@@ -17,6 +18,7 @@ public static class Texts
     private static readonly ResourceManager Outline = new(typeof(OutlineTexts));
     private static readonly ResourceManager Export = new(typeof(ExportTexts));
     private static readonly ResourceManager Import = new(typeof(ImportTexts));
+    private static readonly ResourceManager Sheet = new(typeof(SheetTexts));
     private static readonly ResourceManager Tutorial = new(typeof(TutorialTexts));
 
     public static string Of(string key) => In(English, key);
@@ -26,6 +28,8 @@ public static class Texts
 
     public static string OfExport(CultureInfo language, string key, params object[] values) =>
         string.Format(language, Export.GetString(key, language) ?? throw new KeyNotFoundException(key), values);
+
+    public static string OfSheet(CultureInfo language, string key) => Sheet.GetString(key, language) ?? throw new KeyNotFoundException(key);
 
     public static string OfImport(CultureInfo language, string key, params object[] values) =>
         string.Format(language, Import.GetString(key, language) ?? throw new KeyNotFoundException(key), values);

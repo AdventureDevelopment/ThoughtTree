@@ -33,9 +33,9 @@ public sealed partial class ItemMenuPopover
 
     private Task Act(Action action) => this.OnAction.InvokeAsync(action);
 
-    private Task Choose(ItemMenuEntry entry) => entry.Match(this.OnFocusSelected.InvokeAsync, _ => this.Close(), () => this.Act(this.Screen.OpenExport), this.ChooseFile);
+    private Task Choose(ItemMenuEntry entry) => entry.Match(this.OnFocusSelected.InvokeAsync, _ => this.Close(), () => this.Act(this.Screen.OpenExport), this.OpenPickerDuringTheTap);
 
-    private async Task ChooseFile()
+    private async Task OpenPickerDuringTheTap()
     {
         var chosen = this.FileImport.ChooseAsync();
         await this.Close();

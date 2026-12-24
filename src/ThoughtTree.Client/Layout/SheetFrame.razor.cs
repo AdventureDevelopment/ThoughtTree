@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.Outline;
 
-namespace ThoughtTree.Client.Export;
+namespace ThoughtTree.Client.Layout;
 
 public sealed partial class SheetFrame
 {
@@ -31,7 +31,7 @@ public sealed partial class SheetFrame
     private KeyboardFocus Keyboard { get; set; } = default!;
 
     [Inject]
-    private IStringLocalizer<ExportTexts> Texts { get; set; } = default!;
+    private IStringLocalizer<SheetTexts> Texts { get; set; } = default!;
 
     protected override Task OnAfterRenderAsync(bool firstRender) => this.Keyboard.KeepOnAsync(this.sheet);
 

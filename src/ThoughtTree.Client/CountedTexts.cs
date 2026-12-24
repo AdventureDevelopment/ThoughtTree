@@ -1,6 +1,6 @@
 using ThoughtTree.Client.App.Outline;
 
-namespace ThoughtTree.Client.Import;
+namespace ThoughtTree.Client;
 
 public static class CountedTexts
 {

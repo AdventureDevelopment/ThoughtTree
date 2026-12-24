@@ -1,5 +1,6 @@
 using Microsoft.Playwright;
 using ThoughtTree.Client.Export;
+using ThoughtTree.Client.Layout;
 using ThoughtTree.Client.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
@@ -32,7 +33,7 @@ public sealed class PhoneExport
 
     public async Task TapExportAsync() => await this.core.TapThenWaitForNextFrameAsync(this.Button(ExportTexts.ExportUnencrypted));
 
-    public async Task TapCloseAsync() => await this.core.TapThenWaitForNextFrameAsync(this.Button(ExportTexts.Close));
+    public async Task TapCloseAsync() => await this.core.TapThenWaitForNextFrameAsync(this.Sheet().GetByRole(AriaRole.Button, new() { Name = Texts.OfSheet(this.core.Language, SheetTexts.Close), Exact = true }));
 
     public async Task ExportAsync() => await this.SaveWhileAsync(this.TapExportAsync);
 
