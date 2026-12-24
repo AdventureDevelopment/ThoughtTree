@@ -14,27 +14,27 @@ public abstract record ItemMenuEntry
 
     public static ItemMenuEntry Import { get; } = new ImportEntry();
 
-    public abstract TResult Match<TResult>(Func<TResult> focus, Func<LinkTarget, TResult> openLink, Func<TResult> exportBranch, Func<TResult> importFile);
+    public abstract TResult Accept<TResult>(IItemMenuEntryVisitor<TResult> visitor);
 
     internal static ItemMenuEntry OpenLink(LinkTarget target) => new OpenLinkEntry(target);
 
     private sealed record FocusEntry : ItemMenuEntry
     {
-        public override TResult Match<TResult>(Func<TResult> focus, Func<LinkTarget, TResult> openLink, Func<TResult> exportBranch, Func<TResult> importFile) => focus();
+        public override TResult Accept<TResult>(IItemMenuEntryVisitor<TResult> visitor) => visitor.VisitFocus();
     }
 
     private sealed record OpenLinkEntry(LinkTarget Target) : ItemMenuEntry
     {
-        public override TResult Match<TResult>(Func<TResult> focus, Func<LinkTarget, TResult> openLink, Func<TResult> exportBranch, Func<TResult> importFile) => openLink(this.Target);
+        public override TResult Accept<TResult>(IItemMenuEntryVisitor<TResult> visitor) => visitor.VisitOpenLink(this.Target);
     }
 
     private sealed record ExportEntry : ItemMenuEntry
     {
-        public override TResult Match<TResult>(Func<TResult> focus, Func<LinkTarget, TResult> openLink, Func<TResult> exportBranch, Func<TResult> importFile) => exportBranch();
+        public override TResult Accept<TResult>(IItemMenuEntryVisitor<TResult> visitor) => visitor.VisitExport();
     }
 
     private sealed record ImportEntry : ItemMenuEntry
     {
-        public override TResult Match<TResult>(Func<TResult> focus, Func<LinkTarget, TResult> openLink, Func<TResult> exportBranch, Func<TResult> importFile) => importFile();
+        public override TResult Accept<TResult>(IItemMenuEntryVisitor<TResult> visitor) => visitor.VisitImport();
     }
 }

@@ -23,15 +23,15 @@ internal sealed class FileReading
             return null;
         }
 
-        if (!document.NeedsDecoding())
+        if (document.Accept(new DecodingNeed()) is not { } bytes)
         {
             return new ReadFile(document, FileEncoding.Unicode, new ByteCount(content.Length));
         }
 
-        if (document.NamedEncoding is { } name && await this.decoding.DecodeAsync(new EncodingName(name), content, DecodingFit.Exact) is { } text)
+        if (bytes.Named is { } name && await this.decoding.DecodeAsync(name, content, DecodingFit.Exact) is { } text)
         {
             var read = await this.InSlicesAsync(ReadableDocument.Reading(text.Text), request);
-            return read is null ? null : new ReadFile(read, FileEncoding.NamedBy(new EncodingName(name)), new ByteCount(content.Length));
+            return read is null ? null : new ReadFile(read, FileEncoding.NamedBy(name), new ByteCount(content.Length));
         }
 
         return await this.ReadAsAsync(TextEncodings.UsualFor(language), await this.ChoicesForAsync(content), content, request, ChoiceList.Folded);

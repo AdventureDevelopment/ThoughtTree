@@ -18,7 +18,7 @@ public abstract record ImportSheet
 
     internal virtual HeadingChoice Headings => HeadingChoice.TurnIntoItems;
 
-    internal IReadOnlyList<EncodingChoice> EncodingChoices => this.Offer?.Encoding.Match<IReadOnlyList<EncodingChoice>>(() => [], _ => [], guess => guess.Choices) ?? [];
+    internal IReadOnlyList<EncodingChoice> EncodingChoices => this.Offer?.Encoding.Guess?.Choices ?? [];
 
     public abstract TResult Match<TResult>(Func<ImportOffer, TResult> ready, Func<ImportOffer, HeadingQuestion, TResult> asksAboutHeadings, Func<Refusal, TResult> refused);
 

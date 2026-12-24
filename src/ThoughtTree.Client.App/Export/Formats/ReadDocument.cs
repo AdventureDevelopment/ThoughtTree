@@ -8,10 +8,6 @@ internal abstract record ReadDocument
     {
     }
 
-    public virtual string? NamedEncoding => null;
-
-    public virtual bool NeedsDecoding() => false;
-
     public abstract TResult Accept<TResult>(IDocumentVisitor<TResult> visitor);
 
     public sealed record Outline(IReadOnlyList<ReadableItem> Items, string Lead, IReadOnlyList<LeftOutDetail> LeftOut) : ReadDocument
@@ -37,10 +33,6 @@ internal abstract record ReadDocument
 
     public sealed record OtherEncoding(string? Name) : ReadDocument
     {
-        public override string? NamedEncoding => this.Name;
-
-        public override bool NeedsDecoding() => true;
-
         public override TResult Accept<TResult>(IDocumentVisitor<TResult> visitor) => visitor.Visit(this);
 
         public override string ToString() => $"{nameof(OtherEncoding)}, {(this.Name is null ? "not named" : "named")}";

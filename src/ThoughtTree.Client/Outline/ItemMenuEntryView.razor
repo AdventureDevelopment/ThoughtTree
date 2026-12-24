@@ -2,14 +2,14 @@
 {
     <a class="menu-entry" role="menuitem" tabindex="-1" data-testid="@TestIds.OpenLink" href="@this.Anchor?.Href" target="@this.Anchor?.Target" rel="@this.Anchor?.Rel"
        @ref="this.entryElement" @onclick="this.OnChoose" @onclick:stopPropagation>
-        <BarIcon Shape="this.Icon" />
-        <span>@this.Texts[this.Text]</span>
+        <BarIcon Shape="this.Look.Icon" />
+        <span>@this.Texts[this.Look.TextKey]</span>
     </a>
 }
 else
 {
     <button type="button" class="menu-entry" role="menuitem" tabindex="-1" @ref="this.entryElement" @onclick="this.OnChoose" @onclick:stopPropagation>
-        <BarIcon Shape="this.Icon" />
-        <span>@this.Texts[this.Text]</span>
+        <BarIcon Shape="this.Look.Icon" />
+        <span>@this.Texts[this.Look.TextKey]</span>
     </button>
 }

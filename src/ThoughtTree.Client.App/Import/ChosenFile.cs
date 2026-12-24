@@ -14,30 +14,30 @@ public abstract record ChosenFile
 
     public static ChosenFile NotHandedOver(ChosenFileName name) => new Withheld(name);
 
-    public abstract TResult Match<TResult>(Func<ChosenFileName, ReadOnlyMemory<byte>, TResult> handed, Func<TResult> closed, Func<ChosenFileName, ByteCount, TResult> tooLarge, Func<ChosenFileName, TResult> notHandedOver);
+    public abstract TResult Accept<TResult>(IChosenFileVisitor<TResult> visitor);
 
     private sealed record Handed(ChosenFileName Name, ReadOnlyMemory<byte> Content) : ChosenFile
     {
-        public override TResult Match<TResult>(Func<ChosenFileName, ReadOnlyMemory<byte>, TResult> handed, Func<TResult> closed, Func<ChosenFileName, ByteCount, TResult> tooLarge, Func<ChosenFileName, TResult> notHandedOver) => handed(this.Name, this.Content);
+        public override TResult Accept<TResult>(IChosenFileVisitor<TResult> visitor) => visitor.VisitHanded(this.Name, this.Content);
 
         public override string ToString() => $"File of {this.Content.Length} bytes";
     }
 
     private sealed record NothingChosen : ChosenFile
     {
-        public override TResult Match<TResult>(Func<ChosenFileName, ReadOnlyMemory<byte>, TResult> handed, Func<TResult> closed, Func<ChosenFileName, ByteCount, TResult> tooLarge, Func<ChosenFileName, TResult> notHandedOver) => closed();
+        public override TResult Accept<TResult>(IChosenFileVisitor<TResult> visitor) => visitor.VisitClosed();
     }
 
     private sealed record Oversized(ChosenFileName Name, ByteCount Size) : ChosenFile
     {
-        public override TResult Match<TResult>(Func<ChosenFileName, ReadOnlyMemory<byte>, TResult> handed, Func<TResult> closed, Func<ChosenFileName, ByteCount, TResult> tooLarge, Func<ChosenFileName, TResult> notHandedOver) => tooLarge(this.Name, this.Size);
+        public override TResult Accept<TResult>(IChosenFileVisitor<TResult> visitor) => visitor.VisitTooLarge(this.Name, this.Size);
 
         public override string ToString() => $"File too large, {this.Size.Value} bytes";
     }
 
     private sealed record Withheld(ChosenFileName Name) : ChosenFile
     {
-        public override TResult Match<TResult>(Func<ChosenFileName, ReadOnlyMemory<byte>, TResult> handed, Func<TResult> closed, Func<ChosenFileName, ByteCount, TResult> tooLarge, Func<ChosenFileName, TResult> notHandedOver) => notHandedOver(this.Name);
+        public override TResult Accept<TResult>(IChosenFileVisitor<TResult> visitor) => visitor.VisitNotHandedOver(this.Name);
 
         public override string ToString() => "File not handed over";
     }

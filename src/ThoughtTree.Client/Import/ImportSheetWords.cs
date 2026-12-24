@@ -105,7 +105,7 @@ public sealed class ImportSheetWords
             yield return this.ListedNotice(plan.Listed);
         }
 
-        if (offer.Encoding.Match<EncodingGuess?>(() => null, _ => null, guess => guess) is { } guess)
+        if (offer.Encoding.Guess is { } guess)
         {
             yield return new(this.texts[ImportTexts.GuessedTitle], this.texts[ImportTexts.GuessedText, this.texts[ImportTexts.NameKeyOf(guess.Chosen)].Value], [guess.Words.Text]);
         }

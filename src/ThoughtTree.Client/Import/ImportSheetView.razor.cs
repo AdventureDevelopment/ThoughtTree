@@ -37,7 +37,7 @@ public sealed partial class ImportSheetView
 
     private HeadingQuestion? Question => this.Sheet.Match<HeadingQuestion?>(_ => null, (_, question) => question, _ => null);
 
-    private EncodingGuess? Guess => this.Sheet.Offer?.Encoding.Match<EncodingGuess?>(() => null, _ => null, guess => guess);
+    private EncodingGuess? Guess => this.Sheet.Offer?.Encoding.Guess;
 
     private bool AsksAboutHeadings => this.Question is not null;
 

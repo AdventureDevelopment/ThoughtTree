@@ -41,11 +41,7 @@ public sealed class FileImport
             return;
         }
 
-        await chosen.Match(
-            (name, content) => this.ReadAsync(request, name, content),
-            () => this.EndAsync(request),
-            (name, size) => this.RefuseAsync(request, name, ImportBounds.TooLarge(size)),
-            name => this.RefuseAsync(request, name, Refusal.For(RefusalReason.NotHandedOver)));
+        await chosen.Accept(new AnswerOfThePicker(this, request));
     }
 
     public async Task ReadAgainAsync(TextEncoding encoding)
@@ -135,5 +131,25 @@ public sealed class FileImport
     {
         this.steps.End(request);
         return Task.CompletedTask;
+    }
+
+    private sealed class AnswerOfThePicker : IChosenFileVisitor<Task>
+    {
+        private readonly FileImport import;
+        private readonly ImportRun request;
+
+        public AnswerOfThePicker(FileImport import, ImportRun request)
+        {
+            this.import = import;
+            this.request = request;
+        }
+
+        public Task VisitHanded(ChosenFileName name, ReadOnlyMemory<byte> content) => this.import.ReadAsync(this.request, name, content);
+
+        public Task VisitClosed() => this.import.EndAsync(this.request);
+
+        public Task VisitTooLarge(ChosenFileName name, ByteCount size) => this.import.RefuseAsync(this.request, name, ImportBounds.TooLarge(size));
+
+        public Task VisitNotHandedOver(ChosenFileName name) => this.import.RefuseAsync(this.request, name, Refusal.For(RefusalReason.NotHandedOver));
     }
 }

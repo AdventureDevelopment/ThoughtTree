@@ -9,7 +9,7 @@ using ThoughtTree.Client.Import;
 
 namespace ThoughtTree.Client.Outline;
 
-public sealed partial class MessageArea
+public sealed partial class MessageArea : IScreenMessageVisitor<string>
 {
     [Parameter]
     [EditorRequired]
@@ -26,17 +26,19 @@ public sealed partial class MessageArea
 
     private bool ShowsMessage => this.Message is not null;
 
-    private string MessageText => this.Message?.TextOf(this.CapturedText, this.MovedText, this.ExportedText, () => this.ExportWords[ExportTexts.NotSaved], this.ImportedText) ?? "";
+    private string MessageText => this.Message?.Accept(this) ?? "";
 
-    private string CapturedText(CaptureMessage message) =>
+    public string Visit(CaptureMessage message) =>
         this.Texts[OutlineTexts.CapturedKeyOf(message.Captured), message.Captured.Value, message.Inbox.Text];
 
-    private string MovedText(MoveMessage message) => this.Texts[OutlineTexts.MovedTo, message.Target.Text];
+    public string Visit(MoveMessage message) => this.Texts[OutlineTexts.MovedTo, message.Target.Text];
 
-    private string ExportedText(ExportMessage message) =>
+    public string Visit(ExportMessage message) =>
         this.ExportWords[ExportTexts.ExportedKeyOf(message.Exported), message.Exported.Value, message.File.Text];
 
-    private string ImportedText(ImportMessage message)
+    public string Visit(NotSavedMessage message) => this.ExportWords[ExportTexts.NotSaved];
+
+    public string Visit(ImportMessage message)
     {
         var words = this.ImportWords[message.Imported.OneOrMany(ImportTexts.ImportedOne, ImportTexts.ImportedMany), message.Imported.Value, message.Into.Text];
         return message.Report switch
