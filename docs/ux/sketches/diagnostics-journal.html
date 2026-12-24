@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A log to copy</title>
+<title>What happened: a journal to copy</title>
 <style>
 :root{--bg:#efece6;--fg:#2a2520;--muted:#6d645a;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#171512;--fg:#ece5da;--muted:#a89e90;color-scheme:dark}}
@@ -30,10 +30,10 @@ li{margin-block-end:4px}
 </style>
 </head>
 <body>
-<!-- Sketch for "Diagnostics view and performance report" (docs/plan/next-work.md; ADR-051, ADR-064; D-122, D-128, D-160, D-188). Not accepted yet. Redrawn as a log after the owner's change of direction, 2026-12-24. Built from the running app's own markup (captured from a build of main at 67f2878, with real imports of the files of eng/phone-measurement/import_files.py), tokens.css and app.css; only parts with a dashed outline and the label "proposed" are new. Where this sketch and docs/ux-concept.md differ, the concept wins. -->
-<h1>A log to copy: what the user did and what ThoughtTree did</h1>
-<p class="lead"><b>Proposal, not accepted yet.</b> ThoughtTree keeps a log: one line per event, in order, with the seconds since the app was loaded. The user checks it, changes it if they like, copies it and pastes it into a chat with an agent, which does the calculating. The app calculates and sends nothing. <b>Only parts with a dashed outline and the label “proposed” are new</b>; the rest is the app as built.</p>
-<p class="lead">The lines are made-up examples, not results from a phone. Which events are logged is still being decided; the names here only show the form. Not in this step: the feedback form and sending anything.</p>
+<!-- Sketch for "Diagnostics view and performance report" (docs/plan/next-work.md; ADR-051, ADR-064; D-122, D-128, D-160, D-188). Not accepted yet. Redrawn as a journal after the owner's change of direction, 2026-12-24. Built from the running app's own markup (captured from a build of main at 67f2878, with real imports of the files of eng/phone-measurement/import_files.py), tokens.css and app.css; only parts with a dashed outline and the label "proposed" are new. Where this sketch and docs/ux-concept.md differ, the concept wins. -->
+<h1>What happened: a journal to copy</h1>
+<p class="lead"><b>Proposal, not accepted yet.</b> ThoughtTree can keep a journal: one line per event, in order, with the seconds since the app was loaded. The user checks it, changes it if they like, copies it and pastes it into a chat with an agent, which does the calculating. The app calculates and sends nothing. <b>Only parts with a dashed outline and the label “proposed” are new</b>; the rest is the app as built.</p>
+<p class="lead">The lines are made-up examples, not results from a phone. The six groups of events are decided by the owner (2026-12-24), as are the switch for users, that recording is always on in previews and on the test site of main, that the journal is kept on the device until cleared, the entry in ⋯ More, and the name “What happened” / “Was passiert ist”. “Diagnostics journal” is the proposed term for code and documents; the user does not read it. Not in this step: the feedback form and sending anything.</p>
 <p class="controls"><label><input type="radio" name="language" value="en" checked> English</label> <label><input type="radio" name="language" value="de"> Deutsch</label> <label><input type="checkbox" id="unmarked"> Hide the “proposed” marks</label></p>
 <div id="sections"></div>
 <h2>The form of a line</h2>
@@ -44,21 +44,42 @@ li{margin-block-end:4px}
 <li><b>Name</b>, from a fixed list in the code. Its first part says who acted: <code>user.</code> what the user did, <code>app.</code> what the app or the device did, <code>import.</code> a feature at work; <code>item.</code> and <code>tree.</code> what changed in the tree, by the kind of the stored event. Always English, and “item” as in the code (ADR-063), in every language of the app.</li>
 <li><b>Values</b> are numbers, with their unit attached (<code>0.7s</code>, <code>2.4MB</code>), or words from a fixed list. No spaces, no quotation marks, a point before decimals, nothing between thousands. A text from the user, the file or the browser can never be a value.</li>
 <li><b>Something that takes time</b> has two lines with the same name, ending in <code>.start</code> and <code>.end</code>; the end says how it went. A start without an end was cut off.</li>
-<li><b>Many of one kind in a row</b> are one line with <code>count</code>; <code>until</code> gives the second of the last one where it differs.</li>
+<li><b>What the user did</b> names how (<code>by=tap</code>, <code>key</code>, <code>drag</code>, <code>touch</code>, <code>device</code>), the part it was on (<code>on=arrow</code>), and for a row its place counted from the top of the outline (<code>row=14</code>). The place is a number at that moment, not an id. <code>waited</code> stands there when the app reacted late, so the moment of the tap can be found.</li>
+<li><b>Writing and scrolling</b> are one line each, written when they end: <code>lasted</code>, and the <code>slowest</code> answer to a key or the longest <code>stutter</code>. Never what was typed, how many characters, or which keys.</li>
+<li><b>How long until something is on screen</b> is the space from the action to the next <code>app.drawn</code>, which also gives the number of rows.</li>
+<li><b>Many tree events of one kind in a row</b> are one line with <code>count</code>; actions of the user are never joined, so repeated taps stay visible. <code>until</code> gives the second of the last one where it differs.</li>
 <li><b>A standstill</b> can only be noticed afterwards: its line stands where it ended, and <code>lasted</code> says how long it was. Together with the size of a file and the memory it is a value the app reads, not one it calculates from other lines.</li>
 <li><b>From OpenTelemetry's model:</b> named events, attributes with units, the start and end of a span with its outcome, and one description of device and app per loading. Left out: its library, ids and timestamps; what belongs together follows from the order and the names.</li>
 </ul>
-<h2>The whole text of frames l3 and l8</h2>
+<h2>Signs of frustration, found afterwards</h2>
+<p>The app does not look for them; whoever reads the journal finds them in its lines.</p>
+<pre class="scroller">Rapid taps on one part: the same “on” and “row” within a short time
+12.310 user.expand by=tap on=arrow row=14
+12.316 app.expanded rows=12
+12.622 user.collapse by=tap on=arrow row=14 waited=0.2s
+12.625 app.collapsed rows=12
+12.904 user.expand by=tap on=arrow row=14 waited=0.1s
+
+An action shortly before an error
+58.120 user.menu-choose by=tap on=entry-export
+58.342 app.error type=JSException</pre>
+<h2>How the app knows where it runs</h2>
+<ul>
+<li><b>Preview:</b> the workflow that builds previews gives the build a mark that no other build has. .NET has a setting for this, the environment name of the build.</li>
+<li><b>Test site of main:</b> a mark in the build does not work, because production gets the very same build later. The test site needs a mark of its own, set when the site is put online, or the app compares its own address with the known one. Which of the two is for the design note.</li>
+<li><b>Everywhere else,</b> also when the mark is missing or cannot be read: off, with the switch.</li>
+</ul>
+<h2>The whole text of frames l17, l4 and l8</h2>
 <pre class="scroller" id="whole"></pre>
 <h2>What a reload or a crash does</h2>
 <ul>
 <li><b>The thoughts:</b> nothing keeps them on the device yet, so after any reload the app starts with the tutorial again. This sketch does not change that.</li>
-<li><b>The log:</b> the frames show it kept on the device until it is cleared. An empty line and <code>app.loaded</code> begin a new loading, and the seconds start again at 0.</li>
-<li><b>Where a crash happened:</b> a browser normally reports when the user closes or reloads a page, which gives the line <code>app.closed</code>. Without it the log simply stops, and the next loading says <code>previous=not-closed</code>. That is a fact, not a cause: a reload while the app stands still can look the same. Whether phones behave this way is to be checked on the preview.</li>
-<li><b>When the log is full:</b> the oldest lines go first. The lines about device and app stay, and <code>log.dropped</code> says how many lines are gone. How many lines fit is for the design note.</li>
+<li><b>The journal:</b> it is kept on the device until it is cleared, also when the switch is turned off. An empty line and <code>app.loaded</code> begin a new loading, and the seconds start again at 0.</li>
+<li><b>Where a crash happened:</b> a browser normally reports when the user closes or reloads a page, which gives the line <code>app.closed</code>. Without it the journal simply stops, and the next loading says <code>previous=not-closed</code>. That is a fact, not a cause: a reload while the app stands still can look the same. Whether phones behave this way is to be checked on the preview.</li>
+<li><b>When the journal is full:</b> the oldest lines go first. The lines about device and app stay, and <code>journal.dropped</code> says how many lines are gone. How many lines fit is for the design note. Writing or scrolling that a crash cuts off leaves no line, because its line is written at the end.</li>
 </ul>
 <h2>All new texts</h2>
-<p>The log itself is not translated.</p>
+<p>The journal itself is not translated.</p>
 <div class="scroller"><table><thead><tr><th>Where</th><th>English</th><th>Deutsch</th></tr></thead><tbody id="texts"></tbody></table></div>
 <template id="screen-en-start"><div class="screen" data-testid="screen" data-keyboard="none"><header class="top-bar"><h1 class="tree-name" data-testid="tree-name" dir="auto">Tutorial</h1></header>
             <ul class="outline" role="tree" data-testid="outline" aria-label="Outline"><li class="line" role="treeitem" data-testid="item" aria-level="1" aria-selected="false" aria-expanded="true" aria-labelledby="title-1" tabindex="0"><div class="node" data-testid="node"><button type="button" class="mark-arrow" data-testid="mark-arrow" tabindex="-1" aria-label="Collapse"><svg class="mark expanded-mark" data-testid="mark" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-7 11z"></path></svg></button>
@@ -1810,9 +1831,9 @@ button {
 }
 </template>
 <template id="proposed-css">
-.log-text{box-sizing:border-box;display:block;inline-size:100%;block-size:40dvh;margin-block-end:var(--space);padding:var(--space);border:var(--divider-width) solid var(--divider-strong);border-radius:var(--radius);background:var(--surface-content);color:var(--text);font-family:var(--font-code);font-size:var(--text-size-code);line-height:var(--line-height-note);resize:none}
+.log-text{box-sizing:border-box;display:block;inline-size:100%;block-size:37dvh;margin-block-end:var(--space);padding:var(--space);border:var(--divider-width) solid var(--divider-strong);border-radius:var(--radius);background:var(--surface-content);color:var(--text);font-family:var(--font-code);font-size:var(--text-size-code);line-height:var(--line-height-note);resize:none}
 .log-text::selection{background:var(--accent);color:var(--on-accent)}
-.sheet-option:has(+.sheet-line){margin-block-end:var(--space)}
+.sheet-option:has(+.sheet-line,+.log-text){margin-block-end:var(--space)}
 .lines{fill:none;stroke:currentColor;stroke-width:var(--icon-stroke-width);stroke-linecap:round;stroke-linejoin:round}
 </template>
 <template id="mark-css">
@@ -1828,46 +1849,50 @@ const part=id=>document.getElementById(id);
 const text=id=>part(id).content.textContent;
 const words={
  en:{
-  entry:["More menu, title of the sheet","Log"],
+  entry:["More menu, title of the sheet","What happened"],
   close:["","Close"],
   lead:["Notice, bold","Nothing is sent."],
   notice:["Notice","This is what you did and what ThoughtTree did, with the seconds since it was loaded, and which kind of device, browser and app it is. None of your thoughts, nothing you typed, and no date or time of day. You can change the text or delete lines before copying."],
   copy:["Button","Copy"],
-  clear:["Button","Clear log"],
-  cleared:["Line after clearing","Log cleared."],
+  clear:["Button","Clear the record"],
+  cleared:["Line after clearing","Record cleared."],
   undo:["Button in that line","Undo"],
   copied:["Message","Copied. Nothing was sent."],
   copyFailed:["Notice, the browser refuses the clipboard","Couldn’t copy to the clipboard. The text is selected, so you can copy it yourself."],
-  notKept:["Notice, the browser keeps nothing","This browser does not keep the log. It is gone when ThoughtTree is closed or reloaded."],
-  keep:["Switch (only if l12 is chosen)","Keep a log on this device"],
-  off:["Line while it is off (only if l12 is chosen)","No log is kept. Switch it on, then do what you want to look into."],
+  notKept:["Notice, the browser keeps nothing","This browser does not keep the record. It is gone when ThoughtTree is closed or reloaded."],
+  preview:["Line above the text, in a preview and on the test site","This is a test version of ThoughtTree, so what happens is always recorded."],
+  keep:["Switch, everywhere else","Record what happens in ThoughtTree"],
+  off:["Line while it is off and nothing is kept","Nothing is being recorded. Switch it on, then do what you want to look into."],
+  stopped:["Line while it is off and older lines are kept","Nothing new is added. What is here stays until you clear it."],
  },
  de:{
-  entry:"Protokoll",close:"Schließen",lead:"Nichts wird gesendet.",
+  entry:"Was passiert ist",close:"Schließen",lead:"Nichts wird gesendet.",
   notice:"Hier steht, was du getan hast und was ThoughtTree getan hat, mit den Sekunden seit dem Laden, und welche Art von Gerät, Browser und App es ist. Keiner deiner Gedanken, nichts, was du getippt hast, und weder Datum noch Uhrzeit. Du kannst den Text vor dem Kopieren ändern oder Zeilen löschen.",
-  copy:"Kopieren",clear:"Protokoll löschen",cleared:"Protokoll gelöscht.",undo:"Rückgängig",
+  copy:"Kopieren",clear:"Aufzeichnung löschen",cleared:"Aufzeichnung gelöscht.",undo:"Rückgängig",
   copied:"Kopiert. Nichts wurde gesendet.",
   copyFailed:"Kopieren in die Zwischenablage ging nicht. Der Text ist markiert, du kannst ihn selbst kopieren.",
-  notKept:"Dieser Browser bewahrt das Protokoll nicht auf. Es ist weg, wenn ThoughtTree geschlossen oder neu geladen wird.",
-  keep:"Auf diesem Gerät ein Protokoll führen",
-  off:"Es wird kein Protokoll geführt. Schalte es ein und tu dann, was du untersuchen willst.",
+  notKept:"Dieser Browser bewahrt die Aufzeichnung nicht auf. Sie ist weg, wenn ThoughtTree geschlossen oder neu geladen wird.",
+  preview:"Das ist eine Testversion von ThoughtTree, darum wird immer aufgezeichnet, was passiert.",
+  keep:"Aufzeichnen, was in ThoughtTree passiert",
+  off:"Es wird nichts aufgezeichnet. Schalte es ein und tu dann, was du untersuchen willst.",
+  stopped:"Es kommt nichts Neues dazu. Was hier steht, bleibt, bis du es löschst.",
  }};
 let language="en";
 const say=key=>language==="en"?words.en[key][1]:words.de[key];
 
-const form="thoughttree-log 1";
-const about=`app.device platform=android screen=phone browser=chrome
-0.000 app.build environment=preview build=7f3k2m9 runs=interpreted`;
-const loaded=previous=>`0.000 app.loaded previous=${previous}
-0.000 ${about}
+const form="thoughttree-journal 1";
+const about=(where="preview",at="0.000")=>`app.device platform=android screen=phone browser=chrome
+${at} app.build environment=${where} build=7f3k2m9 runs=${where==="preview"?"interpreted":"aot"}`;
+const loaded=(previous,where)=>`0.000 app.loaded previous=${previous}
+0.000 ${about(where)}
 0.000 tree.shape items=108 levels=6 widest=8`;
-const openedLog=(at,second)=>`${at} user.menu-open menu=more by=tap
-${second} user.menu-choose entry=log by=tap`;
-const importing=`4.902 user.collapse by=tap
+const openedLog=(at,second)=>`${at} user.menu-open by=tap on=more
+${second} user.menu-choose by=tap on=entry-journal`;
+const importing=`4.902 user.collapse by=tap on=arrow row=1
 4.908 app.collapsed rows=106
 4.951 app.drawn rows=2
-6.204 user.menu-open menu=item by=tap
-7.911 user.menu-choose entry=import by=tap
+6.204 user.menu-open by=tap on=item-menu row=1
+7.911 user.menu-choose by=tap on=entry-import
 7.914 import.choose.start
 15.320 import.choose.end outcome=chosen
 15.322 import.fetch.start format=opml size=2.4MB
@@ -1884,24 +1909,24 @@ const importing=`4.902 user.collapse by=tap
 27.965 import.add.end outcome=done memory=199MB
 28.668 app.stood-still lasted=0.7s
 28.671 app.drawn rows=2`;
-const exploring=`31.240 user.expand by=tap
+const exploring=`31.240 user.expand by=tap on=arrow row=1
 31.246 app.expanded rows=107
 31.502 app.drawn rows=109
-33.018 user.expand by=tap
+33.018 user.expand by=tap on=arrow row=2
 33.027 app.expanded rows=2000
 43.190 app.stood-still lasted=10.1s
 43.204 app.drawn rows=2109
 45.010 app.background
 52.733 app.foreground
-58.120 user.collapse by=keyboard
+58.120 user.collapse by=key on=row row=2
 58.126 app.collapsed rows=2000
 59.004 app.drawn rows=109
-60.214 user.collapse by=tap
+60.214 user.collapse by=tap on=arrow row=1
 60.219 app.collapsed rows=107
 60.260 app.drawn rows=2
 61.377 app.error type=JSException`;
-const cutImport=(...reached)=>`4.118 user.menu-open menu=item by=tap
-5.630 user.menu-choose entry=import by=tap
+const cutImport=(...reached)=>`4.118 user.menu-open by=tap on=item-menu row=1
+5.630 user.menu-choose by=tap on=entry-import
 5.634 import.choose.start
 11.207 import.choose.end outcome=chosen
 11.209 import.fetch.start format=opml size=19.1MB
@@ -1912,14 +1937,51 @@ const cutImport=(...reached)=>`4.118 user.menu-open menu=item by=tap
 18.340 import.sheet.end outcome=import
 18.344 import.add.start items=49000 into=expanded memory=55MB
 ${reached.join("\n")}`;
+const day=`3.120 user.scroll by=touch on=outline lasted=2.4s stutter=0.1s
+7.402 user.select by=tap on=row row=31
+7.451 app.drawn rows=108
+8.015 user.edit-open by=tap on=title row=31
+8.260 app.keyboard-shown
+8.262 app.drawn rows=108
+14.730 user.edit by=touch on=title lasted=6.4s slowest=0.1s
+14.733 item.title-changed
+14.790 app.keyboard-hidden
+19.204 app.rotated to=landscape
+22.518 user.menu-open by=tap on=item-menu row=31
+23.940 user.menu-choose by=tap on=entry-import
+23.944 import.choose.start
+30.115 import.choose.end outcome=chosen
+30.117 import.fetch.start format=opml size=2.4MB
+30.214 import.fetch.end outcome=done
+30.216 import.read.start
+31.140 import.read.end outcome=done items=20000
+31.182 import.sheet.start
+33.871 import.sheet.end outcome=import
+33.874 import.add.start items=20000 into=empty memory=55MB
+35.902 import.add.progress items=5000
+36.480 user.cancel by=tap on=import-cancel waited=0.2s
+36.484 import.add.end outcome=cancelled memory=96MB
+36.530 app.drawn rows=108
+41.007 user.capture-open by=tap on=capture
+49.318 user.edit by=touch on=capture-line lasted=7.9s slowest=0.1s
+50.226 user.capture-close by=tap on=capture-close
+50.229 item.created
+50.231 app.message kind=captured
+50.284 app.drawn rows=109
+91.118 user.menu-open by=tap on=more
+92.402 user.menu-choose by=tap on=entry-journal`;
 const logs={
  fresh:()=>[form,loaded("none"),openedLog("5.310","6.842")].join("\n"),
  imported:()=>[form,loaded("none"),importing,openedLog("35.206","36.480")].join("\n"),
  explored:()=>[form,loaded("none"),importing,exploring,openedLog("70.115","71.302")].join("\n"),
  crashed:()=>[form,loaded("closed"),cutImport("20.391 import.add.progress items=5000","22.446 import.add.progress items=10000","24.513 import.add.progress items=15000","26.590 import.add.progress items=20000"),"",loaded("not-closed"),openedLog("3.905","5.018")].join("\n"),
  reloaded:()=>[form,loaded("closed"),cutImport("20.391 import.add.progress items=5000","21.077 app.closed"),"",loaded("closed"),openedLog("3.905","5.018")].join("\n"),
- cleared:()=>[form,loaded("none"),"73.450 log.cleared"].join("\n"),
- full:()=>[form,"0.000 app.loaded previous=closed",`0.000 ${about}`,"1912.044 log.dropped lines=340","1915.310 user.expand by=tap","1915.316 app.expanded rows=12","1915.402 app.drawn rows=121","1918.766 user.menu-open menu=item by=tap","1920.031 user.menu-choose entry=focus by=tap","1920.118 app.drawn rows=9","1926.530 item.note-changed","1931.207 user.back by=device","1931.290 app.drawn rows=121","1940.002 item.moved count=3 until=1944.871","1950.664 user.collapse by=tap","1950.669 app.collapsed rows=12"].join("\n"),
+ switchedOn:()=>[form,"42.310 journal.on",`42.310 ${about("production","42.310")}`,"42.310 tree.shape items=108 levels=6 widest=8"].join("\n"),
+ user:()=>[form,loaded("closed","production"),day].join("\n"),
+ stopped:()=>[form,loaded("closed","production"),day,"96.120 journal.off"].join("\n"),
+ day:()=>[form,loaded("closed"),day].join("\n"),
+ cleared:()=>[form,loaded("none"),"73.450 journal.cleared"].join("\n"),
+ full:()=>[form,"0.000 app.loaded previous=closed",`0.000 ${about()}`,"1912.044 journal.dropped lines=340","1915.310 user.expand by=tap on=arrow row=14","1915.316 app.expanded rows=12","1915.402 app.drawn rows=121","1918.766 user.menu-open by=tap on=item-menu row=1","1920.031 user.menu-choose by=tap on=entry-focus","1920.118 app.drawn rows=9","1926.530 item.note-changed","1931.207 user.back by=device on=back","1931.290 app.drawn rows=121","1940.002 user.move by=drag on=row row=9 lasted=1.6s","1940.004 item.moved","1940.061 app.drawn rows=121","1950.664 user.collapse by=tap on=arrow row=14","1950.669 app.collapsed rows=12"].join("\n"),
 };
 
 const icon=path=>`<svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"></path></svg>`;
@@ -1927,35 +1989,46 @@ const sheet=body=>`<div class="sheet-backdrop"></div><div class="file-sheet" rol
 const button=(label,main)=>`<button type="button" class="sheet-button${main?" default-answer":""}">${label}</button>`;
 const notice=line=>`<p class="sheet-notice">${line}</p>`;
 const field=(log,state="end")=>`<textarea class="log-text" aria-label="${say("entry")}" spellcheck="false" data-shows="${state}">${logs[log]()}</textarea>`;
-const view=(log,{state,above=()=>""}={})=>()=>sheet(above()+field(log,state)+button(say("copy"),true)+button(say("clear")));
+const line=key=>`<p class="sheet-line">${say(key)}</p>`;
+const keeping=on=>`<label class="sheet-option"><input type="checkbox"${on?" checked":""}><span>${say("keep")}</span></label>`;
+const user=(log,{on,state,note=""})=>()=>sheet(keeping(on)+(note&&line(note))+(log?field(log,state)+button(say("copy"),true)+button(say("clear")):""));
+const view=(log,{state,above=()=>""}={})=>()=>sheet(line("preview")+above()+field(log,state)+button(say("copy"),true)+button(say("clear")));
 const message=()=>`<p class="message" dir="auto" data-proposed>${say("copied")}</p>`;
 
 const sections=[
  ["Getting there",[
-  ["l1-more","light","start","more","<b>l1 · More menu.</b> There is no settings page yet, so the entry stands last in ⋯ More. D-188 puts the performance report into More › Settings › App once that page exists."],
+  ["l1-more","light","start","more","<b>l1 · More menu.</b> The entry stands last in ⋯ More for everyone, until the settings page of D-188 exists (owner, 2026-12-24)."],
   ["l1-more-dark","dark","start","more","<b>l1, dark.</b>"],
-  ["l2-fresh","light","start",view("fresh",{state:"start"}),"<b>l2 · Right after loading.</b> The log is never empty: it begins with the loading, the kind of device and app, and the size of the tree. A sheet like export and import; ✕, Escape and the device's Back close it."],
+  ["l2-fresh","light","start",view("fresh",{state:"start"}),"<b>l2 · In a preview, right after loading.</b> There is no switch; a line says why recording is always on. The test site of main shows the same sheet, with <code>environment=test</code>. All frames up to l11 show a preview. The journal is never empty here: it begins with the loading, the kind of device and app, and the size of the tree. A sheet like export and import; ✕, Escape and the device's Back close it."],
   ["l2-fresh-dark","dark","start",view("fresh",{state:"start"}),"<b>l2, dark.</b>"]]],
- ["The log",[
-  ["l3-import","light","after1",view("imported"),"<b>l3 · After an import.</b> The sheet opens at the end of the log, where the newest lines are; the text scrolls up to the start. It can be changed right here: a tap puts the caret into it. Changes are only for the copy; closing the sheet drops them, and the log stays as it was."],
+ ["The journal",[
+  ["l3-import","light","after1",view("imported"),"<b>l3 · After an import.</b> The sheet opens at the end of the journal, where the newest lines are; the text scrolls up to the start. It can be changed right here: a tap puts the caret into it. Changes are only for the copy; closing the sheet drops them, and the journal stays as it was."],
   ["l3-import-dark","dark","after1",view("imported"),"<b>l3, dark.</b>"],
   ["l4-explored","light","after1",view("explored"),"<b>l4 · After opening the copy.</b> What the user did, what the app did, a standstill, the app in the background and back, an error by its type only."],
-  ["l5-full","light","start",view("full",{state:"start"}),"<b>l5 · A long log, scrolled to its start.</b> The oldest lines were dropped, and a line says so. Several changes of one kind in a row are one line. A changed note is logged as such, never what was written."]]],
+  ["l5-full","light","start",view("full",{state:"start"}),"<b>l5 · A long journal, scrolled to its start.</b> The oldest lines were dropped, and a line says so. A changed note is logged as such, never what was written."]]],
+ ["All kinds of events",[
+  ["l17-kinds","light","start",view("day"),"<b>l17 · A few minutes of use.</b> Scrolling and writing are one line each, with how long it lasted and the longest stutter or slowest answer; never what was written. Also here: taps with the part they were on, the keyboard and turning the device, a cancelled import, and a message by its kind. The whole text stands below the frames."]]],
  ["Copying",[
-  ["l6-copied","light","after1",message,"<b>l6 · After Copy.</b> The sheet closes, the message goes away like the app's others. The log stays."],
+  ["l6-copied","light","after1",message,"<b>l6 · After Copy.</b> The sheet closes, the message goes away like the app's others. The journal stays."],
   ["l7-refused","light","after1",view("imported",{state:"selected",above:()=>notice(say("copyFailed"))}),"<b>l7 · The browser refuses the clipboard.</b> The sheet stays, with the text selected."]]],
  ["After a reload or a crash",[
-  ["l8-crash","light","start",view("crashed"),"<b>l8 · The app ended during an import.</b> The thoughts are gone and the tutorial is back. The log before the empty line stops in the middle of <code>import.add</code>, with no <code>app.closed</code>, and the new loading says <code>previous=not-closed</code>. Nothing pops up at the start; the user finds it here."],
+  ["l8-crash","light","start",view("crashed"),"<b>l8 · The app ended during an import.</b> The thoughts are gone and the tutorial is back. The journal before the empty line stops in the middle of <code>import.add</code>, with no <code>app.closed</code>, and the new loading says <code>previous=not-closed</code>. Nothing pops up at the start; the user finds it here."],
   ["l8-crash-dark","dark","start",view("crashed"),"<b>l8, dark.</b>"],
   ["l9-reload","light","start",view("reloaded"),"<b>l9 · The user reloaded during an import.</b> The same, but the last line is <code>app.closed</code>."],
-  ["l10-not-kept","light","after1",view("imported",{above:()=>notice(say("notKept"))}),"<b>l10 · The browser keeps nothing</b>, for example in some private windows. The log still runs until the page ends."]]],
+  ["l10-not-kept","light","after1",view("imported",{above:()=>notice(say("notKept"))}),"<b>l10 · The browser keeps nothing</b>, for example in some private windows. The journal still runs until the page ends."]]],
  ["Clearing",[
-  ["l11-cleared","light","after1",view("cleared",{state:"start",above:()=>`<p>${say("cleared")} <button type="button" class="sheet-link">${say("undo")}</button></p>`}),"<b>l11 · Right after “Clear log”.</b> No question first; Undo stands here until the sheet closes, then the lines are gone. What says which device and app it is stays, so the next copy can still be read."]]],
- ["Variant: a switch",[
-  ["l12-switch","light","start",()=>sheet(`<label class="sheet-option"><input type="checkbox"><span>${say("keep")}</span></label><p class="sheet-line">${say("off")}</p>`),"<b>l12 · Only if the owner chooses it.</b> Off at first; nothing is noted until the user switches it on. While it is on, the same row stands above the log of l3. Without this variant the app always keeps the log, and the row does not exist."]]],
+  ["l11-cleared","light","after1",view("cleared",{state:"start",above:()=>`<p>${say("cleared")} <button type="button" class="sheet-link">${say("undo")}</button></p>`}),"<b>l11 · Right after “Clear the record”.</b> No question first; Undo stands here until the sheet closes, then the lines are gone. What says which device and app it is stays, so the next copy can still be read."]]],
+ ["For users: a switch, off at first",[
+  ["l12a-off","light","start",user("",{on:false,note:"off"}),"<b>l12a · Everywhere else, as every user finds it.</b> The switch is off, nothing is noted and nothing is kept."],
+  ["l12a-off-dark","dark","start",user("",{on:false,note:"off"}),"<b>l12a, dark.</b>"],
+  ["l12b-just-on","light","start",user("switchedOn",{on:true,state:"start"}),"<b>l12b · Just switched on.</b> The journal begins here, not at the loading, with device, app and size of the tree. The user closes the sheet and does what they want to look into."],
+  ["l12c-on","light","start",user("user",{on:true}),"<b>l12c · Switched on, later.</b> It stays on over a reload, until the user switches it off."],
+  ["l12c-on-dark","dark","start",user("user",{on:true}),"<b>l12c, dark.</b>"],
+  ["l12d-off-again","light","start",user("stopped",{on:false,note:"stopped"}),"<b>l12d · Switched off again.</b> Nothing new is added; what is there can still be copied, and stays until the user clears it."]]],
  ["Tablet",[
   ["l13-tablet-more","light","start","more","<b>l13 · Tablet, More menu.</b>",true],
-  ["l14-tablet-explored","light","after1",view("explored"),"<b>l14 · Tablet, the log.</b> As wide as the app's sheets are (reading width).",true],
+  ["l14-tablet-explored","light","after1",view("explored"),"<b>l14 · Tablet, the journal.</b> As wide as the app's sheets are (reading width).",true],
+  ["l16-tablet-switch","light","start",user("user",{on:true}),"<b>l16 · Tablet, for users, switched on.</b>",true],
   ["l15-tablet-crash-dark","dark","start",view("crashed"),"<b>l15 · Tablet, dark, after the app ended during an import.</b>",true]]]];
 
 const page=(look,screen,change)=>{
@@ -1992,7 +2065,7 @@ const draw=()=>{
   part("sections").append(title,row);
  }
 };
-part("whole").textContent=`l3\n\n${logs.imported()}\n\n\nl8\n\n${logs.crashed()}`;
+part("whole").textContent=`l17\n\n${logs.day()}\n\n\nl4\n\n${logs.explored()}\n\n\nl8\n\n${logs.crashed()}`;
 part("texts").innerHTML=Object.entries(words.en).filter(([key])=>key!=="close").map(([key,[where,english]])=>`<tr><td>${where}</td><td lang="en">${english}</td><td lang="de">${words.de[key]}</td></tr>`).join("");
 part("unmarked").addEventListener("change",hideMarks);
 for(const choice of document.querySelectorAll("[name=language]"))choice.addEventListener("change",()=>{language=choice.value;draw();});
