@@ -298,7 +298,7 @@ public sealed class LoggingInputScreenSpecs(BrowserFixture browser)
                 log = await PhoneAppLog.OpenInAPreviewAsync(browser);
                 await log.Phone.Focus.FocusOnAsync("Tutorial");
                 await log.Phone.PressAsync("Escape");
-                await log.Phone.Drag.SwipeOverThePageAsync();
+                await log.Phone.Drag.SwipeAndRestTheFingerAsync();
                 await log.Phone.GoBackInTheBrowserAsync();
             })
             .Teardown(async () => await log.Phone.CloseAsync());
@@ -319,7 +319,7 @@ public sealed class LoggingInputScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 log = await PhoneAppLog.OpenInAPreviewAsync(browser, string.Join('\n', Enumerable.Range(1, 40).Select(number => $"Item {number}")));
-                await log.Phone.Drag.SwipeOverThePageAsync();
+                await log.Phone.Drag.SwipeAndRestTheFingerAsync();
                 await log.Phone.LetScrollingEndAsync();
             })
             .Teardown(async () => await log.Phone.CloseAsync());
