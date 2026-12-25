@@ -6,7 +6,7 @@
 
 ## How it works
 
-- **One way in**: features know only the class `FeatureLog`: `Did(line)` for a command, `Tell(line)`, `TellNow(line)` (survives a crash), `TellCounted(line, times)`, `TellWhenDrawn()`, `Memory()`. `LogLine.Of("import.choose")` starts a line; the log adds `user` or `app`.
+- **One way in**: features know only the class `FeatureLog`: `Did(line)` for a command, `Tell(line)`, `TellNow(line)` (survives a crash), `TellCounted(line, times)`, `TellWhenDrawn()`, `Memory()`, `Sheet()`. `LogLine.Of("import.choose")` starts a line; the log adds `user` or `app`.
 - **Ownership**: each feature folder has its `…Lines` class. Tree events, tree shape, messages, `ReadingAppLog` and `LogCopiedMessage` move to `Outline`, the keyboard's lines to `PageKeyboard`. Each `ImportRun` has one `ImportLog`; it ends the open step, also when the run is cancelled and the picker never answers.
 - **`Diagnostics` refers to no feature**: it has its own `LogCount` and `LogSize` and a port `ILoggedScreen`, implemented by `LogOnScreen` in `Outline`; `AppLogControls` hands it to `PictureLog` at the start. A rule allows only its own namespace, the project roots and `Layout`, in types and in source text.
 - **Words**: `LogLineRules`: `LogLine.Of` takes a literal `area.action`, area in `eng/log-areas.txt`; no literal twice, no line used by two commands; a public command of the classes in `eng/logged-commands.txt` reaches `Did` or is listed there as quiet.
@@ -14,22 +14,22 @@
 - **Off**: the script listens only while the log is on or its sheet is open, so the tap on the switch has its cause.
 - **Second tab**: only the switch writes the choice. Each write of lines is stored and answers the choice; "off" makes `AppLog` tell `AppLogControls`, which stops script and timer and refreshes the sheet. Ignored where the log is always on, or for a write older than this tab's last switch. "Clear log" empties the store; a second tab then writes its current block again.
 - **Opening**: part of the facts, with the moment it was taken.
-- **Page**: `AppLogRun`, a component without markup, starts and stops the log; the sheet's view injects `AppLogControls`; the visibility adapter tells `PageLog`. `OutlinePage` injects `FeatureLog` only (14 -> 12 services).
-- **Cost**: a tap is measured before and after (`docs/spikes/2026-12-25-app-log-cost.md`).
+- **Page**: `AppLogRun`, a component without markup, starts and stops the log; the sheet's view injects `AppLogControls`; the visibility adapter tells `PageLog`. `OutlinePage` injects nothing of the log (14 -> 11 services).
+- **Cost** of a tap: `docs/spikes/2026-12-25-app-log-cost.md`, table 6.
 
-## Types that change (lines now -> planned, limit 400)
+## Types that change (lines on `main` -> built, limit 400)
 
 | Type | Lines | Change |
 | --- | --- | --- |
-| `AppLog` | 252 -> 170 | lines, start, switch, clear |
-| `ActionLog` | 103 -> 60 | command, cause, held key |
-| `AppLogControls` | 139 -> 110 | start and stop |
-| `PageLog` | 108 -> 85 | keyboard leaves |
-| `FileImport` | 178 -> 165 | log leaves, two sheet choices arrive |
-| `ImportSteps` | 100 -> 95 | `Log`, `MarkOf` leave |
-| `BranchFiles` | 20 -> 45 | three sheet choices |
-| `OutlineScreen` | 326 -> 315 | words; three `Show` internal (L10) |
-| `OutlinePage` | 211 -> 190 | log leaves |
+| `AppLog` | 252 -> 215 | lines, start, switch, clear |
+| `ActionLog` | 103 -> 41 | command, cause, held key |
+| `AppLogControls` | 139 -> 142 | start, stop, the open sheet |
+| `PageLog` | 108 -> 60 | keyboard leaves |
+| `FileImport` | 178 -> 170 | log leaves, two sheet choices arrive |
+| `ImportSteps` | 100 -> 109 | changes of the sheet arrive |
+| `BranchFiles` | 20 -> 35 | three sheet choices |
+| `OutlineScreen` | 326 -> 325 | words; three `Show` internal (L10) |
+| `OutlinePage` | 211 -> 184 | log leaves |
 
 - Small changes: `ScreenContext`, `ScreenState`, `Browsing`, `Navigator`, `TreeInMemory`, `PreparedBranch`, `OutlineNode`, `ShownNodes`, `ImportRun`, `NoteFormatting`, `PageKeyboard`, `JavaScriptModule`, `ErrorLog`, `IBrowserPage`, `MoreEntryLook`, `ExportSheetView`, `ImportSheetView`, `LogStore`, `LogWord`; `HistoryEntry` gets `CaptureSheet` and `PageSheet`. Glossary: `menu`, `page`, `LogBlock` (100 lines), `AppRun` (a loading).
 - Helpers: `Device`, `PhoneAppLog`, `FakePageReports` (split), `FakeLogStore`, `SpecLog`.
@@ -51,24 +51,23 @@ New classes:
 | `ClearingTheLogSpecs`, `ClearingTheLogScreenSpecs` | Clear log |
 | `CopyingTheLogSpecs`, `CopyingTheLogScreenSpecs` | Copy |
 | `ClosingTheAppLogSpecs` | closing the sheet |
-| `OpeningTheAppLogScreenSpecs` | opening the sheet |
+| `OpeningTheAppLogSpecs`, `OpeningTheAppLogScreenSpecs` | opening the sheet |
 | `KeepingTheLogScreenSpecs` | reloading the page |
 | `LoggingInputScreenSpecs` | display: taps, keys, drops, scrolls, edits |
 | `LoggingTheOpeningScreenSpecs` | display: the opening |
 | `NamingPartsAndBrowsersSpecs`, `NamingCausesSpecs` | display: words for parts, browsers, causes |
-| `LoggingTheTreeSpecs` (Outline), `LoggingAnExportSpecs` (Export) | display: events and shape; export lines |
+| `LoggingTheTreeSpecs`, `LoggingTheKeyboardSpecs` (Outline), `LoggingAnExportSpecs` (Export) | display: events, keyboard, export |
 
 - Two tabs: `SwitchingTheLogSpecs`, `ClearingTheLogSpecs`; three import ways: `LoggingAnImportSpecs`, moved to `Import`; causes: `LoggingInputScreenSpecs`. Guards: Client.App.Specs and Client.Specs of every changed folder; `AppLogPrivacyProperties`.
 - `verify` lines covering the new files: builds of ADR-027, 034, 039; filters of ADR-027, 039, 041, 042, 051, 053, 054, 064, 088, 089; greps of ADR-020, 033, 063, 064, 065, 071.
 
-## Warning signs (measured, before -> after)
+## Warning signs (measured, before -> built)
 
-- 1: `OutlineScreen` 326 -> 315 of 400 (threshold 320). 2: none (`AppLog` 4 -> 3).
-- 3: `OutlineScreen` 77 -> 74, `ScreenState` 64, `Browsing` 28, `TestIds` 67, `Device` (four parts over 25) stay; `LogKeys` 32 -> about 15.
+- 1: `OutlineScreen` 326 -> 325 of 400, still over 320. 2: none (`AppLog` 4 -> 3).
+- 3: `OutlineScreen` 77 -> 75, `ScreenState` 64, `Browsing` 28, `TestIds` 67, `Device` (four parts over 25) stay; `LogKeys` 32 -> 26.
 - 5: `AppLog` (time, lines) -> none. 6: `AppLog`, `IPageReports` -> none. 4, 8: none.
 - 7: `OutlineScreen`, `TreeInMemory`, `OutlinePage`, `Browsing` 4 -> 5; `FileImport`, `ImportSteps`, `ScreenContext`, `PreparedBranch`, `OutlineNode` 3 -> 4.
-- 9: `ImportSteps` 5 of 14 -> 3 of 12. `FeatureLog` only passes on: it is the one way in.
-- 10: fires.
+- 9: `ImportSteps` 5 of 14 -> 5 of 15. `FeatureLog` only passes on: it is the one way in.
 - Alternative considered: areas as an enum in `Diagnostics`, not chosen because the log's folder would name every feature.
 
 ## Decisions for the owner

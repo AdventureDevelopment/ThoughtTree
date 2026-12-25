@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Switched off, as users have it, the log costs nothing against main that can be told from the spread (tables 2 and 4). Switched on, a tap takes a little longer; scrolling, an import, typing and a held arrow key do not (tables 1, 2 and 4). The app starts as fast as before (table 5). The first version cost more; two causes were removed, and a third that cost time even with the log off (table 3). What is left of a tap is mostly the write before the work starts, which is there so that the line survives a crash. **None of this was measured on a phone.**
+Switched off, as users have it, the log costs nothing against main that can be told from the spread (tables 2 and 4). Switched on, a tap takes a little longer; scrolling, an import, typing and a held arrow key do not (tables 1, 2 and 4). The app starts as fast as before (table 5). The first version cost more; two causes were removed, and a third that cost time even with the log off (table 3). What is left of a tap is mostly the write before the work starts, which is there so that the line survives a crash. Since the log asks for the cause of a command when it runs, a tap costs no more than before; the difference lies within the spread (table 6). **None of this was measured on a phone.**
 
 ## How it ran
 
@@ -81,6 +81,21 @@ Tap with the log off against main, median of each page:
 | Dragging ready, log always on, 10 loadings | 3,271 (2,996 to 3,536) | 3,327 (2,987 to 3,999) |
 
 - Reloads with the files in the cache, before and after in turn. "Before" is the app at effc1ef. Starting the whole log earlier made dragging ready later, so only the page's listener starts earlier, and only where the log always runs.
+
+## Table 6: before and after the log asks for the cause, in milliseconds
+
+"Before" is `main` at 609e0d1, "after" the branch `claude/review-app-log` at 9334f93 (card C of `docs/reviews/2026-12-25-app-log.md`). Both published without AOT, SDK 11.0.101, headless Chromium slowed 4 times, viewport 390 × 800, the two side by side.
+
+| What | Before | After |
+| --- | --- | --- |
+| Tap, on minus off, median of 8 pages (lowest to highest) | 9.7 (7.2 to 16.7) | 8.4 (5.5 to 11.2) |
+| Tap with the log off, median of 8 pages | 141 | 142 |
+| Arrow key held for 40 steps, log off, 3 runs | 1,872 / 1,919 / 1,905 | 1,928 / 1,928 / 1,907 |
+| The same, log on | 1,928 / 2,017 / 1,927 | 1,877 / 1,986 / 1,917 |
+
+- Taps in pairs as for table 2, with fewer of them: 54 counted taps each with the log on and off per page, 616 rows, from the press until the next picture. The log was switched in its sheet, not by the address.
+- The held key ran in the tutorial's tree; each value is the median of 5 holds. It is not comparable with table 1, which had 508 rows.
+- A typed key was not measured: the log calls nothing in C# for it, before or after.
 
 ## What it showed about the log itself
 
