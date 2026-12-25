@@ -185,11 +185,8 @@ public sealed class PhoneDrag
     public async Task ShouldScrollTheOutlineAsync() =>
         (await this.core.LookUntilAsync(async () => await this.core.OutlineScrollOffsetAsync() > 0, true)).ShouldBeTrue();
 
-    public async Task OutlineShouldBeAbleToKeepTheFingerAsync()
-    {
-        var listeners = await this.ListenersOfTheOutlineAsync();
-        listeners.ShouldContain(listener => listener.Type == FingerMoveEvent && !listener.Passive);
-    }
+    public async Task OutlineShouldBeAbleToKeepTheFingerAsync() =>
+        (await this.core.LookUntilAsync(this.OutlineCanKeepTheFingerAsync, true)).ShouldBeTrue();
 
     public async Task PageShouldPullToRefreshAsync() =>
         (await this.core.LookUntilAsync(this.PagePullsToRefreshAsync, true)).ShouldBeTrue();
@@ -207,6 +204,9 @@ public sealed class PhoneDrag
 
     private async Task<bool> OutlineTakesTheFingerForScrollingAsync() =>
         await this.core.Page.GetByTestId(TestIds.Outline).EvaluateAsync<bool>(OutlinePageScripts.TakesTheFingerForScrolling);
+
+    private async Task<bool> OutlineCanKeepTheFingerAsync() =>
+        (await this.ListenersOfTheOutlineAsync()).Any(listener => listener.Type == FingerMoveEvent && !listener.Passive);
 
     private async Task<bool> PagePullsToRefreshAsync() =>
         await this.core.Page.EvaluateAsync<bool>(OutlinePageScripts.PullsToRefresh);
