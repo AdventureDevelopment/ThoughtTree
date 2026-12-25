@@ -21,6 +21,8 @@ public sealed class Phone
 
     private const int PageClockStep = 10;
 
+    private const int WheelStep = 200;
+
     private static readonly TimeSpan PastTheKeyboardSettleTime = TimeSpan.FromMilliseconds(400);
 
     private static readonly string[] ClipboardPermissions = ["clipboard-read", "clipboard-write"];
@@ -109,6 +111,10 @@ public sealed class Phone
     public static async Task<Phone> OpenWithTreeAsync(BrowserFixture browser, string tree) =>
         await OpenAsync(browser, Devices.WidePhone, Locales.English, ColorScheme.Light, PageSettings.Default, tree);
 
+    public static async Task<Phone> OpenInAPreviewAsync(BrowserFixture browser) => await StartedInAPreviewAsync(await OpenAsync(browser));
+
+    public static async Task<Phone> OpenInAPreviewAsync(BrowserFixture browser, Look look) => await StartedInAPreviewAsync(await OpenAsync(browser, look));
+
     public static async Task<Phone> OpenWithNoHistoryAsync(BrowserFixture browser) =>
         await OpenOnAsync(browser, await browser.LendFreshPageAsync(SetupOf(Devices.WidePhone, Locales.English, ColorScheme.Light, PageSettings.Default)), Locales.English, null);
 
@@ -127,6 +133,8 @@ public sealed class Phone
     public async Task WaitUntilSelectedAsync(string title) => await this.Core.ShouldSelectAndFocusAsync(title);
 
     public async Task WaitUntilShownAsync(string outline) => await this.ShouldShowAsync(outline);
+
+    public async Task TapTheTreeNameAsync() => await this.Core.TapThenWaitForNextFrameAsync(this.page.GetByTestId(TestIds.TreeName));
 
     public async Task TapControlAsync(string textKey) => await this.Core.TapThenWaitForNextFrameAsync(this.Core.Control(textKey));
 
@@ -337,6 +345,15 @@ public sealed class Phone
         await this.PressAsync("ControlOrMeta+V");
     }
 
+    public async Task TurnTheWheelDownAsync()
+    {
+        await this.page.GetByTestId(TestIds.Outline).HoverAsync();
+        await this.page.Mouse.WheelAsync(0, WheelStep);
+        await this.Core.WaitForNextFrameAsync();
+    }
+
+    public async Task LetScrollingEndAsync() => await this.page.EvaluateAsync(OutlinePageScripts.LetScrollingEnd);
+
     public async Task ScrollTheOutlineToTheEndAsync() =>
         await this.page.GetByTestId(TestIds.Outline).EvaluateAsync(OutlinePageScripts.ScrollToTheEnd);
 
@@ -360,13 +377,19 @@ public sealed class Phone
     {
         this.errors.StopRecording();
         await this.Drag.LetGoOfTheTouchscreenAsync();
-        await this.browser.GiveBackAsync(this.page, this.Core.HasReplacedThePageClock ? PageCondition.OnThePageClock : this.errors.Condition);
+        await this.browser.GiveBackAsync(this.page, this.Core.HasReplacedThePageClock || this.Core.HasARefusingBrowser ? PageCondition.Altered : this.errors.Condition);
         this.errors.ShouldBeNone();
     }
 
-    private async Task StartAgainWithAsync(string? tree)
+    private static async Task<Phone> StartedInAPreviewAsync(Phone phone)
     {
-        await this.page.EvaluateAsync(OutlinePageScripts.StartAgainWith, new { tree });
+        await phone.StartAgainWithAsync(null, isAPreview: true);
+        return phone;
+    }
+
+    private async Task StartAgainWithAsync(string? tree, bool isAPreview = false)
+    {
+        await this.page.EvaluateAsync(OutlinePageScripts.StartAgainWith, new { tree, isAPreview });
         await this.WaitUntilStartedAsync();
     }
 

@@ -1,0 +1,113 @@
+using LambdaTale;
+using ThoughtTree.Client.App.Diagnostics;
+using ThoughtTree.Client.App.Specs.Support;
+
+namespace ThoughtTree.Client.App.Specs.Diagnostics;
+
+[Trait("Intent", "Specify")]
+[Trait("ADR", "ADR-051")]
+public sealed class SwitchingTheLogSpecs
+{
+    private const string Nothing = "thoughttree-app-log 1";
+
+    [Scenario]
+    public void D_205_Everywhere_else_the_log_is_off_and_nothing_is_noted_or_kept()
+    {
+        Device device = default!;
+
+        "Given the app outside the previews and the test site"
+            .x(async () => device = await Device.InProductionAsync());
+
+        "When the user writes 'Ideas' and opens the app log"
+            .x(() => device.Write("Ideas").OpenAppLog());
+
+        "Then the sheet shows it off and without lines, and nothing was written to the device"
+            .x(() =>
+            {
+                device.AppLogSheet!.Keeping.ShouldBe(LogKeeping.Off);
+                device.ShownLog.ShouldBe(Nothing);
+                device.LogWrites.ShouldBe(0);
+            });
+    }
+
+    [Scenario]
+    public void D_205_Switched_on_the_log_begins_there_with_device_app_and_tree()
+    {
+        Device device = default!;
+
+        "Given the app log open and off, 42 seconds after loading"
+            .x(async () => device = (await Device.InProductionAsync()).Wait(TimeSpan.FromSeconds(42)).OpenAppLog());
+
+        "When the user switches it on"
+            .x(async () => await device.SwitchTheLogAsync());
+
+        "Then the log begins there"
+            .x(() =>
+            {
+                device.AppLogSheet!.Keeping.ShouldBe(LogKeeping.On);
+                device.LogLines[1].ShouldBe("42.000 log.on");
+                device.LogLines[2].ShouldStartWith("42.000 app.device");
+                device.LogLines[3].ShouldContain("environment=unknown");
+            });
+    }
+
+    [Scenario]
+    public void D_205_It_stays_on_when_the_app_is_loaded_again()
+    {
+        Device before = default!;
+        Device after = default!;
+
+        "Given the log switched on"
+            .x(async () => before = await (await Device.InProductionAsync()).OpenAppLog().SwitchTheLogAsync());
+
+        "When the app is loaded again"
+            .x(async () => after = await before.LoadAgainAsync());
+
+        "Then it goes on logging"
+            .x(() => after.Log.ShouldContain("app.opened previous=not-closed"));
+    }
+
+    [Scenario]
+    public void D_205_Switched_off_again_nothing_new_is_added_and_the_lines_stay()
+    {
+        Device device = default!;
+        var kept = "";
+
+        "Given the log switched on and off again"
+            .x(async () =>
+            {
+                device = await (await Device.InProductionAsync()).OpenAppLog().SwitchTheLogAsync();
+                await device.SwitchTheLogAsync();
+                kept = device.Log;
+            });
+
+        "When the user goes on working"
+            .x(() => device.CloseTheSheet().Write("Ideas"));
+
+        "Then the log is as it was, with the switching off as its last line"
+            .x(() =>
+            {
+                device.Log.ShouldBe(kept);
+                device.LoggedNames[^1].ShouldBe("log.off");
+            });
+    }
+
+    [Scenario]
+    public void D_205_On_the_test_site_the_log_is_always_on()
+    {
+        Device device = default!;
+
+        "Given the app on the test site"
+            .x(async () => device = await Device.OnTheTestSiteAsync());
+
+        "When the user opens the app log"
+            .x(() => device.OpenAppLog());
+
+        "Then it is always on, and the log names the place"
+            .x(() =>
+            {
+                device.AppLogSheet!.Keeping.ShouldBe(LogKeeping.Always);
+                device.ShownLog.ShouldContain("environment=test");
+            });
+    }
+}

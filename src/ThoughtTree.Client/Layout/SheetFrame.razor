@@ -1,8 +1,8 @@
-<div class="sheet-backdrop" @onclick="this.OnClose"></div>
+<div class="sheet-backdrop" data-testid="@TestIds.Backdrop" @onclick="this.OnClose"></div>
 <div class="file-sheet" role="dialog" aria-modal="true" aria-labelledby="@TitleId" tabindex="-1" data-testid="@TestId" @ref="this.sheet" @onkeydown="this.OnKey" @onkeydown:stopPropagation>
     <header class="sheet-header">
         <h2 id="@TitleId" class="sheet-title" dir="auto">@this.Title</h2>
-        <button type="button" class="sheet-close" aria-label="@this.Texts[SheetTexts.Close]" @onclick="this.OnClose">
+        <button type="button" class="sheet-close" data-testid="@TestIds.SheetClose" aria-label="@this.Texts[SheetTexts.Close]" @onclick="this.OnClose">
             <BarIcon Shape="BarIconShape.Close" />
         </button>
     </header>

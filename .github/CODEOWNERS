@@ -14,6 +14,7 @@
 /eng/approved-comments.txt                  @ProductOwnerRole
 /eng/approved-primitives.txt                @ProductOwnerRole
 /eng/approved-component-fields.txt          @ProductOwnerRole
+/eng/approved-log-words.txt                 @ProductOwnerRole
 
 # Documentation, including all ADRs and the invariant catalogue
 /docs/                                       @ProductOwnerRole

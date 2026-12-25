@@ -11,7 +11,7 @@
             <legend>@this.Texts[ImportTexts.Headings]</legend>
             @foreach (var choice in Enum.GetValues<HeadingChoice>())
             {
-                <label class="sheet-option" @key="choice">
+                <label class="sheet-option" data-testid="@TestIds.SheetOption" @key="choice">
                     <input type="radio" name="headings" checked="@this.IsChosen(choice)" @onchange="() => this.Choose(choice)" />
                     <span>
                         @this.Texts[NameKeyOf(choice)]
@@ -38,7 +38,7 @@
     @if (this.OffersOtherEncodings)
     {
         <p class="sheet-line">
-            <button type="button" class="sheet-link" aria-expanded="false" @onclick="this.UnfoldEncodings">@this.Texts[ImportTexts.OtherEncoding]</button>
+            <button type="button" class="sheet-link" data-testid="@TestIds.SheetLink" aria-expanded="false" @onclick="this.UnfoldEncodings">@this.Texts[ImportTexts.OtherEncoding]</button>
         </p>
     }
     @if (this.ListsEncodings)
@@ -47,7 +47,7 @@
             <legend>@this.Texts[ImportTexts.OtherEncoding]</legend>
             @foreach (var choice in this.EncodingChoices)
             {
-                <label class="sheet-option" @key="choice.Encoding">
+                <label class="sheet-option" data-testid="@TestIds.SheetOption" @key="choice.Encoding">
                     <input type="radio" name="encoding" checked="@this.IsChosen(choice.Encoding)" @onchange="() => this.OnReadAgain.InvokeAsync(choice.Encoding)" />
                     <span>
                         @this.Texts[ImportTexts.NameKeyOf(choice.Encoding)]
@@ -59,11 +59,11 @@
     }
     @if (this.IsRefused)
     {
-        <button type="button" class="sheet-button default-answer" @onclick="this.OnChooseAnother">@this.Texts[ImportTexts.ChooseAnother]</button>
+        <button type="button" class="sheet-button default-answer" data-testid="@TestIds.SheetAnswer" @onclick="this.OnChooseAnother">@this.Texts[ImportTexts.ChooseAnother]</button>
     }
     else
     {
-        <button type="button" class="sheet-button default-answer" aria-disabled="@this.AriaDisabled" @onclick="this.OnImport">@this.Words.ImportButton</button>
-        <button type="button" class="sheet-button" @onclick="this.OnChooseAnother">@this.Texts[ImportTexts.ChooseAnother]</button>
+        <button type="button" class="sheet-button default-answer" data-testid="@TestIds.SheetAnswer" aria-disabled="@this.AriaDisabled" @onclick="this.OnImport">@this.Words.ImportButton</button>
+        <button type="button" class="sheet-button" data-testid="@TestIds.SheetOtherAnswer" @onclick="this.OnChooseAnother">@this.Texts[ImportTexts.ChooseAnother]</button>
     }
 </SheetFrame>

@@ -31,7 +31,7 @@ public sealed partial class JavaScriptModule
         }
         catch (JSException failure)
         {
-            LogFailedCall(this.log, function, this.path, failure.Message);
+            LogFailedCall(this.log, function, this.path, failure);
             return false;
         }
     }
@@ -45,11 +45,24 @@ public sealed partial class JavaScriptModule
         }
         catch (JSException failure)
         {
-            LogFailedCall(this.log, function, this.path, failure.Message);
+            LogFailedCall(this.log, function, this.path, failure);
             return fallback;
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "The call {Call} of {Module} failed: {Reason}")]
-    private static partial void LogFailedCall(ILogger log, string call, string module, string reason);
+    public TResult? ResultNow<TResult>(string function)
+    {
+        try
+        {
+            return this.module is IJSInProcessObjectReference loaded ? loaded.Invoke<TResult>(function) : default;
+        }
+        catch (JSException failure)
+        {
+            LogFailedCall(this.log, function, this.path, failure);
+            return default;
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The call {Call} of {Module} failed")]
+    private static partial void LogFailedCall(ILogger log, string call, string module, Exception failure);
 }

@@ -2,7 +2,7 @@
 
 Status: check of topic 7 of [ux-concept.md](../ux-concept.md) on 2026-11-18, against D-1 to D-165, ADR-060 to ADR-072, ADR-074, ADR-077 to ADR-081 (ADR-081 since superseded by ADR-084; ADR-082 to ADR-085 added after merging main on 2026-11-19), [zettelkasten-claim.md](../zettelkasten-claim.md) and the open decisions in section 9 of [architecture.md](../architecture.md). This file decides nothing; it lists where every place lives and what is missing. Decisions are recorded in the log of ux-concept.md.
 
-**Verdict on 2026-11-18: not done.** Missing were the places of the release 1 features added since 2026-11-16 and several smaller places. **Update 2026-11-19, after D-166 to D-194: done for release 1.** One thing stays open on purpose: the item menu (G6) is built in its simplest form and decided after the owner has tried it (D-167). Provisional as well: the map's keyboard keys (D-172) and note headings as bold lines in the one-document export (D-185). Places for features that may slip to 1.x (importing a tree into another, template link slots, the diagnostics view) wait until those features are built.
+**Verdict on 2026-11-18: not done.** Missing were the places of the release 1 features added since 2026-11-16 and several smaller places. **Update 2026-11-19, after D-166 to D-194: done for release 1.** One thing stays open on purpose: the item menu (G6) is built in its simplest form and decided after the owner has tried it (D-167). Provisional as well: the map's keyboard keys (D-172) and note headings as bold lines in the one-document export (D-185). Places for features that may slip to 1.x (importing a tree into another, template link slots) wait until those features are built.
 
 Status: **Decided** = place and path decided; **Partly** = place decided, flow or detail open; **Missing** = no place decided. Phone paths; tablet and desktop use the same paths unless noted (D-157: same bar and 📥 everywhere; D-150 and D-156: three columns on wide screens).
 
@@ -21,7 +21,7 @@ Status: **Decided** = place and path decided; **Partly** = place decided, flow o
 | All-trees search | Not in release 1; idea for later | None | D-186 | Later (out of release 1) |
 | Trees: switch, new | List under the tree's name at the top | Tap "My thoughts ▾"; wide: navigation column | D-115 to D-118, D-164 | Decided |
 | Trees: manage | More › Trees, ⋯ per tree: Rename, Theme, Export…, Remove from this device | More › Trees | D-119, D-163, D-179 | Decided |
-| Tree settings (tree features: headings ADR-079, tags ADR-082, relations ADR-084) | More › This tree… (replaces "Theme of this tree") | More › This tree… | D-183, D-184 | Decided |
+| Tree settings (tree features: headings ADR-079, tags ADR-082, relations ADR-084) | More › This tree… | More › This tree… | D-183, D-184 | Decided |
 | Themes | Theme picker with live preview | Item ⋯ › Theme; More › This tree… › Theme; More › Trees › ⋯ › Theme | D-34, D-35, D-65, D-92, D-163, D-183 | Decided (C2 intended) |
 | History of a thought | Sheet | Item ⋯ › History; 🕘 in the Focus line; wide: details column | D-85, D-151 | Decided |
 | History of a tree (exports, ADR-078) | On More › This tree… | More › This tree… | D-183, D-184 | Decided |
@@ -41,7 +41,7 @@ Status: **Decided** = place and path decided; **Partly** = place decided, flow o
 | Readable import into a thought | Item menu and Focus | Item ⋯ › Import… | ADR-080, ADR-078, D-180, D-204 | Decided |
 | Readable export of the tree, import as a new tree (vault) | More › Trees › ⋯ › Export… (encrypted copy first, D-182); tree list › ＋ Import a tree… | More › Trees; the tree's name at the top | D-179, ADR-019, ADR-078, D-180 | Decided |
 | Import report | An ordinary thought at the end of the imported branch | Outline | Zettelkasten decision 4d | Decided |
-| Settings (device) | More › Settings: you and this device, look and language, reminders, feedback, app (version, updates, performance report) | More › Settings; wide: navigation column | D-122, D-126, D-146, D-188, ADR-036, ADR-051, ADR-070 | Decided |
+| Settings (device) | More › Settings: you and this device, look and language, reminders, feedback, app (version, updates, performance report, app log) | More › Settings; wide: navigation column | D-122, D-126, D-146, D-188, ADR-036, ADR-051, ADR-070 | Decided |
 | App update consent, performance report | More › Settings › App; format-changing updates by banner (D-181) | More › Settings | D-181, D-188, ADR-036, ADR-051 | Decided |
 | Beta: format-change prompt, export of every tree, import after the update | Banner, then "Before you update" sheet; after the update the tree list | Banner › Before you update; tree list › ＋ Import your exported trees… | ADR-085, D-181 | Decided |
 | Reset or remove all data from this device | More › Settings › App › Remove everything from this device… | More › Settings | D-80, D-189 | Decided |
@@ -49,7 +49,7 @@ Status: **Decided** = place and path decided; **Partly** = place decided, flow o
 | Tutorial | A tree, opened first; back by More › Trees | First start; More › Trees › "Bring the tutorial back" | D-69, D-134 to D-147, D-163 | Decided (C4) |
 | Templates (may slip) | "Templates · n" row in a branch | `::`; hold ＋ › From template… | D-108 to D-113 | Partly (link slots, D-111) |
 | Sort mode, copy and paste | Band and action bar | Item ⋯ › Sort; More › Sort; ⋯ › Copy, Paste below; More › Paste at the top level | D-88, D-120 | Decided |
-| Diagnostics view (may slip) | Not placed | Not decided | Release 1 scope 3 | Missing (low) |
+| App log (the diagnostics view) | ⋯ More until the settings page exists, then More › Settings › App | More › App log | D-205, D-188, ADR-051 | Decided |
 | Back | Device back, ← Back, iPhone edge swipe | Everywhere | D-131, D-132 | Decided |
 
 ## Gaps (G) and conflicts (C)

@@ -15,6 +15,10 @@ function scrollToTheEnd(element) {
     element.scrollTop = element.scrollHeight;
 }
 
+function letScrollingEnd() {
+    return new Promise(resolve => setTimeout(resolve, 300));
+}
+
 function scrollOffset(element) {
     return element.scrollTop;
 }
@@ -32,4 +36,22 @@ function showPageAs({ hidden }) {
     Object.defineProperty(document, Hidden, { configurable: true, get: () => hidden });
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visibility });
     document.dispatchEvent(new Event('visibilitychange'));
+}
+
+async function readClipboard() {
+    return await navigator.clipboard.readText();
+}
+
+const refusal = name => new DOMException('refused', name);
+
+function refuseTheClipboard() {
+    navigator.clipboard.writeText = () => Promise.reject(refusal('NotAllowedError'));
+}
+
+function refuseTheStorage() {
+    IDBDatabase.prototype.transaction = () => { throw refusal('QuotaExceededError'); };
+}
+
+function isSelectedWhole(field) {
+    return field.selectionStart === 0 && field.selectionEnd === field.value.length;
 }

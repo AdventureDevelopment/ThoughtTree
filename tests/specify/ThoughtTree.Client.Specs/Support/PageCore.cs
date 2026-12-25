@@ -39,6 +39,8 @@ public sealed class PageCore
 
     internal bool HasReplacedThePageClock { get; private set; }
 
+    internal bool HasARefusingBrowser { get; private set; }
+
     public static object OutlineIds { get; } = new
     {
         item = TestIds.Item,
@@ -68,6 +70,12 @@ public sealed class PageCore
         var box = await element.BoundingBoxAsync();
         box.ShouldNotBeNull("The element is not shown.");
         return box;
+    }
+
+    public async Task LetTheBrowserRefuseAsync(string refusal)
+    {
+        this.HasARefusingBrowser = true;
+        await this.Page.EvaluateAsync(refusal);
     }
 
     public async Task WhileThePageClockStandsAsync(TimeSpan thenRunFor, Func<Task> gesture)

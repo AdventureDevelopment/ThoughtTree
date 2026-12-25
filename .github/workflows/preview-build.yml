@@ -73,8 +73,10 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Publish the client app (policy hash filled in, ADR-045)
+      - name: Publish the client app (policy hash filled in, ADR-045; the app log names the pull request's own commit, ADR-051)
         if: steps.source.outputs.source == 'app'
+        env:
+          SourceRevisionId: ${{ github.event.pull_request.head.sha }}
         run: eng/deploy/publish-client.sh "$RUNNER_TEMP/site"
 
       - name: Save the screenshots of the UI specifications (ADR-064, ADR-094; the push gate checks the specs)

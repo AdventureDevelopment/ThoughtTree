@@ -39,8 +39,8 @@ public sealed class OpeningMoreSpecs
         "When the user goes up"
             .x(() => device.PreviousInMore());
 
-        "Then Expand all is highlighted"
-            .x(() => device.HighlightedInMore.ShouldBe(MoreEntry.ExpandAll));
+        "Then App log is highlighted"
+            .x(() => device.HighlightedInMore.ShouldBe(MoreEntry.AppLog));
     }
 
     [Scenario]

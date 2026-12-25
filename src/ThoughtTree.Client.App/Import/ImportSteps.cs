@@ -1,3 +1,4 @@
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Domain.Outline;
 
@@ -15,6 +16,8 @@ internal sealed class ImportSteps
         this.time = time;
         this.drawAgain = drawAgain;
     }
+
+    public ActionLog Log => this.context.Log;
 
     public ArrivedFile? OpenFile => this.context.State.ArrivedFile;
 
@@ -64,6 +67,8 @@ internal sealed class ImportSteps
     public ImportRun StartAdding(ItemId target) => this.Begin(target, ImportPhase.Adding);
 
     public ImportPlace PlaceIn(ItemId target) => ImportPlace.For(target, this.context);
+
+    public Mark MarkOf(ItemId item) => this.context.Navigator.MarkOf(item);
 
     public TitleText PlainTitleOf(ItemId item) => this.context.PlainTitleOf(item);
 

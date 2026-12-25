@@ -60,6 +60,7 @@
     --capture-button-size: 3.5rem;
     --floating-shadow: 0 0.1875rem 0.625rem rgb(42 37 32 / 0.3);
     --sheet-max-height: 50dvh;
+    --log-height: 37dvh;
     --message-time: 4s;
     --lifted-opacity: 0.35;
     --marker-opacity: 0.6;

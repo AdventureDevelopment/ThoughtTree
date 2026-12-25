@@ -1,4 +1,4 @@
-<button type="button" class="menu-entry" role="menuitem" tabindex="-1" @ref="this.entryElement" @onclick="this.OnChoose">
-    <MarkDrawing Mark="this.Mark" />
-    <span>@this.Texts[this.Text]</span>
+<button type="button" class="menu-entry" role="menuitem" tabindex="-1" data-testid="@this.Look.TestId" @ref="this.entryElement" @onclick="this.OnChoose">
+    <svg class="@this.Look.DrawingClass" data-testid="@TestIds.Mark" viewBox="0 0 18 18" aria-hidden="true"><path d="@this.Look.Drawing" /></svg>
+    <span>@this.Words</span>
 </button>

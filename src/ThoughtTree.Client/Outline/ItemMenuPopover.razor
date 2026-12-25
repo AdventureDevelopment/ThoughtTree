@@ -1,4 +1,4 @@
-<div class="menu-backdrop" @onclick="this.Close" @onclick:stopPropagation></div>
+<div class="menu-backdrop" data-testid="@TestIds.MenuBackdrop" @onclick="this.Close" @onclick:stopPropagation></div>
 <div class="item-menu" role="menu" data-testid="@TestIds.ItemMenu" aria-label="@this.Texts[OutlineTexts.ItemMenu]" @onkeydown="this.OnKey" @onkeydown:stopPropagation>
     @foreach (var entry in this.Menu.Entries)
     {

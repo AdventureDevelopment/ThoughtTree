@@ -1,4 +1,6 @@
+using System.Runtime.CompilerServices;
 using ThoughtTree.Client.App.Capture;
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Import;
@@ -16,16 +18,19 @@ public sealed class OutlineScreen : IDragTarget
     private readonly ShownNodes shownOutline = new();
     private readonly ShownNodes shownBranch = new();
 
-    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start)
+    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, ActionLog log)
     {
+        this.Log = log;
         this.tree = new TreeInMemory(time, ids);
         this.tree.CreateInbox(start.Inbox.ToTitle());
         this.tree.CreateAll(start.Tutorial);
+        this.tree.Written += (treeEvent, times) => log.Lines.AddOrJoin(EventLines.Of(treeEvent), times);
         this.focus = new FocusTrail(this.tree);
-        this.navigator = new Navigator(this.tree);
-        this.context = new ScreenContext(this.tree, this.navigator, this.focus);
+        this.navigator = new Navigator(this.tree, log.Lines);
+        this.context = new ScreenContext(this.tree, this.navigator, this.focus, log);
         this.ImportSteps = new ImportSteps(this.context, time, this.DrawAgain);
         this.ExportSteps = new ExportSteps(this.context);
+        log.CountRowsWith(this.ShownRows);
     }
 
     public event Action? ChangedByItself;
@@ -37,6 +42,8 @@ public sealed class OutlineScreen : IDragTarget
     public ExportSheet? ExportSheet => this.state.ExportSheet;
 
     public ImportSheet? ImportSheet => this.state.ArrivedFile?.Sheet;
+
+    public AppLogSheet? AppLogSheet => this.state.AppLogSheet;
 
     public ImportRun? Import => this.context.Import;
 
@@ -65,6 +72,8 @@ public sealed class OutlineScreen : IDragTarget
     public KeyboardTarget KeyboardTarget => this.state.KeyboardTarget;
 
     public NodeKey? TabStop => this.KeyboardNode ?? (this.tree.Tree.ChildrenOf(this.Root) is [var first, ..] ? NodeKey.Of(first) : null);
+
+    internal ActionLog Log { get; }
 
     internal ImportSteps ImportSteps { get; }
 
@@ -122,12 +131,19 @@ public sealed class OutlineScreen : IDragTarget
 
     public void Show(ImportSheet sheet) => this.Act(() => this.state.Show(sheet));
 
-    public void CloseSheet() => this.context.CloseSheet();
+    public void Show(AppLogSheet sheet) => this.ActQuietly(() => this.state.Show(sheet));
 
-    public void FocusSelected(ScrollOffset outlineScroll) => this.Act(() => this.state.End(this.context).Focus(outlineScroll, this.context));
+    public void CloseSheet()
+    {
+        this.Log.Did();
+        this.context.CloseSheet();
+    }
+
+    public void FocusSelected(ScrollOffset outlineScroll) => this.ActQuietly(() => this.state.End(this.context).Focus(outlineScroll, this.context));
 
     public void Arrive(NodeKey? page, HistoryEntry entry)
     {
+        var before = (this.state.ShownEntry, this.focus.Current?.Item);
         this.ArriveAtEntry(entry);
         switch (page is { } key ? this.tree.Tree.Find(this.state.ItemOf(key)) : null)
         {
@@ -138,6 +154,11 @@ public sealed class OutlineScreen : IDragTarget
                 this.LeavePages(this.focus.Depth);
                 break;
         }
+
+        if ((this.state.ShownEntry, this.focus.Current?.Item) != before)
+        {
+            this.Log.Did();
+        }
     }
 
     public void ScrollRestored() => this.context.Enter(this.state.ScrollRestored());
@@ -146,6 +167,7 @@ public sealed class OutlineScreen : IDragTarget
     {
         if (this.focus.Current is not null)
         {
+            this.Log.Did();
             this.context.Enter(this.state.StartWriting(field, this.context));
         }
     }
@@ -155,7 +177,7 @@ public sealed class OutlineScreen : IDragTarget
     public TitleEntry WriteTitle(TitleText draft)
     {
         var entry = this.focus.WriteTitle(draft);
-        this.Act(() => entry switch
+        this.ActQuietly(() => entry switch
         {
             TitleEntry.Confirmed => this.state.ConfirmTitle(this.context),
             TitleEntry.Typing => this.state,
@@ -167,28 +189,26 @@ public sealed class OutlineScreen : IDragTarget
 
     public void PasteIntoNote() => this.Act(() => this.state.PasteIntoNote());
 
-    public void WriteNote(NoteText draft) => this.Act(() => this.state.WriteNote(draft, this.context));
+    public void WriteNote(NoteText draft) => this.ActQuietly(() => this.state.WriteNote(draft, this.context));
 
     public void TurnHeadingsIntoItems() => this.Act(() => this.state.TurnHeadingsIntoItems(this.context));
 
     public void KeepAsOneNote() => this.Act(() => this.state.KeepAsOneNote(this.context));
 
-    public void Type(TitleText draft) => this.Act(() => this.state.Type(draft, this.context));
+    public void Type(TitleText draft) => this.ActQuietly(() => this.state.Type(draft, this.context));
 
-    public void Backspace() => this.Act(() => this.state.Backspace(this.context));
+    public void Backspace() => this.ActQuietly(() => this.state.Backspace(this.context));
 
     public void Done() => this.Act(() => this.state.Done(this.context));
 
-    public void LeavePage() => this.Act(() => this.state.LeavePage(this.context));
+    public void LeavePage() => this.ActQuietly(() => this.state.LeavePage(this.context));
 
-    public void ReturnToPage(KeyboardReturn keyboard) => this.Act(() => this.state.ReturnToPage(keyboard, this.context));
+    public void ReturnToPage(KeyboardReturn keyboard) => this.ActQuietly(() => this.state.ReturnToPage(keyboard, this.context));
 
     public void StartCapture()
     {
-        if (this.tree.Tree.Inbox is { } inbox)
-        {
-            this.Act(() => this.state.StartCapture(inbox, this.context));
-        }
+        this.Log.Did();
+        this.OpenCapture();
     }
 
     public void CloseCapture() => this.Act(() => this.state.CloseCapture(this.context));
@@ -213,9 +233,9 @@ public sealed class OutlineScreen : IDragTarget
         };
     }
 
-    public void Hover(DragPosition position) => this.Act(() => this.state.Hover(position, this.context));
+    public void Hover(DragPosition position) => this.ActQuietly(() => this.state.Hover(position, this.context));
 
-    public void Rest(NodeKey row) => this.Act(() => this.state.Rest(this.state.ItemOf(row), this.context));
+    public void Rest(NodeKey row) => this.ActQuietly(() => this.state.Rest(this.state.ItemOf(row), this.context));
 
     public void Drop() => this.Act(() => this.state.Drop(this.context));
 
@@ -227,7 +247,21 @@ public sealed class OutlineScreen : IDragTarget
 
     public void MoveDown() => this.Act(() => this.state.MoveDown(this.context));
 
-    public void CancelImport() => this.context.CancelImport();
+    public void CancelImport()
+    {
+        this.Log.Did();
+        this.context.CancelImport();
+    }
+
+    internal void TellThatTheLogWasCopied()
+    {
+        this.context.CloseSheet();
+        this.context.Show(new LogCopiedMessage());
+    }
+
+    internal TreeShape Shape() => TreeShape.Of(this.tree.Tree);
+
+    private ItemCount ShownRows() => this.focus.Current is null ? this.shownOutline.Rows : this.shownBranch.Rows;
 
     private void DrawAgain() => this.ChangedByItself?.Invoke();
 
@@ -236,13 +270,13 @@ public sealed class OutlineScreen : IDragTarget
         switch (SheetHistory.Arrive(this.state.ShownEntry, entry))
         {
             case SheetArrival.CloseSheet:
-                this.CloseCapture();
+                this.ActQuietly(() => this.state.CloseCapture(this.context));
                 break;
             case SheetArrival.CloseFileSheet:
-                this.CloseSheet();
+                this.context.CloseSheet();
                 break;
             case SheetArrival.OpenSheet:
-                this.StartCapture();
+                this.OpenCapture();
                 break;
             case SheetArrival.Stay:
                 break;
@@ -275,7 +309,21 @@ public sealed class OutlineScreen : IDragTarget
         this.context.Enter(ended.BackOnPage(left.Item, this.focus.Current is null ? left.ReturnScroll : null));
     }
 
-    private void Act(Func<ScreenState> command)
+    private void OpenCapture()
+    {
+        if (this.tree.Tree.Inbox is { } inbox)
+        {
+            this.ActQuietly(() => this.state.StartCapture(inbox, this.context));
+        }
+    }
+
+    private void Act(Func<ScreenState> command, [CallerMemberName] string name = "")
+    {
+        this.Log.Did(name);
+        this.ActQuietly(command);
+    }
+
+    private void ActQuietly(Func<ScreenState> command)
     {
         this.context.Show(null);
         this.context.Enter(command());

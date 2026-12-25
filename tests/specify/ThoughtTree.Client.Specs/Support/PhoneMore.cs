@@ -1,5 +1,6 @@
 using Microsoft.Playwright;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.Diagnostics;
 using ThoughtTree.Client.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
@@ -69,6 +70,9 @@ public sealed class PhoneMore
     }
 
     public async Task ShouldFocusMoreAsync() => await Assertions.Expect(this.core.Page.GetByTestId(TestIds.More)).ToBeFocusedAsync();
+
+    public async Task ChooseAppLogAsync() =>
+        await this.core.TapThenWaitForNextFrameAsync(this.core.Page.GetByRole(AriaRole.Menuitem, new() { Name = Texts.OfAppLog(this.core.Language, AppLogTexts.AppLog), Exact = true }));
 
     private async Task<MoreMenuLook> MoreMenuLookAsync() =>
         await this.core.Page.EvaluateAsync<MoreMenuLook>(OutlinePageScripts.MoreMenuLook, new { menu = TestIds.MoreMenu, bar = TestIds.BottomBar });

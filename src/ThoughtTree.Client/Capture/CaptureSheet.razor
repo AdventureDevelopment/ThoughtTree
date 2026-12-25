@@ -1,4 +1,4 @@
-<div class="sheet-backdrop" @onclick="this.Close"></div>
+<div class="sheet-backdrop" data-testid="@TestIds.Backdrop" @onclick="this.Close"></div>
 <section class="capture-sheet" role="dialog" aria-label="@this.Texts[OutlineTexts.Capture]" data-testid="@TestIds.CaptureSheet">
     <header class="capture-header">
         <span class="capture-target" data-testid="@TestIds.CaptureTarget" dir="auto">@this.Target</span>

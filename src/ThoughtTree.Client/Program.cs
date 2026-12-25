@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
 using ThoughtTree.Client;
 using ThoughtTree.Client.Adapters;
 using ThoughtTree.Client.App;
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Import;
@@ -28,6 +30,15 @@ public partial class Program
         builder.Services.AddSingleton(services => new TreeStart(
             TutorialTexts.Tree(services.GetRequiredService<IStringLocalizer<TutorialTexts>>()),
             OutlineTexts.InboxTitle(services.GetRequiredService<IStringLocalizer<OutlineTexts>>())));
+        builder.Services.AddSingleton(AppBuilds.Of(typeof(Program).Assembly, builder.HostEnvironment.BaseAddress));
+        builder.Services.AddSingleton<ILogStore, LogStore>();
+        builder.Services.AddSingleton<IPageReports, PageReports>();
+        builder.Services.AddSingleton<IClipboard, BrowserClipboard>();
+        builder.Services.AddSingleton<ILoggerProvider, ErrorLog>();
+        builder.Services.AddSingleton<AppLog>();
+        builder.Services.AddSingleton<ActionLog>();
+        builder.Services.AddSingleton<PageLog>();
+        builder.Services.AddTransient<AppLogControls>();
         builder.Services.AddSingleton<OutlineScreen>();
         builder.Services.AddSingleton<BrowserPage>();
         builder.Services.AddSingleton<IBrowserPage>(services => services.GetRequiredService<BrowserPage>());

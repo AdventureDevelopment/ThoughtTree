@@ -39,7 +39,7 @@ public sealed class BrowserFixture : IAsyncLifetime
                 break;
             case PageCondition.Usable:
             case PageCondition.Broken:
-            case PageCondition.OnThePageClock:
+            case PageCondition.Altered:
                 if (shared is not null)
                 {
                     this.sharedPages.Remove(shared);

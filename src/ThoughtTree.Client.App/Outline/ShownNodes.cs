@@ -4,6 +4,8 @@ internal sealed class ShownNodes
 {
     private IReadOnlyList<OutlineNode> last = [];
 
+    public ItemCount Rows => new(this.last.Sum(node => node.Rows.Value));
+
     public IReadOnlyList<OutlineNode> Show(IReadOnlyList<OutlineNode> nodes) => this.last = KeepingUnchanged(this.last, nodes);
 
     private static IReadOnlyList<OutlineNode> KeepingUnchanged(IReadOnlyList<OutlineNode> before, IReadOnlyList<OutlineNode> now)

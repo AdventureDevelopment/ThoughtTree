@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppLog" xml:space="preserve"><value>App-Protokoll</value></data>
+  <data name="NothingIsSent" xml:space="preserve"><value>Nichts wird gesendet.</value></data>
+  <data name="WhatItHolds" xml:space="preserve"><value>Hier steht, was du getan hast und was ThoughtTree getan hat, mit den Sekunden seit dem Laden, und welche Art von Gerät, Browser und App es ist. Keiner deiner Gedanken, nichts, was du getippt hast, und weder Datum noch Uhrzeit. Du kannst den Text vor dem Kopieren ändern oder Zeilen löschen.</value></data>
+  <data name="TestVersion" xml:space="preserve"><value>Das ist eine Testversion von ThoughtTree, darum läuft das Protokoll immer.</value></data>
+  <data name="KeepALog" xml:space="preserve"><value>Auf diesem Gerät ein Protokoll führen</value></data>
+  <data name="Off" xml:space="preserve"><value>Es wird kein Protokoll geführt. Schalte es ein und tu dann, was du untersuchen willst.</value></data>
+  <data name="OffWithLines" xml:space="preserve"><value>Es kommt nichts Neues dazu. Was hier steht, bleibt, bis du es löschst.</value></data>
+  <data name="NotKept" xml:space="preserve"><value>Dieser Browser bewahrt das Protokoll nicht auf. Es ist weg, wenn ThoughtTree geschlossen oder neu geladen wird.</value></data>
+  <data name="Cleared" xml:space="preserve"><value>Protokoll gelöscht.</value></data>
+  <data name="Undo" xml:space="preserve"><value>Rückgängig</value></data>
+  <data name="CopyRefused" xml:space="preserve"><value>Kopieren in die Zwischenablage ging nicht. Der Text ist markiert, du kannst ihn selbst kopieren.</value></data>
+  <data name="Copy" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="Clear" xml:space="preserve"><value>Protokoll löschen</value></data>
+  <data name="Copied" xml:space="preserve"><value>Kopiert. Nichts wurde gesendet.</value></data>
+</root>
