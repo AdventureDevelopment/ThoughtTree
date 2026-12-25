@@ -54,6 +54,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   preview shows it on the phone. A preview that starts the app then shows a break, so whether a separate regular check
   is still needed is settled in the work. The specs stay on the quicker build at first. Measure how much longer a
   preview takes. Compare the compressed download with PF5; the runtime file grows several times over.
+- **Dragging is ready when the outline is** · `task` (found by the worker of #97, 2026-12-25; on `main` too, seen only with
+  `drag-gestures.js` delayed in Chromium): (1) when the outline is replaced while that script is still loading,
+  `DragGestures` disposes a reference still in use and rendering crashes (`ObjectDisposedException`); (2) a hold before
+  the script has loaded is ignored.
 - **Holding a row while a title is being edited lifts it** · `task` (owner, 2026-12-25, seen in the app log of the
   owner's phone in the preview of #97; D-88): the hold is refused while a title is being edited, also with the keyboard
   hidden, and letting go counts as a tap that ends the editing and selects the held row. Wanted: the hold ends the
