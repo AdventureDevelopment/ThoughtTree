@@ -107,6 +107,15 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   partial type whole and covers the spec helpers; `eng/measure/measure_types.py` counts partial types whole. `Phone` is
   split into drivers per screen part (card A of `docs/reviews/2026-12-13-dragging-normal-mode.md`), so it needs no entry
   in `eng/size-limits.txt`.
+- **The deployment check waits for Azure** · `task` (owner, 2026-12-25; found in run 51715170386 of #95): after #95 is
+  merged. `eng/deploy/check-headers.sh` asks the new address once, right after the upload, and gives up on the first
+  404. Azure answered 404 at first; about 15 minutes later 27 of 30 requests still got 404, about 45 minutes after the
+  upload none (coordinator, 2026-12-25). The run failed, so the `index` job was skipped and the preview is missing
+  from the overview. Wanted: retry for a limited time and go on only after several good answers in a row; a wrong
+  header or an open sign-in route still fails at once. A 404 is also the good answer of the sign-in routes, so they
+  count only once the start page answers. The script runs through `eng/deploy/upload-site.sh` for previews, the
+  overview, the test site and production. Decide whether the overview is also rebuilt when the upload succeeded but
+  the check did not.
 - **Load spec trees instead of typing them** · `task` (measurement of the spec host pull request, 2026-12-13: typing long
   titles takes about 109 s in four UI spec classes): Given steps get their tree through the spec host's load; step texts
   stay unchanged.
