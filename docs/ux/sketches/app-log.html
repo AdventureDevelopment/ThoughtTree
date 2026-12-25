@@ -44,11 +44,11 @@ li{margin-block-end:4px}
 <li><b>Name</b>, from a fixed list in the code. Its first part says who acted: <code>user.</code> what the user did, named after the app's command (<code>toggle</code> expands or collapses), <code>app.</code> what the app or the device did, <code>import.</code> a feature at work; <code>item.</code> and <code>tree.</code> what changed in the tree, by the kind of the stored event. Always English, and “item” as in the code (ADR-063), in every language of the app.</li>
 <li><b>Values</b> are numbers, with their unit attached (<code>0.7s</code>, <code>2.4MB</code>), or words from a fixed list. No spaces, no quotation marks, a point before decimals, nothing between thousands. A text from the user, the file or the browser can never be a value.</li>
 <li><b>Something that takes time</b> has two lines with the same name, ending in <code>.start</code> and <code>.end</code>; the end says how it went. A start without an end was cut off.</li>
-<li><b>What the user did</b> names how (<code>by=tap</code>, <code>key</code>, <code>click</code>, <code>drag</code>, <code>touch</code>, <code>wheel</code>), the part it was on (<code>on=mark-arrow</code>, always a test id of the app's catalogue, <code>TestIds.cs</code>; a part without one gets one), and for a tap or drop on a row its place counted from the top of the outline (<code>row=14</code>). The place is a number at that moment, not an id. <code>waited</code> stands there when the app reacted late, so the moment of the tap can be found.</li>
+<li><b>What the user did</b> names how (<code>by=tap</code>, <code>key</code>, <code>click</code>, <code>drag</code>, <code>touch</code>, <code>wheel</code>), the part it was on (<code>on=mark-arrow</code>, always a test id of the app's catalogue, <code>TestIds.cs</code>; a part without one gets one), and for a tap or drop on a row its place counted from the top of the outline (<code>row=14</code>). The place is a number at that moment, not an id. <code>waited</code> stands there when the app reacted late, so the moment of the tap can be found; Firefox can report a tap it held back during a standstill only from its delivery, so after <code>app.stood-still</code> a missing <code>waited</code> does not mean that the tap did not wait. <code>user.tap</code> selects a row; a tap that no part took is <code>user.tap-without-effect</code>.</li>
 <li><b>Writing and scrolling</b> are one line each, written when they end: <code>lasted</code>, and the <code>slowest</code> answer to a key or the longest <code>stutter</code>. Never what was typed, how many characters, or which keys.</li>
-<li><b>How long until something is on screen</b> is the space from the action to the next <code>app.drawn</code>, which also gives the number of rows.</li>
+<li><b>How long until something is on screen</b> is the space from the action to the next <code>app.drawn</code>, which also gives the number of rows. <code>app.finished</code> before it says when the app had done its part; from there on the browser lays out and paints. The examples here leave that line out.</li>
 <li><b>Many tree events of one kind in a row</b> are one line with <code>count</code>; taps are never joined, so repeated taps stay visible; only the repeats of a held key are one line with <code>count</code>. <code>until</code> gives the second of the last one where it differs.</li>
-<li><b>A standstill</b> can only be noticed afterwards: its line stands where it ended, and <code>lasted</code> says how long it was. Together with the size of a file and the memory it is a value the app reads, not one it calculates from other lines.</li>
+<li><b>A standstill</b> can only be noticed afterwards: its line stands where it ended, and <code>lasted</code> says how long it was, up to 0.25 s too little; what is shorter than about half a second gets no line. While the picker of the device is open the page can be in the background, so <code>import.choose.end</code> can stand before <code>app.foreground</code>. Together with the size of a file and the memory it is a value the app reads, not one it calculates from other lines.</li>
 <li><b>From OpenTelemetry's model:</b> named events, attributes with units, the start and end of a span with its outcome, and one description of device and app per loading. Left out: its library, ids and timestamps; what belongs together follows from the order and the names.</li>
 </ul>
 <h2>Signs of frustration, found afterwards</h2>
@@ -61,7 +61,7 @@ li{margin-block-end:4px}
 12.904 user.toggle by=tap on=mark-arrow row=14 waited=0.1s
 
 A tap that did nothing: no part took it
-38.902 user.tap by=tap on=bottom-bar effect=none
+38.902 user.tap-without-effect by=tap on=bottom-bar
 
 An action shortly before an error
 58.120 user.choose by=tap on=open-export
@@ -1996,7 +1996,7 @@ const day=`3.120 user.scroll by=touch on=outline lasted=2.4s stutter=0.1s
 36.480 user.cancel-import by=tap on=import-cancel waited=0.2s
 36.484 import.add.end outcome=cancelled memory=96MB
 36.530 app.drawn rows=108
-38.902 user.tap by=tap on=bottom-bar effect=none
+38.902 user.tap-without-effect by=tap on=bottom-bar
 41.007 user.start-capture by=tap on=capture-button
 49.318 user.edit by=touch on=captured-line lasted=7.9s slowest=0.1s
 50.226 user.close-capture by=tap on=capture-close
