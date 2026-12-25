@@ -32,7 +32,7 @@ li{margin-block-end:4px}
 <body>
 <!-- Sketch for "Diagnostics view and performance report" (docs/plan/next-work.md; ADR-051, ADR-064; D-122, D-128, D-160, D-188). Screens and wording accepted by the owner, 2026-12-24. Redrawn as a log after the owner's change of direction, 2026-12-24. Built from the running app's own markup (captured from a build of main at 67f2878, with real imports of the files of eng/phone-measurement/import_files.py), tokens.css and app.css; only parts with a dashed outline and the label "proposed" are new. Where this sketch and docs/ux-concept.md differ, the concept wins. -->
 <h1>App log: what the user did and what ThoughtTree did</h1>
-<p class="lead"><b>Screens and wording, English and German, accepted by the owner, 2026-12-24;</b> the exact names in the log's lines may still change. ThoughtTree can keep a log: one line per event, in order, with the seconds since the app was loaded. The user checks it, changes it if they like, copies it and pastes it into a chat with an agent, which does the calculating. The app calculates and sends nothing. <b>Only parts with a dashed outline and the label “proposed” are new</b>; the rest is the app as built.</p>
+<p class="lead"><b>Screens and wording, English and German, accepted by the owner, 2026-12-24;</b> the exact names in the log's lines may still change. ThoughtTree can keep a log: one line per event, in order, with the seconds since the page was opened. The user checks it, changes it if they like, copies it and pastes it into a chat with an agent, which does the calculating. The app calculates and sends nothing. <b>Only parts with a dashed outline and the label “proposed” are new</b>; the rest is the app as built.</p>
 <p class="lead">The lines are made-up examples, not results from a phone. The six groups of events are decided by the owner (2026-12-24), as are the switch for users, that it is always on in previews and on the test site of main, that the log is kept on the device until cleared, the entry in ⋯ More, the name “App log” / “App-Protokoll”, and that taps without effect are logged. Not in this step: the feedback form and sending anything.</p>
 <p class="controls"><label><input type="radio" name="language" value="en" checked> English</label> <label><input type="radio" name="language" value="de"> Deutsch</label> <label><input type="checkbox" id="unmarked"> Hide the “proposed” marks</label></p>
 <div id="sections"></div>
@@ -40,7 +40,7 @@ li{margin-block-end:4px}
 <pre class="scroller">seconds name key=value key=value …</pre>
 <ul>
 <li><b>One text for both.</b> A person reads it from left to right; a program splits each line at the spaces. The first line of the text names the form and its version.</li>
-<li><b>Seconds</b> since the app was loaded, with three decimals, so the space between any two lines can be calculated. Never a date or a time of day.</li>
+<li><b>Seconds</b> since the page was opened, with three decimals, so the space between any two lines can be calculated. Never a date or a time of day.</li>
 <li><b>Name</b>, from a fixed list in the code. Its first part says who acted: <code>user.</code> what the user did, named after the app's command (<code>toggle</code> expands or collapses), <code>app.</code> what the app or the device did, <code>import.</code> a feature at work; <code>item.</code> and <code>tree.</code> what changed in the tree, by the kind of the stored event. Always English, and “item” as in the code (ADR-063), in every language of the app.</li>
 <li><b>Values</b> are numbers, with their unit attached (<code>0.7s</code>, <code>2.4MB</code>), or words from a fixed list. No spaces, no quotation marks, a point before decimals, nothing between thousands. A text from the user, the file or the browser can never be a value.</li>
 <li><b>Something that takes time</b> has two lines with the same name, ending in <code>.start</code> and <code>.end</code>; the end says how it went. A start without an end was cut off.</li>
@@ -74,7 +74,7 @@ An action shortly before an error
 <h2>What a reload or a crash does</h2>
 <ul>
 <li><b>The thoughts:</b> nothing keeps them on the device yet, so after any reload the app starts with the tutorial again. This sketch does not change that.</li>
-<li><b>The log:</b> it is kept on the device until it is cleared, also when the switch is turned off. An empty line and <code>app.loaded</code> begin a new loading, and the seconds start again at 0.</li>
+<li><b>The log:</b> it is kept on the device until it is cleared, also when the switch is turned off. An empty line and <code>app.opened</code> begin a new loading, and the seconds start again at 0.</li>
 <li><b>Where a crash happened:</b> a browser normally reports when the user closes or reloads a page, which gives the line <code>app.closed</code>. Without it the log simply stops, and the next loading says <code>previous=not-closed</code>. That is a fact, not a cause: a reload while the app stands still can look the same. Whether phones behave this way is to be checked on the preview.</li>
 <li><b>When the log is full:</b> the oldest lines go first. The lines about device and app stay, and <code>log.dropped</code> says how many lines are gone. How many lines fit is for the design note. Writing or scrolling that a crash cuts off leaves no line, because its line is written at the end.</li>
 </ul>
@@ -1916,9 +1916,13 @@ const say=key=>language==="en"?words.en[key][1]:words.de[key];
 const form="thoughttree-app-log 1";
 const about=(where="preview",at="0.000")=>`app.device platform=android screen=phone browser=chrome
 ${at} app.build environment=${where} build=7f3k2m9 runs=${where==="preview"?"interpreted":"aot"}`;
-const loaded=(previous,where)=>`0.000 app.loaded previous=${previous}
+const loaded=(previous,where)=>`0.000 app.opened previous=${previous}
 0.000 ${about(where)}
-0.000 tree.shape items=108 levels=6 widest=8`;
+0.000 tree.shape items=108 levels=6 widest=8
+0.121 app.first-answer
+1.486 app.files-fetched from=network
+2.143 app.started
+2.462 app.tree-shown rows=108`;
 const openedLog=(at,second)=>`${at} user.open-more by=tap on=more
 ${second} user.choose by=tap on=open-app-log`;
 const importing=`4.902 user.toggle by=tap on=mark-arrow row=1
@@ -2012,7 +2016,7 @@ const logs={
  stopped:()=>[form,loaded("closed","unknown"),day,"96.120 log.off"].join("\n"),
  day:()=>[form,loaded("closed"),day].join("\n"),
  cleared:()=>[form,loaded("none"),"73.450 log.cleared"].join("\n"),
- full:()=>[form,"0.000 app.loaded previous=closed",`0.000 ${about()}`,"1912.044 log.dropped lines=340","1915.310 user.toggle by=tap on=mark-arrow row=14","1915.316 app.expanded items=12","1915.402 app.drawn rows=121","1918.766 user.open-item-menu by=tap on=item-menu-button row=1","1920.031 user.choose by=tap on=open-focus","1920.118 app.drawn rows=9","1926.530 item.note-changed","1931.207 app.arrive","1931.290 app.drawn rows=121","1940.002 user.drop by=drag on=node row=9 lasted=1.6s","1940.004 item.moved","1940.061 app.drawn rows=121","1950.664 user.toggle by=tap on=mark-arrow row=14","1950.669 app.collapsed items=12"].join("\n"),
+ full:()=>[form,"0.000 app.opened previous=closed",`0.000 ${about()}`,"1912.044 log.dropped lines=340","1915.310 user.toggle by=tap on=mark-arrow row=14","1915.316 app.expanded items=12","1915.402 app.drawn rows=121","1918.766 user.open-item-menu by=tap on=item-menu-button row=1","1920.031 user.choose by=tap on=open-focus","1920.118 app.drawn rows=9","1926.530 item.note-changed","1931.207 app.arrive","1931.290 app.drawn rows=121","1940.002 user.drop by=drag on=node row=9 lasted=1.6s","1940.004 item.moved","1940.061 app.drawn rows=121","1950.664 user.toggle by=tap on=mark-arrow row=14","1950.669 app.collapsed items=12"].join("\n"),
 };
 
 const icon=path=>`<svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"></path></svg>`;

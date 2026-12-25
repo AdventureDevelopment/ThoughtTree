@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Switched off, as users have it, the log costs nothing against main that can be told from the spread (tables 2 and 4). Switched on, a tap takes a little longer; scrolling, an import, typing and a held arrow key do not (tables 1, 2 and 4). The first version cost more; two causes were removed, and a third that cost time even with the log off (table 3). What is left of a tap is mostly the write before the work starts, which is there so that the line survives a crash. **None of this was measured on a phone.**
+Switched off, as users have it, the log costs nothing against main that can be told from the spread (tables 2 and 4). Switched on, a tap takes a little longer; scrolling, an import, typing and a held arrow key do not (tables 1, 2 and 4). The app starts as fast as before (table 5). The first version cost more; two causes were removed, and a third that cost time even with the log off (table 3). What is left of a tap is mostly the write before the work starts, which is there so that the line survives a crash. **None of this was measured on a phone.**
 
 ## How it ran
 
@@ -70,6 +70,17 @@ Tap with the log off against main, median of each page:
 | Tap, median of 8 | 424 / 344 / 371 / 365 | 356 / 363 / 376 / 373 | 437 / 371 / 541 / 387 |
 
 - Finding the row grows with the outline: about 9 ms of a tap here (own timing, one page).
+
+## Table 5: the start of the app, before and after the log shows the parts of the opening, in milliseconds, median (lowest to highest)
+
+| What | Before | After |
+| --- | --- | --- |
+| First picture with the tree, log off, 14 loadings | 2,872 (2,696 to 2,932) | 2,832 (2,736 to 3,088) |
+| Dragging ready, log off, 14 loadings | 3,010 (2,827 to 3,084) | 2,987 (2,869 to 3,249) |
+| First picture with the tree, log always on, 10 loadings | 3,100 (2,868 to 3,352) | 3,132 (2,800 to 3,776) |
+| Dragging ready, log always on, 10 loadings | 3,271 (2,996 to 3,536) | 3,327 (2,987 to 3,999) |
+
+- Reloads with the files in the cache, before and after in turn. "Before" is the app at effc1ef. Starting the whole log earlier made dragging ready later, so only the page's listener starts earlier, and only where the log always runs.
 
 ## What it showed about the log itself
 
