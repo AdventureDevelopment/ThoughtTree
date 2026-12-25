@@ -63,4 +63,23 @@ public sealed class ClearingTheLogSpecs
         "Then the sheet speaks of the copy only"
             .x(() => device.AppLogSheet!.Answer.ShouldBe(SheetAnswer.CopyRefused));
     }
+    [Scenario]
+    public void D_205_Clearing_also_deletes_what_another_tab_has_kept()
+    {
+        Device one = default!;
+        Device other = default!;
+
+        "Given a preview open in two tabs, with 'Plans' written in the second and the app log open in the first"
+            .x(async () =>
+            {
+                one = (await Device.InAPreviewAsync()).OpenAppLog();
+                other = (await one.LoadAgainInAPreviewAsync()).Write("Plans").Wait(TimeSpan.FromSeconds(1));
+            });
+
+        "When the user clears the log in the first"
+            .x(() => one.ClearTheLog());
+
+        "Then nothing of the second is kept any more"
+            .x(() => other.StoredLog.ShouldNotContain("item.created"));
+    }
 }

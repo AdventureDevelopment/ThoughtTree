@@ -12,6 +12,10 @@ public sealed class LogStore : ILogStore
 
     private const string Write = "write";
 
+    private const string StartOver = "startOver";
+
+    private const string Choose = "choose";
+
     private const string SwitchedOn = "on";
 
     private const string SwitchedOff = "off";
@@ -25,21 +29,36 @@ public sealed class LogStore : ILogStore
 
     public async Task<StoredLog> ReadAsync() =>
         await this.module.ResultOfAsync<KeptLog?>(Read, null) is { } kept
-            ? new StoredLog([.. kept.Pages.Select(page => new StoredPage(new LogPageKey(page.Key), new LogText(page.Text)))], kept.Keeping == SwitchedOn ? LogKeeping.On : LogKeeping.Off, LogStorage.Kept)
+            ? new StoredLog([.. kept.Pages.Select(page => new StoredPage(new LogPageKey(page.Key), new LogText(page.Text)))], ChoiceOf(kept.Keeping), LogStorage.Kept)
             : StoredLog.NotKept;
 
-    public async Task<LogStorage> WriteAsync(LogChange change)
+    public async Task<LogWritten> WriteAsync(LogChange change)
     {
         var written = change.Written.Select(page => new KeptPage(page.Key.Text, page.Text.Text)).ToArray();
         var dropped = change.Dropped.Select(key => key.Text).ToArray();
-        return await this.module.TryCallAsync(Write, new { written, dropped, keeping = WordOf(change.Keeping) }) ? LogStorage.Kept : LogStorage.NotKept;
+        return await this.module.ResultOfAsync<KeptChoice?>(FunctionFor(change.Earlier), null, new { written, dropped }) is { } kept
+            ? new LogWritten(LogStorage.Kept, ChoiceOf(kept.Keeping))
+            : LogWritten.NotKept;
     }
 
-    private static string WordOf(LogKeeping keeping) => keeping switch
+    public async Task<LogStorage> ChooseAsync(LogChoice choice) =>
+        await this.module.TryCallAsync(Choose, WordOf(choice)) ? LogStorage.Kept : LogStorage.NotKept;
+
+    private static string FunctionFor(EarlierPages earlier) => earlier switch
     {
-        LogKeeping.On => SwitchedOn,
-        LogKeeping.Starting or LogKeeping.Off or LogKeeping.Always => SwitchedOff,
+        EarlierPages.Stay => Write,
+        EarlierPages.Go => StartOver,
     };
+
+    private static LogChoice ChoiceOf(string? kept) => kept == SwitchedOn ? LogChoice.On : LogChoice.Off;
+
+    private static string WordOf(LogChoice choice) => choice switch
+    {
+        LogChoice.On => SwitchedOn,
+        LogChoice.Off => SwitchedOff,
+    };
+
+    private sealed record KeptChoice(string? Keeping);
 
     private sealed record KeptLog(string? Keeping, KeptPage[] Pages);
 

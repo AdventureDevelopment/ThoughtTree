@@ -31,7 +31,7 @@ public sealed class SpecRun
 
     public AppBuild Build => this.state.Build;
 
-    public AppLog Log => this.log ??= new AppLog(this.Clock, this.Ids, this.services.GetRequiredService<ILogStore>());
+    public AppLog Log => this.log ??= new AppLog(this.Clock, this.Ids, this.services.GetRequiredService<ILogStore>(), this.Build);
 
     public ActionLog Actions => this.actions ??= new ActionLog(this.Log, this.services.GetRequiredService<IPageReports>());
 

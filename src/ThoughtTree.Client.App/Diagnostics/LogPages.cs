@@ -38,12 +38,11 @@ internal sealed class LogPages
         return loading.KeyOf(page);
     }
 
-    public IReadOnlyList<LogPageKey> Clear()
+    public void Clear()
     {
-        LogPageKey[] cleared = [.. this.earlier.Prepend(this.dropped.Shown).SelectMany(loading => loading.Keys), .. this.Current.TakeOutAllPages()];
         this.dropped = new DroppedLines();
         this.earlier = [];
-        return cleared;
+        this.Current.DropAllPages();
     }
 
     public IEnumerable<string> LinesOfEachLoading() =>

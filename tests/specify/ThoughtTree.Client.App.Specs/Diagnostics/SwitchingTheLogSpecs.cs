@@ -110,4 +110,73 @@ public sealed class SwitchingTheLogSpecs
                 device.ShownLog.ShouldContain("environment=test");
             });
     }
+    [Scenario]
+    public void D_205_Switched_off_in_one_tab_another_stops_with_its_next_lines()
+    {
+        Device other = default!;
+
+        "Given two tabs with the app log open, and the log switched off in one of them"
+            .x(async () =>
+            {
+                var one = await (await Device.InProductionAsync()).OpenAppLog().SwitchTheLogAsync();
+                other = (await one.OpenASecondTabAsync()).OpenAppLog();
+                await one.SwitchTheLogAsync();
+            });
+
+        "When the other has kept its next lines"
+            .x(() => other.Report(page => page.Turned(ScreenTurn.Landscape)).Wait(TimeSpan.FromSeconds(1)));
+
+        "Then it is off there too, its sheet says so, and nobody watches the page any more"
+            .x(() =>
+            {
+                other.LogKeeping.ShouldBe(LogKeeping.Off);
+                other.AppLogSheet!.Keeping.ShouldBe(LogKeeping.Off);
+                other.IsWatched.ShouldBeFalse();
+            });
+    }
+
+    [Scenario]
+    public void D_205_What_another_tab_still_logs_does_not_switch_the_log_on_again()
+    {
+        Device one = default!;
+        Device after = default!;
+
+        "Given the log switched off in one of two tabs, after which the other kept further lines"
+            .x(async () =>
+            {
+                one = await (await Device.InProductionAsync()).OpenAppLog().SwitchTheLogAsync();
+                var other = await one.OpenASecondTabAsync();
+                await one.SwitchTheLogAsync();
+                other.Report(page => page.Turned(ScreenTurn.Landscape)).Wait(TimeSpan.FromSeconds(1));
+            });
+
+        "When the app is loaded again"
+            .x(async () => after = await one.LoadAgainAsync());
+
+        "Then the log is off"
+            .x(() => after.LogKeeping.ShouldBe(LogKeeping.Off));
+    }
+
+    [Scenario]
+    public void D_205_A_switch_counts_more_than_an_older_answer_of_the_store()
+    {
+        Device other = default!;
+
+        "Given the log switched off in one tab, then off and on again in another whose lines the store has not yet answered"
+            .x(async () =>
+            {
+                var one = await (await Device.InProductionAsync()).OpenAppLog().SwitchTheLogAsync();
+                other = (await one.OpenASecondTabAsync()).OpenAppLog();
+                await one.SwitchTheLogAsync();
+                other.HoldTheAnswersOfTheStore().Report(page => page.Left());
+                await other.SwitchTheLogAsync();
+                await other.SwitchTheLogAsync();
+            });
+
+        "When the store answers"
+            .x(() => other.LetTheStoreAnswer());
+
+        "Then the log stays on"
+            .x(() => other.LogKeeping.ShouldBe(LogKeeping.On));
+    }
 }

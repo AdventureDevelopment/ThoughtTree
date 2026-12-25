@@ -259,6 +259,15 @@ public sealed class OutlineScreen : IDragTarget
         this.context.Show(new LogCopiedMessage());
     }
 
+    internal void TellThatTheLogWasSwitchedOff(LogKeeping keeping)
+    {
+        if (this.AppLogSheet is { } open)
+        {
+            this.Show(open with { Keeping = keeping });
+            this.DrawAgain();
+        }
+    }
+
     internal TreeShape Shape() => TreeShape.Of(this.tree.Tree);
 
     private ItemCount ShownRows() => this.focus.Current is null ? this.shownOutline.Rows : this.shownBranch.Rows;

@@ -19,24 +19,29 @@ public sealed class AppLog
     private readonly TimeProvider time;
     private readonly IIdGenerator ids;
     private readonly ILogStore store;
+    private readonly AppBuild build;
     private readonly LogWriter writer;
     private readonly long startedAt;
     private readonly List<EarlyLine> early = [];
     private TimeSpan openedBeforeTheStart;
     private LogPages pages;
     private WrittenLine? last;
+    private LogChoice? choice;
 
-    public AppLog(TimeProvider time, IIdGenerator ids, ILogStore store)
+    public AppLog(TimeProvider time, IIdGenerator ids, ILogStore store, AppBuild build)
     {
         this.time = time;
         this.ids = ids;
         this.store = store;
-        this.writer = new LogWriter(store, time, this.Write);
+        this.build = build;
+        this.writer = new LogWriter(store, time, this.Write, this.TakeOverTheSwitchOff);
         this.startedAt = time.GetTimestamp();
         this.pages = new LogPages([], ids);
     }
 
-    public LogKeeping Keeping { get; private set; } = LogKeeping.Starting;
+    internal event Action? SwitchedOffElsewhere;
+
+    public LogKeeping Keeping => this.choice is { } chosen ? this.KeepingAsChosen(chosen) : LogKeeping.Starting;
 
     public LogStorage Storage => this.writer.Storage;
 
@@ -51,8 +56,6 @@ public sealed class AppLog
             this.writer.WriteSoon();
         }
     }
-
-    internal static bool IsAlwaysKeptAt(AppPlace place) => KeepingAt(place, LogKeeping.Off) is LogKeeping.Always;
 
     internal WrittenLine? AddAtOnce(LogLine line)
     {
@@ -90,13 +93,13 @@ public sealed class AppLog
         }
     }
 
-    internal async Task StartAsync(AppPlace place, Func<LogWord, IEnumerable<LogLine>> opening, Func<PageOpening?> opened)
+    internal async Task StartAsync(Func<LogWord, IEnumerable<LogLine>> opening, Func<PageOpening?> opened)
     {
         var stored = await this.store.ReadAsync();
         this.CountFromTheOpening(opened());
         this.writer.Start(stored);
         this.pages = LogPages.From([.. stored.Pages.Where(page => page.Key.IsReadable())], this.ids);
-        this.Keeping = KeepingAt(place, stored.Keeping);
+        this.choice = stored.Choice;
         if (this.IsOn())
         {
             this.Open(TimeSpan.Zero, opening(PreviousLoading.EndOf(this.pages.LastLineBefore)));
@@ -117,7 +120,7 @@ public sealed class AppLog
 
     internal void SwitchOn(IEnumerable<LogLine> opening)
     {
-        this.Keeping = LogKeeping.On;
+        this.Choose(LogChoice.On);
         if (this.pages.Current.Head.Count == 0)
         {
             this.Open(this.Now, opening.Prepend(SwitchedOn));
@@ -133,29 +136,21 @@ public sealed class AppLog
     internal void SwitchOff()
     {
         this.Place(this.Now, SwitchedOff, 1);
-        this.Keeping = LogKeeping.Off;
         this.Write();
+        this.Choose(LogChoice.Off);
     }
 
     internal void Clear()
     {
-        foreach (var key in this.pages.Clear())
-        {
-            this.writer.Drop(key);
-        }
-
+        this.pages.Clear();
+        this.writer.DropAll();
+        this.writer.Change(this.pages.Current, this.pages.Current.Head);
         this.last = null;
         this.Place(this.Now, Emptied, 1);
         this.Write();
     }
 
     internal LogText ToText() => new(string.Join(BetweenLoadings, this.pages.LinesOfEachLoading()) is { Length: > 0 } lines ? $"{FirstLine}\n{lines}" : FirstLine);
-
-    private static LogKeeping KeepingAt(AppPlace place, LogKeeping stored) => place switch
-    {
-        AppPlace.Preview or AppPlace.TestSite => LogKeeping.Always,
-        AppPlace.Unknown => stored,
-    };
 
     private void CountFromTheOpening(PageOpening? opening)
     {
@@ -221,5 +216,26 @@ public sealed class AppLog
         }
     }
 
-    private void Write() => this.writer.Write(this.Keeping);
+    private void Write() => this.writer.Write();
+
+    private LogKeeping KeepingAsChosen(LogChoice chosen) => chosen switch
+    {
+        LogChoice.On => this.build.IsAlwaysLogged() ? LogKeeping.Always : LogKeeping.On,
+        LogChoice.Off => this.build.IsAlwaysLogged() ? LogKeeping.Always : LogKeeping.Off,
+    };
+
+    private void Choose(LogChoice chosen)
+    {
+        this.choice = chosen;
+        this.writer.Choose(chosen);
+    }
+
+    private void TakeOverTheSwitchOff()
+    {
+        if (this.Keeping is LogKeeping.On)
+        {
+            this.choice = LogChoice.Off;
+            this.SwitchedOffElsewhere?.Invoke();
+        }
+    }
 }

@@ -30,6 +30,8 @@ public sealed partial class Device
 
     public LogKeeping LogKeeping => this.log.Keeping;
 
+    public bool IsWatched => this.page.Watching is not null;
+
     public int LogWrites => this.logStore.Writes;
 
     public static Task<Device> InAPreviewAsync() => StartedAsync(AppPlace.Preview, new FakeLogStore());
@@ -86,6 +88,12 @@ public sealed partial class Device
     public Task<Device> LoadAgainInAPreviewAsync() => StartedAsync(AppPlace.Preview, this.logStore);
 
     public Task<Device> LoadAgainAsync() => StartedAsync(AppPlace.Unknown, this.logStore);
+
+    public Task<Device> OpenASecondTabAsync() => this.LoadAgainAsync();
+
+    public Device HoldTheAnswersOfTheStore() => this.Do(this.logStore.HoldAnswers);
+
+    public Device LetTheStoreAnswer() => this.Do(() => OneAfterTheOther(this.logStore.Answer));
 
     public Device OpenAppLog() => this.ChooseInMore(MoreEntry.AppLog);
 

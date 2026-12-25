@@ -8,11 +8,15 @@ internal sealed class LogWriter
     private readonly ITimer timer;
     private readonly Dictionary<LogPageKey, Func<StoredPage>> changed = [];
     private readonly List<LogPageKey> dropped = [];
+    private readonly Action switchedOffElsewhere;
+    private EarlierPages earlier = EarlierPages.Stay;
     private Waiting waiting = Waiting.Nothing;
+    private LogSwitches switches;
 
-    public LogWriter(ILogStore store, TimeProvider time, Action write)
+    public LogWriter(ILogStore store, TimeProvider time, Action write, Action switchedOffElsewhere)
     {
         this.store = store;
+        this.switchedOffElsewhere = switchedOffElsewhere;
         this.timer = time.CreateTimer(_ => write(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
@@ -46,6 +50,22 @@ internal sealed class LogWriter
         this.dropped.Add(page);
     }
 
+    public void DropAll()
+    {
+        this.changed.Clear();
+        this.dropped.Clear();
+        this.earlier = EarlierPages.Go;
+    }
+
+    public void Choose(LogChoice choice)
+    {
+        this.switches = this.switches.OneMore();
+        if (this.Storage is LogStorage.Kept)
+        {
+            _ = this.ChooseAsync(choice);
+        }
+    }
+
     public void WriteSoon()
     {
         if (this.waiting is Waiting.Nothing)
@@ -55,11 +75,12 @@ internal sealed class LogWriter
         }
     }
 
-    public void Write(LogKeeping keeping)
+    public void Write()
     {
         this.waiting = Waiting.Nothing;
         this.timer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
-        var change = new LogChange([.. this.changed.Values.Select(page => page())], [.. this.dropped], keeping);
+        var change = new LogChange(this.earlier, [.. this.changed.Values.Select(page => page())], [.. this.dropped]);
+        this.earlier = EarlierPages.Stay;
         this.changed.Clear();
         this.dropped.Clear();
         if (this.Storage is LogStorage.Kept)
@@ -68,5 +89,16 @@ internal sealed class LogWriter
         }
     }
 
-    private async Task WriteAsync(LogChange change) => this.Storage = await this.store.WriteAsync(change);
+    private async Task ChooseAsync(LogChoice choice) => this.Storage = await this.store.ChooseAsync(choice);
+
+    private async Task WriteAsync(LogChange change)
+    {
+        var before = this.switches;
+        var written = await this.store.WriteAsync(change);
+        this.Storage = written.Storage;
+        if (written.Choice is LogChoice.Off && before == this.switches)
+        {
+            this.switchedOffElsewhere();
+        }
+    }
 }

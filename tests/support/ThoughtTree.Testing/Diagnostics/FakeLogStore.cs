@@ -6,7 +6,8 @@ public sealed class FakeLogStore : ILogStore
 {
     private readonly SortedDictionary<string, StoredPage> pages = new(StringComparer.Ordinal);
     private TaskCompletionSource reading = Finished();
-    private LogKeeping keeping = LogKeeping.Off;
+    private TaskCompletionSource answering = Finished();
+    private LogChoice choice = LogChoice.Off;
     private LogStorage storage = LogStorage.Kept;
 
     public IReadOnlyCollection<string> Keys => this.pages.Keys;
@@ -23,20 +24,33 @@ public sealed class FakeLogStore : ILogStore
 
     public void FinishReading() => this.reading.SetResult();
 
+    public void HoldAnswers() => this.answering = new TaskCompletionSource();
+
+    public void Answer() => this.answering.SetResult();
+
     public async Task<StoredLog> ReadAsync()
     {
         await this.reading.Task;
-        return this.storage is LogStorage.Kept ? new StoredLog([.. this.pages.Values], this.keeping, this.storage) : StoredLog.NotKept;
+        return this.storage is LogStorage.Kept ? new StoredLog([.. this.pages.Values], this.choice, this.storage) : StoredLog.NotKept;
     }
 
-    public Task<LogStorage> WriteAsync(LogChange change)
+    public async Task<LogWritten> WriteAsync(LogChange change)
     {
         this.Writes++;
-        if (this.storage is LogStorage.Kept)
+        if (this.storage is LogStorage.NotKept)
         {
-            this.Keep(change);
+            return LogWritten.NotKept;
         }
 
+        this.Keep(change);
+        var written = new LogWritten(this.storage, this.choice);
+        await this.answering.Task;
+        return written;
+    }
+
+    public Task<LogStorage> ChooseAsync(LogChoice choice)
+    {
+        this.choice = choice;
         return Task.FromResult(this.storage);
     }
 
@@ -49,7 +63,11 @@ public sealed class FakeLogStore : ILogStore
 
     private void Keep(LogChange change)
     {
-        this.keeping = change.Keeping;
+        if (change.Earlier is EarlierPages.Go)
+        {
+            this.pages.Clear();
+        }
+
         foreach (var key in change.Dropped)
         {
             this.pages.Remove(key.Text);

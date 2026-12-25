@@ -33,7 +33,7 @@ public sealed class AppLogControls
     public async Task WatchFromTheFirstPictureAsync()
     {
         this.rowsOfTheFirstPicture = this.screen.Log.ShownRows();
-        if (AppLog.IsAlwaysKeptAt(this.build.Place))
+        if (this.build.IsAlwaysLogged())
         {
             await this.page.WatchAsync(this.reports);
         }
@@ -42,7 +42,7 @@ public sealed class AppLogControls
     public async Task StartAsync()
     {
         var facts = await this.page.FactsAsync();
-        await this.log.StartAsync(this.build.Place, previous => this.About(facts).Prepend(Opened.With(LogKeys.Previous, previous)), this.page.Opening);
+        await this.log.StartAsync(previous => this.About(facts).Prepend(Opened.With(LogKeys.Previous, previous)), this.page.Opening);
         await this.WatchIfOnAsync();
         if (this.log.IsOn())
         {
@@ -52,6 +52,7 @@ public sealed class AppLogControls
 
     public async Task StopAsync()
     {
+        this.log.SwitchedOffElsewhere -= this.StopAfterTheSwitchOffElsewhere;
         this.reports.StopWatching();
         await this.page.UnwatchAsync();
     }
@@ -115,6 +116,7 @@ public sealed class AppLogControls
             case LogKeeping.On:
                 await this.page.WatchAsync(this.reports);
                 this.reports.StartWatching();
+                this.log.SwitchedOffElsewhere += this.StopAfterTheSwitchOffElsewhere;
                 break;
             case LogKeeping.Always:
                 this.reports.StartWatching();
@@ -123,6 +125,12 @@ public sealed class AppLogControls
             case LogKeeping.Off:
                 break;
         }
+    }
+
+    private void StopAfterTheSwitchOffElsewhere()
+    {
+        _ = this.StopAsync();
+        this.screen.TellThatTheLogWasSwitchedOff(this.log.Keeping);
     }
 
     private void Show() => this.screen.Show(AppLogSheet.Of(this.log));
