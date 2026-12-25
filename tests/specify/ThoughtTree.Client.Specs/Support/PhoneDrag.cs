@@ -113,6 +113,20 @@ public sealed class PhoneDrag
         await this.core.WaitForNextFrameAsync();
     }
 
+    public async Task SwipeOverThePageAsync()
+    {
+        var page = await PageCore.BoxOfAsync(this.core.Page.GetByTestId(TestIds.Screen));
+        var (across, down) = (page.X + (page.Width / 2), page.Y + (page.Height / 2));
+        await this.TouchAsync(TouchStart, new Finger(across, down));
+        for (var step = 1; step <= SwipeSteps; step++)
+        {
+            await this.TouchAsync(TouchMove, new Finger(across, down - (step * SwipeStep)));
+        }
+
+        await this.TouchAsync(TouchEnd, null);
+        await this.core.WaitForNextFrameAsync();
+    }
+
     public async Task HoldWithTheMouseAsync(string title)
     {
         await this.WatchTheDragAsync();

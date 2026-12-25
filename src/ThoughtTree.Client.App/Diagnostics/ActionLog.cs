@@ -4,13 +4,14 @@ public sealed class ActionLog
 {
     private readonly AppLog log;
     private readonly PictureLog pictures;
-    private UserInput? input;
+    private readonly IInputCause cause;
     private LastAction? lastAction;
 
-    public ActionLog(AppLog log, PictureLog pictures)
+    public ActionLog(AppLog log, PictureLog pictures, IInputCause cause)
     {
         this.log = log;
         this.pictures = pictures;
+        this.cause = cause;
     }
 
     internal void Did(LogLine action)
@@ -20,40 +21,23 @@ public sealed class ActionLog
             return;
         }
 
-        var taken = this.input;
-        if (this.lastAction is { Written: { } written } before && before.IsHeldOnBy(action, taken))
+        var input = this.cause.Current();
+        if (this.lastAction is { Written: { } written } before && before.IsHeldOnBy(action, input))
         {
-            this.input = null;
             this.log.Repeat(written, LogCount.One);
             return;
         }
 
-        var caused = this.Caused(action);
-        this.lastAction = new LastAction(action, this.log.AddNow(caused.Actor, caused.Line));
+        var caused = CausedLine.By(input, action);
+        this.lastAction = new LastAction(action, input?.Part, this.log.AddNow(caused.Actor, caused.Line));
         this.pictures.TellWhenDrawn();
     }
 
-    internal CausedLine Caused(LogLine action)
+    internal CausedLine Caused(LogLine action) => CausedLine.By(this.cause.Current(), action);
+
+    private sealed record LastAction(LogLine Action, LogWord? Part, WrittenLine? Written)
     {
-        var taken = this.input;
-        this.input = null;
-        return taken is null ? new CausedLine(LogActor.App, action) : new CausedLine(LogActor.User, taken.DescribeIn(action));
-    }
-
-    internal void Arrived(UserInput arrived) => this.input = arrived;
-
-    internal void Passed(InputEffect effect)
-    {
-        if (this.input is { Kind: InputKind.Tap or InputKind.Click } passed && effect is InputEffect.UpToTheApp)
-        {
-            this.log.AddNow(LogActor.User, passed.DescribeIn(PageLines.TapWithoutEffect));
-        }
-
-        this.input = null;
-    }
-
-    private sealed record LastAction(LogLine Action, WrittenLine? Written)
-    {
-        public bool IsHeldOnBy(LogLine action, UserInput? input) => input is { Repeat: KeyRepeat.Held } && this.Action == action;
+        public bool IsHeldOnBy(LogLine action, UserInput? input) =>
+            input is { Kind: InputKind.Key, Repeat: KeyRepeat.Held } && this.Action == action && this.Part == input.Part;
     }
 }

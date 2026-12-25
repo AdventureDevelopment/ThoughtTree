@@ -17,6 +17,8 @@ public sealed class FakePageReports : IPageReports, IPagePictures
 
     public FakePageReports(PageOpening opening) => this.opening = opening;
 
+    public FakeInputCause Cause { get; } = new();
+
     public TimeSpan? Painting { get; set; }
 
     public PageLog? Watching { get; private set; }
@@ -26,13 +28,14 @@ public sealed class FakePageReports : IPageReports, IPagePictures
     public Task WatchAsync(PageLog reports)
     {
         this.Watching = reports;
+        this.Cause.RememberFromNowOn();
         return Task.CompletedTask;
     }
 
     public Task UnwatchAsync()
     {
         this.Watching = null;
-        return Task.CompletedTask;
+        return this.Cause.ForgetAsync();
     }
 
     public Task<FirstPicture?> TreeShownAsync() => this.tree.Task;

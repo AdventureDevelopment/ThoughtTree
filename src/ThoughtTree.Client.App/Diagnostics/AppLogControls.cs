@@ -7,16 +7,18 @@ public sealed class AppLogControls
     private readonly PictureLog pictures;
     private readonly PageLog reports;
     private readonly IPageReports page;
+    private readonly IInputCause cause;
     private readonly AppBuild build;
     private readonly ILoggedScreen screen;
 
-    public AppLogControls(AppLog log, ActionLog actions, PictureLog pictures, PageLog reports, IPageReports page, AppBuild build, ILoggedScreen screen)
+    public AppLogControls(AppLog log, ActionLog actions, PictureLog pictures, PageLog reports, IPageReports page, IInputCause cause, AppBuild build, ILoggedScreen screen)
     {
         this.log = log;
         this.actions = actions;
         this.pictures = pictures;
         this.reports = reports;
         this.page = page;
+        this.cause = cause;
         this.build = build;
         this.screen = screen;
     }
@@ -51,6 +53,10 @@ public sealed class AppLogControls
         await this.page.UnwatchAsync();
     }
 
+    public Task OpenedSheetAsync() => this.log.IsOn() ? Task.CompletedTask : this.cause.RememberAsync();
+
+    public Task ClosedSheetAsync() => this.log.IsOn() ? Task.CompletedTask : this.cause.ForgetAsync();
+
     public async Task SwitchAsync()
     {
         switch (this.log.Keeping)
@@ -63,6 +69,7 @@ public sealed class AppLogControls
             case LogKeeping.On:
                 this.log.SwitchOff(this.actions.Caused(AppLogLines.SwitchOff));
                 await this.StopAsync();
+                await this.cause.RememberAsync();
                 break;
             case LogKeeping.Starting:
             case LogKeeping.Always:
@@ -112,8 +119,17 @@ public sealed class AppLogControls
 
     private void StopAfterTheSwitchOffElsewhere()
     {
-        _ = this.StopAsync();
+        _ = this.StopWhileTheSheetMayBeOpenAsync();
         this.ChangeTheOpenSheet(open => open with { Keeping = this.log.Keeping });
+    }
+
+    private async Task StopWhileTheSheetMayBeOpenAsync()
+    {
+        await this.StopAsync();
+        if (this.screen.OpenSheet is not null)
+        {
+            await this.cause.RememberAsync();
+        }
     }
 
     private void ChangeTheOpenSheet(Func<AppLogSheet, AppLogSheet> change)

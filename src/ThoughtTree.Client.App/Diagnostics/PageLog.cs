@@ -3,14 +3,12 @@ namespace ThoughtTree.Client.App.Diagnostics;
 public sealed class PageLog
 {
     private readonly AppLog log;
-    private readonly ActionLog actions;
     private readonly StandstillWatch standstill;
     private PageStay stay = PageStay.Open;
 
-    public PageLog(AppLog log, ActionLog actions, TimeProvider time)
+    public PageLog(AppLog log, TimeProvider time)
     {
         this.log = log;
-        this.actions = actions;
         this.standstill = new StandstillWatch(log, time);
     }
 
@@ -20,9 +18,7 @@ public sealed class PageLog
         Closing,
     }
 
-    public void Arrived(UserInput input) => this.actions.Arrived(input);
-
-    public void Passed(InputEffect effect) => this.actions.Passed(effect);
+    public void TappedWithoutEffect(UserInput tap) => this.log.AddNow(LogActor.User, tap.DescribeIn(PageLines.TapWithoutEffect));
 
     public void Edited(InputKind by, LogWord part, TimeSpan lasted, TimeSpan? slowest) => this.log.Add(LogActor.User, PageLines.Written(by, part, lasted, slowest));
 

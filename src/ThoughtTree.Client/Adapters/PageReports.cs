@@ -4,13 +4,19 @@ using ThoughtTree.Client.App.Diagnostics;
 
 namespace ThoughtTree.Client.Adapters;
 
-public sealed class PageReports : IPageReports, IPagePictures
+public sealed class PageReports : IPageReports, IPagePictures, IInputCause
 {
     private const string ModulePath = "./js/page-reports.js";
 
     private const string Watch = "watch";
 
     private const string Unwatch = "unwatch";
+
+    private const string CurrentCause = "currentCause";
+
+    private const string RememberTheInput = "rememberTheInput";
+
+    private const string ForgetTheInput = "forgetTheInput";
 
     private const string NextPicture = "nextPicture";
 
@@ -54,6 +60,12 @@ public sealed class PageReports : IPageReports, IPagePictures
         await this.module.ResultOfAsync<double?>(NextPicture, null) is { } painting ? TimeSpan.FromMilliseconds(painting) : null;
 
     public LogSize? Memory() => this.module.ResultNow<long?>(MemoryInUse) is { } bytes ? new LogSize(bytes) : null;
+
+    public UserInput? Current() => BrowserInput.Of(this.module.ResultNow<string>(CurrentCause));
+
+    public Task RememberAsync() => this.module.CallAsync(RememberTheInput);
+
+    public Task ForgetAsync() => this.module.CallAsync(ForgetTheInput);
 
     private PageOpening? Opening() => this.module.ResultNow<BrowserOpening>(OpeningParts)?.ToPageOpening();
 }

@@ -54,25 +54,6 @@ public sealed class LoggingActionsSpecs
     }
 
     [Scenario]
-    public void D_205_A_tap_the_browser_serves_itself_is_not_logged_as_without_effect()
-    {
-        Device device = default!;
-
-        "Given a preview"
-            .x(async () => device = await Device.InAPreviewAsync());
-
-        "When the user taps a link"
-            .x(() => device.Report(page =>
-            {
-                page.Arrived(new UserInput(InputKind.Tap, LogWord.Of("open-link"), null, TimeSpan.Zero, KeyRepeat.First));
-                page.Passed(InputEffect.LeftToTheBrowser);
-            }));
-
-        "Then the log has no line for it"
-            .x(() => device.Log.ShouldNotContain("open-link"));
-    }
-
-    [Scenario]
     public void D_205_Repeated_taps_stay_one_line_each()
     {
         Device device = default!;

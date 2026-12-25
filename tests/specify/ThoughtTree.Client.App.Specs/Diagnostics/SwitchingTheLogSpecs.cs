@@ -52,6 +52,21 @@ public sealed class SwitchingTheLogSpecs
     }
 
     [Scenario]
+    public void D_205_The_tap_that_switches_the_log_on_is_its_first_line()
+    {
+        Device device = default!;
+
+        "Given the app log open and off"
+            .x(async () => device = (await Device.InProductionAsync()).OpenAppLog());
+
+        "When the user taps the switch"
+            .x(async () => await device.TapTheLogsSwitchAsync());
+
+        "Then the log begins with that tap"
+            .x(() => device.LoggedNames[0].ShouldBe("user.log.switch-on by=tap on=sheet-option"));
+    }
+
+    [Scenario]
     public void D_205_It_stays_on_when_the_app_is_loaded_again()
     {
         Device before = default!;

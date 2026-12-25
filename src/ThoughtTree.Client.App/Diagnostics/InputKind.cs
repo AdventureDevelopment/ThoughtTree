@@ -8,4 +8,5 @@ public enum InputKind
     Drag,
     Touch,
     Wheel,
+    Paste,
 }

@@ -8,25 +8,32 @@ public sealed class PhoneAppLog
 {
     private static readonly string[] ClipboardPermissions = ["clipboard-read", "clipboard-write"];
 
-    private readonly Phone phone;
     private readonly PageCore core;
     private readonly PhoneSheet sheet;
 
     public PhoneAppLog(Phone phone)
     {
-        this.phone = phone;
+        this.Phone = phone;
         this.core = phone.Core;
         this.sheet = new PhoneSheet(phone, TestIds.AppLogSheet);
     }
+
+    public Phone Phone { get; }
 
     private ILocator Text => this.core.Page.GetByTestId(TestIds.AppLogText);
 
     private ILocator Switch => this.sheet.Content.GetByRole(AriaRole.Checkbox, new() { Name = this.Words(AppLogTexts.KeepALog), Exact = true });
 
+    public static async Task<PhoneAppLog> OpenAsync(BrowserFixture browser) => new(await Phone.OpenAsync(browser));
+
+    public static async Task<PhoneAppLog> OpenWithTreeAsync(BrowserFixture browser, string tree) => new(await Phone.OpenWithTreeAsync(browser, tree));
+
+    public static async Task<PhoneAppLog> OpenInAPreviewAsync(BrowserFixture browser, string? tree = null) => new(await Phone.OpenInAPreviewAsync(browser, tree));
+
     public async Task OpenAsync()
     {
-        await this.phone.More.TapMoreAsync();
-        await this.phone.More.ChooseAppLogAsync();
+        await this.Phone.More.TapMoreAsync();
+        await this.Phone.More.ChooseAppLogAsync();
         await this.sheet.ShouldHaveTheKeyboardAsync();
     }
 
@@ -87,7 +94,7 @@ public sealed class PhoneAppLog
 
     public async Task ShouldSayAsync(string textKey) => await Assertions.Expect(this.sheet.Content.GetByText(this.Words(textKey))).ToBeVisibleAsync();
 
-    public async Task ShouldAnnounceTheCopyAsync() => await this.phone.Messages.ShouldAnnounceAsync(this.Words(AppLogTexts.Copied));
+    public async Task ShouldAnnounceTheCopyAsync() => await this.Phone.Messages.ShouldAnnounceAsync(this.Words(AppLogTexts.Copied));
 
     public async Task ShouldHoldAsync(string line) => await Assertions.Expect(this.Text).ToHaveValueAsync(new Regex(Regex.Escape(line)));
 

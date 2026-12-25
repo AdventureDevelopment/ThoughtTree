@@ -4,7 +4,7 @@ using ThoughtTree.Client.App.Diagnostics;
 
 namespace ThoughtTree.Client.Diagnostics;
 
-public sealed partial class AppLogSheetView
+public sealed partial class AppLogSheetView : IAsyncDisposable
 {
     private ElementReference text;
 
@@ -44,8 +44,15 @@ public sealed partial class AppLogSheetView
 
     private string OffKey => this.Sheet.HasLines() ? AppLogTexts.OffWithLines : AppLogTexts.Off;
 
+    public async ValueTask DisposeAsync() => await this.Controls.ClosedSheetAsync();
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            await this.Controls.OpenedSheetAsync();
+        }
+
         if (firstRender && this.HasText)
         {
             await this.Browser.ScrollToTheEndAsync(this.text);

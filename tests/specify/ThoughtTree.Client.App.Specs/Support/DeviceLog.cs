@@ -95,7 +95,11 @@ public sealed partial class Device
 
     public Device LetTheStoreAnswer() => this.Do(() => OneAfterTheOther(this.logStore.Answer));
 
-    public Device OpenAppLog() => this.ChooseInMore(MoreEntry.AppLog);
+    public Device OpenAppLog() => this.Do(() =>
+    {
+        this.ChooseInMore(MoreEntry.AppLog);
+        _ = this.controls.OpenedSheetAsync();
+    });
 
     public async Task<Device> SwitchTheLogAsync()
     {
@@ -109,19 +113,26 @@ public sealed partial class Device
 
     public Task<Device> LetTheBrowserRefuseTheCopyAsync() => this.CopyAsync(CopyOutcome.Refused);
 
-    public Device TapOn(string part, Action<Device> action, int? row = null) => this.Use(new UserInput(InputKind.Tap, LogWord.Of(part), row is { } number ? new RowNumber(number) : null, TimeSpan.Zero, KeyRepeat.First), action);
+    public Device TapOn(string part, Action<Device> action, int? row = null) => this.Use(TapAt(part) with { Row = row is { } number ? new RowNumber(number) : null }, action);
 
-    public Device TapLateOn(string part, TimeSpan late, Action<Device> action) => this.Use(new UserInput(InputKind.Tap, LogWord.Of(part), null, late, KeyRepeat.First), action);
+    public Device TapLateOn(string part, TimeSpan late, Action<Device> action) => this.Use(TapAt(part) with { Waited = late }, action);
 
     public Device HoldKeyOn(string part, int repeats, Action<Device> action)
     {
-        this.Use(new UserInput(InputKind.Key, LogWord.Of(part), null, TimeSpan.Zero, KeyRepeat.First), action);
-        for (var repeat = 0; repeat < repeats; repeat++)
+        var key = TapAt(part) with { Kind = InputKind.Key };
+        this.Use(key, action);
+        for (var repeat = 1; repeat <= repeats; repeat++)
         {
             this.Wait(TimeSpan.FromMilliseconds(50));
-            this.Use(new UserInput(InputKind.Key, LogWord.Of(part), null, TimeSpan.Zero, KeyRepeat.Held), action);
+            this.Use(key with { Repeat = KeyRepeat.Held, Waited = TimeSpan.FromMilliseconds(100 * repeat) }, action);
         }
 
+        return this;
+    }
+
+    public async Task<Device> TapTheLogsSwitchAsync()
+    {
+        await this.page.Cause.WhileHandlingAsync(TapAt("sheet-option"), this.controls.SwitchAsync, this.reports.TappedWithoutEffect);
         return this;
     }
 
@@ -170,14 +181,18 @@ public sealed partial class Device
 
     private Task StartTheLogAsync() => this.controls.StartAsync(Task.CompletedTask);
 
+    private static UserInput TapAt(string part) => new(InputKind.Tap, LogWord.Of(part), null, TimeSpan.Zero, KeyRepeat.First);
+
     private Device Use(UserInput input, Action<Device> action)
     {
-        OneAfterTheOther(() =>
-        {
-            this.reports.Arrived(input);
-            action(this);
-            this.reports.Passed(InputEffect.UpToTheApp);
-        });
+        OneAfterTheOther(() => _ = this.page.Cause.WhileHandlingAsync(
+            input,
+            () =>
+            {
+                action(this);
+                return Task.CompletedTask;
+            },
+            this.reports.TappedWithoutEffect));
         return this.Draw();
     }
 }

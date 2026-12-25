@@ -10,6 +10,6 @@ public static class SpecLog
     {
         var log = new AppLog(time, new CountingIds(), new FakeLogStore(), Build);
         var pictures = new PictureLog(log, new FakePageReports());
-        return new FeatureLog(log, new ActionLog(log, pictures), pictures);
+        return new FeatureLog(log, new ActionLog(log, pictures, new FakeInputCause()), pictures);
     }
 }
