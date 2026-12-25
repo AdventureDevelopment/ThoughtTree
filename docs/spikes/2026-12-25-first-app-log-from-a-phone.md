@@ -121,7 +121,7 @@ Opening a thought with thousands directly inside is the longest wait, and it gro
 | Opening ⋯ More, 5,016 rows | 0.53 | 0.00 | 0.54 |
 | Tap on Import | 0.64 | 0.01 | 0.64 |
 
-- The line `app.finished` of this build is the start of the next animation frame, so the first column includes inserting into the page, and the final painting is in neither.
+- The line `app.finished` of this build is the start of the next animation frame, so the first column includes inserting into the page, and the final painting is in neither. While an import adds thoughts, the second column can include a piece of that work.
 - For the copy, style and layout are 6 % of the whole, close to the share of Firefox in table 4. The parts within the app are not logged.
 
 ## Table 9: opening the app on the phone, build f88cf17, one run
