@@ -14,6 +14,27 @@ const mouse = 'mouse';
 const failure = 'error';
 const answerTimes = 'event';
 const failedMethod = 'Failed';
+const firstPaint = 'paint';
+const appFiles = '/_framework/';
+const resources = 'resource';
+const mostResourcesKept = 250;
+
+const firstPicture = new Promise(resolve => {
+    let wasHidden = document.hidden;
+    document.addEventListener('visibilitychange', () => { wasHidden ||= document.hidden; });
+    if (!PerformanceObserver.supportedEntryTypes.includes(firstPaint)) {
+        resolve(null);
+        return;
+    }
+
+    new PerformanceObserver((list, observer) => {
+        const [picture] = list.getEntriesByName('first-contentful-paint');
+        if (picture !== undefined) {
+            observer.disconnect();
+            resolve({ at: picture.startTime, wasHidden });
+        }
+    }).observe({ type: firstPaint, buffered: true });
+});
 
 let receiver = null;
 let listeners = null;
@@ -169,6 +190,28 @@ export function nextPicture() {
         });
     });
 }
+
+function fetchedFiles() {
+    const kept = performance.getEntriesByType(resources);
+    const files = kept.filter(file => file.name.includes(appFiles) && file.responseEnd > 0);
+    if (files.length === 0 || kept.length >= mostResourcesKept) {
+        return {};
+    }
+
+    const filesFetched = Math.max(...files.map(file => file.responseEnd));
+    const withContent = files.filter(file => file.decodedBodySize > 0);
+    return withContent.length > 0
+        ? { filesFetched, anyFromNetwork: withContent.some(file => file.transferSize > 0), anyFromCache: withContent.some(file => file.transferSize === 0) }
+        : { filesFetched };
+}
+
+export const opening = () => ({
+    openedAgo: performance.now(),
+    firstAnswer: performance.getEntriesByType('navigation')[0]?.responseStart || null,
+    ...fetchedFiles(),
+});
+
+export const treeShown = () => firstPicture;
 
 export const facts = () => ({
     agent: navigator.userAgent,

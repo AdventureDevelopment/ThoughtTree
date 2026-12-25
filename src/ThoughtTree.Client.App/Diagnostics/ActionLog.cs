@@ -63,6 +63,8 @@ public sealed class ActionLog
         _ = this.TellWhenDrawnAsync();
     }
 
+    internal ItemCount ShownRows() => this.shownRows();
+
     internal void CountRowsWith(Func<ItemCount> rows) => this.shownRows = rows;
 
     internal void Arrived(UserInput arrived) => this.input = arrived;
@@ -79,7 +81,7 @@ public sealed class ActionLog
 
     internal async Task TellWhenDrawnAsync()
     {
-        if (this.nextPicture is NextPicture.Awaited || !this.Lines.IsOn())
+        if (this.nextPicture is NextPicture.Awaited || this.Lines.Keeping is LogKeeping.Off)
         {
             return;
         }
@@ -88,6 +90,14 @@ public sealed class ActionLog
         await this.page.NextPictureAsync();
         this.nextPicture = NextPicture.NotAsked;
         this.Lines.Add(Drawn.With(LogKeys.Rows, this.shownRows()));
+    }
+
+    internal async Task TellWhenTheTreeIsShownAsync(ItemCount rows)
+    {
+        if (await this.page.TreeShownAsync() is { } first)
+        {
+            this.Lines.AddAt(first.At, OpeningLines.Shown(rows, first.Page));
+        }
     }
 
     private sealed record Held(LogWord Command, WrittenLine? Line);

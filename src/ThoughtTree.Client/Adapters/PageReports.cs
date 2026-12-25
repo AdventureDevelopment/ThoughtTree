@@ -15,6 +15,10 @@ public sealed class PageReports : IPageReports
 
     private const string NextPicture = "nextPicture";
 
+    private const string OpeningParts = "opening";
+
+    private const string TreeShown = "treeShown";
+
     private const string Facts = "facts";
 
     private const string MemoryInUse = "memory";
@@ -30,6 +34,10 @@ public sealed class PageReports : IPageReports
     public async Task<PageFacts> FactsAsync() =>
         await this.module.ResultOfAsync<BrowserFacts?>(Facts, null) is { } facts ? facts.ToPageFacts() : PageFacts.NotKnown;
 
+    public PageOpening? Opening() => this.module.ResultNow<BrowserOpening>(OpeningParts)?.ToPageOpening();
+
+    public async Task<FirstPicture?> TreeShownAsync() => (await this.module.ResultOfAsync<BrowserPicture?>(TreeShown, null))?.ToFirstPicture();
+
     public async Task WatchAsync(PageLog reports)
     {
         this.receiver?.Dispose();
@@ -39,9 +47,10 @@ public sealed class PageReports : IPageReports
 
     public async Task UnwatchAsync()
     {
-        await this.module.CallAsync(Unwatch);
-        this.receiver?.Dispose();
+        var watching = this.receiver;
         this.receiver = null;
+        await this.module.CallAsync(Unwatch);
+        watching?.Dispose();
     }
 
     public Task NextPictureAsync() => this.module.CallAsync(NextPicture);

@@ -21,10 +21,11 @@ public sealed class LoggingThePageSpecs
             .x(() => device.Log.ShouldBe(
                 """
                 thoughttree-app-log 1
-                0.000 app.loaded previous=none
+                0.000 app.opened previous=none
                 0.000 app.device platform=android screen=phone browser=chrome
                 0.000 app.build environment=preview build=7f3k2m9 runs=aot
                 0.000 tree.shape items=1 levels=1 widest=1
+                0.000 app.started
                 """.ReplaceLineEndings("\n")));
     }
 

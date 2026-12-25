@@ -13,7 +13,8 @@ public sealed partial class Device
     private readonly PageLog reports;
     private readonly AppLogControls controls;
     private readonly FakeLogStore logStore;
-    private readonly FakePageReports page = new();
+    private readonly FakePageReports page;
+    private Task starting = Task.CompletedTask;
 
     public AppLogSheet? AppLogSheet => this.screen.AppLogSheet;
 
@@ -32,6 +33,18 @@ public sealed partial class Device
     public int LogWrites => this.logStore.Writes;
 
     public static Task<Device> InAPreviewAsync() => StartedAsync(AppPlace.Preview, new FakeLogStore());
+
+    public static Task<Device> InAPreviewOpenedAsync(PageOpening opening) => StartedAsync(AppPlace.Preview, new FakeLogStore(), new FakePageReports(opening));
+
+    public static Device InAPreviewStillReading(PageOpening opening)
+    {
+        var store = new FakeLogStore();
+        store.HoldReading();
+        var device = new Device(IndentedTree.Parse(""), AppPlace.Preview, store, new FakePageReports(opening));
+        device.starting = device.StartTheLogAsync();
+        device.page.Watching.ShouldNotBeNull();
+        return device;
+    }
 
     public static Task<Device> OnTheTestSiteAsync() => StartedAsync(AppPlace.TestSite, new FakeLogStore());
 
@@ -57,6 +70,16 @@ public sealed partial class Device
         store.Put(key, text);
         return StartedAsync(AppPlace.Unknown, store);
     }
+
+    public async Task FinishReadingAsync()
+    {
+        this.logStore.FinishReading();
+        await this.starting;
+    }
+
+    public Device ShowTheTree(TimeSpan sinceOpened, WhileOpening page) => this.Do(() => OneAfterTheOther(() => this.page.ShowTheTree(new FirstPicture(sinceOpened, page))));
+
+    public Device ShowTheTreeUnseen() => this.Do(() => OneAfterTheOther(() => this.page.ShowTheTree(null)));
 
     public Device StopKeepingTheLog() => this.Do(this.logStore.Refuse);
 
@@ -122,11 +145,18 @@ public sealed partial class Device
         return this;
     }
 
-    private static async Task<Device> StartedAsync(AppPlace place, FakeLogStore store)
+    private static async Task<Device> StartedAsync(AppPlace place, FakeLogStore store, FakePageReports? page = null)
     {
-        var device = new Device(IndentedTree.Parse(""), place, store);
-        await device.controls.StartAsync();
+        var device = new Device(IndentedTree.Parse(""), place, store, page ?? new FakePageReports());
+        _ = device.OutlineWithInbox;
+        await device.StartTheLogAsync();
         return device;
+    }
+
+    private async Task StartTheLogAsync()
+    {
+        await this.controls.WatchFromTheFirstPictureAsync();
+        await this.controls.StartAsync();
     }
 
     private Device Use(UserInput input, Action<Device> action)

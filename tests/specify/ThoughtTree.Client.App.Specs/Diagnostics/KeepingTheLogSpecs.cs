@@ -29,7 +29,7 @@ public sealed class KeepingTheLogSpecs
             .x(() =>
             {
                 after.Log.ShouldStartWith(before.Log);
-                after.Log[before.Log.Length..].ShouldStartWith("\n\n0.000 app.loaded previous=closed");
+                after.Log[before.Log.Length..].ShouldStartWith("\n\n0.000 app.opened previous=closed");
             });
     }
 
@@ -54,7 +54,7 @@ public sealed class KeepingTheLogSpecs
             .x(() =>
             {
                 after.Log.ShouldContain("import.add.start");
-                after.Log.ShouldContain("app.loaded previous=not-closed");
+                after.Log.ShouldContain("app.opened previous=not-closed");
             });
     }
 
@@ -185,7 +185,7 @@ public sealed class KeepingTheLogSpecs
             .x(() =>
             {
                 device.AppLogSheet!.Storage.ShouldBe(LogStorage.NotKept);
-                device.ShownLog.ShouldContain("app.loaded");
+                device.ShownLog.ShouldContain("app.opened");
             });
     }
 }

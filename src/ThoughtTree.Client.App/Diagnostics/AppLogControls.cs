@@ -4,7 +4,7 @@ namespace ThoughtTree.Client.App.Diagnostics;
 
 public sealed class AppLogControls
 {
-    private static readonly LogLine Loaded = LogLine.Named(LogWord.Of("app.loaded"));
+    private static readonly LogLine Opened = LogLine.Named(LogWord.Of("app.opened"));
 
     private static readonly LogLine Device = LogLine.Named(LogWord.Of("app.device"));
 
@@ -19,6 +19,7 @@ public sealed class AppLogControls
     private readonly IPageReports page;
     private readonly AppBuild build;
     private readonly OutlineScreen screen;
+    private ItemCount rowsOfTheFirstPicture = ItemCount.None;
 
     public AppLogControls(AppLog log, PageLog reports, IPageReports page, AppBuild build, OutlineScreen screen)
     {
@@ -29,11 +30,24 @@ public sealed class AppLogControls
         this.screen = screen;
     }
 
+    public async Task WatchFromTheFirstPictureAsync()
+    {
+        this.rowsOfTheFirstPicture = this.screen.Log.ShownRows();
+        if (AppLog.IsAlwaysKeptAt(this.build.Place))
+        {
+            await this.page.WatchAsync(this.reports);
+        }
+    }
+
     public async Task StartAsync()
     {
         var facts = await this.page.FactsAsync();
-        await this.log.StartAsync(this.build.Place, previous => this.About(facts).Prepend(Loaded.With(LogKeys.Previous, previous)));
+        await this.log.StartAsync(this.build.Place, previous => this.About(facts).Prepend(Opened.With(LogKeys.Previous, previous)), this.page.Opening);
         await this.WatchIfOnAsync();
+        if (this.log.IsOn())
+        {
+            _ = this.screen.Log.TellWhenTheTreeIsShownAsync(this.rowsOfTheFirstPicture);
+        }
     }
 
     public async Task StopAsync()
@@ -103,10 +117,18 @@ public sealed class AppLogControls
 
     private async Task WatchIfOnAsync()
     {
-        if (this.log.IsOn())
+        switch (this.log.Keeping)
         {
-            await this.page.WatchAsync(this.reports);
-            this.reports.StartWatching();
+            case LogKeeping.On:
+                await this.page.WatchAsync(this.reports);
+                this.reports.StartWatching();
+                break;
+            case LogKeeping.Always:
+                this.reports.StartWatching();
+                break;
+            case LogKeeping.Starting:
+            case LogKeeping.Off:
+                break;
         }
     }
 

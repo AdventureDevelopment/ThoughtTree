@@ -23,12 +23,13 @@ public sealed partial class Device
     }
 
     private Device(Tutorial tutorial)
-        : this(tutorial, AppPlace.Unknown, new FakeLogStore())
+        : this(tutorial, AppPlace.Unknown, new FakeLogStore(), new FakePageReports())
     {
     }
 
-    private Device(Tutorial tutorial, AppPlace place, FakeLogStore logStore)
+    private Device(Tutorial tutorial, AppPlace place, FakeLogStore logStore, FakePageReports page)
     {
+        this.page = page;
         this.logStore = logStore;
         this.log = new AppLog(this.clock, new CountingIds(), logStore);
         var actions = new ActionLog(this.log, this.page);

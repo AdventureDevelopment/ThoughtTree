@@ -30,7 +30,7 @@ internal sealed class LogPage
 
     public bool IsFull() => this.Count >= MostLines;
 
-    public void Add(LogEntry entry) => this.entries.Add(entry);
+    public void Add(LogEntry entry) => this.entries.Insert(this.entries.FindLastIndex(earlier => !earlier.IsAfter(entry)) + 1, entry);
 
     public void Remove(LogEntry entry) => this.entries.Remove(entry);
 

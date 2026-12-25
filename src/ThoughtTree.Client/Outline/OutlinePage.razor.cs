@@ -80,8 +80,7 @@ public sealed partial class OutlinePage : IAsyncDisposable
     {
         this.Navigation.LocationChanged -= this.OnLocationChanged;
         this.Screen.ChangedByItself -= this.DrawAgain;
-        await this.Visibility.UnwatchAsync();
-        await this.AppLog.StopAsync();
+        await Task.WhenAll(this.Visibility.UnwatchAsync(), this.AppLog.StopAsync());
     }
 
     protected override void OnInitialized()
@@ -93,6 +92,7 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        var logWatches = firstRender ? this.AppLog.WatchFromTheFirstPictureAsync() : Task.CompletedTask;
         if (firstRender)
         {
             await this.History.LeaveReloadedSheetEntryAsync();
@@ -108,6 +108,7 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
         if (firstRender)
         {
+            await logWatches;
             await this.AppLog.StartAsync();
         }
     }

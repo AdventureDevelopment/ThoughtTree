@@ -141,7 +141,33 @@ public sealed class AppLogScreenSpecs(BrowserFixture browser)
             });
 
         "Then the lines before the reload are there, and the new loading knows that the page was closed"
-            .x(async () => await log.ShouldHoldLinesLikeAsync(@"app\.loaded previous=none[\s\S]+user\.close-sheet[\s\S]+app\.closed\n\n0\.000 app\.loaded previous=closed"));
+            .x(async () => await log.ShouldHoldLinesLikeAsync(@"app\.opened previous=none[\s\S]+user\.close-sheet[\s\S]+app\.closed\n\n0\.000 app\.opened previous=closed"));
+    }
+
+    [Scenario]
+    public void D_205_The_log_shows_what_the_opening_of_the_page_consisted_of()
+    {
+        Phone phone = default!;
+        PhoneAppLog log = default!;
+
+        "Given a preview"
+            .x(async () => log = new PhoneAppLog(phone = await Phone.OpenInAPreviewAsync(browser)))
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user reloads the page and opens the log"
+            .x(async () =>
+            {
+                await phone.ReloadAsync();
+                await log.OpenAsync();
+            });
+
+        "Then it has the first answer, the files, the start of the app and the first picture with the tree"
+            .x(async () =>
+            {
+                await log.ShouldHoldLinesLikeAsync(@"\n\n0\.000 app\.opened[\s\S]+\n\d+\.\d{3} app\.first-answer\n\d+\.\d{3} app\.files-fetched from=(network|cache|both)\n");
+                await log.ShouldHoldLinesLikeAsync(@"\n\n0\.000 app\.opened[\s\S]+\n\d+\.\d{3} app\.started\n");
+                await log.ShouldHoldLinesLikeAsync(@"\n\n0\.000 app\.opened[\s\S]+\n\d+\.\d{3} app\.tree-shown rows=\d+\n");
+            });
     }
 
     [Scenario]

@@ -20,8 +20,9 @@ public sealed class AppLog
     private readonly IIdGenerator ids;
     private readonly ILogStore store;
     private readonly LogWriter writer;
-    private readonly long loadedAt;
+    private readonly long startedAt;
     private readonly List<EarlyLine> early = [];
+    private TimeSpan openedBeforeTheStart;
     private LogPages pages;
     private WrittenLine? last;
     private Clearing? clearing;
@@ -32,7 +33,7 @@ public sealed class AppLog
         this.ids = ids;
         this.store = store;
         this.writer = new LogWriter(store, time, this.Write);
-        this.loadedAt = time.GetTimestamp();
+        this.startedAt = time.GetTimestamp();
         this.pages = new LogPages([], ids);
     }
 
@@ -42,7 +43,7 @@ public sealed class AppLog
 
     internal LogClearing Clearable => this.clearing is null ? LogClearing.NothingToBringBack : LogClearing.CanBeTakenBack;
 
-    private TimeSpan Now => this.time.GetElapsedTime(this.loadedAt);
+    private TimeSpan Now => this.openedBeforeTheStart + this.time.GetElapsedTime(this.startedAt);
 
     public bool IsOn() => this.Keeping is LogKeeping.On or LogKeeping.Always;
 
@@ -53,6 +54,8 @@ public sealed class AppLog
             this.writer.WriteSoon();
         }
     }
+
+    internal static bool IsAlwaysKeptAt(AppPlace place) => KeepingAt(place, LogKeeping.Off) is LogKeeping.Always;
 
     internal WrittenLine? AddAtOnce(LogLine line)
     {
@@ -80,16 +83,25 @@ public sealed class AppLog
         this.writer.WriteSoon();
     }
 
-    internal async Task StartAsync(AppPlace place, Func<LogWord, IEnumerable<LogLine>> opening)
+    internal void AddAt(TimeSpan at, LogLine line)
+    {
+        if (this.Place(at, line, 1) is not null)
+        {
+            this.writer.WriteSoon();
+        }
+    }
+
+    internal async Task StartAsync(AppPlace place, Func<LogWord, IEnumerable<LogLine>> opening, Func<PageOpening?> opened)
     {
         var stored = await this.store.ReadAsync();
+        this.CountFromTheOpening(opened());
         this.writer.Start(stored);
         this.pages = LogPages.From([.. stored.Pages.Where(page => page.Key.IsReadable())], this.ids);
         this.Keeping = KeepingAt(place, stored.Keeping);
         if (this.IsOn())
         {
             this.Open(TimeSpan.Zero, opening(PreviousLoading.EndOf(this.pages.LastLineBefore)));
-            foreach (var line in this.early)
+            foreach (var line in this.early.OrderBy(line => line.At))
             {
                 this.Place(line.At, line.Line, 1);
             }
@@ -171,6 +183,20 @@ public sealed class AppLog
         AppPlace.Preview or AppPlace.TestSite => LogKeeping.Always,
         AppPlace.Unknown => stored,
     };
+
+    private void CountFromTheOpening(PageOpening? opening)
+    {
+        if (opening is null)
+        {
+            return;
+        }
+
+        this.openedBeforeTheStart = opening.OpenedAgo - this.time.GetElapsedTime(this.startedAt);
+        EarlyLine[] sinceTheStart = [.. this.early];
+        this.early.Clear();
+        this.early.AddRange(OpeningLines.Of(opening, this.openedBeforeTheStart));
+        this.early.AddRange(sinceTheStart.Select(line => line with { At = this.openedBeforeTheStart + line.At }));
+    }
 
     private void Open(TimeSpan at, IEnumerable<LogLine> opening)
     {

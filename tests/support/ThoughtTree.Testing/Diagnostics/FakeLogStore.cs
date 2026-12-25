@@ -5,6 +5,7 @@ namespace ThoughtTree.Testing.Diagnostics;
 public sealed class FakeLogStore : ILogStore
 {
     private readonly SortedDictionary<string, StoredPage> pages = new(StringComparer.Ordinal);
+    private TaskCompletionSource reading = Finished();
     private LogKeeping keeping = LogKeeping.Off;
     private LogStorage storage = LogStorage.Kept;
 
@@ -18,8 +19,15 @@ public sealed class FakeLogStore : ILogStore
 
     public void Put(string key, string text) => this.pages[key] = new StoredPage(new LogPageKey(key), new LogText(text));
 
-    public Task<StoredLog> ReadAsync() =>
-        Task.FromResult(this.storage is LogStorage.Kept ? new StoredLog([.. this.pages.Values], this.keeping, this.storage) : StoredLog.NotKept);
+    public void HoldReading() => this.reading = new TaskCompletionSource();
+
+    public void FinishReading() => this.reading.SetResult();
+
+    public async Task<StoredLog> ReadAsync()
+    {
+        await this.reading.Task;
+        return this.storage is LogStorage.Kept ? new StoredLog([.. this.pages.Values], this.keeping, this.storage) : StoredLog.NotKept;
+    }
 
     public Task<LogStorage> WriteAsync(LogChange change)
     {
@@ -30,6 +38,13 @@ public sealed class FakeLogStore : ILogStore
         }
 
         return Task.FromResult(this.storage);
+    }
+
+    private static TaskCompletionSource Finished()
+    {
+        var finished = new TaskCompletionSource();
+        finished.SetResult();
+        return finished;
     }
 
     private void Keep(LogChange change)

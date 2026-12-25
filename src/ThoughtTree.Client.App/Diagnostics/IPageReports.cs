@@ -10,6 +10,10 @@ public interface IPageReports
 
     public Task UnwatchAsync();
 
+    public PageOpening? Opening();
+
+    public Task<FirstPicture?> TreeShownAsync();
+
     public Task NextPictureAsync();
 
     public ByteCount? Memory();

@@ -20,6 +20,8 @@ internal sealed class LogEntry
 
     public bool Repeats(LogLine other) => this.line == other;
 
+    public bool IsAfter(LogEntry other) => this.first > other.first;
+
     public void Repeat(TimeSpan at, int times)
     {
         this.last = at;

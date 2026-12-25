@@ -64,7 +64,7 @@ public sealed class SwitchingTheLogSpecs
             .x(async () => after = await before.LoadAgainAsync());
 
         "Then it goes on logging"
-            .x(() => after.Log.ShouldContain("app.loaded previous=not-closed"));
+            .x(() => after.Log.ShouldContain("app.opened previous=not-closed"));
     }
 
     [Scenario]

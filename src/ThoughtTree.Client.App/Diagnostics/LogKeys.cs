@@ -16,6 +16,8 @@ public static class LogKeys
 
     public static LogWord Format { get; } = LogWord.Of(nameof(Format));
 
+    public static LogWord From { get; } = LogWord.Of(nameof(From));
+
     public static LogWord Into { get; } = LogWord.Of(nameof(Into));
 
     public static LogWord Items { get; } = LogWord.Of(nameof(Items));
@@ -31,6 +33,8 @@ public static class LogKeys
     public static LogWord Memory { get; } = LogWord.Of(nameof(Memory));
 
     public static LogWord On { get; } = LogWord.Of(nameof(On));
+
+    public static LogWord Opened { get; } = LogWord.Of(nameof(Opened));
 
     public static LogWord Outcome { get; } = LogWord.Of(nameof(Outcome));
 
