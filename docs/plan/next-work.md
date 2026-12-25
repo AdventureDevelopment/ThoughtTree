@@ -29,9 +29,11 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   still (4.2 s there). A tap made meanwhile is delivered once the import sheet is open, hits the area beside it and
   closes it 0.01 s later; the file is dropped before anyone has seen the sheet, and to the user the progress band just
   vanishes. Reproduced twice out of twice in the preview of #95, headless Chromium slowed 4 times (coordinator,
-  2026-12-25). Wanted: a touch that began before a sheet was on screen does not close it. Check the other sheets and
-  the menus for the same. The standstill itself belongs to "How a large outline is drawn, and the bounds of an
-  import".
+  2026-12-25). **Decided (owner, 2026-12-25): a tap beside the import sheet does nothing; only ✕, Escape and Back
+  close it.** Write it into D-204 with the fix. The time stamp of the touch cannot tell a delayed tap: Firefox stamps
+  it on delivery. Check the other sheets and the menus, which open on the user's own tap, for the same; a tap beside
+  the capture sheet closes it by decision (D-87, D-203). The standstill itself belongs to "How a large outline is
+  drawn, and the bounds of an import".
 - **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
   of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.
