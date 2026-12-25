@@ -44,7 +44,7 @@ li{margin-block-end:4px}
 <li><b>Name</b>, from a fixed list in the code. Its first part says who acted: <code>user.</code> what the user did, named after the app's command (<code>toggle</code> expands or collapses), <code>app.</code> what the app or the device did, <code>import.</code> a feature at work; <code>item.</code> and <code>tree.</code> what changed in the tree, by the kind of the stored event. Always English, and “item” as in the code (ADR-063), in every language of the app.</li>
 <li><b>Values</b> are numbers, with their unit attached (<code>0.7s</code>, <code>2.4MB</code>), or words from a fixed list. No spaces, no quotation marks, a point before decimals, nothing between thousands. A text from the user, the file or the browser can never be a value.</li>
 <li><b>Something that takes time</b> has two lines with the same name, ending in <code>.start</code> and <code>.end</code>; the end says how it went. A start without an end was cut off.</li>
-<li><b>What the user did</b> names how (<code>by=tap</code>, <code>key</code>, <code>drag</code>, <code>touch</code>, <code>device</code>), the part it was on (<code>on=mark-arrow</code>, always a test id of the app's catalogue, <code>TestIds.cs</code>; a part without one gets one), and for a tap or drop on a row its place counted from the top of the outline (<code>row=14</code>). The place is a number at that moment, not an id. <code>waited</code> stands there when the app reacted late, so the moment of the tap can be found.</li>
+<li><b>What the user did</b> names how (<code>by=tap</code>, <code>key</code>, <code>click</code>, <code>drag</code>, <code>touch</code>, <code>wheel</code>), the part it was on (<code>on=mark-arrow</code>, always a test id of the app's catalogue, <code>TestIds.cs</code>; a part without one gets one), and for a tap or drop on a row its place counted from the top of the outline (<code>row=14</code>). The place is a number at that moment, not an id. <code>waited</code> stands there when the app reacted late, so the moment of the tap can be found.</li>
 <li><b>Writing and scrolling</b> are one line each, written when they end: <code>lasted</code>, and the <code>slowest</code> answer to a key or the longest <code>stutter</code>. Never what was typed, how many characters, or which keys.</li>
 <li><b>How long until something is on screen</b> is the space from the action to the next <code>app.drawn</code>, which also gives the number of rows.</li>
 <li><b>Many tree events of one kind in a row</b> are one line with <code>count</code>; taps are never joined, so repeated taps stay visible; only the repeats of a held key are one line with <code>count</code>. <code>until</code> gives the second of the last one where it differs.</li>
@@ -399,6 +399,7 @@ An action shortly before an error
     --capture-button-size: 3.5rem;
     --floating-shadow: 0 0.1875rem 0.625rem rgb(42 37 32 / 0.3);
     --sheet-max-height: 50dvh;
+    --log-height: 37dvh;
     --message-time: 4s;
     --lifted-opacity: 0.35;
     --marker-opacity: 0.6;
@@ -788,6 +789,13 @@ button {
 
 .expanded-mark {
     fill: none;
+}
+
+.log-mark {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--icon-stroke-width);
+    stroke-linecap: round;
 }
 
 .inside-count {
@@ -1614,6 +1622,29 @@ button {
     line-height: var(--line-height-note);
 }
 
+.log-switch {
+    box-sizing: border-box;
+    margin-block-end: var(--space);
+    padding-block: var(--space-small);
+}
+
+.log-text {
+    box-sizing: border-box;
+    display: block;
+    inline-size: 100%;
+    block-size: var(--log-height);
+    margin-block-end: var(--space);
+    padding: var(--space);
+    border: var(--divider-width) solid var(--divider-strong);
+    border-radius: var(--radius);
+    background: var(--surface-content);
+    color: var(--text);
+    font-family: var(--font-code);
+    font-size: var(--text-size-code);
+    line-height: var(--line-height-note);
+    resize: none;
+}
+
 .sheet-line {
     margin: 0 0 var(--space);
     font-size: var(--text-size-small);
@@ -1706,6 +1737,7 @@ button {
 .band-button:focus-visible,
 .sheet-close:focus-visible,
 .sheet-link:focus-visible,
+.log-text:focus-visible,
 .sheet-option > input:focus-visible {
     outline: var(--focus-width) solid var(--accent);
     outline-offset: var(--focus-width);
@@ -1980,7 +2012,7 @@ const logs={
  stopped:()=>[form,loaded("closed","unknown"),day,"96.120 log.off"].join("\n"),
  day:()=>[form,loaded("closed"),day].join("\n"),
  cleared:()=>[form,loaded("none"),"73.450 log.cleared"].join("\n"),
- full:()=>[form,"0.000 app.loaded previous=closed",`0.000 ${about()}`,"1912.044 log.dropped lines=340","1915.310 user.toggle by=tap on=mark-arrow row=14","1915.316 app.expanded items=12","1915.402 app.drawn rows=121","1918.766 user.open-item-menu by=tap on=item-menu-button row=1","1920.031 user.choose by=tap on=open-focus","1920.118 app.drawn rows=9","1926.530 item.note-changed","1931.207 user.back by=device","1931.290 app.drawn rows=121","1940.002 user.drop by=drag on=node row=9 lasted=1.6s","1940.004 item.moved","1940.061 app.drawn rows=121","1950.664 user.toggle by=tap on=mark-arrow row=14","1950.669 app.collapsed items=12"].join("\n"),
+ full:()=>[form,"0.000 app.loaded previous=closed",`0.000 ${about()}`,"1912.044 log.dropped lines=340","1915.310 user.toggle by=tap on=mark-arrow row=14","1915.316 app.expanded items=12","1915.402 app.drawn rows=121","1918.766 user.open-item-menu by=tap on=item-menu-button row=1","1920.031 user.choose by=tap on=open-focus","1920.118 app.drawn rows=9","1926.530 item.note-changed","1931.207 app.arrive","1931.290 app.drawn rows=121","1940.002 user.drop by=drag on=node row=9 lasted=1.6s","1940.004 item.moved","1940.061 app.drawn rows=121","1950.664 user.toggle by=tap on=mark-arrow row=14","1950.669 app.collapsed items=12"].join("\n"),
 };
 
 const icon=path=>`<svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"></path></svg>`;

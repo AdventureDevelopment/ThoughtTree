@@ -23,7 +23,7 @@ public sealed class ReadingTheAppLogSpecs
         "Then only this loading's first lines and the clearing are left, on the device too"
             .x(() =>
             {
-                device.AppLogSheet!.Notice.ShouldBe(LogNotice.Cleared);
+                device.AppLogSheet!.Clearing.ShouldBe(LogClearing.CanBeTakenBack);
                 device.ShownLog.Split('\n').Length.ShouldBe(6);
                 device.LoggedNames[^1].ShouldBe("log.cleared");
                 device.StoredLog.ShouldNotContain("item.created");
@@ -50,10 +50,25 @@ public sealed class ReadingTheAppLogSpecs
         "Then the lines are there again, on the device too"
             .x(() =>
             {
-                device.AppLogSheet!.Notice.ShouldBe(LogNotice.None);
+                device.AppLogSheet!.Clearing.ShouldBe(LogClearing.NothingToBringBack);
                 device.ShownLog.ShouldStartWith(shown);
                 device.StoredLog.ShouldContain("item.created");
             });
+    }
+
+    [Scenario]
+    public void D_205_Undo_stays_until_the_sheet_closes_whatever_else_is_done_in_it()
+    {
+        Device device = default!;
+
+        "Given the log switched on and cleared, with a copy the browser refused"
+            .x(async () => device = (await (await Device.InProductionAsync()).Write("Ideas").OpenAppLog().SwitchTheLogAsync()).ClearTheLog().LetTheBrowserRefuseTheCopy());
+
+        "When the user switches the log off"
+            .x(async () => await device.SwitchTheLogAsync());
+
+        "Then the cleared lines can still be taken back"
+            .x(() => device.AppLogSheet!.Clearing.ShouldBe(LogClearing.CanBeTakenBack));
     }
 
     [Scenario]
@@ -104,7 +119,7 @@ public sealed class ReadingTheAppLogSpecs
             .x(() => device.LetTheBrowserRefuseTheCopy());
 
         "Then the sheet says so"
-            .x(() => device.AppLogSheet!.Notice.ShouldBe(LogNotice.CopyRefused));
+            .x(() => device.AppLogSheet!.LastCopy.ShouldBe(CopyOutcome.Refused));
     }
 
     [Scenario]

@@ -60,21 +60,21 @@ public sealed class AppLogControls
                 break;
         }
 
-        this.Show(LogNotice.None);
+        this.Show();
     }
 
     public void Clear()
     {
         this.screen.Log.Did();
         this.log.Clear();
-        this.Show(LogNotice.Cleared);
+        this.Show();
     }
 
     public void Undo()
     {
         this.screen.Log.Did();
         this.log.UndoClearing();
-        this.Show(LogNotice.None);
+        this.Show();
     }
 
     public void Copy() => this.screen.Log.Did();
@@ -87,7 +87,7 @@ public sealed class AppLogControls
                 this.screen.TellThatTheLogWasCopied();
                 break;
             case CopyOutcome.Refused when this.screen.AppLogSheet is { } open:
-                this.screen.Show(open with { Notice = LogNotice.CopyRefused });
+                this.screen.Show(open with { LastCopy = outcome });
                 break;
             case CopyOutcome.Refused:
                 break;
@@ -110,7 +110,7 @@ public sealed class AppLogControls
         }
     }
 
-    private void Show(LogNotice notice) => this.screen.Show(AppLogSheet.Of(this.log, notice));
+    private void Show() => this.screen.Show(AppLogSheet.Of(this.log));
 
     private IEnumerable<LogLine> About(PageFacts facts) =>
     [

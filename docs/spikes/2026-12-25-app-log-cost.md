@@ -8,7 +8,7 @@ An import, typing and a held arrow key take as long with the app log on as with 
 
 - Code: the app at d44c5f4, published without AOT, as the previews are. Headless Chromium of the session container (4 cores), viewport 390 × 800, main thread slowed 4 times (`Emulation.setCPUThrottlingRate`). Three runs each, off and on in turn, two browsers side by side.
 - Files: `eng/phone-measurement/import_files.py`. An import is timed from the tap on Import to the message; every other time ends with the next picture.
-- Held key, taps and scrolling: 508 rows on the screen, a copy of 5,000 thoughts with its first level open. The 20,000 drawn rows the design note planned were not measured, because drawing them takes longer than a run may last (`docs/spikes/2026-12-22-large-outline-drawing.md`, table 1).
+- Held key, taps and scrolling: 508 rows on the screen, a copy of 5,000 thoughts with its first level open. 20,000 drawn rows, as the design note first planned, were not measured, because drawing them takes longer than a run may last (`docs/spikes/2026-12-22-large-outline-drawing.md`, table 1).
 
 ## Table 1: log off and on, main thread slowed 4 times, in milliseconds, three runs each
 

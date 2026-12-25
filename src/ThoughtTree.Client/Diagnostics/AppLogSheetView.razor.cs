@@ -50,9 +50,9 @@ public sealed partial class AppLogSheetView
 
     private bool IsNotKept => this.Sheet.Storage is LogStorage.NotKept;
 
-    private bool WasCleared => this.Sheet.Notice is LogNotice.Cleared;
+    private bool WasCleared => this.Sheet.Clearing is LogClearing.CanBeTakenBack;
 
-    private bool WasRefused => this.Sheet.Notice is LogNotice.CopyRefused;
+    private bool WasRefused => this.Sheet.LastCopy is CopyOutcome.Refused;
 
     private bool HasText => this.Sheet.HasLines() || !this.IsOff;
 

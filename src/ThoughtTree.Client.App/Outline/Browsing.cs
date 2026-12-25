@@ -62,7 +62,7 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
     {
         MoreEntry.CollapseAll => this with { Selection = context.Navigator.CollapseAll(this.Selection, context.Root) },
         MoreEntry.ExpandAll => this.ExpandAll(context),
-        MoreEntry.AppLog => new ReadingAppLog(this.Selection, AppLogSheet.Of(context.Log.Lines, LogNotice.None)),
+        MoreEntry.AppLog => new ReadingAppLog(this.Selection, AppLogSheet.Of(context.Log.Lines)),
     };
 
     public ScreenState AddHere(ScreenContext context) =>

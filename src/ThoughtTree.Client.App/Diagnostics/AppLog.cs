@@ -40,6 +40,8 @@ public sealed class AppLog
 
     public LogStorage Storage => this.writer.Storage;
 
+    internal LogClearing Clearable => this.clearing is null ? LogClearing.NothingToBringBack : LogClearing.CanBeTakenBack;
+
     private TimeSpan Now => this.time.GetElapsedTime(this.loadedAt);
 
     public bool IsOn() => this.Keeping is LogKeeping.On or LogKeeping.Always;
