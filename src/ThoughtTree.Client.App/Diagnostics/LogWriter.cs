@@ -6,7 +6,7 @@ internal sealed class LogWriter
 
     private readonly ILogStore store;
     private readonly ITimer timer;
-    private readonly Dictionary<LogPageKey, Func<StoredPage>> changed = [];
+    private readonly Dictionary<LogPageKey, MadeWhenWritten> changed = [];
     private readonly List<LogPageKey> dropped = [];
     private readonly Action switchedOffElsewhere;
     private EarlierPages earlier = EarlierPages.Stay;
@@ -20,6 +20,8 @@ internal sealed class LogWriter
         this.timer = time.CreateTimer(_ => write(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
+    private delegate StoredPage MadeWhenWritten();
+
     private enum Waiting
     {
         Nothing,
@@ -31,18 +33,14 @@ internal sealed class LogWriter
     public void Start(StoredLog stored)
     {
         this.Storage = stored.Storage;
-        this.dropped.AddRange(stored.Pages.Select(page => page.Key).Where(key => !key.IsReadable()));
+        this.dropped.AddRange(stored.Pages.Select(page => page.Key).Where(key => key.Place() is null));
     }
 
     public bool HasPagesToDrop() => this.dropped.Count > 0;
 
-    public void Change(LogLoading loading, LogPage page) => this.changed[loading.KeyOf(page)] = () => loading.Stored(page);
+    public void Change(LogLoading loading, LogPage page) => this.Change(loading.KeyOf(page), () => loading.Stored(page));
 
-    public void Change(StoredPage page)
-    {
-        this.dropped.Remove(page.Key);
-        this.changed[page.Key] = () => page;
-    }
+    public void Change(StoredPage page) => this.Change(page.Key, () => page);
 
     public void Drop(LogPageKey page)
     {
@@ -87,6 +85,12 @@ internal sealed class LogWriter
         {
             _ = this.WriteAsync(change);
         }
+    }
+
+    private void Change(LogPageKey key, MadeWhenWritten page)
+    {
+        this.dropped.Remove(key);
+        this.changed[key] = page;
     }
 
     private async Task ChooseAsync(LogChoice choice) => this.Storage = await this.store.ChooseAsync(choice);

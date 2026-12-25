@@ -20,6 +20,5 @@ src/ThoughtTree.Client.App/Formatting/NoteFormatting.cs
 quiet NoteFormatting.Report  # the editor's own reports
 quiet NoteFormatting.StopWriting  # follows from another action
 src/ThoughtTree.Client.App/Diagnostics/AppLogControls.cs
-quiet AppLogControls.WatchFromTheFirstPictureAsync  # the log's own start
 quiet AppLogControls.StartAsync  # the log's own start
 quiet AppLogControls.StopAsync  # the log's own end

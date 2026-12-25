@@ -82,16 +82,11 @@ public sealed class AppLog
         this.early.AddRange(sinceTheStart.Select(line => line with { At = openedBefore + line.At }));
     }
 
-    internal async Task StartAsync(Func<LogWord, IEnumerable<LogLine>> firstLines, Func<PageOpening?> readOpening)
+    internal async Task StartAsync(Func<LogWord, IEnumerable<LogLine>> firstLines)
     {
         var stored = await this.store.ReadAsync();
-        if (readOpening() is { } opening)
-        {
-            this.CountFrom(opening);
-        }
-
         this.writer.Start(stored);
-        this.pages = LogPages.From([.. stored.Pages.Where(page => page.Key.IsReadable())], this.ids);
+        this.pages = LogPages.From(stored.Pages.Select(KnownPage.From).OfType<KnownPage>(), this.ids);
         this.choice = stored.Choice;
         if (this.IsOn())
         {
@@ -191,8 +186,9 @@ public sealed class AppLog
     {
         while (this.pages.IsTooLong())
         {
-            this.writer.Drop(this.pages.DropTheOldestPage(this.clock.Now, out var note));
-            this.writer.Change(note);
+            var dropped = this.pages.DropTheOldestPage(this.clock.Now);
+            this.writer.Drop(dropped.Key);
+            this.writer.Change(dropped.Note);
         }
     }
 

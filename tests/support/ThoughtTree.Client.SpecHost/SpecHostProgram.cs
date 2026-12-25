@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.JSInterop;
+using ThoughtTree.Client.Adapters;
 using ThoughtTree.Client.App;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Formatting;
@@ -29,6 +30,7 @@ public static class SpecHostProgram
         MakeAnewInEachRun<ActionLog>(builder.Services);
         MakeAnewInEachRun<PageLog>(builder.Services);
         MakeAnewInEachRun<FeatureLog>(builder.Services);
+        builder.Services.Replace(ServiceDescriptor.Transient<IPageVisibility>(services => services.GetRequiredService<SpecRun>().Part<PageVisibilityEvents>()));
 
         var host = builder.Build();
         await SpecHooks.AttachAsync(host.Services.GetRequiredService<IJSRuntime>(), host.Services.GetRequiredService<SpecRun>()).ConfigureAwait(false);

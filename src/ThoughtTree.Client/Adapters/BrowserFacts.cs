@@ -44,7 +44,7 @@ public sealed record BrowserFacts(string Agent, int TouchPoints, double ShortSid
 
     private static readonly LogWord Desktop = LogWord.Of(nameof(Desktop));
 
-    public PageFacts ToPageFacts() => new(this.Platform(), this.Screen(), this.FirstIn(Browsers));
+    public PageFacts ToPageFacts(PageOpening? opening) => new(this.Platform(), this.Screen(), this.FirstIn(Browsers), opening);
 
     private LogWord Platform() => this.Agent.Contains(MacAgent, StringComparison.Ordinal) && this.TouchPoints >= SeveralFingers ? Ios : this.FirstIn(Platforms);
 

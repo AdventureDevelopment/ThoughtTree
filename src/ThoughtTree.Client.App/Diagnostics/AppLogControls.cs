@@ -21,19 +21,22 @@ public sealed class AppLogControls
         this.screen = screen;
     }
 
-    public async Task WatchFromTheFirstPictureAsync()
+    public async Task StartAsync(Task pageIsReady)
     {
         this.pictures.StartWithTheFirstPictureOf(this.screen);
         if (this.build.IsAlwaysLogged())
         {
             await this.page.WatchAsync(this.reports);
         }
-    }
 
-    public async Task StartAsync()
-    {
+        await pageIsReady;
         var facts = await this.page.FactsAsync();
-        await this.log.StartAsync(previous => this.FirstLines(facts).Prepend(PageLines.Opened(previous)), this.page.Opening);
+        if (facts.Opening is { } opening)
+        {
+            this.log.CountFrom(opening);
+        }
+
+        await this.log.StartAsync(previous => this.FirstLines(facts).Prepend(PageLines.Opened(previous)));
         await this.WatchAsTheLogIsKeptAsync();
         if (this.log.IsOn())
         {

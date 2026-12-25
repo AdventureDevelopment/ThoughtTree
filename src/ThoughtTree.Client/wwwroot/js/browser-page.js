@@ -32,6 +32,10 @@ export function scrollTo(element, offset) {
     element.scrollTop = offset;
 }
 
+export function scrollToTheEnd(element) {
+    element.scrollTop = element.scrollHeight;
+}
+
 export function replaceText(field, change) {
     field.setRangeText(change.inserted, change.from, change.to);
     select(field, change.anchor, change.head);

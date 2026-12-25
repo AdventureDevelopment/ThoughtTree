@@ -252,6 +252,7 @@ public sealed class OutlineScreen : IDragTarget
     {
         this.context.CloseSheet();
         this.context.Show(new LogCopiedMessage());
+        this.DrawAgain();
     }
 
     internal void Show(ExportSheet sheet) => this.ActQuietly(() => this.state.Show(sheet));

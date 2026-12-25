@@ -90,7 +90,7 @@
     @switch (this.Screen.AppLogSheet)
     {
         case { } sheet:
-            <AppLogSheetView Sheet="sheet" OnSwitch="this.AppLog.SwitchAsync" OnCopy="this.AppLog.CopyAsync" OnClear="this.AppLog.Clear" OnClose="this.Screen.CloseSheet" />
+            <AppLogSheetView Sheet="sheet" OnClose="this.Screen.CloseSheet" />
             break;
         case null:
             break;
@@ -102,4 +102,5 @@
     }
 
     <MessageArea Message="this.Screen.Message" />
+    <AppLogRun PageIsReady="this.ready.Task" />
 </div>

@@ -20,22 +20,15 @@ internal sealed class LogPages
 
     private IEnumerable<LogLoading> All => this.earlier.Prepend(this.dropped.Shown).Append(this.Current);
 
-    public static LogPages From(IReadOnlyList<StoredPage> stored, IIdGenerator ids) =>
-        new([.. stored.GroupBy(page => page.Key.Loading()).OrderBy(loading => loading.Key.Number).ThenBy(loading => loading.Key.Random, StringComparer.Ordinal).Select(loading => LogLoading.From(loading.Key, loading))], ids);
+    public static LogPages From(IEnumerable<KnownPage> stored, IIdGenerator ids) => new([.. LoadingsIn(stored)], ids);
 
     public bool IsTooLong() => this.All.Sum(loading => loading.Count) > MostLines;
 
-    public LogPageKey DropTheOldestPage(TimeSpan at, out StoredPage note)
+    public DroppedPage DropTheOldestPage(TimeSpan at)
     {
-        var loading = this.earlier.FirstOrDefault() ?? this.Current;
-        var page = loading.TakeOutTheOldestPage() ?? loading.Head;
-        if (page == loading.Head)
-        {
-            this.earlier.RemoveAt(0);
-        }
-
-        note = this.dropped.Add(new LogCount(page.Count), at);
-        return loading.KeyOf(page);
+        var loading = this.earlier is [var oldest, ..] ? oldest : this.Current;
+        var page = loading.TakeOutTheOldestPage() ?? this.TakeOutTheFirstLinesOf(loading);
+        return new DroppedPage(loading.KeyOf(page), this.dropped.Add(new LogCount(page.Count), at));
     }
 
     public void Clear()
@@ -47,4 +40,16 @@ internal sealed class LogPages
 
     public IEnumerable<string> LinesOfEachLoading() =>
         this.All.Where(loading => loading.Count > 0).Select(loading => string.Join('\n', loading.Lines));
+
+    private static IEnumerable<LogLoading> LoadingsIn(IEnumerable<KnownPage> stored) =>
+        stored.GroupBy(page => page.Place.Loading)
+            .OrderBy(loading => loading.Key.Number)
+            .ThenBy(loading => loading.Key.Random, StringComparer.Ordinal)
+            .Select(loading => LogLoading.From(loading.Key, loading));
+
+    private LogPage TakeOutTheFirstLinesOf(LogLoading loading)
+    {
+        this.earlier.Remove(loading);
+        return loading.Head;
+    }
 }

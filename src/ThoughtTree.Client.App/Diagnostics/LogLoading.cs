@@ -17,7 +17,7 @@ internal sealed class LogLoading
 
     public IEnumerable<string> Lines => this.pages.Prepend(this.Head).SelectMany(page => page.Lines);
 
-    public static LogLoading From(LoadingKey key, IEnumerable<StoredPage> stored)
+    public static LogLoading From(LoadingKey key, IEnumerable<KnownPage> stored)
     {
         var loading = new LogLoading(key);
         foreach (var page in stored.Select(LogPage.From).OrderBy(page => page.Number))

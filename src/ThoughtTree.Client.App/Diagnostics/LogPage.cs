@@ -26,7 +26,7 @@ internal sealed class LogPage
 
     public IEnumerable<string> Lines => this.stored.Concat(this.entries.Select(entry => entry.ToString()));
 
-    public static LogPage From(StoredPage page) => new(page.Key.Page(), page.Text.Text.Split(LineEnd, StringSplitOptions.RemoveEmptyEntries));
+    public static LogPage From(KnownPage page) => new(page.Place.Page, page.Text.Text.Split(LineEnd, StringSplitOptions.RemoveEmptyEntries));
 
     public bool IsFull() => this.Count >= MostLines;
 

@@ -4,7 +4,7 @@ namespace ThoughtTree.Testing.Diagnostics;
 
 public sealed class FakePageReports : IPageReports, IPagePictures
 {
-    private static readonly PageFacts Phone = new(LogWord.Of("android"), LogWord.Of("phone"), LogWord.Of("chrome"));
+    private static readonly PageFacts Phone = new(LogWord.Of("android"), LogWord.Of("phone"), LogWord.Of("chrome"), null);
 
     private readonly PageOpening opening;
     private readonly TaskCompletionSource<FirstPicture?> tree = new();
@@ -21,7 +21,7 @@ public sealed class FakePageReports : IPageReports, IPagePictures
 
     public PageLog? Watching { get; private set; }
 
-    public Task<PageFacts> FactsAsync() => Task.FromResult(Phone);
+    public Task<PageFacts> FactsAsync() => Task.FromResult(Phone with { Opening = this.opening });
 
     public Task WatchAsync(PageLog reports)
     {
@@ -34,8 +34,6 @@ public sealed class FakePageReports : IPageReports, IPagePictures
         this.Watching = null;
         return Task.CompletedTask;
     }
-
-    public PageOpening? Opening() => this.opening;
 
     public Task<FirstPicture?> TreeShownAsync() => this.tree.Task;
 

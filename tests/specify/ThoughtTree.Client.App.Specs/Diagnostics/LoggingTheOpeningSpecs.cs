@@ -98,7 +98,7 @@ public sealed class LoggingTheOpeningSpecs
             .x(async () => await device.Wait(TimeSpan.FromSeconds(0.2)).TapOn("more", phone => phone.OpenMore()).FinishReadingAsync());
 
         "Then the lines say how it was done and when the result showed, after the start of the app"
-            .x(() => device.LogLines.TakeLast(3).ShouldBe(["1.800 app.page.start-app", "2.000 user.menu.open-more by=tap on=more", "2.000 app.page.draw rows=1"]));
+            .x(() => device.LogLines.TakeLast(3).ShouldBe(["2.000 app.page.start-app", "2.200 user.menu.open-more by=tap on=more", "2.200 app.page.draw rows=1"]));
     }
 
     [Scenario]

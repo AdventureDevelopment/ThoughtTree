@@ -7,7 +7,3 @@ export async function copyTextOf(field) {
         return false;
     }
 }
-
-export function showTheEnd(field) {
-    field.scrollTop = field.scrollHeight;
-}

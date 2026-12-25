@@ -7,7 +7,7 @@
     else
     {
         <label class="sheet-option log-switch" data-testid="@TestIds.SheetOption">
-            <input type="checkbox" checked="@this.IsOn" @onchange="this.OnSwitch" />
+            <input type="checkbox" checked="@this.IsOn" @onchange="this.Controls.SwitchAsync" />
             <span>@this.Texts[AppLogTexts.KeepALog]</span>
         </label>
     }
@@ -31,6 +31,6 @@
     {
         <textarea @key="this.Sheet.Text" class="log-text" data-testid="@TestIds.AppLogText" aria-label="@this.Texts[AppLogTexts.AppLog]" spellcheck="false" dir="ltr" @ref="this.text">@this.Sheet.Text.Text</textarea>
         <button type="button" class="sheet-button default-answer" data-testid="@TestIds.SheetAnswer" @onclick="this.CopyAsync">@this.Texts[AppLogTexts.Copy]</button>
-        <button type="button" class="sheet-button" data-testid="@TestIds.SheetOtherAnswer" @onclick="this.OnClear">@this.Texts[AppLogTexts.Clear]</button>
+        <button type="button" class="sheet-button" data-testid="@TestIds.SheetOtherAnswer" @onclick="this.Controls.Clear">@this.Texts[AppLogTexts.Clear]</button>
     }
 </SheetFrame>

@@ -36,7 +36,7 @@ public partial class Program
         builder.Services.AddSingleton<IPageReports>(services => services.GetRequiredService<PageReports>());
         builder.Services.AddSingleton<IPagePictures>(services => services.GetRequiredService<PageReports>());
         builder.Services.AddSingleton<IClipboard, BrowserClipboard>();
-        builder.Services.AddSingleton<ILoggerProvider, ErrorLog>();
+        builder.Services.AddSingleton<ILoggerProvider>(services => new ErrorLog(services.GetRequiredService<PageLog>));
         builder.Services.AddSingleton<AppLog>();
         builder.Services.AddSingleton<PictureLog>();
         builder.Services.AddSingleton<ActionLog>();

@@ -14,19 +14,13 @@ public sealed partial class AppLogSheetView
 
     [Parameter]
     [EditorRequired]
-    public EventCallback OnSwitch { get; set; }
-
-    [Parameter]
-    [EditorRequired]
-    public EventCallback<Func<Task<CopyOutcome>>> OnCopy { get; set; }
-
-    [Parameter]
-    [EditorRequired]
-    public EventCallback OnClear { get; set; }
-
-    [Parameter]
-    [EditorRequired]
     public EventCallback OnClose { get; set; }
+
+    [Inject]
+    private AppLogControls Controls { get; set; } = default!;
+
+    [Inject]
+    private IBrowserPage Browser { get; set; } = default!;
 
     [Inject]
     private IClipboard Clipboard { get; set; } = default!;
@@ -54,9 +48,9 @@ public sealed partial class AppLogSheetView
     {
         if (firstRender && this.HasText)
         {
-            await this.Clipboard.ShowTheEndOfAsync(this.text);
+            await this.Browser.ScrollToTheEndAsync(this.text);
         }
     }
 
-    private Task CopyAsync() => this.OnCopy.InvokeAsync(() => this.Clipboard.CopyTextOfAsync(this.text));
+    private Task CopyAsync() => this.Controls.CopyAsync(() => this.Clipboard.CopyTextOfAsync(this.text));
 }

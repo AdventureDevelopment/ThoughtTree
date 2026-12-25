@@ -168,11 +168,7 @@ public sealed partial class Device
         return this;
     }
 
-    private async Task StartTheLogAsync()
-    {
-        await this.controls.WatchFromTheFirstPictureAsync();
-        await this.controls.StartAsync();
-    }
+    private Task StartTheLogAsync() => this.controls.StartAsync(Task.CompletedTask);
 
     private Device Use(UserInput input, Action<Device> action)
     {

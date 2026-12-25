@@ -37,7 +37,7 @@ public sealed class NamingPartsAndBrowsersSpecs
         var facts = PageFacts.NotKnown;
 
         "When the browser describes itself"
-            .x(() => facts = new BrowserFacts(agent, touchPoints, shortSide).ToPageFacts());
+            .x(() => facts = new BrowserFacts(agent, touchPoints, shortSide).ToPageFacts(null));
 
         "Then the log has platform, kind of screen and browser"
             .x(() => $"{facts.Platform} {facts.Screen} {facts.Browser}".ShouldBe(expected));

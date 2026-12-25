@@ -8,6 +8,8 @@ public readonly record struct LogPageKey
 
     private const char Separator = '-';
 
+    private const string EightDigits = "D8";
+
     private readonly string? text;
 
     public LogPageKey(string text)
@@ -22,15 +24,15 @@ public readonly record struct LogPageKey
 
     public override string ToString() => this.Text;
 
-    internal static LogPageKey Of(LoadingKey loading, int page) => new(string.Create(CultureInfo.InvariantCulture, $"{FormatVersion}{Separator}{loading.Number:D8}{Separator}{loading.Random}{Separator}{page:D8}"));
+    internal static LogPageKey Of(LoadingKey loading, int page) =>
+        new(string.Join(Separator, FormatVersion, EightDigitsOf(loading.Number), loading.Random, EightDigitsOf(page)));
 
-    internal bool IsReadable() => this.Text.Split(Separator) is [FormatVersion, var number, _, var page] && int.TryParse(number, out _) && int.TryParse(page, out _);
+    internal PlaceInTheLog? Place() =>
+        this.Text.Split(Separator) is [FormatVersion, var loading, var random, var page] && NumberIn(loading) is { } loadingNumber && NumberIn(page) is { } pageNumber
+            ? new PlaceInTheLog(new LoadingKey(loadingNumber, random), pageNumber)
+            : null;
 
-    internal LoadingKey Loading()
-    {
-        var parts = this.Text.Split(Separator);
-        return new LoadingKey(int.Parse(parts[1], CultureInfo.InvariantCulture), parts[2]);
-    }
+    private static string EightDigitsOf(int number) => number.ToString(EightDigits, CultureInfo.InvariantCulture);
 
-    internal int Page() => int.Parse(this.Text.Split(Separator)[3], CultureInfo.InvariantCulture);
+    private static int? NumberIn(string digits) => int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : null;
 }

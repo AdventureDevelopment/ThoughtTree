@@ -17,4 +17,6 @@ public interface IBrowserPage
     public Task<ScrollOffset> ScrollOffsetOfAsync(ElementReference element);
 
     public Task ScrollToAsync(ElementReference element, ScrollOffset offset);
+
+    public Task ScrollToTheEndAsync(ElementReference element);
 }

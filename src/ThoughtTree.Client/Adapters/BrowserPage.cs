@@ -24,6 +24,8 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
 
     private const string ScrollTo = "scrollTo";
 
+    private const string ScrollToTheEnd = "scrollToTheEnd";
+
     private const string ReplaceText = "replaceText";
 
     private const string BlazorEntryState = "blazorEntryState";
@@ -91,6 +93,8 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
         new(await this.module.ResultOfAsync(ScrollOffsetOf, ScrollOffset.Top.Pixels, element));
 
     public Task ScrollToAsync(ElementReference element, ScrollOffset offset) => this.module.CallAsync(ScrollTo, element, offset.Pixels);
+
+    public Task ScrollToTheEndAsync(ElementReference element) => this.module.CallAsync(ScrollToTheEnd, element);
 
     private static HistoryEntry EntryOf(string? state) => state switch
     {

@@ -31,9 +31,7 @@ public sealed class PageReports : IPageReports, IPagePictures
     }
 
     public async Task<PageFacts> FactsAsync() =>
-        await this.module.ResultOfAsync<BrowserFacts?>(Facts, null) is { } facts ? facts.ToPageFacts() : PageFacts.NotKnown;
-
-    public PageOpening? Opening() => this.module.ResultNow<BrowserOpening>(OpeningParts)?.ToPageOpening();
+        await this.module.ResultOfAsync<BrowserFacts?>(Facts, null) is { } facts ? facts.ToPageFacts(this.Opening()) : PageFacts.NotKnown;
 
     public async Task<FirstPicture?> TreeShownAsync() => (await this.module.ResultOfAsync<BrowserPicture?>(TreeShown, null))?.ToFirstPicture();
 
@@ -56,4 +54,6 @@ public sealed class PageReports : IPageReports, IPagePictures
         await this.module.ResultOfAsync<double?>(NextPicture, null) is { } painting ? TimeSpan.FromMilliseconds(painting) : null;
 
     public LogSize? Memory() => this.module.ResultNow<long?>(MemoryInUse) is { } bytes ? new LogSize(bytes) : null;
+
+    private PageOpening? Opening() => this.module.ResultNow<BrowserOpening>(OpeningParts)?.ToPageOpening();
 }
