@@ -104,7 +104,7 @@ Opening a thought with thousands directly inside is the longest wait, and it gro
 - The browser holds the tap until the app is free; the sheet is on the page by then, so its backdrop (`SheetFrame.razor`) gets the tap and closes it, and the file is dropped.
 - Firefox stamped the held tap when it delivered it, so neither the log's `waited` nor a comparison of time stamps can tell that it began earlier. The tap in the container came from the test driver.
 - The capture sheet, export, the app log and both menus have the same kind of backdrop; there it takes a second tap while the app is slow (inferred from the code).
-- A rule that would cover both browsers: the backdrop takes taps only once the sheet has been on screen for a short time. Not built.
+- A rule that would cover both browsers: the whole sheet takes taps only once it has been on screen for a short time; a held tap also changed the answer about headings, in both browsers (one run each) and in the owner's third log. Not built.
 
 ## What this means for the open options
 

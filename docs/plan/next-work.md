@@ -30,9 +30,13 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   closes it 0.01 s later; the file is dropped before anyone has seen the sheet, and to the user the progress band just
   vanishes. Reproduced twice out of twice in the preview of #95, headless Chromium slowed 4 times (coordinator,
   2026-12-25). **Decided (owner, 2026-12-25): a tap beside the import sheet does nothing; only ✕, Escape and Back
-  close it.** Write it into D-204 with the fix. The time stamp of the touch cannot tell a delayed tap: Firefox stamps
-  it on delivery. Check the other sheets and the menus, which open on the user's own tap, for the same; a tap beside
-  the capture sheet closes it by decision (D-87, D-203). The standstill itself is "Prepare the import sheet in steps".
+  close it.** Write it into D-204 with the fix. A delayed tap can also change the answer about headings unseen, or hit
+  Import or ✕ (third log of the owner, 2026-12-25; the answer reproduced in Chromium and Firefox), so the whole sheet
+  has to be safe from it, for example by taking taps only a short time after it is on screen, while Escape and Back
+  work at once. The time stamp of the touch cannot tell a delayed tap: Firefox stamps it on delivery. Check the other
+  sheets and the menus, which open on the user's own tap, for the same; a tap beside the capture sheet closes it by
+  decision (D-87, D-203). With it, the app log names the chosen answer when the import starts. The standstill itself
+  is "Prepare the import sheet in steps".
 - **Prepare the import sheet in steps** · `task` (owner, 2026-12-25;
   `docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, tables 1 and 6; D-204, ADR-039): after a large file is read,
   the screen stands still while `SheetMaker` prepares the sheet, because both answers to the headings question are
