@@ -20,7 +20,7 @@ App log rules added by the owner 2026-12-24 (UX decision D-205).
 - **MUST** keep the counts for usage summaries only on the device, per tree, as daily totals for at most 30 days; never synced
 - **MUST NOT** include shared trees in a usage summary; only the number of trees and of shared trees on the device may be counted
 - **MUST** collect only signals defined in a bet card and approved by a human
-- **MAY** keep an app log on the device that the user can copy as text: in order, one line per user action, app response and kind of stored event, with the seconds since the app was loaded
+- **MAY** keep an app log on the device that the user can copy as text: in order, one line per user action, app response and kind of stored event, with the seconds since the app was opened
 - **MUST** keep the app log off until the user switches it on; only pull request previews and the test site of `main` keep it always, and its sheet says so; where the app cannot tell where it runs, it is off
 - **MUST** fill the app log only with fixed words of the code (names, test ids, error types) and numbers; none of what a report leaves out, no typed text and no dates or times of day; seconds since loading are not timestamps in this sense
 - **MUST** limit the app log's length, let the user clear it, and show it and let the user change it before copying; **MUST NOT** sync or send it
