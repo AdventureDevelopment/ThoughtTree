@@ -32,13 +32,19 @@ internal static class ItemLines
 
     public static LogLine MoveDown { get; } = LogLine.Of("item.move-down");
 
-    public static LogLine Lift { get; } = LogLine.Of("item.lift");
-
     public static LogLine Drop { get; } = LogLine.Of("item.drop");
+
+    private static LogLine Lift { get; } = LogLine.Of("item.lift");
 
     private static LogLine Expand { get; } = LogLine.Of("item.expand");
 
     private static LogLine Collapse { get; } = LogLine.Of("item.collapse");
+
+    public static LogLine Lifted(LiftOutcome outcome) => outcome switch
+    {
+        LiftOutcome.Lifted => Lift,
+        LiftOutcome.Refused => Lift.With(LogKeys.Outcome, LogWord.OfCase(outcome)),
+    };
 
     public static LogLine Expanded(ItemCount inside) => Expand.With(LogKeys.Items, inside.ForTheLog());
 

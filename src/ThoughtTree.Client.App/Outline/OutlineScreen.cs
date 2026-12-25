@@ -220,12 +220,14 @@ public sealed class OutlineScreen : IDragTarget
 
     public LiftOutcome Lift(NodeKey row)
     {
-        this.Act(ItemLines.Lift, () => this.state.Lift(this.state.ItemOf(row), this.context));
-        return this.Mode switch
+        this.ActQuietly(() => this.state.Lift(this.state.ItemOf(row), this.context));
+        var outcome = this.Mode switch
         {
             ScreenMode.Dragging => LiftOutcome.Lifted,
             ScreenMode.Browsing or ScreenMode.Editing or ScreenMode.Writing or ScreenMode.Capturing => LiftOutcome.Refused,
         };
+        this.Log.Did(ItemLines.Lifted(outcome));
+        return outcome;
     }
 
     public void Hover(DragPosition position) => this.ActQuietly(() => this.state.Hover(position, this.context));
