@@ -54,6 +54,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   preview shows it on the phone. A preview that starts the app then shows a break, so whether a separate regular check
   is still needed is settled in the work. The specs stay on the quicker build at first. Measure how much longer a
   preview takes. Compare the compressed download with PF5; the runtime file grows several times over.
+- **Holding a row while a title is being edited lifts it** · `task` (owner, 2026-12-25, seen in the app log of the
+  owner's phone in the preview of #97; D-88): the hold is refused while a title is being edited, also with the keyboard
+  hidden, and letting go counts as a tap that ends the editing and selects the held row. Wanted: the hold ends the
+  editing and lifts the row, so it can be dragged at once. The inbox stays put.
 - **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
   of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.
