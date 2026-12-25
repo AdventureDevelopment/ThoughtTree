@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Opening a thought with thousands directly inside is the longest wait, and it grows in a straight line with the rows (tables 1 and 3). Most of it is Blazor building the rows, above all the small components nested in each row; the browser's layout is a small part, in the container (table 4) and on the phone (table 8). A row without nested components and the AOT build each roughly halve it (table 5). An import adds its thoughts in pieces and the app stays usable, but preparing the import sheet after reading is one block (tables 1 and 6), and a tap during that block closed the sheet, or changed an answer in it, unseen (table 7). The AOT build of release 1 does not build as the repository stands ("How the AOT build was made to work"). **The phone gives only the split between the app and the browser; the parts within the app were measured in a container.**
+Opening a thought with thousands directly inside is the longest wait, and it grows in a straight line with the rows (tables 1 and 3). Most of it is Blazor building the rows, above all the small components nested in each row; the browser's layout is a small part, in the container (table 4) and on the phone (table 8). A row without nested components and the AOT build each roughly halve it (table 5). An import adds its thoughts in pieces and the app stays usable, but preparing the import sheet after reading is one block (tables 1 and 6), and a tap during that block closed the sheet, or changed an answer in it, unseen (table 7 and the points below it). The AOT build of release 1 does not build as the repository stands ("How the AOT build was made to work"). **The phone gives only the split between the app and the browser; the parts within the app were measured in a container.**
 
 ## How it ran
 
@@ -28,7 +28,7 @@ Opening a thought with thousands directly inside is the longest wait, and it gro
 | Per added row, in milliseconds | 1.68 | - | 1.72 | 1.76 |
 
 - The log counts a standstill up to 0.25 s too short: it subtracts one beat of its timer (`StandstillWatch`).
-- Adding stays usable: opening a thought with 5 inside during the second import took 0.22 s (log lines 642.293 to 642.515).
+- Adding stays usable: a thought could be opened during the second import (table 2, single values).
 - PF4 (10,000 events visible within 5 s) is met for adding in memory; nothing is stored on the device at this build.
 
 ## Table 2: later actions, from the logs
@@ -40,7 +40,12 @@ Opening a thought with thousands directly inside is the longest wait, and it gro
 | 5,009 | 0.54 | 0.020 |
 | 5,016 (build f88cf17) | 0.54 | not logged |
 
-- Scrolling is smooth also with the most rows. One scroll with a stutter of 0.183 s fell into the end of an import.
+- Scrolling is smooth also with the most rows; the one longer stutter fell into the end of an import (single values).
+
+| Single values, during an import | Seconds |
+| --- | --- |
+| Opening a thought with 5 inside, second import (log lines 642.293 to 642.515) | 0.22 |
+| Longest stutter of a scroll at the end of an import | 0.183 |
 
 | With 5,009 rows shown, once each | Seconds |
 | --- | --- |
@@ -72,7 +77,14 @@ Opening a thought with thousands directly inside is the longest wait, and it gro
 
 - A later series than table 3, so its whole differs a little. Shares are of the whole; the medians of the parts do not add up exactly.
 - Nested in each row: `FocusKeepingNode`, `NodeMark`, `FocusKeepingButton`, `MarkDrawing`, `FormattedInline`, `DynamicComponent` and the piece it shows.
-- Later taps: selecting a row took 145 ms in Firefox, 102 ms of it for the list of all rows, which every action builds anew. PF2 (display updated within 50 ms after an edit) is therefore likely missed in a large outline too (inferred; no edit was measured).
+- Later taps: most of selecting a row is the list of all rows, which every action builds anew:
+
+| Selecting a row, 2,000 rows, Firefox | Milliseconds |
+| --- | --- |
+| Whole | 145 |
+| Of it, the list of all rows | 102 |
+
+- PF2 (display updated within 50 ms after an edit) is therefore likely missed in a large outline too (inferred; no edit was measured).
 
 ## Table 5: two ways to make a row cheaper, 2,000 rows, measured, in milliseconds
 
@@ -134,6 +146,15 @@ Opening a thought with thousands directly inside is the longest wait, and it gro
 | Tree shown, 115 rows | 3.70 |
 
 - Not a check of PF8 or PF9: the files came from both sources, and release 1 is to be AOT, with a larger download. PF1 needs a tree of 10,000 items.
+
+## Table 10: the checks of the log itself on the phone
+
+| Check | Result |
+| --- | --- |
+| Log an import and copy it | works, builds effc1ef and f88cf17 |
+| The last lines after the owner ended the browser during an import | kept, next start says `previous=not-closed`, build f88cf17 |
+| A reload | next start says `previous=closed`, build f88cf17; once `previous=not-closed`, unexplained, its lines were cleared |
+| The device ends the app by itself; closing the tab; how it feels with the log on and off | not checked |
 
 ## What this means for the open options
 
