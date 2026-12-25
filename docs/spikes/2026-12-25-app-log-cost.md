@@ -2,28 +2,74 @@
 
 ## TL;DR
 
-An import, typing and a held arrow key take as long with the app log on as with it off, within the spread of the runs (table 1). A tap takes a little longer in every run, and the longest gap between two pictures while scrolling is longer, though most pictures come as fast as before (table 1). Off, the log listens to nothing and writes nothing. **None of this was measured on a phone.**
+Switched off, as users have it, the log costs nothing against main that can be told from the spread (tables 2 and 4). Switched on, a tap takes a little longer; scrolling, an import, typing and a held arrow key do not (tables 1, 2 and 4). The first version cost more; two causes were removed, and a third that cost time even with the log off (table 3). What is left of a tap is mostly the write before the work starts, which is there so that the line survives a crash. **None of this was measured on a phone.**
 
 ## How it ran
 
-- Code: the app at d44c5f4, published without AOT, as the previews are. Headless Chromium of the session container (4 cores), viewport 390 × 800, main thread slowed 4 times (`Emulation.setCPUThrottlingRate`). Three runs each, off and on in turn, two browsers side by side.
-- Files: `eng/phone-measurement/import_files.py`. An import is timed from the tap on Import to the message; every other time ends with the next picture.
-- Held key, taps and scrolling: 508 rows on the screen, a copy of 5,000 thoughts with its first level open. 20,000 drawn rows, as the design note first planned, were not measured, because drawing them takes longer than a run may last (`docs/spikes/2026-12-22-large-outline-drawing.md`, table 1).
+- Published without AOT, as the previews are. Headless Chromium of the session container (4 cores), viewport 390 × 800, two browsers side by side. Main thread slowed 4 times (`Emulation.setCPUThrottlingRate`) unless a table says otherwise.
+- Files: `eng/phone-measurement/import_files.py`. An import is timed from the tap on Import to the message; every other time ends with the next picture. 508 rows: a copy of 5,000 thoughts with its first level open.
+- "Before" is the app at d44c5f4, "after" the app with the three causes removed, "main" 67f2878.
+- Taps in pairs: log on and off in turn within one page, 72 taps each per page, 14 pages, "before" and "after" side by side. Between two pages the times differ more than between on and off, so single pages do not compare.
 
-## Table 1: log off and on, main thread slowed 4 times, in milliseconds, three runs each
+## Table 1: before, log off and on, in milliseconds, three runs each
 
 | What | Off | On |
 | --- | --- | --- |
 | Import of 5,000 thoughts | 2,999 / 3,411 / 3,190 | 3,235 / 3,402 / 3,166 |
 | Import of 20,000 thoughts | 10,606 / 10,576 / 10,966 | 10,920 / 10,540 / 10,261 |
 | Typing 200 characters | 6,995 / 7,963 / 7,487 | 7,721 / 8,265 / 7,331 |
-| Arrow key held for 40 steps | 8,281 / 8,661 / 8,831 | 9,379 / 8,874 / 8,536 |
-| Tap on a row, median of 9 | 180 / 200 / 200 | 230 / 234 / 219 |
+| Arrow key held for 40 steps, 508 rows | 8,281 / 8,661 / 8,831 | 9,379 / 8,874 / 8,536 |
 | Longest gap between two pictures while scrolling | 30 / 33 / 26 | 72 / 54 / 68 |
-| 95 % of the gaps while scrolling are shorter than | 20 / 20 / 20 | 21 / 23 / 20 |
 
-- A tap reports the part and the row, writes its line before the work starts, and asks for the next picture. Which of these costs most was not examined.
-- The longer gap is one picture in a scroll. A likely cause is the write that follows the taps within a second; not examined.
+- Not measured again after the change, except scrolling (table 2): the change only takes work away from them.
+
+## Table 2: taps and scrolling, 508 rows, in milliseconds
+
+| What | Before | After |
+| --- | --- | --- |
+| Tap, on minus off, median of 14 pages (lowest to highest) | 15.5 (4 to 21) | 11 (-5 to 21) |
+| Longest gap in four scrolls, log on, lowest to highest run | 62 to 74 (3 runs) | 23 to 29 (12 runs) |
+| The same, log off | 23 to 26 (3 runs) | 21 to 31 (12 runs) |
+| The same, main | 25 to 26 (3 runs) | 22 to 33 (12 runs) |
+
+- The first 8 of the 12 runs still counted the rows on every action (table 3).
+
+Tap with the log off against main, median of each page:
+
+| | Milliseconds |
+| --- | --- |
+| Rows still counted on every action: main | 200 / 188 / 186 / 191 / 190 / 181 / 177 / 180 |
+| Rows still counted on every action: log off | 204 / 201 / 192 / 189 / 189 / 197 / 197 / 210 |
+| After: main | 148 / 143 / 163 / 156 / 152 / 175 / 162 / 146 / 146 / 141 |
+| After: log off | 170 / 161 / 160 / 141 / 141 / 146 / 140 / 156 / 160 / 153 |
+
+## Table 3: the parts, in milliseconds, one page, median of 26 taps
+
+| Part | Before | After |
+| --- | --- | --- |
+| Put the page of up to 100 lines into text | 4.9 | 0.8 |
+| Hand it to the browser's storage, with the commit | 3.0 | 2.9 |
+| Tell C# what was tapped | 2.3 | 2.0 |
+| Find the row's place in the page | 1.2 | 1.1 |
+| Tell C# that the tap has passed | 1.4 | 1.0 |
+| Ask for the next picture | 0.8 | 0.7 |
+| The standstill timer, per tick of 250 ms | not measured | below 0.1 |
+| First report of a scroll, once per loading | 52.3 | 4.2 |
+| Later reports of a scroll | 3.2 to 3.9 | 2.2 to 8.1 |
+
+- Text: every write formatted all lines of the page anew; now a line keeps its text until its count changes.
+- First report of a scroll: it came as a JSON object, whose reading is prepared on first use; the reports now pass plain values. The gap came after the scroll had ended.
+- With the log off: every action counted the rows of all nodes. Now only a logged picture counts, and only nodes that are new. Table 2 shows the difference to main before and after; the counting itself was not timed.
+- The write stays before the work, and the row is looked up at the tap, because after it the row may have moved.
+
+## Table 4: 20,108 rows, main thread not slowed, in milliseconds, four runs each, a new browser per run
+
+| What | Main | Off | On |
+| --- | --- | --- | --- |
+| One step of a held arrow key, median of 20 | 582 / 550 / 621 / 502 | 523 / 506 / 726 / 601 | 607 / 468 / 771 / 517 |
+| Tap, median of 8 | 424 / 344 / 371 / 365 | 356 / 363 / 376 / 373 | 437 / 371 / 541 / 387 |
+
+- Finding the row grows with the outline: about 9 ms of a tap here (own timing, one page).
 
 ## What it showed about the log itself
 
