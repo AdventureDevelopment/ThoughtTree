@@ -54,6 +54,11 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   preview shows it on the phone. A preview that starts the app then shows a break, so whether a separate regular check
   is still needed is settled in the work. The specs stay on the quicker build at first. Measure how much longer a
   preview takes. Compare the compressed download with PF5; the runtime file grows several times over.
+- **The keyboard import spec fails now and then** · `task` (found by the worker of #97, 2026-12-25; ADR-035): `ImportingScreenSpecs`,
+  D-204 "The import works with the keyboard alone", waits in vain for the file picker, only in full runs, on `main`
+  (609e0d1) too; the cause is unknown. A focus into the menu that comes late, or a picker script that loads some seconds
+  late, gives the same picture when delayed on purpose; something left on the shared page is not ruled out. Find the
+  cause, and whether a fast typist can meet it in the app, before changing the spec.
 - **Dragging is ready when the outline is** · `task` (found by the worker of #97, 2026-12-25; on `main` too, seen only with
   `drag-gestures.js` delayed in Chromium): (1) when the outline is replaced while that script is still loading,
   `DragGestures` disposes a reference still in use and rendering crashes (`ObjectDisposedException`); (2) a hold before
