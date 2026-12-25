@@ -1,4 +1,4 @@
-import { elementOf, partOf, rowOf } from './page-parts.js';
+import { elementOf, partOf, rowOf, textFields } from './page-parts.js';
 
 const servedByTheBrowser = 'a, input, textarea, select, label, [contenteditable]';
 const clickEvent = 'click';
@@ -11,6 +11,7 @@ const early = { capture: true, passive: true };
 let press = null;
 let handled = null;
 let entered = null;
+let lastAsked = null;
 let tellOfAnUnaskedTap = null;
 let listeners = null;
 
@@ -22,7 +23,7 @@ const factsOf = (event, { part, row }) => ({
     row,
     waited: Math.max(0, performance.now() - event.timeStamp),
     repeated: event.repeat ?? false,
-    isAsked: false,
+    tookEffect: false,
 });
 
 const plain = ({ event, pointer, clicks, part, row, waited, repeated }) => [event, pointer, clicks, part, row, waited, repeated].join(between);
@@ -40,7 +41,7 @@ function handle(facts, afterwards = () => {}) {
 }
 
 function onPress(event) {
-    handled = null;
+    handled = lastAsked = null;
     press = factsOf(event, placeOf(elementOf(event)));
 }
 
@@ -57,16 +58,16 @@ function onClick(event) {
     const element = elementOf(event);
     const pressed = press;
     const facts = factsOf(event, placeOf(element));
+    press = null;
     handle(facts, () => {
-        press = press === pressed ? null : press;
-        if (!facts.isAsked && !pressed?.isAsked && element.closest(servedByTheBrowser) === null) {
+        if (!facts.tookEffect && !pressed?.tookEffect && element.closest(servedByTheBrowser) === null) {
             tellOfAnUnaskedTap?.(plain(facts));
         }
     });
 }
 
 function onKeyOrPaste(event) {
-    press = null;
+    press = lastAsked = null;
     handle(factsOf(event, { part: partOf(elementOf(event)), row: '' }));
 }
 
@@ -74,6 +75,13 @@ function onDragReport(event) {
     if (event.detail.report === dropReport) {
         handle(factsOf(event, press ?? placeOf(elementOf(event))));
         press = null;
+    }
+}
+
+function onFocusIn(event) {
+    entered = handled ?? press ?? lastAsked;
+    if (entered !== null && elementOf(event).closest(textFields) !== null) {
+        entered.tookEffect = true;
     }
 }
 
@@ -85,7 +93,7 @@ function onNoteEdit(event) {
 }
 
 function forget() {
-    press = handled = entered = null;
+    press = handled = entered = lastAsked = null;
 }
 
 function forgetWithTheWindow(event) {
@@ -108,7 +116,7 @@ const listenersOfTheInput = () => [
     [window, 'keydown', byTheUser(onKeyOrPaste)],
     [document, 'paste', byTheUser(onKeyOrPaste)],
     [document, 'dragreport', onDragReport],
-    [document, 'focusin', () => { entered = handled ?? press; }],
+    [document, 'focusin', onFocusIn],
     [document, 'noteedit', onNoteEdit],
     [document, 'visibilitychange', forget],
     [window, 'blur', forgetWithTheWindow],
@@ -128,6 +136,13 @@ export function forgetTheInput() {
     forget();
 }
 
+export function forgetWhatHadItsEffect() {
+    const unlessItHad = cause => cause?.tookEffect ? null : cause;
+    handled = unlessItHad(handled);
+    press = unlessItHad(press);
+    entered = lastAsked = null;
+}
+
 export function tellOfUnaskedTaps(tell) {
     tellOfAnUnaskedTap = tell;
 }
@@ -137,6 +152,7 @@ export function currentCause() {
     if (cause === null) {
         return null;
     }
-    cause.isAsked = true;
+    cause.tookEffect = true;
+    lastAsked = cause;
     return plain(cause);
 }

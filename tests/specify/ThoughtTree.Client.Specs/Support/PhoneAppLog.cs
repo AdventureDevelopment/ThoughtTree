@@ -10,9 +10,13 @@ public sealed class PhoneAppLog
 
     private static readonly Regex Scripts = new(@"/js/[^/]+\.js$");
 
+    private static readonly Regex NoteEditorScript = new(@"/js/note-editor[^/]*\.js$");
+
     private static readonly string[] ScriptsOfTheLog = ["page-reports", "input-cause", "edits-and-scrolls", "page-parts"];
 
     private static readonly TimeSpan LongerThanTheFirstTapTakes = TimeSpan.FromSeconds(2);
+
+    private static readonly TimeSpan LongerThanATapIsRemembered = TimeSpan.FromSeconds(1);
 
     private readonly PageCore core;
     private readonly PhoneSheet sheet;
@@ -58,6 +62,16 @@ public sealed class PhoneAppLog
         await this.core.Page.RouteAsync(Scripts, this.SlowDownOnceTheTreeShowsAsync);
         await this.Phone.ReloadAsync();
         await this.Phone.Drag.OutlineShouldBeAbleToKeepTheFingerAsync();
+    }
+
+    public async Task ReloadWhereTheNoteEditorIsSlowAsync()
+    {
+        await this.core.Page.RouteAsync(NoteEditorScript, async script =>
+        {
+            await Task.Delay(LongerThanATapIsRemembered);
+            await script.ContinueAsync();
+        });
+        await this.Phone.ReloadAsync();
     }
 
     public async Task CloseTheSlowPageAsync()

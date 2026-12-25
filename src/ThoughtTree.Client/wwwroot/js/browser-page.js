@@ -1,6 +1,8 @@
+import { forgetWhatHadItsEffect } from './input-cause.js';
 import { select } from './text-selection.js';
 
 export function goBack() {
+    forgetWhatHadItsEffect();
     history.back();
 }
 

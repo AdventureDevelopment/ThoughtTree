@@ -351,4 +351,91 @@ public sealed class LoggingInputScreenSpecs(BrowserFixture browser)
         "Then the tap is the cause of what it did"
             .x(async () => await log.ShouldHoldAsync("user.item.toggle by=tap on=mark-arrow row=1"));
     }
+
+    [Scenario]
+    public void D_205_A_tap_on_the_read_note_is_never_without_effect()
+    {
+        PhoneAppLog log = default!;
+
+        "Given a preview in which the user tapped the read note of 'Ideas' five times"
+            .x(async () =>
+            {
+                log = await PhoneAppLog.OpenInAPreviewAsync(browser, "Ideas\n  Draft");
+                await log.Phone.Focus.FocusOnAsync("Ideas");
+                await log.Phone.PressAsync("Escape");
+                for (var tap = 0; tap < 5; tap++)
+                {
+                    await log.Phone.Note.TapTheReadNoteAtItsStartAsync();
+                    await log.Phone.Note.WaitForTheToolbarAsync();
+                    await log.Phone.PressAsync("Escape");
+                }
+
+                await log.Phone.PressAsync("Escape");
+            })
+            .Teardown(async () => await log.Phone.CloseAsync());
+
+        "When the user opens the log"
+            .x(async () => await log.OpenAsync());
+
+        "Then each tap is the cause of the writing it started"
+            .x(async () =>
+            {
+                await log.ShouldHoldLinesLikeAsync(@"(user\.focus\.write by=tap on=note-reader[\s\S]+){5}");
+                await log.ShouldNotHoldAsync("tap-without-effect");
+            });
+    }
+
+    [Scenario]
+    public void D_205_The_tap_that_opens_Focus_is_the_cause_of_the_writing_also_when_the_editor_comes_late()
+    {
+        PhoneAppLog log = default!;
+
+        "Given a preview in which the user opened Focus on 'Ideas' for the first time and the note editor came slowly"
+            .x(async () =>
+            {
+                log = await PhoneAppLog.OpenInAPreviewAsync(browser, "Ideas\n  Draft");
+                await log.ReloadWhereTheNoteEditorIsSlowAsync();
+                await log.Phone.Focus.FocusOnAsync("Ideas");
+                await log.Phone.Note.ShouldWriteTheNoteAsync("");
+                await log.Phone.PressAsync("Escape");
+                await log.Phone.PressAsync("Escape");
+            })
+            .Teardown(async () => await log.CloseTheSlowPageAsync());
+
+        "When the user opens the log"
+            .x(async () => await log.OpenAsync());
+
+        "Then the writing has that tap"
+            .x(async () => await log.ShouldHoldAsync("user.focus.write by=tap on=open-focus"));
+    }
+
+    [Scenario]
+    public void D_205_Arriving_after_the_app_s_own_step_back_has_no_cause()
+    {
+        PhoneAppLog log = default!;
+
+        "Given a preview in which the user left Focus with Back, then with Escape"
+            .x(async () =>
+            {
+                log = await PhoneAppLog.OpenInAPreviewAsync(browser, "Ideas\n  Draft");
+                await log.Phone.Focus.FocusOnAsync("Ideas");
+                await log.Phone.TapControlAsync(OutlineTexts.Back);
+                await log.Phone.ShouldShowTheOutlineAsync();
+                await log.Phone.Focus.FocusOnAsync("Ideas");
+                await log.Phone.PressAsync("Escape");
+                await log.Phone.PressAsync("Escape");
+                await log.Phone.ShouldShowTheOutlineAsync();
+            })
+            .Teardown(async () => await log.Phone.CloseAsync());
+
+        "When the user opens the log"
+            .x(async () => await log.OpenAsync());
+
+        "Then the steps back have their cause and the arrivals have none"
+            .x(async () =>
+            {
+                await log.ShouldHoldLinesLikeAsync(@"user\.focus\.go-back by=tap[\s\S]+app\.page\.arrive\n[\s\S]+user\.focus\.go-back by=key[\s\S]+app\.page\.arrive\n");
+                await log.ShouldNotHoldAsync("user.page.arrive");
+            });
+    }
 }
