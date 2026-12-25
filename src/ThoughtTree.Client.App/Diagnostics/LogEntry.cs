@@ -8,6 +8,7 @@ internal sealed class LogEntry
     private readonly LogLine line;
     private TimeSpan last;
     private int count;
+    private string? text;
 
     public LogEntry(TimeSpan at, LogLine line, int count = 1)
     {
@@ -23,9 +24,10 @@ internal sealed class LogEntry
     {
         this.last = at;
         this.count += times;
+        this.text = null;
     }
 
-    public override string ToString() => $"{Seconds(this.first)} {this.line}{this.Repetition()}";
+    public override string ToString() => this.text ??= $"{Seconds(this.first)} {this.line}{this.Repetition()}";
 
     private static string Seconds(TimeSpan time) => time.TotalSeconds.ToString("0.000", CultureInfo.InvariantCulture);
 

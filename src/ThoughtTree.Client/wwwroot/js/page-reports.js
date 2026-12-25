@@ -32,8 +32,8 @@ function rowOf(element) {
     return row === null ? null : Array.prototype.indexOf.call(document.getElementsByClassName(rowClass), row) + 1;
 }
 
-function report(input, event) {
-    receiver.invokeMethod('Arrived', { repeated: false, row: null, ...input, waited: waited(event) });
+function report({ by, part, row = null, repeated = false }, event) {
+    receiver.invokeMethod('Arrived', by, part, row, waited(event), repeated);
     const isServed = elementOf(event).closest(servedByTheBrowser) !== null;
     setTimeout(() => receiver?.invokeMethod('Passed', isServed));
 }
@@ -85,7 +85,7 @@ function endEdit() {
         noteAnswers(answers?.takeRecords() ?? []);
         const { by, part, from, slowest } = edit;
         edit = null;
-        receiver?.invokeMethod('Edited', { by, part, lasted: performance.now() - from, slowest });
+        receiver?.invokeMethod('Edited', by, part, performance.now() - from, slowest);
     }
 }
 
@@ -106,7 +106,7 @@ function onScrollPicture() {
         const { stutter } = scroll;
         scroll = null;
         scrolledBy = null;
-        receiver?.invokeMethod('Scrolled', { by, part, lasted: movedAt - from, stutter });
+        receiver?.invokeMethod('Scrolled', by, part, movedAt - from, stutter);
         return;
     }
     scroll.stutter = Math.max(scroll.stutter, now - pictureAt);

@@ -5,12 +5,12 @@ namespace ThoughtTree.Client.App.Outline;
 public sealed class OutlineNode
 {
     private readonly NodeReading reading;
+    private ItemCount? rows;
 
     internal OutlineNode(NodeReading reading, IReadOnlyList<OutlineNode> children)
     {
         this.reading = reading;
         this.Children = children;
-        this.Rows = new ItemCount(1 + children.Sum(child => child.Rows.Value));
     }
 
     public NodeKey Key => this.reading.Key;
@@ -41,7 +41,7 @@ public sealed class OutlineNode
 
     public Mark Mark => Marks.Of(this.Inside, this.Expansion);
 
-    internal ItemCount Rows { get; }
+    internal ItemCount Rows => this.rows ??= new ItemCount(1 + this.Children.Sum(child => child.Rows.Value));
 
     public bool IsEdited() => this.State is NodeState.Editing;
 
