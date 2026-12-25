@@ -1889,7 +1889,6 @@ const words={
   copy:["Button","Copy"],
   clear:["Button","Clear log"],
   cleared:["Line after clearing","Log cleared."],
-  undo:["Button in that line","Undo"],
   copied:["Message","Copied. Nothing was sent."],
   copyFailed:["Notice, the browser refuses the clipboard","Couldn’t copy to the clipboard. The text is selected, so you can copy it yourself."],
   notKept:["Notice, the browser keeps nothing","This browser does not keep the log. It is gone when ThoughtTree is closed or reloaded."],
@@ -1901,7 +1900,7 @@ const words={
  de:{
   entry:"App-Protokoll",close:"Schließen",lead:"Nichts wird gesendet.",
   notice:"Hier steht, was du getan hast und was ThoughtTree getan hat, mit den Sekunden seit dem Laden, und welche Art von Gerät, Browser und App es ist. Keiner deiner Gedanken, nichts, was du getippt hast, und weder Datum noch Uhrzeit. Du kannst den Text vor dem Kopieren ändern oder Zeilen löschen.",
-  copy:"Kopieren",clear:"Protokoll löschen",cleared:"Protokoll gelöscht.",undo:"Rückgängig",
+  copy:"Kopieren",clear:"Protokoll löschen",cleared:"Protokoll gelöscht.",
   copied:"Kopiert. Nichts wurde gesendet.",
   copyFailed:"Kopieren in die Zwischenablage ging nicht. Der Text ist markiert, du kannst ihn selbst kopieren.",
   notKept:"Dieser Browser bewahrt das Protokoll nicht auf. Es ist weg, wenn ThoughtTree geschlossen oder neu geladen wird.",
@@ -2052,7 +2051,7 @@ const sections=[
   ["l9-reload","light","start",view("reloaded"),"<b>l9 · The user reloaded during an import.</b> The same, but the last line is <code>app.closed</code>."],
   ["l10-not-kept","light","after1",view("imported",{above:()=>notice(say("notKept"))}),"<b>l10 · The browser keeps nothing</b>, for example in some private windows. The log still runs until the page ends."]]],
  ["Clearing",[
-  ["l11-cleared","light","after1",view("cleared",{state:"start",above:()=>`<p>${say("cleared")} <button type="button" class="sheet-link">${say("undo")}</button></p>`}),"<b>l11 · Right after “Clear log”.</b> No question first; Undo stands here until the sheet closes, then the lines are gone. What says which device and app it is stays, so the next copy can still be read."]]],
+  ["l11-cleared","light","after1",view("cleared",{state:"start",above:()=>`<p>${say("cleared")}</p>`}),"<b>l11 · Right after “Clear log”.</b> No question first, and no Undo: the lines are gone at once, for good (owner, 2026-12-25; D-205 (6)). What says which device and app it is stays, so the next copy can still be read."]]],
  ["For users: a switch, off at first",[
   ["l12a-off","light","start",user("",{on:false,note:"off"}),"<b>l12a · Everywhere else, as every user finds it.</b> The switch is off, nothing is noted and nothing is kept."],
   ["l12a-off-dark","dark","start",user("",{on:false,note:"off"}),"<b>l12a, dark.</b>"],

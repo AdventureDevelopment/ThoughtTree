@@ -1062,7 +1062,7 @@ button {
 }
 
 .paste-sheet,
-.file-sheet {
+.page-sheet {
     position: fixed;
     z-index: var(--layer-sheet);
     inset-inline: 0;
@@ -1112,13 +1112,13 @@ button {
     opacity: var(--disabled-opacity);
 }
 
-.file-sheet {
+.page-sheet {
     box-sizing: border-box;
     max-block-size: 100dvh;
     overflow-y: auto;
 }
 
-.file-sheet:focus {
+.page-sheet:focus {
     outline: none;
 }
 

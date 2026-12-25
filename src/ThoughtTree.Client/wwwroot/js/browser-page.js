@@ -1,6 +1,8 @@
+import { forgetWhatHadItsEffect } from './input-cause.js';
 import { select } from './text-selection.js';
 
 export function goBack() {
+    forgetWhatHadItsEffect();
     history.back();
 }
 
@@ -30,6 +32,10 @@ export function scrollOffsetOf(element) {
 
 export function scrollTo(element, offset) {
     element.scrollTop = offset;
+}
+
+export function scrollToTheEnd(element) {
+    element.scrollTop = element.scrollHeight;
 }
 
 export function replaceText(field, change) {

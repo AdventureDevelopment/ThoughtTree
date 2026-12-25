@@ -11,6 +11,8 @@ internal sealed class LineReading : DocumentReading
         this.reader = reader;
     }
 
+    public override RecognisedFormat Format => RecognisedFormat.Markdown;
+
     protected override void ReadStep()
     {
         var step = this.waiting[..Math.Min(PartsPerStep, this.waiting.Count)];

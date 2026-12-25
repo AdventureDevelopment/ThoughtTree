@@ -29,7 +29,7 @@ public sealed class KeepingTheLogSpecs
             .x(() =>
             {
                 after.Log.ShouldStartWith(before.Log);
-                after.Log[before.Log.Length..].ShouldStartWith("\n\n0.000 app.opened previous=closed");
+                after.Log[before.Log.Length..].ShouldStartWith("\n\n0.000 app.page.open previous=closed");
             });
     }
 
@@ -53,8 +53,9 @@ public sealed class KeepingTheLogSpecs
         "Then the last line before is the start of the work, and the new loading names the missing close"
             .x(() =>
             {
-                after.Log.ShouldContain("import.add.start");
-                after.Log.ShouldContain("app.opened previous=not-closed");
+                var ofBothRuns = after.Log.Split("\n\n");
+                ofBothRuns[0].Split('\n')[^1].ShouldContain("app.import.add.start");
+                ofBothRuns[1].ShouldStartWith("0.000 app.page.open previous=not-closed");
             });
     }
 
@@ -70,7 +71,7 @@ public sealed class KeepingTheLogSpecs
             .x(() => device.TapOn("more", phone => phone.OpenMore()));
 
         "Then the line is kept without waiting"
-            .x(() => device.StoredLog.ShouldContain("user.open-more by=tap on=more"));
+            .x(() => device.StoredLog.ShouldContain("user.menu.open-more by=tap on=more"));
     }
 
     [Scenario]
@@ -85,7 +86,7 @@ public sealed class KeepingTheLogSpecs
             .x(() => device.Wait(TimeSpan.FromSeconds(1)));
 
         "Then the line is kept"
-            .x(() => device.StoredLog.ShouldContain("app.rotated to=landscape"));
+            .x(() => device.StoredLog.ShouldContain("app.page.rotate to=landscape"));
     }
 
     [Scenario]
@@ -102,9 +103,9 @@ public sealed class KeepingTheLogSpecs
         "Then no more than 5,000 lines are left, with what device it is and how many lines were dropped"
             .x(() =>
             {
-                device.LoggedNames.Count.ShouldBeInRange(4_800, 5_001);
-                device.Log.ShouldContain("app.device platform=android");
-                device.Log.ShouldContain("log.dropped lines=300");
+                device.LinesWithoutTime.Count.ShouldBeInRange(4_800, 5_001);
+                device.Log.ShouldContain("app.log.describe-device platform=android");
+                device.Log.ShouldContain("app.log.drop-lines lines=300");
             });
     }
 
@@ -113,11 +114,8 @@ public sealed class KeepingTheLogSpecs
     {
         Device device = default!;
 
-        "Given a device that keeps a page of a later format"
+        "When the app is loaded in a preview on a device that keeps a page of a later format"
             .x(async () => device = await Device.InAPreviewWithAStoredPageAsync("9-later", "from a later version"));
-
-        "When a second has passed"
-            .x(() => device.Wait(TimeSpan.FromSeconds(1)));
 
         "Then the page is gone and the log does not show it"
             .x(() =>
@@ -132,11 +130,8 @@ public sealed class KeepingTheLogSpecs
     {
         Device device = default!;
 
-        "Given a device whose log is off and that keeps a page of a later format"
+        "When the app is loaded on a device whose log is off and that keeps a page of a later format"
             .x(async () => device = await Device.InProductionWithAStoredPageAsync("9-later", "from a later version"));
-
-        "When a second has passed"
-            .x(() => device.Wait(TimeSpan.FromSeconds(1)));
 
         "Then the page is gone and the log is still off"
             .x(() =>
@@ -159,33 +154,100 @@ public sealed class KeepingTheLogSpecs
                 writesUpToTheFailure = device.LogWrites;
             });
 
-        "When the page reports a turn, More is closed and a second passes"
+        "When the log would keep its next lines"
             .x(() => device.Report(page => page.Turned(ScreenTurn.Landscape)).CloseMore().Wait(TimeSpan.FromSeconds(1)));
 
         "Then nothing was written again, and the log goes on"
             .x(() =>
             {
                 device.LogWrites.ShouldBe(writesUpToTheFailure);
-                device.Log.ShouldContain("app.rotated to=landscape");
+                device.Log.ShouldContain("app.page.rotate to=landscape");
             });
     }
 
     [Scenario]
-    public void D_205_Where_the_browser_keeps_nothing_the_sheet_says_so_and_logging_goes_on()
+    public void D_205_It_stays_on_when_the_app_is_loaded_again()
     {
-        Device device = default!;
+        Device before = default!;
+        Device after = default!;
 
-        "Given a preview in a browser that keeps nothing"
-            .x(async () => device = await Device.InAPreviewThatKeepsNothingAsync());
+        "Given the log switched on"
+            .x(async () => before = await (await Device.InProductionAsync()).OpenAppLog().SwitchTheLogAsync());
 
-        "When the user opens the app log"
-            .x(() => device.OpenAppLog());
+        "When the app is loaded again"
+            .x(async () => after = await before.LoadAgainAsync());
 
-        "Then the sheet knows that nothing is kept, and shows the log"
+        "Then it goes on logging"
+            .x(() => after.Log.ShouldContain("app.page.open previous=not-closed"));
+    }
+
+    [Scenario]
+    public void D_205_Switched_off_in_one_tab_another_stops_with_its_next_lines()
+    {
+        Device other = default!;
+
+        "Given two tabs with the app log open, and the log switched off in one of them"
+            .x(async () =>
+            {
+                var one = await (await Device.InProductionAsync()).OpenAppLog().SwitchTheLogAsync();
+                other = (await one.OpenASecondTabAsync()).OpenAppLog();
+                await one.SwitchTheLogAsync();
+            });
+
+        "When the other has kept its next lines"
+            .x(() => other.Report(page => page.Turned(ScreenTurn.Landscape)).Wait(TimeSpan.FromSeconds(1)));
+
+        "Then it is off there too, its sheet says so, and nobody watches the page any more"
             .x(() =>
             {
-                device.AppLogSheet!.Storage.ShouldBe(LogStorage.NotKept);
-                device.ShownLog.ShouldContain("app.opened");
+                other.LogKeeping.ShouldBe(LogKeeping.Off);
+                other.AppLogSheet!.Keeping.ShouldBe(LogKeeping.Off);
+                other.IsWatched.ShouldBeFalse();
             });
+    }
+
+    [Scenario]
+    public void D_205_What_another_tab_still_logs_does_not_switch_the_log_on_again()
+    {
+        Device one = default!;
+        Device after = default!;
+
+        "Given the log switched off in one of two tabs, after which the other kept further lines"
+            .x(async () =>
+            {
+                one = await (await Device.InProductionAsync()).OpenAppLog().SwitchTheLogAsync();
+                var other = await one.OpenASecondTabAsync();
+                await one.SwitchTheLogAsync();
+                other.Report(page => page.Turned(ScreenTurn.Landscape)).Wait(TimeSpan.FromSeconds(1));
+            });
+
+        "When the app is loaded again"
+            .x(async () => after = await one.LoadAgainAsync());
+
+        "Then the log is off"
+            .x(() => after.LogKeeping.ShouldBe(LogKeeping.Off));
+    }
+
+    [Scenario]
+    public void D_205_A_switch_counts_more_than_an_older_answer_of_the_store()
+    {
+        Device other = default!;
+
+        "Given the log switched off in one tab, then off and on again in another whose lines the store has not yet answered"
+            .x(async () =>
+            {
+                var one = await (await Device.InProductionAsync()).OpenAppLog().SwitchTheLogAsync();
+                other = (await one.OpenASecondTabAsync()).OpenAppLog();
+                await one.SwitchTheLogAsync();
+                other.HoldTheAnswersOfTheStore().Report(page => page.Left());
+                await other.SwitchTheLogAsync();
+                await other.SwitchTheLogAsync();
+            });
+
+        "When the store answers"
+            .x(() => other.LetTheStoreAnswer());
+
+        "Then the log stays on"
+            .x(() => other.LogKeeping.ShouldBe(LogKeeping.On));
     }
 }

@@ -1,5 +1,4 @@
 using ThoughtTree.Client.App.Capture;
-using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Formatting;
@@ -62,7 +61,7 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
     {
         MoreEntry.CollapseAll => this with { Selection = context.Navigator.CollapseAll(this.Selection, context.Root) },
         MoreEntry.ExpandAll => this.ExpandAll(context),
-        MoreEntry.AppLog => new ReadingAppLog(this.Selection, AppLogSheet.Of(context.Log.Lines)),
+        MoreEntry.AppLog => new ReadingAppLog(this.Selection, context.Log.Sheet()),
     };
 
     public ScreenState AddHere(ScreenContext context) =>

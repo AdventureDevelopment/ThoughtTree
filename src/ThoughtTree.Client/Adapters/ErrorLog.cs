@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ThoughtTree.Client.App.Diagnostics;
 
@@ -6,9 +5,9 @@ namespace ThoughtTree.Client.Adapters;
 
 public sealed class ErrorLog : ILoggerProvider, ILogger
 {
-    private readonly IServiceProvider services;
+    private readonly Func<PageLog> logOnceItIsNeeded;
 
-    public ErrorLog(IServiceProvider services) => this.services = services;
+    public ErrorLog(Func<PageLog> logOnceItIsNeeded) => this.logOnceItIsNeeded = logOnceItIsNeeded;
 
     public ILogger CreateLogger(string categoryName) => this;
 
@@ -21,7 +20,7 @@ public sealed class ErrorLog : ILoggerProvider, ILogger
     {
         if (this.IsEnabled(logLevel) && exception is not null)
         {
-            this.services.GetRequiredService<PageLog>().Failed(LogWord.OfType(exception.GetType()));
+            this.logOnceItIsNeeded().Failed(LogWord.OfType(exception.GetType()));
         }
     }
 

@@ -54,6 +54,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   preview shows it on the phone. A preview that starts the app then shows a break, so whether a separate regular check
   is still needed is settled in the work. The specs stay on the quicker build at first. Measure how much longer a
   preview takes. Compare the compressed download with PF5; the runtime file grows several times over.
+- **When steps say one thing** · `task` (owner, 2026-12-25; card R2 of `docs/reviews/2026-12-25-app-log.md`): the specs on `main` get the wording of the three sentences on When steps in AGENTS.md section 4a, in three pull requests one after the other: first the 47 scenarios where only texts change; then the 35 where code moves; then the 41 where the titled step comes first (the Then step looks at the result, some checks change; the nine single cases are split into pairs or scenarios). Source: the list `docs/reviews/2026-12-25-when-steps.md` on the branch `claude/when-steps-list` (c27a7e2), to be compared with `main` first; "and is done" is dropped (owner, 2026-12-25).
 - **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
   of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.

@@ -34,7 +34,7 @@ public sealed class AppLogScreenshotSpecs(BrowserFixture browser)
         "Then it shows its first lines, and each screen is saved as a screenshot"
             .x(async () =>
             {
-                await screens.DoAsync(phone => new PhoneAppLog(phone).ShouldHoldAsync("log.on"));
+                await screens.DoAsync(phone => new PhoneAppLog(phone).ShouldHoldAsync("user.log.switch-on by=tap"));
                 await screens.SaveScreenshotsAsync("app-log-on");
             });
     }

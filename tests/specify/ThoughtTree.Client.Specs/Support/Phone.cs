@@ -111,7 +111,7 @@ public sealed class Phone
     public static async Task<Phone> OpenWithTreeAsync(BrowserFixture browser, string tree) =>
         await OpenAsync(browser, Devices.WidePhone, Locales.English, ColorScheme.Light, PageSettings.Default, tree);
 
-    public static async Task<Phone> OpenInAPreviewAsync(BrowserFixture browser) => await StartedInAPreviewAsync(await OpenAsync(browser));
+    public static async Task<Phone> OpenInAPreviewAsync(BrowserFixture browser, string? tree = null) => await StartedInAPreviewAsync(await OpenAsync(browser), tree);
 
     public static async Task<Phone> OpenInAPreviewAsync(BrowserFixture browser, Look look) => await StartedInAPreviewAsync(await OpenAsync(browser, look));
 
@@ -192,6 +192,17 @@ public sealed class Phone
     }
 
     public async Task PressAsync(string key) => await this.Core.PressAsync(key);
+
+    public async Task HoldAsync(string key, int repeats)
+    {
+        for (var press = 0; press <= repeats; press++)
+        {
+            await this.page.Keyboard.DownAsync(key);
+        }
+
+        await this.page.Keyboard.UpAsync(key);
+        await this.Core.WaitForNextFrameAsync();
+    }
 
     public async Task SelectBackAsync(int characters)
     {
@@ -381,9 +392,9 @@ public sealed class Phone
         this.errors.ShouldBeNone();
     }
 
-    private static async Task<Phone> StartedInAPreviewAsync(Phone phone)
+    private static async Task<Phone> StartedInAPreviewAsync(Phone phone, string? tree = null)
     {
-        await phone.StartAgainWithAsync(null, isAPreview: true);
+        await phone.StartAgainWithAsync(tree, isAPreview: true);
         return phone;
     }
 

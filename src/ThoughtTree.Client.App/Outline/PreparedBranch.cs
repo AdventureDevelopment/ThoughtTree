@@ -27,8 +27,6 @@ internal sealed class PreparedBranch
 
     public ItemCount Created { get; private set; } = ItemCount.None;
 
-    public TreeEvent? LastCreated { get; private set; }
-
     public IEnumerable<ItemId> WithItemsInside => this.withItemsInside;
 
     public void Add(IReadOnlyList<ReadableItem> items)
@@ -51,7 +49,6 @@ internal sealed class PreparedBranch
 
         this.WithBranch = this.WithBranch.AddRange(created);
         this.Created = new ItemCount(this.Created.Value + created.Count);
-        this.LastCreated = created.LastOrDefault() ?? this.LastCreated;
     }
 
     public override string ToString() => $"Prepared branch with {this.WithBranch.Tree.AllItems.Count} items in the tree";

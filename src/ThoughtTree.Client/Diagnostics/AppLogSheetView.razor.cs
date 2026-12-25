@@ -4,7 +4,7 @@ using ThoughtTree.Client.App.Diagnostics;
 
 namespace ThoughtTree.Client.Diagnostics;
 
-public sealed partial class AppLogSheetView
+public sealed partial class AppLogSheetView : IAsyncDisposable
 {
     private ElementReference text;
 
@@ -14,27 +14,13 @@ public sealed partial class AppLogSheetView
 
     [Parameter]
     [EditorRequired]
-    public EventCallback OnSwitch { get; set; }
-
-    [Parameter]
-    [EditorRequired]
-    public EventCallback OnCopy { get; set; }
-
-    [Parameter]
-    [EditorRequired]
-    public EventCallback<CopyOutcome> OnCopied { get; set; }
-
-    [Parameter]
-    [EditorRequired]
-    public EventCallback OnClear { get; set; }
-
-    [Parameter]
-    [EditorRequired]
-    public EventCallback OnUndo { get; set; }
-
-    [Parameter]
-    [EditorRequired]
     public EventCallback OnClose { get; set; }
+
+    [Inject]
+    private AppLogControls Controls { get; set; } = default!;
+
+    [Inject]
+    private IBrowserPage Browser { get; set; } = default!;
 
     [Inject]
     private IClipboard Clipboard { get; set; } = default!;
@@ -50,25 +36,28 @@ public sealed partial class AppLogSheetView
 
     private bool IsNotKept => this.Sheet.Storage is LogStorage.NotKept;
 
-    private bool WasCleared => this.Sheet.Clearing is LogClearing.CanBeTakenBack;
+    private bool WasCleared => this.Sheet.Answer is SheetAnswer.Cleared;
 
-    private bool WasRefused => this.Sheet.LastCopy is CopyOutcome.Refused;
+    private bool WasRefused => this.Sheet.Answer is SheetAnswer.CopyRefused;
 
     private bool HasText => this.Sheet.HasLines() || !this.IsOff;
 
     private string OffKey => this.Sheet.HasLines() ? AppLogTexts.OffWithLines : AppLogTexts.Off;
 
+    public async ValueTask DisposeAsync() => await this.Controls.ClosedSheetAsync();
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            await this.Controls.OpenedSheetAsync();
+        }
+
         if (firstRender && this.HasText)
         {
-            await this.Clipboard.ShowTheEndOfAsync(this.text);
+            await this.Browser.ScrollToTheEndAsync(this.text);
         }
     }
 
-    private async Task CopyAsync()
-    {
-        await this.OnCopy.InvokeAsync();
-        await this.OnCopied.InvokeAsync(await this.Clipboard.CopyTextOfAsync(this.text));
-    }
+    private Task CopyAsync() => this.Controls.CopyAsync(() => this.Clipboard.CopyTextOfAsync(this.text));
 }

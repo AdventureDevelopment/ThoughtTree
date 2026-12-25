@@ -12,11 +12,12 @@ public sealed class ImportRun
     private Going going = Going.On;
     private Taking taking = Taking.AMoment;
 
-    internal ImportRun(ItemId target, ImportPhase phase, TimeProvider time)
+    internal ImportRun(ItemId target, ImportPhase phase, TimeProvider time, ImportLog log)
     {
         this.Target = target;
         this.Phase = phase;
         this.time = time;
+        this.Log = log;
         this.started = time.GetTimestamp();
     }
 
@@ -42,6 +43,8 @@ public sealed class ImportRun
 
     internal ItemId Target { get; }
 
+    internal ImportLog Log { get; }
+
     public bool ShowsItself() => this.Phase switch
     {
         ImportPhase.Choosing or ImportPhase.ReadingAgain => false,
@@ -58,6 +61,7 @@ public sealed class ImportRun
     public void Cancel()
     {
         this.going = Going.Cancelled;
+        this.Log.Cancel();
         this.Changed?.Invoke();
     }
 

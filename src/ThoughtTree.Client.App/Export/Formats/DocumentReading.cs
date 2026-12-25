@@ -8,6 +8,8 @@ internal abstract class DocumentReading
 
     public ReadDocument Result => this.result ?? throw new InvalidOperationException("The document is not read to its end.");
 
+    public abstract RecognisedFormat Format { get; }
+
     public static DocumentReading Finished(ReadDocument result) => new FinishedReading(result);
 
     public bool GoOn()
@@ -39,6 +41,8 @@ internal abstract class DocumentReading
         {
             this.Finish(result);
         }
+
+        public override RecognisedFormat Format => RecognisedFormat.Neither;
 
         protected override void ReadStep()
         {

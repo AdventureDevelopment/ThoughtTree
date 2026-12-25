@@ -22,8 +22,8 @@ public sealed class AppLogPrivacyProperties
             {
                 var (log, stored) = LogOfARunWithAsync(words).GetAwaiter().GetResult();
 
-                log.ShouldContain("import.add.end outcome=done");
-                log.ShouldContain("app.message kind=exported");
+                log.ShouldContain("app.import.add.end outcome=done");
+                log.ShouldContain("app.page.show-message kind=exported");
                 foreach (var word in words)
                 {
                     log.ShouldNotContain(word, Case.Insensitive);

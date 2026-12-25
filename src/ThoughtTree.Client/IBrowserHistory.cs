@@ -6,9 +6,9 @@ public interface IBrowserHistory
 {
     public HistoryEntry CurrentEntry { get; }
 
-    public Task AddSheetEntryAsync();
+    public Task AddCaptureSheetEntryAsync();
 
-    public Task AddFileSheetEntryAsync();
+    public Task AddPageSheetEntryAsync();
 
     public Task LeaveReloadedSheetEntryAsync();
 

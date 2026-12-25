@@ -35,6 +35,8 @@ public sealed class OutlineTexts
 
     public const string ExpandAll = nameof(ExpandAll);
 
+    public const string AppLog = nameof(AppLog);
+
     public const string ItemMenu = nameof(ItemMenu);
 
     public const string Focus = nameof(Focus);

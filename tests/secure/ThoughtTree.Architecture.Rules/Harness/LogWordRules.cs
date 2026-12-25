@@ -13,10 +13,6 @@ public sealed class LogWordRules
 
     private const string ApprovedList = "eng/approved-log-words.txt";
 
-    private const string Did = "Did";
-
-    private const string CallerName = "CallerMemberName";
-
     private static readonly string[] Factories = ["Of", "Exactly"];
 
     [Fact]
@@ -26,11 +22,6 @@ public sealed class LogWordRules
         Sources().Where(file => !approved.Contains(file.Path)).SelectMany(file => OpenWordsIn(file.Path, file.Code))
             .ShouldBeEmpty("pass a literal, a constant or nameof, so that no text of the user can reach the app log (ADR-051)");
     }
-
-    [Fact]
-    public void Nobody_passes_the_name_of_a_logged_command() =>
-        Sources().SelectMany(file => PassedNamesIn(file.Path, file.Code))
-            .ShouldBeEmpty("let the compiler fill in the calling command's name (ADR-051)");
 
     [Fact]
     public void Every_file_with_a_lookup_still_exists() =>
@@ -44,12 +35,6 @@ public sealed class LogWordRules
     [InlineData("class A { object B(Thing thing) => LogWord.Exactly(thing.Name); }", 1)]
     [InlineData("class A { object B(string title) => LogWord.Of($\"{title}\"); }", 1)]
     public void Open_words_are_found(string code, int expected) => OpenWordsIn("A.cs", code).Count().ShouldBe(expected);
-
-    [Theory]
-    [InlineData("class A { void B() => this.log.Did(); }", 0)]
-    [InlineData("class A { void B(string title) => this.log.Did(title); }", 1)]
-    [InlineData("class A { void B([CallerMemberName] string name = \"\") => this.log.Did(name); }", 0)]
-    public void Passed_names_are_found(string code, int expected) => PassedNamesIn("A.cs", code).Count().ShouldBe(expected);
 
     private static IEnumerable<string> OpenWordsIn(string file, string code)
     {
@@ -69,17 +54,6 @@ public sealed class LogWordRules
         InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "nameof" } } => true,
         _ => false,
     };
-
-    private static IEnumerable<string> PassedNamesIn(string file, string code) =>
-        CSharpSyntaxTree.ParseText(code).GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(call => call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: Did } && call.ArgumentList.Arguments.Count > 0)
-            .Where(call => !PassesOnItsCallersName(call))
-            .Select(call => $"{file}: {call}");
-
-    private static bool PassesOnItsCallersName(InvocationExpressionSyntax call) =>
-        call.ArgumentList.Arguments.Single().Expression is IdentifierNameSyntax passed
-        && call.Ancestors().OfType<MethodDeclarationSyntax>().First().ParameterList.Parameters
-            .Any(parameter => parameter.Identifier.ValueText == passed.Identifier.ValueText && parameter.AttributeLists.SelectMany(list => list.Attributes).Any(attribute => attribute.Name.ToString() == CallerName));
 
     private static IEnumerable<string> Approved() => Repository.ListedLines(ApprovedList);
 

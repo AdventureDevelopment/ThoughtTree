@@ -60,9 +60,11 @@ public sealed class TutorialOnTheDevice
     {
         this.screen.SelectFirst();
         this.screen.OpenExport();
-        this.screen.Show(this.screen.ExportSheet!.Choose(FormatChoice.Markdown).Tick());
         var files = new WrittenFile();
-        await new BranchFiles(this.screen, files).ExportAsync();
+        var export = new BranchFiles(this.screen, files);
+        export.Choose(FormatChoice.Markdown);
+        export.Tick();
+        await export.ExportAsync();
         return files.Content;
     }
 
@@ -82,7 +84,7 @@ public sealed class TutorialOnTheDevice
     private string[] NoteLinesOf(NodeKey item)
     {
         this.screen.Tap(item);
-        this.screen.FocusSelected(ScrollOffset.Top);
+        _ = this.screen.FocusSelectedAsync(() => Task.FromResult(ScrollOffset.Top));
         var note = this.screen.Focus!.Note.Text;
         this.screen.Arrive(null, HistoryEntry.Page);
         this.screen.Cancel();

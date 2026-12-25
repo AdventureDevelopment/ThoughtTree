@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Capture;
-using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Import;
@@ -14,6 +13,7 @@ namespace ThoughtTree.Client.Outline;
 
 public sealed partial class OutlinePage : IAsyncDisposable
 {
+    private readonly TaskCompletionSource ready = new();
     private ElementReference moreButton;
     private ElementReference outline;
 
@@ -50,15 +50,6 @@ public sealed partial class OutlinePage : IAsyncDisposable
     [Inject]
     private IPageVisibility Visibility { get; set; } = default!;
 
-    [Inject]
-    private AppLogControls AppLog { get; set; } = default!;
-
-    [Inject]
-    private ActionLog Actions { get; set; } = default!;
-
-    [Inject]
-    private PageLog Reports { get; set; } = default!;
-
     private string KeyboardMark => this.PageKeyboard.Keyboard switch
     {
         KeyboardInUse.None => "none",
@@ -80,7 +71,7 @@ public sealed partial class OutlinePage : IAsyncDisposable
     {
         this.Navigation.LocationChanged -= this.OnLocationChanged;
         this.Screen.ChangedByItself -= this.DrawAgain;
-        await Task.WhenAll(this.Visibility.UnwatchAsync(), this.AppLog.StopAsync());
+        await this.Visibility.UnwatchAsync();
     }
 
     protected override void OnInitialized()
@@ -92,7 +83,6 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        var logWatches = firstRender ? this.AppLog.WatchFromTheFirstPictureAsync() : Task.CompletedTask;
         if (firstRender)
         {
             await this.History.LeaveReloadedSheetEntryAsync();
@@ -108,8 +98,7 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
         if (firstRender)
         {
-            await logWatches;
-            await this.AppLog.StartAsync();
+            this.ready.TrySetResult();
         }
     }
 
@@ -128,19 +117,14 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     private async Task FocusSelected()
     {
-        this.Actions.Did();
-        this.Screen.FocusSelected(await this.ShownOutlineScrollAsync());
+        await this.Screen.FocusSelectedAsync(this.ShownOutlineScrollAsync);
         if (this.Screen.Focus is { } page)
         {
             this.Navigation.NavigateTo(FocusAddress.Of(this.Navigation, page.Key));
         }
     }
 
-    private Task GoBack()
-    {
-        this.Actions.Did();
-        return this.History.GoBackAsync();
-    }
+    private Task GoBack() => this.Screen.GoBackAsync(this.History.GoBackAsync);
 
     private async Task RestoreTheOutlineScrollAsync()
     {
@@ -153,8 +137,8 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     private Task KeepTheSheetEntryInStepAsync() => SheetHistory.Step(this.Screen.ShownEntry, this.History.CurrentEntry) switch
     {
-        HistoryStep.AddSheetEntry => this.History.AddSheetEntryAsync(),
-        HistoryStep.AddFileSheetEntry => this.History.AddFileSheetEntryAsync(),
+        HistoryStep.AddCaptureSheetEntry => this.History.AddCaptureSheetEntryAsync(),
+        HistoryStep.AddPageSheetEntry => this.History.AddPageSheetEntryAsync(),
         HistoryStep.StepBack => this.History.GoBackAsync(),
         HistoryStep.Stay => Task.CompletedTask,
     };
@@ -162,23 +146,11 @@ public sealed partial class OutlinePage : IAsyncDisposable
     private Task<ScrollOffset> ShownOutlineScrollAsync() =>
         this.Screen.Focus is null ? this.Browser.ScrollOffsetOfAsync(this.outline) : Task.FromResult(ScrollOffset.Top);
 
-    private Task LeavePage()
-    {
-        this.Reports.Left();
-        return this.ActAndRender(this.Screen.LeavePage);
-    }
+    private Task LeavePage() => this.ActAndRender(this.Screen.LeavePage);
 
-    private Task ReturnToPage(KeyboardReturn keyboard)
-    {
-        this.Reports.Returned();
-        return this.ActAndRender(() => this.Screen.ReturnToPage(keyboard));
-    }
+    private Task ReturnToPage(KeyboardReturn keyboard) => this.ActAndRender(() => this.Screen.ReturnToPage(keyboard));
 
-    private Task KeyboardChanged(KeyboardInUse keyboard)
-    {
-        this.Reports.KeyboardChanged(keyboard);
-        return this.ActAndRender(() => this.PageKeyboard.Report(keyboard));
-    }
+    private Task KeyboardChanged(KeyboardInUse keyboard) => this.ActAndRender(() => this.PageKeyboard.Report(keyboard));
 
     private Task ActAndRender(Action action) => this.InvokeAsync(() =>
     {

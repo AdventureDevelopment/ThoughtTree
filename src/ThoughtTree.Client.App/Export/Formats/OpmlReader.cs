@@ -40,6 +40,8 @@ internal sealed class OpmlReader : DocumentReading
         IntoDamage,
     }
 
+    public override RecognisedFormat Format => RecognisedFormat.Opml;
+
     public static bool Recognises(string text)
     {
         var start = text.AsSpan().TrimStart();

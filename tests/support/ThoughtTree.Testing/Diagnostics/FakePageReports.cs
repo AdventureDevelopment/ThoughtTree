@@ -1,11 +1,10 @@
 using ThoughtTree.Client.App.Diagnostics;
-using ThoughtTree.Client.App.Import;
 
 namespace ThoughtTree.Testing.Diagnostics;
 
-public sealed class FakePageReports : IPageReports
+public sealed class FakePageReports : IPageReports, IPagePictures
 {
-    private static readonly PageFacts Phone = new(LogWord.Of("android"), LogWord.Of("phone"), LogWord.Of("chrome"));
+    private static readonly PageFacts Phone = new(LogWord.Of("android"), LogWord.Of("phone"), LogWord.Of("chrome"), null);
 
     private readonly PageOpening opening;
     private readonly TaskCompletionSource<FirstPicture?> tree = new();
@@ -18,25 +17,26 @@ public sealed class FakePageReports : IPageReports
 
     public FakePageReports(PageOpening opening) => this.opening = opening;
 
+    public FakeInputCause Cause { get; } = new();
+
     public TimeSpan? Painting { get; set; }
 
     public PageLog? Watching { get; private set; }
 
-    public Task<PageFacts> FactsAsync() => Task.FromResult(Phone);
+    public Task<PageFacts> FactsAsync() => Task.FromResult(Phone with { Opening = this.opening });
 
     public Task WatchAsync(PageLog reports)
     {
         this.Watching = reports;
+        this.Cause.RememberFromNowOn();
         return Task.CompletedTask;
     }
 
     public Task UnwatchAsync()
     {
         this.Watching = null;
-        return Task.CompletedTask;
+        return this.Cause.ForgetAsync();
     }
-
-    public PageOpening? Opening() => this.opening;
 
     public Task<FirstPicture?> TreeShownAsync() => this.tree.Task;
 
@@ -51,5 +51,5 @@ public sealed class FakePageReports : IPageReports
         drawn.SetResult(this.Painting);
     }
 
-    public ByteCount? Memory() => new ByteCount(80 * 1024 * 1024);
+    public LogSize? Memory() => new LogSize(80 * 1024 * 1024);
 }

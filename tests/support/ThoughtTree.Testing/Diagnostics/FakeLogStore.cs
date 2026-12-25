@@ -4,39 +4,53 @@ namespace ThoughtTree.Testing.Diagnostics;
 
 public sealed class FakeLogStore : ILogStore
 {
-    private readonly SortedDictionary<string, StoredPage> pages = new(StringComparer.Ordinal);
+    private readonly SortedDictionary<string, StoredBlock> blocks = new(StringComparer.Ordinal);
     private TaskCompletionSource reading = Finished();
-    private LogKeeping keeping = LogKeeping.Off;
+    private TaskCompletionSource answering = Finished();
+    private LogChoice choice = LogChoice.Off;
     private LogStorage storage = LogStorage.Kept;
 
-    public IReadOnlyCollection<string> Keys => this.pages.Keys;
+    public IReadOnlyCollection<string> Keys => this.blocks.Keys;
 
     public int Writes { get; private set; }
 
-    public string Text => string.Join('\n', this.pages.Values.Select(page => page.Text.Text));
+    public string Text => string.Join('\n', this.blocks.Values.Select(block => block.Text.Text));
 
     public void Refuse() => this.storage = LogStorage.NotKept;
 
-    public void Put(string key, string text) => this.pages[key] = new StoredPage(new LogPageKey(key), new LogText(text));
+    public void Put(string key, string text) => this.blocks[key] = new StoredBlock(new LogBlockKey(key), new LogText(text));
 
     public void HoldReading() => this.reading = new TaskCompletionSource();
 
     public void FinishReading() => this.reading.SetResult();
 
+    public void HoldAnswers() => this.answering = new TaskCompletionSource();
+
+    public void Answer() => this.answering.SetResult();
+
     public async Task<StoredLog> ReadAsync()
     {
         await this.reading.Task;
-        return this.storage is LogStorage.Kept ? new StoredLog([.. this.pages.Values], this.keeping, this.storage) : StoredLog.NotKept;
+        return this.storage is LogStorage.Kept ? new StoredLog([.. this.blocks.Values], this.choice, this.storage) : StoredLog.NotKept;
     }
 
-    public Task<LogStorage> WriteAsync(LogChange change)
+    public async Task<LogWritten> WriteAsync(LogChange change)
     {
         this.Writes++;
-        if (this.storage is LogStorage.Kept)
+        if (this.storage is LogStorage.NotKept)
         {
-            this.Keep(change);
+            return LogWritten.NotKept;
         }
 
+        this.Keep(change);
+        var written = new LogWritten(this.storage, this.choice);
+        await this.answering.Task;
+        return written;
+    }
+
+    public Task<LogStorage> ChooseAsync(LogChoice choice)
+    {
+        this.choice = choice;
         return Task.FromResult(this.storage);
     }
 
@@ -49,15 +63,19 @@ public sealed class FakeLogStore : ILogStore
 
     private void Keep(LogChange change)
     {
-        this.keeping = change.Keeping;
-        foreach (var key in change.Dropped)
+        if (change.Earlier is EarlierBlocks.Go)
         {
-            this.pages.Remove(key.Text);
+            this.blocks.Clear();
         }
 
-        foreach (var page in change.Written)
+        foreach (var key in change.Dropped)
         {
-            this.pages[page.Key.Text] = page;
+            this.blocks.Remove(key.Text);
+        }
+
+        foreach (var block in change.Written)
+        {
+            this.blocks[block.Key.Text] = block;
         }
     }
 }

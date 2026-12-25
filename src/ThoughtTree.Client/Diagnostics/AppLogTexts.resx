@@ -13,7 +13,6 @@
   <data name="OffWithLines" xml:space="preserve"><value>Nothing new is added. What is here stays until you clear it.</value></data>
   <data name="NotKept" xml:space="preserve"><value>This browser does not keep the log. It is gone when ThoughtTree is closed or reloaded.</value></data>
   <data name="Cleared" xml:space="preserve"><value>Log cleared.</value></data>
-  <data name="Undo" xml:space="preserve"><value>Undo</value></data>
   <data name="CopyRefused" xml:space="preserve"><value>Couldn’t copy to the clipboard. The text is selected, so you can copy it yourself.</value></data>
   <data name="Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Clear" xml:space="preserve"><value>Clear log</value></data>

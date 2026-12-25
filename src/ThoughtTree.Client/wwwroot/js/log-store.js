@@ -20,19 +20,34 @@ export async function read() {
     database ??= await open();
     const store = database.transaction(storeName).objectStore(storeName);
     const [keys, values] = await Promise.all([answerOf(store.getAllKeys()), answerOf(store.getAll())]);
-    const pages = keys.map((key, index) => ({ key, text: values[index] })).filter(page => page.key !== keepingKey);
-    return { keeping: values[keys.indexOf(keepingKey)] ?? null, pages };
+    const blocks = keys.map((key, index) => ({ key, text: values[index] })).filter(block => block.key !== keepingKey);
+    return { keeping: values[keys.indexOf(keepingKey)] ?? null, blocks };
 }
 
-export function write({ written, dropped, keeping }) {
+function change(ask) {
     const transaction = database.transaction(storeName, 'readwrite', relaxed);
-    const store = transaction.objectStore(storeName);
-    dropped.forEach(key => store.delete(key));
-    written.forEach(({ key, text }) => store.put(text, key));
-    store.put(keeping, keepingKey);
+    const answer = ask(transaction.objectStore(storeName));
     transaction.commit();
     return new Promise((resolve, reject) => {
-        transaction.oncomplete = () => resolve();
+        transaction.oncomplete = () => resolve(answer?.result);
         transaction.onabort = () => reject(transaction.error);
     });
 }
+
+function put(store, { written, dropped }) {
+    dropped.forEach(key => store.delete(key));
+    written.forEach(({ key, text }) => store.put(text, key));
+    return store.get(keepingKey);
+}
+
+export const write = async blocks => ({ keeping: await change(store => put(store, blocks)) ?? null });
+
+export const startOver = async blocks => ({
+    keeping: await change(store => {
+        store.delete(IDBKeyRange.upperBound(keepingKey, true));
+        store.delete(IDBKeyRange.lowerBound(keepingKey, true));
+        return put(store, blocks);
+    }) ?? null,
+});
+
+export const choose = keeping => change(store => store.put(keeping, keepingKey));

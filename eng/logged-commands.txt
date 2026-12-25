@@ -1,0 +1,26 @@
+# Files whose public methods are commands of the user, each of which has to name itself in the app log (ADR-051).
+# LogLineRules in tests/secure/ThoughtTree.Architecture.Rules fails on a public method that never reaches the log, unless it
+# is listed here as quiet. Format: the file, or "quiet" with class and method, then "#" and the reason.
+src/ThoughtTree.Client.App/Outline/OutlineScreen.cs
+quiet OutlineScreen.Type  # each typed letter; the page reports the whole edit
+quiet OutlineScreen.WriteTitle  # each typed letter
+quiet OutlineScreen.WriteNote  # each typed letter
+quiet OutlineScreen.Backspace  # each deleted letter
+quiet OutlineScreen.Hover  # each movement of a drag
+quiet OutlineScreen.Rest  # each movement of a drag
+quiet OutlineScreen.ReleaseEnter  # follows from pressing Enter
+quiet OutlineScreen.Leave  # follows from another action
+quiet OutlineScreen.LeaveWriting  # follows from another action
+quiet OutlineScreen.ScrollRestored  # follows from another action
+quiet OutlineScreen.LeavePage  # the page reports it
+quiet OutlineScreen.ReturnToPage  # the page reports it
+src/ThoughtTree.Client.App/Export/BranchFiles.cs
+src/ThoughtTree.Client.App/Import/FileImport.cs
+src/ThoughtTree.Client.App/Formatting/NoteFormatting.cs
+quiet NoteFormatting.Report  # the editor's own reports
+quiet NoteFormatting.StopWriting  # follows from another action
+src/ThoughtTree.Client.App/Diagnostics/AppLogControls.cs
+quiet AppLogControls.StartAsync  # the log's own start
+quiet AppLogControls.OpenedSheetAsync  # follows from choosing the entry
+quiet AppLogControls.ClosedSheetAsync  # follows from closing the sheet
+quiet AppLogControls.StopAsync  # the log's own end

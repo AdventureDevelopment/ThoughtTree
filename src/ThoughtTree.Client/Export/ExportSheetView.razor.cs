@@ -12,7 +12,15 @@ public sealed partial class ExportSheetView
 
     [Parameter]
     [EditorRequired]
-    public EventCallback<ExportSheet> OnChange { get; set; }
+    public EventCallback<FormatChoice> OnChooseFormat { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    public EventCallback OnTick { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    public EventCallback OnExplain { get; set; }
 
     [Parameter]
     [EditorRequired]
@@ -55,9 +63,6 @@ public sealed partial class ExportSheetView
 
     private bool IsChosen(FormatChoice format) => format == this.Sheet.Format;
 
-    private Task Choose(FormatChoice format) => this.OnChange.InvokeAsync(this.Sheet.Choose(format));
+    private Task Choose(FormatChoice format) => this.OnChooseFormat.InvokeAsync(format);
 
-    private Task Tick() => this.OnChange.InvokeAsync(this.Sheet.Tick());
-
-    private Task Explain() => this.OnChange.InvokeAsync(this.Sheet.Explain());
 }

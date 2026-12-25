@@ -1,17 +1,22 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using ThoughtTree.Client.App.Diagnostics;
-using ThoughtTree.Client.App.Import;
 
 namespace ThoughtTree.Client.Adapters;
 
-public sealed class PageReports : IPageReports
+public sealed class PageReports : IPageReports, IPagePictures, IInputCause
 {
     private const string ModulePath = "./js/page-reports.js";
 
     private const string Watch = "watch";
 
     private const string Unwatch = "unwatch";
+
+    private const string CurrentCause = "currentCause";
+
+    private const string RememberTheInput = "rememberTheInput";
+
+    private const string ForgetTheInput = "forgetTheInput";
 
     private const string NextPicture = "nextPicture";
 
@@ -32,9 +37,7 @@ public sealed class PageReports : IPageReports
     }
 
     public async Task<PageFacts> FactsAsync() =>
-        await this.module.ResultOfAsync<BrowserFacts?>(Facts, null) is { } facts ? facts.ToPageFacts() : PageFacts.NotKnown;
-
-    public PageOpening? Opening() => this.module.ResultNow<BrowserOpening>(OpeningParts)?.ToPageOpening();
+        await this.module.ResultOfAsync<BrowserFacts?>(Facts, null) is { } facts ? facts.ToPageFacts(this.Opening()) : PageFacts.NotKnown;
 
     public async Task<FirstPicture?> TreeShownAsync() => (await this.module.ResultOfAsync<BrowserPicture?>(TreeShown, null))?.ToFirstPicture();
 
@@ -56,5 +59,13 @@ public sealed class PageReports : IPageReports
     public async Task<TimeSpan?> NextPictureAsync() =>
         await this.module.ResultOfAsync<double?>(NextPicture, null) is { } painting ? TimeSpan.FromMilliseconds(painting) : null;
 
-    public ByteCount? Memory() => this.module.ResultNow<long?>(MemoryInUse) is { } bytes ? new ByteCount(bytes) : null;
+    public LogSize? Memory() => this.module.ResultNow<long?>(MemoryInUse) is { } bytes ? new LogSize(bytes) : null;
+
+    public UserInput? Current() => BrowserInput.Of(this.module.ResultNow<string>(CurrentCause));
+
+    public Task RememberAsync() => this.module.CallAsync(RememberTheInput);
+
+    public Task ForgetAsync() => this.module.CallAsync(ForgetTheInput);
+
+    private PageOpening? Opening() => this.module.ResultNow<BrowserOpening>(OpeningParts)?.ToPageOpening();
 }

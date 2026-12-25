@@ -10,11 +10,13 @@ public sealed class PageReportReceiver
     public PageReportReceiver(PageLog reports) => this.reports = reports;
 
     [JSInvokable]
-    public void Arrived(string by, string part, int? row, double waited, bool repeated) =>
-        this.reports.Arrived(new UserInput(KindOf(by), PartWords.Of(part), row is { } number ? new RowNumber(number) : null, TimeSpan.FromMilliseconds(waited), repeated ? KeyRepeat.Held : KeyRepeat.First));
-
-    [JSInvokable]
-    public void Passed(bool servedByTheBrowser) => this.reports.Passed(servedByTheBrowser ? InputEffect.LeftToTheBrowser : InputEffect.UpToTheApp);
+    public void TappedWithoutEffect(string facts)
+    {
+        if (BrowserInput.Of(facts) is { } tap)
+        {
+            this.reports.TappedWithoutEffect(tap);
+        }
+    }
 
     [JSInvokable]
     public void Edited(string by, string part, double lasted, double? slowest) =>
