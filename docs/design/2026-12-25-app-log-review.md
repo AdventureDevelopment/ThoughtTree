@@ -71,6 +71,4 @@ New classes:
 
 ## Decisions for the owner
 
-**Card S, how the log keeps two facts** (D6): how many lines were dropped, and how the last run ended. Both are read back out of the text.
-- (a) As values beside the text; stored format 2. Consequence: renamed words never change the answers. Risk: logs kept so far are cleared once, at the first start.
-- (b) From the text, by one class that writes and reads those lines; format 1 stays. Consequence: kept logs survive, with old and new words in one text. Risk: a later change of these lines must consider stored ones; the first start after the update may call the previous run "not closed".
+None open. Answered (2026-12-25): the words, and D6 is not done, so the stored format stays; the code that reads the log's own lines follows the renamed words.
