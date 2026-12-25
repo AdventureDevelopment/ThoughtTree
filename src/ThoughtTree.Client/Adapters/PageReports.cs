@@ -53,7 +53,8 @@ public sealed class PageReports : IPageReports
         watching?.Dispose();
     }
 
-    public Task NextPictureAsync() => this.module.CallAsync(NextPicture);
+    public async Task<TimeSpan?> NextPictureAsync() =>
+        await this.module.ResultOfAsync<double?>(NextPicture, null) is { } painting ? TimeSpan.FromMilliseconds(painting) : null;
 
     public ByteCount? Memory() => this.module.ResultNow<long?>(MemoryInUse) is { } bytes ? new ByteCount(bytes) : null;
 }

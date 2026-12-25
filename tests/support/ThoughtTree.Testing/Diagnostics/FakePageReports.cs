@@ -9,7 +9,7 @@ public sealed class FakePageReports : IPageReports
 
     private readonly PageOpening opening;
     private readonly TaskCompletionSource<FirstPicture?> tree = new();
-    private TaskCompletionSource picture = new();
+    private TaskCompletionSource<TimeSpan?> picture = new();
 
     public FakePageReports()
         : this(new PageOpening(TimeSpan.Zero, null, null))
@@ -17,6 +17,8 @@ public sealed class FakePageReports : IPageReports
     }
 
     public FakePageReports(PageOpening opening) => this.opening = opening;
+
+    public TimeSpan? Painting { get; set; }
 
     public PageLog? Watching { get; private set; }
 
@@ -40,13 +42,13 @@ public sealed class FakePageReports : IPageReports
 
     public void ShowTheTree(FirstPicture? first) => this.tree.SetResult(first);
 
-    public Task NextPictureAsync() => this.picture.Task;
+    public Task<TimeSpan?> NextPictureAsync() => this.picture.Task;
 
     public void Draw()
     {
         var drawn = this.picture;
-        this.picture = new TaskCompletionSource();
-        drawn.SetResult();
+        this.picture = new TaskCompletionSource<TimeSpan?>();
+        drawn.SetResult(this.Painting);
     }
 
     public ByteCount? Memory() => new ByteCount(80 * 1024 * 1024);

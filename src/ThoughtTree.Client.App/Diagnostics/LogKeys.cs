@@ -10,8 +10,6 @@ public static class LogKeys
 
     public static LogWord Count { get; } = LogWord.Of(nameof(Count));
 
-    public static LogWord Effect { get; } = LogWord.Of(nameof(Effect));
-
     public static LogWord Environment { get; } = LogWord.Of(nameof(Environment));
 
     public static LogWord Format { get; } = LogWord.Of(nameof(Format));

@@ -10,9 +10,9 @@ public sealed class ActionLog
 
     private static readonly LogWord App = LogWord.Of(nameof(App));
 
-    private static readonly LogWord Tap = LogWord.Of(nameof(Tap));
+    private static readonly LogWord TapWithoutEffect = LogWord.Of(nameof(TapWithoutEffect));
 
-    private static readonly LogWord None = LogWord.Of(nameof(None));
+    private static readonly LogLine Finished = LogLine.Named(LogWord.Of("app.finished"));
 
     private static readonly LogLine Drawn = LogLine.Named(LogWord.Of("app.drawn"));
 
@@ -73,7 +73,7 @@ public sealed class ActionLog
     {
         if (this.input is { Kind: InputKind.Tap or InputKind.Click } passed && effect is InputEffect.UpToTheApp)
         {
-            this.Lines.AddAtOnce(passed.DescribeIn(LogLine.Named(Tap.Under(User))).With(LogKeys.Effect, None));
+            this.Lines.AddAtOnce(passed.DescribeIn(LogLine.Named(TapWithoutEffect.Under(User))));
         }
 
         this.input = null;
@@ -87,14 +87,19 @@ public sealed class ActionLog
         }
 
         this.nextPicture = NextPicture.Awaited;
-        await this.page.NextPictureAsync();
+        var painting = await this.page.NextPictureAsync().ConfigureAwait(false);
         this.nextPicture = NextPicture.NotAsked;
+        if (painting is { } sinceFinished)
+        {
+            this.Lines.AddBefore(sinceFinished, Finished);
+        }
+
         this.Lines.Add(Drawn.With(LogKeys.Rows, this.shownRows()));
     }
 
     internal async Task TellWhenTheTreeIsShownAsync(ItemCount rows)
     {
-        if (await this.page.TreeShownAsync() is { } first)
+        if (await this.page.TreeShownAsync().ConfigureAwait(false) is { } first)
         {
             this.Lines.AddAt(first.At, OpeningLines.Shown(rows, first.Page));
         }

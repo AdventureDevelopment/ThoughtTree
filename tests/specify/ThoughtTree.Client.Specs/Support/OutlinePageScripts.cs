@@ -118,6 +118,8 @@ internal static class OutlinePageScripts
 
     public static string IsSelectedWhole { get; } = Call(nameof(IsSelectedWhole));
 
+    public static string LetScrollingEnd { get; } = Call(nameof(LetScrollingEnd));
+
     public static string ScrollToTheEnd { get; } = Call(nameof(ScrollToTheEnd));
 
     public static string ScrollOffset { get; } = Call(nameof(ScrollOffset));

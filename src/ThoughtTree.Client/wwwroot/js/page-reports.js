@@ -66,6 +66,7 @@ function onClick(event) {
 }
 
 function onKey(event) {
+    scrolledBy = null;
     const element = elementOf(event);
     const isTyped = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
     const isInText = element.closest(textFields) !== null && !event.altKey && !commandKeysInTextFields.includes(event.key);
@@ -75,6 +76,7 @@ function onKey(event) {
 }
 
 function onPress(event) {
+    scrolledBy = null;
     const element = elementOf(event);
     dragged = { part: partOf(element), row: rowOf(element) };
 }
@@ -139,12 +141,18 @@ function tellOfAFailure(error) {
     queueMicrotask(() => receiver?.invokeMethod(failedMethod, error?.name ?? ''));
 }
 
+const byTheUser = listener => event => {
+    if (event.isTrusted) {
+        listener(event);
+    }
+};
+
 const orientation = window.matchMedia('(orientation: landscape)');
 
 const watched = () => [
-    [document, kinds.click, onClick],
-    [document, keyPress, onKey],
-    [document, 'pointerdown', onPress],
+    [document, kinds.click, byTheUser(onClick)],
+    [document, keyPress, byTheUser(onKey)],
+    [document, 'pointerdown', byTheUser(onPress)],
     [document, 'dragreport', onDragReport],
     [document, typing, onInput],
     [document, 'focusout', () => queueMicrotask(endEdit)],
@@ -177,14 +185,15 @@ export function unwatch() {
 export function nextPicture() {
     return new Promise(resolve => {
         if (document.hidden) {
-            resolve();
+            resolve(null);
             return;
         }
         requestAnimationFrame(() => {
+            const finishedAt = performance.now();
             const channel = new MessageChannel();
             channel.port1.onmessage = () => {
                 channel.port1.close();
-                resolve();
+                resolve(performance.now() - finishedAt);
             };
             channel.port2.postMessage(null);
         });

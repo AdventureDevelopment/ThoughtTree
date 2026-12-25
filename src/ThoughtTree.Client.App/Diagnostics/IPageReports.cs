@@ -14,7 +14,7 @@ public interface IPageReports
 
     public Task<FirstPicture?> TreeShownAsync();
 
-    public Task NextPictureAsync();
+    public Task<TimeSpan?> NextPictureAsync();
 
     public ByteCount? Memory();
 }

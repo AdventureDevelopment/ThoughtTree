@@ -1,5 +1,6 @@
 using LambdaTale;
 using ThoughtTree.Client.Diagnostics;
+using ThoughtTree.Client.Outline;
 using ThoughtTree.Client.Specs.Support;
 
 namespace ThoughtTree.Client.Specs.Diagnostics;
@@ -69,6 +70,7 @@ public sealed class AppLogScreenSpecs(BrowserFixture browser)
             {
                 await log.ShouldHoldLinesLikeAsync(@"user\.toggle by=tap on=mark-arrow row=\d+");
                 await log.ShouldHoldAsync("app.collapsed items=1");
+                await log.ShouldHoldAsync("app.finished");
                 await log.ShouldHoldAsync("app.drawn rows=2");
             });
     }
@@ -91,7 +93,65 @@ public sealed class AppLogScreenSpecs(BrowserFixture browser)
             });
 
         "Then the log says that nothing took the tap"
-            .x(async () => await log.ShouldHoldAsync("user.tap by=tap on=tree-name effect=none"));
+            .x(async () => await log.ShouldHoldAsync("user.tap-without-effect by=tap on=tree-name"));
+    }
+
+    [Scenario]
+    public void D_205_The_app_s_own_jump_is_not_logged_as_a_scroll_of_the_user()
+    {
+        Phone phone = default!;
+        PhoneAppLog log = default!;
+
+        "Given a preview at the end of the outline, where the wheel moved nothing before Collapse all moved the outline to its start"
+            .x(async () =>
+            {
+                log = new PhoneAppLog(phone = await Phone.OpenInAPreviewAsync(browser));
+                await phone.ScrollTheOutlineToTheEndAsync();
+                await phone.TurnTheWheelDownAsync();
+                await phone.More.TapMoreAsync();
+                await phone.More.ChooseInMoreAsync(OutlineTexts.CollapseAll);
+                await phone.LetScrollingEndAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user opens the log"
+            .x(async () => await log.OpenAsync());
+
+        "Then it has no scroll of the user"
+            .x(async () =>
+            {
+                await log.ShouldHoldAsync("user.choose by=tap on=collapse-all");
+                await log.ShouldNotHoldAsync("user.scroll");
+            });
+    }
+
+    [Scenario]
+    public void D_205_The_app_s_own_click_that_opens_the_picker_is_not_logged_as_the_user_s()
+    {
+        Phone phone = default!;
+        PhoneAppLog log = default!;
+
+        "Given a preview in which the user chose a file twice"
+            .x(async () =>
+            {
+                log = new PhoneAppLog(phone = await Phone.OpenInAPreviewAsync(browser));
+                var import = new PhoneImport(phone);
+                await import.ChooseFileForAsync("Tutorial", "first.md", "# First");
+                await phone.PressAsync("Escape");
+                await import.ChooseFileForAsync("Tutorial", "second.md", "# Second");
+                await phone.PressAsync("Escape");
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user opens the log"
+            .x(async () => await log.OpenAsync());
+
+        "Then no line names an unknown part"
+            .x(async () =>
+            {
+                await log.ShouldHoldAsync("import.choose.start");
+                await log.ShouldNotHoldAsync("on=unknown");
+            });
     }
 
     [Scenario]

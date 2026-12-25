@@ -15,6 +15,10 @@ function scrollToTheEnd(element) {
     element.scrollTop = element.scrollHeight;
 }
 
+function letScrollingEnd() {
+    return new Promise(resolve => setTimeout(resolve, 300));
+}
+
 function scrollOffset(element) {
     return element.scrollTop;
 }

@@ -129,6 +129,13 @@ public sealed partial class Device
         this.page.Draw();
     }));
 
+    public Device DrawAfter(TimeSpan painting)
+    {
+        this.Wait(painting);
+        this.page.Painting = painting;
+        return this.Draw();
+    }
+
     public Device Report(Action<PageLog> report) => this.Do(() => report(this.reports));
 
     public Device Wait(TimeSpan time) => this.Do(() => this.clock.Advance(time));

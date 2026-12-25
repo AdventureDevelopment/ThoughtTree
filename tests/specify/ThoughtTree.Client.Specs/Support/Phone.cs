@@ -21,6 +21,8 @@ public sealed class Phone
 
     private const int PageClockStep = 10;
 
+    private const int WheelStep = 200;
+
     private static readonly TimeSpan PastTheKeyboardSettleTime = TimeSpan.FromMilliseconds(400);
 
     private static readonly string[] ClipboardPermissions = ["clipboard-read", "clipboard-write"];
@@ -342,6 +344,15 @@ public sealed class Phone
         await this.page.EvaluateAsync(OutlinePageScripts.WriteClipboard, text);
         await this.PressAsync("ControlOrMeta+V");
     }
+
+    public async Task TurnTheWheelDownAsync()
+    {
+        await this.page.GetByTestId(TestIds.Outline).HoverAsync();
+        await this.page.Mouse.WheelAsync(0, WheelStep);
+        await this.Core.WaitForNextFrameAsync();
+    }
+
+    public async Task LetScrollingEndAsync() => await this.page.EvaluateAsync(OutlinePageScripts.LetScrollingEnd);
 
     public async Task ScrollTheOutlineToTheEndAsync() =>
         await this.page.GetByTestId(TestIds.Outline).EvaluateAsync(OutlinePageScripts.ScrollToTheEnd);

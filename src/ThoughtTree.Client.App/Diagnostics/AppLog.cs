@@ -83,6 +83,8 @@ public sealed class AppLog
         this.writer.WriteSoon();
     }
 
+    internal void AddBefore(TimeSpan ago, LogLine line) => this.AddAt(this.Now - ago, line);
+
     internal void AddAt(TimeSpan at, LogLine line)
     {
         if (this.Place(at, line, 1) is not null)

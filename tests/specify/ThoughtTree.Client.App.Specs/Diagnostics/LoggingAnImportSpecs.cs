@@ -39,6 +39,44 @@ public sealed class LoggingAnImportSpecs
     }
 
     [Scenario]
+    public void D_205_When_the_sheet_with_the_file_shows_is_logged()
+    {
+        Device device = default!;
+
+        "Given a preview with a file chosen for 'Ideas'"
+            .x(async () =>
+            {
+                device = (await Device.InAPreviewAsync()).Write("Ideas").Draw();
+                await device.ChooseFileAsync("Ideas", "garden.md", Garden);
+            });
+
+        "When the browser shows the sheet"
+            .x(() => device.Draw());
+
+        "Then the log says so after the end of the reading"
+            .x(() => device.LoggedNames.SkipWhile(line => !line.StartsWith("import.read.end", StringComparison.Ordinal)).ShouldContain(line => line.StartsWith("app.drawn", StringComparison.Ordinal)));
+    }
+
+    [Scenario]
+    public void D_205_When_the_sheet_that_refuses_a_file_shows_is_logged()
+    {
+        Device device = default!;
+
+        "Given a preview with a file chosen for 'Ideas' that holds nothing to read"
+            .x(async () =>
+            {
+                device = (await Device.InAPreviewAsync()).Write("Ideas").Draw();
+                await device.ChooseFileAsync("Ideas", "garden.md", "");
+            });
+
+        "When the browser shows the sheet"
+            .x(() => device.Draw());
+
+        "Then the log says so after the refusal"
+            .x(() => device.LoggedNames.SkipWhile(line => !line.StartsWith("import.read.end outcome=refused", StringComparison.Ordinal)).ShouldContain(line => line.StartsWith("app.drawn", StringComparison.Ordinal)));
+    }
+
+    [Scenario]
     public void D_205_A_slow_import_says_how_far_it_came()
     {
         Device device = default!;

@@ -138,6 +138,7 @@ public sealed class FileImport
             var sheet = new SheetMaker(this.steps, this.planner, this.texts, new OpenedFile(request.Target, name, read, headings)).Sheet();
             this.steps.TakeFile(request, new ArrivedFile(request.Target, sheet, content));
             this.Tell(ImportLines.HasRead(sheet));
+            _ = this.steps.Log.TellWhenDrawnAsync();
         }
         else
         {
@@ -150,6 +151,7 @@ public sealed class FileImport
     {
         this.Tell(ImportLines.Refusing(refusal));
         this.steps.TakeFile(request, new ArrivedFile(request.Target, ImportSheet.Refused(name, this.steps.PlainTitleOf(request.Target), refusal), default));
+        _ = this.steps.Log.TellWhenDrawnAsync();
         return Task.CompletedTask;
     }
 

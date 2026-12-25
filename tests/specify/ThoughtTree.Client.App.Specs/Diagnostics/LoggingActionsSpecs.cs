@@ -24,6 +24,21 @@ public sealed class LoggingActionsSpecs
     }
 
     [Scenario]
+    public void D_205_When_the_app_was_finished_stands_before_the_picture()
+    {
+        Device device = default!;
+
+        "Given a preview with 'Ideas' that has 'Draft' inside"
+            .x(async () => device = (await Device.InAPreviewAsync()).Write("Ideas", "  Draft").Wait(TimeSpan.FromSeconds(5)));
+
+        "When the user collapses 'Ideas', and the browser needs 0.4 seconds to show it"
+            .x(() => device.TapArrowOf("Ideas").DrawAfter(TimeSpan.FromSeconds(0.4)));
+
+        "Then the log has both moments"
+            .x(() => device.LogLines.TakeLast(2).ShouldBe(["5.000 app.finished", "5.400 app.drawn rows=2"]));
+    }
+
+    [Scenario]
     public void D_205_A_tap_that_nothing_took_is_logged_as_without_effect()
     {
         Device device = default!;
@@ -35,7 +50,7 @@ public sealed class LoggingActionsSpecs
             .x(() => device.TapOn("bottom-bar", _ => { }));
 
         "Then the log says that the tap had no effect"
-            .x(() => device.LoggedNames[^1].ShouldBe("user.tap by=tap on=bottom-bar effect=none"));
+            .x(() => device.LoggedNames[^1].ShouldBe("user.tap-without-effect by=tap on=bottom-bar"));
     }
 
     [Scenario]
