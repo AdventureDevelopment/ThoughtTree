@@ -13,7 +13,6 @@
   <data name="OffWithLines" xml:space="preserve"><value>Es kommt nichts Neues dazu. Was hier steht, bleibt, bis du es löschst.</value></data>
   <data name="NotKept" xml:space="preserve"><value>Dieser Browser bewahrt das Protokoll nicht auf. Es ist weg, wenn ThoughtTree geschlossen oder neu geladen wird.</value></data>
   <data name="Cleared" xml:space="preserve"><value>Protokoll gelöscht.</value></data>
-  <data name="Undo" xml:space="preserve"><value>Rückgängig</value></data>
   <data name="CopyRefused" xml:space="preserve"><value>Kopieren in die Zwischenablage ging nicht. Der Text ist markiert, du kannst ihn selbst kopieren.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopieren</value></data>
   <data name="Clear" xml:space="preserve"><value>Protokoll löschen</value></data>

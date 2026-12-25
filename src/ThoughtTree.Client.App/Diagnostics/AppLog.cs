@@ -25,7 +25,6 @@ public sealed class AppLog
     private TimeSpan openedBeforeTheStart;
     private LogPages pages;
     private WrittenLine? last;
-    private Clearing? clearing;
 
     public AppLog(TimeProvider time, IIdGenerator ids, ILogStore store)
     {
@@ -40,8 +39,6 @@ public sealed class AppLog
     public LogKeeping Keeping { get; private set; } = LogKeeping.Starting;
 
     public LogStorage Storage => this.writer.Storage;
-
-    internal LogClearing Clearable => this.clearing is null ? LogClearing.NothingToBringBack : LogClearing.CanBeTakenBack;
 
     private TimeSpan Now => this.openedBeforeTheStart + this.time.GetElapsedTime(this.startedAt);
 
@@ -142,41 +139,15 @@ public sealed class AppLog
 
     internal void Clear()
     {
-        var cleared = this.pages.Clear();
-        foreach (var key in cleared.KeysIn(this.pages.Current))
+        foreach (var key in this.pages.Clear())
         {
             this.writer.Drop(key);
         }
 
         this.last = null;
-        this.clearing = new Clearing(cleared, this.Place(this.Now, Emptied, 1));
+        this.Place(this.Now, Emptied, 1);
         this.Write();
     }
-
-    internal void UndoClearing()
-    {
-        if (this.clearing is not { } undone)
-        {
-            return;
-        }
-
-        this.pages.PutBack(undone.Cleared);
-        foreach (var page in undone.Cleared.StoredIn(this.pages.Current))
-        {
-            this.writer.Change(page);
-        }
-
-        if (undone.Line is { } line)
-        {
-            line.Page.Remove(line.Entry);
-            this.writer.Change(this.pages.Current, line.Page);
-        }
-
-        this.clearing = null;
-        this.Write();
-    }
-
-    internal void ForgetTheCleared() => this.clearing = null;
 
     internal LogText ToText() => new(string.Join(BetweenLoadings, this.pages.LinesOfEachLoading()) is { Length: > 0 } lines ? $"{FirstLine}\n{lines}" : FirstLine);
 
@@ -251,6 +222,4 @@ public sealed class AppLog
     }
 
     private void Write() => this.writer.Write(this.Keeping);
-
-    private sealed record Clearing(ClearedLog Cleared, WrittenLine? Line);
 }

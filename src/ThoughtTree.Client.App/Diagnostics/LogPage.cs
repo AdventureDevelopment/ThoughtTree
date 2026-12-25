@@ -32,7 +32,5 @@ internal sealed class LogPage
 
     public void Add(LogEntry entry) => this.entries.Insert(this.entries.FindLastIndex(earlier => !earlier.IsAfter(entry)) + 1, entry);
 
-    public void Remove(LogEntry entry) => this.entries.Remove(entry);
-
     public LogText ToText() => new(string.Join(LineEnd, this.Lines));
 }

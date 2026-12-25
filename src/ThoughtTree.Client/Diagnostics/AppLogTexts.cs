@@ -20,8 +20,6 @@ public sealed class AppLogTexts
 
     public const string Cleared = nameof(Cleared);
 
-    public const string Undo = nameof(Undo);
-
     public const string CopyRefused = nameof(CopyRefused);
 
     public const string Copy = nameof(Copy);

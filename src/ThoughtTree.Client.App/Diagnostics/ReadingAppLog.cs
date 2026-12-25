@@ -19,11 +19,7 @@ internal sealed record ReadingAppLog(ItemId? Selection, AppLogSheet Sheet) : Scr
 
     public override HistoryEntry ShownEntry => HistoryEntry.FileSheet;
 
-    public override Browsing End(ScreenContext context)
-    {
-        context.Log.Lines.ForgetTheCleared();
-        return Browsing.With(this.Selection);
-    }
+    public override Browsing End(ScreenContext context) => Browsing.With(this.Selection);
 
     public override ScreenState Show(AppLogSheet sheet) => this with { Sheet = sheet };
 

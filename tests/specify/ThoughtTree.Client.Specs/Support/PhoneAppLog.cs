@@ -68,8 +68,6 @@ public sealed class PhoneAppLog
 
     public async Task ClearAsync() => await this.TapAsync(AppLogTexts.Clear);
 
-    public async Task UndoAsync() => await this.TapAsync(AppLogTexts.Undo);
-
     public async Task ShouldHaveTheKeyboardAsync() => await this.sheet.ShouldHaveTheKeyboardAsync();
 
     public async Task ShouldBeGoneAsync() => await this.sheet.ShouldBeGoneAsync();

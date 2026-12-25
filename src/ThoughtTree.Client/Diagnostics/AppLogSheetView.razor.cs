@@ -30,10 +30,6 @@ public sealed partial class AppLogSheetView
 
     [Parameter]
     [EditorRequired]
-    public EventCallback OnUndo { get; set; }
-
-    [Parameter]
-    [EditorRequired]
     public EventCallback OnClose { get; set; }
 
     [Inject]
@@ -50,9 +46,9 @@ public sealed partial class AppLogSheetView
 
     private bool IsNotKept => this.Sheet.Storage is LogStorage.NotKept;
 
-    private bool WasCleared => this.Sheet.Clearing is LogClearing.CanBeTakenBack;
+    private bool WasCleared => this.Sheet.Answer is SheetAnswer.Cleared;
 
-    private bool WasRefused => this.Sheet.LastCopy is CopyOutcome.Refused;
+    private bool WasRefused => this.Sheet.Answer is SheetAnswer.CopyRefused;
 
     private bool HasText => this.Sheet.HasLines() || !this.IsOff;
 

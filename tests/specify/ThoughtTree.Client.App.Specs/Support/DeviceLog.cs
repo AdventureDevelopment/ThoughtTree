@@ -97,8 +97,6 @@ public sealed partial class Device
 
     public Device ClearTheLog() => this.Do(this.controls.Clear);
 
-    public Device UndoClearingTheLog() => this.Do(this.controls.Undo);
-
     public Device CopyTheLog() => this.Do(() =>
     {
         this.controls.Copy();

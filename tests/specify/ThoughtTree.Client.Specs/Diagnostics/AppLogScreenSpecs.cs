@@ -313,7 +313,7 @@ public sealed class AppLogScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
-    public void D_205_Clear_and_Undo_in_the_sheet()
+    public void D_205_Clear_empties_the_sheet_and_says_so()
     {
         Phone phone = default!;
         PhoneAppLog log = default!;
@@ -335,11 +335,5 @@ public sealed class AppLogScreenSpecs(BrowserFixture browser)
                 await log.ShouldSayAsync(AppLogTexts.Cleared);
                 await log.ShouldNotHoldAsync("user.open-more");
             });
-
-        "When the user taps Undo"
-            .x(async () => await log.UndoAsync());
-
-        "Then the lines are back"
-            .x(async () => await log.ShouldHoldAsync("user.open-more"));
     }
 }

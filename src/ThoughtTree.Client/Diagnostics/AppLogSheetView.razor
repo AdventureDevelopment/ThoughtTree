@@ -21,10 +21,7 @@
     }
     @if (this.WasCleared)
     {
-        <p role="status">
-            @this.Texts[AppLogTexts.Cleared]
-            <button type="button" class="sheet-link" data-testid="@TestIds.SheetLink" @onclick="this.OnUndo">@this.Texts[AppLogTexts.Undo]</button>
-        </p>
+        <p role="status">@this.Texts[AppLogTexts.Cleared]</p>
     }
     @if (this.WasRefused)
     {

@@ -13,7 +13,7 @@ internal sealed class LogLoading
 
     public LogPage Head { get; private set; } = new(HeadNumber);
 
-    public IReadOnlyList<LogPage> Pages => this.pages;
+    public IEnumerable<LogPageKey> Keys => this.pages.Prepend(this.Head).Select(this.KeyOf);
 
     public int Count => this.Head.Count + this.pages.Sum(page => page.Count);
 
@@ -53,14 +53,12 @@ internal sealed class LogLoading
         return oldest;
     }
 
-    public IReadOnlyList<LogPage> TakeOutAllPages()
+    public IReadOnlyList<LogPageKey> TakeOutAllPages()
     {
-        LogPage[] taken = [.. this.pages];
+        LogPageKey[] taken = [.. this.pages.Select(this.KeyOf)];
         this.pages.Clear();
         return taken;
     }
-
-    public void PutBack(IReadOnlyList<LogPage> taken) => this.pages.InsertRange(0, taken);
 
     public StoredPage Stored(LogPage page) => new(this.KeyOf(page), page.ToText());
 
