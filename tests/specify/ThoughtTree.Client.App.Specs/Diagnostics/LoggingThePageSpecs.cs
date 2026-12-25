@@ -99,17 +99,19 @@ public sealed class LoggingThePageSpecs
     }
 
     [Scenario]
-    public void D_205_Tree_events_of_one_kind_in_a_row_are_one_line_with_their_number()
+    [InlineData(InputKind.Touch, "touch")]
+    [InlineData(InputKind.Wheel, "wheel")]
+    public void D_205_A_scroll_is_one_line_when_it_ends_with_its_longest_stutter(InputKind by, string word)
     {
         Device device = default!;
 
         "Given a preview"
             .x(async () => device = await Device.InAPreviewAsync());
 
-        "When the user writes three thoughts and moves one of them"
-            .x(() => device.Write("One", "Two", "Three").Edit("Three").MoveUp());
+        $"When a scroll by {word} ends after 1.2 seconds"
+            .x(() => device.Report(page => page.Scrolled(by, LogWord.Of("outline"), TimeSpan.FromSeconds(1.2), TimeSpan.FromMilliseconds(33))));
 
-        "Then the log has them by kind"
-            .x(() => device.LoggedNames.Where(line => line.StartsWith("item.", StringComparison.Ordinal)).Distinct().ShouldBe(["item.created", "item.moved"]));
+        "Then the log has one line for it"
+            .x(() => device.LoggedNames[^1].ShouldBe($"user.scroll by={word} on=outline lasted=1.2s stutter=0.033s"));
     }
 }

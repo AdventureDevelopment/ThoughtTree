@@ -53,8 +53,9 @@ public sealed class KeepingTheLogSpecs
         "Then the last line before is the start of the work, and the new loading names the missing close"
             .x(() =>
             {
-                after.Log.ShouldContain("import.add.start");
-                after.Log.ShouldContain("app.opened previous=not-closed");
+                var ofBothRuns = after.Log.Split("\n\n");
+                ofBothRuns[0].Split('\n')[^1].ShouldContain("import.add.start");
+                ofBothRuns[1].ShouldStartWith("0.000 app.opened previous=not-closed");
             });
     }
 
@@ -113,11 +114,8 @@ public sealed class KeepingTheLogSpecs
     {
         Device device = default!;
 
-        "Given a device that keeps a page of a later format"
+        "When the app is loaded in a preview on a device that keeps a page of a later format"
             .x(async () => device = await Device.InAPreviewWithAStoredPageAsync("9-later", "from a later version"));
-
-        "When a second has passed"
-            .x(() => device.Wait(TimeSpan.FromSeconds(1)));
 
         "Then the page is gone and the log does not show it"
             .x(() =>
@@ -132,11 +130,8 @@ public sealed class KeepingTheLogSpecs
     {
         Device device = default!;
 
-        "Given a device whose log is off and that keeps a page of a later format"
+        "When the app is loaded on a device whose log is off and that keeps a page of a later format"
             .x(async () => device = await Device.InProductionWithAStoredPageAsync("9-later", "from a later version"));
-
-        "When a second has passed"
-            .x(() => device.Wait(TimeSpan.FromSeconds(1)));
 
         "Then the page is gone and the log is still off"
             .x(() =>

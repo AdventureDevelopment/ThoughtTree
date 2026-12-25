@@ -184,7 +184,7 @@ public sealed class AppLogScreenSpecs(BrowserFixture browser)
         Phone phone = default!;
         PhoneAppLog log = default!;
 
-        "Given a preview in which the user opened and closed More"
+        "Given a preview in which the user opened and closed the app log"
             .x(async () =>
             {
                 log = new PhoneAppLog(phone = await Phone.OpenInAPreviewAsync(browser));
