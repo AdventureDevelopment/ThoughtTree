@@ -3,7 +3,7 @@ namespace ThoughtTree.Client.App.Capture;
 internal enum SheetArrival
 {
     Stay,
-    OpenSheet,
-    CloseSheet,
-    CloseFileSheet,
+    OpenCaptureSheet,
+    CloseCaptureSheet,
+    ClosePageSheet,
 }

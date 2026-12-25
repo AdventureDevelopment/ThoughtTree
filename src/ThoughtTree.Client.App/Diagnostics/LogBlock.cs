@@ -1,6 +1,6 @@
 namespace ThoughtTree.Client.App.Diagnostics;
 
-internal sealed class LogPage
+internal sealed class LogBlock
 {
     public const int MostLines = 100;
 
@@ -9,12 +9,12 @@ internal sealed class LogPage
     private readonly IReadOnlyList<string> stored;
     private readonly List<LogEntry> entries = [];
 
-    public LogPage(int number)
+    public LogBlock(int number)
         : this(number, [])
     {
     }
 
-    private LogPage(int number, IReadOnlyList<string> stored)
+    private LogBlock(int number, IReadOnlyList<string> stored)
     {
         this.Number = number;
         this.stored = stored;
@@ -26,7 +26,7 @@ internal sealed class LogPage
 
     public IEnumerable<string> Lines => this.stored.Concat(this.entries.Select(entry => entry.ToString()));
 
-    public static LogPage From(KnownPage page) => new(page.Place.Page, page.Text.Text.Split(LineEnd, StringSplitOptions.RemoveEmptyEntries));
+    public static LogBlock From(KnownBlock block) => new(block.Place.Block, block.Text.Text.Split(LineEnd, StringSplitOptions.RemoveEmptyEntries));
 
     public bool IsFull() => this.Count >= MostLines;
 

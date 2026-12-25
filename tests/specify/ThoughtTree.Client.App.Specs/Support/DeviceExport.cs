@@ -35,7 +35,7 @@ public sealed partial class Device
 
     public Device CloseTheSheet() => this.Do(this.screen.CloseSheet);
 
-    public Device GoForwardToTheExportSheet() => this.ArriveAt(HistoryEntry.FileSheet);
+    public Device GoForwardToTheExportSheet() => this.ArriveAt(HistoryEntry.PageSheet);
 
     public async Task ExportAsync() => await this.NewExport().ExportAsync();
 

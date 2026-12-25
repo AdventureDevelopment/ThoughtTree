@@ -1,6 +1,6 @@
 namespace ThoughtTree.Client.App.Diagnostics;
 
-internal static class PreviousLoading
+internal static class PreviousRun
 {
     private static readonly LogWord None = LogWord.Of(nameof(None));
 

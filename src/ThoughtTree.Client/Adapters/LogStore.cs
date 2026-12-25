@@ -29,12 +29,12 @@ public sealed class LogStore : ILogStore
 
     public async Task<StoredLog> ReadAsync() =>
         await this.module.ResultOfAsync<KeptLog?>(Read, null) is { } kept
-            ? new StoredLog([.. kept.Pages.Select(page => new StoredPage(new LogPageKey(page.Key), new LogText(page.Text)))], ChoiceOf(kept.Keeping), LogStorage.Kept)
+            ? new StoredLog([.. kept.Blocks.Select(block => new StoredBlock(new LogBlockKey(block.Key), new LogText(block.Text)))], ChoiceOf(kept.Keeping), LogStorage.Kept)
             : StoredLog.NotKept;
 
     public async Task<LogWritten> WriteAsync(LogChange change)
     {
-        var written = change.Written.Select(page => new KeptPage(page.Key.Text, page.Text.Text)).ToArray();
+        var written = change.Written.Select(block => new KeptBlock(block.Key.Text, block.Text.Text)).ToArray();
         var dropped = change.Dropped.Select(key => key.Text).ToArray();
         return await this.module.ResultOfAsync<KeptChoice?>(FunctionFor(change.Earlier), null, new { written, dropped }) is { } kept
             ? new LogWritten(LogStorage.Kept, ChoiceOf(kept.Keeping))
@@ -44,10 +44,10 @@ public sealed class LogStore : ILogStore
     public async Task<LogStorage> ChooseAsync(LogChoice choice) =>
         await this.module.TryCallAsync(Choose, WordOf(choice)) ? LogStorage.Kept : LogStorage.NotKept;
 
-    private static string FunctionFor(EarlierPages earlier) => earlier switch
+    private static string FunctionFor(EarlierBlocks earlier) => earlier switch
     {
-        EarlierPages.Stay => Write,
-        EarlierPages.Go => StartOver,
+        EarlierBlocks.Stay => Write,
+        EarlierBlocks.Go => StartOver,
     };
 
     private static LogChoice ChoiceOf(string? kept) => kept == SwitchedOn ? LogChoice.On : LogChoice.Off;
@@ -60,7 +60,7 @@ public sealed class LogStore : ILogStore
 
     private sealed record KeptChoice(string? Keeping);
 
-    private sealed record KeptLog(string? Keeping, KeptPage[] Pages);
+    private sealed record KeptLog(string? Keeping, KeptBlock[] Blocks);
 
-    private sealed record KeptPage(string Key, string Text);
+    private sealed record KeptBlock(string Key, string Text);
 }

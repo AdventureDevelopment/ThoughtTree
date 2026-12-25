@@ -62,7 +62,7 @@ public sealed partial class Device
 
     public Device CancelImport() => this.Do(this.screen.CancelImport);
 
-    public Device GoForwardToTheFileSheet() => this.ArriveAt(HistoryEntry.FileSheet);
+    public Device GoForwardToTheImportSheet() => this.ArriveAt(HistoryEntry.PageSheet);
 
     public Device OpenThePicker(string target)
     {

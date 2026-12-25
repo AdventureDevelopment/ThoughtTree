@@ -273,13 +273,13 @@ public sealed class OutlineScreen : IDragTarget
     {
         switch (SheetHistory.Arrive(this.state.ShownEntry, entry))
         {
-            case SheetArrival.CloseSheet:
+            case SheetArrival.CloseCaptureSheet:
                 this.ActQuietly(() => this.state.CloseCapture(this.context));
                 break;
-            case SheetArrival.CloseFileSheet:
+            case SheetArrival.ClosePageSheet:
                 this.context.CloseSheet();
                 break;
-            case SheetArrival.OpenSheet:
+            case SheetArrival.OpenCaptureSheet:
                 this.ActQuietly(this.WithTheCaptureSheet);
                 break;
             case SheetArrival.Stay:

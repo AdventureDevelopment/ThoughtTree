@@ -23,7 +23,7 @@ public sealed partial class Device
 
     public Device GoBackFromTheSheet() => this.ArriveAt(HistoryEntry.Page);
 
-    public Device ArriveAtTheSheetEntry() => this.ArriveAt(HistoryEntry.Sheet);
+    public Device ArriveAtTheSheetEntry() => this.ArriveAt(HistoryEntry.CaptureSheet);
 
     public Device GoForwardToTheSheet() => this.ArriveAtTheSheetEntry();
 

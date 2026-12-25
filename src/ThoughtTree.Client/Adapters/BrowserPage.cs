@@ -30,9 +30,9 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
 
     private const string BlazorEntryState = "blazorEntryState";
 
-    private const string SheetEntryState = "capture-sheet";
+    private const string CaptureSheetEntryState = "capture-sheet";
 
-    private const string FileSheetEntryState = "file-sheet";
+    private const string PageSheetEntryState = "page-sheet";
 
     private readonly NavigationManager navigation;
     private readonly JavaScriptModule module;
@@ -57,16 +57,16 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
         HistoryStepping.Arrived => EntryOf(this.navigation.HistoryEntryState),
     };
 
-    public Task AddSheetEntryAsync() => this.AddEntryAsync(SheetEntryState);
+    public Task AddCaptureSheetEntryAsync() => this.AddEntryAsync(CaptureSheetEntryState);
 
-    public Task AddFileSheetEntryAsync() => this.AddEntryAsync(FileSheetEntryState);
+    public Task AddPageSheetEntryAsync() => this.AddEntryAsync(PageSheetEntryState);
 
     public async Task LeaveReloadedSheetEntryAsync()
     {
         switch (EntryOf(await this.module.ResultOfAsync<string?>(BlazorEntryState, null)))
         {
-            case HistoryEntry.Sheet:
-            case HistoryEntry.FileSheet:
+            case HistoryEntry.CaptureSheet:
+            case HistoryEntry.PageSheet:
                 await this.GoBackAsync();
                 break;
             case HistoryEntry.Page:
@@ -98,8 +98,8 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
 
     private static HistoryEntry EntryOf(string? state) => state switch
     {
-        SheetEntryState => HistoryEntry.Sheet,
-        FileSheetEntryState => HistoryEntry.FileSheet,
+        CaptureSheetEntryState => HistoryEntry.CaptureSheet,
+        PageSheetEntryState => HistoryEntry.PageSheet,
         _ => HistoryEntry.Page,
     };
 

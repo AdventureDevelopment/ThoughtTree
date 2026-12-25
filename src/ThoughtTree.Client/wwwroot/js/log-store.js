@@ -20,8 +20,8 @@ export async function read() {
     database ??= await open();
     const store = database.transaction(storeName).objectStore(storeName);
     const [keys, values] = await Promise.all([answerOf(store.getAllKeys()), answerOf(store.getAll())]);
-    const pages = keys.map((key, index) => ({ key, text: values[index] })).filter(page => page.key !== keepingKey);
-    return { keeping: values[keys.indexOf(keepingKey)] ?? null, pages };
+    const blocks = keys.map((key, index) => ({ key, text: values[index] })).filter(block => block.key !== keepingKey);
+    return { keeping: values[keys.indexOf(keepingKey)] ?? null, blocks };
 }
 
 function change(ask) {
@@ -40,13 +40,13 @@ function put(store, { written, dropped }) {
     return store.get(keepingKey);
 }
 
-export const write = async pages => ({ keeping: await change(store => put(store, pages)) ?? null });
+export const write = async blocks => ({ keeping: await change(store => put(store, blocks)) ?? null });
 
-export const startOver = async pages => ({
+export const startOver = async blocks => ({
     keeping: await change(store => {
         store.delete(IDBKeyRange.upperBound(keepingKey, true));
         store.delete(IDBKeyRange.lowerBound(keepingKey, true));
-        return put(store, pages);
+        return put(store, blocks);
     }) ?? null,
 });
 

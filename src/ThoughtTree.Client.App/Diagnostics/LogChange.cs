@@ -1,3 +1,3 @@
 namespace ThoughtTree.Client.App.Diagnostics;
 
-public sealed record LogChange(EarlierPages Earlier, IReadOnlyList<StoredPage> Written, IReadOnlyList<LogPageKey> Dropped);
+public sealed record LogChange(EarlierBlocks Earlier, IReadOnlyList<StoredBlock> Written, IReadOnlyList<LogBlockKey> Dropped);

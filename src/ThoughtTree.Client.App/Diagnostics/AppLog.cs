@@ -4,7 +4,7 @@ public sealed class AppLog
 {
     private const string FirstLine = "thoughttree-app-log 2";
 
-    private const string BetweenLoadings = "\n\n";
+    private const string BetweenRuns = "\n\n";
 
     private readonly IIdGenerator ids;
     private readonly ILogStore store;
@@ -12,7 +12,7 @@ public sealed class AppLog
     private readonly PageClock clock;
     private readonly LogWriter writer;
     private readonly List<EarlyLine> early = [];
-    private LogPages pages;
+    private AppRuns runs;
     private WrittenLine? last;
     private LogChoice? choice;
 
@@ -23,7 +23,7 @@ public sealed class AppLog
         this.build = build;
         this.clock = new PageClock(time);
         this.writer = new LogWriter(store, time, this.Write, this.TakeOverTheSwitchOff);
-        this.pages = new LogPages([], ids);
+        this.runs = new AppRuns([], ids);
     }
 
     internal event Action? SwitchedOffElsewhere;
@@ -68,7 +68,7 @@ public sealed class AppLog
     internal void Repeat(WrittenLine written, LogCount times)
     {
         written.Entry.Repeat(this.clock.Now, times);
-        this.writer.Change(this.pages.Current, written.Page);
+        this.writer.Change(this.runs.Current, written.Block);
         this.writer.WriteSoon();
     }
 
@@ -86,11 +86,11 @@ public sealed class AppLog
     {
         var stored = await this.store.ReadAsync();
         this.writer.Start(stored);
-        this.pages = LogPages.From(stored.Pages.Select(KnownPage.From).OfType<KnownPage>(), this.ids);
+        this.runs = AppRuns.From(stored.Blocks.Select(KnownBlock.From).OfType<KnownBlock>(), this.ids);
         this.choice = stored.Choice;
         if (this.IsOn())
         {
-            this.Open(TimeSpan.Zero, firstLines(PreviousLoading.EndOf(this.pages.LastLineBefore)));
+            this.Open(TimeSpan.Zero, firstLines(PreviousRun.EndOf(this.runs.LastLineBefore)));
             foreach (var line in this.early.OrderBy(line => line.At))
             {
                 this.Place(line.At, line.Actor, line.Line, line.Times);
@@ -98,7 +98,7 @@ public sealed class AppLog
 
             this.Write();
         }
-        else if (this.writer.HasPagesToDrop())
+        else if (this.writer.HasBlocksToDrop())
         {
             this.Write();
         }
@@ -109,9 +109,9 @@ public sealed class AppLog
     internal void SwitchOn(CausedLine switching, IEnumerable<LogLine> firstLines)
     {
         this.Choose(LogChoice.On);
-        if (this.pages.Current.Head.Count == 0)
+        if (this.runs.Current.Head.Count == 0)
         {
-            this.pages.Current.Head.Add(new LogEntry(this.clock.Now, switching.Actor, switching.Line, LogCount.One));
+            this.runs.Current.Head.Add(new LogEntry(this.clock.Now, switching.Actor, switching.Line, LogCount.One));
             this.Open(this.clock.Now, firstLines);
         }
         else
@@ -131,19 +131,19 @@ public sealed class AppLog
 
     internal void Clear(CausedLine clearing)
     {
-        this.pages.Clear();
+        this.runs.Clear();
         this.writer.DropAll();
-        this.writer.Change(this.pages.Current, this.pages.Current.Head);
+        this.writer.Change(this.runs.Current, this.runs.Current.Head);
         this.last = null;
         this.Place(this.clock.Now, clearing.Actor, clearing.Line, LogCount.One);
         this.Write();
     }
 
-    internal LogText ToText() => new(string.Join(BetweenLoadings, this.pages.LinesOfEachLoading()) is { Length: > 0 } lines ? $"{FirstLine}\n{lines}" : FirstLine);
+    internal LogText ToText() => new(string.Join(BetweenRuns, this.runs.LinesOfEachRun()) is { Length: > 0 } lines ? $"{FirstLine}\n{lines}" : FirstLine);
 
     private void Open(TimeSpan at, IEnumerable<LogLine> firstLines)
     {
-        var current = this.pages.Current;
+        var current = this.runs.Current;
         foreach (var line in firstLines)
         {
             current.Head.Add(new LogEntry(at, LogActor.App, line, LogCount.One));
@@ -174,19 +174,19 @@ public sealed class AppLog
                 break;
         }
 
-        var page = this.pages.Current.PageForTheNextLine();
+        var block = this.runs.Current.BlockForTheNextLine();
         var entry = new LogEntry(at, actor, line, times);
-        page.Add(entry);
-        this.writer.Change(this.pages.Current, page);
+        block.Add(entry);
+        this.writer.Change(this.runs.Current, block);
         this.DropWhatIsTooMuch();
-        return this.last = new WrittenLine(entry, page);
+        return this.last = new WrittenLine(entry, block);
     }
 
     private void DropWhatIsTooMuch()
     {
-        while (this.pages.IsTooLong())
+        while (this.runs.IsTooLong())
         {
-            var dropped = this.pages.DropTheOldestPage(this.clock.Now);
+            var dropped = this.runs.DropTheOldestBlock(this.clock.Now);
             this.writer.Drop(dropped.Key);
             this.writer.Change(dropped.Note);
         }

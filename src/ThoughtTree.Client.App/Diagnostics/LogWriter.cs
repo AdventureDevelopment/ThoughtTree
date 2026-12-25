@@ -6,10 +6,10 @@ internal sealed class LogWriter
 
     private readonly ILogStore store;
     private readonly ITimer timer;
-    private readonly Dictionary<LogPageKey, MadeWhenWritten> changed = [];
-    private readonly List<LogPageKey> dropped = [];
+    private readonly Dictionary<LogBlockKey, MadeWhenWritten> changed = [];
+    private readonly List<LogBlockKey> dropped = [];
     private readonly Action switchedOffElsewhere;
-    private EarlierPages earlier = EarlierPages.Stay;
+    private EarlierBlocks earlier = EarlierBlocks.Stay;
     private Waiting waiting = Waiting.Nothing;
     private LogSwitches switches;
 
@@ -20,7 +20,7 @@ internal sealed class LogWriter
         this.timer = time.CreateTimer(_ => write(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
-    private delegate StoredPage MadeWhenWritten();
+    private delegate StoredBlock MadeWhenWritten();
 
     private enum Waiting
     {
@@ -33,26 +33,26 @@ internal sealed class LogWriter
     public void Start(StoredLog stored)
     {
         this.Storage = stored.Storage;
-        this.dropped.AddRange(stored.Pages.Select(page => page.Key).Where(key => key.Place() is null));
+        this.dropped.AddRange(stored.Blocks.Select(block => block.Key).Where(key => key.Place() is null));
     }
 
-    public bool HasPagesToDrop() => this.dropped.Count > 0;
+    public bool HasBlocksToDrop() => this.dropped.Count > 0;
 
-    public void Change(LogLoading loading, LogPage page) => this.Change(loading.KeyOf(page), () => loading.Stored(page));
+    public void Change(AppRun run, LogBlock block) => this.Change(run.KeyOf(block), () => run.Stored(block));
 
-    public void Change(StoredPage page) => this.Change(page.Key, () => page);
+    public void Change(StoredBlock block) => this.Change(block.Key, () => block);
 
-    public void Drop(LogPageKey page)
+    public void Drop(LogBlockKey block)
     {
-        this.changed.Remove(page);
-        this.dropped.Add(page);
+        this.changed.Remove(block);
+        this.dropped.Add(block);
     }
 
     public void DropAll()
     {
         this.changed.Clear();
         this.dropped.Clear();
-        this.earlier = EarlierPages.Go;
+        this.earlier = EarlierBlocks.Go;
     }
 
     public void Choose(LogChoice choice)
@@ -77,8 +77,8 @@ internal sealed class LogWriter
     {
         this.waiting = Waiting.Nothing;
         this.timer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
-        var change = new LogChange(this.earlier, [.. this.changed.Values.Select(page => page())], [.. this.dropped]);
-        this.earlier = EarlierPages.Stay;
+        var change = new LogChange(this.earlier, [.. this.changed.Values.Select(block => block())], [.. this.dropped]);
+        this.earlier = EarlierBlocks.Stay;
         this.changed.Clear();
         this.dropped.Clear();
         if (this.Storage is LogStorage.Kept)
@@ -87,10 +87,10 @@ internal sealed class LogWriter
         }
     }
 
-    private void Change(LogPageKey key, MadeWhenWritten page)
+    private void Change(LogBlockKey key, MadeWhenWritten block)
     {
         this.dropped.Remove(key);
-        this.changed[key] = page;
+        this.changed[key] = block;
     }
 
     private async Task ChooseAsync(LogChoice choice) => this.Storage = await this.store.ChooseAsync(choice);

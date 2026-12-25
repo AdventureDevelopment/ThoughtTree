@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace ThoughtTree.Client.App.Diagnostics;
 
-public readonly record struct LogPageKey
+public readonly record struct LogBlockKey
 {
     private const string FormatVersion = "1";
 
@@ -12,24 +12,24 @@ public readonly record struct LogPageKey
 
     private readonly string? text;
 
-    public LogPageKey(string text)
+    public LogBlockKey(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
         this.text = text;
     }
 
-    public static LogPageKey Empty { get; } = new("");
+    public static LogBlockKey Empty { get; } = new("");
 
     public string Text => this.text ?? "";
 
     public override string ToString() => this.Text;
 
-    internal static LogPageKey Of(LoadingKey loading, int page) =>
-        new(string.Join(Separator, FormatVersion, EightDigitsOf(loading.Number), loading.Random, EightDigitsOf(page)));
+    internal static LogBlockKey Of(AppRunKey run, int block) =>
+        new(string.Join(Separator, FormatVersion, EightDigitsOf(run.Number), run.Random, EightDigitsOf(block)));
 
     internal PlaceInTheLog? Place() =>
-        this.Text.Split(Separator) is [FormatVersion, var loading, var random, var page] && NumberIn(loading) is { } loadingNumber && NumberIn(page) is { } pageNumber
-            ? new PlaceInTheLog(new LoadingKey(loadingNumber, random), pageNumber)
+        this.Text.Split(Separator) is [FormatVersion, var run, var random, var block] && NumberIn(run) is { } runNumber && NumberIn(block) is { } blockNumber
+            ? new PlaceInTheLog(new AppRunKey(runNumber, random), blockNumber)
             : null;
 
     private static string EightDigitsOf(int number) => number.ToString(EightDigits, CultureInfo.InvariantCulture);

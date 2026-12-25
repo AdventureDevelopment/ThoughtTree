@@ -137,8 +137,8 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     private Task KeepTheSheetEntryInStepAsync() => SheetHistory.Step(this.Screen.ShownEntry, this.History.CurrentEntry) switch
     {
-        HistoryStep.AddSheetEntry => this.History.AddSheetEntryAsync(),
-        HistoryStep.AddFileSheetEntry => this.History.AddFileSheetEntryAsync(),
+        HistoryStep.AddCaptureSheetEntry => this.History.AddCaptureSheetEntryAsync(),
+        HistoryStep.AddPageSheetEntry => this.History.AddPageSheetEntryAsync(),
         HistoryStep.StepBack => this.History.GoBackAsync(),
         HistoryStep.Stay => Task.CompletedTask,
     };

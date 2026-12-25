@@ -17,7 +17,7 @@ internal sealed record Exporting(ItemId Selection, ExportSheet Sheet) : ScreenSt
 
     public override ExportSheet? ExportSheet => this.Sheet;
 
-    public override HistoryEntry ShownEntry => HistoryEntry.FileSheet;
+    public override HistoryEntry ShownEntry => HistoryEntry.PageSheet;
 
     public static Exporting Of(ItemId item, ScreenContext context) => new(item, BranchExport.SheetFor(item, context.Tree));
 

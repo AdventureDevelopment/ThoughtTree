@@ -1,6 +1,6 @@
 namespace ThoughtTree.Client.App.Diagnostics;
 
-public enum EarlierPages
+public enum EarlierBlocks
 {
     Stay,
     Go,
