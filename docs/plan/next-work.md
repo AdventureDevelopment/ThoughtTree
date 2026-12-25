@@ -35,8 +35,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   has to be safe from it, for example by taking taps only a short time after it is on screen, while Escape and Back
   work at once. The time stamp of the touch cannot tell a delayed tap: Firefox stamps it on delivery. Check the other
   sheets and the menus, which open on the user's own tap, for the same; a tap beside the capture sheet closes it by
-  decision (D-87, D-203). With it, the app log names the chosen answer when the import starts. The standstill itself
-  is "Prepare the import sheet in steps".
+  decision (D-87, D-203). A UI spec taps while the screen stands still, on the place where the sheet will be, since no
+  spec did so and only a real phone showed it (owner, 2026-12-25). With it, the app log names the chosen answer when
+  the import starts. The standstill itself is "Prepare the import sheet in steps".
 - **Prepare the import sheet in steps** · `task` (owner, 2026-12-25;
   `docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, tables 1 and 6; D-204, ADR-039): after a large file is read,
   the screen stands still while `SheetMaker` prepares the sheet, because both answers to the headings question are
