@@ -32,8 +32,21 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   2026-12-25). **Decided (owner, 2026-12-25): a tap beside the import sheet does nothing; only ✕, Escape and Back
   close it.** Write it into D-204 with the fix. The time stamp of the touch cannot tell a delayed tap: Firefox stamps
   it on delivery. Check the other sheets and the menus, which open on the user's own tap, for the same; a tap beside
-  the capture sheet closes it by decision (D-87, D-203). The standstill itself belongs to "How a large outline is
-  drawn, and the bounds of an import".
+  the capture sheet closes it by decision (D-87, D-203). The standstill itself is "Prepare the import sheet in steps".
+- **Prepare the import sheet in steps** · `task` (owner, 2026-12-25;
+  `docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, tables 1 and 6; D-204, ADR-039): after a large file is read,
+  the screen stands still while `SheetMaker` prepares the sheet, because both answers to the headings question are
+  planned in one block, and the text for "Keep as one note" is made there too; after the tap on Import the plan is
+  made again in one block. Wanted: the progress band keeps moving and taps are answered, in pieces of the length the
+  rest of the import has (`ImportSlices`). To settle in the work: whether both answers have to be ready before the
+  sheet shows, since the sheet checks both against `DocumentBounds`. Measured again with the same files.
+- **The AOT build works and is checked** · `task` (owner, 2026-12-25;
+  `docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, table 5 and "How the AOT build was made to work"; ADR-027,
+  ADR-053): release 1 is built with AOT, but with the workload `wasm-tools` installed the publish leaves out
+  `ThoughtTree.Domain.dll`, and the app does not start. Repair it without a reference from Client to Domain, which
+  ADR-027 and ADR-053 forbid; if there is no other way, the worker stops for the owner. A workflow builds it regularly
+  and starts the app once, so a break shows; how often is settled in the work. Compare the compressed download with
+  PF5; the runtime file grows several times over.
 - **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
   of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.
