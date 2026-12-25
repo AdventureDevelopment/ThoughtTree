@@ -26,8 +26,8 @@ public sealed class LoggingAnExportSpecs
         "Then the log has the kind of event and the kind of message, and nothing of the title"
             .x(() =>
             {
-                device.LoggedNames.Skip(before).ShouldContain("item.exported");
-                device.LoggedNames.Skip(before).ShouldContain("app.message kind=exported");
+                device.LoggedNames.Skip(before).ShouldContain("app.item.export");
+                device.LoggedNames.Skip(before).ShouldContain("app.page.show-message kind=exported");
                 device.Log.ShouldNotContain("Ideas");
             });
     }

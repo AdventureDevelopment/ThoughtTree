@@ -1,11 +1,10 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using ThoughtTree.Client.App.Diagnostics;
-using ThoughtTree.Client.App.Import;
 
 namespace ThoughtTree.Client.Adapters;
 
-public sealed class PageReports : IPageReports
+public sealed class PageReports : IPageReports, IPagePictures
 {
     private const string ModulePath = "./js/page-reports.js";
 
@@ -56,5 +55,5 @@ public sealed class PageReports : IPageReports
     public async Task<TimeSpan?> NextPictureAsync() =>
         await this.module.ResultOfAsync<double?>(NextPicture, null) is { } painting ? TimeSpan.FromMilliseconds(painting) : null;
 
-    public ByteCount? Memory() => this.module.ResultNow<long?>(MemoryInUse) is { } bytes ? new ByteCount(bytes) : null;
+    public LogSize? Memory() => this.module.ResultNow<long?>(MemoryInUse) is { } bytes ? new LogSize(bytes) : null;
 }

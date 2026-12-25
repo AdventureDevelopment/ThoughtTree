@@ -1,41 +1,28 @@
-using ThoughtTree.Client.App.Outline;
-
 namespace ThoughtTree.Client.App.Diagnostics;
 
 public sealed class AppLog
 {
-    internal const string SwitchedOffName = "log.off";
-
-    private const string FirstLine = "thoughttree-app-log 1";
+    private const string FirstLine = "thoughttree-app-log 2";
 
     private const string BetweenLoadings = "\n\n";
 
-    private static readonly LogLine SwitchedOff = LogLine.Named(LogWord.Of(SwitchedOffName));
-
-    private static readonly LogLine SwitchedOn = LogLine.Named(LogWord.Of("log.on"));
-
-    private static readonly LogLine Emptied = LogLine.Named(LogWord.Of("log.cleared"));
-
-    private readonly TimeProvider time;
     private readonly IIdGenerator ids;
     private readonly ILogStore store;
     private readonly AppBuild build;
+    private readonly PageClock clock;
     private readonly LogWriter writer;
-    private readonly long startedAt;
     private readonly List<EarlyLine> early = [];
-    private TimeSpan openedBeforeTheStart;
     private LogPages pages;
     private WrittenLine? last;
     private LogChoice? choice;
 
     public AppLog(TimeProvider time, IIdGenerator ids, ILogStore store, AppBuild build)
     {
-        this.time = time;
         this.ids = ids;
         this.store = store;
         this.build = build;
+        this.clock = new PageClock(time);
         this.writer = new LogWriter(store, time, this.Write, this.TakeOverTheSwitchOff);
-        this.startedAt = time.GetTimestamp();
         this.pages = new LogPages([], ids);
     }
 
@@ -45,67 +32,73 @@ public sealed class AppLog
 
     public LogStorage Storage => this.writer.Storage;
 
-    private TimeSpan Now => this.openedBeforeTheStart + this.time.GetElapsedTime(this.startedAt);
-
     public bool IsOn() => this.Keeping is LogKeeping.On or LogKeeping.Always;
 
-    public void Add(LogLine line)
-    {
-        if (this.Place(this.Now, line, 1) is not null)
-        {
-            this.writer.WriteSoon();
-        }
-    }
+    internal void Tell(LogLine line) => this.Add(LogActor.App, line);
 
-    internal WrittenLine? AddAtOnce(LogLine line)
+    internal void TellCounted(LogLine line, LogCount times)
     {
-        var written = this.Place(this.Now, line, 1);
-        this.WriteIfOn();
-        return written;
-    }
-
-    internal void AddOrJoin(LogLine line, ItemCount times)
-    {
-        if (this.last is { } written && written.Entry.Repeats(line))
+        if (this.last is { } written && written.Entry.Repeats(LogActor.App, line))
         {
             this.Repeat(written, times);
         }
-        else if (this.Place(this.Now, line, times.Value) is not null)
+        else
         {
-            this.writer.WriteSoon();
+            this.PlaceAndWriteSoon(this.clock.Now, LogActor.App, line, times);
         }
     }
 
-    internal void Repeat(WrittenLine written, ItemCount times)
+    internal void TellBefore(TimeSpan ago, LogLine line) => this.TellAt(this.clock.Now - ago, line);
+
+    internal void TellAt(TimeSpan at, LogLine line) => this.PlaceAndWriteSoon(at, LogActor.App, line, LogCount.One);
+
+    internal void Add(LogActor actor, LogLine line) => this.PlaceAndWriteSoon(this.clock.Now, actor, line, LogCount.One);
+
+    internal WrittenLine? AddNow(LogActor actor, LogLine line)
     {
-        written.Entry.Repeat(this.Now, times.Value);
+        var written = this.Place(this.clock.Now, actor, line, LogCount.One);
+        if (this.IsOn())
+        {
+            this.Write();
+        }
+
+        return written;
+    }
+
+    internal void Repeat(WrittenLine written, LogCount times)
+    {
+        written.Entry.Repeat(this.clock.Now, times);
         this.writer.Change(this.pages.Current, written.Page);
         this.writer.WriteSoon();
     }
 
-    internal void AddBefore(TimeSpan ago, LogLine line) => this.AddAt(this.Now - ago, line);
-
-    internal void AddAt(TimeSpan at, LogLine line)
+    internal void CountFrom(PageOpening opening)
     {
-        if (this.Place(at, line, 1) is not null)
-        {
-            this.writer.WriteSoon();
-        }
+        this.clock.CountFrom(opening);
+        var openedBefore = this.clock.OpenedBeforeTheStart;
+        EarlyLine[] sinceTheStart = [.. this.early];
+        this.early.Clear();
+        this.early.AddRange(OpeningLines.Of(opening, openedBefore));
+        this.early.AddRange(sinceTheStart.Select(line => line with { At = openedBefore + line.At }));
     }
 
-    internal async Task StartAsync(Func<LogWord, IEnumerable<LogLine>> opening, Func<PageOpening?> opened)
+    internal async Task StartAsync(Func<LogWord, IEnumerable<LogLine>> firstLines, Func<PageOpening?> readOpening)
     {
         var stored = await this.store.ReadAsync();
-        this.CountFromTheOpening(opened());
+        if (readOpening() is { } opening)
+        {
+            this.CountFrom(opening);
+        }
+
         this.writer.Start(stored);
         this.pages = LogPages.From([.. stored.Pages.Where(page => page.Key.IsReadable())], this.ids);
         this.choice = stored.Choice;
         if (this.IsOn())
         {
-            this.Open(TimeSpan.Zero, opening(PreviousLoading.EndOf(this.pages.LastLineBefore)));
+            this.Open(TimeSpan.Zero, firstLines(PreviousLoading.EndOf(this.pages.LastLineBefore)));
             foreach (var line in this.early.OrderBy(line => line.At))
             {
-                this.Place(line.At, line.Line, 1);
+                this.Place(line.At, line.Actor, line.Line, line.Times);
             }
 
             this.Write();
@@ -118,71 +111,66 @@ public sealed class AppLog
         this.early.Clear();
     }
 
-    internal void SwitchOn(IEnumerable<LogLine> opening)
+    internal void SwitchOn(CausedLine switching, IEnumerable<LogLine> firstLines)
     {
         this.Choose(LogChoice.On);
         if (this.pages.Current.Head.Count == 0)
         {
-            this.Open(this.Now, opening.Prepend(SwitchedOn));
+            this.pages.Current.Head.Add(new LogEntry(this.clock.Now, switching.Actor, switching.Line, LogCount.One));
+            this.Open(this.clock.Now, firstLines);
         }
         else
         {
-            this.Place(this.Now, SwitchedOn, 1);
+            this.Place(this.clock.Now, switching.Actor, switching.Line, LogCount.One);
         }
 
         this.Write();
     }
 
-    internal void SwitchOff()
+    internal void SwitchOff(CausedLine switching)
     {
-        this.Place(this.Now, SwitchedOff, 1);
+        this.Place(this.clock.Now, switching.Actor, switching.Line, LogCount.One);
         this.Write();
         this.Choose(LogChoice.Off);
     }
 
-    internal void Clear()
+    internal void Clear(CausedLine clearing)
     {
         this.pages.Clear();
         this.writer.DropAll();
         this.writer.Change(this.pages.Current, this.pages.Current.Head);
         this.last = null;
-        this.Place(this.Now, Emptied, 1);
+        this.Place(this.clock.Now, clearing.Actor, clearing.Line, LogCount.One);
         this.Write();
     }
 
     internal LogText ToText() => new(string.Join(BetweenLoadings, this.pages.LinesOfEachLoading()) is { Length: > 0 } lines ? $"{FirstLine}\n{lines}" : FirstLine);
 
-    private void CountFromTheOpening(PageOpening? opening)
-    {
-        if (opening is null)
-        {
-            return;
-        }
-
-        this.openedBeforeTheStart = opening.OpenedAgo - this.time.GetElapsedTime(this.startedAt);
-        EarlyLine[] sinceTheStart = [.. this.early];
-        this.early.Clear();
-        this.early.AddRange(OpeningLines.Of(opening, this.openedBeforeTheStart));
-        this.early.AddRange(sinceTheStart.Select(line => line with { At = this.openedBeforeTheStart + line.At }));
-    }
-
-    private void Open(TimeSpan at, IEnumerable<LogLine> opening)
+    private void Open(TimeSpan at, IEnumerable<LogLine> firstLines)
     {
         var current = this.pages.Current;
-        foreach (var line in opening)
+        foreach (var line in firstLines)
         {
-            current.Head.Add(new LogEntry(at, line));
+            current.Head.Add(new LogEntry(at, LogActor.App, line, LogCount.One));
         }
 
         this.writer.Change(current, current.Head);
     }
 
-    private WrittenLine? Place(TimeSpan at, LogLine line, int times)
+    private void PlaceAndWriteSoon(TimeSpan at, LogActor actor, LogLine line, LogCount times)
+    {
+        if (this.Place(at, actor, line, times) is not null)
+        {
+            this.writer.WriteSoon();
+        }
+    }
+
+    private WrittenLine? Place(TimeSpan at, LogActor actor, LogLine line, LogCount times)
     {
         switch (this.Keeping)
         {
             case LogKeeping.Starting:
-                this.early.Add(new EarlyLine(at, line));
+                this.early.Add(new EarlyLine(at, actor, line, times));
                 return null;
             case LogKeeping.Off:
                 return null;
@@ -192,7 +180,7 @@ public sealed class AppLog
         }
 
         var page = this.pages.Current.PageForTheNextLine();
-        var entry = new LogEntry(at, line, times);
+        var entry = new LogEntry(at, actor, line, times);
         page.Add(entry);
         this.writer.Change(this.pages.Current, page);
         this.DropWhatIsTooMuch();
@@ -203,16 +191,8 @@ public sealed class AppLog
     {
         while (this.pages.IsTooLong())
         {
-            this.writer.Drop(this.pages.DropTheOldestPage(this.Now, out var note));
+            this.writer.Drop(this.pages.DropTheOldestPage(this.clock.Now, out var note));
             this.writer.Change(note);
-        }
-    }
-
-    private void WriteIfOn()
-    {
-        if (this.IsOn())
-        {
-            this.Write();
         }
     }
 

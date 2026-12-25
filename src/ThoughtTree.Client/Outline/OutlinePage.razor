@@ -72,7 +72,7 @@
     @switch (this.Screen.ExportSheet)
     {
         case { } sheet:
-            <ExportSheetView Sheet="sheet" OnChange="this.Screen.Show" OnClose="this.Screen.CloseSheet" OnExport="this.Files.ExportAsync" />
+            <ExportSheetView Sheet="sheet" OnChooseFormat="this.Files.Choose" OnTick="this.Files.Tick" OnExplain="this.Files.Explain" OnClose="this.Screen.CloseSheet" OnExport="this.Files.ExportAsync" />
             break;
         case null:
             break;
@@ -81,7 +81,7 @@
     @switch (this.Screen.ImportSheet)
     {
         case { } sheet:
-            <ImportSheetView Sheet="sheet" OnChange="this.Screen.Show" OnReadAgain="this.FileImport.ReadAgainAsync" OnClose="this.Screen.CloseSheet" OnImport="this.FileImport.ImportAsync" OnChooseAnother="this.FileImport.ChooseAsync" />
+            <ImportSheetView Sheet="sheet" OnChooseHeadings="this.FileImport.Choose" OnShowEncodings="this.FileImport.ShowEncodings" OnReadAgain="this.FileImport.ReadAgainAsync" OnClose="this.Screen.CloseSheet" OnImport="this.FileImport.ImportAsync" OnChooseAnother="this.FileImport.ChooseAsync" />
             break;
         case null:
             break;
@@ -90,7 +90,7 @@
     @switch (this.Screen.AppLogSheet)
     {
         case { } sheet:
-            <AppLogSheetView Sheet="sheet" OnSwitch="this.AppLog.SwitchAsync" OnCopy="this.AppLog.Copy" OnCopied="this.AppLog.TellTheOutcome" OnClear="this.AppLog.Clear" OnClose="this.Screen.CloseSheet" />
+            <AppLogSheetView Sheet="sheet" OnSwitch="this.AppLog.SwitchAsync" OnCopy="this.AppLog.CopyAsync" OnClear="this.AppLog.Clear" OnClose="this.Screen.CloseSheet" />
             break;
         case null:
             break;

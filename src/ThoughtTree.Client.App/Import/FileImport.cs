@@ -1,4 +1,5 @@
 using System.Globalization;
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export.Formats;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Domain.Outline;
@@ -30,7 +31,7 @@ public sealed class FileImport
 
     public async Task ChooseAsync()
     {
-        this.steps.Log.Did();
+        this.steps.Log.Did(ImportLines.Choose);
         if (this.steps.Request() is not { } request)
         {
             return;
@@ -46,9 +47,13 @@ public sealed class FileImport
         await chosen.Accept(new AnswerOfThePicker(this, request));
     }
 
+    public void Choose(HeadingChoice headings) => this.Change(ImportLines.ChooseHeadings, sheet => sheet.Choose(headings));
+
+    public void ShowEncodings() => this.Change(ImportLines.ShowEncodings, sheet => sheet.UnfoldEncodings());
+
     public async Task ReadAgainAsync(TextEncoding encoding)
     {
-        this.steps.Log.Did();
+        this.steps.Log.Did(ImportLines.ReadAgain);
         if (this.steps.OpenFile is not { Sheet: { } sheet } file || !sheet.MayImport())
         {
             return;
@@ -62,7 +67,7 @@ public sealed class FileImport
 
     public async Task ImportAsync()
     {
-        this.steps.Log.Did();
+        this.steps.Log.Did(ImportLines.Add);
         if (this.steps.Confirm() is not { } confirmed)
         {
             return;
@@ -78,6 +83,12 @@ public sealed class FileImport
 
         this.steps.End(run);
         run.Log.EndAdding(outcome);
+    }
+
+    private void Change(LogLine action, Func<ImportSheet, ImportSheet> change)
+    {
+        this.steps.Log.Did(action);
+        this.steps.Change(change);
     }
 
     private async Task<AddOutcome> AddAsync(ImportRun run, ImportSource source, AddingPace pace)

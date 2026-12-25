@@ -6,6 +6,14 @@ namespace ThoughtTree.Client.App.Import;
 
 internal static class ImportLines
 {
+    private static readonly LogWord Format = LogWord.Of(nameof(Format));
+
+    private static readonly LogWord Into = LogWord.Of(nameof(Into));
+
+    private static readonly LogWord Reason = LogWord.Of(nameof(Reason));
+
+    private static readonly LogWord Size = LogWord.Of(nameof(Size));
+
     private static readonly LogWord Cancelled = LogWord.Of(nameof(Cancelled));
 
     private static readonly LogWord Chosen = LogWord.Of(nameof(Chosen));
@@ -13,10 +21,6 @@ internal static class ImportLines
     private static readonly LogWord Closed = LogWord.Of(nameof(Closed));
 
     private static readonly LogWord Done = LogWord.Of(nameof(Done));
-
-    private static readonly LogWord Markdown = LogWord.Of(nameof(Markdown));
-
-    private static readonly LogWord Opml = LogWord.Of(nameof(Opml));
 
     private static readonly LogWord Other = LogWord.Of(nameof(Other));
 
@@ -26,21 +30,27 @@ internal static class ImportLines
 
     private static readonly LogWord TooManyItems = LogWord.Of(nameof(TooManyItems));
 
-    private static readonly LogWord Collapsed = LogWord.Of(nameof(Collapsed));
+    private static readonly LogLine ChoiceEnds = LogLine.Of("import.choose.end");
 
-    private static readonly LogWord Expanded = LogWord.Of(nameof(Expanded));
+    private static readonly LogLine FetchEnds = LogLine.Of("import.fetch.end");
 
-    private static readonly LogWord Empty = LogWord.Of(nameof(Empty));
+    private static readonly LogLine ReadingEnds = LogLine.Of("import.read.end");
 
-    private static readonly LogLine ChoiceEnds = LogLine.Named(LogWord.Of("import.choose.end"));
+    private static readonly LogLine AddingEnds = LogLine.Of("import.add.end");
 
-    private static readonly LogLine FetchEnds = LogLine.Named(LogWord.Of("import.fetch.end"));
+    public static LogLine Choose { get; } = LogLine.Of("import.choose");
 
-    private static readonly LogLine ReadingEnds = LogLine.Named(LogWord.Of("import.read.end"));
+    public static LogLine ChooseHeadings { get; } = LogLine.Of("import.choose-headings");
 
-    private static readonly LogLine AddingEnds = LogLine.Named(LogWord.Of("import.add.end"));
+    public static LogLine ShowEncodings { get; } = LogLine.Of("import.show-encodings");
 
-    public static LogLine Choosing { get; } = LogLine.Named(LogWord.Of("import.choose.start"));
+    public static LogLine ReadAgain { get; } = LogLine.Of("import.read-again");
+
+    public static LogLine Add { get; } = LogLine.Of("import.add");
+
+    public static LogLine Cancel { get; } = LogLine.Of("import.cancel");
+
+    public static LogLine Choosing { get; } = LogLine.Of("import.choose.start");
 
     public static LogLine PickerClosed { get; } = ChoiceEnds.With(LogKeys.Outcome, Closed);
 
@@ -48,9 +58,9 @@ internal static class ImportLines
 
     public static LogLine Fetched { get; } = FetchEnds;
 
-    public static LogLine Reading { get; } = LogLine.Named(LogWord.Of("import.read.start"));
+    public static LogLine Reading { get; } = LogLine.Of("import.read.start");
 
-    public static LogLine Fetching(ByteCount size) => LogLine.Named(LogWord.Of("import.fetch.start")).With(LogKeys.Size, size);
+    public static LogLine Fetching(ByteCount size) => LogLine.Of("import.fetch.start").With(Size, size.ForTheLog());
 
     public static LogLine NotFetched(Refusal refusal) => Refusing(FetchEnds, refusal);
 
@@ -58,9 +68,9 @@ internal static class ImportLines
         sheet.Match(offer => ReadWith(offer, format), (offer, _) => ReadWith(offer, format), refusal => Refusing(ReadingEnds, refusal));
 
     public static LogLine Adding(ItemCount items, Mark target) =>
-        LogLine.Named(LogWord.Of("import.add.start")).With(LogKeys.Items, items).With(LogKeys.Into, WordOf(target));
+        LogLine.Of("import.add.start").With(LogKeys.Items, items.ForTheLog()).With(Into, WordOf(target));
 
-    public static LogLine Progress(ItemCount done) => LogLine.Named(LogWord.Of("import.add.progress")).With(LogKeys.Items, done);
+    public static LogLine Progress(ItemCount done) => LogLine.Of("import.add.progress").With(LogKeys.Items, done.ForTheLog());
 
     public static LogLine HasAdded(AddOutcome outcome) => AddingEnds.With(LogKeys.Outcome, outcome switch
     {
@@ -80,31 +90,20 @@ internal static class ImportLines
     };
 
     private static LogLine ReadWith(ImportOffer offer, RecognisedFormat format) =>
-        ReadingEnds.With(LogKeys.Outcome, Done).With(LogKeys.Format, WordOf(format)).With(LogKeys.Items, offer.Plan.Imported);
+        ReadingEnds.With(LogKeys.Outcome, Done).With(Format, WordOf(format)).With(LogKeys.Items, offer.Plan.Imported.ForTheLog());
 
     private static LogLine Refusing(LogLine end, Refusal refusal) =>
-        end.With(LogKeys.Outcome, Refused).With(LogKeys.Reason, refusal.Match(WordOf, (_, _) => TooLarge, _ => TooManyItems));
+        end.With(LogKeys.Outcome, Refused).With(Reason, refusal.Match(LogWord.OfCase, (_, _) => TooLarge, _ => TooManyItems));
 
     private static LogWord WordOf(RecognisedFormat format) => format switch
     {
-        RecognisedFormat.Markdown => Markdown,
-        RecognisedFormat.Opml => Opml,
+        RecognisedFormat.Markdown or RecognisedFormat.Opml => LogWord.OfCase(format),
         RecognisedFormat.Neither => Other,
     };
 
     private static LogWord WordOf(Mark target) => target switch
     {
-        Mark.Collapsed => Collapsed,
-        Mark.Expanded => Expanded,
-        Mark.Dot => Empty,
-    };
-
-    private static LogWord WordOf(RefusalReason reason) => reason switch
-    {
-        RefusalReason.NeitherFormat => LogWord.Of(nameof(RefusalReason.NeitherFormat)),
-        RefusalReason.Empty => Empty,
-        RefusalReason.NothingReadable => LogWord.Of(nameof(RefusalReason.NothingReadable)),
-        RefusalReason.NewerVersion => LogWord.Of(nameof(RefusalReason.NewerVersion)),
-        RefusalReason.NotHandedOver => LogWord.Of(nameof(RefusalReason.NotHandedOver)),
+        Mark.Collapsed or Mark.Expanded => LogWord.OfCase(target),
+        Mark.Dot => LogWord.Of("empty"),
     };
 }

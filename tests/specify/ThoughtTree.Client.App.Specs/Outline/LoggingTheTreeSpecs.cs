@@ -7,6 +7,8 @@ namespace ThoughtTree.Client.App.Specs.Outline;
 [Trait("ADR", "ADR-051")]
 public sealed class LoggingTheTreeSpecs
 {
+    private static readonly string[] StoredEvents = ["app.item.create", "app.item.move", "app.item.change-title", "app.item.change-note"];
+
     [Scenario]
     public void D_205_Tree_events_of_one_kind_in_a_row_are_one_line_with_their_number()
     {
@@ -24,7 +26,7 @@ public sealed class LoggingTheTreeSpecs
             .x(() => device.TurnHeadingsIntoThoughts());
 
         "Then the note that changed is one line, and the three new thoughts are one with their number"
-            .x(() => device.LoggedNames.Skip(before).Where(IsOfAnItem).ShouldBe(["item.note-changed", "item.created count=3"]));
+            .x(() => device.LoggedNames.Skip(before).Where(IsAStoredEvent).ShouldBe(["app.item.change-note", "app.item.create count=3"]));
     }
 
     [Scenario]
@@ -46,7 +48,7 @@ public sealed class LoggingTheTreeSpecs
         "Then the log has the kinds and nothing of the titles"
             .x(() =>
             {
-                device.LoggedNames.Skip(before).Where(IsOfAnItem).ShouldBe(["item.moved", "item.title-changed"], ignoreOrder: true);
+                device.LoggedNames.Skip(before).Where(IsAStoredEvent).ShouldBe(["app.item.move", "app.item.change-title"], ignoreOrder: true);
                 device.Log.ShouldNotContain("Second");
             });
     }
@@ -63,8 +65,8 @@ public sealed class LoggingTheTreeSpecs
             .x(async () => await device.SwitchTheLogAsync());
 
         "Then the log has the numbers of the tree, with the inbox"
-            .x(() => device.LoggedNames.ShouldContain("tree.shape items=6 levels=3 widest=3"));
+            .x(() => device.LoggedNames.ShouldContain("app.log.describe-tree items=6 levels=3 widest=3"));
     }
 
-    private static bool IsOfAnItem(string line) => line.StartsWith("item.", StringComparison.Ordinal);
+    private static bool IsAStoredEvent(string line) => StoredEvents.Contains(line.Split(' ')[0]);
 }

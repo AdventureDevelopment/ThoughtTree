@@ -105,13 +105,9 @@ public sealed partial class Device
 
     public Device ClearTheLog() => this.Do(this.controls.Clear);
 
-    public Device CopyTheLog() => this.Do(() =>
-    {
-        this.controls.Copy();
-        this.controls.TellTheOutcome(CopyOutcome.Copied);
-    });
+    public Task<Device> CopyTheLogAsync() => this.CopyAsync(CopyOutcome.Copied);
 
-    public Device LetTheBrowserRefuseTheCopy() => this.Do(() => this.controls.TellTheOutcome(CopyOutcome.Refused));
+    public Task<Device> LetTheBrowserRefuseTheCopyAsync() => this.CopyAsync(CopyOutcome.Refused);
 
     public Device TapOn(string part, Action<Device> action, int? row = null) => this.Use(new UserInput(InputKind.Tap, LogWord.Of(part), row is { } number ? new RowNumber(number) : null, TimeSpan.Zero, KeyRepeat.First), action);
 
@@ -164,6 +160,12 @@ public sealed partial class Device
         _ = device.OutlineWithInbox;
         await device.StartTheLogAsync();
         return device;
+    }
+
+    private async Task<Device> CopyAsync(CopyOutcome outcome)
+    {
+        await this.controls.CopyAsync(() => Task.FromResult(outcome));
+        return this;
     }
 
     private async Task StartTheLogAsync()

@@ -8,12 +8,12 @@ internal sealed class ImportLog
 {
     private static readonly TimeSpan BetweenProgressLines = TimeSpan.FromSeconds(1);
 
-    private readonly ActionLog log;
+    private readonly FeatureLog log;
     private readonly TimeProvider time;
     private ImportStep? open;
     private long lastProgress;
 
-    public ImportLog(ActionLog log, TimeProvider time)
+    public ImportLog(FeatureLog log, TimeProvider time)
     {
         this.log = log;
         this.time = time;
@@ -101,7 +101,7 @@ internal sealed class ImportLog
         }
     }
 
-    private LogLine WithMemory(LogLine line) => this.log.Memory is { } used ? line.With(LogKeys.Memory, used) : line;
+    private LogLine WithMemory(LogLine line) => this.log.Memory() is { } used ? line.With(LogKeys.Memory, used) : line;
 
-    private void Tell(LogLine line) => this.log.Lines.AddAtOnce(line);
+    private void Tell(LogLine line) => this.log.TellNow(line);
 }

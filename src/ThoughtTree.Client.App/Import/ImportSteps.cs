@@ -17,7 +17,7 @@ internal sealed class ImportSteps
         this.drawAgain = drawAgain;
     }
 
-    public ActionLog Log => this.context.Log;
+    public FeatureLog Log => this.context.Log;
 
     public ArrivedFile? OpenFile => this.context.State.ArrivedFile;
 
@@ -35,6 +35,15 @@ internal sealed class ImportSteps
         }
 
         return (this.OpenFile?.Target ?? this.context.State.Selected) is { } target ? this.Begin(target, ImportPhase.Choosing) : null;
+    }
+
+    public void Change(Func<ImportSheet, ImportSheet> change)
+    {
+        this.context.Show(null);
+        if (this.OpenFile is { } file)
+        {
+            this.context.Enter(this.context.State.Show(change(file.Sheet)));
+        }
     }
 
     public ImportRun ReadAgain(ArrivedFile file)

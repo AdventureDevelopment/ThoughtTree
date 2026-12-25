@@ -16,7 +16,7 @@
     {
         <p class="sheet-line">
             @this.Texts[ExportTexts.BriefWarning] ·
-            <button type="button" class="sheet-link" data-testid="@TestIds.SheetLink" aria-expanded="@this.AriaExplained" @onclick="this.Explain">@this.Texts[ExportTexts.WhatThisMeans]</button>
+            <button type="button" class="sheet-link" data-testid="@TestIds.SheetLink" aria-expanded="@this.AriaExplained" @onclick="this.OnExplain">@this.Texts[ExportTexts.WhatThisMeans]</button>
         </p>
     }
     @if (this.ShowsFullWarning)
@@ -26,7 +26,7 @@
     @if (this.AsksForATick)
     {
         <label class="sheet-option" data-testid="@TestIds.SheetOption">
-            <input type="checkbox" checked="@this.IsTicked" @onchange="this.Tick" />
+            <input type="checkbox" checked="@this.IsTicked" @onchange="this.OnTick" />
             <span>@this.Texts[ExportTexts.Understood]</span>
         </label>
     }

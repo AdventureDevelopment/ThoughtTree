@@ -8,7 +8,7 @@ namespace ThoughtTree.Client.App.Specs.Diagnostics;
 [Trait("ADR", "ADR-051")]
 public sealed class SwitchingTheLogSpecs
 {
-    private const string Nothing = "thoughttree-app-log 1";
+    private const string Nothing = "thoughttree-app-log 2";
 
     [Scenario]
     public void D_205_Everywhere_else_the_log_is_off_and_nothing_is_noted_or_kept()
@@ -45,8 +45,8 @@ public sealed class SwitchingTheLogSpecs
             .x(() =>
             {
                 device.AppLogSheet!.Keeping.ShouldBe(LogKeeping.On);
-                device.LogLines[1].ShouldBe("42.000 log.on");
-                device.LogLines[2].ShouldStartWith("42.000 app.device");
+                device.LogLines[1].ShouldBe("42.000 app.log.switch-on");
+                device.LogLines[2].ShouldStartWith("42.000 app.log.describe-device");
                 device.LogLines[3].ShouldContain("environment=unknown");
             });
     }
@@ -64,7 +64,7 @@ public sealed class SwitchingTheLogSpecs
             .x(async () => after = await before.LoadAgainAsync());
 
         "Then it goes on logging"
-            .x(() => after.Log.ShouldContain("app.opened previous=not-closed"));
+            .x(() => after.Log.ShouldContain("app.page.open previous=not-closed"));
     }
 
     [Scenario]
@@ -88,7 +88,7 @@ public sealed class SwitchingTheLogSpecs
             .x(() =>
             {
                 device.Log.ShouldBe(kept);
-                device.LoggedNames[^1].ShouldBe("log.off");
+                device.LoggedNames[^1].ShouldBe("app.log.switch-off");
             });
     }
 

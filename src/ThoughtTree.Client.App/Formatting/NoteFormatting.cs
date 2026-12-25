@@ -6,9 +6,9 @@ namespace ThoughtTree.Client.App.Formatting;
 public sealed class NoteFormatting
 {
     private readonly INoteEditor editor;
-    private readonly ActionLog log;
+    private readonly FeatureLog log;
 
-    public NoteFormatting(INoteEditor editor, ActionLog log)
+    public NoteFormatting(INoteEditor editor, FeatureLog log)
     {
         this.editor = editor;
         this.log = log;
@@ -22,13 +22,13 @@ public sealed class NoteFormatting
 
     public void ToggleSecondRow()
     {
-        this.log.Did();
+        this.log.Did(FormattingLines.ToggleTools);
         this.Toolbar = this.Toolbar.WithSecondRowToggled();
     }
 
     public Task ApplyAsync(FormattingCommand command, NoteText note)
     {
-        this.log.Did();
+        this.log.Did(FormattingLines.Of(command));
         return ToolUse.Of(command).ApplyAsync(this.editor, this.Toolbar, note);
     }
 

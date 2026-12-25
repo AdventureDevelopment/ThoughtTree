@@ -1,9 +1,9 @@
 using ThoughtTree.Client.App.Capture;
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Focus;
-using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Domain.Outline;
 
-namespace ThoughtTree.Client.App.Diagnostics;
+namespace ThoughtTree.Client.App.Outline;
 
 internal sealed record ReadingAppLog(ItemId? Selection, AppLogSheet Sheet) : ScreenState
 {

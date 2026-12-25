@@ -54,9 +54,6 @@ public sealed partial class OutlinePage : IAsyncDisposable
     private AppLogControls AppLog { get; set; } = default!;
 
     [Inject]
-    private ActionLog Actions { get; set; } = default!;
-
-    [Inject]
     private PageLog Reports { get; set; } = default!;
 
     private string KeyboardMark => this.PageKeyboard.Keyboard switch
@@ -128,19 +125,14 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     private async Task FocusSelected()
     {
-        this.Actions.Did();
-        this.Screen.FocusSelected(await this.ShownOutlineScrollAsync());
+        await this.Screen.FocusSelectedAsync(this.ShownOutlineScrollAsync);
         if (this.Screen.Focus is { } page)
         {
             this.Navigation.NavigateTo(FocusAddress.Of(this.Navigation, page.Key));
         }
     }
 
-    private Task GoBack()
-    {
-        this.Actions.Did();
-        return this.History.GoBackAsync();
-    }
+    private Task GoBack() => this.Screen.GoBackAsync(this.History.GoBackAsync);
 
     private async Task RestoreTheOutlineScrollAsync()
     {
@@ -174,11 +166,7 @@ public sealed partial class OutlinePage : IAsyncDisposable
         return this.ActAndRender(() => this.Screen.ReturnToPage(keyboard));
     }
 
-    private Task KeyboardChanged(KeyboardInUse keyboard)
-    {
-        this.Reports.KeyboardChanged(keyboard);
-        return this.ActAndRender(() => this.PageKeyboard.Report(keyboard));
-    }
+    private Task KeyboardChanged(KeyboardInUse keyboard) => this.ActAndRender(() => this.PageKeyboard.Report(keyboard));
 
     private Task ActAndRender(Action action) => this.InvokeAsync(() =>
     {

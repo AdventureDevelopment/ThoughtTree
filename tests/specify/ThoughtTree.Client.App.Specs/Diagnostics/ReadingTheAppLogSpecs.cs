@@ -18,7 +18,7 @@ public sealed class ReadingTheAppLogSpecs
             .x(async () => device = (await Device.InAPreviewAsync()).Write("Ideas").OpenAppLog());
 
         "When the user copies the log"
-            .x(() => device.CopyTheLog());
+            .x(async () => await device.CopyTheLogAsync());
 
         "Then the outline is back with a message, and the log is still there"
             .x(() =>
@@ -26,7 +26,7 @@ public sealed class ReadingTheAppLogSpecs
                 device.AppLogSheet.ShouldBeNull();
                 device.Message.ShouldBeOfType<LogCopiedMessage>();
                 device.Selected.ShouldBe("Ideas");
-                device.Log.ShouldContain("item.created");
+                device.Log.ShouldContain("app.item.create");
             });
     }
 
@@ -39,7 +39,7 @@ public sealed class ReadingTheAppLogSpecs
             .x(async () => device = (await Device.InAPreviewAsync()).OpenAppLog());
 
         "When the browser refuses the clipboard"
-            .x(() => device.LetTheBrowserRefuseTheCopy());
+            .x(async () => await device.LetTheBrowserRefuseTheCopyAsync());
 
         "Then the sheet says so"
             .x(() => device.AppLogSheet!.Answer.ShouldBe(SheetAnswer.CopyRefused));

@@ -29,7 +29,7 @@ public sealed class KeepingTheLogSpecs
             .x(() =>
             {
                 after.Log.ShouldStartWith(before.Log);
-                after.Log[before.Log.Length..].ShouldStartWith("\n\n0.000 app.opened previous=closed");
+                after.Log[before.Log.Length..].ShouldStartWith("\n\n0.000 app.page.open previous=closed");
             });
     }
 
@@ -54,8 +54,8 @@ public sealed class KeepingTheLogSpecs
             .x(() =>
             {
                 var ofBothRuns = after.Log.Split("\n\n");
-                ofBothRuns[0].Split('\n')[^1].ShouldContain("import.add.start");
-                ofBothRuns[1].ShouldStartWith("0.000 app.opened previous=not-closed");
+                ofBothRuns[0].Split('\n')[^1].ShouldContain("app.import.add.start");
+                ofBothRuns[1].ShouldStartWith("0.000 app.page.open previous=not-closed");
             });
     }
 
@@ -71,7 +71,7 @@ public sealed class KeepingTheLogSpecs
             .x(() => device.TapOn("more", phone => phone.OpenMore()));
 
         "Then the line is kept without waiting"
-            .x(() => device.StoredLog.ShouldContain("user.open-more by=tap on=more"));
+            .x(() => device.StoredLog.ShouldContain("user.menu.open-more by=tap on=more"));
     }
 
     [Scenario]
@@ -86,7 +86,7 @@ public sealed class KeepingTheLogSpecs
             .x(() => device.Wait(TimeSpan.FromSeconds(1)));
 
         "Then the line is kept"
-            .x(() => device.StoredLog.ShouldContain("app.rotated to=landscape"));
+            .x(() => device.StoredLog.ShouldContain("app.page.rotate to=landscape"));
     }
 
     [Scenario]
@@ -104,8 +104,8 @@ public sealed class KeepingTheLogSpecs
             .x(() =>
             {
                 device.LoggedNames.Count.ShouldBeInRange(4_800, 5_001);
-                device.Log.ShouldContain("app.device platform=android");
-                device.Log.ShouldContain("log.dropped lines=300");
+                device.Log.ShouldContain("app.log.describe-device platform=android");
+                device.Log.ShouldContain("app.log.drop-lines lines=300");
             });
     }
 
@@ -161,7 +161,7 @@ public sealed class KeepingTheLogSpecs
             .x(() =>
             {
                 device.LogWrites.ShouldBe(writesUpToTheFailure);
-                device.Log.ShouldContain("app.rotated to=landscape");
+                device.Log.ShouldContain("app.page.rotate to=landscape");
             });
     }
 
@@ -180,7 +180,7 @@ public sealed class KeepingTheLogSpecs
             .x(() =>
             {
                 device.AppLogSheet!.Storage.ShouldBe(LogStorage.NotKept);
-                device.ShownLog.ShouldContain("app.opened");
+                device.ShownLog.ShouldContain("app.page.open");
             });
     }
 }

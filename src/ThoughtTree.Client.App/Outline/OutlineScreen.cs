@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
@@ -18,19 +17,18 @@ public sealed class OutlineScreen : IDragTarget
     private readonly ShownNodes shownOutline = new();
     private readonly ShownNodes shownBranch = new();
 
-    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, ActionLog log)
+    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, FeatureLog log)
     {
         this.Log = log;
         this.tree = new TreeInMemory(time, ids);
         this.tree.CreateInbox(start.Inbox.ToTitle());
         this.tree.CreateAll(start.Tutorial);
-        this.tree.Written += (treeEvent, times) => log.Lines.AddOrJoin(EventLines.Of(treeEvent), times);
+        this.tree.Written += written => log.TellCounted(TreeLines.Of(written.Kind), written.Times.ForTheLog());
         this.focus = new FocusTrail(this.tree);
-        this.navigator = new Navigator(this.tree, log.Lines);
+        this.navigator = new Navigator(this.tree, log);
         this.context = new ScreenContext(this.tree, this.navigator, this.focus, log);
         this.ImportSteps = new ImportSteps(this.context, time, this.DrawAgain);
         this.ExportSteps = new ExportSteps(this.context);
-        log.CountRowsWith(this.ShownRows);
     }
 
     public event Action? ChangedByItself;
@@ -73,7 +71,7 @@ public sealed class OutlineScreen : IDragTarget
 
     public NodeKey? TabStop => this.KeyboardNode ?? (this.tree.Tree.ChildrenOf(this.Root) is [var first, ..] ? NodeKey.Of(first) : null);
 
-    internal ActionLog Log { get; }
+    internal FeatureLog Log { get; }
 
     internal ImportSteps ImportSteps { get; }
 
@@ -83,63 +81,64 @@ public sealed class OutlineScreen : IDragTarget
 
     private ScreenState state => this.context.State;
 
-    public void Tap(NodeKey node) => this.Act(() => this.state.Edits(node) ? this.state : this.state.End(this.context).Tap(node.ToItem(), this.context));
+    public void Tap(NodeKey node) => this.Act(ItemLines.Tap, () => this.state.Edits(node) ? this.state : this.state.End(this.context).Tap(node.ToItem(), this.context));
 
-    public void Open() => this.Act(() => this.state.Open(this.context));
+    public void Open() => this.Act(ItemLines.Edit, () => this.state.Open(this.context));
 
-    public void PressEnter() => this.Act(() => this.state.PressEnter());
+    public void PressEnter() => this.Act(ItemLines.PressEnter, () => this.state.PressEnter());
 
     public void ReleaseEnter() => this.context.Enter(this.state.ReleaseEnter(this.context));
 
-    public void SelectBelow() => this.Act(() => this.Selecting(this.navigator.Below(this.state.Selected, this.Root)));
+    public void SelectBelow() => this.Act(OutlineLines.SelectBelow, () => this.Selecting(this.navigator.Below(this.state.Selected, this.Root)));
 
-    public void SelectAbove() => this.Act(() => this.Selecting(this.navigator.Above(this.state.Selected, this.Root)));
+    public void SelectAbove() => this.Act(OutlineLines.SelectAbove, () => this.Selecting(this.navigator.Above(this.state.Selected, this.Root)));
 
-    public void SelectFirst() => this.Act(() => this.Selecting(this.navigator.First(this.Root)));
+    public void SelectFirst() => this.Act(OutlineLines.SelectFirst, () => this.Selecting(this.navigator.First(this.Root)));
 
-    public void SelectLast() => this.Act(() => this.Selecting(this.navigator.Last(this.Root)));
+    public void SelectLast() => this.Act(OutlineLines.SelectLast, () => this.Selecting(this.navigator.Last(this.Root)));
 
-    public void CollapseOrSelectParent() => this.Act(() => this.state.Selected is { } item ? this.Selecting(this.navigator.CollapseOrParentOf(item)) : this.state);
+    public void CollapseOrSelectParent() => this.Act(OutlineLines.CollapseOrSelectParent, () => this.state.Selected is { } item ? this.Selecting(this.navigator.CollapseOrParentOf(item)) : this.state);
 
-    public void ExpandOrSelectFirstChild() => this.Act(() => this.state.Selected is { } item ? this.Selecting(this.navigator.ExpandOrFirstChildOf(item)) : this.state);
+    public void ExpandOrSelectFirstChild() => this.Act(OutlineLines.ExpandOrSelectFirstChild, () => this.state.Selected is { } item ? this.Selecting(this.navigator.ExpandOrFirstChildOf(item)) : this.state);
 
     public void Toggle(NodeKey node)
     {
         var item = this.state.ItemOf(node);
-        this.Act(() => this.state.End(this.context).Toggle(item, this.context));
+        this.Act(ItemLines.Toggle, () => this.state.End(this.context).Toggle(item, this.context));
     }
 
-    public void OpenMore() => this.Act(() => this.state.End(this.context).OpenMore());
+    public void OpenMore() => this.Act(MenuLines.OpenMore, () => this.state.End(this.context).OpenMore());
 
-    public void CloseMore() => this.Act(() => this.state.CloseMore());
+    public void CloseMore() => this.Act(MenuLines.CloseMore, () => this.state.CloseMore());
 
-    public void HighlightNextEntry() => this.Act(() => this.state.HighlightNextEntry());
+    public void HighlightNextEntry() => this.Act(MenuLines.HighlightNext, () => this.state.HighlightNextEntry());
 
-    public void HighlightPreviousEntry() => this.Act(() => this.state.HighlightPreviousEntry());
+    public void HighlightPreviousEntry() => this.Act(MenuLines.HighlightPrevious, () => this.state.HighlightPreviousEntry());
 
-    public void Choose(MoreEntry entry) => this.Act(() => this.state.End(this.context).Choose(entry, this.context));
+    public void Choose(MoreEntry entry) => this.Act(OutlineLines.Of(entry), () => this.state.End(this.context).Choose(entry, this.context));
 
-    public void AddHere() => this.Act(() => this.state.End(this.context).AddHere(this.context));
+    public void AddHere() => this.Act(ItemLines.AddHere, () => this.state.End(this.context).AddHere(this.context));
 
-    public void OpenItemMenu() => this.Act(() => this.state.End(this.context).OpenItemMenu(this.context));
+    public void OpenItemMenu() => this.Act(MenuLines.OpenItemMenu, () => this.state.End(this.context).OpenItemMenu(this.context));
 
-    public void CloseItemMenu() => this.Act(() => this.state.CloseItemMenu());
+    public void CloseItemMenu() => this.Act(MenuLines.CloseItemMenu, () => this.state.CloseItemMenu());
 
-    public void OpenExport() => this.Act(() => this.state.End(this.context).OpenExport(this.context));
+    public void OpenExport() => this.Act(ExportLines.Open, () => this.state.End(this.context).OpenExport(this.context));
 
-    public void Show(ExportSheet sheet) => this.Act(() => this.state.Show(sheet));
+    public void CloseSheet() => this.Act(OutlineLines.CloseSheet, () => this.state.CloseSheet(this.context));
 
-    public void Show(ImportSheet sheet) => this.Act(() => this.state.Show(sheet));
-
-    public void Show(AppLogSheet sheet) => this.ActQuietly(() => this.state.Show(sheet));
-
-    public void CloseSheet()
+    public async Task FocusSelectedAsync(Func<Task<ScrollOffset>> readOutlineScroll)
     {
-        this.Log.Did();
-        this.context.CloseSheet();
+        this.Log.Did(FocusLines.Open);
+        var outlineScroll = await readOutlineScroll();
+        this.ActQuietly(() => this.state.End(this.context).Focus(outlineScroll, this.context));
     }
 
-    public void FocusSelected(ScrollOffset outlineScroll) => this.ActQuietly(() => this.state.End(this.context).Focus(outlineScroll, this.context));
+    public Task GoBackAsync(Func<Task> goBackInTheBrowser)
+    {
+        this.Log.Did(FocusLines.GoBack);
+        return goBackInTheBrowser();
+    }
 
     public void Arrive(NodeKey? page, HistoryEntry entry)
     {
@@ -157,7 +156,7 @@ public sealed class OutlineScreen : IDragTarget
 
         if ((this.state.ShownEntry, this.focus.Current?.Item) != before)
         {
-            this.Log.Did();
+            this.Log.Did(OutlineLines.Arrive);
         }
     }
 
@@ -167,7 +166,7 @@ public sealed class OutlineScreen : IDragTarget
     {
         if (this.focus.Current is not null)
         {
-            this.Log.Did();
+            this.Log.Did(FocusLines.Write);
             this.context.Enter(this.state.StartWriting(field, this.context));
         }
     }
@@ -185,47 +184,43 @@ public sealed class OutlineScreen : IDragTarget
         return entry;
     }
 
-    public void CancelTitle() => this.Act(() => this.state.CancelTitle(this.context));
+    public void CancelTitle() => this.Act(FocusLines.CancelTitle, () => this.state.CancelTitle(this.context));
 
-    public void PasteIntoNote() => this.Act(() => this.state.PasteIntoNote());
+    public void PasteIntoNote() => this.Act(FocusLines.PasteIntoNote, () => this.state.PasteIntoNote());
 
     public void WriteNote(NoteText draft) => this.ActQuietly(() => this.state.WriteNote(draft, this.context));
 
-    public void TurnHeadingsIntoItems() => this.Act(() => this.state.TurnHeadingsIntoItems(this.context));
+    public void TurnHeadingsIntoItems() => this.Act(FocusLines.TurnHeadingsIntoItems, () => this.state.TurnHeadingsIntoItems(this.context));
 
-    public void KeepAsOneNote() => this.Act(() => this.state.KeepAsOneNote(this.context));
+    public void KeepAsOneNote() => this.Act(FocusLines.KeepAsOneNote, () => this.state.KeepAsOneNote(this.context));
 
     public void Type(TitleText draft) => this.ActQuietly(() => this.state.Type(draft, this.context));
 
     public void Backspace() => this.ActQuietly(() => this.state.Backspace(this.context));
 
-    public void Done() => this.Act(() => this.state.Done(this.context));
+    public void Done() => this.Act(ItemLines.Finish, () => this.state.Done(this.context));
 
     public void LeavePage() => this.ActQuietly(() => this.state.LeavePage(this.context));
 
     public void ReturnToPage(KeyboardReturn keyboard) => this.ActQuietly(() => this.state.ReturnToPage(keyboard, this.context));
 
-    public void StartCapture()
-    {
-        this.Log.Did();
-        this.OpenCapture();
-    }
+    public void StartCapture() => this.Act(CaptureLines.Open, this.WithTheCaptureSheet);
 
-    public void CloseCapture() => this.Act(() => this.state.CloseCapture(this.context));
+    public void CloseCapture() => this.Act(CaptureLines.Close, () => this.state.CloseCapture(this.context));
 
-    public void Enter() => this.Act(() => this.state.Enter(this.context));
+    public void Enter() => this.Act(ItemLines.Confirm, () => this.state.Enter(this.context));
 
-    public void TabFromTitleField() => this.Act(() => this.state.TabFromTitleField());
+    public void TabFromTitleField() => this.Act(ItemLines.Tab, () => this.state.TabFromTitleField());
 
-    public void ShiftTabFromTitleField() => this.Act(() => this.state.ShiftTabFromTitleField());
+    public void ShiftTabFromTitleField() => this.Act(ItemLines.ShiftTab, () => this.state.ShiftTabFromTitleField());
 
     public void Leave(NodeKey node) => this.context.Enter(this.state.Leave(node, this.context));
 
-    public void Cancel() => this.Act(() => this.state.Cancel(this.context));
+    public void Cancel() => this.Act(ItemLines.Cancel, () => this.state.Cancel(this.context));
 
     public LiftOutcome Lift(NodeKey row)
     {
-        this.Act(() => this.state.Lift(this.state.ItemOf(row), this.context));
+        this.Act(ItemLines.Lift, () => this.state.Lift(this.state.ItemOf(row), this.context));
         return this.Mode switch
         {
             ScreenMode.Dragging => LiftOutcome.Lifted,
@@ -237,19 +232,19 @@ public sealed class OutlineScreen : IDragTarget
 
     public void Rest(NodeKey row) => this.ActQuietly(() => this.state.Rest(this.state.ItemOf(row), this.context));
 
-    public void Drop() => this.Act(() => this.state.Drop(this.context));
+    public void Drop() => this.Act(ItemLines.Drop, () => this.state.Drop(this.context));
 
-    public void Indent() => this.Act(() => this.state.Indent(this.context));
+    public void Indent() => this.Act(ItemLines.Indent, () => this.state.Indent(this.context));
 
-    public void Outdent() => this.Act(() => this.state.Outdent(this.context));
+    public void Outdent() => this.Act(ItemLines.Outdent, () => this.state.Outdent(this.context));
 
-    public void MoveUp() => this.Act(() => this.state.MoveUp(this.context));
+    public void MoveUp() => this.Act(ItemLines.MoveUp, () => this.state.MoveUp(this.context));
 
-    public void MoveDown() => this.Act(() => this.state.MoveDown(this.context));
+    public void MoveDown() => this.Act(ItemLines.MoveDown, () => this.state.MoveDown(this.context));
 
     public void CancelImport()
     {
-        this.Log.Did();
+        this.Log.Did(ImportLines.Cancel);
         this.context.CancelImport();
     }
 
@@ -259,18 +254,17 @@ public sealed class OutlineScreen : IDragTarget
         this.context.Show(new LogCopiedMessage());
     }
 
-    internal void TellThatTheLogWasSwitchedOff(LogKeeping keeping)
+    internal void Show(ExportSheet sheet) => this.ActQuietly(() => this.state.Show(sheet));
+
+    internal void Show(AppLogSheet sheet)
     {
-        if (this.AppLogSheet is { } open)
-        {
-            this.Show(open with { Keeping = keeping });
-            this.DrawAgain();
-        }
+        this.ActQuietly(() => this.state.Show(sheet));
+        this.DrawAgain();
     }
 
     internal TreeShape Shape() => TreeShape.Of(this.tree.Tree);
 
-    private ItemCount ShownRows() => this.focus.Current is null ? this.shownOutline.Rows : this.shownBranch.Rows;
+    internal ItemCount ShownRows() => this.focus.Current is null ? this.shownOutline.Rows : this.shownBranch.Rows;
 
     private void DrawAgain() => this.ChangedByItself?.Invoke();
 
@@ -285,7 +279,7 @@ public sealed class OutlineScreen : IDragTarget
                 this.context.CloseSheet();
                 break;
             case SheetArrival.OpenSheet:
-                this.OpenCapture();
+                this.ActQuietly(this.WithTheCaptureSheet);
                 break;
             case SheetArrival.Stay:
                 break;
@@ -318,17 +312,11 @@ public sealed class OutlineScreen : IDragTarget
         this.context.Enter(ended.BackOnPage(left.Item, this.focus.Current is null ? left.ReturnScroll : null));
     }
 
-    private void OpenCapture()
-    {
-        if (this.tree.Tree.Inbox is { } inbox)
-        {
-            this.ActQuietly(() => this.state.StartCapture(inbox, this.context));
-        }
-    }
+    private ScreenState WithTheCaptureSheet() => this.tree.Tree.Inbox is { } inbox ? this.state.StartCapture(inbox, this.context) : this.state;
 
-    private void Act(Func<ScreenState> command, [CallerMemberName] string name = "")
+    private void Act(LogLine action, Func<ScreenState> command)
     {
-        this.Log.Did(name);
+        this.Log.Did(action);
         this.ActQuietly(command);
     }
 

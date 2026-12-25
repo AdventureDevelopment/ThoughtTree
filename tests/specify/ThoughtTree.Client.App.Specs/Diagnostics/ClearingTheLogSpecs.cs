@@ -24,8 +24,8 @@ public sealed class ClearingTheLogSpecs
             {
                 device.AppLogSheet!.Answer.ShouldBe(SheetAnswer.Cleared);
                 device.ShownLog.Split('\n').Length.ShouldBe(6);
-                device.LoggedNames[^1].ShouldBe("log.cleared");
-                device.StoredLog.ShouldNotContain("item.created");
+                device.LoggedNames[^1].ShouldBe("app.log.clear");
+                device.StoredLog.ShouldNotContain("app.item.create");
             });
     }
 
@@ -58,7 +58,7 @@ public sealed class ClearingTheLogSpecs
             .x(async () => device = (await Device.InAPreviewAsync()).OpenAppLog().ClearTheLog());
 
         "When the browser refuses the clipboard"
-            .x(() => device.LetTheBrowserRefuseTheCopy());
+            .x(async () => await device.LetTheBrowserRefuseTheCopyAsync());
 
         "Then the sheet speaks of the copy only"
             .x(() => device.AppLogSheet!.Answer.ShouldBe(SheetAnswer.CopyRefused));
@@ -80,6 +80,6 @@ public sealed class ClearingTheLogSpecs
             .x(() => one.ClearTheLog());
 
         "Then nothing of the second is kept any more"
-            .x(() => other.StoredLog.ShouldNotContain("item.created"));
+            .x(() => other.StoredLog.ShouldNotContain("app.item.create"));
     }
 }

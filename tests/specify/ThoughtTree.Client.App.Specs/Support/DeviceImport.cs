@@ -56,9 +56,9 @@ public sealed partial class Device
 
     public Task ReadAgainAsync(TextEncoding encoding) => this.NewImport().ReadAgainAsync(encoding);
 
-    public Device ChooseHeadings(HeadingChoice choice) => this.Do(() => this.screen.Show(this.OpenImportSheet.Choose(choice)));
+    public Device ChooseHeadings(HeadingChoice choice) => this.Do(() => this.NewImport().Choose(choice));
 
-    public Device UnfoldEncodings() => this.Do(() => this.screen.Show(this.OpenImportSheet.UnfoldEncodings()));
+    public Device UnfoldEncodings() => this.Do(this.NewImport().ShowEncodings);
 
     public Device CancelImport() => this.Do(this.screen.CancelImport);
 

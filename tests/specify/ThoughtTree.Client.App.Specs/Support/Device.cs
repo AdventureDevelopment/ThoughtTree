@@ -16,6 +16,7 @@ public sealed partial class Device
     private readonly SpecClock clock = new();
     private readonly FakeNoteEditor editor;
     private readonly NoteFormatting formatting;
+    private readonly PageKeyboard keyboard;
 
     public Device()
         : this(IndentedTree.Parse(""))
@@ -33,13 +34,16 @@ public sealed partial class Device
         this.page = page;
         this.logStore = logStore;
         this.log = new AppLog(this.clock, new CountingIds(), logStore, build);
-        var actions = new ActionLog(this.log, this.page);
+        var pictures = new PictureLog(this.log, this.page);
+        var actions = new ActionLog(this.log, pictures);
+        var features = new FeatureLog(this.log, actions, pictures);
         this.reports = new PageLog(this.log, actions, this.clock);
-        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle), actions);
-        this.controls = new AppLogControls(this.log, this.reports, this.page, build, this.screen);
+        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle), features);
+        this.controls = new AppLogControls(this.log, actions, pictures, this.reports, this.page, build, new LogOnScreen(this.screen));
         this.editor = new FakeNoteEditor(this.screen);
-        this.formatting = new NoteFormatting(this.editor, actions);
+        this.formatting = new NoteFormatting(this.editor, features);
         this.editor.ReportTo(this.formatting);
+        this.keyboard = new PageKeyboard(features);
     }
 
     public string Outline => OutlineText.Of(Lines(this.screen.Nodes.Where(node => node.Title != InboxTitle).ToList(), 0));

@@ -24,11 +24,12 @@ public readonly record struct LogWord
 
     public static LogWord Of(string fixedWord) => IsOneWord(fixedWord) ? new(InSmallLetters(fixedWord)) : Unknown;
 
+    public static LogWord OfCase<TCase>(TCase named)
+        where TCase : struct, Enum => Of(named.ToString());
+
     public static LogWord Exactly(string fixedWord) => IsOneWord(fixedWord) ? new(fixedWord) : Unknown;
 
     public static LogWord OfType(Type type) => Exactly(type.Name);
-
-    public LogWord Under(LogWord group) => new($"{group.Text}.{this.Text}");
 
     public override string ToString() => this.Text;
 

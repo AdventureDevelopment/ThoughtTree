@@ -18,11 +18,7 @@ public sealed partial class AppLogSheetView
 
     [Parameter]
     [EditorRequired]
-    public EventCallback OnCopy { get; set; }
-
-    [Parameter]
-    [EditorRequired]
-    public EventCallback<CopyOutcome> OnCopied { get; set; }
+    public EventCallback<Func<Task<CopyOutcome>>> OnCopy { get; set; }
 
     [Parameter]
     [EditorRequired]
@@ -62,9 +58,5 @@ public sealed partial class AppLogSheetView
         }
     }
 
-    private async Task CopyAsync()
-    {
-        await this.OnCopy.InvokeAsync();
-        await this.OnCopied.InvokeAsync(await this.Clipboard.CopyTextOfAsync(this.text));
-    }
+    private Task CopyAsync() => this.OnCopy.InvokeAsync(() => this.Clipboard.CopyTextOfAsync(this.text));
 }

@@ -9,11 +9,8 @@ namespace ThoughtTree.Client.SpecHost;
 public sealed class SpecRun
 {
     private readonly IServiceProvider services;
+    private readonly Dictionary<Type, object> parts = [];
     private LoadedState state;
-    private OutlineScreen? screen;
-    private AppLog? log;
-    private ActionLog? actions;
-    private PageLog? reports;
 
     public SpecRun(IServiceProvider services)
     {
@@ -31,13 +28,19 @@ public sealed class SpecRun
 
     public AppBuild Build => this.state.Build;
 
-    public AppLog Log => this.log ??= new AppLog(this.Clock, this.Ids, this.services.GetRequiredService<ILogStore>(), this.Build);
+    public TreeStart Start => this.state.StartIn(this.services);
 
-    public ActionLog Actions => this.actions ??= new ActionLog(this.Log, this.services.GetRequiredService<IPageReports>());
+    public TPart Part<TPart>()
+        where TPart : class
+    {
+        if (!this.parts.TryGetValue(typeof(TPart), out var part))
+        {
+            part = ActivatorUtilities.CreateInstance<TPart>(this.services);
+            this.parts.Add(typeof(TPart), part);
+        }
 
-    public PageLog Reports => this.reports ??= new PageLog(this.Log, this.Actions, this.Clock);
-
-    public OutlineScreen Screen => this.screen ??= new OutlineScreen(this.Clock, this.Ids, this.state.StartIn(this.services), this.Actions);
+        return (TPart)part;
+    }
 
     public void StartAgainWith(LoadedState loaded)
     {
@@ -45,10 +48,7 @@ public sealed class SpecRun
         this.state = loaded;
         this.Clock = new SpecClock();
         this.Ids = new CountingIds();
-        this.screen = null;
-        this.log = null;
-        this.actions = null;
-        this.reports = null;
+        this.parts.Clear();
         this.Started?.Invoke();
     }
 }

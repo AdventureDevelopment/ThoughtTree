@@ -20,7 +20,7 @@ public sealed class LoggingActionsSpecs
             .x(() => device.TapOn("mark-arrow", phone => phone.TapArrowOf("Ideas"), row: 2));
 
         "Then the log says so, that one item was collapsed, and how many rows are shown"
-            .x(() => device.LoggedNames.TakeLast(3).ShouldBe(["user.toggle by=tap on=mark-arrow row=2", "app.collapsed items=1", "app.drawn rows=2"], ignoreOrder: true));
+            .x(() => device.LoggedNames.TakeLast(3).ShouldBe(["user.item.toggle by=tap on=mark-arrow row=2", "app.item.collapse items=1", "app.page.draw rows=2"], ignoreOrder: true));
     }
 
     [Scenario]
@@ -35,7 +35,7 @@ public sealed class LoggingActionsSpecs
             .x(() => device.TapArrowOf("Ideas").DrawAfter(TimeSpan.FromSeconds(0.4)));
 
         "Then the log has both moments"
-            .x(() => device.LogLines.TakeLast(2).ShouldBe(["5.000 app.finished", "5.400 app.drawn rows=2"]));
+            .x(() => device.LogLines.TakeLast(2).ShouldBe(["5.000 app.page.finish", "5.400 app.page.draw rows=2"]));
     }
 
     [Scenario]
@@ -50,7 +50,7 @@ public sealed class LoggingActionsSpecs
             .x(() => device.TapOn("bottom-bar", _ => { }));
 
         "Then the log says that the tap had no effect"
-            .x(() => device.LoggedNames[^1].ShouldBe("user.tap-without-effect by=tap on=bottom-bar"));
+            .x(() => device.LoggedNames[^1].ShouldBe("user.page.tap-without-effect by=tap on=bottom-bar"));
     }
 
     [Scenario]
@@ -84,7 +84,7 @@ public sealed class LoggingActionsSpecs
             .x(() => Enumerable.Range(0, 3).ToList().ForEach(_ => device.TapOn("mark-arrow", phone => phone.TapArrowOf("Ideas"), row: 2)));
 
         "Then the log has three lines for it"
-            .x(() => device.LoggedNames.Count(line => line == "user.toggle by=tap on=mark-arrow row=2").ShouldBe(3));
+            .x(() => device.LoggedNames.Count(line => line == "user.item.toggle by=tap on=mark-arrow row=2").ShouldBe(3));
     }
 
     [Scenario]
@@ -99,7 +99,7 @@ public sealed class LoggingActionsSpecs
             .x(() => device.HoldKeyOn("node", repeats: 3, phone => phone.Up()));
 
         "Then the log has one line that counts four and says until when"
-            .x(() => device.LoggedNames.Where(line => line.StartsWith("user.select-above", StringComparison.Ordinal)).ShouldBe(["user.select-above by=key on=node count=4 until=0.150"]));
+            .x(() => device.LoggedNames.Where(line => line.StartsWith("user.outline.select-above", StringComparison.Ordinal)).ShouldBe(["user.outline.select-above by=key on=node count=4 until=0.150"]));
     }
 
     [Scenario]
@@ -114,7 +114,7 @@ public sealed class LoggingActionsSpecs
             .x(() => device.TapLateOn("more", TimeSpan.FromSeconds(1.9), phone => phone.OpenMore()));
 
         "Then the line says so"
-            .x(() => device.LoggedNames.ShouldContain("user.open-more by=tap on=more waited=1.9s"));
+            .x(() => device.LoggedNames.ShouldContain("user.menu.open-more by=tap on=more waited=1.9s"));
     }
 
     [Scenario]
@@ -131,7 +131,7 @@ public sealed class LoggingActionsSpecs
         "Then the log has one line for it and nothing of the text"
             .x(() =>
             {
-                device.LoggedNames[^1].ShouldBe("user.edit by=touch on=item-title lasted=6.4s slowest=0.12s");
+                device.LoggedNames[^1].ShouldBe("user.page.write by=touch on=item-title lasted=6.4s slowest=0.12s");
                 device.Log.ShouldNotContain("type");
                 device.Log.ShouldNotContain("Secret");
             });
@@ -149,6 +149,6 @@ public sealed class LoggingActionsSpecs
             .x(() => device.GoBackFromTheSheet());
 
         "Then the log has one line after the opening, besides what is on screen"
-            .x(() => device.LoggedNames.Reverse().TakeWhile(line => !line.StartsWith("app.open-export", StringComparison.Ordinal)).Where(line => !line.StartsWith("app.drawn", StringComparison.Ordinal)).ShouldBe(["app.arrive"]));
+            .x(() => device.LoggedNames.Reverse().TakeWhile(line => !line.StartsWith("app.export.open", StringComparison.Ordinal)).Where(line => !line.StartsWith("app.page.draw", StringComparison.Ordinal)).ShouldBe(["app.page.arrive"]));
     }
 }

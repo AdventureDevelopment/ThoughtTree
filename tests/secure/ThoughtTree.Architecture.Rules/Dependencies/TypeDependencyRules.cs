@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using ThoughtTree.Architecture.Rules.Support;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 using static ThoughtTree.Architecture.Rules.Support.DependencyConditions;
@@ -13,6 +14,11 @@ public sealed class TypeDependencyRules
     private const string AspNetCore = @"^Microsoft\.AspNetCore\.";
     private const string RootNamespace = "ThoughtTree.";
     private const string DomainTypes = @"^ThoughtTree\.Domain\.";
+    private const string LogFolder = "Diagnostics";
+    private const string LayoutFolder = "Layout";
+
+    private const string AnythingTheLogMayNotUse =
+        $@"^ThoughtTree\.(?!Client\.(App\.)?({LogFolder}\b|[A-Za-z0-9`+]+$)|Client\.{LayoutFolder}\.)";
 
     [Fact]
     [Trait("ADR", "ADR-054")]
@@ -178,7 +184,37 @@ public sealed class TypeDependencyRules
             .ShouldHold();
     }
 
+    [Theory]
+    [Trait("ADR", "ADR-054")]
+    [InlineData(ClientAppProject)]
+    [InlineData(ClientProject)]
+    public void The_log_knows_no_feature(string project)
+    {
+        Types().That().ResideInNamespaceOrBelow($"{project}.{LogFolder}")
+            .Should().FollowCustomCondition(UsesNoTypeMatching(AnythingTheLogMayNotUse), "use only their own folder, the project roots and the layout")
+            .Because("ADR-054: the log is infrastructure; each feature owns what it logs")
+            .ShouldHold();
+    }
+
+    [Fact]
+    [Trait("ADR", "ADR-054")]
+    public void The_log_s_source_files_name_no_feature_even_where_only_a_constant_is_used()
+    {
+        var forbidden = new Regex($@"{AnythingTheLogMayNotUse.Replace("^", @"\b", StringComparison.Ordinal).Replace("$", @"\b(?!\.)", StringComparison.Ordinal)}|(?<![\w.])({string.Join('|', FeatureFolders())})\.[A-Z]");
+        var offenders = LogFolders().SelectMany(folder => Repository.Files(folder, "*.cs").Concat(Repository.Files(folder, "*.razor")))
+            .Select(file => $"{Repository.Relative(file)}: {forbidden.Match(File.ReadAllText(file)).Value}")
+            .Where(found => !found.EndsWith(": ", StringComparison.Ordinal));
+
+        offenders.ShouldBeEmpty("ADR-054: the log is infrastructure; the compiler copies a constant, so the assembly does not show it");
+    }
+
     public static TheoryData<string> SourceNames() => [.. All];
+
+    private static string[] LogFolders() => [$"src/{ClientAppProject}/{LogFolder}", $"src/{ClientProject}/{LogFolder}"];
+
+    private static IEnumerable<string> FeatureFolders() =>
+        new[] { ClientAppProject, ClientProject }.SelectMany(project => Directory.EnumerateDirectories(Repository.PathOf("src", project)))
+            .Select(folder => Path.GetFileName(folder)).Where(folder => char.IsAsciiLetterUpper(folder[0]) && folder is not (LogFolder or LayoutFolder)).Distinct();
 
     private static string Escape(string name) => name.Replace(".", @"\.", StringComparison.Ordinal);
 }

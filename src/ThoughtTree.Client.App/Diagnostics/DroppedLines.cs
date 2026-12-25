@@ -1,5 +1,4 @@
 using System.Globalization;
-using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Diagnostics;
 
@@ -7,9 +6,7 @@ internal sealed class DroppedLines
 {
     private const char BeforeTheNumber = '=';
 
-    private static readonly LogLine Line = LogLine.Named(LogWord.Of("log.dropped"));
-
-    private int count;
+    private LogCount count;
 
     public static LoadingKey Key { get; } = new(0, "dropped");
 
@@ -18,14 +15,14 @@ internal sealed class DroppedLines
     public static DroppedLines From(LogLoading stored)
     {
         var number = stored.Lines.LastOrDefault()?.Split(BeforeTheNumber)[^1];
-        return new DroppedLines { count = int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var lines) ? lines : 0, Shown = stored };
+        return new DroppedLines { count = int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var lines) ? new LogCount(lines) : LogCount.None, Shown = stored };
     }
 
-    public StoredPage Add(int lines, TimeSpan at)
+    public StoredPage Add(LogCount lines, TimeSpan at)
     {
-        this.count += lines;
+        this.count = this.count.And(lines);
         this.Shown = new LogLoading(Key);
-        this.Shown.Head.Add(new LogEntry(at, Line.With(LogKeys.Lines, new ItemCount(this.count))));
+        this.Shown.Head.Add(new LogEntry(at, LogActor.App, AppLogLines.Dropped(this.count), LogCount.One));
         return this.Shown.Stored(this.Shown.Head);
     }
 }

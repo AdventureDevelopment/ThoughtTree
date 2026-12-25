@@ -1,6 +1,4 @@
-using ThoughtTree.Client.App.Outline;
-
-namespace ThoughtTree.Client.App.Diagnostics;
+namespace ThoughtTree.Client.App.Outline;
 
 public sealed record LogCopiedMessage : ScreenMessage
 {

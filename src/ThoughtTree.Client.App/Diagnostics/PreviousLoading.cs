@@ -10,11 +10,21 @@ internal static class PreviousLoading
 
     private static readonly LogWord SwitchedOff = LogWord.Of(nameof(SwitchedOff));
 
-    public static LogWord EndOf(string? lastLine) => lastLine?.Split(' ')[1] switch
+    public static LogWord EndOf(string? lastLine)
     {
-        null => None,
-        PageLog.ClosedName => Closed,
-        AppLog.SwitchedOffName => SwitchedOff,
-        _ => NotClosed,
-    };
+        if (lastLine is null)
+        {
+            return None;
+        }
+
+        if (Names(lastLine, PageLines.Close))
+        {
+            return Closed;
+        }
+
+        return Names(lastLine, AppLogLines.SwitchOff) ? SwitchedOff : NotClosed;
+    }
+
+    private static bool Names(string stored, LogLine line) =>
+        stored.Split(' ') is [_, var name, ..] && name.EndsWith($".{line}", StringComparison.Ordinal);
 }

@@ -34,7 +34,7 @@ internal sealed class LogPages
             this.earlier.RemoveAt(0);
         }
 
-        note = this.dropped.Add(page.Count, at);
+        note = this.dropped.Add(new LogCount(page.Count), at);
         return loading.KeyOf(page);
     }
 

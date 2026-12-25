@@ -6,8 +6,6 @@ internal sealed class StandstillWatch
 
     private static readonly TimeSpan LateEnoughToTell = TimeSpan.FromMilliseconds(500);
 
-    private static readonly LogLine StoodStill = LogLine.Named(LogWord.Of("app.stood-still"));
-
     private readonly AppLog log;
     private readonly TimeProvider time;
     private readonly ITimer timer;
@@ -33,7 +31,7 @@ internal sealed class StandstillWatch
         var late = this.time.GetElapsedTime(this.lastBeat) - Beat;
         if (late >= LateEnoughToTell)
         {
-            this.log.Add(StoodStill.With(LogKeys.Lasted, late));
+            this.log.Tell(PageLines.StoodStill(late));
         }
 
         this.Start();

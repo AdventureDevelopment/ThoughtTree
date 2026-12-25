@@ -1,9 +1,8 @@
 using ThoughtTree.Client.App.Diagnostics;
-using ThoughtTree.Client.App.Import;
 
 namespace ThoughtTree.Testing.Diagnostics;
 
-public sealed class FakePageReports : IPageReports
+public sealed class FakePageReports : IPageReports, IPagePictures
 {
     private static readonly PageFacts Phone = new(LogWord.Of("android"), LogWord.Of("phone"), LogWord.Of("chrome"));
 
@@ -51,5 +50,5 @@ public sealed class FakePageReports : IPageReports
         drawn.SetResult(this.Painting);
     }
 
-    public ByteCount? Memory() => new ByteCount(80 * 1024 * 1024);
+    public LogSize? Memory() => new LogSize(80 * 1024 * 1024);
 }

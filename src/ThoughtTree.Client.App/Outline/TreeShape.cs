@@ -1,9 +1,9 @@
-using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Domain.Outline;
 
-namespace ThoughtTree.Client.App.Diagnostics;
+namespace ThoughtTree.Client.App.Outline;
 
-internal sealed record TreeShape(ItemCount Items, ItemCount Levels, ItemCount Widest)
+internal sealed record TreeShape(ItemCount Items, LogCount Levels, ItemCount Widest)
 {
     public static TreeShape Of(Tree tree)
     {
