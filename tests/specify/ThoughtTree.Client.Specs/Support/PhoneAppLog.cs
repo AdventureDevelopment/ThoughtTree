@@ -8,6 +8,12 @@ public sealed class PhoneAppLog
 {
     private static readonly string[] ClipboardPermissions = ["clipboard-read", "clipboard-write"];
 
+    private static readonly Regex Scripts = new(@"/js/[^/]+\.js$");
+
+    private static readonly string[] ScriptsOfTheLog = ["page-reports", "input-cause", "edits-and-scrolls", "page-parts"];
+
+    private static readonly TimeSpan LongerThanTheFirstTapTakes = TimeSpan.FromSeconds(2);
+
     private readonly PageCore core;
     private readonly PhoneSheet sheet;
 
@@ -45,6 +51,19 @@ public sealed class PhoneAppLog
         await this.SwitchAsync();
         await Assertions.Expect(this.Switch).ToBeCheckedAsync();
         await this.CloseAsync();
+    }
+
+    public async Task ReloadWhereALateScriptIsSlowAsync()
+    {
+        await this.core.Page.RouteAsync(Scripts, this.SlowDownOnceTheTreeShowsAsync);
+        await this.Phone.ReloadAsync();
+        await this.Phone.Drag.OutlineShouldBeAbleToKeepTheFingerAsync();
+    }
+
+    public async Task CloseTheSlowPageAsync()
+    {
+        await this.core.Page.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.Wait });
+        await this.Phone.CloseAsync();
     }
 
     public async Task CloseAsync()
@@ -107,6 +126,16 @@ public sealed class PhoneAppLog
     public async Task ShouldHaveCopiedAsync(string text) => (await this.core.Page.EvaluateAsync<string>(OutlinePageScripts.ReadClipboard)).ShouldBe(text);
 
     public async Task ShouldHaveTheTextSelectedAsync() => (await this.Text.EvaluateAsync<bool>(OutlinePageScripts.IsSelectedWhole)).ShouldBeTrue();
+
+    private async Task SlowDownOnceTheTreeShowsAsync(IRoute script)
+    {
+        if (await this.core.Page.GetByTestId(TestIds.Outline).IsVisibleAsync() && ScriptsOfTheLog.Any(script.Request.Url.Contains))
+        {
+            await Task.Delay(LongerThanTheFirstTapTakes);
+        }
+
+        await script.ContinueAsync();
+    }
 
     private string Words(string textKey) => Texts.OfAppLog(this.core.Language, textKey);
 

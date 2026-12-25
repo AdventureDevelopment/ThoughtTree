@@ -2,7 +2,7 @@ import { endTheEdit, stopWatchingEditsAndScrolls, watchEditsAndScrolls } from '.
 import { currentCause, forgetTheInput, rememberTheInput, tellOfUnaskedTaps } from './input-cause.js';
 
 export { currentCause, forgetTheInput, rememberTheInput };
-export { nextPicture, opening, treeShown } from './opening-and-pictures.js';
+export { nextPicture, opening, treeShown, watchTheFirstPicture } from './opening-and-pictures.js';
 
 const orientation = window.matchMedia('(orientation: landscape)');
 

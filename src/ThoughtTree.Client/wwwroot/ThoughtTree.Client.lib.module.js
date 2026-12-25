@@ -1,4 +1,4 @@
-import { watchTheFirstPicture } from './js/opening-and-pictures.js';
+import { watchTheFirstPicture } from './js/page-reports.js';
 import { reportTitleCommands } from './js/title-field.js';
 
 export function beforeStart() {

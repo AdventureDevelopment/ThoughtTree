@@ -330,4 +330,25 @@ public sealed class LoggingInputScreenSpecs(BrowserFixture browser)
         "Then the log has the scroll with how long it lasted"
             .x(async () => await log.ShouldHoldLinesLikeAsync(@"user\.page\.scroll by=touch on=\S+ lasted=\S+s stutter=\S+s"));
     }
+
+    [Scenario]
+    public void D_205_The_first_tap_after_the_start_has_its_cause()
+    {
+        PhoneAppLog log = default!;
+
+        "Given a preview, loaded where scripts asked for late come slowly, in which the user tapped a mark as soon as the outline was ready"
+            .x(async () =>
+            {
+                log = await PhoneAppLog.OpenInAPreviewAsync(browser, "Ideas\n  Draft");
+                await log.ReloadWhereALateScriptIsSlowAsync();
+                await log.Phone.Marks.TapArrowOfAsync("Ideas");
+            })
+            .Teardown(async () => await log.CloseTheSlowPageAsync());
+
+        "When the user opens the log"
+            .x(async () => await log.OpenAsync());
+
+        "Then the tap is the cause of what it did"
+            .x(async () => await log.ShouldHoldAsync("user.item.toggle by=tap on=mark-arrow row=1"));
+    }
 }
