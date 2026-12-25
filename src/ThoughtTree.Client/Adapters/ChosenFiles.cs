@@ -18,9 +18,10 @@ public sealed class ChosenFiles : IChosenFiles
         this.module = new JavaScriptModule(javaScript, ModulePath, log);
     }
 
-    public async Task<ChosenFile> ChooseAsync()
+    public async Task<ChosenFile> ChooseAsync(Action<ByteCount> chosen)
     {
-        var chosen = await this.module.ResultOfAsync(Choose, ChosenFileReport.Closed, DocumentBounds.MostBytes);
-        return chosen.ToFile();
+        using var report = DotNetObjectReference.Create(new FileChoiceReport(chosen));
+        var file = await this.module.ResultOfAsync(Choose, ChosenFileReport.Closed, DocumentBounds.MostBytes, report);
+        return file.ToFile();
     }
 }

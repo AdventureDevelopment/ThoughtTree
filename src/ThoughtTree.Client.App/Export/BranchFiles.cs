@@ -15,6 +15,7 @@ public sealed class BranchFiles
 
     public async Task ExportAsync()
     {
+        this.screen.Log.Did();
         if (this.screen.ExportSteps.Confirm() is { } prepared)
         {
             this.screen.ExportSteps.Finish(prepared, await this.files.SaveAsync(prepared.File));

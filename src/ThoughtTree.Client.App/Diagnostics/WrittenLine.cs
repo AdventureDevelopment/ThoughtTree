@@ -1,0 +1,3 @@
+namespace ThoughtTree.Client.App.Diagnostics;
+
+internal sealed record WrittenLine(LogEntry Entry, LogPage Page);

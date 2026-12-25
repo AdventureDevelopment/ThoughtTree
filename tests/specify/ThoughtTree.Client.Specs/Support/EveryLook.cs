@@ -14,6 +14,9 @@ public sealed class EveryLook
     public static async Task<EveryLook> OpenAsync(BrowserFixture browser, IReadOnlyList<Look> looks) =>
         await OpenEachAsync(looks, look => Phone.OpenAsync(browser, look));
 
+    public static async Task<EveryLook> OpenInAPreviewAsync(BrowserFixture browser) =>
+        await OpenEachAsync(Look.ForPullRequests, look => Phone.OpenInAPreviewAsync(browser, look));
+
     private static async Task<EveryLook> OpenEachAsync(IReadOnlyList<Look> looks, Func<Look, Task<Phone>> open)
     {
         var screens = new List<(Look Look, Phone Phone)>();

@@ -1,0 +1,154 @@
+using LambdaTale;
+using ThoughtTree.Client.App.Diagnostics;
+using ThoughtTree.Client.App.Specs.Support;
+
+namespace ThoughtTree.Client.App.Specs.Diagnostics;
+
+[Trait("Intent", "Specify")]
+[Trait("ADR", "ADR-051")]
+public sealed class LoggingActionsSpecs
+{
+    [Scenario]
+    public void D_205_A_tap_is_logged_with_its_command_its_part_and_its_row_and_then_what_is_on_screen()
+    {
+        Device device = default!;
+
+        "Given a preview with 'Ideas' that has 'Draft' inside"
+            .x(async () => device = (await Device.InAPreviewAsync()).Write("Ideas", "  Draft"));
+
+        "When the user taps the mark of 'Ideas' in the second row"
+            .x(() => device.TapOn("mark-arrow", phone => phone.TapArrowOf("Ideas"), row: 2));
+
+        "Then the log says so, that one item was collapsed, and how many rows are shown"
+            .x(() => device.LoggedNames.TakeLast(3).ShouldBe(["user.toggle by=tap on=mark-arrow row=2", "app.collapsed items=1", "app.drawn rows=2"], ignoreOrder: true));
+    }
+
+    [Scenario]
+    public void D_205_When_the_app_was_finished_stands_before_the_picture()
+    {
+        Device device = default!;
+
+        "Given a preview with 'Ideas' that has 'Draft' inside"
+            .x(async () => device = (await Device.InAPreviewAsync()).Write("Ideas", "  Draft").Wait(TimeSpan.FromSeconds(5)));
+
+        "When the user collapses 'Ideas', and the browser needs 0.4 seconds to show it"
+            .x(() => device.TapArrowOf("Ideas").DrawAfter(TimeSpan.FromSeconds(0.4)));
+
+        "Then the log has both moments"
+            .x(() => device.LogLines.TakeLast(2).ShouldBe(["5.000 app.finished", "5.400 app.drawn rows=2"]));
+    }
+
+    [Scenario]
+    public void D_205_A_tap_that_nothing_took_is_logged_as_without_effect()
+    {
+        Device device = default!;
+
+        "Given a preview"
+            .x(async () => device = await Device.InAPreviewAsync());
+
+        "When the user taps an empty place of the bottom bar"
+            .x(() => device.TapOn("bottom-bar", _ => { }));
+
+        "Then the log says that the tap had no effect"
+            .x(() => device.LoggedNames[^1].ShouldBe("user.tap-without-effect by=tap on=bottom-bar"));
+    }
+
+    [Scenario]
+    public void D_205_A_tap_the_browser_serves_itself_is_not_logged_as_without_effect()
+    {
+        Device device = default!;
+
+        "Given a preview"
+            .x(async () => device = await Device.InAPreviewAsync());
+
+        "When the user taps a link"
+            .x(() => device.Report(page =>
+            {
+                page.Arrived(new UserInput(InputKind.Tap, LogWord.Of("open-link"), null, TimeSpan.Zero, KeyRepeat.First));
+                page.Passed(InputEffect.LeftToTheBrowser);
+            }));
+
+        "Then the log has no line for it"
+            .x(() => device.Log.ShouldNotContain("open-link"));
+    }
+
+    [Scenario]
+    public void D_205_Repeated_taps_stay_one_line_each()
+    {
+        Device device = default!;
+
+        "Given a preview with 'Ideas' that has 'Draft' inside"
+            .x(async () => device = (await Device.InAPreviewAsync()).Write("Ideas", "  Draft"));
+
+        "When the user taps the mark of 'Ideas' three times"
+            .x(() => Enumerable.Range(0, 3).ToList().ForEach(_ => device.TapOn("mark-arrow", phone => phone.TapArrowOf("Ideas"), row: 2)));
+
+        "Then the log has three lines for it"
+            .x(() => device.LoggedNames.Count(line => line == "user.toggle by=tap on=mark-arrow row=2").ShouldBe(3));
+    }
+
+    [Scenario]
+    public void D_205_A_held_key_is_one_line_with_its_number_of_repeats()
+    {
+        Device device = default!;
+
+        "Given a preview with four items"
+            .x(async () => device = (await Device.InAPreviewAsync()).Write("One", "Two", "Three", "Four"));
+
+        "When the user holds the up arrow for three repeats"
+            .x(() => device.HoldKeyOn("node", repeats: 3, phone => phone.Up()));
+
+        "Then the log has one line that counts four and says until when"
+            .x(() => device.LoggedNames.Where(line => line.StartsWith("user.select-above", StringComparison.Ordinal)).ShouldBe(["user.select-above by=key on=node count=4 until=0.150"]));
+    }
+
+    [Scenario]
+    public void D_205_A_tap_the_app_answers_late_says_how_long_it_waited()
+    {
+        Device device = default!;
+
+        "Given a preview"
+            .x(async () => device = await Device.InAPreviewAsync());
+
+        "When the app takes a tap on More 1.9 seconds late"
+            .x(() => device.TapLateOn("more", TimeSpan.FromSeconds(1.9), phone => phone.OpenMore()));
+
+        "Then the line says so"
+            .x(() => device.LoggedNames.ShouldContain("user.open-more by=tap on=more waited=1.9s"));
+    }
+
+    [Scenario]
+    public void D_205_Typing_is_one_line_when_it_ends_without_what_was_typed()
+    {
+        Device device = default!;
+
+        "Given a preview with a new item being typed"
+            .x(async () => device = (await Device.InAPreviewAsync()).AddHere().Type("Sec").Type("Secret"));
+
+        "When the edit ends after 6.4 seconds"
+            .x(() => device.Report(page => page.Edited(InputKind.Touch, LogWord.Of("item-title"), TimeSpan.FromSeconds(6.4), TimeSpan.FromMilliseconds(120))));
+
+        "Then the log has one line for it and nothing of the text"
+            .x(() =>
+            {
+                device.LoggedNames[^1].ShouldBe("user.edit by=touch on=item-title lasted=6.4s slowest=0.12s");
+                device.Log.ShouldNotContain("type");
+                device.Log.ShouldNotContain("Secret");
+            });
+    }
+
+    [Scenario]
+    public void D_205_Arriving_on_a_page_is_one_line_whatever_it_closes()
+    {
+        Device device = default!;
+
+        "Given a preview with the export of 'Ideas' open"
+            .x(async () => device = (await Device.InAPreviewAsync()).Write("Ideas").OpenExport("Ideas"));
+
+        "When the user goes back with the device"
+            .x(() => device.GoBackFromTheSheet());
+
+        "Then the log has one line after the opening, besides what is on screen"
+            .x(() => device.LoggedNames.Reverse().TakeWhile(line => !line.StartsWith("app.open-export", StringComparison.Ordinal)).Where(line => !line.StartsWith("app.drawn", StringComparison.Ordinal)).ShouldBe(["app.arrive"]));
+    }
+}

@@ -1,3 +1,4 @@
+import './js/page-reports.js';
 import { reportTitleCommands } from './js/title-field.js';
 
 export function beforeStart() {

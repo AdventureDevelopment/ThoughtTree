@@ -1,0 +1,39 @@
+<SheetFrame Title="@this.Texts[AppLogTexts.AppLog]" TestId="@TestIds.AppLogSheet" OnClose="this.OnClose">
+    <p class="sheet-notice"><strong>@this.Texts[AppLogTexts.NothingIsSent]</strong> @this.Texts[AppLogTexts.WhatItHolds]</p>
+    @if (this.IsAlwaysOn)
+    {
+        <p class="sheet-line">@this.Texts[AppLogTexts.TestVersion]</p>
+    }
+    else
+    {
+        <label class="sheet-option log-switch" data-testid="@TestIds.SheetOption">
+            <input type="checkbox" checked="@this.IsOn" @onchange="this.OnSwitch" />
+            <span>@this.Texts[AppLogTexts.KeepALog]</span>
+        </label>
+    }
+    @if (this.IsOff)
+    {
+        <p class="sheet-line">@this.Texts[this.OffKey]</p>
+    }
+    @if (this.IsNotKept)
+    {
+        <p class="sheet-notice">@this.Texts[AppLogTexts.NotKept]</p>
+    }
+    @if (this.WasCleared)
+    {
+        <p role="status">
+            @this.Texts[AppLogTexts.Cleared]
+            <button type="button" class="sheet-link" data-testid="@TestIds.SheetLink" @onclick="this.OnUndo">@this.Texts[AppLogTexts.Undo]</button>
+        </p>
+    }
+    @if (this.WasRefused)
+    {
+        <p class="sheet-notice" role="status">@this.Texts[AppLogTexts.CopyRefused]</p>
+    }
+    @if (this.HasText)
+    {
+        <textarea @key="this.Sheet.Text" class="log-text" data-testid="@TestIds.AppLogText" aria-label="@this.Texts[AppLogTexts.AppLog]" spellcheck="false" dir="ltr" @ref="this.text">@this.Sheet.Text.Text</textarea>
+        <button type="button" class="sheet-button default-answer" data-testid="@TestIds.SheetAnswer" @onclick="this.CopyAsync">@this.Texts[AppLogTexts.Copy]</button>
+        <button type="button" class="sheet-button" data-testid="@TestIds.SheetOtherAnswer" @onclick="this.OnClear">@this.Texts[AppLogTexts.Clear]</button>
+    }
+</SheetFrame>

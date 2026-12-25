@@ -111,4 +111,11 @@ Tutorial
     The name at the top comes from the first thought
       Rename "Tutorial"
       Or put your own thought first
+    Something is slow, broken or bothers you?
+      ⋯ › App log notes what happens
+        Once you switch it on
+      Do again what bothered you
+      Copy the log and pass it on, with a few words about it
+        None of your thoughts are in it
+        Nothing is sent by itself
     Not yet? Take your time. This tutorial stays as long as you like.

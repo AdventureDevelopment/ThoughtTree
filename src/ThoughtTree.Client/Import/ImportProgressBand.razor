@@ -2,7 +2,7 @@
 {
     <div class="progress-band" data-testid="@TestIds.ImportBand">
         <span dir="auto"><span role="status">@this.Activity</span> @this.CountSoFar</span>
-        <button type="button" class="band-button" @onclick="this.Screen.CancelImport">@this.Texts[ImportTexts.Cancel]</button>
+        <button type="button" class="band-button" data-testid="@TestIds.CancelImport" @onclick="this.Screen.CancelImport">@this.Texts[ImportTexts.Cancel]</button>
         @if (this.IsCounted)
         {
             <progress max="@this.Run?.Progress.Total.Value" value="@this.Run?.Progress.Done.Value" aria-hidden="true"></progress>

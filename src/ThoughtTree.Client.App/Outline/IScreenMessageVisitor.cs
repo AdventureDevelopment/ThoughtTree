@@ -1,4 +1,5 @@
 using ThoughtTree.Client.App.Capture;
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Import;
 
@@ -15,4 +16,6 @@ public interface IScreenMessageVisitor<out TResult>
     public TResult Visit(NotSavedMessage message);
 
     public TResult Visit(ImportMessage message);
+
+    public TResult Visit(LogCopiedMessage message);
 }

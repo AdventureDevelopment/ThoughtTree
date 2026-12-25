@@ -12,9 +12,11 @@ Why line corrected by the owner 2026-12-04: 900 kills and 40 closes, as in repor
 
 Why line corrected by the owner 2026-12-05: `relaxed` and the browser default named apart, table T5 in the mark (E1 of `docs/reviews/2026-12-04-measurement-rule-fixes.md`).
 
+The app log added to the `relaxed` stores by the owner 2026-12-24 (design note `docs/design/2026-12-24-app-log.md`), written with an explicit `transaction.commit()`.
+
 - **MUST** treat an event as saved (shown as saved, its draft cleared, its undo step recorded) only after the transaction that stores its envelope reports `complete`
 - **MUST** write every local store with `strict` durability where the browser offers the setting, unless it is listed in the next rule; this covers events, tree access, device token, sync progress, the layout version, device settings and any new store
-- **MAY** write only these rebuildable or short-lived stores with `relaxed` durability: snapshots, event blocks, search index, drafts, UI state
+- **MAY** write only these rebuildable or short-lived stores with `relaxed` durability: snapshots, event blocks, search index, drafts, UI state, the app log with its on/off switch (ADR-051)
 - **MUST** secure this with end-to-end scenario 8: after the app is killed while writing, no saved event is lost, no batch is half visible and the store opens; push gate in Chromium, nightly in Chromium, WebKit and Firefox
 
 verify:

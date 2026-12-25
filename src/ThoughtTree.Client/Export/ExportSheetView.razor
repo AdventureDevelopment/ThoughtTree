@@ -3,7 +3,7 @@
         <legend>@this.Texts[ExportTexts.Format]</legend>
         @foreach (var format in Enum.GetValues<FormatChoice>())
         {
-            <label class="sheet-option" @key="format">
+            <label class="sheet-option" data-testid="@TestIds.SheetOption" @key="format">
                 <input type="radio" name="format" checked="@this.IsChosen(format)" @onchange="() => this.Choose(format)" />
                 <span>
                     @this.Texts[NameKeyOf(format)]
@@ -16,7 +16,7 @@
     {
         <p class="sheet-line">
             @this.Texts[ExportTexts.BriefWarning] ·
-            <button type="button" class="sheet-link" aria-expanded="@this.AriaExplained" @onclick="this.Explain">@this.Texts[ExportTexts.WhatThisMeans]</button>
+            <button type="button" class="sheet-link" data-testid="@TestIds.SheetLink" aria-expanded="@this.AriaExplained" @onclick="this.Explain">@this.Texts[ExportTexts.WhatThisMeans]</button>
         </p>
     }
     @if (this.ShowsFullWarning)
@@ -25,10 +25,10 @@
     }
     @if (this.AsksForATick)
     {
-        <label class="sheet-option">
+        <label class="sheet-option" data-testid="@TestIds.SheetOption">
             <input type="checkbox" checked="@this.IsTicked" @onchange="this.Tick" />
             <span>@this.Texts[ExportTexts.Understood]</span>
         </label>
     }
-    <button type="button" class="sheet-button default-answer" aria-disabled="@this.AriaDisabled" @onclick="this.OnExport">@this.Texts[ExportTexts.ExportUnencrypted]</button>
+    <button type="button" class="sheet-button default-answer" data-testid="@TestIds.SheetAnswer" aria-disabled="@this.AriaDisabled" @onclick="this.OnExport">@this.Texts[ExportTexts.ExportUnencrypted]</button>
 </SheetFrame>

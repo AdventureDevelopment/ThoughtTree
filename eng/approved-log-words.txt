@@ -1,0 +1,10 @@
+# Files that may turn a text known only at run time into a word of the app log. LogWordRules in
+# tests/secure/ThoughtTree.Architecture.Rules fails on any other construction from something that is not a literal,
+# a constant of the same file or nameof (ADR-051). Format: repository-relative path. AppBuilds: the commit of the build;
+# PartWords: the test id catalogue; ActionLog: the calling command's own name; LogWord: the type itself. Changes need the owner's review
+# (CODEOWNERS).
+
+src/ThoughtTree.Client/Adapters/AppBuilds.cs
+src/ThoughtTree.Client/Adapters/PartWords.cs
+src/ThoughtTree.Client.App/Diagnostics/ActionLog.cs
+src/ThoughtTree.Client.App/Diagnostics/LogWord.cs
