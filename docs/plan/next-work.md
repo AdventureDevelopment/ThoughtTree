@@ -21,8 +21,39 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **How a large outline is drawn, and the bounds of an import** · `waiting: "The app log on a phone"` (owner, 2026-12-22; D-204, D-180): then a `decision` that blocks nothing: level by level, in portions from top to bottom, or only the rows near the screen; put to the owner after the import was measured on a phone, in a preview, with the app log (D-205). It applies to every large tree, not only to imports. Every import arrives fully collapsed (owner, 2026-12-23; D-204), which removes most of the drawing at import; what remains are "Expand all" and a thought with thousands directly inside. Results so far, one of them on a real device without times: `docs/spikes/2026-12-22-large-outline-drawing.md`, tables 1, 5 and 6. The bounds are provisional until then: 20 MB and 50,000 thoughts (`DocumentBounds`), 100 levels (`Depth.Deepest`); once the owner has set them, the export respects them too, and what it says over a bound needs a frame (owner, 2026-12-22). The files for the phone: `eng/phone-measurement/import_files.py`. How many levels the outline takes is decided here too; note (owner, 2026-12-22): rather allow many more than the provisional 100 and work with the way they are drawn (only the rows near the screen, rows not nested in each other, loading on demand). To find out first: where the crash of table 4 comes from (nested components, nested elements or our own recursion) and what a phone can take. A sketch comes before anything is built. Still to measure, together with the import on the phone: drawing and continuous scrolling of a large, fully expanded outline (goal 6, PF1, PF2; owner, 2026-12-22). How deep levels look is "How deeply nested thoughts are shown".
+- **How a large outline is drawn, and the bounds of an import** · `decision` · blocks: nothing (owner, 2026-12-22; D-204, D-180): level by level, in portions from top to bottom, or only the rows near the screen; the import was measured on the owner's phone with the app log (D-205): `docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, with what it means for each option in "What this means for the open options"; a simpler row is left out (owner, 2026-12-25). It applies to every large tree, not only to imports. Every import arrives fully collapsed (owner, 2026-12-23; D-204), which removes most of the drawing at import; what remains are "Expand all" and a thought with thousands directly inside. Earlier results, one of them on a real device without times: `docs/spikes/2026-12-22-large-outline-drawing.md`, tables 1, 5 and 6. The bounds are provisional until then: 20 MB and 50,000 thoughts (`DocumentBounds`), 100 levels (`Depth.Deepest`); once the owner has set them, the export respects them too, and what it says over a bound needs a frame (owner, 2026-12-22). The files for the phone: `eng/phone-measurement/import_files.py`. How many levels the outline takes is decided here too; note (owner, 2026-12-22): rather allow many more than the provisional 100 and work with the way they are drawn (only the rows near the screen, rows not nested in each other, loading on demand). To find out first: where the crash of table 4 comes from (nested components, nested elements or our own recursion) and what a phone can take. A sketch comes before anything is built. Still to measure on the phone: "Expand all" of a large outline and scrolling through it (goal 6, PF1, PF2; owner, 2026-12-22), files of 20 MB, and 100 levels. How deep levels look is "How deeply nested thoughts are shown".
 - **How deeply nested thoughts are shown** · `decision` · blocks: nothing (owner, 2026-12-23, a screenshot from the phone of `deep-150-levels.opml` in the preview of #92; D-198, ADR-064): each level moves in by one fixed step (`--indent-step`) without a limit, so on the phone titles wrap to one or two letters a line from about level 14, the page scrolls sideways and the dividers end halfway. That breaks D-198 (dividers across the full width) and `docs/architecture.md` section 8 (usable at 320 pixels width without horizontal scrolling). It comes from the outline, not from the import; Focus on a deep thought helps meanwhile. Options for the sketch, none chosen: smaller steps from a certain level on; a left edge that moves along, with the levels above as a path; a view that moves sideways or into a branch at depth (owner's note, 2026-12-22); sideways scrolling with a minimum title width, which breaks the rule of section 8. The sketch considers deep lists in notes too, which get too narrow on a phone after about 13 levels and stay as they are for the time being (owner, 2026-12-22; frame 15f of `docs/ux/sketches/export-import-first-step.html`). How the rows are drawn, how many levels are allowed, and the owner's direction on that, are in "How a large outline is drawn, and the bounds of an import".
+- **A delayed tap closes a sheet that has just opened** · `task` (owner, 2026-12-25; found in the app
+  log of an import of 49,000 thoughts on the owner's phone): at the end of reading a large file the screen stands
+  still (`docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, tables 1 and 7). A tap made meanwhile is delivered once the import sheet is open, hits the area beside it and
+  closes it at once; the file is dropped before anyone has seen the sheet, and to the user the progress band just
+  vanishes. Reproduced twice out of twice in the preview of #95, headless Chromium slowed 4 times (coordinator,
+  2026-12-25). A tap beside the import sheet does nothing: D-204 (2)
+  (owner, 2026-12-25). A delayed tap can also change the answer about headings unseen, or hit
+  Import or ✕ (third log of the owner, 2026-12-25; the answer reproduced in Chromium and Firefox), so the whole sheet
+  has to be safe from it, for example by taking taps only a short time after it is on screen, while Escape and Back
+  work at once. The time stamp of the touch cannot tell a delayed tap: Firefox stamps it on delivery. Check the other
+  sheets and the menus, which open on the user's own tap, for the same; a tap beside the capture sheet closes it by
+  decision (D-87, D-203). A UI spec taps while the screen stands still, on the place where the sheet will be, since no
+  spec did so and only a real phone showed it (owner, 2026-12-25). With it, the app log names the chosen answer when
+  the import starts. The standstill itself is "Prepare the import sheet in steps".
+- **Prepare the import sheet in steps** · `task` (owner, 2026-12-25;
+  `docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, tables 1 and 6; D-204, ADR-039): after a large file is read,
+  the screen stands still while `SheetMaker` prepares the sheet, because both answers to the headings question are
+  planned in one block, and the text for "Keep as one note" is made there too; after the tap on Import the plan is
+  made again in one block. Wanted: the progress band keeps moving and taps are answered, in pieces of the length the
+  rest of the import has (`ImportSlices`). To settle in the work: whether both answers have to be ready before the
+  sheet shows, since the sheet checks both against `DocumentBounds`. Measured again with the same files.
+- **The AOT build works and is checked** · `task` (owner, 2026-12-25;
+  `docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, table 5 and "How the AOT build was made to work"; ADR-027,
+  ADR-053): release 1 is built with AOT, but with the workload `wasm-tools` installed the publish leaves out
+  `ThoughtTree.Domain.dll`, and the app does not start. Repair it without a reference from Client to Domain, which
+  ADR-027 and ADR-053 forbid; if there is no other way, the worker stops for the owner. Once it is
+  repaired, previews and the test site use it too (`docs/architecture.md` section 9, "Blazor AOT compilation and
+  spike"), in the same pull request, so its own
+  preview shows it on the phone. A preview that starts the app then shows a break, so whether a separate regular check
+  is still needed is settled in the work. The specs stay on the quicker build at first. Measure how much longer a
+  preview takes. Compare the compressed download with PF5; the runtime file grows several times over.
 - **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
   of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.
@@ -106,6 +137,15 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   partial type whole and covers the spec helpers; `eng/measure/measure_types.py` counts partial types whole. `Phone` is
   split into drivers per screen part (card A of `docs/reviews/2026-12-13-dragging-normal-mode.md`), so it needs no entry
   in `eng/size-limits.txt`.
+- **The deployment check waits for Azure** · `task` (owner, 2026-12-25; found in run 51715170386 of #95):
+  `eng/deploy/check-headers.sh` asks the new address once, right after the upload, and gives up on the first
+  404. Azure answered 404 at first; about 15 minutes later 27 of 30 requests still got 404, about 45 minutes after the
+  upload none (coordinator, 2026-12-25). The run failed, so the `index` job was skipped and the preview is missing
+  from the overview. Wanted: retry for a limited time and go on only after several good answers in a row; a wrong
+  header or an open sign-in route still fails at once. A 404 is also the good answer of the sign-in routes, so they
+  count only once the start page answers. The script runs through `eng/deploy/upload-site.sh` for previews, the
+  overview, the test site and production. Decide whether the overview is also rebuilt when the upload succeeded but
+  the check did not.
 - **Load spec trees instead of typing them** · `task` (measurement of the spec host pull request, 2026-12-13: typing long
   titles takes about 109 s in four UI spec classes): Given steps get their tree through the spec host's load; step texts
   stay unchanged.
@@ -251,7 +291,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Device queue
 
-- **The app log on a phone** (owner, 2026-12-24; D-205, `docs/design/2026-12-24-app-log.md`), on the owner's phone; "How a large outline is drawn, and the bounds of an import" waits for it: log an import in a preview and copy it; whether the last lines survive when the device ends the app; whether the phone reports a normal close; whether taps and scrolling feel slower with the log on (`docs/spikes/2026-12-25-app-log-cost.md`, table 2).
+- **The app log on a phone** (owner, 2026-12-24; D-205, `docs/design/2026-12-24-app-log.md`), on the owner's phone.
+  Done: `docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, table 10. Still open: whether the last lines survive
+  when the device itself ends the app; whether closing the tab counts as a normal close; whether taps and scrolling
+  feel slower with the log on (`docs/spikes/2026-12-25-app-log-cost.md`, table 2).
 - **Spike 2 on Safari** (owner, 2026-11-29): run the device runner on an iPhone or iPad (borrowed device, report
   section 5), since every installed app there runs on WebKit. Before release 1 fixes the stored formats; a result
   outside the decision rule reopens ADR-091.

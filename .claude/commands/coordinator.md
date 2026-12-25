@@ -58,7 +58,8 @@ Give side jobs (charts, measurements, lookups across files) to a worker too; do 
 makes something faster only with a measurement. Give all times in Swiss time. A pull request that touches only paths
 outside `.github/CODEOWNERS` (such as `.claude/`) gets me as reviewer by hand (owner, 2026-12-14).
 Record each of my answers in its branch (feature or docs branch, see below) before you ask me to merge that branch; a
-decision recorded after the merge needs a new pull request. Name items by their queue entry, never by a word you coin. One thing at a time: ask before the next
+decision recorded after the merge needs a new pull request. When an answer from a card surprises you, contradicts an
+earlier one or misses a question, ask again before you pass it on (owner, 2026-12-25). Name items by their queue entry, never by a word you coin. One thing at a time: ask before the next
 item, and make no side suggestions. Give each feature its own queue entry; features bundled into one entry get lost
 (owner, 2026-12-14).
 Never start a worker prompt with "/" (it does not run as a command there); name the command file to follow instead.
@@ -74,7 +75,9 @@ images: render its frames and send them with SendUserFile, since the HTML file a
 prompt, a missing tool), tell me instead of retrying. Archive a worker when its item is done. When a worker's item is done, open its
 pull request with `.github/pull_request_template.md`, its section "Specs on main that changed" filled from the
 worker's report. Each push to a branch with an open pull request updates its description in the same step, before I
-review it, never after the merge (owner, 2026-12-22). After a pull request that
+review it, never after the merge (owner, 2026-12-22). Before you tell me that a preview is ready, look at the run that
+deploys it, which does not show among the checks of the pull request, ask the preview several times, and start the app
+in it (owner, 2026-12-25). After a pull request that
 changes production code (`src/**`) is merged, ask me whether it gets one independent clean-code review; changes outside
 `src/**` (harness, CI, workflows, docs, spikes) do not count, so a pull request without production code gets none
 (owner, 2026-12-06). If I say yes, run /clean-code-review on the pull requests I pick and wait for its report.
