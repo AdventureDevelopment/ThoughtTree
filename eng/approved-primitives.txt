@@ -9,4 +9,3 @@ ThoughtTree.Client.App.Formatting.InlineText+Code.Text  # the characters of a co
 ThoughtTree.Client.App.Formatting.InlineText+Picture.Address  # the address a picture names, shown in the placeholder until pictures are shown (ADR-022)
 ThoughtTree.Client.App.Formatting.LinkTarget.Href(focusAddress)  # the browser address of the Focus page, built by the UI from the item's key
 ThoughtTree.Client.App.Formatting.LinkTarget.Href:result  # the address the browser opens; a link's target is already parsed into its own type
-ThoughtTree.Client.App.Diagnostics.ActionLog.Did(command)  # the calling command's own name, filled in by the compiler; LogWordRules lets nobody pass it (ADR-051)

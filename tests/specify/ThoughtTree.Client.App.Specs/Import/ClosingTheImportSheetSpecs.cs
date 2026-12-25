@@ -41,7 +41,7 @@ public sealed class ClosingTheImportSheetSpecs
             });
 
         "When the user goes forward"
-            .x(() => device.GoForwardToTheFileSheet());
+            .x(() => device.GoForwardToTheImportSheet());
 
         "Then the sheet stays closed and nothing is added"
             .x(() => (device.ImportSheet, device.Outline).ShouldBe((null, "- Ideas")));

@@ -9,7 +9,7 @@ internal sealed class ScreenContext
 {
     private ArrivedFile? waitingFile;
 
-    public ScreenContext(TreeInMemory tree, Navigator navigator, FocusTrail focus, ActionLog log)
+    public ScreenContext(TreeInMemory tree, Navigator navigator, FocusTrail focus, FeatureLog log)
     {
         this.Tree = tree;
         this.Navigator = navigator;
@@ -23,7 +23,7 @@ internal sealed class ScreenContext
 
     public FocusTrail Focus { get; }
 
-    public ActionLog Log { get; }
+    public FeatureLog Log { get; }
 
     public ScreenState State { get; private set; } = Browsing.With(null);
 
@@ -40,7 +40,7 @@ internal sealed class ScreenContext
         this.Message = message;
         if (message is not null)
         {
-            this.Log.Lines.Add(ScreenLines.Of(message));
+            this.Log.Tell(MessageLines.Of(message));
         }
     }
 

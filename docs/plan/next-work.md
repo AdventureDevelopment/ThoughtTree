@@ -67,6 +67,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   owner's phone in the preview of #97; D-88): the hold is refused while a title is being edited, also with the keyboard
   hidden, and letting go counts as a tap that ends the editing and selects the held row. Wanted: the hold ends the
   editing and lifts the row, so it can be dragged at once. The inbox stays put.
+- **When steps say one thing** · `task` (owner, 2026-12-25; card R2 of `docs/reviews/2026-12-25-app-log.md`): the specs on `main` get the wording of the three sentences on When steps in AGENTS.md section 4a, in three pull requests one after the other: first the 47 scenarios where only texts change; then the 35 where code moves; then the 41 where the titled step comes first (the Then step looks at the result, some checks change; the nine single cases are split into pairs or scenarios). Source: the list `docs/reviews/2026-12-25-when-steps.md` on the branch `claude/when-steps-list` (c27a7e2), to be compared with `main` first; "and is done" is dropped (owner, 2026-12-25).
 - **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
   of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.

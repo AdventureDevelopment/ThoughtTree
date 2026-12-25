@@ -3,7 +3,7 @@ namespace ThoughtTree.Client.App.Capture;
 public enum HistoryStep
 {
     Stay,
-    AddSheetEntry,
-    AddFileSheetEntry,
+    AddCaptureSheetEntry,
+    AddPageSheetEntry,
     StepBack,
 }

@@ -23,7 +23,7 @@ public sealed class LoggingTheOpeningSpecs
 
         "Then each part has its line, in order"
             .x(() => device.LogLines.Where(line => !line.StartsWith("0.000", StringComparison.Ordinal)).Skip(1).ShouldBe(
-                ["0.100 app.first-answer", "1.200 app.files-fetched from=network", "2.000 app.started", "2.500 app.tree-shown rows=1"]));
+                ["0.100 app.page.get-first-answer", "1.200 app.page.fetch-files from=network", "2.000 app.page.start-app", "2.500 app.tree.show rows=1"]));
     }
 
     [Scenario]
@@ -38,7 +38,7 @@ public sealed class LoggingTheOpeningSpecs
             .x(() => device.ShowTheTreeUnseen());
 
         "Then only the start of the app is left"
-            .x(() => device.LogLines.Where(line => !line.StartsWith("0.000", StringComparison.Ordinal)).Skip(1).ShouldBe(["2.000 app.started"]));
+            .x(() => device.LogLines.Where(line => !line.StartsWith("0.000", StringComparison.Ordinal)).Skip(1).ShouldBe(["2.000 app.page.start-app"]));
     }
 
     [Scenario]
@@ -53,7 +53,7 @@ public sealed class LoggingTheOpeningSpecs
             .x(() => device.ShowTheTree(TimeSpan.FromMinutes(1), WhileOpening.InTheBackground));
 
         "Then the line marks its time as misleading"
-            .x(() => device.LogLines[^1].ShouldBe("60.000 app.tree-shown rows=1 opened=in-the-background"));
+            .x(() => device.LogLines[^1].ShouldBe("60.000 app.tree.show rows=1 opened=in-the-background"));
     }
 
     [Scenario]
@@ -68,7 +68,7 @@ public sealed class LoggingTheOpeningSpecs
             .x(() => device.ShowTheTree(TimeSpan.FromSeconds(2.5), WhileOpening.InView));
 
         "Then its line comes right after the start, with the rows of the first picture"
-            .x(() => device.LogLines.SkipWhile(line => !line.Contains("app.started", StringComparison.Ordinal)).ElementAt(1).ShouldBe("2.500 app.tree-shown rows=1"));
+            .x(() => device.LogLines.SkipWhile(line => !line.Contains("app.page.start-app", StringComparison.Ordinal)).ElementAt(1).ShouldBe("2.500 app.tree.show rows=1"));
     }
 
     [Scenario]
@@ -83,7 +83,7 @@ public sealed class LoggingTheOpeningSpecs
             .x(() => device.Wait(TimeSpan.FromSeconds(3)).Report(page => page.Turned(ScreenTurn.Landscape)));
 
         "Then the line stands at five seconds"
-            .x(() => device.LogLines[^1].ShouldBe("5.000 app.rotated to=landscape"));
+            .x(() => device.LogLines[^1].ShouldBe("5.000 app.page.rotate to=landscape"));
     }
 
     [Scenario]
@@ -98,7 +98,7 @@ public sealed class LoggingTheOpeningSpecs
             .x(async () => await device.Wait(TimeSpan.FromSeconds(0.2)).TapOn("more", phone => phone.OpenMore()).FinishReadingAsync());
 
         "Then the lines say how it was done and when the result showed, after the start of the app"
-            .x(() => device.LogLines.TakeLast(3).ShouldBe(["1.800 app.started", "2.000 user.open-more by=tap on=more", "2.000 app.drawn rows=1"]));
+            .x(() => device.LogLines.TakeLast(3).ShouldBe(["2.000 app.page.start-app", "2.200 user.menu.open-more by=tap on=more", "2.200 app.page.draw rows=1"]));
     }
 
     [Scenario]
@@ -115,7 +115,7 @@ public sealed class LoggingTheOpeningSpecs
         "Then nothing is logged or stored"
             .x(() =>
             {
-                device.LoggedNames.ShouldBeEmpty();
+                device.LinesWithoutTime.ShouldBeEmpty();
                 device.StoredLog.ShouldBeEmpty();
             });
     }

@@ -1,6 +1,5 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Diagnostics;
-using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Specs.Support;
 
 namespace ThoughtTree.Client.App.Specs.Diagnostics;
@@ -20,17 +19,17 @@ public sealed class LoggingThePageSpecs
         "Then the log begins with what is needed to read it"
             .x(() => device.Log.ShouldBe(
                 """
-                thoughttree-app-log 1
-                0.000 app.opened previous=none
-                0.000 app.device platform=android screen=phone browser=chrome
-                0.000 app.build environment=preview build=7f3k2m9 runs=aot
-                0.000 tree.shape items=1 levels=1 widest=1
-                0.000 app.started
+                thoughttree-app-log 2
+                0.000 app.page.open previous=none
+                0.000 app.log.describe-device platform=android screen=phone browser=chrome
+                0.000 app.log.describe-build environment=preview build=7f3k2m9 runs=aot
+                0.000 app.log.describe-tree items=1 levels=1 widest=1
+                0.000 app.page.start-app
                 """.ReplaceLineEndings("\n")));
     }
 
     [Scenario]
-    public void D_205_Leaving_and_returning_the_keyboard_turning_the_device_and_an_error_are_logged()
+    public void D_205_Leaving_returning_turning_the_device_and_an_error_are_logged()
     {
         Device device = default!;
 
@@ -42,15 +41,13 @@ public sealed class LoggingThePageSpecs
             {
                 page.Left();
                 page.Returned();
-                page.KeyboardChanged(KeyboardInUse.OnScreen);
-                page.KeyboardChanged(KeyboardInUse.None);
                 page.Turned(ScreenTurn.Landscape);
                 page.Failed(LogWord.OfType(typeof(InvalidOperationException)));
             }));
 
         "Then the log has one line each, in that order"
-            .x(() => device.LoggedNames.TakeLast(6).ShouldBe(
-                ["app.background", "app.foreground", "app.keyboard-shown", "app.keyboard-hidden", "app.rotated to=landscape", "app.error type=InvalidOperationException"]));
+            .x(() => device.LinesWithoutTime.TakeLast(4).ShouldBe(
+                ["app.page.leave", "app.page.return", "app.page.rotate to=landscape", "app.page.error type=InvalidOperationException"]));
     }
 
     [Scenario]
@@ -65,7 +62,7 @@ public sealed class LoggingThePageSpecs
             .x(() => device.Report(page => Enumerable.Range(1, 3).ToList().ForEach(_ => page.Failed(LogWord.OfType(typeof(InvalidOperationException))))));
 
         "Then the log has it once, with the number"
-            .x(() => device.LoggedNames[^1].ShouldBe("app.error type=InvalidOperationException count=3"));
+            .x(() => device.LinesWithoutTime[^1].ShouldBe("app.page.error type=InvalidOperationException count=3"));
     }
 
     [Scenario]
@@ -80,7 +77,7 @@ public sealed class LoggingThePageSpecs
             .x(() => device.StandStillFor(TimeSpan.FromSeconds(2)));
 
         "Then the log says so"
-            .x(() => device.Log.ShouldContain("app.stood-still lasted=2.0s"));
+            .x(() => device.Log.ShouldContain("app.page.stand-still lasted=2.0s"));
     }
 
     [Scenario]
@@ -95,21 +92,23 @@ public sealed class LoggingThePageSpecs
             .x(() => device.GoOnFor(beats: 40));
 
         "Then the log has no standstill"
-            .x(() => device.Log.ShouldNotContain("app.stood-still"));
+            .x(() => device.Log.ShouldNotContain("app.page.stand-still"));
     }
 
     [Scenario]
-    public void D_205_Tree_events_of_one_kind_in_a_row_are_one_line_with_their_number()
+    [InlineData(InputKind.Touch, "touch")]
+    [InlineData(InputKind.Wheel, "wheel")]
+    public void D_205_A_scroll_is_one_line_when_it_ends_with_its_longest_stutter(InputKind by, string word)
     {
         Device device = default!;
 
         "Given a preview"
             .x(async () => device = await Device.InAPreviewAsync());
 
-        "When the user writes three thoughts and moves one of them"
-            .x(() => device.Write("One", "Two", "Three").Edit("Three").MoveUp());
+        $"When a scroll by {word} ends after 1.2 seconds"
+            .x(() => device.Report(page => page.Scrolled(by, LogWord.Of("outline"), TimeSpan.FromSeconds(1.2), TimeSpan.FromMilliseconds(33))));
 
-        "Then the log has them by kind"
-            .x(() => device.LoggedNames.Where(line => line.StartsWith("item.", StringComparison.Ordinal)).Distinct().ShouldBe(["item.created", "item.moved"]));
+        "Then the log has one line for it"
+            .x(() => device.LinesWithoutTime[^1].ShouldBe($"user.page.scroll by={word} on=outline lasted=1.2s stutter=0.033s"));
     }
 }

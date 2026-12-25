@@ -20,7 +20,7 @@ internal sealed record CapturingLine : LineState
 
     public override CaptureSession? Capture => this.Session;
 
-    public override HistoryEntry ShownEntry => HistoryEntry.Sheet;
+    public override HistoryEntry ShownEntry => HistoryEntry.CaptureSheet;
 
     public static CapturingLine Start(CaptureSession session, ItemId? selectionBeforeCapture, ScreenContext context)
     {

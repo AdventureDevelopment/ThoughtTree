@@ -27,22 +27,22 @@ public sealed partial class Device
         return this.Focus(title).TypeInNote($"See [](item:{target}).").GoBack();
     }
 
-    public Device ChooseFormat(FormatChoice format) => this.Do(() => this.screen.Show(this.OpenExportSheet().Choose(format)));
+    public Device ChooseFormat(FormatChoice format) => this.Do(() => this.NewExport().Choose(format));
 
-    public Device TickTheWarning() => this.Do(() => this.screen.Show(this.OpenExportSheet().Tick()));
+    public Device TickTheWarning() => this.Do(this.NewExport().Tick);
 
-    public Device AskWhatThisMeans() => this.Do(() => this.screen.Show(this.OpenExportSheet().Explain()));
+    public Device AskWhatThisMeans() => this.Do(this.NewExport().Explain);
 
     public Device CloseTheSheet() => this.Do(this.screen.CloseSheet);
 
-    public Device GoForwardToTheExportSheet() => this.ArriveAt(HistoryEntry.FileSheet);
+    public Device GoForwardToTheExportSheet() => this.ArriveAt(HistoryEntry.PageSheet);
 
-    public async Task ExportAsync() => await new BranchFiles(this.screen, this.files).ExportAsync();
+    public async Task ExportAsync() => await this.NewExport().ExportAsync();
 
     public async Task ExportAsync(string title)
     {
         this.OpenExport(title);
-        if (this.OpenExportSheet().Warning == ExportWarning.FullUnread)
+        if (this.screen.ExportSheet is { Warning: ExportWarning.FullUnread })
         {
             this.TickTheWarning();
         }
@@ -56,5 +56,5 @@ public sealed partial class Device
 
     public Device FinishTheHeldSave() => this.Do(this.files.FinishTheHeld);
 
-    private ExportSheet OpenExportSheet() => this.screen.ExportSheet ?? throw new InvalidOperationException("The export sheet is not open.");
+    private BranchFiles NewExport() => new(this.screen, this.files);
 }

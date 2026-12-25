@@ -16,6 +16,7 @@ public sealed partial class Device
     private readonly SpecClock clock = new();
     private readonly FakeNoteEditor editor;
     private readonly NoteFormatting formatting;
+    private readonly PageKeyboard keyboard;
 
     public Device()
         : this(IndentedTree.Parse(""))
@@ -29,16 +30,20 @@ public sealed partial class Device
 
     private Device(Tutorial tutorial, AppPlace place, FakeLogStore logStore, FakePageReports page)
     {
+        var build = new AppBuild(place, LogWord.Of("7f3k2m9"), LogWord.Of("aot"));
         this.page = page;
         this.logStore = logStore;
-        this.log = new AppLog(this.clock, new CountingIds(), logStore);
-        var actions = new ActionLog(this.log, this.page);
-        this.reports = new PageLog(this.log, actions, this.clock);
-        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle), actions);
-        this.controls = new AppLogControls(this.log, this.reports, this.page, new AppBuild(place, LogWord.Of("7f3k2m9"), LogWord.Of("aot")), this.screen);
+        this.log = new AppLog(this.clock, new CountingIds(), logStore, build);
+        var pictures = new PictureLog(this.log, this.page);
+        var actions = new ActionLog(this.log, pictures, page.Cause);
+        var features = new FeatureLog(this.log, actions, pictures);
+        this.reports = new PageLog(this.log, this.clock);
+        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle), features);
+        this.controls = new AppLogControls(this.log, actions, pictures, this.reports, this.page, this.page.Cause, build, new LogOnScreen(this.screen));
         this.editor = new FakeNoteEditor(this.screen);
-        this.formatting = new NoteFormatting(this.editor, actions);
+        this.formatting = new NoteFormatting(this.editor, features);
         this.editor.ReportTo(this.formatting);
+        this.keyboard = new PageKeyboard(features);
     }
 
     public string Outline => OutlineText.Of(Lines(this.screen.Nodes.Where(node => node.Title != InboxTitle).ToList(), 0));

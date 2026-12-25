@@ -4,5 +4,7 @@ public interface ILogStore
 {
     public Task<StoredLog> ReadAsync();
 
-    public Task<LogStorage> WriteAsync(LogChange change);
+    public Task<LogWritten> WriteAsync(LogChange change);
+
+    public Task<LogStorage> ChooseAsync(LogChoice choice);
 }

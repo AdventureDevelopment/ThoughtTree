@@ -12,7 +12,11 @@ public sealed partial class ImportSheetView
 
     [Parameter]
     [EditorRequired]
-    public EventCallback<ImportSheet> OnChange { get; set; }
+    public EventCallback<HeadingChoice> OnChooseHeadings { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    public EventCallback OnShowEncodings { get; set; }
 
     [Parameter]
     [EditorRequired]
@@ -63,7 +67,6 @@ public sealed partial class ImportSheetView
 
     private bool IsChosen(TextEncoding encoding) => encoding == this.Guess?.Chosen;
 
-    private Task Choose(HeadingChoice choice) => this.OnChange.InvokeAsync(this.Sheet.Choose(choice));
+    private Task Choose(HeadingChoice choice) => this.OnChooseHeadings.InvokeAsync(choice);
 
-    private Task UnfoldEncodings() => this.OnChange.InvokeAsync(this.Sheet.UnfoldEncodings());
 }

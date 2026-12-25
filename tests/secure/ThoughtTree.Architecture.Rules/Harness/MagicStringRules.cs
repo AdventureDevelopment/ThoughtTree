@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Harness;
@@ -41,7 +42,8 @@ public sealed partial class MagicStringRules
     [Theory]
     [InlineData("A.cs", "var a = \"Enter\"; var b = \"Enter\";")]
     [InlineData("A.cs", "var a = @\"Enter\"; var b = \"Enter\";")]
-    [InlineData("a.js", "const a = \"Tab\"; const b = 'Tab';")]
+    [InlineData("a.js", "listen(\"Tab\"); listen('Tab');")]
+    [InlineData("a.js", "const tab = 'Tab';\nlisten('Tab'); listen('Tab');")]
     public void A_repeated_literal_is_found(string file, string code)
     {
         RepeatsIn(file, code).ShouldNotBeEmpty();
@@ -52,6 +54,9 @@ public sealed partial class MagicStringRules
     [InlineData("A.cs", "var a = \"\"; var b = \"\";")]
     [InlineData("A.cs", "var a = $\"x{1}\"; var b = $\"x{1}\";")]
     [InlineData("a.js", "const keys = [\"Tab\", \"Home\"];")]
+    [InlineData("A.cs", "class A { const string Click = \"click\"; const string ByClick = \"click\"; }")]
+    [InlineData("a.js", "const clickEvent = 'click';\nconst byClick = 'click';")]
+    [InlineData("a.js", "const kinds = { 'click': 1, tap: 'tap' };\nconst tapEvent = 'tap';\nconst clickEvent = 'click';")]
     public void A_named_literal_and_the_empty_string_pass(string file, string code)
     {
         RepeatsIn(file, code).ShouldBeEmpty();
@@ -71,10 +76,17 @@ public sealed partial class MagicStringRules
 
     private static IEnumerable<string> LiteralsIn(string file, string code) =>
         file.EndsWith(".js", StringComparison.Ordinal)
-            ? ScriptLiteral().Matches(code).Select(match => match.Groups["text"].Value)
+            ? ScriptLiteral().Matches(NamedScriptLiteral().Replace(code, "")).Select(match => match.Groups["text"].Value)
             : CSharpSyntaxTree.ParseText(code).GetRoot().DescendantTokens()
-                .Where(token => token.IsKind(SyntaxKind.StringLiteralToken))
+                .Where(token => token.IsKind(SyntaxKind.StringLiteralToken) && !IsTheValueOfAConstant(token))
                 .Select(token => token.ValueText);
+
+    private static bool IsTheValueOfAConstant(SyntaxToken literal) =>
+        literal.Parent is LiteralExpressionSyntax { Parent: EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax { Parent.Parent: { } declaration } } }
+        && declaration.ChildTokens().Any(token => token.IsKind(SyntaxKind.ConstKeyword));
+
+    [GeneratedRegex("""^(export )?const \w+ = (?<quote>["'`])(?:\\.|(?!\k<quote>).)*\k<quote>;|(?<=^const \w+ = \{[^}]*)(?<quote>["'`])(?:\\.|(?!\k<quote>).)*\k<quote>(?=:|,|\s*\})""", RegexOptions.Multiline)]
+    private static partial Regex NamedScriptLiteral();
 
     [GeneratedRegex("""(?<quote>["'`])(?<text>(?:\\.|(?!\k<quote>).)*)\k<quote>""")]
     private static partial Regex ScriptLiteral();

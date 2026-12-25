@@ -18,20 +18,20 @@ internal sealed class FileReading
 
     public async Task<ReadFile?> ReadAsync(ReadOnlyMemory<byte> content, ImportRun request, CultureInfo language)
     {
-        if (await this.InSlicesAsync(ReadableDocument.Reading(content), request) is not { } document)
+        if (await this.InSlicesAsync(ReadableDocument.Reading(content), request) is not { } reading)
         {
             return null;
         }
 
-        if (document.Accept(new DecodingNeed()) is not { } bytes)
+        if (reading.Result.Accept(new DecodingNeed()) is not { } bytes)
         {
-            return new ReadFile(document, FileEncoding.Unicode, new ByteCount(content.Length));
+            return new ReadFile(reading.Result, reading.Format, FileEncoding.Unicode, new ByteCount(content.Length));
         }
 
         if (bytes.Named is { } name && await this.decoding.DecodeAsync(name, content, DecodingFit.Exact) is { } text)
         {
             var read = await this.InSlicesAsync(ReadableDocument.Reading(text.Text), request);
-            return read is null ? null : new ReadFile(read, FileEncoding.NamedBy(name), new ByteCount(content.Length));
+            return read is null ? null : new ReadFile(read.Result, read.Format, FileEncoding.NamedBy(name), new ByteCount(content.Length));
         }
 
         return await this.ReadAsAsync(TextEncodings.UsualFor(language), await this.ChoicesForAsync(content), content, request, ChoiceList.Folded);
@@ -40,7 +40,7 @@ internal sealed class FileReading
     public async Task<ReadFile?> ReadAsAsync(TextEncoding encoding, IReadOnlyList<EncodingChoice> choices, ReadOnlyMemory<byte> content, ImportRun request, ChoiceList list)
     {
         var read = await this.InSlicesAsync(ReadableDocument.Reading(await this.TextIn(encoding, content)), request);
-        return read is null ? null : new ReadFile(read, FileEncoding.GuessedAs(encoding, choices, list), new ByteCount(content.Length));
+        return read is null ? null : new ReadFile(read.Result, read.Format, FileEncoding.GuessedAs(encoding, choices, list), new ByteCount(content.Length));
     }
 
     private static string AsUtf8ForABrowserWithoutTheEncoding(ReadOnlyMemory<byte> content) => Encoding.UTF8.GetString(content.Span);
@@ -60,7 +60,7 @@ internal sealed class FileReading
     private async Task<string> TextIn(TextEncoding encoding, ReadOnlyMemory<byte> content) =>
         await this.decoding.DecodeAsync(TextEncodings.NameOf(encoding), content, DecodingFit.Replacing) is { } text ? text.Text : AsUtf8ForABrowserWithoutTheEncoding(content);
 
-    private async Task<ReadDocument?> InSlicesAsync(DocumentReading reading, ImportRun request)
+    private async Task<DocumentReading?> InSlicesAsync(DocumentReading reading, ImportRun request)
     {
         var slices = new ImportSlices(this.time);
         while (reading.GoOn())
@@ -77,6 +77,6 @@ internal sealed class FileReading
             }
         }
 
-        return reading.Result;
+        return reading;
     }
 }

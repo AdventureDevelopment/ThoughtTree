@@ -17,7 +17,7 @@ internal sealed record Importing(ItemId? Selection, ArrivedFile Arrived) : Scree
 
     public override ArrivedFile? ArrivedFile => this.Arrived;
 
-    public override HistoryEntry ShownEntry => HistoryEntry.FileSheet;
+    public override HistoryEntry ShownEntry => HistoryEntry.PageSheet;
 
     public override Browsing End(ScreenContext context) => Browsing.With(this.Selection);
 

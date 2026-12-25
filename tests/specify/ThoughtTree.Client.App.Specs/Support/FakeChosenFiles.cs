@@ -45,6 +45,6 @@ internal sealed class FakeChosenFiles : IChosenFiles
 
         public ByteCount? VisitTooLarge(ChosenFileName name, ByteCount size) => size;
 
-        public ByteCount? VisitNotHandedOver(ChosenFileName name) => ByteCount.None;
+        public ByteCount? VisitNotHandedOver(ChosenFileName name) => new ByteCount(0);
     }
 }

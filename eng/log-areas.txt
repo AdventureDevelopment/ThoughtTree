@@ -1,0 +1,14 @@
+# The areas a line of the app log may name (owner decision 2026-12-25; ADR-051, D-205). A line is named area.action in the
+# code, and the log puts `user` or `app` in front. LogLineRules in tests/secure/ThoughtTree.Architecture.Rules fails on any
+# other area. Each is a word of the glossary or a feature folder. Changes need the owner's review (CODEOWNERS).
+outline
+item
+note
+capture
+focus
+import
+export
+menu
+log
+page
+tree

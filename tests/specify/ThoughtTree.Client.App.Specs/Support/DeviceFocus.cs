@@ -51,7 +51,7 @@ public sealed partial class Device
 
     public Device ChooseFocusAt(ScrollOffset outlineScroll)
     {
-        this.screen.FocusSelected(outlineScroll);
+        _ = this.screen.FocusSelectedAsync(() => Task.FromResult(outlineScroll));
         if (this.screen.Focus is { } page)
         {
             this.history.Push(page.Key);

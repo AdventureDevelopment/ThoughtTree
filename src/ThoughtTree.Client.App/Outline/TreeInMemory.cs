@@ -19,7 +19,7 @@ internal sealed class TreeInMemory
         this.device = new DeviceId(this.NextId());
     }
 
-    public event Action<TreeEvent, ItemCount>? Written;
+    public event Action<WrittenEvents>? Written;
 
     public Tree Tree => this.projector.Tree;
 
@@ -99,9 +99,9 @@ internal sealed class TreeInMemory
         }
 
         this.projector = branch.WithBranch;
-        if (branch.LastCreated is { } created)
+        if (!branch.Created.IsNone())
         {
-            this.Written?.Invoke(created, branch.Created);
+            this.Written?.Invoke(WrittenEvents.Created(branch.Created));
         }
 
         return AddOutcome.Added;
@@ -112,7 +112,7 @@ internal sealed class TreeInMemory
     {
         var treeEvent = command(this.StampAfter(this.projector.HighestClock, action));
         this.projector = this.projector.Add(treeEvent);
-        this.Written?.Invoke(treeEvent, new ItemCount(1));
+        this.Written?.Invoke(WrittenEvents.One(treeEvent));
         return treeEvent;
     }
 

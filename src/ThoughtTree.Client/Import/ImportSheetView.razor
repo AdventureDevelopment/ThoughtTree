@@ -38,7 +38,7 @@
     @if (this.OffersOtherEncodings)
     {
         <p class="sheet-line">
-            <button type="button" class="sheet-link" data-testid="@TestIds.SheetLink" aria-expanded="false" @onclick="this.UnfoldEncodings">@this.Texts[ImportTexts.OtherEncoding]</button>
+            <button type="button" class="sheet-link" data-testid="@TestIds.SheetLink" aria-expanded="false" @onclick="this.OnShowEncodings">@this.Texts[ImportTexts.OtherEncoding]</button>
         </p>
     }
     @if (this.ListsEncodings)

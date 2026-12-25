@@ -6,9 +6,9 @@ namespace ThoughtTree.Client.App.Outline;
 internal sealed class Navigator
 {
     private readonly TreeInMemory tree;
-    private readonly AppLog log;
+    private readonly FeatureLog log;
 
-    public Navigator(TreeInMemory tree, AppLog log)
+    public Navigator(TreeInMemory tree, FeatureLog log)
     {
         this.tree = tree;
         this.log = log;
@@ -82,14 +82,14 @@ internal sealed class Navigator
 
     private ItemId CollapseTo(ItemId item)
     {
-        this.log.Add(ScreenLines.Collapsed.With(LogKeys.Items, this.InsideOf(item)));
+        this.log.Tell(ItemLines.Collapsed(this.InsideOf(item)));
         this.Collapsed = this.Collapsed.Collapse(item);
         return item;
     }
 
     private ItemId ExpandTo(ItemId item)
     {
-        this.log.Add(ScreenLines.Expanded.With(LogKeys.Items, this.InsideOf(item)));
+        this.log.Tell(ItemLines.Expanded(this.InsideOf(item)));
         this.Expand(item);
         return item;
     }

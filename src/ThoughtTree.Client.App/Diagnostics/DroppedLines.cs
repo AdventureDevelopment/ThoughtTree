@@ -1,5 +1,4 @@
 using System.Globalization;
-using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Diagnostics;
 
@@ -7,25 +6,23 @@ internal sealed class DroppedLines
 {
     private const char BeforeTheNumber = '=';
 
-    private static readonly LogLine Line = LogLine.Named(LogWord.Of("log.dropped"));
+    private LogCount count;
 
-    private int count;
+    public static AppRunKey Key { get; } = new(0, "dropped");
 
-    public static LoadingKey Key { get; } = new(0, "dropped");
+    public AppRun Shown { get; private set; } = new(Key);
 
-    public LogLoading Shown { get; private set; } = new(Key);
-
-    public static DroppedLines From(LogLoading stored)
+    public static DroppedLines From(AppRun stored)
     {
         var number = stored.Lines.LastOrDefault()?.Split(BeforeTheNumber)[^1];
-        return new DroppedLines { count = int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var lines) ? lines : 0, Shown = stored };
+        return new DroppedLines { count = int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var lines) ? new LogCount(lines) : LogCount.None, Shown = stored };
     }
 
-    public StoredPage Add(int lines, TimeSpan at)
+    public StoredBlock Add(LogCount lines, TimeSpan at)
     {
-        this.count += lines;
-        this.Shown = new LogLoading(Key);
-        this.Shown.Head.Add(new LogEntry(at, Line.With(LogKeys.Lines, new ItemCount(this.count))));
+        this.count = this.count.And(lines);
+        this.Shown = new AppRun(Key);
+        this.Shown.Head.Add(new LogEntry(at, LogActor.App, AppLogLines.Dropped(this.count), LogCount.One));
         return this.Shown.Stored(this.Shown.Head);
     }
 }
