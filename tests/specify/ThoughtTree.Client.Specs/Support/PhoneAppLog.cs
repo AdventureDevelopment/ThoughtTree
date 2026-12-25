@@ -56,9 +56,11 @@ public sealed class PhoneAppLog
 
     public async Task CopyInABrowserThatRefusesAsync()
     {
-        await this.core.Page.EvaluateAsync(OutlinePageScripts.RefuseTheClipboard);
+        await this.core.LetTheBrowserRefuseAsync(OutlinePageScripts.RefuseTheClipboard);
         await this.TapAsync(AppLogTexts.Copy);
     }
+
+    public async Task RefuseTheStorageAsync() => await this.core.LetTheBrowserRefuseAsync(OutlinePageScripts.RefuseTheStorage);
 
     public async Task ClearAsync() => await this.TapAsync(AppLogTexts.Clear);
 
@@ -88,6 +90,8 @@ public sealed class PhoneAppLog
     public async Task ShouldHoldAsync(string line) => await Assertions.Expect(this.Text).ToHaveValueAsync(new Regex(Regex.Escape(line)));
 
     public async Task ShouldHoldLinesLikeAsync(string pattern) => await Assertions.Expect(this.Text).ToHaveValueAsync(new Regex(pattern));
+
+    public async Task ShouldHoldOnceAsync(string line) => await Assertions.Expect(this.Text).ToHaveValueAsync(new Regex($@"^(?:(?!{Regex.Escape(line)})[\s\S])*{Regex.Escape(line)}(?:(?!{Regex.Escape(line)})[\s\S])*$"));
 
     public async Task ShouldNotHoldAsync(string text) => await Assertions.Expect(this.Text).Not.ToHaveValueAsync(new Regex(Regex.Escape(text), RegexOptions.IgnoreCase));
 

@@ -98,7 +98,7 @@ public sealed class PageLog
         this.log.AddAtOnce(Closed);
     }
 
-    public void Failed(LogWord type) => this.log.Add(Error.With(LogKeys.Type, type));
+    public void Failed(LogWord type) => this.log.AddOrJoin(Error.With(LogKeys.Type, type), new ItemCount(1));
 
     internal void StartWatching()
     {

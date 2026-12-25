@@ -96,6 +96,10 @@ public sealed class AppLog
 
             this.Write();
         }
+        else if (this.writer.HasPagesToDrop())
+        {
+            this.Write();
+        }
 
         this.early.Clear();
     }

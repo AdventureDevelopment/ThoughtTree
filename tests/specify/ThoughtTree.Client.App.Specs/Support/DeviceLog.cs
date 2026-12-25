@@ -27,6 +27,8 @@ public sealed partial class Device
 
     public string StoredLog => this.logStore.Text;
 
+    public LogKeeping LogKeeping => this.log.Keeping;
+
     public int LogWrites => this.logStore.Writes;
 
     public static Task<Device> InAPreviewAsync() => StartedAsync(AppPlace.Preview, new FakeLogStore());
@@ -48,6 +50,15 @@ public sealed partial class Device
         store.Put(key, text);
         return StartedAsync(AppPlace.Preview, store);
     }
+
+    public static Task<Device> InProductionWithAStoredPageAsync(string key, string text)
+    {
+        var store = new FakeLogStore();
+        store.Put(key, text);
+        return StartedAsync(AppPlace.Unknown, store);
+    }
+
+    public Device StopKeepingTheLog() => this.Do(this.logStore.Refuse);
 
     public Task<Device> LoadAgainInAPreviewAsync() => StartedAsync(AppPlace.Preview, this.logStore);
 

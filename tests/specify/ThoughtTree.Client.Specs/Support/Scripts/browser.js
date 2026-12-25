@@ -38,8 +38,14 @@ async function readClipboard() {
     return await navigator.clipboard.readText();
 }
 
+const refusal = name => new DOMException('refused', name);
+
 function refuseTheClipboard() {
-    navigator.clipboard.writeText = () => Promise.reject(new DOMException('refused', 'NotAllowedError'));
+    navigator.clipboard.writeText = () => Promise.reject(refusal('NotAllowedError'));
+}
+
+function refuseTheStorage() {
+    IDBDatabase.prototype.transaction = () => { throw refusal('QuotaExceededError'); };
 }
 
 function isSelectedWhole(field) {

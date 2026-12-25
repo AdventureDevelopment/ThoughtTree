@@ -197,6 +197,36 @@ public sealed class AppLogScreenSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void D_205_Where_the_browser_stops_keeping_the_log_one_line_and_the_sheet_say_so()
+    {
+        Phone phone = default!;
+        PhoneAppLog log = default!;
+
+        "Given a preview in a browser that no longer stores anything"
+            .x(async () =>
+            {
+                log = new PhoneAppLog(phone = await Phone.OpenInAPreviewAsync(browser));
+                await log.RefuseTheStorageAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user opens the log a second time"
+            .x(async () =>
+            {
+                await log.OpenAsync();
+                await log.CloseAsync();
+                await log.OpenAsync();
+            });
+
+        "Then the sheet says that nothing is kept, and the log has one error"
+            .x(async () =>
+            {
+                await log.ShouldSayAsync(AppLogTexts.NotKept);
+                await log.ShouldHoldOnceAsync("app.error type=");
+            });
+    }
+
+    [Scenario]
     public void D_205_Clear_and_Undo_in_the_sheet()
     {
         Phone phone = default!;

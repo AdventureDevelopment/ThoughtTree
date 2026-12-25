@@ -366,7 +366,7 @@ public sealed class Phone
     {
         this.errors.StopRecording();
         await this.Drag.LetGoOfTheTouchscreenAsync();
-        await this.browser.GiveBackAsync(this.page, this.Core.HasReplacedThePageClock ? PageCondition.OnThePageClock : this.errors.Condition);
+        await this.browser.GiveBackAsync(this.page, this.Core.HasReplacedThePageClock || this.Core.HasARefusingBrowser ? PageCondition.Altered : this.errors.Condition);
         this.errors.ShouldBeNone();
     }
 

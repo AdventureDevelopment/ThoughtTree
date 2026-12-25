@@ -128,6 +128,49 @@ public sealed class KeepingTheLogSpecs
     }
 
     [Scenario]
+    public void D_205_Pages_of_an_unknown_format_are_removed_also_while_the_log_is_off()
+    {
+        Device device = default!;
+
+        "Given a device whose log is off and that keeps a page of a later format"
+            .x(async () => device = await Device.InProductionWithAStoredPageAsync("9-later", "from a later version"));
+
+        "When a second has passed"
+            .x(() => device.Wait(TimeSpan.FromSeconds(1)));
+
+        "Then the page is gone and the log is still off"
+            .x(() =>
+            {
+                device.StoredLog.ShouldBeEmpty();
+                device.LogKeeping.ShouldBe(LogKeeping.Off);
+            });
+    }
+
+    [Scenario]
+    public void D_205_After_a_write_that_failed_nothing_more_is_written()
+    {
+        Device device = default!;
+        var writesUpToTheFailure = 0;
+
+        "Given a preview whose browser stopped keeping the log when the user opened More"
+            .x(async () =>
+            {
+                device = (await Device.InAPreviewAsync()).StopKeepingTheLog().OpenMore();
+                writesUpToTheFailure = device.LogWrites;
+            });
+
+        "When the page reports a turn, More is closed and a second passes"
+            .x(() => device.Report(page => page.Turned(ScreenTurn.Landscape)).CloseMore().Wait(TimeSpan.FromSeconds(1)));
+
+        "Then nothing was written again, and the log goes on"
+            .x(() =>
+            {
+                device.LogWrites.ShouldBe(writesUpToTheFailure);
+                device.Log.ShouldContain("app.rotated to=landscape");
+            });
+    }
+
+    [Scenario]
     public void D_205_Where_the_browser_keeps_nothing_the_sheet_says_so_and_logging_goes_on()
     {
         Device device = default!;

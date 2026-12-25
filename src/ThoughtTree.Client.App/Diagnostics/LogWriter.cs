@@ -30,6 +30,8 @@ internal sealed class LogWriter
         this.dropped.AddRange(stored.Pages.Select(page => page.Key).Where(key => !key.IsReadable()));
     }
 
+    public bool HasPagesToDrop() => this.dropped.Count > 0;
+
     public void Change(LogLoading loading, LogPage page) => this.changed[loading.KeyOf(page)] = () => loading.Stored(page);
 
     public void Change(StoredPage page)
@@ -60,7 +62,10 @@ internal sealed class LogWriter
         var change = new LogChange([.. this.changed.Values.Select(page => page())], [.. this.dropped], keeping);
         this.changed.Clear();
         this.dropped.Clear();
-        _ = this.WriteAsync(change);
+        if (this.Storage is LogStorage.Kept)
+        {
+            _ = this.WriteAsync(change);
+        }
     }
 
     private async Task WriteAsync(LogChange change) => this.Storage = await this.store.WriteAsync(change);

@@ -53,6 +53,21 @@ public sealed class LoggingThePageSpecs
     }
 
     [Scenario]
+    public void D_205_The_same_error_several_times_in_a_row_is_one_line_with_its_number()
+    {
+        Device device = default!;
+
+        "Given a preview"
+            .x(async () => device = await Device.InAPreviewAsync());
+
+        "When the same error comes three times in a row"
+            .x(() => device.Report(page => Enumerable.Range(1, 3).ToList().ForEach(_ => page.Failed(LogWord.OfType(typeof(InvalidOperationException))))));
+
+        "Then the log has it once, with the number"
+            .x(() => device.LoggedNames[^1].ShouldBe("app.error type=InvalidOperationException count=3"));
+    }
+
+    [Scenario]
     public void D_205_A_standstill_is_logged_with_how_long_it_lasted()
     {
         Device device = default!;
