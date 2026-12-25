@@ -22,7 +22,7 @@ public sealed class LoggingAnImportSpecs
             .x(async () => await device.ImportFileAsync("Ideas", "garden.md", Garden));
 
         "Then the log has the start and the end of each step, and the created items as one line"
-            .x(() => device.LoggedNames.Where(line => IsAStep(line) || line.StartsWith("app.item.create count", StringComparison.Ordinal)).ShouldBe(
+            .x(() => device.LinesWithoutTime.Where(line => IsAStep(line) || line.StartsWith("app.item.create count", StringComparison.Ordinal)).ShouldBe(
             [
                 "app.import.choose.start",
                 "app.import.choose.end outcome=chosen",
@@ -36,7 +36,7 @@ public sealed class LoggingAnImportSpecs
             ]));
 
         "And the message is there by its kind only"
-            .x(() => device.LoggedNames.ShouldContain("app.page.show-message kind=imported"));
+            .x(() => device.LinesWithoutTime.ShouldContain("app.page.show-message kind=imported"));
     }
 
     [Scenario]
@@ -55,7 +55,7 @@ public sealed class LoggingAnImportSpecs
             .x(() => device.Draw());
 
         "Then the log says so after the end of the reading"
-            .x(() => device.LoggedNames.SkipWhile(line => !line.StartsWith("app.import.read.end", StringComparison.Ordinal)).ShouldContain(line => line.StartsWith("app.page.draw", StringComparison.Ordinal)));
+            .x(() => device.LinesWithoutTime.SkipWhile(line => !line.StartsWith("app.import.read.end", StringComparison.Ordinal)).ShouldContain(line => line.StartsWith("app.page.draw", StringComparison.Ordinal)));
     }
 
     [Scenario]
@@ -74,7 +74,7 @@ public sealed class LoggingAnImportSpecs
             .x(() => device.Draw());
 
         "Then the log says so after the refusal"
-            .x(() => device.LoggedNames.SkipWhile(line => !line.StartsWith("app.import.read.end outcome=refused", StringComparison.Ordinal)).ShouldContain(line => line.StartsWith("app.page.draw", StringComparison.Ordinal)));
+            .x(() => device.LinesWithoutTime.SkipWhile(line => !line.StartsWith("app.import.read.end outcome=refused", StringComparison.Ordinal)).ShouldContain(line => line.StartsWith("app.page.draw", StringComparison.Ordinal)));
     }
 
     [Scenario]
@@ -108,7 +108,7 @@ public sealed class LoggingAnImportSpecs
             .x(() => device.CloseTheFirstPicker());
 
         "Then the log says that it was closed"
-            .x(() => device.LoggedNames.ShouldContain("app.import.choose.end outcome=closed"));
+            .x(() => device.LinesWithoutTime.ShouldContain("app.import.choose.end outcome=closed"));
     }
 
     [Scenario]
@@ -123,7 +123,7 @@ public sealed class LoggingAnImportSpecs
             .x(async () => await device.ChooseFileAsync("Ideas", "empty.md", ""));
 
         "Then the log says that it was refused, and why"
-            .x(() => device.LoggedNames.ShouldContain("app.import.read.end outcome=refused reason=empty"));
+            .x(() => device.LinesWithoutTime.ShouldContain("app.import.read.end outcome=refused reason=empty"));
     }
     [Scenario]
     public void D_205_A_file_that_is_too_large_ends_the_fetch()
@@ -137,7 +137,7 @@ public sealed class LoggingAnImportSpecs
             .x(async () => await device.ChooseAsync("Ideas", ChosenFile.TooLarge(new ChosenFileName("huge.md"), new ByteCount(300 * 1024 * 1024))));
 
         "Then the fetch ends with the refusal, and no reading is named"
-            .x(() => device.LoggedNames.Where(IsAStep).ShouldBe(
+            .x(() => device.LinesWithoutTime.Where(IsAStep).ShouldBe(
                 ["app.import.choose.start", "app.import.choose.end outcome=chosen", "app.import.fetch.start size=300.0MB", "app.import.fetch.end outcome=refused reason=too-large"]));
     }
 
@@ -152,14 +152,14 @@ public sealed class LoggingAnImportSpecs
             {
                 device = (await Device.InAPreviewAsync()).Write("Ideas");
                 await device.ChooseFileAsync("Ideas", "umlauts.md", Device.InWindows1252("# Gärten\n"));
-                before = device.LoggedNames.Count;
+                before = device.LinesWithoutTime.Count;
             });
 
         "When the user chooses another encoding"
             .x(async () => await device.ReadAgainAsync(TextEncoding.CentralEuropean));
 
         "Then its reading has a start and an end"
-            .x(() => device.LoggedNames.Skip(before).Where(IsAStep).ShouldBe(["app.import.read.start", "app.import.read.end outcome=done format=markdown items=1"]));
+            .x(() => device.LinesWithoutTime.Skip(before).Where(IsAStep).ShouldBe(["app.import.read.start", "app.import.read.end outcome=done format=markdown items=1"]));
     }
 
     [Scenario]
@@ -174,7 +174,7 @@ public sealed class LoggingAnImportSpecs
             .x(() => device.AnswerTheFirstPicker("late.md", "# Late\n"));
 
         "Then the choice ended with the cancelling, and nothing else began"
-            .x(() => device.LoggedNames.Where(IsAStep).ShouldBe(["app.import.choose.start", "app.import.choose.end outcome=cancelled"]));
+            .x(() => device.LinesWithoutTime.Where(IsAStep).ShouldBe(["app.import.choose.start", "app.import.choose.end outcome=cancelled"]));
     }
 
     [Scenario]
@@ -189,7 +189,7 @@ public sealed class LoggingAnImportSpecs
             .x(async () => await device.ChooseFileAsync("Ideas", "garden.md", "<opml version=\"2.0\"><body><outline text=\"Garden\"/></body></opml>"));
 
         "Then the log names OPML"
-            .x(() => device.LoggedNames.ShouldContain("app.import.read.end outcome=done format=opml items=1"));
+            .x(() => device.LinesWithoutTime.ShouldContain("app.import.read.end outcome=done format=opml items=1"));
     }
 
     [Scenario]
@@ -209,7 +209,7 @@ public sealed class LoggingAnImportSpecs
             .x(async () => await device.CancelImport().FinishItAsync());
 
         "Then the adding ends once, as cancelled"
-            .x(() => device.LoggedNames.Where(line => line.StartsWith("app.import.add.end", StringComparison.Ordinal)).ShouldBe(["app.import.add.end outcome=cancelled memory=80.0MB"]));
+            .x(() => device.LinesWithoutTime.Where(line => line.StartsWith("app.import.add.end", StringComparison.Ordinal)).ShouldBe(["app.import.add.end outcome=cancelled memory=80.0MB"]));
     }
 
     private static bool IsAStep(string line) => line.StartsWith("app.import.", StringComparison.Ordinal) && line.Split(' ')[0].Count(sign => sign == '.') == 3;

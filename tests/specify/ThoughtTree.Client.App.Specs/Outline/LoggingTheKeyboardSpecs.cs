@@ -23,7 +23,7 @@ public sealed class LoggingTheKeyboardSpecs
             .x(() => device.ReportKeyboard(after));
 
         "Then the log says so"
-            .x(() => device.LoggedNames[^1].ShouldBe(line));
+            .x(() => device.LinesWithoutTime[^1].ShouldBe(line));
     }
 
     [Scenario]

@@ -17,7 +17,7 @@ public sealed class LoggingAnExportSpecs
             .x(async () =>
             {
                 device = (await Device.InAPreviewAsync()).Write("Ideas");
-                before = device.LoggedNames.Count;
+                before = device.LinesWithoutTime.Count;
             });
 
         "When the user exports 'Ideas'"
@@ -26,8 +26,8 @@ public sealed class LoggingAnExportSpecs
         "Then the log has the kind of event and the kind of message, and nothing of the title"
             .x(() =>
             {
-                device.LoggedNames.Skip(before).ShouldContain("app.item.export");
-                device.LoggedNames.Skip(before).ShouldContain("app.page.show-message kind=exported");
+                device.LinesWithoutTime.Skip(before).ShouldContain("app.item.export");
+                device.LinesWithoutTime.Skip(before).ShouldContain("app.page.show-message kind=exported");
                 device.Log.ShouldNotContain("Ideas");
             });
     }

@@ -24,7 +24,7 @@ public sealed class ClearingTheLogSpecs
             {
                 device.AppLogSheet!.Answer.ShouldBe(SheetAnswer.Cleared);
                 device.ShownLog.Split('\n').Length.ShouldBe(6);
-                device.LoggedNames[^1].ShouldBe("app.log.clear");
+                device.LinesWithoutTime[^1].ShouldBe("app.log.clear");
                 device.StoredLog.ShouldNotContain("app.item.create");
             });
     }

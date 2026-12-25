@@ -24,7 +24,7 @@ public sealed partial class Device
 
     public IReadOnlyList<string> LogLines => this.Log.Split('\n');
 
-    public IReadOnlyList<string> LoggedNames => [.. this.LogLines.Skip(1).Where(line => line.Length > 0).Select(line => line.Split(' ', 2)[1])];
+    public IReadOnlyList<string> LinesWithoutTime => [.. this.LogLines.Skip(1).Where(line => line.Length > 0).Select(line => line.Split(' ', 2)[1])];
 
     public string StoredLog => this.logStore.Text;
 

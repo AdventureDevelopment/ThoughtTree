@@ -309,4 +309,25 @@ public sealed class LoggingInputScreenSpecs(BrowserFixture browser)
         "Then going back stands without a cause"
             .x(async () => await log.ShouldHoldLinesLikeAsync(@"app\.page\.arrive\n"));
     }
+
+    [Scenario]
+    public void D_205_Scrolling_with_the_finger_is_one_line()
+    {
+        PhoneAppLog log = default!;
+
+        "Given a preview in which the user swiped over the outline"
+            .x(async () =>
+            {
+                log = await PhoneAppLog.OpenInAPreviewAsync(browser, string.Join('\n', Enumerable.Range(1, 40).Select(number => $"Item {number}")));
+                await log.Phone.Drag.SwipeOverThePageAsync();
+                await log.Phone.LetScrollingEndAsync();
+            })
+            .Teardown(async () => await log.Phone.CloseAsync());
+
+        "When the user opens the log"
+            .x(async () => await log.OpenAsync());
+
+        "Then the log has the scroll with how long it lasted"
+            .x(async () => await log.ShouldHoldLinesLikeAsync(@"user\.page\.scroll by=touch on=\S+ lasted=\S+s stutter=\S+s"));
+    }
 }

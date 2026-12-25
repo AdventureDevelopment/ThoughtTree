@@ -19,14 +19,14 @@ public sealed class LoggingTheTreeSpecs
             .x(async () =>
             {
                 device = (await Device.InAPreviewAsync()).Write("Ideas").Focus("Ideas").TypeInNote("Notes: ").PasteInNote(PastedTexts.WithHeadings);
-                before = device.LoggedNames.Count;
+                before = device.LinesWithoutTime.Count;
             });
 
         "When the user chooses Turn headings into thoughts"
             .x(() => device.TurnHeadingsIntoThoughts());
 
         "Then the note that changed is one line, and the three new thoughts are one with their number"
-            .x(() => device.LoggedNames.Skip(before).Where(IsAStoredEvent).ShouldBe(["app.item.change-note", "app.item.create count=3"]));
+            .x(() => device.LinesWithoutTime.Skip(before).Where(IsAStoredEvent).ShouldBe(["app.item.change-note", "app.item.create count=3"]));
     }
 
     [Scenario]
@@ -39,7 +39,7 @@ public sealed class LoggingTheTreeSpecs
             .x(async () =>
             {
                 device = (await Device.InAPreviewAsync()).Write("One", "Two");
-                before = device.LoggedNames.Count;
+                before = device.LinesWithoutTime.Count;
             });
 
         "When the user moves 'Two' up while changing its title"
@@ -48,7 +48,7 @@ public sealed class LoggingTheTreeSpecs
         "Then the log has the kinds and nothing of the titles"
             .x(() =>
             {
-                device.LoggedNames.Skip(before).Where(IsAStoredEvent).ShouldBe(["app.item.move", "app.item.change-title"], ignoreOrder: true);
+                device.LinesWithoutTime.Skip(before).Where(IsAStoredEvent).ShouldBe(["app.item.move", "app.item.change-title"], ignoreOrder: true);
                 device.Log.ShouldNotContain("Second");
             });
     }
@@ -65,7 +65,7 @@ public sealed class LoggingTheTreeSpecs
             .x(async () => await device.SwitchTheLogAsync());
 
         "Then the log has the numbers of the tree, with the inbox"
-            .x(() => device.LoggedNames.ShouldContain("app.log.describe-tree items=6 levels=3 widest=3"));
+            .x(() => device.LinesWithoutTime.ShouldContain("app.log.describe-tree items=6 levels=3 widest=3"));
     }
 
     private static bool IsAStoredEvent(string line) => StoredEvents.Contains(line.Split(' ')[0]);

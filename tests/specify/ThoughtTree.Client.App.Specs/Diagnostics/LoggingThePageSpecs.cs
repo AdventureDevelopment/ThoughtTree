@@ -46,7 +46,7 @@ public sealed class LoggingThePageSpecs
             }));
 
         "Then the log has one line each, in that order"
-            .x(() => device.LoggedNames.TakeLast(4).ShouldBe(
+            .x(() => device.LinesWithoutTime.TakeLast(4).ShouldBe(
                 ["app.page.leave", "app.page.return", "app.page.rotate to=landscape", "app.page.error type=InvalidOperationException"]));
     }
 
@@ -62,7 +62,7 @@ public sealed class LoggingThePageSpecs
             .x(() => device.Report(page => Enumerable.Range(1, 3).ToList().ForEach(_ => page.Failed(LogWord.OfType(typeof(InvalidOperationException))))));
 
         "Then the log has it once, with the number"
-            .x(() => device.LoggedNames[^1].ShouldBe("app.page.error type=InvalidOperationException count=3"));
+            .x(() => device.LinesWithoutTime[^1].ShouldBe("app.page.error type=InvalidOperationException count=3"));
     }
 
     [Scenario]
@@ -109,6 +109,6 @@ public sealed class LoggingThePageSpecs
             .x(() => device.Report(page => page.Scrolled(by, LogWord.Of("outline"), TimeSpan.FromSeconds(1.2), TimeSpan.FromMilliseconds(33))));
 
         "Then the log has one line for it"
-            .x(() => device.LoggedNames[^1].ShouldBe($"user.page.scroll by={word} on=outline lasted=1.2s stutter=0.033s"));
+            .x(() => device.LinesWithoutTime[^1].ShouldBe($"user.page.scroll by={word} on=outline lasted=1.2s stutter=0.033s"));
     }
 }

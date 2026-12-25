@@ -192,7 +192,7 @@ public sealed class TypeDependencyRules
     {
         Types().That().ResideInNamespaceOrBelow($"{project}.{LogFolder}")
             .Should().FollowCustomCondition(UsesNoTypeMatching(AnythingTheLogMayNotUse), "use only their own folder, the project roots and the layout")
-            .Because("ADR-054: the log is infrastructure; each feature owns what it logs")
+            .Because("the log is infrastructure and each feature owns what it logs (docs/architecture.md section 8, App log)")
             .ShouldHold();
     }
 
@@ -205,7 +205,7 @@ public sealed class TypeDependencyRules
             .Select(file => $"{Repository.Relative(file)}: {forbidden.Match(File.ReadAllText(file)).Value}")
             .Where(found => !found.EndsWith(": ", StringComparison.Ordinal));
 
-        offenders.ShouldBeEmpty("ADR-054: the log is infrastructure; the compiler copies a constant, so the assembly does not show it");
+        offenders.ShouldBeEmpty("the log is infrastructure (docs/architecture.md section 8, App log); the compiler copies a constant, so the assembly does not show it");
     }
 
     public static TheoryData<string> SourceNames() => [.. All];

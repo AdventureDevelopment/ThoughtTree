@@ -20,7 +20,7 @@ public sealed class LoggingActionsSpecs
             .x(() => device.TapOn("mark-arrow", phone => phone.TapArrowOf("Ideas"), row: 2));
 
         "Then the log says so, that one item was collapsed, and how many rows are shown"
-            .x(() => device.LoggedNames.TakeLast(3).ShouldBe(["user.item.toggle by=tap on=mark-arrow row=2", "app.item.collapse items=1", "app.page.draw rows=2"], ignoreOrder: true));
+            .x(() => device.LinesWithoutTime.TakeLast(3).ShouldBe(["user.item.toggle by=tap on=mark-arrow row=2", "app.item.collapse items=1", "app.page.draw rows=2"], ignoreOrder: true));
     }
 
     [Scenario]
@@ -50,7 +50,7 @@ public sealed class LoggingActionsSpecs
             .x(() => device.TapOn("bottom-bar", _ => { }));
 
         "Then the log says that the tap had no effect"
-            .x(() => device.LoggedNames[^1].ShouldBe("user.page.tap-without-effect by=tap on=bottom-bar"));
+            .x(() => device.LinesWithoutTime[^1].ShouldBe("user.page.tap-without-effect by=tap on=bottom-bar"));
     }
 
     [Scenario]
@@ -65,7 +65,7 @@ public sealed class LoggingActionsSpecs
             .x(() => Enumerable.Range(0, 3).ToList().ForEach(_ => device.TapOn("mark-arrow", phone => phone.TapArrowOf("Ideas"), row: 2)));
 
         "Then the log has three lines for it"
-            .x(() => device.LoggedNames.Count(line => line == "user.item.toggle by=tap on=mark-arrow row=2").ShouldBe(3));
+            .x(() => device.LinesWithoutTime.Count(line => line == "user.item.toggle by=tap on=mark-arrow row=2").ShouldBe(3));
     }
 
     [Scenario]
@@ -80,7 +80,7 @@ public sealed class LoggingActionsSpecs
             .x(() => device.HoldKeyOn("node", repeats: 3, phone => phone.Up()));
 
         "Then the log has one line that counts four and says until when"
-            .x(() => device.LoggedNames.Where(line => line.StartsWith("user.outline.select-above", StringComparison.Ordinal)).ShouldBe(["user.outline.select-above by=key on=node count=4 until=0.150"]));
+            .x(() => device.LinesWithoutTime.Where(line => line.StartsWith("user.outline.select-above", StringComparison.Ordinal)).ShouldBe(["user.outline.select-above by=key on=node count=4 until=0.150"]));
     }
 
     [Scenario]
@@ -95,7 +95,7 @@ public sealed class LoggingActionsSpecs
             .x(() => device.TapLateOn("more", TimeSpan.FromSeconds(1.9), phone => phone.OpenMore()));
 
         "Then the line says so"
-            .x(() => device.LoggedNames.ShouldContain("user.menu.open-more by=tap on=more waited=1.9s"));
+            .x(() => device.LinesWithoutTime.ShouldContain("user.menu.open-more by=tap on=more waited=1.9s"));
     }
 
     [Scenario]
@@ -112,7 +112,7 @@ public sealed class LoggingActionsSpecs
         "Then the log has one line for it and nothing of the text"
             .x(() =>
             {
-                device.LoggedNames[^1].ShouldBe("user.page.write by=touch on=item-title lasted=6.4s slowest=0.12s");
+                device.LinesWithoutTime[^1].ShouldBe("user.page.write by=touch on=item-title lasted=6.4s slowest=0.12s");
                 device.Log.ShouldNotContain("type");
                 device.Log.ShouldNotContain("Secret");
             });
@@ -130,6 +130,31 @@ public sealed class LoggingActionsSpecs
             .x(() => device.GoBackFromTheSheet());
 
         "Then the log has one line after the opening, besides what is on screen"
-            .x(() => device.LoggedNames.Reverse().TakeWhile(line => !line.StartsWith("app.export.open", StringComparison.Ordinal)).Where(line => !line.StartsWith("app.page.draw", StringComparison.Ordinal)).ShouldBe(["app.page.arrive"]));
+            .x(() => device.LinesWithoutTime.Reverse().TakeWhile(line => !line.StartsWith("app.export.open", StringComparison.Ordinal)).Where(line => !line.StartsWith("app.page.draw", StringComparison.Ordinal)).ShouldBe(["app.page.arrive"]));
+    }
+
+    [Scenario]
+    public void D_205_Switched_off_again_nothing_new_is_added_and_the_lines_stay()
+    {
+        Device device = default!;
+        var kept = "";
+
+        "Given the log switched on and off again"
+            .x(async () =>
+            {
+                device = await (await Device.InProductionAsync()).OpenAppLog().SwitchTheLogAsync();
+                await device.SwitchTheLogAsync();
+                kept = device.Log;
+            });
+
+        "When the user goes on working"
+            .x(() => device.CloseTheSheet().Write("Ideas"));
+
+        "Then the log is as it was, with the switching off as its last line"
+            .x(() =>
+            {
+                device.Log.ShouldBe(kept);
+                device.LinesWithoutTime[^1].ShouldBe("app.log.switch-off");
+            });
     }
 }

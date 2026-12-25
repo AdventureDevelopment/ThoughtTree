@@ -115,7 +115,7 @@ public sealed class LoggingTheOpeningSpecs
         "Then nothing is logged or stored"
             .x(() =>
             {
-                device.LoggedNames.ShouldBeEmpty();
+                device.LinesWithoutTime.ShouldBeEmpty();
                 device.StoredLog.ShouldBeEmpty();
             });
     }
