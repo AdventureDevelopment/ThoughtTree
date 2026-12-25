@@ -10,6 +10,7 @@ public sealed class OutlineNode
     {
         this.reading = reading;
         this.Children = children;
+        this.Rows = new ItemCount(1 + children.Sum(child => child.Rows.Value));
     }
 
     public NodeKey Key => this.reading.Key;
@@ -39,6 +40,8 @@ public sealed class OutlineNode
     public IReadOnlyList<OutlineNode> Children { get; }
 
     public Mark Mark => Marks.Of(this.Inside, this.Expansion);
+
+    internal ItemCount Rows { get; }
 
     public bool IsEdited() => this.State is NodeState.Editing;
 

@@ -1,3 +1,4 @@
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
@@ -5,8 +6,13 @@ namespace ThoughtTree.Client.App.Outline;
 internal sealed class Navigator
 {
     private readonly TreeInMemory tree;
+    private readonly AppLog log;
 
-    public Navigator(TreeInMemory tree) => this.tree = tree;
+    public Navigator(TreeInMemory tree, AppLog log)
+    {
+        this.tree = tree;
+        this.log = log;
+    }
 
     public CollapsedItems Collapsed { get; private set; } = CollapsedItems.None;
 
@@ -36,12 +42,18 @@ internal sealed class Navigator
 
     public ItemId? Toggle(ItemId item, ItemId? selected)
     {
-        this.Collapsed = this.MarkOf(item) switch
+        switch (this.MarkOf(item))
         {
-            Mark.Expanded => this.Collapsed.Collapse(item),
-            Mark.Collapsed => this.Collapsed.Expand(item),
-            Mark.Dot => this.Collapsed,
-        };
+            case Mark.Expanded:
+                this.CollapseTo(item);
+                break;
+            case Mark.Collapsed:
+                this.ExpandTo(item);
+                break;
+            case Mark.Dot:
+                break;
+        }
+
         return selected is { } selection && this.Hides(item, selection) ? item : selected;
     }
 
@@ -70,15 +82,19 @@ internal sealed class Navigator
 
     private ItemId CollapseTo(ItemId item)
     {
+        this.log.Add(ScreenLines.Collapsed.With(LogKeys.Items, this.InsideOf(item)));
         this.Collapsed = this.Collapsed.Collapse(item);
         return item;
     }
 
     private ItemId ExpandTo(ItemId item)
     {
+        this.log.Add(ScreenLines.Expanded.With(LogKeys.Items, this.InsideOf(item)));
         this.Expand(item);
         return item;
     }
+
+    private ItemCount InsideOf(ItemId item) => new(this.tree.Tree.ChildrenOf(item).Count);
 
     private IEnumerable<ItemId> ItemsInView(ItemId? root) =>
         this.tree.Tree.VisibleOutline().Select(entry => entry.Item.Id).Where(item => this.IsInView(item, root));

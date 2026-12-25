@@ -1,4 +1,5 @@
 using ThoughtTree.Client.App.Capture;
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Import;
@@ -31,6 +32,8 @@ internal abstract record ScreenState
     public virtual ItemMenu ItemMenu => ItemMenu.Closed;
 
     public virtual ExportSheet? ExportSheet => null;
+
+    public virtual AppLogSheet? AppLogSheet => null;
 
     public virtual ArrivedFile? ArrivedFile => null;
 
@@ -77,6 +80,8 @@ internal abstract record ScreenState
     public virtual ScreenState Show(ExportSheet sheet) => this;
 
     public virtual ScreenState Show(ImportSheet sheet) => this;
+
+    public virtual ScreenState Show(AppLogSheet sheet) => this;
 
     public virtual bool TakesASheet() => false;
 

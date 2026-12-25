@@ -108,6 +108,12 @@ internal static class OutlinePageScripts
 
     public static string WriteClipboard { get; } = Call(nameof(WriteClipboard));
 
+    public static string ReadClipboard { get; } = Call(nameof(ReadClipboard));
+
+    public static string RefuseTheClipboard { get; } = Call(nameof(RefuseTheClipboard));
+
+    public static string IsSelectedWhole { get; } = Call(nameof(IsSelectedWhole));
+
     public static string ScrollToTheEnd { get; } = Call(nameof(ScrollToTheEnd));
 
     public static string ScrollOffset { get; } = Call(nameof(ScrollOffset));

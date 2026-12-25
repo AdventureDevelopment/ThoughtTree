@@ -1,7 +1,9 @@
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Testing;
+using ThoughtTree.Testing.Diagnostics;
 using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Support;
@@ -21,10 +23,20 @@ public sealed partial class Device
     }
 
     private Device(Tutorial tutorial)
+        : this(tutorial, AppPlace.Unknown, new FakeLogStore())
     {
-        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle));
+    }
+
+    private Device(Tutorial tutorial, AppPlace place, FakeLogStore logStore)
+    {
+        this.logStore = logStore;
+        this.log = new AppLog(this.clock, new CountingIds(), logStore);
+        var actions = new ActionLog(this.log, this.page);
+        this.reports = new PageLog(this.log, actions, this.clock);
+        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle), actions);
+        this.controls = new AppLogControls(this.log, this.reports, this.page, new AppBuild(place, LogWord.Of("7f3k2m9"), LogWord.Of("aot")), this.screen);
         this.editor = new FakeNoteEditor(this.screen);
-        this.formatting = new NoteFormatting(this.editor);
+        this.formatting = new NoteFormatting(this.editor, actions);
         this.editor.ReportTo(this.formatting);
     }
 

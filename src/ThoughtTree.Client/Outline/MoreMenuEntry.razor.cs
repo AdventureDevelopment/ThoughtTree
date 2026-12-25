@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.Diagnostics;
 
 namespace ThoughtTree.Client.Outline;
 
@@ -24,16 +25,16 @@ public sealed partial class MoreMenuEntry
     [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
 
-    private string Text => this.Entry switch
-    {
-        MoreEntry.CollapseAll => OutlineTexts.CollapseAll,
-        MoreEntry.ExpandAll => OutlineTexts.ExpandAll,
-    };
+    [Inject]
+    private IStringLocalizer<AppLogTexts> AppLogWords { get; set; } = default!;
 
-    private Mark Mark => this.Entry switch
+    private MoreEntryLook Look => MoreEntryLook.Of(this.Entry);
+
+    private string Words => this.Entry switch
     {
-        MoreEntry.CollapseAll => Mark.Collapsed,
-        MoreEntry.ExpandAll => Mark.Expanded,
+        MoreEntry.CollapseAll => this.Texts[OutlineTexts.CollapseAll],
+        MoreEntry.ExpandAll => this.Texts[OutlineTexts.ExpandAll],
+        MoreEntry.AppLog => this.AppLogWords[AppLogTexts.AppLog],
     };
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

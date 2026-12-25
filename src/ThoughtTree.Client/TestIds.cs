@@ -1,3 +1,4 @@
+using System.Reflection;
 using ThoughtTree.Client.App.Formatting;
 
 namespace ThoughtTree.Client;
@@ -89,6 +90,53 @@ public static class TestIds
     public const string ImportBand = "import-band";
 
     public const string Message = "message";
+
+    public const string AddHere = "add-here";
+
+    public const string AppLogSheet = "app-log-sheet";
+
+    public const string AppLogText = "app-log-text";
+
+    public const string Backdrop = "sheet-backdrop";
+
+    public const string CancelImport = "import-cancel";
+
+    public const string CollapseAll = "collapse-all";
+
+    public const string ExpandAll = "expand-all";
+
+    public const string MenuBackdrop = "menu-backdrop";
+
+    public const string OpenAppLog = "open-app-log";
+
+    public const string OpenExport = "open-export";
+
+    public const string OpenFocus = "open-focus";
+
+    public const string OpenImport = "open-import";
+
+    public const string SheetAnswer = "sheet-answer";
+
+    public const string SheetClose = "sheet-close";
+
+    public const string SheetLink = "sheet-link";
+
+    public const string SheetOption = "sheet-option";
+
+    public const string SheetOtherAnswer = "sheet-other-answer";
+
+    public const string ToolDone = "tool-done";
+
+    public const string ToolIndent = "tool-indent";
+
+    public const string ToolMoveDown = "tool-move-down";
+
+    public const string ToolMoveUp = "tool-move-up";
+
+    public const string ToolOutdent = "tool-outdent";
+
+    public static IEnumerable<string> All() =>
+        typeof(TestIds).GetFields(BindingFlags.Public | BindingFlags.Static).Select(testId => (string)testId.GetRawConstantValue()!).Concat(Enum.GetValues<FormattingCommand>().Select(NoteTool));
 
     public static string NoteTool(FormattingCommand command) => "note-tool-" + command.ToString().ToLowerInvariant();
 }

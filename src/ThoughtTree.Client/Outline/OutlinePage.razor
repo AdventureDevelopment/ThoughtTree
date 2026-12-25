@@ -35,14 +35,14 @@
                     </button>
                     <ReservedSlot For="ReservedFor.Undo" />
                     <ReservedSlot For="ReservedFor.Search" />
-                    <FocusKeepingButton class="bar-action add-here" OnClick="this.Screen.AddHere">
+                    <FocusKeepingButton class="bar-action add-here" data-testid="@TestIds.AddHere" OnClick="this.Screen.AddHere">
                         <BarIcon Shape="BarIconShape.Plus" />
                         <span class="bar-label" data-testid="@TestIds.BarLabel">@this.Texts[OutlineTexts.AddHere]</span>
                     </FocusKeepingButton>
                 </nav>
                 @if (this.IsMoreOpen)
                 {
-                    <div class="menu-backdrop" @onclick="this.Screen.CloseMore"></div>
+                    <div class="menu-backdrop" data-testid="@TestIds.MenuBackdrop" @onclick="this.Screen.CloseMore"></div>
                     <div class="more-menu" role="menu" data-testid="@TestIds.MoreMenu" aria-label="@this.Texts[OutlineTexts.More]" @onkeydown="this.OnMenuKey">
                         @foreach (var entry in MoreEntries.All)
                         {
@@ -82,6 +82,15 @@
     {
         case { } sheet:
             <ImportSheetView Sheet="sheet" OnChange="this.Screen.Show" OnReadAgain="this.FileImport.ReadAgainAsync" OnClose="this.Screen.CloseSheet" OnImport="this.FileImport.ImportAsync" OnChooseAnother="this.FileImport.ChooseAsync" />
+            break;
+        case null:
+            break;
+    }
+
+    @switch (this.Screen.AppLogSheet)
+    {
+        case { } sheet:
+            <AppLogSheetView Sheet="sheet" OnSwitch="this.AppLog.SwitchAsync" OnCopy="this.AppLog.Copy" OnCopied="this.AppLog.TellTheOutcome" OnClear="this.AppLog.Clear" OnUndo="this.AppLog.Undo" OnClose="this.Screen.CloseSheet" />
             break;
         case null:
             break;

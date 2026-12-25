@@ -30,6 +30,8 @@ public static class Drawings
 
     public const string More = "M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0";
 
+    public const string LogLines = "M2 4h14M2 9h14M2 14h9";
+
     public const string CollapsedMark = "M4 2l11 7-11 7z";
 
     public const string ExpandedMark = "M2 4h14l-7 11z";

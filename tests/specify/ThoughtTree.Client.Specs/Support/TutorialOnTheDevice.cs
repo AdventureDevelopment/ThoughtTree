@@ -10,6 +10,7 @@ using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Outline;
 using ThoughtTree.Testing;
+using ThoughtTree.Testing.Diagnostics;
 using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
@@ -26,7 +27,11 @@ public sealed class TutorialOnTheDevice
 
     private readonly OutlineScreen screen;
 
-    private TutorialOnTheDevice(TreeStart start) => this.screen = new OutlineScreen(new SpecClock(), new CountingIds(), start);
+    private TutorialOnTheDevice(TreeStart start)
+    {
+        var clock = new SpecClock();
+        this.screen = new OutlineScreen(clock, new CountingIds(), start, SpecLog.NotKept(clock));
+    }
 
     public static IReadOnlyList<string> Languages { get; } =
         CultureInfo.GetCultures(CultureTypes.AllCultures)

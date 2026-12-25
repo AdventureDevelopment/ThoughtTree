@@ -33,3 +33,15 @@ function showPageAs({ hidden }) {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visibility });
     document.dispatchEvent(new Event('visibilitychange'));
 }
+
+async function readClipboard() {
+    return await navigator.clipboard.readText();
+}
+
+function refuseTheClipboard() {
+    navigator.clipboard.writeText = () => Promise.reject(new DOMException('refused', 'NotAllowedError'));
+}
+
+function isSelectedWhole(field) {
+    return field.selectionStart === 0 && field.selectionEnd === field.value.length;
+}

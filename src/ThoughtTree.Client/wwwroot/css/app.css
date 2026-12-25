@@ -364,6 +364,13 @@ button {
     fill: none;
 }
 
+.log-mark {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--icon-stroke-width);
+    stroke-linecap: round;
+}
+
 .inside-count {
     flex: none;
     padding-inline-end: var(--node-padding-end);
@@ -1188,6 +1195,29 @@ button {
     line-height: var(--line-height-note);
 }
 
+.log-switch {
+    box-sizing: border-box;
+    margin-block-end: var(--space);
+    padding-block: var(--space-small);
+}
+
+.log-text {
+    box-sizing: border-box;
+    display: block;
+    inline-size: 100%;
+    block-size: var(--log-height);
+    margin-block-end: var(--space);
+    padding: var(--space);
+    border: var(--divider-width) solid var(--divider-strong);
+    border-radius: var(--radius);
+    background: var(--surface-content);
+    color: var(--text);
+    font-family: var(--font-code);
+    font-size: var(--text-size-code);
+    line-height: var(--line-height-note);
+    resize: none;
+}
+
 .sheet-line {
     margin: 0 0 var(--space);
     font-size: var(--text-size-small);
@@ -1280,6 +1310,7 @@ button {
 .band-button:focus-visible,
 .sheet-close:focus-visible,
 .sheet-link:focus-visible,
+.log-text:focus-visible,
 .sheet-option > input:focus-visible {
     outline: var(--focus-width) solid var(--accent);
     outline-offset: var(--focus-width);

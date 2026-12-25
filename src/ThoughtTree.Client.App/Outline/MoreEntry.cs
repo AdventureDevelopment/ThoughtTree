@@ -4,4 +4,5 @@ public enum MoreEntry
 {
     CollapseAll,
     ExpandAll,
+    AppLog,
 }

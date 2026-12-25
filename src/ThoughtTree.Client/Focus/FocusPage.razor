@@ -47,7 +47,7 @@
             <ReservedSlot For="ReservedFor.TextUndo" />
             <ReservedSlot For="ReservedFor.TextRedo" />
             <FreeSlot />
-            <ToolButton Text="@OutlineTexts.Done" Icon="BarIconShape.Done" OnClick="this.EndWriting" />
+            <ToolButton Text="@OutlineTexts.Done" TestId="@TestIds.ToolDone" Icon="BarIconShape.Done" OnClick="this.EndWriting" />
         </div>
         break;
     case Writing.Nothing:
@@ -59,7 +59,7 @@
     <div class="paste-sheet" role="dialog" aria-modal="true" aria-labelledby="paste-question" data-testid="@TestIds.PasteSheet" @onkeydown="this.OnSheetKey">
         <h2 id="paste-question" class="sheet-title">@this.PasteQuestionTitle</h2>
         <p class="sheet-text">@this.PasteQuestionText</p>
-        <button type="button" class="sheet-button default-answer" @ref="this.turnButton" @onclick="this.TurnHeadingsIntoItems">@this.Texts[OutlineTexts.TurnHeadingsIntoThoughts]</button>
-        <button type="button" class="sheet-button" @onclick="this.KeepAsOneNote">@this.Texts[OutlineTexts.KeepAsOneNote]</button>
+        <button type="button" class="sheet-button default-answer" data-testid="@TestIds.SheetAnswer" @ref="this.turnButton" @onclick="this.TurnHeadingsIntoItems">@this.Texts[OutlineTexts.TurnHeadingsIntoThoughts]</button>
+        <button type="button" class="sheet-button" data-testid="@TestIds.SheetOtherAnswer" @onclick="this.KeepAsOneNote">@this.Texts[OutlineTexts.KeepAsOneNote]</button>
     </div>
 }

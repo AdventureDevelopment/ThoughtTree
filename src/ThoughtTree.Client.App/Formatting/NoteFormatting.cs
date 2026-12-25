@@ -1,3 +1,4 @@
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Formatting;
@@ -5,8 +6,13 @@ namespace ThoughtTree.Client.App.Formatting;
 public sealed class NoteFormatting
 {
     private readonly INoteEditor editor;
+    private readonly ActionLog log;
 
-    public NoteFormatting(INoteEditor editor) => this.editor = editor;
+    public NoteFormatting(INoteEditor editor, ActionLog log)
+    {
+        this.editor = editor;
+        this.log = log;
+    }
 
     public NoteToolbarState Toolbar { get; private set; } = NoteToolbarState.NotWriting;
 
@@ -14,9 +20,17 @@ public sealed class NoteFormatting
 
     public void StopWriting() => this.Toolbar = NoteToolbarState.NotWriting;
 
-    public void ToggleSecondRow() => this.Toolbar = this.Toolbar.WithSecondRowToggled();
+    public void ToggleSecondRow()
+    {
+        this.log.Did();
+        this.Toolbar = this.Toolbar.WithSecondRowToggled();
+    }
 
-    public Task ApplyAsync(FormattingCommand command, NoteText note) => ToolUse.Of(command).ApplyAsync(this.editor, this.Toolbar, note);
+    public Task ApplyAsync(FormattingCommand command, NoteText note)
+    {
+        this.log.Did();
+        return ToolUse.Of(command).ApplyAsync(this.editor, this.Toolbar, note);
+    }
 
     internal void ReadFormats(NoteText text, TextRange selection) => this.Toolbar = this.Toolbar.Reported(text, selection);
 }

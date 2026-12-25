@@ -1,14 +1,17 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.JSInterop;
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Outline;
 using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.SpecHost;
 
-public sealed record LoadedState(string? Tree)
+public sealed record LoadedState(string? Tree, bool IsAPreview = false)
 {
+    private static readonly LogWord Example = LogWord.Of(nameof(Example));
+
     private const string Read = "specHost.loadedState";
 
     public static LoadedState ReadFrom(IJSInProcessRuntime browser)
@@ -22,6 +25,8 @@ public sealed record LoadedState(string? Tree)
             throw SpecPageScript.Missing(missing);
         }
     }
+
+    public AppBuild Build => new(this.IsAPreview ? AppPlace.Preview : AppPlace.Unknown, Example, Example);
 
     public TreeStart StartIn(IServiceProvider services)
     {

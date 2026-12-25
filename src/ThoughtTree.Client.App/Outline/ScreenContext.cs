@@ -1,3 +1,4 @@
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Domain.Outline;
@@ -8,11 +9,12 @@ internal sealed class ScreenContext
 {
     private ArrivedFile? waitingFile;
 
-    public ScreenContext(TreeInMemory tree, Navigator navigator, FocusTrail focus)
+    public ScreenContext(TreeInMemory tree, Navigator navigator, FocusTrail focus, ActionLog log)
     {
         this.Tree = tree;
         this.Navigator = navigator;
         this.Focus = focus;
+        this.Log = log;
     }
 
     public TreeInMemory Tree { get; }
@@ -20,6 +22,8 @@ internal sealed class ScreenContext
     public Navigator Navigator { get; }
 
     public FocusTrail Focus { get; }
+
+    public ActionLog Log { get; }
 
     public ScreenState State { get; private set; } = Browsing.With(null);
 
@@ -31,7 +35,14 @@ internal sealed class ScreenContext
 
     public bool IsOnFocusPage() => this.Root is not null;
 
-    public void Show(ScreenMessage? message) => this.Message = message;
+    public void Show(ScreenMessage? message)
+    {
+        this.Message = message;
+        if (message is not null)
+        {
+            this.Log.Lines.Add(ScreenLines.Of(message));
+        }
+    }
 
     public void Enter(ScreenState next)
     {

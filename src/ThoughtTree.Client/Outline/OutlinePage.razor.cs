@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Capture;
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Import;
@@ -49,6 +50,15 @@ public sealed partial class OutlinePage : IAsyncDisposable
     [Inject]
     private IPageVisibility Visibility { get; set; } = default!;
 
+    [Inject]
+    private AppLogControls AppLog { get; set; } = default!;
+
+    [Inject]
+    private ActionLog Actions { get; set; } = default!;
+
+    [Inject]
+    private PageLog Reports { get; set; } = default!;
+
     private string KeyboardMark => this.PageKeyboard.Keyboard switch
     {
         KeyboardInUse.None => "none",
@@ -71,6 +81,7 @@ public sealed partial class OutlinePage : IAsyncDisposable
         this.Navigation.LocationChanged -= this.OnLocationChanged;
         this.Screen.ChangedByItself -= this.DrawAgain;
         await this.Visibility.UnwatchAsync();
+        await this.AppLog.StopAsync();
     }
 
     protected override void OnInitialized()
@@ -94,6 +105,11 @@ public sealed partial class OutlinePage : IAsyncDisposable
             await this.Gestures.AttachAsync(this.outline, this.Lift);
             await this.RestoreTheOutlineScrollAsync();
         }
+
+        if (firstRender)
+        {
+            await this.AppLog.StartAsync();
+        }
     }
 
     private static void Run(Action action) => action();
@@ -111,6 +127,7 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     private async Task FocusSelected()
     {
+        this.Actions.Did();
         this.Screen.FocusSelected(await this.ShownOutlineScrollAsync());
         if (this.Screen.Focus is { } page)
         {
@@ -118,7 +135,11 @@ public sealed partial class OutlinePage : IAsyncDisposable
         }
     }
 
-    private Task GoBack() => this.History.GoBackAsync();
+    private Task GoBack()
+    {
+        this.Actions.Did();
+        return this.History.GoBackAsync();
+    }
 
     private async Task RestoreTheOutlineScrollAsync()
     {
@@ -140,11 +161,23 @@ public sealed partial class OutlinePage : IAsyncDisposable
     private Task<ScrollOffset> ShownOutlineScrollAsync() =>
         this.Screen.Focus is null ? this.Browser.ScrollOffsetOfAsync(this.outline) : Task.FromResult(ScrollOffset.Top);
 
-    private Task LeavePage() => this.ActAndRender(this.Screen.LeavePage);
+    private Task LeavePage()
+    {
+        this.Reports.Left();
+        return this.ActAndRender(this.Screen.LeavePage);
+    }
 
-    private Task ReturnToPage(KeyboardReturn keyboard) => this.ActAndRender(() => this.Screen.ReturnToPage(keyboard));
+    private Task ReturnToPage(KeyboardReturn keyboard)
+    {
+        this.Reports.Returned();
+        return this.ActAndRender(() => this.Screen.ReturnToPage(keyboard));
+    }
 
-    private Task KeyboardChanged(KeyboardInUse keyboard) => this.ActAndRender(() => this.PageKeyboard.Report(keyboard));
+    private Task KeyboardChanged(KeyboardInUse keyboard)
+    {
+        this.Reports.KeyboardChanged(keyboard);
+        return this.ActAndRender(() => this.PageKeyboard.Report(keyboard));
+    }
 
     private Task ActAndRender(Action action) => this.InvokeAsync(() =>
     {
@@ -161,7 +194,10 @@ public sealed partial class OutlinePage : IAsyncDisposable
     private async Task Choose(MoreEntry entry)
     {
         this.Screen.Choose(entry);
-        await this.Keyboard.MoveToAsync(this.moreButton);
+        if (this.Screen.AppLogSheet is null)
+        {
+            await this.Keyboard.MoveToAsync(this.moreButton);
+        }
     }
 
     private async Task OnMenuKey(KeyboardEventArgs pressed)

@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Capture;
+using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.Diagnostics;
 using ThoughtTree.Client.Export;
 using ThoughtTree.Client.Import;
 
@@ -24,6 +26,9 @@ public sealed partial class MessageArea : IScreenMessageVisitor<string>
     [Inject]
     private IStringLocalizer<ImportTexts> ImportWords { get; set; } = default!;
 
+    [Inject]
+    private IStringLocalizer<AppLogTexts> AppLogWords { get; set; } = default!;
+
     private bool ShowsMessage => this.Message is not null;
 
     private string MessageText => this.Message?.Accept(this) ?? "";
@@ -37,6 +42,8 @@ public sealed partial class MessageArea : IScreenMessageVisitor<string>
         this.ExportWords[ExportTexts.ExportedKeyOf(message.Exported), message.Exported.Value, message.File.Text];
 
     public string Visit(NotSavedMessage message) => this.ExportWords[ExportTexts.NotSaved];
+
+    public string Visit(LogCopiedMessage message) => this.AppLogWords[AppLogTexts.Copied];
 
     public string Visit(ImportMessage message)
     {

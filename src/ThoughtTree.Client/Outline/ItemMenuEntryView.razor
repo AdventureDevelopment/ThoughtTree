@@ -8,7 +8,7 @@
 }
 else
 {
-    <button type="button" class="menu-entry" role="menuitem" tabindex="-1" @ref="this.entryElement" @onclick="this.OnChoose" @onclick:stopPropagation>
+    <button type="button" class="menu-entry" role="menuitem" tabindex="-1" data-testid="@this.Look.TestId" @ref="this.entryElement" @onclick="this.OnChoose" @onclick:stopPropagation>
         <BarIcon Shape="this.Look.Icon" />
         <span>@this.Texts[this.Look.TextKey]</span>
     </button>
