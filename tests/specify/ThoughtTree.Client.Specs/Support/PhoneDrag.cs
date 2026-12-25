@@ -57,6 +57,7 @@ public sealed class PhoneDrag
 
     public async Task HoldAsync(string title)
     {
+        await this.WaitUntilARowCanBeDraggedAsync();
         await this.WatchTheDragAsync();
         var points = await this.PointsOfAsync(title);
         await this.core.WhileThePageClockStandsAsync(PastTheHoldTime, async () => await this.TouchAsync(TouchStart, new Finger(points.X, points.Middle)));
@@ -65,6 +66,7 @@ public sealed class PhoneDrag
 
     public async Task HoldWithATremblingFingerAsync(string title)
     {
+        await this.WaitUntilARowCanBeDraggedAsync();
         await this.WatchTheDragAsync();
         var points = await this.PointsOfAsync(title);
         await this.core.WhileThePageClockStandsAsync(PastTheHoldTime, async () =>
@@ -101,6 +103,7 @@ public sealed class PhoneDrag
 
     public async Task SwipeUpFromAndKeepTheFingerDownAsync(string title)
     {
+        await this.WaitUntilARowCanBeDraggedAsync();
         var points = await this.PointsOfAsync(title);
         await this.core.WhileThePageClockStandsAsync(PastTheHoldTime, async () =>
         {
@@ -130,6 +133,7 @@ public sealed class PhoneDrag
 
     public async Task HoldWithTheMouseAsync(string title)
     {
+        await this.WaitUntilARowCanBeDraggedAsync();
         await this.WatchTheDragAsync();
         var points = await this.PointsOfAsync(title);
         await this.core.Page.Mouse.MoveAsync((float)points.X, (float)points.Middle);
@@ -234,6 +238,8 @@ public sealed class PhoneDrag
             seen.ShouldBe(expected, RecentEventsHeading + await this.core.Page.EvaluateAsync<string>(OutlinePageScripts.RecentDragEvents));
         }
     }
+
+    private async Task WaitUntilARowCanBeDraggedAsync() => await this.OutlineShouldBeAbleToKeepTheFingerAsync();
 
     private async Task WatchTheDragAsync() => await this.core.Page.EvaluateAsync(OutlinePageScripts.WatchTheDrag);
 
