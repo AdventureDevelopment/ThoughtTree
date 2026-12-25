@@ -44,9 +44,11 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, table 5 and "How the AOT build was made to work"; ADR-027,
   ADR-053): release 1 is built with AOT, but with the workload `wasm-tools` installed the publish leaves out
   `ThoughtTree.Domain.dll`, and the app does not start. Repair it without a reference from Client to Domain, which
-  ADR-027 and ADR-053 forbid; if there is no other way, the worker stops for the owner. A workflow builds it regularly
-  and starts the app once, so a break shows; how often is settled in the work. Compare the compressed download with
-  PF5; the runtime file grows several times over.
+  ADR-027 and ADR-053 forbid; if there is no other way, the worker stops for the owner. **Decided (owner, 2026-12-25):
+  once it is repaired, previews and the test site use the AOT build too**, in the same pull request, so its own
+  preview shows it on the phone. A preview that starts the app then shows a break, so whether a separate regular check
+  is still needed is settled in the work. The specs stay on the quicker build at first. Measure how much longer a
+  preview takes. Compare the compressed download with PF5; the runtime file grows several times over.
 - **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
   of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.
