@@ -21,7 +21,7 @@ Status: **Decided** = place and path decided; **Partly** = place decided, flow o
 | All-trees search | Not in release 1; idea for later | None | D-186 | Later (out of release 1) |
 | Trees: switch, new | List under the tree's name at the top | Tap "My thoughts ▾"; wide: navigation column | D-115 to D-118, D-164 | Decided |
 | Trees: manage | More › Trees, ⋯ per tree: Rename, Theme, Export…, Remove from this device | More › Trees | D-119, D-163, D-179 | Decided |
-| Tree settings (tree features: headings ADR-079, tags ADR-082, relations ADR-084) | More › This tree… (replaces "Theme of this tree") | More › This tree… | D-183, D-184 | Decided |
+| Tree settings (tree features: headings ADR-079, tags ADR-082, relations ADR-084) | More › This tree… | More › This tree… | D-183, D-184 | Decided |
 | Themes | Theme picker with live preview | Item ⋯ › Theme; More › This tree… › Theme; More › Trees › ⋯ › Theme | D-34, D-35, D-65, D-92, D-163, D-183 | Decided (C2 intended) |
 | History of a thought | Sheet | Item ⋯ › History; 🕘 in the Focus line; wide: details column | D-85, D-151 | Decided |
 | History of a tree (exports, ADR-078) | On More › This tree… | More › This tree… | D-183, D-184 | Decided |
