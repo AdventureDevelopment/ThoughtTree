@@ -79,6 +79,8 @@ public sealed class ActionLog
         this.input = null;
     }
 
+    internal void TellWhenDrawn() => _ = this.TellWhenDrawnAsync();
+
     internal async Task TellWhenDrawnAsync()
     {
         if (this.nextPicture is NextPicture.Awaited || this.Lines.Keeping is LogKeeping.Off)

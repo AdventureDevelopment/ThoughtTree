@@ -99,7 +99,7 @@ internal sealed class ImportSteps
 
     private ImportRun Begin(ItemId target, ImportPhase phase)
     {
-        var run = new ImportRun(target, phase, this.time);
+        var run = new ImportRun(target, phase, this.time, new ImportLog(this.context.Log, this.time));
         this.context.Begin(run);
         return run;
     }

@@ -1,4 +1,5 @@
 using LambdaTale;
+using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Specs.Support;
 
 namespace ThoughtTree.Client.App.Specs.Diagnostics;
@@ -27,8 +28,8 @@ public sealed class LoggingAnImportSpecs
                 "import.choose.end outcome=chosen",
                 "import.fetch.start size=0.0MB",
                 "import.fetch.end",
-                "import.read.start format=markdown",
-                "import.read.end outcome=done items=3",
+                "import.read.start",
+                "import.read.end outcome=done format=markdown items=3",
                 "import.add.start items=3 into=empty memory=80.0MB",
                 "item.created count=3",
                 "import.add.end outcome=done memory=80.0MB",
@@ -124,4 +125,92 @@ public sealed class LoggingAnImportSpecs
         "Then the log says that it was refused, and why"
             .x(() => device.LoggedNames.ShouldContain("import.read.end outcome=refused reason=empty"));
     }
+    [Scenario]
+    public void D_205_A_file_that_is_too_large_ends_the_fetch()
+    {
+        Device device = default!;
+
+        "Given a preview with 'Ideas'"
+            .x(async () => device = (await Device.InAPreviewAsync()).Write("Ideas"));
+
+        "When the user chooses a file that is too large"
+            .x(async () => await device.ChooseAsync("Ideas", ChosenFile.TooLarge(new ChosenFileName("huge.md"), new ByteCount(300 * 1024 * 1024))));
+
+        "Then the fetch ends with the refusal, and no reading is named"
+            .x(() => device.LoggedNames.Where(IsOfTheImport).ShouldBe(
+                ["import.choose.start", "import.choose.end outcome=chosen", "import.fetch.start size=300.0MB", "import.fetch.end outcome=refused reason=too-large"]));
+    }
+
+    [Scenario]
+    public void D_205_Another_encoding_is_a_reading_of_its_own()
+    {
+        Device device = default!;
+        var before = 0;
+
+        "Given a preview with a file whose encoding had to be guessed"
+            .x(async () =>
+            {
+                device = (await Device.InAPreviewAsync()).Write("Ideas");
+                await device.ChooseFileAsync("Ideas", "umlauts.md", Device.InWindows1252("# Gärten\n"));
+                before = device.LoggedNames.Count;
+            });
+
+        "When the user chooses another encoding"
+            .x(async () => await device.ReadAgainAsync(TextEncoding.CentralEuropean));
+
+        "Then its reading has a start and an end"
+            .x(() => device.LoggedNames.Skip(before).Where(IsOfTheImport).ShouldBe(["import.read.start", "import.read.end outcome=done format=markdown items=1"]));
+    }
+
+    [Scenario]
+    public void D_205_Cancelled_while_the_picker_is_open_the_choice_ends_there()
+    {
+        Device device = default!;
+
+        "Given a preview with the picker open for 'Ideas' and the import cancelled"
+            .x(async () => device = (await Device.InAPreviewAsync()).Write("Ideas").OpenThePicker("Ideas").CancelImport());
+
+        "When the user still chooses a file"
+            .x(() => device.AnswerTheFirstPicker("late.md", "# Late\n"));
+
+        "Then the choice ended with the cancelling, and nothing else began"
+            .x(() => device.LoggedNames.Where(IsOfTheImport).ShouldBe(["import.choose.start", "import.choose.end outcome=cancelled"]));
+    }
+
+    [Scenario]
+    public void D_205_A_renamed_file_is_logged_by_what_is_in_it()
+    {
+        Device device = default!;
+
+        "Given a preview with 'Ideas'"
+            .x(async () => device = (await Device.InAPreviewAsync()).Write("Ideas"));
+
+        "When the user chooses an outline in OPML whose name ends in .md"
+            .x(async () => await device.ChooseFileAsync("Ideas", "garden.md", "<opml version=\"2.0\"><body><outline text=\"Garden\"/></body></opml>"));
+
+        "Then the log names OPML"
+            .x(() => device.LoggedNames.ShouldContain("import.read.end outcome=done format=opml items=1"));
+    }
+
+    [Scenario]
+    public void D_205_A_cancelled_import_ends_the_step_it_was_in()
+    {
+        Device device = default!;
+
+        "Given a preview with a slow import of 400 thoughts into 'Ideas'"
+            .x(async () =>
+            {
+                device = (await Device.InAPreviewAsync()).Write("Ideas");
+                await device.ChooseFileAsync("Ideas", "many.md", string.Concat(Enumerable.Range(1, 400).Select(number => $"# Thought {number}\n\n")));
+                device.StartASlowImport();
+            });
+
+        "When the user cancels it"
+            .x(async () => await device.CancelImport().FinishItAsync());
+
+        "Then the adding ends once, as cancelled"
+            .x(() => device.LoggedNames.Where(line => line.StartsWith("import.add.end", StringComparison.Ordinal)).ShouldBe(["import.add.end outcome=cancelled memory=80.0MB"]));
+    }
+
+    private static bool IsOfTheImport(string line) => line.StartsWith("import.", StringComparison.Ordinal);
 }
