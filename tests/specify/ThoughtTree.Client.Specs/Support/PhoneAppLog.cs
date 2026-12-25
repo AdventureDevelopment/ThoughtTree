@@ -60,7 +60,11 @@ public sealed class PhoneAppLog
         await this.TapAsync(AppLogTexts.Copy);
     }
 
-    public async Task RefuseTheStorageAsync() => await this.core.LetTheBrowserRefuseAsync(OutlinePageScripts.RefuseTheStorage);
+    public async Task RefuseTheStorageOnceStoredAsync()
+    {
+        (await this.core.LookUntilAsync(async () => await this.core.Page.EvaluateAsync<bool>(OutlinePageScripts.AppLogIsStored), true)).ShouldBeTrue();
+        await this.core.LetTheBrowserRefuseAsync(OutlinePageScripts.RefuseTheStorage);
+    }
 
     public async Task ClearAsync() => await this.TapAsync(AppLogTexts.Clear);
 

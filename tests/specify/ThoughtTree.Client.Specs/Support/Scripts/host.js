@@ -21,28 +21,38 @@ async function afterNextFrame() {
     await new Promise(resolve => requestAnimationFrame(resolve));
 }
 
-function forgetTheAppLog() {
-    return new Promise((resolve, reject) => {
+function openTheStoredAppLog() {
+    return new Promise(resolve => {
         const request = indexedDB.open('app-log');
-        request.onerror = () => reject(request.error);
-        request.onsuccess = () => {
-            const database = request.result;
-            if (database.objectStoreNames.length > 0) {
-                const cleared = database.transaction(logStore, 'readwrite');
-                cleared.objectStore(logStore).clear();
-                cleared.oncomplete = resolve;
-            } else {
-                resolve();
-            }
-            database.close();
-        };
+        request.onupgradeneeded = () => request.transaction.abort();
+        request.onerror = () => resolve(null);
+        request.onsuccess = () => resolve(request.result);
     });
+}
+
+async function inTheStoredAppLog(mode, ask) {
+    const database = await openTheStoredAppLog();
+    if (database === null) {
+        return undefined;
+    }
+
+    const transaction = database.transaction(logStore, mode);
+    const asked = ask(transaction.objectStore(logStore));
+    database.close();
+    return await new Promise((resolve, reject) => {
+        transaction.oncomplete = () => resolve(asked.result);
+        transaction.onabort = () => reject(transaction.error);
+    });
+}
+
+async function appLogIsStored() {
+    return await inTheStoredAppLog('readonly', store => store.count()) > 0;
 }
 
 async function startAgainWith(state) {
     sessionStorage.setItem(keptStateKey, JSON.stringify(state));
     window.scrollTo(0, 0);
-    await forgetTheAppLog();
+    await inTheStoredAppLog('readwrite', store => store.clear());
     await window.specHost.hooks.invokeMethodAsync('StartAgainWith', state);
 }
 

@@ -206,7 +206,7 @@ public sealed class AppLogScreenSpecs(BrowserFixture browser)
             .x(async () =>
             {
                 log = new PhoneAppLog(phone = await Phone.OpenInAPreviewAsync(browser));
-                await log.RefuseTheStorageAsync();
+                await log.RefuseTheStorageOnceStoredAsync();
             })
             .Teardown(async () => await phone.CloseAsync());
 
