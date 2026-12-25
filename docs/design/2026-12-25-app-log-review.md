@@ -2,18 +2,20 @@
 
 - Queue entry and sources: `docs/reviews/2026-12-25-app-log.md` with the owner's decisions; builds on `docs/design/2026-12-24-app-log.md`; ADR-042, 051, 054, 085, 088. Measured on `main` 609e0d1.
 - UX decisions: D-205 (revised: no Undo, form of the words), D-122, D-128, D-188, D-197, D-204 current.
-- Behaviour: "Clear log" deletes for good; an import's steps pair up; a second tab no longer switches the log on; new words (review, card B).
+- Behaviour: "Clear log" deletes for good; an import's steps pair up; a second tab no longer switches the log on; new words (review).
 
 ## How it works
 
-- **One way in**: features know only `IAppLog`: `Did(line)` for a command, `Tell(line)`, `TellNow(line)` (survives a crash), `TellCounted(line, times)`, `TellWhenDrawn()`, `Memory()`. `LogLine.Of("import.choose")` starts a line; the log adds `user` or `app`.
-- **Ownership**: each feature folder has its `…Lines` class; `ImportLog`, one per import, holds the open step and ends only what began. Tree events, tree shape and messages move to `Outline`, the keyboard's lines to `PageKeyboard`. So do the screen types `ReadingAppLog` and `LogCopiedMessage`.
-- **`Diagnostics` refers to no feature**: it gets its own `LogCount` and `LogSize` (L2) and a port `ILoggedScreen` (rows, tree line, sheet), implemented in `Outline`. A type rule in `TypeDependencyRules` covers Client.App and Client.
-- **Words**: `LogLineRules` reads every `LogLine.Of`: a literal, `area.action`, area in `eng/log-areas.txt`, no literal twice. It fails on a public command of the classes in `eng/logged-commands.txt` without `Did`, unless listed there as quiet.
-- **Cause**: `Did` first asks `IInputCause.Current()`, a direct call into the script, before any await. The script holds the facts of the press, click, key, drop or paste being handled and forgets them after the event's task; a press lasts until release, so a long press has its cause. C# decides tap, click, key or drag. Paste is an addition: its key event may be over by then. A held key joins the last action if the line is equal.
-- **Second tab** (D1): only the switch writes the choice. Each write of lines answers the stored choice, so an open second tab stops with its next write.
-- **Opening** (D9): part of the facts, with the moment it was taken.
-- **Page** (D10): `AppLogRun`, a component without markup, starts and stops the log; the sheet's view injects `AppLogControls`; the visibility adapter tells `PageLog`. `OutlinePage` injects `IAppLog` only (14 -> 12 services).
+- **One way in**: features know only the class `FeatureLog`: `Did(line)` for a command, `Tell(line)`, `TellNow(line)` (survives a crash), `TellCounted(line, times)`, `TellWhenDrawn()`, `Memory()`. `LogLine.Of("import.choose")` starts a line; the log adds `user` or `app`.
+- **Ownership**: each feature folder has its `…Lines` class. Tree events, tree shape, messages, `ReadingAppLog` and `LogCopiedMessage` move to `Outline`, the keyboard's lines to `PageKeyboard`. Each `ImportRun` has one `ImportLog`; it ends the open step, also when the run is cancelled and the picker never answers.
+- **`Diagnostics` refers to no feature**: it has its own `LogCount` and `LogSize` and a port `ILoggedScreen`, implemented by `LogOnScreen` in `Outline`; `AppLogControls` hands it to `PictureLog` at the start. A rule allows only its own namespace, the project roots and `Layout`, in types and in source text.
+- **Words**: `LogLineRules`: `LogLine.Of` takes a literal `area.action`, area in `eng/log-areas.txt`; no literal twice, no line used by two commands; a public command of the classes in `eng/logged-commands.txt` reaches `Did` or is listed there as quiet.
+- **Cause**: before any await, `Did` asks `IInputCause.Current()`, which returns plain values. The script holds the facts of the press, key, drop or paste being handled. A press lasts through its click; `pointercancel`, leaving the page or the next input ends it. The note's focus takes the cause of its `focusin`. Keys are heard on `window`, clicks on `document`. C# decides tap, click, key or drag. A held key joins the last action if command, kind and part are equal. ADR-042 gets the sentence of card C.
+- **Off**: the script listens only while the log is on or its sheet is open, so the tap on the switch has its cause.
+- **Second tab**: only the switch writes the choice. Each write of lines is stored and answers the choice; "off" makes `AppLog` tell `AppLogControls`, which stops script and timer and refreshes the sheet. Ignored where the log is always on, or for a write older than this tab's last switch. "Clear log" empties the store; a second tab then writes its current block again.
+- **Opening**: part of the facts, with the moment it was taken.
+- **Page**: `AppLogRun`, a component without markup, starts and stops the log; the sheet's view injects `AppLogControls`; the visibility adapter tells `PageLog`. `OutlinePage` injects `FeatureLog` only (14 -> 12 services).
+- **Cost**: a tap is measured before and after (`docs/spikes/2026-12-25-app-log-cost.md`).
 
 ## Types that change (lines now -> planned, limit 400)
 
@@ -29,16 +31,16 @@
 | `OutlineScreen` | 326 -> 315 | words; three `Show` internal (L10) |
 | `OutlinePage` | 211 -> 190 | log leaves |
 
-- Small changes: `ScreenContext`, `Browsing`, `Navigator`, `TreeInMemory`, `PreparedBranch`, `NoteFormatting`, `PageKeyboard`, `JavaScriptModule`, `ErrorLog`, `IBrowserPage`, `MoreEntryLook`, `ExportSheetView`, `ImportSheetView`, `LogStore`, `LogWord`; `HistoryEntry` gets `CaptureSheet` and `PageSheet` (D13); `LogBlock` for 100 lines, `AppRun` for a loading (D12).
+- Small changes: `ScreenContext`, `ScreenState`, `Browsing`, `Navigator`, `TreeInMemory`, `PreparedBranch`, `OutlineNode`, `ShownNodes`, `ImportRun`, `NoteFormatting`, `PageKeyboard`, `JavaScriptModule`, `ErrorLog`, `IBrowserPage`, `MoreEntryLook`, `ExportSheetView`, `ImportSheetView`, `LogStore`, `LogWord`; `HistoryEntry` gets `CaptureSheet` and `PageSheet`. Glossary: `menu`, `page`, `LogBlock` (100 lines), `AppRun` (a loading).
 - Helpers: `Device`, `PhoneAppLog`, `FakePageReports` (split), `FakeLogStore`, `SpecLog`.
-- New types: `IAppLog` with `FeatureLog`; `PictureLog`; `PageClock`; `IPagePictures`, `IInputCause`, `ILoggedScreen`; `LogCount`, `LogSize`; `LogActor`; `ImportLog`; `WrittenEvents`; `AppLogRun`.
+- New types: `FeatureLog`, `PictureLog`, `PageClock`, `IPagePictures`, `IInputCause`, `ILoggedScreen`, `LogOnScreen`, `LogCount`, `LogSize`, `LogActor`, `LogChoice`, `SheetAnswer`, `ImportLog`, `WrittenEvents`, `AppLogRun`.
 
 ## State
 
-- `AppLog`: phase (starting, started) × choice (off, on), with the place fixed; all combinations possible; `LogKeeping` is computed.
+- `AppLog`: the choice (off, on), empty until the store is read; `LogKeeping` is computed from it and the fixed place.
 - Sheet: `SheetAnswer` (none, cleared, copy refused) replaces two states that must not stand together.
-- `ImportLog`: the open step (none, choose, fetch, read, add).
-- UI receives: nothing new on `OutlineScreen`. Existing members that change: about 70, mostly one word per command.
+- `ImportLog`: the open step, or none.
+- UI receives: nothing new on `OutlineScreen`. Existing members that change: about 70.
 
 ## Specs
 
@@ -56,19 +58,19 @@ New classes:
 | `NamingPartsAndBrowsersSpecs`, `NamingCausesSpecs` | display: words for parts, browsers, causes |
 | `LoggingTheTreeSpecs` (Outline), `LoggingAnExportSpecs` (Export) | display: events and shape; export lines |
 
-- Moved: `LoggingAnImportSpecs` to `Import`. Guards: Client.App.Specs and Client.Specs of every changed folder; `AppLogPrivacyProperties`.
+- Two tabs: `SwitchingTheLogSpecs`, `ClearingTheLogSpecs`; three import ways: `LoggingAnImportSpecs`, moved to `Import`; causes: `LoggingInputScreenSpecs`. Guards: Client.App.Specs and Client.Specs of every changed folder; `AppLogPrivacyProperties`.
 - `verify` lines covering the new files: builds of ADR-027, 034, 039; filters of ADR-027, 039, 041, 042, 051, 053, 054, 064, 088, 089; greps of ADR-020, 033, 063, 064, 065, 071.
 
 ## Warning signs (measured, before -> after)
 
 - 1: `OutlineScreen` 326 -> 315 of 400 (threshold 320). 2: none (`AppLog` 4 -> 3).
-- 3: `OutlineScreen` 77 -> 74, `ScreenState` 64, `Browsing` 28, `TestIds` 67, `Device` (four parts over 25) stay; `LogKeys` 32 -> about 15, since keys of one feature move there.
+- 3: `OutlineScreen` 77 -> 74, `ScreenState` 64, `Browsing` 28, `TestIds` 67, `Device` (four parts over 25) stay; `LogKeys` 32 -> about 15.
 - 5: `AppLog` (time, lines) -> none. 6: `AppLog`, `IPageReports` -> none. 4, 8: none.
 - 7: `OutlineScreen`, `TreeInMemory`, `OutlinePage`, `Browsing` 4 -> 5; `FileImport`, `ImportSteps`, `ScreenContext`, `PreparedBranch`, `OutlineNode` 3 -> 4.
-- 9: `ImportSteps` 5 of 14 -> 3 of 12. `FeatureLog` only passes on, by design.
+- 9: `ImportSteps` 5 of 14 -> 3 of 12. `FeatureLog` only passes on: it is the one way in.
 - 10: fires.
 - Alternative considered: areas as an enum in `Diagnostics`, not chosen because the log's folder would name every feature.
 
 ## Decisions for the owner
 
-None open. Answered (2026-12-25): the words, and D6 is not done, so the stored format stays; the code that reads the log's own lines follows the renamed words.
+None open. D6 is not done (2026-12-25): the stored format stays.
