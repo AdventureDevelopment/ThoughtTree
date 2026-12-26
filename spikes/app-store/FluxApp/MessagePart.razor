@@ -1,0 +1,5 @@
+@inherits FluxorComponent
+@inject IState<MessageState> State
+@inject IUserActions User
+
+<Message Text="@Displays.Message(State.Value)" User="User" />

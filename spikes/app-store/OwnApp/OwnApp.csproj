@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <RootNamespace>AppStore.OwnShell</RootNamespace>
+    <AssemblyName>AppStore.OwnApp</AssemblyName>
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <PublishTrimmed>true</PublishTrimmed>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Own/Own.csproj" />
+    <ProjectReference Include="../Components/Components.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
+
+  </ItemGroup>
+</Project>

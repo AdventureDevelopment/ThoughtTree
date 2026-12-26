@@ -1,0 +1,16 @@
+@if (View is not null)
+{
+    <p data-testid="import-progress">
+        @View.Text
+        @if (View.OffersCancel)
+        {
+            <button data-testid="cancel-import" @onclick="User.CancelImport">Cancel</button>
+        }
+    </p>
+}
+
+@code {
+    [Parameter, EditorRequired] public ImportView? View { get; set; }
+
+    [Parameter, EditorRequired] public IUserActions User { get; set; } = default!;
+}

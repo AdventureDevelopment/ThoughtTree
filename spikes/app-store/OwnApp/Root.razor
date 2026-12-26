@@ -1,0 +1,42 @@
+@inject OwnApp App
+@inject Start How
+@inject IJSRuntime Js
+@implements IDisposable
+
+@if (How.Screen)
+{
+    var view = App.View;
+    <Toolbar User="App" ArchiveElsewhere="() => Browser.ArchiveElsewhere(App)" />
+    <Message Text="@view.Message" User="App" />
+    <ImportProgress View="view.Import" User="App" />
+    @if (view.Sheet == ImportPreparation.Sheet)
+    {
+        <ImportSheet Count="view.AskedCount" User="App" />
+    }
+    <main>
+        <Pane View="view.Left" User="App" />
+        <Pane View="view.Right" User="App" />
+    </main>
+}
+
+@code {
+    protected override void OnInitialized() => this.App.Store.Reported += this.Draw;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await this.Js.InvokeVoidAsync("deviceStore.ready", DotNetObjectReference.Create(new Measurement(this.App)));
+        }
+    }
+
+    public void Dispose() => this.App.Store.Reported -= this.Draw;
+
+    private void Draw(AppStore.Own.Store.Report report)
+    {
+        if (this.How.Screen && (report.Before != report.After || report.Happened is TreeEventsArrived))
+        {
+            this.StateHasChanged();
+        }
+    }
+}

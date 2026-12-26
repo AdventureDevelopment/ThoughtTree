@@ -17,11 +17,11 @@ namespace AppStore.Flux;
 
 public static class FluxSetup
 {
-    public static IServiceCollection AddFluxVersion(this IServiceCollection services, Ports ports) => services
+    public static IServiceCollection AddFluxVersion(this IServiceCollection services, Func<IServiceProvider, Ports> ports) => services
         .AddSingleton(ports)
-        .AddSingleton(ports.Tree)
-        .AddSingleton(ports.Ids)
-        .AddSingleton(new SliceSaver(ports.Storage))
+        .AddSingleton(provider => provider.GetRequiredService<Ports>().Tree)
+        .AddSingleton(provider => provider.GetRequiredService<Ports>().Ids)
+        .AddSingleton(provider => new SliceSaver(provider.GetRequiredService<Ports>().Storage))
         .AddFluxor(options => options.ScanAssemblies(typeof(FluxSetup).Assembly).AddMiddleware<PersistMiddleware>())
         .AddScoped<IUserActions, FluxActions>()
         .AddScoped<IRunningApp, FluxApp>();

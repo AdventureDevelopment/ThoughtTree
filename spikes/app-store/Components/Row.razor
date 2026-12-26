@@ -1,0 +1,37 @@
+<li class="@(View.Focused ? "focused" : null)" style="margin-left:@(View.Depth)em" data-testid="row">
+    <input type="checkbox" data-testid="tick" checked="@View.Ticked" @onchange="() => User.Tick(Pane, View.Item)" />
+    @if (View.Writing)
+    {
+        <input data-testid="title-input" value="@View.Title" @oninput="typed => User.Type((string)typed.Value!)" @onkeydown="Key" />
+    }
+    else
+    {
+        <span data-testid="title" @onclick="() => User.BeginWriting(Pane, View.Item)">@View.Title</span>
+    }
+</li>
+
+@code {
+    private RowView? drawn;
+
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+
+    [Parameter, EditorRequired] public RowView View { get; set; } = default!;
+
+    [Parameter, EditorRequired] public IUserActions User { get; set; } = default!;
+
+    protected override bool ShouldRender() => this.drawn != this.View;
+
+    protected override void OnAfterRender(bool firstRender) => this.drawn = this.View;
+
+    private void Key(KeyboardEventArgs pressed)
+    {
+        if (pressed.Key == "Enter")
+        {
+            this.User.FinishWriting();
+        }
+        else if (pressed.Key == "Escape")
+        {
+            this.User.DropWriting();
+        }
+    }
+}

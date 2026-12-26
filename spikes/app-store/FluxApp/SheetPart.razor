@@ -1,0 +1,11 @@
+@inherits FluxorComponent
+@inject IState<ScreenState> Screen
+@inject IState<WritingState> Writing
+@inject IState<TreeState> Tree
+@inject IState<ImportState> Import
+@inject IUserActions User
+
+@if (Displays.OpenSheet(Screen.Value, Writing.Value, Tree.Value.Tree) == ImportPreparation.Sheet)
+{
+    <ImportSheet Count="((Import.Value as AskingUser)?.Count ?? 0)" User="User" />
+}

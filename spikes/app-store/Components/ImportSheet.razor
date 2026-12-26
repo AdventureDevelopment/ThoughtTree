@@ -1,0 +1,11 @@
+<div role="dialog" data-testid="sheet">
+    <p>Import @Count.ToString("N0") thoughts?</p>
+    <button data-testid="yes" @onclick="() => User.AnswerImport(true)">Import</button>
+    <button data-testid="no" @onclick="() => User.AnswerImport(false)">Not now</button>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public int Count { get; set; }
+
+    [Parameter, EditorRequired] public IUserActions User { get; set; } = default!;
+}

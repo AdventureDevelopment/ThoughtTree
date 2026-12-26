@@ -119,7 +119,7 @@ public sealed class OwnVersion : IVersion
 public sealed class FluxVersion : IVersion
 {
     public static IRunningApp On(Device device) => new ServiceCollection()
-        .AddFluxVersion(device.Ports())
+        .AddFluxVersion(_ => device.Ports())
         .BuildServiceProvider()
         .CreateScope().ServiceProvider
         .GetRequiredService<IRunningApp>();

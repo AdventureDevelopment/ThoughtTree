@@ -1,0 +1,27 @@
+@inject Start How
+@inject IStore Store
+@inject IRunningApp App
+@inject IUserActions User
+@inject IJSRuntime Js
+
+<Fluxor.Blazor.Web.StoreInitializer />
+
+@if (How.Screen)
+{
+    <Toolbar User="User" ArchiveElsewhere="() => Browser.ArchiveElsewhere(App)" />
+    <MessagePart />
+    <ImportPart />
+    <SheetPart />
+    <PanesPart />
+}
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await this.Store.Initialized;
+            await this.Js.InvokeVoidAsync("deviceStore.ready", DotNetObjectReference.Create(new Measurement(this.App)));
+        }
+    }
+}
