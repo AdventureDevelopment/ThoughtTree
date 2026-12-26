@@ -1186,7 +1186,7 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | Mark | The sign before an item's title: ▽ while its children show, ▶ while they are collapsed, a dot when it has none; derived from whether the item has children and whether it is collapsed on this device (D-201) |
 | Focus | Make an item the temporary top of the view, showing its branch and the item as a page (title, tags, note; D-151, ADR-072); "zoom" is used only for magnifying (pinch or browser zoom) |
 | Command | Something a feature offers to do with none, one or several items, such as Archive, Export or opening Focus; some commands change the tree, others only what the user sees |
-| Action | One run of a command by the user; what it changes in the tree carries one `actionId` and is one undo step (ADR-067) |
+| Action | One use of a command by the user; the events it writes share one `actionId` and are undone together (ADR-067) |
 | Event | Immutable record of one change to the tree |
 | Event Log | The sequence of all events of one tree |
 | Projection | The tree rebuilt by replaying events |
