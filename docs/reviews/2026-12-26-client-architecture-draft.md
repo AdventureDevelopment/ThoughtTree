@@ -50,7 +50,7 @@ Owner, 2026-12-26; thought through only, not tried. A feature contributes in up 
 | View | Which rows are there, and in which order? | The outline |
 | Decoration | What does this row look like? | The row |
 
-**View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps what is collapsed, where a new line is open, whether the user is selecting, and which items are ticked. Where a new line stands decides on rows; what is written in it does not, so the draft's text stays with the interaction.
+**View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the current item, what is collapsed, where a new line is open, whether the user is selecting, and which items are ticked. Where a new line stands decides on rows; what is written in it does not, so the draft's text stays with the interaction.
 
 **Decoration.** Something about one item that changes neither the number of rows nor their order: the circle of a selection, a tag, a search hit, a conflict.
 
@@ -93,7 +93,7 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | State | Holds |
 | --- | --- |
 | Tree | The items, from the events |
-| Outline | What is collapsed on this device, persisted; per pane, where a new line is open, whether the user is selecting, and which items are ticked |
+| Outline | What is collapsed on this device, persisted; per pane, the current item (at most one, not the same as ticked), where a new line is open, whether the user is selecting, and which items are ticked |
 | Settings | Language, hand side, sync mode and the like; persisted |
 | Interaction, per pane | Where am I; what am I doing (browsing, dragging); which menu is open; which pane has the keyboard |
 | Waiting sheets, once per screen | Which sheets are asked for or wait for their turn; a pane in which somebody writes holds them back for all panes |
@@ -192,7 +192,8 @@ The questions on behaviour (a draft, an import, undo) do not touch the architect
   - The way from the code as it is: what holds for new and moved state, what for the rest.
   - The download with Fluxor and AOT is close to the budget (PF5), and the real app is not measured.
 - Drawing only the rows near the screen: whether it works with rows of different height, the keyboard and a screen reader.
-- Views: whether a group heading, a row without an item, can be ticked or collapsed, and where a new item goes in a flat, filtered list. No grouping exists, so nothing is built for it.
+- Views: whether a group heading, a row without an item, can be ticked or collapsed. No grouping exists, so nothing is built for it.
+- A new item in a filtered view. In MyLifeOrganized (owner, 2026-12-26) it goes under the current item, whatever the view shows; it takes over tags where its parent is set to hand them down, which is a matter of the tree and not of the view; and it vanishes if it does not match the view. Whether it may vanish without a word in ThoughtTree is open.
 - The names. The owner leans towards "interaction", because the word carries no older meaning here; it names one slice, and app store, app state and app event are working titles for the whole; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
 - What happens to a draft whose item is archived on another device; in the spike its text is lost.
 - When an import stops preparing again, if the tree keeps changing.
