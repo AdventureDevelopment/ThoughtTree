@@ -1,5 +1,0 @@
-@inherits FluxorComponent
-@inject IState<MessageState> State
-@inject IUserActions User
-
-<Message Text="@Displays.Message(State.Value)" OnUndo="User.Undo" />

@@ -1,0 +1,10 @@
+@foreach (var command in Commands)
+{
+    <button data-testid="@command.Name" disabled="@(!command.Available)" @onclick="() => OnChoose(command.Name)">@command.Text</button>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<CommandView> Commands { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<string> OnChoose { get; set; } = default!;
+}

@@ -1,7 +1,7 @@
-using AppStore.Shared.States;
+using AppStore.Shared.Events;
 using AppStore.Shared.Tree;
 
-namespace AppStore.Shared.Events;
+namespace AppStore.Shared.Features.Import;
 
 /// Each names its run, so a step that comes back late cannot change a newer import.
 public abstract record ImportEvent(ActionId Run) : IEvent;

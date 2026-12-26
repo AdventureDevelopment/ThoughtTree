@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
-using AppStore.Shared.States;
 using AppStore.Shared.Tree;
 
 namespace AppStore.Shared.Persist;
@@ -17,9 +16,6 @@ public interface ISliceStorage
 public sealed record SavedAs(string Key, int Version, JsonTypeInfo Type);
 
 public sealed record SavedSlice(int Version, JsonElement State);
-
-/// Both panes and which of them has the keyboard, as the Fluxor version saves them.
-public sealed record SavedPanes(Dictionary<PaneId, PaneState> ByPane, PaneId Keyboard);
 
 public sealed class SavedStates(IReadOnlyDictionary<string, object> states)
 {
@@ -92,9 +88,5 @@ public sealed class SliceSaver(ISliceStorage storage)
 }
 
 [JsonSerializable(typeof(SavedSlice))]
-[JsonSerializable(typeof(PaneState))]
-[JsonSerializable(typeof(SavedPanes))]
-[JsonSerializable(typeof(WritingState))]
-[JsonSerializable(typeof(KeyboardState))]
 [JsonSerializable(typeof(List<TreeEvent>))]
 public sealed partial class SavedJson : JsonSerializerContext;

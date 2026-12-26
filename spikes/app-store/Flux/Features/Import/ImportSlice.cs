@@ -1,8 +1,7 @@
-using AppStore.Shared.Events;
-using AppStore.Shared.States;
+using AppStore.Shared.Features.Import;
 using Fluxor;
 
-namespace AppStore.Flux.States;
+namespace AppStore.Flux.Features.Import;
 
 public sealed class ImportFeature : Feature<ImportState>
 {

@@ -1,6 +1,9 @@
+using AppStore.Flux.General;
 using AppStore.Shared;
 using AppStore.Shared.Events;
+using AppStore.Shared.Features.Import;
 using AppStore.Shared.States;
+using AppStore.Shared.Tree;
 using Fluxor;
 
 namespace AppStore.Flux.Features.Import;
@@ -10,6 +13,23 @@ public sealed record StartImport;
 public sealed record AnswerImport(bool Yes);
 
 public sealed record CancelImport;
+
+public sealed class ImportOffer(IState<ImportState> import) : ICommandOffer
+{
+    private readonly IState<ImportState> import = import;
+
+    public string Name => "import";
+
+    public string Text => "Import";
+
+    public WorksOn WorksOn => WorksOn.TheApp;
+
+    public IStateChangedNotifier DependsOn => this.import;
+
+    public bool IsAvailable(IReadOnlyCollection<ItemId> items, Tree tree) => this.import.Value is NoImport;
+
+    public object For(IReadOnlyCollection<ItemId> items) => new StartImport();
+}
 
 public sealed class ImportCommandEffects(IState<ImportState> import, Ports ports)
 {
@@ -63,6 +83,8 @@ public sealed class ImportCommandEffects(IState<ImportState> import, Ports ports
 /// The saga: one effect per step, the step in the import state.
 public sealed class ImportEffects(IState<ImportState> import, Ports ports)
 {
+    public static readonly MessageId Imported = new("imported");
+
     private readonly IState<ImportState> import = import;
     private readonly Ports ports = ports;
 
@@ -100,7 +122,14 @@ public sealed class ImportEffects(IState<ImportState> import, Ports ports)
             overtakenBy = tree.Version;
             return tree.Version == step.TreeVersion ? step.Prepared : [];
         });
-        dispatcher.Dispatch(overtakenBy == step.TreeVersion ? new ImportFinished(step.Run) : new ImportOvertaken(step.Run, overtakenBy));
+        if (overtakenBy != step.TreeVersion)
+        {
+            dispatcher.Dispatch(new ImportOvertaken(step.Run, overtakenBy));
+            return;
+        }
+
+        dispatcher.Dispatch(new ImportFinished(step.Run));
+        dispatcher.Dispatch(new MessageWanted(Imported, step.Count));
     }
 
     private async Task PreparePart(ImportEvent happened, IDispatcher dispatcher)

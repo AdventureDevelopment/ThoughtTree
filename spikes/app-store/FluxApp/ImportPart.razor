@@ -1,5 +1,0 @@
-@inherits FluxorComponent
-@inject IState<ImportState> State
-@inject IUserActions User
-
-<ImportProgress View="Displays.Import(State.Value)" OnCancel="User.CancelImport" />

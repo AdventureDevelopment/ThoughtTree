@@ -1,10 +1,10 @@
 <nav>
-    <button data-testid="import" @onclick="OnImport">Import</button>
+    @ChildContent
     <button data-testid="other-device" @onclick="ArchiveElsewhere">Another device archives the first ticked thought</button>
 </nav>
 
 @code {
-    [Parameter, EditorRequired] public Action OnImport { get; set; } = default!;
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
 
     [Parameter, EditorRequired] public Action ArchiveElsewhere { get; set; } = default!;
 }

@@ -1,11 +1,14 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
+using AppStore.Flux.General;
 using AppStore.Shared.Events;
+using AppStore.Shared.Parts.Interaction;
 using AppStore.Shared.Persist;
 using AppStore.Shared.States;
 using AppStore.Shared.Tree;
 using Fluxor;
 
-namespace AppStore.Flux.States;
+namespace AppStore.Flux.Parts.Interaction;
 
 /// Fluxor keeps one state per type, so both panes live in one state, by pane.
 public sealed record PanesState(ImmutableDictionary<PaneId, PaneState> ByPane, PaneId Keyboard)
@@ -21,9 +24,18 @@ public sealed record PanesState(ImmutableDictionary<PaneId, PaneState> ByPane, P
     }
 }
 
-public sealed class PanesFeature : Feature<PanesState>
+public sealed record SavedPanes(Dictionary<PaneId, PaneState> ByPane, PaneId Keyboard);
+
+[JsonSerializable(typeof(SavedPanes))]
+public sealed partial class InteractionJson : JsonSerializerContext;
+
+public sealed class PanesFeature : Feature<PanesState>, ISavedSlice
 {
     public const string Name = "panes";
+
+    public SavedAs SavedAs { get; } = new(Name, 1, InteractionJson.Default.SavedPanes);
+
+    public object ToSave => new SavedPanes(new(this.State.ByPane), this.State.Keyboard);
 
     public override string GetName() => Name;
 

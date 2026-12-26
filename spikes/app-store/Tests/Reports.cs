@@ -1,9 +1,12 @@
 using AppStore.Flux;
-using AppStore.Flux.States;
+using AppStore.Flux.General;
+using AppStore.Flux.Parts.Interaction;
 using AppStore.Own;
 using AppStore.Shared;
 using AppStore.Shared.States;
 using AppStore.Shared.Tree;
+using AppStore.Shared.Parts.Interaction;
+using AppStore.Shared.Parts.Writing;
 using Fluxor;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
@@ -67,7 +70,7 @@ public sealed class Reports
         app.Store.Reported += _ => this.See(
             app.Tree.Tree,
             app.Store.States.Of(AppStore.Own.Slices.Keys.Pane(PaneId.Left)),
-            app.Store.States.Of(AppStore.Own.Slices.Keys.Message),
+            !app.Store.States.Of(AppStore.Own.Slices.Keys.Message).Archived.IsEmpty,
             app.Store.States.Of(AppStore.Own.Slices.Keys.Writing));
         return app;
     }
@@ -79,16 +82,16 @@ public sealed class Reports
         app.Start().IsCompletedSuccessfully.ShouldBeTrue();
         var tree = services.GetRequiredService<IState<TreeState>>();
         var panes = services.GetRequiredService<IState<PanesState>>();
-        var message = services.GetRequiredService<IState<MessageState>>();
+        var message = services.GetRequiredService<IState<AppStore.Flux.Parts.Message.MessageState>>();
         var writing = services.GetRequiredService<IState<WritingState>>();
         foreach (var state in new IStateChangedNotifier[] { tree, panes, message, writing })
         {
-            state.StateChanged += (_, _) => this.See(tree.Value.Tree, panes.Value.Of(PaneId.Left), message.Value, writing.Value);
+            state.StateChanged += (_, _) => this.See(tree.Value.Tree, panes.Value.Of(PaneId.Left), message.Value.Shown is not null, writing.Value);
         }
 
         return app;
     }
 
-    private void See(Tree tree, PaneState pane, MessageState message, WritingState writing) => this.seen.Add(
-        $"shown {tree.Shows(new("b"))}, ticked {!pane.Ticked.IsEmpty}, message {!message.Archived.IsEmpty}, writing {writing.Draft is not null}");
+    private void See(Tree tree, PaneState pane, bool message, WritingState writing) => this.seen.Add(
+        $"shown {tree.Shows(new("b"))}, ticked {!pane.Ticked.IsEmpty}, message {message}, writing {writing.Draft is not null}");
 }

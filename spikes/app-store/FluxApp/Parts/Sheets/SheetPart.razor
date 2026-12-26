@@ -1,0 +1,15 @@
+@using AppStore.Shared.Parts.Sheets
+@using AppStore.Shared.Parts.Writing
+@inherits FluxorComponent
+@inject IState<ScreenState> Screen
+@inject IState<WritingState> Writing
+@inject IState<TreeState> Tree
+
+@if (SheetsDisplay.OpenSheet(Screen.Value, Writing.Value, Tree.Value.Tree) is { } sheet)
+{
+    @Sheet(sheet)
+}
+
+@code {
+    [Parameter, EditorRequired] public RenderFragment<SheetId> Sheet { get; set; } = default!;
+}

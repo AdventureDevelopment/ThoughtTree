@@ -31,10 +31,10 @@ public sealed class OwnApp : IRunningApp, IUserActions
 
         var hearing = new Hearing(this.Store);
         this.persist = new Listeners.Persist(this.Store, new SliceSaver(ports.Storage), [
-            new SavedAs(Keys.Pane(PaneId.Left).Name, 1, SavedJson.Default.PaneState),
-            new SavedAs(Keys.Pane(PaneId.Right).Name, 1, SavedJson.Default.PaneState),
-            new SavedAs(Keys.Writing.Name, 1, SavedJson.Default.WritingState),
-            new SavedAs(Keys.Keyboard.Name, 1, SavedJson.Default.KeyboardState),
+            new SavedAs(Keys.Pane(PaneId.Left).Name, 1, OwnSavedJson.Default.PaneState),
+            new SavedAs(Keys.Pane(PaneId.Right).Name, 1, OwnSavedJson.Default.PaneState),
+            new SavedAs(Keys.Writing.Name, 1, OwnSavedJson.Default.WritingState),
+            new SavedAs(Keys.Keyboard.Name, 1, OwnSavedJson.Default.KeyboardState),
         ]);
         this.persist.Hear(hearing);
         new ImportSaga(this.Store, ports).Hear(hearing);

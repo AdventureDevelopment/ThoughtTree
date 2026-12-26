@@ -6,7 +6,9 @@
 @if (How.Screen)
 {
     var view = App.View;
-    <Toolbar OnImport="App.StartImport" ArchiveElsewhere="() => Browser.ArchiveElsewhere(App)" />
+    <Toolbar ArchiveElsewhere="() => Browser.ArchiveElsewhere(App)">
+        <CommandButtons Commands='[new CommandView("import", "Import", true)]' OnChoose="_ => App.StartImport()" />
+    </Toolbar>
     <Message Text="@view.Message" OnUndo="App.Undo" />
     <ImportProgress View="view.Import" OnCancel="App.CancelImport" />
     @if (view.Sheet == ImportPreparation.Sheet)
@@ -17,13 +19,14 @@
         @foreach (var pane in new[] { view.Left, view.Right })
         {
             <Pane View="pane"
-                  OnArchive="() => App.ArchiveTicked(pane.Pane)"
                   OnTick="item => App.Tick(pane.Pane, item)"
                   OnFocus="item => App.Focus(pane.Pane, item)"
                   OnOpenTitle="item => App.BeginWriting(pane.Pane, item)"
                   OnType="App.Type"
                   OnFinish="App.FinishWriting"
-                  OnDrop="App.DropWriting" />
+                  OnDrop="App.DropWriting">
+                <Bar><CommandButtons Commands='[new CommandView("archive", "Archive", pane.OffersArchive)]' OnChoose="_ => App.ArchiveTicked(pane.Pane)" /></Bar>
+            </Pane>
         }
     </main>
 }

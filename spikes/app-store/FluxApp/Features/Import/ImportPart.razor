@@ -1,0 +1,7 @@
+@using AppStore.Flux.Features.Import
+@using AppStore.Shared.Features.Import
+@inherits FluxorComponent
+@inject IState<ImportState> State
+@inject IDispatcher Dispatcher
+
+<ImportProgress View="ImportDisplay.Progress(State.Value)" OnCancel="() => Dispatcher.Dispatch(new CancelImport())" />

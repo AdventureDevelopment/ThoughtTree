@@ -27,6 +27,13 @@ public sealed record SheetReady(SheetId Sheet) : IEvent;
 
 public sealed record SheetClosed(SheetId Sheet) : IEvent;
 
+/// Something was done that the tree events alone do not name; the message passes the name on unread.
+public sealed record MessageWanted(MessageId Message, int Count) : IEvent;
+
+public sealed record TitleTapped(PaneId Pane, ItemId Item) : IEvent;
+
+public sealed record WritingConfirmed : IEvent;
+
 public sealed record WritingBegan(PaneId Pane, ItemId Item, string Title) : IEvent;
 
 public sealed record DraftTyped(string Text) : IEvent;

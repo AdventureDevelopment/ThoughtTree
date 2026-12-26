@@ -1,0 +1,28 @@
+@using AppStore.Flux.Features.Outline
+@using AppStore.Flux.Parts.Interaction
+@using AppStore.Shared.Parts.Sheets
+@using AppStore.Shared.Parts.Writing
+@inherits FluxorComponent
+@inject IState<TreeState> Tree
+@inject IState<PanesState> Panes
+@inject IState<WritingState> Writing
+@inject IState<ScreenState> Screen
+@inject IDispatcher Dispatcher
+
+<main>
+    @foreach (var pane in Enum.GetValues<PaneId>())
+    {
+        <Pane View="PaneDisplay.Of(pane, Tree.Value, Panes.Value, Writing.Value, Screen.Value)"
+              Bar="Bar(pane)"
+              OnTick="item => Dispatcher.Dispatch(new ItemTicked(pane, item))"
+              OnFocus="item => Dispatcher.Dispatch(new ItemFocused(pane, item))"
+              OnOpenTitle="item => Dispatcher.Dispatch(new TitleTapped(pane, item))"
+              OnType="text => Dispatcher.Dispatch(new DraftTyped(text))"
+              OnFinish="() => Dispatcher.Dispatch(new WritingConfirmed())"
+              OnDrop="() => Dispatcher.Dispatch(new WritingEnded())" />
+    }
+</main>
+
+@code {
+    [Parameter, EditorRequired] public RenderFragment<PaneId> Bar { get; set; } = default!;
+}

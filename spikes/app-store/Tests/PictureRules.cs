@@ -25,10 +25,12 @@ namespace AppStore.Tests
         public void The_own_store_names_nothing_but_events() =>
             Uses("AppStore.Own.Store", target => target.StartsWith("AppStore.") && !target.StartsWith("AppStore.Own.Store") && target != "AppStore.Shared.Events.IEvent").ShouldBeEmpty();
 
-        [Theory]
-        [InlineData("AppStore.Own.Slices")]
-        [InlineData("AppStore.Flux.States")]
-        public void A_slice_starts_no_command_and_has_no_side_effect(string slices) => Uses(slices, IsAWayOut).ShouldBeEmpty();
+        [Fact]
+        public void An_own_slice_starts_no_command_and_has_no_side_effect() => Uses("AppStore.Own.Slices", IsAWayOut).ShouldBeEmpty();
+
+        [Fact]
+        public void A_Fluxor_slice_starts_no_command_and_has_no_side_effect() =>
+            Uses("AppStore.Flux", IsAWayOut).Where(use => use.Split(" -> ")[0].EndsWith("Reducers")).ShouldBeEmpty();
 
         [Fact]
         public void The_check_finds_a_feature_that_knows_another() => FeaturesThatKnowAnother("AppStore.Planted").ShouldNotBeEmpty();
@@ -124,7 +126,7 @@ namespace AppStore.Planted.Slices
 {
     public static class ForgetfulReducers
     {
-        public static AppStore.Shared.States.ScreenState On(AppStore.Shared.States.ScreenState state, AppStore.Shared.Events.SheetClosed closed) => state;
+        public static AppStore.Shared.Parts.Sheets.ScreenState On(AppStore.Shared.Parts.Sheets.ScreenState state, AppStore.Shared.Events.SheetClosed closed) => state;
     }
 
     public sealed class ForgetfulEffects

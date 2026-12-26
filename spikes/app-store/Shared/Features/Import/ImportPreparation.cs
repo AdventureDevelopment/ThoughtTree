@@ -1,7 +1,7 @@
 using AppStore.Shared.States;
 using AppStore.Shared.Tree;
 
-namespace AppStore.Shared;
+namespace AppStore.Shared.Features.Import;
 
 /// Calculates the next part of the pretend import. A title the tree already has gets a "(2)", so the part depends on the tree.
 public static class ImportPreparation

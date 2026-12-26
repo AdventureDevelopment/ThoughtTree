@@ -1,5 +1,5 @@
 <section data-testid="@($"pane-{View.Pane}")">
-    <button data-testid="archive" disabled="@(!View.OffersArchive)" @onclick="OnArchive">Archive</button>
+    @Bar
     <ul>
         @foreach (var row in View.Rows)
         {
@@ -13,7 +13,7 @@
 
     [Parameter, EditorRequired] public PaneView View { get; set; } = default!;
 
-    [Parameter, EditorRequired] public Action OnArchive { get; set; } = default!;
+    [Parameter, EditorRequired] public RenderFragment Bar { get; set; } = default!;
 
     [Parameter, EditorRequired] public Action<ItemId> OnTick { get; set; } = default!;
 

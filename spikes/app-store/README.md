@@ -5,3 +5,5 @@ Disposable. Compares an own store with Fluxor; the result is in `docs/spikes/202
 - Tests, both versions: `dotnet test Tests`
 - Publish (needs `dotnet workload install wasm-tools`): `harness/publish.sh`
 - Drive in Chromium: `node harness/browser.mjs OwnApp` or `FluxApp`; sizes: `node harness/sizes.mjs`; times: `node harness/measure.mjs`
+
+The Fluxor version follows the stricter rule of the proposed ADR-103 (features and cross-cutting parts do not know each other). The own-store version stays as it was measured at 9862df1; only the places of the shared types it uses changed.

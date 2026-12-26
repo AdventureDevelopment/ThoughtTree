@@ -124,8 +124,28 @@ const keyboardChecks = [
   }),
 ];
 
+const stricterChecks = app !== 'FluxApp' ? [] : [
+  check('stricter rule: the bar offers import again once it is over, and the message says imported', async ({ page, text, gone }) => {
+    const offered = async () => !(await page.getByTestId('import').isDisabled());
+    assert.equal(await offered(), true);
+    await page.getByTestId('import').click();
+    await text('sheet', 'Import');
+    assert.equal(await offered(), false);
+    await page.getByTestId('yes').click();
+    await text('import-progress', /Preparing [1-9]/);
+    await page.getByTestId('cancel-import').click();
+    await gone('import-progress');
+    await page.waitForFunction(() => !document.querySelector('[data-testid=import]').disabled);
+    await page.getByTestId('import').click();
+    await page.getByTestId('yes').click();
+    await text('message', 'Imported 5,000 thoughts');
+    assert.equal(await page.getByTestId('undo').count(), 0);
+  }),
+];
+
 await Promise.all([
   ...keyboardChecks,
+  ...stricterChecks,
   check('three ticked thoughts are archived with one message, Undo brings them back', async ({ page, pane, tick, ticks, rows, text, gone }) => {
     for (const title of ['Thought 1', 'Thought 2', 'Thought 3']) await tick('Left', title);
     assert.equal(await ticks('Right'), 0);

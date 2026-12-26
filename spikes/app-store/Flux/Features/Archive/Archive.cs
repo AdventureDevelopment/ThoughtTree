@@ -1,23 +1,29 @@
-using AppStore.Flux.States;
-using AppStore.Shared.Events;
-using AppStore.Shared.States;
+using AppStore.Flux.General;
 using AppStore.Shared.Tree;
 using Fluxor;
 
 namespace AppStore.Flux.Features.Archive;
 
-public sealed record ArchiveTicked(PaneId Pane);
-
-public sealed class ArchiveEffects(IState<PanesState> panes, TreeStore tree, IIds ids)
+public sealed record ArchiveItems(IReadOnlyCollection<ItemId> Items) : ITreeCommand
 {
-    private readonly IState<PanesState> panes = panes;
-    private readonly TreeStore tree = tree;
-    private readonly IIds ids = ids;
+    public IReadOnlyList<TreeEvent> Decide(Tree tree, IIds ids)
+    {
+        var action = ids.NextAction();
+        return [.. this.Items.Where(item => tree.Find(item) is { Archived: false }).Select(item => new Archived(action, item))];
+    }
+}
 
-    [EffectMethod]
-    public Task Handle(ArchiveTicked command, IDispatcher dispatcher) =>
-        this.tree.Write(Origin.ThisDevice, _ => Decide(this.panes.Value.Of(command.Pane), this.ids.NextAction()));
+public sealed class ArchiveOffer : ICommandOffer
+{
+    public string Name => "archive";
 
-    private static IReadOnlyList<TreeEvent> Decide(PaneState pane, ActionId action) =>
-        [.. pane.Ticked.Select(item => new Archived(action, item))];
+    public string Text => "Archive";
+
+    public WorksOn WorksOn => WorksOn.Items;
+
+    public IStateChangedNotifier? DependsOn => null;
+
+    public bool IsAvailable(IReadOnlyCollection<ItemId> items, Tree tree) => items.Any(tree.Shows);
+
+    public object For(IReadOnlyCollection<ItemId> items) => new ArchiveItems(items);
 }
