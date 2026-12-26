@@ -2,7 +2,7 @@
 @implements IDisposable
 
 @{ var face = FaceOf(View.Key); }
-<li class="row @(face.Standing is RowStanding.Current ? "current" : null)" style="margin-left:@(View.Depth)em" data-testid="row" tabindex="@(face.Keyboard is RowKeyboard.Elsewhere ? -1 : 0)" @ref="line"
+<li class="row @(face.Standing is RowStanding.Current ? "current" : null) @(face.Decorations.Contains(new WholeRow(RowLook.Faded)) ? "faded" : null)" style="margin-left:@(View.Depth)em" data-testid="row" tabindex="@(face.Keyboard is RowKeyboard.Elsewhere ? -1 : 0)" @ref="line"
     @onfocus="() => OnFocused(View.Key)" @onkeydown="pressed => OnKey(View.Key, pressed.Key)">
     @if (View.Fold is not Fold.NothingInside)
     {
@@ -93,13 +93,17 @@
     private RenderFragment Marks(RowFace face, Spot spot) =>
         @<text>@foreach (var mark in face.Decorations.OfType<Mark>().Where(mark => mark.Spot == spot))
         {
-            @if (mark.Look is Look.Chip)
+            @switch (mark.Look)
             {
-                <button class="chip" data-testid="chip" tabindex="-1" aria-label="@mark.Name" @onclick="() => OnMark(View.Key, mark)">@mark.Text</button>
-            }
-            else
-            {
-                <button data-testid="circle" tabindex="-1" role="checkbox" aria-checked="@(mark.Look is Look.FullCircle ? "true" : "false")" aria-label="@mark.Name" @onclick="() => OnMark(View.Key, mark)">@(mark.Look is Look.FullCircle ? "●" : "○")</button>
+                case Look.Chip:
+                    <button class="chip" data-testid="chip" tabindex="-1" aria-label="@mark.Name" @onclick="() => OnMark(View.Key, mark)">@mark.Text</button>
+                    break;
+                case Look.Star:
+                    <button data-testid="star" tabindex="-1" aria-label="@mark.Name" @onclick="() => OnMark(View.Key, mark)">★</button>
+                    break;
+                case Look.EmptyCircle or Look.FullCircle:
+                    <button data-testid="circle" tabindex="-1" role="checkbox" aria-checked="@(mark.Look is Look.FullCircle ? "true" : "false")" aria-label="@mark.Name" @onclick="() => OnMark(View.Key, mark)">@(mark.Look is Look.FullCircle ? "●" : "○")</button>
+                    break;
             }
         }</text>;
 }

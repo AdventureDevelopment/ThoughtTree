@@ -43,12 +43,20 @@ public sealed class SearchViews(IState<SearchState> search) : IViewSource
     public View? For(PaneId pane) => this.search.Value.In(pane) is { Length: > 0 } words ? new MatchesView(words) : null;
 }
 
+/// A match shows the word that was found; what stands above it is faded, being there only for context (D-103).
 public sealed class SearchHits(IState<SearchState> search) : IDecorator
 {
     private readonly IState<SearchState> search = search;
 
-    public IEnumerable<Decoration> For(PaneId pane, Item item) =>
-        this.search.Value.In(pane) is { Length: > 0 } words && Matches.Find(item.Title, words) is >= 0 and var start ? [new Highlight(start, words.Length)] : [];
+    public IEnumerable<Decoration> For(PaneId pane, Item item)
+    {
+        if (this.search.Value.In(pane) is not { Length: > 0 } words)
+        {
+            return [];
+        }
+
+        return Matches.Find(item.Title, words) is >= 0 and var start ? [new Highlight(start, words.Length)] : [new WholeRow(RowLook.Faded)];
+    }
 }
 
 public sealed class SearchLooks

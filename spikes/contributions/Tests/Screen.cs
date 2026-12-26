@@ -106,8 +106,8 @@ public sealed class Screen
             var title = face.Standing is RowStanding.Written
                 ? $"[{this.services.GetRequiredService<IState<InteractionState>>().Value.Draft!.Text}]"
                 : string.Concat(Contributions.Shell.Features.Outline.TitleParts.Of(face).Select(part => part.Found ? $"*{part.Text}*" : part.Text));
-            var marks = face.Decorations.OfType<Mark>().Select(mark => mark.Look switch { Look.EmptyCircle => " ○", Look.FullCircle => " ●", _ => $" #{mark.Text}" });
-            return new string(' ', 2 * row.Depth) + (row.Fold is Fold.Collapsed ? "▸" : "") + title + string.Concat(marks);
+            var marks = face.Decorations.OfType<Mark>().Select(mark => mark.Look switch { Look.EmptyCircle => " ○", Look.FullCircle => " ●", Look.Star => " ★", _ => $" #{mark.Text}" });
+            return new string(' ', 2 * row.Depth) + (row.Fold is Fold.Collapsed ? "▸" : "") + (face.Decorations.OfType<WholeRow>().Any() ? $"~{title}" : title) + string.Concat(marks);
         });
     }
 }

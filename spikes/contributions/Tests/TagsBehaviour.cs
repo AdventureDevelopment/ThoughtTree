@@ -26,7 +26,7 @@ public sealed class TagsBehaviour
         this.screen.GoTo("rome");
         this.screen.Choose("tag");
         this.screen.Tap("rome", Look.Chip);
-        this.screen.RowsOf(PaneId.Left).ShouldBe(["Travel", "  Rome #later"]);
+        this.screen.RowsOf(PaneId.Left).ShouldBe(["~Travel", "  Rome #later"]);
         this.screen.Tap("rome", Look.Chip);
 
         this.screen.RowsOf(PaneId.Left).Count().ShouldBe(8);

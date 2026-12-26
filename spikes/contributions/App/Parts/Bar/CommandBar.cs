@@ -1,15 +1,35 @@
+using System.Collections.Immutable;
 using Contributions.App.General;
 using Contributions.App.Parts.Interaction;
+using Contributions.Domain;
 using Fluxor;
 
 namespace Contributions.App.Parts.Bar;
 
 public sealed record CommandView(string Name, string Text, bool Available);
 
+/// What the outline reported last. It is the outline's state a second time: a bar that may not know the outline has to remember.
+public sealed record BarState(ImmutableDictionary<PaneId, IReadOnlySet<ItemId>> Ticked);
+
+public sealed class BarFeature : Feature<BarState>
+{
+    public override string GetName() => "bar";
+
+    protected override BarState GetInitialState() => new(ImmutableDictionary<PaneId, IReadOnlySet<ItemId>>.Empty);
+}
+
+public static class BarReducers
+{
+    [ReducerMethod]
+    public static BarState On(BarState state, SelectionReported reported) =>
+        new(reported.Ticked is { } ticked ? state.Ticked.SetItem(reported.Pane, ticked) : state.Ticked.Remove(reported.Pane));
+}
+
 /// Asks the offered commands; while selecting they get the ticked items, otherwise the current one. It knows them by name only.
-public sealed class CommandBar(IEnumerable<ICommandOffer> offers, IState<InteractionState> interaction, TreeStore tree, IDispatcher dispatcher)
+public sealed class CommandBar(IEnumerable<ICommandOffer> offers, IState<BarState> bar, IState<InteractionState> interaction, TreeStore tree, IDispatcher dispatcher)
 {
     private readonly IReadOnlyList<ICommandOffer> offers = [.. offers];
+    private readonly IState<BarState> bar = bar;
     private readonly IState<InteractionState> interaction = interaction;
     private readonly TreeStore tree = tree;
     private readonly IDispatcher dispatcher = dispatcher;
@@ -29,10 +49,8 @@ public sealed class CommandBar(IEnumerable<ICommandOffer> offers, IState<Interac
         }
     }
 
-    private Target TargetIn(PaneId pane) => this.interaction.Value.Of(pane) switch
-    {
-        { Ticked: { } ticked } => new Target(pane, [.. ticked]),
-        { Current: { } current } => new Target(pane, [current]),
-        _ => new Target(pane, []),
-    };
+    private Target TargetIn(PaneId pane) =>
+        this.bar.Value.Ticked.TryGetValue(pane, out var ticked) ? new Target(pane, [.. ticked])
+        : this.interaction.Value.CurrentIn(pane) is { } current ? new Target(pane, [current])
+        : new Target(pane, []);
 }

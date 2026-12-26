@@ -14,13 +14,14 @@ public sealed record LineOpened(NewLine Line) : IEvent;
 /// Where a new line stands. What is written in it, the interaction knows.
 public sealed record NewLine(ItemId Item, Position At);
 
-public sealed record OutlineState(ImmutableHashSet<ItemId> Collapsed, NewLine? Line);
+/// Ticked holds a pane only while the user is selecting there.
+public sealed record OutlineState(ImmutableHashSet<ItemId> Collapsed, NewLine? Line, ImmutableDictionary<PaneId, ImmutableHashSet<ItemId>> Ticked);
 
 public sealed class OutlineFeature : Feature<OutlineState>
 {
     public override string GetName() => "outline";
 
-    protected override OutlineState GetInitialState() => new([], null);
+    protected override OutlineState GetInitialState() => new([], null, ImmutableDictionary<PaneId, ImmutableHashSet<ItemId>>.Empty);
 }
 
 public static class OutlineReducers

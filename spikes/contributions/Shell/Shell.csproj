@@ -6,8 +6,9 @@
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <RootNamespace>Contributions.Shell</RootNamespace>
     <AssemblyName>Contributions.Shell</AssemblyName>
-    <!-- As in src/: the compiler does not see what App refers to, so a component that names a Domain type does not build (ADR-053). -->
-    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+    <!-- As in src/: the compiler does not see what App refers to, so a component that names a Domain type does not build (ADR-053).
+         Not when publishing: there it also leaves the Domain assembly out, and the app does not start. -->
+    <DisableTransitiveProjectReferences Condition="'$(_IsPublishing)' != 'true'">true</DisableTransitiveProjectReferences>
     <RunAOTCompilation>true</RunAOTCompilation>
     <PublishTrimmed>true</PublishTrimmed>
     <InvariantGlobalization>true</InvariantGlobalization>

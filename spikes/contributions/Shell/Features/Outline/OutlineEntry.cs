@@ -8,8 +8,10 @@ public sealed class OutlineEntry : IEntry
     public string Name => "outline";
 
     public void Register(Registry registry) => registry
-        .Hears(typeof(OutlineFeature), typeof(OutlineReducers), typeof(OutlineEffects))
+        .Hears(typeof(OutlineFeature), typeof(OutlineReducers), typeof(OutlineEffects), typeof(SelectingReducers), typeof(SelectingEffects))
         .Brings<OutlineDisplay>()
         .Offers<AddHereOffer>()
+        .Offers<SelectOffer>()
+        .Decorates<SelectionCircle>()
         .Fills(PlaceNames.PaneBody, typeof(OutlinePart));
 }

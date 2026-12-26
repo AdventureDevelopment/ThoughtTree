@@ -7,5 +7,5 @@ public sealed class BarEntry : IEntry
 {
     public string Name => "bar";
 
-    public void Register(Registry registry) => registry.Brings<CommandBar>().Fills(PlaceNames.PaneTop, typeof(BarPart));
+    public void Register(Registry registry) => registry.Hears(typeof(BarFeature), typeof(BarReducers)).Brings<CommandBar>().Fills(PlaceNames.PaneTop, typeof(BarPart));
 }

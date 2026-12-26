@@ -30,11 +30,31 @@ public sealed class TagOffer : ICommandOffer
     public object For(Target target) => new TagItems(target.Items);
 }
 
-public sealed class TagChips : IDecorator
+public sealed class TagChips(IState<TagFilterState> filter) : IDecorator
 {
     public static readonly DecoratorId Id = new("tags");
 
-    public IEnumerable<Decoration> For(PaneId pane, Item item) => item.Tags.Select(tag => new Mark(Id, Spot.AfterTitle, Look.Chip, tag, $"Tag {tag}: show all with it"));
+    private readonly IState<TagFilterState> filter = filter;
+
+    public IEnumerable<Decoration> For(PaneId pane, Item item)
+    {
+        var context = this.filter.Value.Tags.TryGetValue(pane, out var filtered) && !item.Tags.Contains(filtered);
+        return [.. item.Tags.Select(tag => new Mark(Id, Spot.AfterTitle, Look.Chip, tag, $"Tag {tag}: show all with it")), .. context ? new[] { new WholeRow(RowLook.Faded) } : []];
+    }
+}
+
+public sealed class TagLooks
+{
+    [EffectMethod]
+    public Task On(DecorationTapped tapped, IDispatcher dispatcher)
+    {
+        if (tapped.By == TagChips.Id)
+        {
+            dispatcher.Dispatch(new LooksChanged(tapped.Pane, null));
+        }
+
+        return Task.CompletedTask;
+    }
 }
 
 public sealed record TagFilterState(ImmutableDictionary<PaneId, string> Tags);
@@ -72,7 +92,7 @@ public sealed class TagsEntry : IEntry
     public string Name => "tags";
 
     public void Register(Registry registry) => registry
-        .Hears(typeof(TagFilterFeature), typeof(TagReducers))
+        .Hears(typeof(TagFilterFeature), typeof(TagReducers), typeof(TagLooks))
         .Offers<TagOffer>()
         .Shows<TagViews>()
         .Decorates<TagChips>();

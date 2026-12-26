@@ -54,7 +54,7 @@ public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<Outl
 
     private (Tree Tree, IReadOnlyList<View> Views) viewedFrom = (Tree.Empty, []);
     private ViewRows viewed = ViewRows.WholeTree(Tree.Empty);
-    private (ViewRows Viewed, OutlineState Outline, ItemId? Written)? listedFrom;
+    private (ViewRows Viewed, ImmutableHashSet<ItemId> Collapsed, NewLine? Line, ItemId? Written)? listedFrom;
     private Listed listed = new([], ImmutableDictionary<RowKey, int>.Empty);
     private (Listed Listed, Presence Presence) drawn = (new([], ImmutableDictionary<RowKey, int>.Empty), Presence.Nowhere);
 
@@ -71,7 +71,7 @@ public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<Outl
         var standing = now.Written == row.Item ? RowStanding.Written : now.Current == row.Item ? RowStanding.Current : RowStanding.Plain;
         var keyboard = this.TabStop(now) != row ? RowKeyboard.Elsewhere
             : now.Current == row.Item && now.Keyboard is Keyboard.OnRow ? RowKeyboard.HasIt : RowKeyboard.TabStop;
-        return new RowFace(item?.Title ?? "", standing, keyboard, item is null ? [] : [.. this.decorators.SelectMany(decorator => decorator.For(this.pane, item))]);
+        return new RowFace(item?.Title ?? "", standing, keyboard, item is null ? [] : RowSpots.Shown(this.decorators.SelectMany(decorator => decorator.For(this.pane, item))));
     }
 
     /// The row the keyboard goes to from this one with that key.
@@ -147,11 +147,11 @@ public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<Outl
 
     private Listed List()
     {
-        var from = (this.View(), this.outline.Value, this.Presence.Written);
+        var from = (Viewed: this.View(), this.outline.Value.Collapsed, this.outline.Value.Line, this.Presence.Written);
         if (this.listedFrom != from)
         {
             this.listedFrom = from;
-            var rows = this.WithTheWrittenLine(this.WithoutTheCollapsed(from.Item1, from.Item2.Collapsed), from.Item3, from.Item2.Line);
+            var rows = this.WithTheWrittenLine(this.WithoutTheCollapsed(from.Viewed, from.Collapsed), from.Written, from.Line);
             this.listed = rows.SequenceEqual(this.listed.Rows) ? this.listed : new Listed(rows, rows.Index().ToDictionary(row => row.Item.Key, row => row.Index));
         }
 

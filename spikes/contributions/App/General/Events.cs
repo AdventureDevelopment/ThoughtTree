@@ -21,6 +21,9 @@ public interface IEvent;
 /// The tree's events and the tree they led to; without events, the tree as the app starts.
 public sealed record TreeEventsArrived(IReadOnlyList<TreeEvent> Events, Tree Tree) : IEvent;
 
+/// Selecting began, changed or, without items, ended. Ticked means the item only, not what is below it.
+public sealed record SelectionReported(PaneId Pane, IReadOnlySet<ItemId>? Ticked) : IEvent;
+
 public sealed record RowFocused(PaneId Pane, RowKey Row) : IEvent;
 
 /// The item need not exist yet: a new line chooses its id first, so finishing twice adds it once.

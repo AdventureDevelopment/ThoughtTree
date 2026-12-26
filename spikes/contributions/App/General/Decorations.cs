@@ -8,11 +8,18 @@ public enum Spot
     AfterTitle,
 }
 
+/// Looks of the whole row.
+public enum RowLook
+{
+    Faded,
+}
+
 /// All the looks there are. The row draws them; a new one is a design decision.
 public enum Look
 {
     EmptyCircle,
     FullCircle,
+    Star,
     Chip,
 }
 
@@ -31,6 +38,8 @@ public sealed record Mark(DecoratorId By, Spot Spot, Look Look, string Text, str
 
 /// A part of the title that stands out. A tap on it is a tap on the title.
 public sealed record Highlight(int Start, int Length) : Decoration;
+
+public sealed record WholeRow(RowLook Look) : Decoration;
 
 public sealed record DecorationTapped(PaneId Pane, RowKey Row, DecoratorId By, string Text) : IEvent;
 

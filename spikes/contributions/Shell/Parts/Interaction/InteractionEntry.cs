@@ -8,9 +8,7 @@ public sealed class InteractionEntry : IEntry
     public string Name => "interaction";
 
     public void Register(Registry registry) => registry
-        .Hears(typeof(InteractionFeature), typeof(InteractionReducers), typeof(SelectingReducers), typeof(WritingEffects), typeof(SelectionLooks))
+        .Hears(typeof(InteractionFeature), typeof(InteractionReducers), typeof(WritingEffects))
         .Brings<IPresence, InteractionPresence>()
-        .Offers<SelectOffer>()
-        .Decorates<SelectionCircle>()
         .Fills(PlaceNames.TitleField, typeof(TitleField));
 }

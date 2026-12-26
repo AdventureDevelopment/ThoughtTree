@@ -34,7 +34,7 @@ public sealed class Behaviour
     {
         this.screen.Search("book");
 
-        this.Shows("Ideas", "  Write a *book*", "Note*book*");
+        this.Shows("~Ideas", "  Write a *book*", "Note*book*");
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public sealed class Behaviour
     {
         this.screen.TapFold("travel");
         this.screen.Search("rome");
-        this.Shows("Travel", "  *Rome*");
+        this.Shows("~Travel", "  *Rome*");
         this.screen.Search("");
 
         this.Shows("Ideas", "  Write a book", "    First chapter", "  Garden", "▸Travel", "Notebook");
@@ -174,13 +174,13 @@ public sealed class Behaviour
         this.screen.GoTo("rome");
         this.screen.Choose("add-here");
         this.screen.Type("Florence");
-        this.Shows("Travel", "  *Rome*", "  [Florence]");
+        this.Shows("~Travel", "  *Rome*", "  [Florence]");
         this.screen.Finish();
 
-        this.Shows("Travel", "  *Rome*");
+        this.Shows("~Travel", "  *Rome*");
     }
 
-    /// Found by the spike: nobody tells the interaction which rows a view leaves out.
+    /// Found by the spike: whether a tick on a row that a view leaves out still counts, nobody has decided.
     [Fact]
     public void Ticked_items_that_a_search_hides_are_archived_too()
     {
@@ -217,6 +217,54 @@ public sealed class Behaviour
         this.screen.Outline.After(new LooksChanged(PaneId.Left, null)).EveryRow.ShouldBeTrue();
         this.screen.Outline.After(new LooksChanged(PaneId.Right, null)).EveryRow.ShouldBeFalse();
         this.screen.Outline.After(new DraftTyped("R")).Rows.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_star_gives_way_to_the_circle_while_selecting()
+    {
+        this.screen.GoTo("rome");
+        this.screen.Choose("star");
+        this.screen.RowsOf(PaneId.Right).ElementAt(5).ShouldBe("  Rome ★");
+        this.screen.Choose("select");
+        this.screen.RowsOf(PaneId.Left).ElementAt(5).ShouldBe("  Rome ○");
+        this.screen.RowsOf(PaneId.Right).ElementAt(5).ShouldBe("  Rome ★");
+        this.screen.Choose("select");
+        this.screen.Tap("rome", Look.Star);
+
+        this.screen.RowsOf(PaneId.Left).ElementAt(5).ShouldBe("  Rome");
+    }
+
+    [Fact]
+    public void Of_an_item_and_one_below_it_only_the_upper_one_is_archived()
+    {
+        this.screen.Choose("select");
+        this.screen.Tap("chapter", Look.EmptyCircle);
+        this.screen.Tap("ideas", Look.EmptyCircle);
+        this.screen.Tap("rome", Look.EmptyCircle);
+        this.screen.RowsOf(PaneId.Left).ElementAt(1).ShouldBe("  Write a book ○");
+        this.screen.Choose("archive");
+
+        this.screen.Log.Written.Select(one => one.Item.Value).ShouldBe(["ideas", "rome"], ignoreOrder: true);
+        this.screen.Offers("archive").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_tick_goes_when_another_device_archives_its_item()
+    {
+        this.screen.Choose("select");
+        this.screen.Tap("rome", Look.EmptyCircle);
+        this.screen.Elsewhere(new Archived(Elsewhere, new("travel")));
+
+        this.screen.Offers("archive").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void While_selecting_a_title_still_opens()
+    {
+        this.screen.Choose("select");
+        this.screen.OpenTitle("rome");
+
+        this.screen.RowsOf(PaneId.Left).ElementAt(5).ShouldBe("  [Rome] ○");
     }
 
     public static TheoryData<string> Entries => [.. AppEntries.Features.Concat(AppEntries.Parts).Select(entry => entry.Name)];

@@ -1,4 +1,5 @@
 using Contributions.App.Features.Archive;
+using Contributions.App.Features.Star;
 using Contributions.App.Features.Tags;
 using Contributions.App.General;
 using Contributions.Shell.Features.Focus;
@@ -21,5 +22,6 @@ public static class AppEntries
         new SearchEntry(),
         new ArchiveEntry(),
         new TagsEntry(),
+        new StarEntry(),
     ];
 }
