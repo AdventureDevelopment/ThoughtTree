@@ -85,7 +85,7 @@ Persist saves the slices marked for it when the store reports a change and hands
 
 ## Rules that follow
 
-1. A feature never knows another feature. The code breaks this one: Capture, Export, Focus, Formatting, Import and Outline in Client.App refer to each other in a circle. 
+1. A feature never knows another feature. The code breaks this one: Capture, Export, Focus, Formatting, Import and Outline in Client.App refer to each other in a circle.
 2. Each state has one owner, and only the owner changes it.
 3. A state that takes an event changes only itself and starts no command. Only a listener or a saga may start a command because of an event. A listener comes first, a saga only where something has to wait between steps; the import is the only one found so far.
 4. What can be worked out is no state. It may be cached (owner, 2026-12-26): a cache belongs to the display, is filled only by working it out, can be thrown away at any time without losing anything, and is never persisted. Nobody changes a cached value; when its state changes, it is worked out again.
