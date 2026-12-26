@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using Contributions.App.General;
-using Contributions.App.Parts.Interaction;
 using Contributions.Domain;
 using Fluxor;
 
@@ -26,11 +25,11 @@ public static class BarReducers
 }
 
 /// Asks the offered commands; while selecting they get the ticked items, otherwise the current one. It knows them by name only.
-public sealed class CommandBar(IEnumerable<ICommandOffer> offers, IState<BarState> bar, IState<InteractionState> interaction, TreeStore tree, IDispatcher dispatcher)
+public sealed class CommandBar(IEnumerable<ICommandOffer> offers, IState<BarState> bar, IEnumerable<IPresence> presence, TreeStore tree, IDispatcher dispatcher)
 {
     private readonly IReadOnlyList<ICommandOffer> offers = [.. offers];
     private readonly IState<BarState> bar = bar;
-    private readonly IState<InteractionState> interaction = interaction;
+    private readonly IPresence? presence = presence.SingleOrDefault();
     private readonly TreeStore tree = tree;
     private readonly IDispatcher dispatcher = dispatcher;
 
@@ -51,6 +50,6 @@ public sealed class CommandBar(IEnumerable<ICommandOffer> offers, IState<BarStat
 
     private Target TargetIn(PaneId pane) =>
         this.bar.Value.Ticked.TryGetValue(pane, out var ticked) ? new Target(pane, [.. ticked])
-        : this.interaction.Value.CurrentIn(pane) is { } current ? new Target(pane, [current])
+        : this.presence?.In(pane).Current is { } current ? new Target(pane, [current])
         : new Target(pane, []);
 }

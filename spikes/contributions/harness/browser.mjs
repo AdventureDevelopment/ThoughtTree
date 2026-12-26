@@ -90,6 +90,7 @@ await Promise.all([
   }),
   check('renaming: an event from another device leaves field and caret alone', async ({ page, row, titles, keyboardIs }) => {
     await row('Left', 'Lisbon').getByTestId('title').click();
+    await keyboardIs('pane-Left / title-input');
     await page.keyboard.press('End');
     await page.keyboard.press('ArrowLeft');
     await page.evaluate(() => document.querySelector('[data-testid=other-device]').click());
@@ -133,7 +134,7 @@ await Promise.all([
     const there = async id => await pane('Left').getByTestId(id).count() > 0;
     for (const [id, owner] of Object.entries({ row: 'outline', 'add-here': 'outline', focus: 'focus', search: 'search', archive: 'archive', tag: 'tags', select: 'outline', star: 'star' })) {
       const needsBar = !['row', 'search'].includes(id);
-      assert.equal(await there(id), without !== owner && !(needsBar && ['bar', 'interaction'].includes(without)), id);
+      assert.equal(await there(id), without !== owner && !(needsBar && without === 'bar'), id);
     }
     if (!['outline', 'bar', 'interaction'].includes(without)) {
       await row('Left', 'Rome').focus();

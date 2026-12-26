@@ -17,7 +17,7 @@ export async function open(context, address, ready = '[data-testid=row]', errors
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   page.on('pageerror', error => errors.push(String(error)));
   await page.goto(address);
-  await page.waitForFunction(shown => window.measurement && document.querySelector(shown), ready, { timeout: 60000 });
+  await page.waitForFunction(shown => window.measurement && document.querySelector(shown), ready, { timeout: 20000 });
   return page;
 }
 
