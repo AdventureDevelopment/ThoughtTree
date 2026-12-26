@@ -1,0 +1,217 @@
+using System.Collections.Immutable;
+using Contributions.App.General;
+using Contributions.Domain;
+using Fluxor;
+
+namespace Contributions.App.Features.Outline;
+
+public enum Fold
+{
+    NothingInside,
+    Open,
+    Collapsed,
+}
+
+public sealed record OutlineRow(RowKey Key, int Depth, Fold Fold);
+
+public enum RowStanding
+{
+    Plain,
+    Current,
+    Written,
+}
+
+public enum RowKeyboard
+{
+    Elsewhere,
+    TabStop,
+    HasIt,
+}
+
+/// What a row looks like at the moment it is drawn.
+public sealed record RowFace(string Title, RowStanding Standing, RowKeyboard Keyboard, IReadOnlyList<Decoration> Decorations);
+
+/// What to draw again after an event: the list, single rows, or every row.
+public sealed record Redraw(bool List, bool EveryRow, IReadOnlyCollection<RowKey> Rows);
+
+/// Hands each pane its rows. Asked after an event, when all states have taken it, so it may read several.
+public sealed class OutlineDisplay(IState<TreeState> tree, IState<OutlineState> outline, IEnumerable<IViewSource> views, IEnumerable<IDecorator> decorators, IEnumerable<IPresence> presence)
+{
+    private readonly Dictionary<PaneId, PaneOutline> panes = Enum.GetValues<PaneId>()
+        .ToDictionary(pane => pane, pane => new PaneOutline(pane, tree, outline, [.. views], [.. decorators], presence.SingleOrDefault()));
+
+    public PaneOutline Of(PaneId pane) => this.panes[pane];
+}
+
+public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<OutlineState> outline, IReadOnlyList<IViewSource> sources, IReadOnlyList<IDecorator> decorators, IPresence? presence)
+{
+    private readonly PaneId pane = pane;
+    private readonly IState<TreeState> tree = tree;
+    private readonly IState<OutlineState> outline = outline;
+    private readonly IReadOnlyList<IViewSource> sources = sources;
+    private readonly IReadOnlyList<IDecorator> decorators = decorators;
+    private readonly IPresence? presence = presence;
+
+    private (Tree Tree, IReadOnlyList<View> Views) viewedFrom = (Tree.Empty, []);
+    private ViewRows viewed = ViewRows.WholeTree(Tree.Empty);
+    private (ViewRows Viewed, OutlineState Outline, ItemId? Written)? listedFrom;
+    private Listed listed = new([], ImmutableDictionary<RowKey, int>.Empty);
+    private (Listed Listed, Presence Presence) drawn = (new([], ImmutableDictionary<RowKey, int>.Empty), Presence.Nowhere);
+
+    private sealed record Listed(IReadOnlyList<OutlineRow> Rows, IReadOnlyDictionary<RowKey, int> Places);
+
+    public IReadOnlyList<OutlineRow> Rows => this.List().Rows;
+
+    private Presence Presence => this.presence?.In(this.pane) ?? Presence.Nowhere;
+
+    public RowFace Face(RowKey row)
+    {
+        var now = this.Presence;
+        var item = this.tree.Value.Tree.Find(row.Item);
+        var standing = now.Written == row.Item ? RowStanding.Written : now.Current == row.Item ? RowStanding.Current : RowStanding.Plain;
+        var keyboard = this.TabStop(now) != row ? RowKeyboard.Elsewhere
+            : now.Current == row.Item && now.Keyboard is Keyboard.OnRow ? RowKeyboard.HasIt : RowKeyboard.TabStop;
+        return new RowFace(item?.Title ?? "", standing, keyboard, item is null ? [] : [.. this.decorators.SelectMany(decorator => decorator.For(this.pane, item))]);
+    }
+
+    /// The row the keyboard goes to from this one with that key.
+    public RowKey? RowFor(RowKey row, string key)
+    {
+        var (rows, places) = this.List();
+        int? next = (key, places.GetValueOrDefault(row, -1)) switch
+        {
+            (_, -1) => null,
+            ("ArrowDown", var place) when place + 1 < rows.Count => place + 1,
+            ("ArrowUp", > 0 and var place) => place - 1,
+            ("Home", _) => 0,
+            ("End", _) => rows.Count - 1,
+            _ => null,
+        };
+        return next is { } index ? rows[index].Key : null;
+    }
+
+    public Redraw After(IEvent happened)
+    {
+        var (before, now) = (this.drawn, (Listed: this.List(), this.Presence));
+        this.drawn = now;
+        var rows = new HashSet<RowKey>();
+        if (happened is TreeEventsArrived arrived)
+        {
+            rows.UnionWith(arrived.Events.Select(one => RowKey.Of(one.Item)));
+        }
+
+        if (before.Presence != now.Presence || before.Listed != now.Listed)
+        {
+            ItemId?[] touched = [before.Presence.Current, now.Presence.Current, before.Presence.Written, now.Presence.Written];
+            rows.UnionWith(touched.OfType<ItemId>().Select(RowKey.Of));
+            rows.UnionWith(new[] { TabStop(before.Listed, before.Presence), TabStop(now.Listed, now.Presence) }.OfType<RowKey>());
+        }
+
+        var looks = happened as LooksChanged;
+        if (looks?.Pane == this.pane)
+        {
+            rows.UnionWith(looks.Rows ?? []);
+        }
+
+        return new Redraw(before.Listed != now.Listed, looks?.Pane == this.pane && looks.Rows is null, rows);
+    }
+
+    /// D-95: inside an item that shows what is in it, otherwise directly below it; with nothing chosen, at the end of the view.
+    public Position NewLineFrom(IReadOnlyList<ItemId> chosen)
+    {
+        var (rows, places) = this.List();
+        var now = this.tree.Value.Tree;
+        return chosen is [var item] && places.TryGetValue(RowKey.Of(item), out var place)
+            ? rows[place].Fold is Fold.Open ? new Position(item, null) : new Position(now.Find(item)?.Parent, item)
+            : new Position(this.View().Home, now.LastInside(this.View().Home));
+    }
+
+    private static RowKey? TabStop(Listed listed, Presence presence) =>
+        presence.Current is { } item && listed.Places.ContainsKey(RowKey.Of(item)) ? RowKey.Of(item) : listed.Rows.Count > 0 ? listed.Rows[0].Key : null;
+
+    private RowKey? TabStop(Presence presence) => TabStop(this.List(), presence);
+
+    private ViewRows View()
+    {
+        var now = this.tree.Value.Tree;
+        var views = this.sources.Select(source => source.For(this.pane)).OfType<View>().ToList();
+        if (!ReferenceEquals(now, this.viewedFrom.Tree) || !views.SequenceEqual(this.viewedFrom.Views))
+        {
+            var fresh = views.Aggregate(ViewRows.WholeTree(now), (rows, view) => view.Of(rows, now));
+            this.viewedFrom = (now, views);
+            this.viewed = fresh.Home == this.viewed.Home && fresh.Folding == this.viewed.Folding && fresh.Rows.SequenceEqual(this.viewed.Rows) ? this.viewed : fresh;
+        }
+
+        return this.viewed;
+    }
+
+    private Listed List()
+    {
+        var from = (this.View(), this.outline.Value, this.Presence.Written);
+        if (this.listedFrom != from)
+        {
+            this.listedFrom = from;
+            var rows = this.WithTheWrittenLine(this.WithoutTheCollapsed(from.Item1, from.Item2.Collapsed), from.Item3, from.Item2.Line);
+            this.listed = rows.SequenceEqual(this.listed.Rows) ? this.listed : new Listed(rows, rows.Index().ToDictionary(row => row.Item.Key, row => row.Index));
+        }
+
+        return this.listed;
+    }
+
+    private List<OutlineRow> WithoutTheCollapsed(ViewRows view, ImmutableHashSet<ItemId> collapsed)
+    {
+        var rows = new List<OutlineRow>(view.Rows.Count + 1);
+        var hiddenBelow = int.MaxValue;
+        for (var index = 0; index < view.Rows.Count; index++)
+        {
+            var (item, depth) = view.Rows[index];
+            if (depth > hiddenBelow)
+            {
+                continue;
+            }
+
+            var hasInside = index + 1 < view.Rows.Count && view.Rows[index + 1].Depth > depth;
+            var closed = hasInside && view.Folding is Folding.AsTheUserLeftIt && collapsed.Contains(item);
+            hiddenBelow = closed ? depth : int.MaxValue;
+            rows.Add(new OutlineRow(RowKey.Of(item), depth, closed ? Fold.Collapsed : hasInside ? Fold.Open : Fold.NothingInside));
+        }
+
+        return rows;
+    }
+
+    /// The line somebody writes in is always there: where it was opened, or at the end when that place is not shown.
+    private List<OutlineRow> WithTheWrittenLine(List<OutlineRow> rows, ItemId? written, NewLine? line)
+    {
+        if (written is not { } item || rows.Exists(row => row.Key.Item == item))
+        {
+            return rows;
+        }
+
+        var (index, depth) = line?.Item == item ? this.PlaceOf(rows, line.At) : (rows.Count, 0);
+        rows.Insert(index, new OutlineRow(RowKey.Of(item), depth, Fold.NothingInside));
+        return rows;
+    }
+
+    private (int Index, int Depth) PlaceOf(List<OutlineRow> rows, Position at)
+    {
+        if ((at.After ?? at.Parent) is not { } anchor || (at.After is null && anchor == this.View().Home))
+        {
+            return (0, 0);
+        }
+
+        var place = rows.FindIndex(row => row.Key.Item == anchor);
+        if (place < 0)
+        {
+            return (rows.Count, 0);
+        }
+
+        var depth = rows[place].Depth;
+        if (at.After is null)
+        {
+            return (place + 1, depth + 1);
+        }
+
+        var next = rows.FindIndex(place + 1, row => row.Depth <= depth);
+        return (next < 0 ? rows.Count : next, depth);
+    }
+}

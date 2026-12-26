@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <RootNamespace>Contributions.Shell</RootNamespace>
+    <AssemblyName>Contributions.Shell</AssemblyName>
+    <!-- As in src/: the compiler does not see what App refers to, so a component that names a Domain type does not build (ADR-053). -->
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <PublishTrimmed>true</PublishTrimmed>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Planted/**" />
+    <Compile Include="Planted/$(Planted).cs" Condition="'$(Planted)' != ''" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../App/App.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
+    <PackageReference Include="Fluxor.Blazor.Web" Version="6.11.0" />
+  </ItemGroup>
+</Project>

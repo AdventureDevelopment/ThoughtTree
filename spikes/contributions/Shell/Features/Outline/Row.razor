@@ -1,0 +1,105 @@
+@using Contributions.App.Features.Outline
+@implements IDisposable
+
+@{ var face = FaceOf(View.Key); }
+<li class="row @(face.Standing is RowStanding.Current ? "current" : null)" style="margin-left:@(View.Depth)em" data-testid="row" tabindex="@(face.Keyboard is RowKeyboard.Elsewhere ? -1 : 0)" @ref="line"
+    @onfocus="() => OnFocused(View.Key)" @onkeydown="pressed => OnKey(View.Key, pressed.Key)">
+    @if (View.Fold is not Fold.NothingInside)
+    {
+        <button data-testid="fold" tabindex="-1" aria-label="@(View.Fold is Fold.Open ? "Collapse" : "Expand")" @onclick="() => OnFold(View.Key)">@(View.Fold is Fold.Open ? "▾" : "▸")</button>
+    }
+    @Marks(face, Spot.BeforeTitle)
+    @if (face.Standing is RowStanding.Written)
+    {
+        @WritingPlace
+    }
+    else
+    {
+        <span data-testid="title" @onclick="() => OnTitle(View.Key, face.Title)">@foreach (var (text, found) in TitleParts.Of(face))
+        {
+            if (found)
+            {
+                <mark>@text</mark>
+            }
+            else
+            {
+                @text
+            }
+        }</span>
+    }
+    @Marks(face, Spot.AfterTitle)
+</li>
+
+@code {
+    private OutlineRow? drawnView;
+    private int drawnRound;
+    private bool asked;
+    private bool hadKeyboard;
+    private Action drawAgain = default!;
+    private ElementReference line;
+
+    [Parameter, EditorRequired] public OutlineRow View { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Func<RowKey, RowFace> FaceOf { get; set; } = default!;
+
+    [Parameter, EditorRequired] public RowSignals Signals { get; set; } = default!;
+
+    /// Rises when every row has to be drawn again.
+    [Parameter, EditorRequired] public int Round { get; set; }
+
+    [Parameter, EditorRequired] public RenderFragment WritingPlace { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey> OnFocused { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey, string> OnKey { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey> OnFold { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey, string> OnTitle { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey, Mark> OnMark { get; set; } = default!;
+
+    public void Dispose() => this.Signals.Remove(this.View.Key, this.drawAgain);
+
+    protected override void OnInitialized()
+    {
+        this.drawAgain = () =>
+        {
+            this.asked = true;
+            this.StateHasChanged();
+        };
+        this.Signals.Add(this.View.Key, this.drawAgain);
+        (this.drawnView, this.drawnRound) = (this.View, this.Round);
+    }
+
+    protected override bool ShouldRender()
+    {
+        var needed = this.asked || this.drawnView != this.View || this.drawnRound != this.Round;
+        (this.asked, this.drawnView, this.drawnRound) = (false, this.View, this.Round);
+        return needed;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var has = this.FaceOf(this.View.Key).Keyboard is RowKeyboard.HasIt;
+        var moves = has && !this.hadKeyboard;
+        this.hadKeyboard = has;
+        if (moves)
+        {
+            await this.line.FocusAsync();
+        }
+    }
+
+    private RenderFragment Marks(RowFace face, Spot spot) =>
+        @<text>@foreach (var mark in face.Decorations.OfType<Mark>().Where(mark => mark.Spot == spot))
+        {
+            @if (mark.Look is Look.Chip)
+            {
+                <button class="chip" data-testid="chip" tabindex="-1" aria-label="@mark.Name" @onclick="() => OnMark(View.Key, mark)">@mark.Text</button>
+            }
+            else
+            {
+                <button data-testid="circle" tabindex="-1" role="checkbox" aria-checked="@(mark.Look is Look.FullCircle ? "true" : "false")" aria-label="@mark.Name" @onclick="() => OnMark(View.Key, mark)">@(mark.Look is Look.FullCircle ? "●" : "○")</button>
+            }
+        }</text>;
+}

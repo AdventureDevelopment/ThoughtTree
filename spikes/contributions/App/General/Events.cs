@@ -1,0 +1,34 @@
+using Contributions.Domain;
+
+namespace Contributions.App.General;
+
+public enum PaneId
+{
+    Left,
+    Right,
+}
+
+/// How components name a row. They cannot turn it into an item: that is for the application layer.
+public readonly record struct RowKey(string Value)
+{
+    internal ItemId Item => new(this.Value);
+
+    internal static RowKey Of(ItemId item) => new(item.Value);
+}
+
+public interface IEvent;
+
+/// The tree's events and the tree they led to; without events, the tree as the app starts.
+public sealed record TreeEventsArrived(IReadOnlyList<TreeEvent> Events, Tree Tree) : IEvent;
+
+public sealed record RowFocused(PaneId Pane, RowKey Row) : IEvent;
+
+/// The item need not exist yet: a new line chooses its id first, so finishing twice adds it once.
+public sealed record TitleOpened(PaneId Pane, RowKey Row, string Text) : IEvent;
+
+public sealed record TitleWritten(PaneId Pane, RowKey Row, string Text) : IEvent;
+
+/// What was written is stored; until then the draft stays.
+public sealed record TitleKept(RowKey Row) : IEvent;
+
+public sealed record WritingEnded : IEvent;

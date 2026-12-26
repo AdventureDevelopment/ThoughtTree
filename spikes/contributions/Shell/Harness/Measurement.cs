@@ -1,0 +1,27 @@
+using Contributions.App.General;
+using Contributions.App.Harness;
+using Microsoft.JSInterop;
+
+namespace Contributions.Shell.Harness;
+
+/// Called by the scripts in harness/.
+public sealed class Measurement(AppHarness app)
+{
+    private readonly AppHarness app = app;
+
+    [JSInvokable]
+    public Timing[] Run(int runs, int eventsPerRun) => this.app.Run(runs, eventsPerRun);
+
+    [JSInvokable]
+    public Task ArchiveAllButOne() => this.app.ArchiveAllButOne();
+
+    [JSInvokable]
+    public void ArchiveElsewhere(string item) => this.app.ArchiveElsewhere(item);
+}
+
+public sealed class HarnessEntry : IEntry
+{
+    public string Name => "harness";
+
+    public void Register(Registry registry) => registry.Brings<AppHarness>().Fills(PlaceNames.PageTop, typeof(HarnessPart));
+}

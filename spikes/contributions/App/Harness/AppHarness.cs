@@ -1,0 +1,111 @@
+using System.Diagnostics;
+using Contributions.App.Features.Outline;
+using Contributions.App.Features.Search;
+using Contributions.App.General;
+using Contributions.App.Parts.Interaction;
+using Contributions.Domain;
+using Fluxor;
+
+namespace Contributions.App.Harness;
+
+public sealed record Timing(string Event, double MedianMilliseconds);
+
+/// Not part of the app: storage that answers at once, the other device, and the time per event.
+public sealed class Memory(int? items, bool longTitles = false) : ITreeLog, INames
+{
+    private const string LongEnd = " with a title that goes on and on, so that it needs a second line and often a third one in a narrow pane, which makes its row higher than the others";
+
+    private readonly int? items = items;
+    private readonly bool longTitles = longTitles;
+    private int last;
+
+    public IReadOnlyList<TreeEvent> Load() => this.items is { } count ? this.Flat(count) : Branches();
+
+    public Task Append(IReadOnlyList<TreeEvent> events) => Task.CompletedTask;
+
+    public string Next() => $"new-{++this.last}";
+
+    private List<TreeEvent> Flat(int count) =>
+        [.. Enumerable.Range(1, count).Select(number => Seed($"seed-{number}", $"Thought {number}{(this.longTitles && number % 5 == 0 ? LongEnd : "")}", null, number == 1 ? null : $"seed-{number - 1}"))];
+
+    private static List<TreeEvent> Branches() =>
+    [
+        Seed("ideas", "Ideas", null, null),
+        Seed("book", "Write a book", "ideas", null),
+        Seed("chapter", "First chapter", "book", null),
+        Seed("garden", "Garden", "ideas", "book"),
+        Seed("travel", "Travel", null, "ideas"),
+        Seed("rome", "Rome", "travel", null),
+        Seed("lisbon", "Lisbon", "travel", "rome"),
+        Seed("notebook", "Notebook", null, "travel"),
+    ];
+
+    private static Created Seed(string item, string title, string? parent, string? after) =>
+        new(new("seed"), new(item), title, new Position(parent is null ? null : new ItemId(parent), after is null ? null : new ItemId(after)));
+}
+
+public sealed class AppHarness(TreeStore tree, IDispatcher dispatcher)
+{
+    private static readonly ActionId Elsewhere = new("elsewhere");
+
+    private readonly TreeStore tree = tree;
+    private readonly IDispatcher dispatcher = dispatcher;
+
+    public void ArchiveElsewhere(string item) => _ = this.tree.Write(_ => [new Archived(Elsewhere, new ItemId(item))]);
+
+    public void RenameElsewhere(string item, string title) => _ = this.tree.Write(_ => [new Renamed(Elsewhere, new ItemId(item), title)]);
+
+    public Timing[] Run(int runs, int eventsPerRun)
+    {
+        var count = 0;
+        this.dispatcher.Dispatch(new TitleOpened(PaneId.Left, new RowKey("seed-2"), "Thought 2"));
+        var typed = Time("typed letter", runs, eventsPerRun, () => this.dispatcher.Dispatch(new DraftTyped($"Title {++count}")));
+        this.dispatcher.Dispatch(new WritingEnded());
+        var selecting = Time("selecting begins or ends (every row)", runs, eventsPerRun, () => this.dispatcher.Dispatch(new SelectingToggled(PaneId.Left)));
+        this.dispatcher.Dispatch(new SelectingToggled(PaneId.Left));
+        return
+        [
+            Time("tick", runs, eventsPerRun, () => this.dispatcher.Dispatch(new DecorationTapped(PaneId.Left, new RowKey("seed-3"), SelectionCircle.Id, ""))),
+            typed,
+            selecting,
+            Time("renamed elsewhere", runs, eventsPerRun, () => this.RenameElsewhere("seed-3", $"Title {++count}")),
+            Time("new line opens and goes", runs, eventsPerRun, this.OpenAndDropALine),
+            Time("searched letter (nearly every row stays)", runs, eventsPerRun, () => this.dispatcher.Dispatch(new SearchTyped(PaneId.Left, ++count % 2 == 0 ? "Thou" : "Thoug"))),
+        ];
+    }
+
+    public Task ArchiveAllButOne()
+    {
+        var items = this.tree.Tree.Outline().Skip(1).Select(row => row.Item.Id).ToList();
+        return this.tree.Write(_ => [.. items.Select(item => new Archived(Elsewhere, item))]);
+    }
+
+    private void OpenAndDropALine()
+    {
+        this.dispatcher.Dispatch(new AddHere(new Target(PaneId.Left, [new ItemId("seed-3")])));
+        this.dispatcher.Dispatch(new WritingEnded());
+    }
+
+    private static Timing Time(string name, int runs, int eventsPerRun, Action happens)
+    {
+        for (var warmUp = 0; warmUp < eventsPerRun; warmUp++)
+        {
+            happens();
+        }
+
+        var times = new List<double>();
+        for (var run = 0; run < runs; run++)
+        {
+            var started = Stopwatch.GetTimestamp();
+            for (var next = 0; next < eventsPerRun; next++)
+            {
+                happens();
+            }
+
+            times.Add(Stopwatch.GetElapsedTime(started).TotalMilliseconds / eventsPerRun);
+        }
+
+        times.Sort();
+        return new Timing(name, times[runs / 2]);
+    }
+}

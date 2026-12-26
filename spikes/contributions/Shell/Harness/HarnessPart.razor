@@ -1,0 +1,17 @@
+@using Contributions.App.Harness
+@inject AppHarness App
+@inject IStore Store
+@inject IJSRuntime Js
+
+<button data-testid="other-device" @onclick="@(() => App.ArchiveElsewhere("rome"))">Another device archives Rome</button>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await this.Store.Initialized;
+            await ((IJSInProcessRuntime)this.Js).InvokeVoidAsync("spike.ready", DotNetObjectReference.Create(new Measurement(this.App)));
+        }
+    }
+}

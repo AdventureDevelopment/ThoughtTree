@@ -1,0 +1,7 @@
+main { display: flex; gap: 2em }
+section { flex: 1 }
+ul { list-style: none; padding: 0 }
+.row { min-height: 24px }
+.current { outline: 1px solid }
+.chip { border: 1px solid; border-radius: 1em }
+.skipped .row { content-visibility: auto; contain-intrinsic-size: auto 24px }

@@ -1,0 +1,77 @@
+@using Contributions.App.Features.Outline
+@inherits FluxorComponent
+@inject OutlineDisplay Display
+@inject RowDrawing Drawing
+@inject IDispatcher Dispatcher
+
+<ul data-testid="outline">
+    @if (Drawing.Kind is RowDrawingKind.NearTheScreen)
+    {
+        <Virtualize Items="Outline.Rows.ToList()" ItemSize="24" SpacerElement="li" Context="row">@Draw(row)</Virtualize>
+    }
+    else
+    {
+        @foreach (var row in Outline.Rows)
+        {
+            @Draw(row)
+        }
+    }
+</ul>
+
+@code {
+    private readonly RowSignals signals = new();
+    private bool listChanged;
+    private int round;
+    private RenderFragment writingPlace = default!;
+
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+
+    private PaneOutline Outline => this.Display.Of(this.Pane);
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.writingPlace = @<Place Name="@PlaceNames.TitleField" Pane="Pane" />;
+        this.SubscribeToAction<IEvent>(this.Hear);
+    }
+
+    protected override bool ShouldRender()
+    {
+        var needed = this.listChanged;
+        this.listChanged = false;
+        return needed;
+    }
+
+    private RenderFragment Draw(OutlineRow row) =>
+        @<Row @key="row.Key" View="row" FaceOf="Outline.Face" Signals="signals" Round="round" WritingPlace="writingPlace"
+              OnFocused="Focused" OnKey="Key" OnFold="Fold" OnTitle="Open" OnMark="Tapped" />;
+
+    private void Hear(IEvent happened)
+    {
+        var redraw = this.Outline.After(happened);
+        this.listChanged = redraw.List || redraw.EveryRow;
+        this.round += redraw.EveryRow ? 1 : 0;
+        if (this.listChanged)
+        {
+            this.StateHasChanged();
+        }
+
+        this.signals.DrawAgain(redraw.Rows);
+    }
+
+    private void Focused(RowKey row) => this.Dispatcher.Dispatch(new RowFocused(this.Pane, row));
+
+    private void Fold(RowKey row) => this.Dispatcher.Dispatch(new FoldTapped(row));
+
+    private void Open(RowKey row, string title) => this.Dispatcher.Dispatch(new TitleOpened(this.Pane, row, title));
+
+    private void Tapped(RowKey row, Mark mark) => this.Dispatcher.Dispatch(new DecorationTapped(this.Pane, row, mark.By, mark.Text));
+
+    private void Key(RowKey row, string key)
+    {
+        if (this.Outline.RowFor(row, key) is { } next)
+        {
+            this.Focused(next);
+        }
+    }
+}
