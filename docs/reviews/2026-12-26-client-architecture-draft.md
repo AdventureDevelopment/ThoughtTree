@@ -34,6 +34,8 @@ Smart and dumb components (owner, 2026-12-26):
 
 - A feature has few smart components, as a rule one; everything below it is dumb.
 - A smart component decides nothing either: what is shown is display, what happens is a command.
+- A dumb component is handed its values and reports taps upwards. It fetches nothing itself, except its texts. In C# fetching shows as `[Inject]`, so an architecture rule can check it.
+- Where the keyboard is follows from the state: the interaction knows it, the display says "this field has the keyboard", and the component is handed that and moves the cursor only when it changes.
 - A dumb component can be used by several features without tying them together, because it knows none of them.
 
 ## The stores and their slices
@@ -58,7 +60,7 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | Tree | The items, from the events |
 | Collapsed | What is collapsed on this device; persisted |
 | Settings | Language, hand side, sync mode and the like; persisted |
-| Interaction | Where am I; which items is it about (none, one, several); what am I doing (browsing, writing, sorting, dragging); what lies on top (nothing, menu, sheet) and which sheet waits for its turn |
+| Interaction | Where am I; which items is it about (none, one, several); what am I doing (browsing, writing, sorting, dragging); what lies on top (nothing, menu, sheet) and which sheet waits for its turn; where the keyboard is |
 | Writing | The draft of the title or note being written, and whether the toolbar's second row is open; shared by outline, capture and Focus; the draft is persisted |
 | Message | Which message is showing, for example "archived, 3 items"; its wording is display. It goes away at the next action, which the slice notices by itself; only a message that goes away after a time would need a listener with a timer |
 | One per feature that needs it | For example the format chosen in the export sheet, or the running import: its phase, file and progress |
@@ -113,6 +115,7 @@ The layered proposal of 2026-12-26 with a shared layer under the features (branc
 
 - The names. The owner leans towards "interaction", because the word carries no older meaning here; it names one slice, and app store, app state and app event are working titles for the whole; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
 - Whether the tree store passes on with each event if it is the user's own action here or arrived by sync (the idea under "The flow"); the spike tries it.
+- Whether the keyboard goes back to the right place when a sheet closes, with the interaction remembering it; untested.
 - What happens when the item an import goes into is archived while it runs (once Archive is built).
 - Whether undo takes back everything done while writing one title, such as a move with Tab, in one step.
 - Whether this fits several panes side by side (ADR-041); on hold.
