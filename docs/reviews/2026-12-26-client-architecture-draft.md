@@ -111,7 +111,7 @@ Owner decision, 2026-12-26: Fluxor (MIT) for the app store; a proven library wei
 What we have to look after with Fluxor:
 
 1. It reports once per state that changed, so whoever listens may see one state new and another still old. A listener looks at one state only, or takes what it needs from the event.
-2. It finds reducers and effects by their attribute while the app runs; a forgotten one is no build error. A test finds it by the shape of the method (tried in the spike).
+2. It finds reducers and effects by their attribute while the app runs; a forgotten one is no build error. The spec of the behaviour finds it, since specs come first; no check of its own (owner, 2026-12-26). If it ever slips through, the spike has a test that finds it by the shape of the method.
 3. It does not start with full trimming (`TrimMode=full`); normal trimming with AOT works.
 4. Its words differ from ours: its "action" is our command or event, its "feature" is one state, its "effect" is our listener. The code uses its words only where Fluxor asks for them.
 
