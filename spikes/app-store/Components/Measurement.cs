@@ -29,6 +29,17 @@ public sealed class Measurement(IRunningApp app)
         ];
     }
 
+    /// Milliseconds until every row but one is gone from both panes.
+    [JSInvokable]
+    public async Task<double> ArchiveAllButOne()
+    {
+        var items = this.app.Tree.Tree.Outline().Skip(1).Select(row => row.Item.Id).ToList();
+        var started = Stopwatch.GetTimestamp();
+        await this.app.Tree.Write(Origin.OtherDevice, _ => [.. items.Select(item => new Archived(new("elsewhere"), item))]);
+        await Task.Yield();
+        return Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+    }
+
     private static Timing Time(string name, int runs, int eventsPerRun, Action happens)
     {
         for (var warmUp = 0; warmUp < eventsPerRun; warmUp++)
