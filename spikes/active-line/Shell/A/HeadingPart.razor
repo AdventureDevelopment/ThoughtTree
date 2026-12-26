@@ -1,0 +1,24 @@
+@using LineSpike.App.A.Focus
+@inherits Smart<(string? Heading, bool IsWritten)>
+@inject FocusDisplay Display
+@inject IHeadingField Field
+@inject IDispatcher Dispatcher
+
+<button data-testid="focus-travel" @onclick="() => Dispatcher.Dispatch(new FocusOpened(new ItemId(Harness.Focused)))">Focus</button>
+@if (Shown.Heading is { } heading)
+{
+    <h2 data-testid="heading">
+        @if (Shown.IsWritten)
+        {
+            <LinePlace Name="heading-field" />
+        }
+        else
+        {
+            <span data-testid="heading-title" @onclick="() => Dispatcher.Dispatch(new RenameHeading())">@heading</span>
+        }
+    </h2>
+}
+
+@code {
+    protected override (string?, bool) Now => (this.Display.Heading, this.Field.IsOpen);
+}

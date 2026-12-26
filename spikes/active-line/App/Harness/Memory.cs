@@ -17,6 +17,8 @@ public sealed class Memory : ITreeLog, INames, IDevice
 
     public IReadOnlyList<TreeEvent> Written => this.written;
 
+    public void Restore(IEnumerable<TreeEvent> events) => this.written.AddRange(events);
+
     IReadOnlyList<TreeEvent> ITreeLog.Load() => [.. Seed(), .. this.written];
 
     public async Task Append(IReadOnlyList<TreeEvent> events)

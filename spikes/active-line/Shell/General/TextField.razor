@@ -1,0 +1,40 @@
+<input data-testid="title-input" aria-label="Title" @ref="field" @bind:get="Text" @bind:set="Type" @bind:event="oninput"
+       @onkeydown="Press" @onblur="() => OnKey(new Leave())" />
+
+@code {
+    private ElementReference field;
+    private bool hadKeyboard;
+
+    [Parameter, EditorRequired] public string Text { get; set; } = default!;
+
+    [Parameter, EditorRequired] public bool HasKeyboard { get; set; }
+
+    [Parameter, EditorRequired] public Action<LineKey> OnKey { get; set; } = default!;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var moves = this.HasKeyboard && !this.hadKeyboard;
+        this.hadKeyboard = this.HasKeyboard;
+        if (moves)
+        {
+            await this.field.FocusAsync();
+        }
+    }
+
+    private void Type(string? text) => this.OnKey(new Typed(text ?? ""));
+
+    private void Press(KeyboardEventArgs pressed)
+    {
+        LineKey? key = pressed.Key switch
+        {
+            "Enter" => new Enter(),
+            "Escape" => new Escape(),
+            "Backspace" when this.Text == "" => new Backspace(),
+            _ => null,
+        };
+        if (key is not null)
+        {
+            this.OnKey(key);
+        }
+    }
+}

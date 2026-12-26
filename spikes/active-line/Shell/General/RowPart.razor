@@ -1,0 +1,37 @@
+<li data-testid="row" data-drawn="@(++this.drawn)" style="margin-left:@(View.Depth)em">
+    @if (View.Kind is RowKind.Gap)
+    {
+        @Field
+    }
+    else
+    {
+        <span data-testid="title" @onclick="() => OnTitle(View.Item)">@View.Title</span>
+        <button data-testid="below" aria-label="New line below @View.Title" @onclick="() => OnBelow(View.Item)">+</button>
+    }
+</li>
+
+@code {
+    private int drawn;
+    private (Row, object?) shown;
+
+    [Parameter, EditorRequired] public Row View { get; set; } = default!;
+
+    /// Draws the row again although the row itself is the same; only for a field that cannot draw itself.
+    [Parameter] public object? FieldVersion { get; set; }
+
+    [Parameter, EditorRequired] public RenderFragment Field { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<ItemId> OnTitle { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<ItemId> OnBelow { get; set; } = default!;
+
+    protected override bool ShouldRender()
+    {
+        var now = (this.View, this.FieldVersion);
+        var needed = now != this.shown;
+        this.shown = now;
+        return needed;
+    }
+
+    protected override void OnInitialized() => this.shown = (this.View, this.FieldVersion);
+}

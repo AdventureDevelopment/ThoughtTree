@@ -207,6 +207,16 @@ public abstract class Scenarios
     }
 
     [Fact]
+    public void A_line_stays_on_the_screen_when_the_view_no_longer_shows_its_place()
+    {
+        this.Do(this.app.NewLineBelow(new("rome")));
+        this.Type("Florence");
+        this.Do(this.app.Focus(new("ideas")));
+
+        this.Outline(0, "Write a book", "[Florence]");
+    }
+
+    [Fact]
     public void A_focused_item_archived_elsewhere_stays_until_its_title_is_finished()
     {
         this.Do(this.app.Focus(new("rome")));

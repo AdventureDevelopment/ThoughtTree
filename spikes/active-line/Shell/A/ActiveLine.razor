@@ -1,0 +1,15 @@
+@using LineSpike.App.A.Lines
+@inherits Smart<(Line? Line, bool HasKeyboard)>
+@inject IState<LinesState> Lines
+@inject IDispatcher Dispatcher
+
+@if (Shown.Line is { } line)
+{
+    <TextField @key="line.Item" Text="@line.Text" HasKeyboard="Shown.HasKeyboard" OnKey="key => Dispatcher.Dispatch(new LineKeyPressed(line.Item, key))" />
+}
+
+@code {
+    [Parameter, EditorRequired] public OwnerName Owner { get; set; }
+
+    protected override (Line?, bool) Now => (this.Lines.Value.Of(this.Owner), this.Lines.Value.Written?.Owner == this.Owner);
+}

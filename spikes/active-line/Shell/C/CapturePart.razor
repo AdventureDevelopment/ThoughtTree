@@ -1,0 +1,23 @@
+@using LineSpike.App.C.Capture
+@using LineSpike.App.C.Writing
+@inherits LineList
+@inject CaptureDisplay Display
+@inject IState<CaptureState> Capture
+@inject IDispatcher Dispatcher
+
+<button data-testid="capture" @onmousedown:preventDefault="true" @onclick="() => Dispatcher.Dispatch(new OpenCapture())">Capture</button>
+@if (Shown.Rows is { } rows)
+{
+    <ul role="dialog" data-testid="capture-sheet">
+        @foreach (var row in rows)
+        {
+            <RowPart @key="Keys.Of(row)" View="row" FieldVersion="row.Kind is RowKind.Gap ? Shown.Line : null" OnTitle="_ => { }" OnBelow="_ => { }">
+                <Field><ActiveLine Held="Shown.Line!" OnKey="Dispatcher.Dispatch" /></Field>
+            </RowPart>
+        }
+    </ul>
+}
+
+@code {
+    protected override (IReadOnlyList<Row>?, HeldLine?) Now => (this.Display.Rows, this.Capture.Value.Line);
+}

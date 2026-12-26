@@ -19,6 +19,10 @@ public sealed record Tree
 
     public bool Shows(ItemId? id) => id is not { } item || (this.Find(item) is { Archived: false } found && this.Shows(found.Parent));
 
+    /// Whether somebody who looks only at what is inside home sees what is inside this parent.
+    public bool ShowsInside(ItemId? home, ItemId? parent) =>
+        parent == home || (parent is { } item && this.Find(item) is { Archived: false } found && this.ShowsInside(home, found.Parent));
+
     public IEnumerable<Item> Inside(ItemId? parent) =>
         this.Inside(parent ?? Top).Select(id => this.Items[id]).Where(item => !item.Archived);
 
@@ -50,6 +54,10 @@ public sealed record Tree
     /// Right after the item this position is inside of.
     public Position? MovedOut(Position at, ItemId? top) =>
         at.Parent is not { } parent || parent == top || this.Find(parent) is not { } item ? null : new Position(item.Parent, parent);
+
+    /// This tree as if the item stood there, for showing only: no event says it.
+    public Tree Drafted(ItemId id, Position at) =>
+        (this.Find(id) is { } item ? this.Lift(id).Changed(item with { Archived = false }) : this.Changed(new Item(id, "", null, false))).Put(id, at);
 
     public Tree With(IEnumerable<TreeEvent> events) => events.Aggregate(this, (tree, next) => tree.With(next));
 
