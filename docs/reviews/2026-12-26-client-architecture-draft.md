@@ -67,7 +67,7 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | Settings | Language, hand side, sync mode and the like; persisted |
 | Interaction, per pane | Where am I; which items is it about (none, one, several); what am I doing (browsing, sorting, dragging); which menu is open; which pane has the keyboard |
 | Waiting sheets, once per screen | Which sheets are asked for or wait for their turn; a pane in which somebody writes holds them back for all panes |
-| Writing | The draft of the title or note being written, and whether the toolbar's second row is open; shared by outline, capture and Focus; the draft is persisted |
+| Interaction, writing: once for the app, since one can only write in one place | The draft of the title or note being written, persisted, and whether the toolbar's second row is open; the answer to "what am I doing" |
 | Message | Which message is showing, for example "archived, 3 items"; its wording is display. It goes away at the next action, which the slice notices by itself; only a message that goes away after a time would need a listener with a timer |
 | One per feature that needs it | For example the format chosen in the export sheet, or the running import: its phase, file and progress |
 
@@ -75,7 +75,7 @@ Slice or listener: what only remembers is a slice (the message), what does somet
 
 Worked out and no state of their own, so that two states cannot contradict each other: whether somebody is writing (there is a draft) and whether a sheet shows (one waits and nobody writes).
 
-Where a state belongs: can it be worked out, it is display; does one feature need it, it is that feature's state; do several need it, it is a cross-cutting part's state (interaction, writing), which they reach through events.
+Where a state belongs: can it be worked out, it is display; does one feature need it, it is that feature's state; do several need it, it is a cross-cutting part's state, which they reach through events.
 
 ## The cross-cutting concerns
 
@@ -85,7 +85,15 @@ The log, persist, menus and bars, undo. They run through all features and know n
 - Export does not ask what is selected; the menu hands the command the items.
 - Export does not open its sheet; it puts out "a sheet is wanted, called export", and the waiting sheets pass the name on without understanding it.
 - App events that concern more than one part are general and have a place of their own; "import: 3,000 read" stays in Import.
-- Display alone reads the state of such a part where it shows it, such as the tick on a row; it changes nothing.
+
+Places (owner, 2026-12-26): pages, panes, dialogs, menus and rows offer places and know no feature. Features and parts register what fills them, by name.
+
+- A pane shows something, the outline or a Focus, and does not know which. A Focus page knows its title, its note and a place for the branch below.
+- The dialog frame knows that a sheet is on top, its frame, ✕ and Escape. Export registers a sheet called "export" and a command for the menu of an item.
+- The tick on a row is put into a place of the row by the interaction; the outline does not know it.
+- Only the start of the app knows all features: a list with one entry each, in the order of the menus. Take one off, and that feature is gone while everything else works.
+- Known pattern: plug-ins, and Blazor's own router, which knows none of its pages.
+- The price: a place does not show in the code what may fill it. Untested: the speed of a place on every row.
 
  Menus, bars and shortcuts ask the commands; whether an unavailable command is hidden or greyed out is their rule (D-206).
 
@@ -102,7 +110,7 @@ Persist saves the slices marked for it when the store reports a change and hands
 
 Owner, 2026-12-26. A check of its own is only for what no spec can notice, because the app works although the rule is broken. The spike has all three, each also tried on a planted breach:
 
-1. No feature knows another, and no feature and no cross-cutting part know each other, except display reading a state.
+1. No feature knows another, and no feature and no cross-cutting part know each other, in either direction; whoever offers a place knows neither, and the app starts without any one of its features.
 2. A component without the smart marker fetches nothing except its texts.
 3. A slice only calculates: it reaches no listener, no tree store and no browser.
 
@@ -129,7 +137,7 @@ Owner decision, 2026-12-26: Fluxor (MIT) for the app store; a proven library wei
 
 What we have to look after with Fluxor:
 
-1. It reports once per state that changed, so whoever listens may see one state new and another still old. A listener looks at one state only, or takes what it needs from the event.
+1. It reports once per state that changed, so whoever listens may see one state new and another still old. A component does not work out what it shows from two states. An effect may read several, since Fluxor starts effects after all states have taken the event.
 2. It finds reducers and effects by their attribute while the app runs; a forgotten one is no build error. The spec of the behaviour finds it, since specs come first; no check of its own (owner, 2026-12-26). If it ever slips through, the spike has a test that finds it by the shape of the method.
 3. It does not start with full trimming (`TrimMode=full`); normal trimming with AOT works.
 4. Its words differ from ours: its "action" is our command or event, its "feature" is one state, its "effect" is our listener. The code uses its words only where Fluxor asks for them.

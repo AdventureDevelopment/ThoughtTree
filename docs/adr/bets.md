@@ -167,6 +167,6 @@ Signals respect privacy (see the conventions in [README.md](README.md)). Reviews
 **TL;DR:** We bet that a proven library for the app state is worth its download and its limits compared with a small store of our own.
 
 - **Outcome:** The app state follows a documented pattern that a newcomer or an agent can look up, and we maintain no store.
-- **Assumption:** Fluxor stays maintained and works with the .NET version in use, with AOT and with several panes; its report per changed state causes no faults as long as a listener looks at one state; moving to a store of our own later stays affordable, because states, events, display and components do not depend on it.
+- **Assumption:** Fluxor stays maintained and works with the .NET version in use, with AOT and with several panes; its report per changed state causes no faults as long as a component looks at one state; moving to a store of our own later stays affordable, because states, events, display and components do not depend on it.
 - **Signal:** Room left in the size budget (CI); the owner's own look at Fluxor's releases when a review trigger below is considered; no data is collected.
-- **Review when:** Fluxor does not work with a new .NET version or its maintainer archives it · a fault comes from a listener that saw one state new and another old · the size budget cannot be kept · full trimming is needed.
+- **Review when:** Fluxor does not work with a new .NET version or its maintainer archives it · a fault comes from a component that saw one state new and another old · the size budget cannot be kept · full trimming is needed.

@@ -10,7 +10,7 @@ Owner decision 2026-12-26 (Fluxor instead of a store of our own, which the spike
 - **MUST** use only `Fluxor` in Client.App and `Fluxor.Blazor.Web` only in Client
 - **MUST** mark a smart component by its base class `FluxorComponent`; every other component is dumb
 - **MUST** keep a state that exists per pane as one Fluxor state with all panes inside, by pane
-- **MUST** let a listener look at one state only, or take what it needs from the event; Fluxor reports once per state that changed, so a second state may still be the old one
+- **MUST NOT** let a component work out what it shows from two Fluxor states; Fluxor reports once per state that changed, so the second may still be the old one; an effect may read several, since Fluxor starts effects after all states have taken the event
 - **MUST** write a saga as one effect per step
 - **MUST** use the words of ADR-103 in names; Fluxor's own words (action, feature, reducer, effect) only where Fluxor asks for them
 - **MUST NOT** publish with full trimming (`TrimMode=full`), with which Fluxor 6.11.0 does not start

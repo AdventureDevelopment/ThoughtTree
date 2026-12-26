@@ -4,20 +4,22 @@ id: ADR-103 · status: Proposed · kind: constraint
 
 applies_to: `src/ThoughtTree.Client*/**`
 
-Relies on ADR-013 (device state stays on the device), ADR-041 (UI state in Client.App, navigation state per view), ADR-053 (pure core, the UI binds to view models), ADR-054 (feature folders) and ADR-088 (when an event counts as saved); the library for the app state is ADR-104. Words, examples and what was rejected: `docs/reviews/2026-12-26-client-architecture-draft.md`.
+Relies on ADR-013 (device state stays on the device), ADR-041 (UI state in Client.App, navigation state per view), ADR-053 (pure core, the UI binds to view models), ADR-054 (feature folders; the folder of a part is named after what it holds) and ADR-088 (when an event counts as saved); the library for the app state is ADR-104. Words, examples and what was rejected: `docs/reviews/2026-12-26-client-architecture-draft.md`.
 
-Features:
+Features and places:
 
-- **MUST NOT** let a feature use a type of another feature; only the composition root and the page that lays the features out know them all
-- **MUST NOT** let a feature and a cross-cutting part (interaction, waiting sheets, message, log, persist, undo, menus and bars) know each other; both know only the events and the form of a command, and a part passes on a name it finds in an event (of a sheet, for the log) without understanding it
-- **MUST** hand a command the items it works on; it does not ask what is selected
-- **MUST** keep app events that concern more than one part in a place of their own and general ("sheet wanted", "copied"); an event that concerns one feature stays in it
-- **MAY** let display read the state of a cross-cutting part it shows (a tick on a row); it changes nothing
-- **MUST** let a feature bring its commands; menus, bars and shortcuts ask each command whether it is available for the chosen items (D-206) and know no feature
+- **MUST NOT** let a feature know another feature
+- **MUST NOT** let a feature and a cross-cutting part (interaction with writing and the waiting sheets, message, log, persist, undo, menus and bars) know each other; both know only the events, the form of a command and the places
+- **MUST** let pages, panes, dialogs, menus and rows offer places; features and parts register what fills a place, by name, and whoever offers a place does not know what fills it
+- **MUST** let only the start of the app (the composition root) know all features, as a list with one entry per feature and no other logic; its order is the order in the menus
+- **MUST** keep the app working when an entry is taken off that list; only that feature is gone
 
 Commands and events:
 
 - **MUST** let a command only decide: it reads the tree and its own feature's state and puts out events, tree events (ADR-002) or app events, and no other result; app events never enter the event log
+- **MUST** hand a command the items it works on; it does not ask what is selected
+- **MUST** let menus, bars and shortcuts ask each command whether it is available for the items (D-206), again after every event
+- **MUST** name an event after what happened, never after what somebody should do; app events that concern more than one part are general and have a place of their own, an event that concerns one feature stays in it
 - **MUST** let commands that change the tree run one after the other, each deciding on the tree the one before left; a command with both kinds of events saves its tree events first
 - **MUST** hand on tree events together with the tree they lead to and whether they come from the user's action on this device or from sync
 
@@ -31,11 +33,11 @@ States:
 Components:
 
 - **MUST** hand a component its values and let it report taps upwards; it fetches nothing itself except its texts, unless it is marked as smart (ADR-104)
-- **MUST** let a smart component serve one feature, take what it shows from display and turn input into commands
+- **MUST** let a smart component serve one feature or part, take what it shows from display and turn input into commands
 
 Checks:
 
-- **MUST** check with architecture tests that no feature uses another, that no feature and no cross-cutting part use each other except display reading a state, that no unmarked component fetches, and that no slice reaches a listener, the tree store or a port
+- **MUST** check with architecture tests that no feature uses another, that no feature and no cross-cutting part use each other in either direction, that whoever offers a place uses neither, that the app starts without any one of its features, that no unmarked component fetches, and that no slice reaches a listener, the tree store or a port
 - **MUST** list the breaches known when this ADR is accepted in a file in `eng/`; the list only gets shorter
 
 verify:
