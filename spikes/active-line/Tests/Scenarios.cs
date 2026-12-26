@@ -223,6 +223,7 @@ public abstract class Scenarios
         this.Do(this.app.RenameHeading());
         this.Type("Rome in May");
         this.Elsewhere(new Archived(new("rome")));
+        this.app.Heading.ShouldNotBeNull();
         this.HeadingIs("[Rome in May]");
         this.Press(new Enter());
 

@@ -1,0 +1,5 @@
+flowchart LR
+    Start -->|CaptureDisplay<br/>CaptureLineBegan<br/>CaptureLineEnded<br/>ICaptureGap| Capture
+    Start -->|ILineOwner<br/>OwnerName<br/>LinesState<br/>OpenedLine<br/>OpenLine| Lines
+    Start -->|IHeadingField| Focus
+    Start -->|IOutlineGap| Outline
