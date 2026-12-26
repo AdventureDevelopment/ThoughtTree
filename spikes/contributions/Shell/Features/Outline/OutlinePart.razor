@@ -4,16 +4,21 @@
 @inject RowDrawing Drawing
 @inject IDispatcher Dispatcher
 
+@* The row stands in the loop itself: through a fragment its key would not count, and every row after a new one would be made anew. *@
 <ul data-testid="outline">
     @if (Drawing.Kind is RowDrawingKind.NearTheScreen)
     {
-        <Virtualize Items="Outline.Rows.ToList()" ItemSize="24" SpacerElement="li" Context="row">@Draw(row)</Virtualize>
+        <Virtualize Items="Outline.Rows.ToList()" ItemSize="24" SpacerElement="li" Context="row">
+            <Row @key="row.Key" View="row" FaceOf="Outline.Face" Signals="signals" Round="round" WritingPlace="writingPlace"
+              OnFocused="Focused" OnKey="Key" OnFold="Fold" OnTitle="Open" OnMark="Tapped" />
+        </Virtualize>
     }
     else
     {
         @foreach (var row in Outline.Rows)
         {
-            @Draw(row)
+            <Row @key="row.Key" View="row" FaceOf="Outline.Face" Signals="signals" Round="round" WritingPlace="writingPlace"
+              OnFocused="Focused" OnKey="Key" OnFold="Fold" OnTitle="Open" OnMark="Tapped" />
         }
     }
 </ul>
@@ -41,10 +46,6 @@
         this.listChanged = false;
         return needed;
     }
-
-    private RenderFragment Draw(OutlineRow row) =>
-        @<Row @key="row.Key" View="row" FaceOf="Outline.Face" Signals="signals" Round="round" WritingPlace="writingPlace"
-              OnFocused="Focused" OnKey="Key" OnFold="Fold" OnTitle="Open" OnMark="Tapped" />;
 
     private void Hear(IEvent happened)
     {
