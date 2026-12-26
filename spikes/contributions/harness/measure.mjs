@@ -26,7 +26,10 @@ for (let round = 0; round < rounds; round++) {
       add(timing.event, timing.medianMilliseconds ?? timing.medianMicroseconds / 1000);
     }
     const begun = performance.now();
-    await page.evaluate(() => window.measurement.invokeMethodAsync('ArchiveAllButOne'));
+    if (!await page.evaluate(() => window.measurement.invokeMethodAsync('ArchiveAllButOne').then(() => true, () => false))) {
+      await page.close();
+      continue;
+    }
     await page.waitForFunction(() => document.querySelectorAll('[data-testid=row]').length === 2, null, { timeout: 60000 });
     add('all rows but one go', performance.now() - begun);
     await page.close();

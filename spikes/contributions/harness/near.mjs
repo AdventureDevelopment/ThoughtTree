@@ -42,12 +42,16 @@ for (const [way, query] of Object.entries(ways)) {
     async () => {
       const { page, row } = await fresh();
       await row('Thought 3').focus();
-      for (let press = 0; press < 60; press++) await page.keyboard.press('ArrowDown');
+      for (let press = 0; press < 60; press++) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(33); }
       await page.waitForTimeout(300);
-      say('60 times arrow down from Thought 3', await keyboard(page));
+      say('60 times arrow down from Thought 3, 33 ms apart', await keyboard(page));
+    },
+    async () => {
+      const { page, row } = await fresh();
+      await row('Thought 3').focus();
       await page.keyboard.press('End');
       await page.waitForTimeout(500);
-      say('then End', `${await keyboard(page)}; ${await shown(page)}`);
+      say('End on Thought 3', `${await keyboard(page)}; ${await shown(page)}`);
     },
     async () => {
       const { page, row } = await fresh();
@@ -58,19 +62,35 @@ for (const [way, query] of Object.entries(ways)) {
       await page.keyboard.press('ArrowDown');
       await page.waitForTimeout(300);
       say('then arrow down', `${await keyboard(page)}; ${await shown(page)}`);
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.waitForTimeout(300);
+      say('then scrolled back', await keyboard(page));
     },
     async () => {
       const { page, row } = await fresh();
       await row('Thought 3').getByTestId('title').click();
-      await page.getByTestId('title-input').press('End');
-      await page.keyboard.type(' unfinished');
+      await page.waitForTimeout(200);
+      await page.keyboard.type('unfinished ');
       await page.evaluate(() => scrollTo(0, 12000));
       await page.waitForTimeout(500);
       say('writing in Thought 3, scrolled away', `field there: ${await page.getByTestId('title-input').count() > 0}, keyboard: ${await keyboard(page)}`);
-      await page.keyboard.type(' more');
+      await page.keyboard.type('more');
       await page.evaluate(() => scrollTo(0, 0));
       await page.waitForTimeout(500);
-      say('typed on and scrolled back', await page.locator(`${left}[data-testid=row]`).nth(2).evaluate(row => row.querySelector('input')?.value ?? `saved: ${row.innerText}`));
+      const field = page.getByTestId('title-input');
+      say('typed "more" and scrolled back', await field.count() > 0 ? `field: ${await field.inputValue()}` : `row: ${await page.locator(`${left}[data-testid=row]`).nth(2).innerText()}`);
+    },
+    async () => {
+      const { page, row } = await fresh();
+      await row('Thought 3').getByTestId('title').click();
+      await page.waitForTimeout(200);
+      await page.keyboard.press('End');
+      await page.waitForTimeout(500);
+      await page.keyboard.type('unfinished');
+      say('End inside the title field of Thought 3, then typing', `${await keyboard(page)}; ${await shown(page)}`);
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.waitForTimeout(500);
+      say('then scrolled back', `field: ${await page.getByTestId('title-input').inputValue()}`);
     },
     async () => {
       const { page } = await fresh('&titles=mixed');
