@@ -2,7 +2,7 @@
 
 Status: in progress, 2026-12-26. A record of the talk between the owner and the coordinator. Nothing here is decided except where it names a D-n, the glossary or an owner decision with its date; the rules are proposed as ADR-103 and ADR-104; it is no work order, and no code follows from it yet.
 
-TL;DR: Features bring commands and know no other feature. Each state has one owner. What the screen shows is worked out from the state; it may be cached, but it is no state. The cross-cutting concerns run through all features without knowing one.
+TL;DR: Features contribute commands, views and decorations, and know no other feature. Each state has one owner. What the screen shows is worked out from the state; it may be cached, but it is no state. The cross-cutting concerns run through all features without knowing one.
 
 ## The flow
 
@@ -40,6 +40,31 @@ Smart and dumb components (owner, 2026-12-26):
 - Where the keyboard is follows from the state: the interaction knows the pane, an open sheet has it as long as it shows and gives it back by itself, the display says "this field has the keyboard", and the component is handed that and moves the cursor only when it changes. Tried in the spike, with two panes. The sheet itself takes the keyboard, not its yes button; otherwise the Enter that finishes a title also confirms the sheet.
 - A dumb component can be used by several features without tying them together, because it knows none of them.
 
+## The three contributions
+
+Owner, 2026-12-26; thought through only, not tried. A feature contributes in up to three ways, and whoever takes a contribution knows its form, not who it comes from or why.
+
+| Contribution | Answers | Taken by |
+| --- | --- | --- |
+| Command | What can be done with these items? | Menus, bars, shortcuts |
+| View | Which rows are there, and in which order? | The outline |
+| Decoration | What does this row look like? | The row |
+
+**View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps what is collapsed and where a new line is open. Where a new line stands decides on rows; what is written in it does not, so the draft's text stays with the interaction.
+
+**Decoration.** Something about one item that changes neither the number of rows nor their order: the circle of a selection, a tag, a search hit, a conflict.
+
+- A row has fixed spots and a handful of looks. A decoration says which spot and which look; it brings no markup and no style of its own. A new look is a design decision and changes the row.
+- The outline asks for the decorations of an item when it draws its row, and again when a contributor says "new for these items". The selection answers "empty circle" or "full circle" while selecting, and nothing otherwise.
+- A decoration can be tapped and is read out by a screen reader, so it has a name and says what a tap means. The row reports the tap; the contributor hears it.
+- A decoration may concern a part of the title, such as the word that was found.
+
+Search contributes two: a view that filters and a decoration that highlights. Tags, when they come, bring a decoration, and neither outline nor row changes.
+
+**One place in one row.** The text field stands instead of the title, in the one row in which somebody writes, a new line included. That is no decoration; the row being written in offers a place for it, all other rows offer none.
+
+Where it comes from: VS Code, whose core knows none of its features and whose [file decorations](https://code.visualstudio.com/api/references/vscode-api#FileDecorationProvider) are a letter, a hint and a colour, asked for only when a file is drawn; and MyLifeOrganized (the owner's screenshots), whose view settings (filter, grouping, sorting, hierarchy) all decide which rows there are. In VS Code's trees the checkbox belongs to the row and is no decoration; the owner finds both workable.
+
 ## The stores and their slices
 
 A slice is one state with the way it takes events; it belongs to one owner. A store holds slices. For each event it does this:
@@ -63,7 +88,7 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | State | Holds |
 | --- | --- |
 | Tree | The items, from the events |
-| Collapsed | What is collapsed on this device; persisted |
+| Outline | What is collapsed on this device, persisted; where a new line is open |
 | Settings | Language, hand side, sync mode and the like; persisted |
 | Interaction, per pane | Where am I; which items is it about (none, one, several); what am I doing (browsing, sorting, dragging); which menu is open; which pane has the keyboard |
 | Waiting sheets, once per screen | Which sheets are asked for or wait for their turn; a pane in which somebody writes holds them back for all panes |
@@ -86,16 +111,16 @@ The log, persist, menus and bars, undo. They run through all features and know n
 - Export does not open its sheet; it puts out "a sheet is wanted, called export", and the waiting sheets pass the name on without understanding it.
 - App events that concern more than one part are general and have a place of their own; "import: 3,000 read" stays in Import.
 
-Places (owner, 2026-12-26): pages, panes, dialogs, menus and rows offer places and know no feature. Features and parts register what fills them, by name.
+Places (owner, 2026-12-26): pages, panes, dialogs and menus offer places and know no feature. Features and parts register what fills them, by name.
 
 - A pane shows something, the outline or a Focus, and does not know which. A Focus page knows its title, its note and a place for the branch below.
 - The dialog frame knows that a sheet is on top, its frame, ✕ and Escape. Export registers a sheet called "export" and a command for the menu of an item.
-- The tick on a row is put into a place of the row by the interaction; the outline does not know it.
+- Rows offer no places, except the one row being written in. The spike tried a place on every row: taps became faster, but opening 10,000 items took 9.2 s instead of 2.3 s ([spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md), table 5). Hence the decorations.
 - Only the start of the app knows all features: a list with one entry each, in the order of the menus. Take one off, and that feature is gone while everything else works.
 - Known pattern: plug-ins, and Blazor's own router, which knows none of its pages.
-- The price: a place does not show in the code what may fill it. Untested: the speed of a place on every row.
+- The price: a place does not show in the code what may fill it, and a wrong name leaves it empty without failing the build.
 
- Menus, bars and shortcuts ask the commands; whether an unavailable command is hidden or greyed out is their rule (D-206).
+Menus, bars and shortcuts ask the commands; whether an unavailable command is hidden or greyed out is their rule (D-206).
 
 Persist saves the slices marked for it when the store reports a change and hands them back at the start with an event ("rehydrate"); each slice decides what still fits, by the same rule as while the app runs (a focused item that is gone). Saved state carries a version; slices that belong to a tree are saved per tree; the draft needs the same protection as the tree. "Pick up where you left off" (D-116) is the promise to the user, persist the mechanism.
 
@@ -118,7 +143,7 @@ The code breaks the first rule, so the known breaches go into a list in `eng/`, 
 
 ## Tried on paper
 
-- **Writing a title:** typing changes only the draft; finishing compares it with the tree and writes an event only if it differs; Escape drops the draft. A new line is in the draft only, so the display works out the rows from the tree and the writing.
+- **Writing a title:** typing changes only the draft; finishing compares it with the tree and writes an event only if it differs; Escape drops the draft. A new line is not in the tree; the outline knows where it is open, the draft knows its text.
 - **Formatting a title:** the draft keeps the markers as typed (D-70); bold is a command on the draft and needs the text selection, which only the browser knows; the formatted title is display. `##` is no formatting: it belongs to finishing (D-11).
 - **Archive with three ticked items:** the output is three tree events with one `actionId`. The tree takes the items out of view, the interaction clears the ticks, the message sees the events of the user's own action and shows itself with Undo, the log writes its line. Archive knows none of them.
 - **Importing a file:** a saga: wait for the file, read it, wait for the user's yes, prepare the branch beside the tree, hang it in; after each step it stops if the import was cancelled. The progress is the import's own state, the tree changes once at the end, so nothing has to be taken back. If the tree changed meanwhile, the saga prepares again. A sheet that is ready while a title is being written waits its turn and shows afterwards; the state of the waiting sheets knows only that a sheet waits, not which feature it belongs to.
@@ -154,6 +179,15 @@ The layered proposal of 2026-12-26 with a shared layer under the features (branc
 
 The questions on behaviour (a draft, an import, undo) do not touch the architecture; they belong to the features and are asked when those are built.
 
+- From the independent reading of ADR-103 and ADR-104 (2026-12-26). Neither can be accepted as it stands, and neither follows the three contributions yet:
+  - Undo is worked out from the event log (ADR-059), but ADR-103 lets a command read only the tree and its own feature's state.
+  - `AGENTS.md` section 4b has each feature hand its lines to the log; the picture has the log listen.
+  - A row needs the tree and what is collapsed, which are two states in Fluxor; the rule against two states is too strict.
+  - Components may not know the Domain (ADR-053); the spike's do.
+  - The way from the code as it is: what holds for new and moved state, what for the rest.
+  - The download with Fluxor and AOT is close to the budget (PF5), and the real app is not measured.
+- Drawing only the rows near the screen: whether it works with rows of different height, the keyboard and a screen reader.
+- Views: whether a group heading, a row without an item, can be ticked or collapsed, and where a new item goes in a flat, filtered list. No grouping exists, so nothing is built for it.
 - The names. The owner leans towards "interaction", because the word carries no older meaning here; it names one slice, and app store, app state and app event are working titles for the whole; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
 - What happens to a draft whose item is archived on another device; in the spike its text is lost.
 - When an import stops preparing again, if the tree keeps changing.
