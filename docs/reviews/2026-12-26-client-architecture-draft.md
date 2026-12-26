@@ -76,7 +76,7 @@ Persist saves the slices marked for it when the store reports a change and hands
 
 - Redux: state in slices, reducers (here: each state takes from the events what concerns it), selectors (here: display), persist (redux-persist). Its "action" is an event in our words.
 - Time travel (Redux): the tree has it, being rebuilt from its events; app events would add it for the app state, useful for finding bugs in tests. It is not undo, which writes new events and leaves the changes of other devices alone (ADR-059).
-- Saga (Redux, and the process manager of event sourcing). In C# one `async` method that reads from top to bottom; no library is planned.
+- Saga (Redux, and the process manager of event sourcing). A saga is a part of its own with a name and named steps, not a method: the step it is at is state in its feature's slice, so the log, persist and the display can see it. How it is written in C# is for the spike to show.
 - Smart and dumb components: dumb components know only the display.
 
 ## Library or not
