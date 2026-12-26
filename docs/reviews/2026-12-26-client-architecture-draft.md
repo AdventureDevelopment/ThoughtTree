@@ -1,6 +1,6 @@
 # Client architecture: draft of the owner's picture
 
-Status: in progress, 2026-12-26. A record of the talk between the owner and the coordinator. Nothing here is decided except where it names a D-n, the glossary or an owner decision with its date; it is no ADR and no work order, and no code follows from it yet.
+Status: in progress, 2026-12-26. A record of the talk between the owner and the coordinator. Nothing here is decided except where it names a D-n, the glossary or an owner decision with its date; the rules are proposed as ADR-103 and ADR-104; it is no work order, and no code follows from it yet.
 
 TL;DR: Features bring commands and know no other feature. Each state has one owner. What the screen shows is worked out from the state; it may be cached, but it is no state. The cross-cutting concerns run through all features without knowing one.
 
@@ -117,7 +117,7 @@ The code breaks the first rule, so the known breaches go into a list in `eng/`, 
 
 ## Library: Fluxor
 
-Owner decision, 2026-12-26: Fluxor (MIT) for the app store; a proven library weighs more than what our own store does better. The tree store stays our own. The [spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md) compared both; it recommended our own store. An ADR with status Proposed follows.
+Owner decision, 2026-12-26: Fluxor (MIT) for the app store; a proven library weighs more than what our own store does better. The tree store stays our own. The [spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md) compared both; it recommended our own store. Proposed as ADR-104.
 
 What we have to look after with Fluxor:
 
@@ -135,6 +135,8 @@ Watch: every typed letter works out every row again; with 10,000 items that is t
 The layered proposal of 2026-12-26 with a shared layer under the features (branch `claude/target-architecture`): it turns the perpendicular axis into a layer (owner, 2026-12-26).
 
 ## Open
+
+The questions on behaviour (a draft, an import, undo) do not touch the architecture; they belong to the features and are asked when those are built.
 
 - The names. The owner leans towards "interaction", because the word carries no older meaning here; it names one slice, and app store, app state and app event are working titles for the whole; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
 - What happens to a draft whose item is archived on another device; in the spike its text is lost.
