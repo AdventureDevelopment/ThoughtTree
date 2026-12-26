@@ -19,7 +19,8 @@ Command → events → each state takes what concerns it → display is worked o
 | --- | --- | --- |
 | Feature | Brings commands; each command says how many items it can handle and whether it is available | Export, Import, Capture, Focus, Archive |
 | State | What is true at the moment; exactly one owner per state | see below |
-| Saga | A process of several steps that waits or takes time; it reacts to events and may start commands | Import; later probably sync and pairing |
+| Listener | Hears events, may have side effects (work outside the stores that takes time and can fail) and may start commands; the outcome comes back as an event | Log, persist, opening the file picker, copying |
+| Saga | A listener with several steps that waits in between | Import; later probably sync and pairing |
 | Skill (working title) | Has no state and knows no feature and no screen; others use it | Formatting, reading and writing Markdown files |
 | Display (working title) | Worked out from the state; remembers nothing and decides nothing | Rows of the outline, "Focus is not offered" |
 
@@ -50,7 +51,9 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | Message | Which message is showing, for example "archived, 3 items"; its wording is display |
 | One per feature that needs it | For example the format chosen in the export sheet, or the running import: its phase, file and progress |
 
-Where something belongs: can it be worked out, it is display; does one feature need it, it is that feature's state; do several need it, it is interaction.
+Slice or listener: what only remembers is a slice (the message), what does something outside is a listener (persist). Slices and commands only calculate; side effects happen in listeners and sagas alone, as ADR-053 asks of the Domain. A feature brings only the parts it needs.
+
+Where a state belongs: can it be worked out, it is display; does one feature need it, it is that feature's state; do several need it, it is interaction.
 
 ## The cross-cutting concerns
 
@@ -62,7 +65,7 @@ Persist saves the slices marked for it when the store reports a change and hands
 
 1. A feature never knows another feature. The code breaks this one: Capture, Export, Focus, Formatting, Import and Outline in Client.App refer to each other in a circle. An architecture rule can check it.
 2. Each state has one owner, and only the owner changes it.
-3. A state that takes an event changes only itself and starts no command. Only a saga may start a command because of an event. Something is a saga only if it waits or takes time; Archive is none.
+3. A state that takes an event changes only itself and starts no command. Only a listener or a saga may start a command because of an event. A listener comes first, a saga only where something has to wait between steps; the import is the only one found so far.
 4. What can be worked out is not stored.
 
 ## Tried on paper
@@ -76,16 +79,17 @@ Persist saves the slices marked for it when the store reports a change and hands
 
 - Redux: state in slices, reducers (here: each state takes from the events what concerns it), selectors (here: display), persist (redux-persist). Its "action" is an event in our words.
 - Time travel (Redux): the tree has it, being rebuilt from its events; app events would add it for the app state, useful for finding bugs in tests. It is not undo, which writes new events and leaves the changes of other devices alone (ADR-059).
+- Listener (Redux Toolkit), close to Fluxor's effect. Redux [advises](https://redux.js.org/usage/side-effects-approaches) listeners in ordinary `async` code over sagas for most cases, because sagas bring a way of writing of their own, extra events and tests of steps instead of outcomes. Hence: ordinary C#, and tests of what comes out.
 - Saga (Redux, and the process manager of event sourcing). A saga is a part of its own with a name and named steps, not a method: the step it is at is state in its feature's slice, so the log, persist and the display can see it. How it is written in C# is for the spike to show.
 - Smart and dumb components: dumb components know only the display.
 
 ## Library or not
 
-Leaning: no library, but the known words and shapes. A spike decides, with Fluxor as the alternative (MIT). To find out for Fluxor: state per pane, the AOT build (it finds its parts by reflection), .NET 11 (its newest version, 6.11.0, names .NET 8 to 10).
+Leaning: no library, but the known words and shapes. A spike decides, with Fluxor as the alternative (MIT). To find out for Fluxor: state per pane, the AOT build (it finds its parts by reflection), whether its effect with the step in the slice is enough for the import, .NET 11 (its newest version, 6.11.0, names .NET 8 to 10).
 
 Safeguards without a library (owner, 2026-12-26: good):
 
-1. The known words only: store, slice, saga, selector.
+1. The known words only: store, slice, listener, saga, selector.
 2. Build checks: no feature knows another, the store knows no feature.
 3. If the store grows beyond its three steps, look at Fluxor again.
 
