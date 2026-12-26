@@ -1185,14 +1185,16 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | Collapse | Hide an item's children in the view; UI state of one device, not a domain event |
 | Mark | The sign before an item's title: ▽ while its children show, ▶ while they are collapsed, a dot when it has none; derived from whether the item has children and whether it is collapsed on this device (D-201) |
 | Focus | Make an item the temporary top of the view, showing its branch and the item as a page (title, tags, note; D-151, ADR-072); "zoom" is used only for magnifying (pinch or browser zoom) |
+| Command | Something a feature offers to do with none, one or several items, such as Archive, Export or opening Focus; some commands change the tree, others only what the user sees |
+| Action | One run of a command by the user; what it changes in the tree carries one `actionId` and is one undo step (ADR-067) |
 | Event | Immutable record of one change to the tree |
 | Event Log | The sequence of all events of one tree |
 | Projection | The tree rebuilt by replaying events |
 | Snapshot | A saved projection, used to speed up replay |
 | App Ready | The moment the started app can show content, before the tree is loaded; app start is measured up to it (PF8, PF9), the tree from it (PF1) |
 | Event Block | A local, rebuildable encrypted copy of about 1,000 events, used to speed up replay (ADR-086) |
-| Archive | The everyday action that takes an item, its branch or a tree out of view without losing anything; restorable (ADR-091) |
-| Erase | The irreversible action that removes every text of an archived item and its branch, or of an archived tree, on every device that syncs; only the structure stays (ADR-091) |
+| Archive | The everyday command that takes an item, its branch or a tree out of view without losing anything; restorable (ADR-091) |
+| Erase | The irreversible command that removes every text of an archived item and its branch, or of an archived tree, on every device that syncs; only the structure stays (ADR-091) |
 | Content Blob | The encrypted, padded text of one event (titles, notes, names), kept apart from the event so it can be erased (ADR-091) |
 | Content Block | A local, rebuildable encrypted copy of many content blobs, kept apart from the event blocks (ADR-091) |
 | Erased Marker | What stays of erased content: the structure and a marker, kept for good so no device takes the text back (ADR-091) |
