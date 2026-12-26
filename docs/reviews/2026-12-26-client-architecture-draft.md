@@ -1,6 +1,6 @@
 # Client architecture: draft of the owner's picture
 
-Status: in progress, 2026-12-26. A record of the talk between the owner and the coordinator. Nothing here is decided except where it names a D-n or the glossary; it is no ADR and no work order, and no code follows from it yet.
+Status: in progress, 2026-12-26. A record of the talk between the owner and the coordinator. Nothing here is decided except where it names a D-n, the glossary or an owner decision with its date; it is no ADR and no work order, and no code follows from it yet.
 
 TL;DR: Features bring commands and know no other feature. Each state has one owner. What the screen shows is worked out and never stored. The cross-cutting concerns run through all features without knowing one.
 
@@ -15,7 +15,8 @@ Command → events → each state takes what concerns it → display is worked o
 - A command decides what happens; an action is one use of it (glossary, `docs/architecture.md` section 12).
 - A command's output is events and no separate result. Two kinds, side by side: tree events last and are synced (ADR-002); app events are short-lived, concern this screen only and never enter the event log.
 - An app event is named after what happened ("item ticked", "sheet opened", "copied"), not "state changed".
-- Tree events also arrive from other devices, so whoever takes an event must be able to tell the user's own action on this device from what arrived by sync. Idea: the tree store knows the difference, since it writes the one and receives the other, and passes it on with the event.
+- Tree events also arrive from other devices, so whoever takes an event must be able to tell the user's own action on this device from what arrived by sync. The tree store knows the difference, since it writes the one and receives the other, and passes it on with the event (tried in the spike).
+- A tree event also brings the tree it led to, and so does "rehydrate": when an item is archived, the ones below it go too, and a slice could not know that from the event alone.
 
 ## The parts
 
@@ -44,12 +45,15 @@ A slice is one state with the way it takes events; it belongs to one owner. A st
 
 1. Hand the event with the current state to every slice.
 2. Take back each slice's new state; a slice the event does not concern returns the old one.
-3. When all are done, report the change once.
+3. When all are done, report the change (Fluxor: once per state that changed).
+
+An event that comes in meanwhile waits in a queue, which Fluxor has built in.
 
 The components, the log, persist and the sagas listen to step 3. The store knows no feature: each feature hands in its slices.
 
 - **Tree store:** the tree, built from its events, lasting and synced. `TreeInMemory` is close to it. An event counts as saved only when the local store has it (ADR-088).
-- **App store (working title):** every other slice, the current state only, never synced. It listens to the tree store, never the other way round. Some slices exist once per pane (interaction), others once for the app (settings, collapsed, import).
+- **App store (working title):** every other slice, the current state only, never synced. It listens to the tree store, never the other way round. It is built with Fluxor (below). Some states exist per pane, others once for the app (settings, collapsed, import); Fluxor holds one state per type, so a state per pane is one state with all panes inside, by pane.
+- **Order:** commands that change the tree wait for each other and decide when their turn comes, so a second tap on Archive does not archive twice. A command with tree and app events saves the tree event first, so a failed save keeps the draft.
 
 "Device" is no store: ADR-013 names under it settings, the place where the user left off and unfinished work, which are ordinary slices that are persisted.
 
@@ -60,12 +64,15 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | Tree | The items, from the events |
 | Collapsed | What is collapsed on this device; persisted |
 | Settings | Language, hand side, sync mode and the like; persisted |
-| Interaction | Where am I; which items is it about (none, one, several); what am I doing (browsing, writing, sorting, dragging); what lies on top (nothing, menu, sheet) and which sheet waits for its turn; where the keyboard is |
+| Interaction, per pane | Where am I; which items is it about (none, one, several); what am I doing (browsing, sorting, dragging); which menu is open; where the keyboard is |
+| Waiting sheets, once per screen | Which sheets are asked for or wait for their turn; a pane in which somebody writes holds them back for all panes |
 | Writing | The draft of the title or note being written, and whether the toolbar's second row is open; shared by outline, capture and Focus; the draft is persisted |
 | Message | Which message is showing, for example "archived, 3 items"; its wording is display. It goes away at the next action, which the slice notices by itself; only a message that goes away after a time would need a listener with a timer |
 | One per feature that needs it | For example the format chosen in the export sheet, or the running import: its phase, file and progress |
 
 Slice or listener: what only remembers is a slice (the message), what does something outside is a listener (persist). Slices and commands only calculate; side effects happen in listeners and sagas alone, as ADR-053 asks of the Domain. A feature brings only the parts it needs.
+
+Worked out and not stored, so that two states cannot contradict each other: whether somebody is writing (there is a draft) and whether a sheet shows (one waits and nobody writes).
 
 Where a state belongs: can it be worked out, it is display; does one feature need it, it is that feature's state; do several need it, it is interaction.
 
@@ -87,25 +94,30 @@ Persist saves the slices marked for it when the store reports a change and hands
 - **Writing a title:** typing changes only the draft; finishing compares it with the tree and writes an event only if it differs; Escape drops the draft. A new line is in the draft only, so the display works out the rows from the tree and the writing.
 - **Formatting a title:** the draft keeps the markers as typed (D-70); bold is a command on the draft and needs the text selection, which only the browser knows; the formatted title is display. `##` is no formatting: it belongs to finishing (D-11).
 - **Archive with three ticked items:** the output is three tree events with one `actionId`. The tree takes the items out of view, the interaction clears the ticks, the message sees the events of the user's own action and shows itself with Undo, the log writes its line. Archive knows none of them.
-- **Importing a file:** a saga: wait for the file, read it, wait for the user's yes, prepare the branch beside the tree, hang it in; after each step it stops if the import was cancelled. The progress is the import's own state, the tree changes once at the end, so nothing has to be taken back. If the tree changed meanwhile, the saga prepares again. A sheet that is ready while a title is being written waits in the interaction, which brings it up afterwards and knows only that a sheet waits, not which feature it belongs to.
+- **Importing a file:** a saga: wait for the file, read it, wait for the user's yes, prepare the branch beside the tree, hang it in; after each step it stops if the import was cancelled. The progress is the import's own state, the tree changes once at the end, so nothing has to be taken back. If the tree changed meanwhile, the saga prepares again. A sheet that is ready while a title is being written waits its turn and shows afterwards; the state of the waiting sheets knows only that a sheet waits, not which feature it belongs to.
 
 ## Known solutions behind it
 
 - Redux: state in slices, reducers (here: each state takes from the events what concerns it), selectors (here: display), persist (redux-persist). Its "action" is an event in our words.
 - Time travel (Redux): the tree has it, being rebuilt from its events; app events would add it for the app state, useful for finding bugs in tests. It is not undo, which writes new events and leaves the changes of other devices alone (ADR-059).
 - Listener (Redux Toolkit), close to Fluxor's effect. Redux [advises](https://redux.js.org/usage/side-effects-approaches) listeners in ordinary `async` code over sagas for most cases, because sagas bring a way of writing of their own, extra events and tests of steps instead of outcomes. Hence: ordinary C#, and tests of what comes out.
-- Saga (Redux, and the process manager of event sourcing). A saga is a part of its own with a name and named steps, not a method: the step it is at is state in its feature's slice, so the log, persist and the display can see it. How it is written in C# is for the spike to show.
+- Saga (Redux, and the process manager of event sourcing). A saga is a part of its own with a name and named steps, not a method: the step it is at is state in its feature's slice, so the log, persist and the display can see it. In Fluxor it is one effect per step. Each run has a number, so a late step of a cancelled run does not disturb the next one, and its half-finished work belongs in the slice.
 - Smart and dumb components (also container and presentational components).
 
-## Library or not
+## Library: Fluxor
 
-Leaning: no library, but the known words and shapes. A spike decides, with Fluxor as the alternative (MIT). To find out for Fluxor: state per pane, the AOT build (it finds its parts by reflection), whether its effect with the step in the slice is enough for the import, .NET 11 (its newest version, 6.11.0, names .NET 8 to 10).
+Owner decision, 2026-12-26: Fluxor (MIT) for the app store; a proven library weighs more than what our own store does better. The tree store stays our own. The [spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md) compared both; it recommended our own store. An ADR with status Proposed follows.
 
-Safeguards without a library (owner, 2026-12-26: good):
+What we have to look after with Fluxor:
 
-1. The known words only: store, slice, listener, saga, selector.
-2. Build checks: no feature knows another, the store knows no feature.
-3. If the store grows beyond its three steps, look at Fluxor again.
+1. It reports once per state that changed, so whoever listens may see one state new and another still old. A listener looks at one state only, or takes what it needs from the event.
+2. It finds reducers and effects by their attribute while the app runs; a forgotten one is no build error. An architecture rule should find it.
+3. It does not start with full trimming (`TrimMode=full`); normal trimming with AOT works.
+4. Its words differ from ours: its "action" is our command or event, its "feature" is one state, its "effect" is our listener. The code uses its words only where Fluxor asks for them.
+
+Still ours: the check that no feature knows another, persist, and the words of this draft.
+
+Watch: every typed letter works out every row again; with 10,000 items that is the largest cost by far ([spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md), table 3). The display has to work out only what changed.
 
 ## Rejected
 
@@ -114,8 +126,9 @@ The layered proposal of 2026-12-26 with a shared layer under the features (branc
 ## Open
 
 - The names. The owner leans towards "interaction", because the word carries no older meaning here; it names one slice, and app store, app state and app event are working titles for the whole; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
-- Whether the tree store passes on with each event if it is the user's own action here or arrived by sync (the idea under "The flow"); the spike tries it.
+- What happens to a draft whose item is archived on another device; in the spike its text is lost.
+- When an import stops preparing again, if the tree keeps changing.
 - Whether the keyboard goes back to the right place when a sheet closes, with the interaction remembering it; untested.
 - What happens when the item an import goes into is archived while it runs (once Archive is built).
 - Whether undo takes back everything done while writing one title, such as a move with Tab, in one step.
-- Whether this fits several panes side by side (ADR-041); on hold.
+- How the three columns on the desktop use the panes (ADR-041); on hold. Two panes on one tree worked in the spike.
