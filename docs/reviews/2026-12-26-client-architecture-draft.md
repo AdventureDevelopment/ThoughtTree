@@ -2,7 +2,7 @@
 
 Status: in progress, 2026-12-26. A record of the talk between the owner and the coordinator. Nothing here is decided except where it names a D-n, the glossary or an owner decision with its date; it is no ADR and no work order, and no code follows from it yet.
 
-TL;DR: Features bring commands and know no other feature. Each state has one owner. What the screen shows is worked out and never stored. The cross-cutting concerns run through all features without knowing one.
+TL;DR: Features bring commands and know no other feature. Each state has one owner. What the screen shows is worked out from the state; it may be cached, but it is no state. The cross-cutting concerns run through all features without knowing one.
 
 ## The flow
 
@@ -27,7 +27,7 @@ Command → events → each state takes what concerns it → display is worked o
 | Listener | Hears events, may have side effects (work outside the stores that takes time and can fail) and may start commands; the outcome comes back as an event | Log, persist, opening the file picker, copying |
 | Saga | A listener with several steps that waits in between | Import; later probably sync and pairing |
 | Skill (working title) | Has no state and knows no feature and no screen; others use it | Formatting, reading and writing Markdown files |
-| Display (working title) | Worked out from the state; remembers nothing and decides nothing | Rows of the outline, "Focus is not offered" |
+| Display (working title) | Worked out from the state; decides nothing and remembers nothing but a cache (rule 4) | Rows of the outline, "Focus is not offered" |
 | Smart component | Connects one feature to the store: takes its display, passes it down, turns taps and keys into commands | The export sheet, the outline of one pane |
 | Dumb component | Gets values, draws them and reports what was tapped; knows no store, no command and no feature | A row, a menu, the frame of a sheet, a button |
 
@@ -72,7 +72,7 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 
 Slice or listener: what only remembers is a slice (the message), what does something outside is a listener (persist). Slices and commands only calculate; side effects happen in listeners and sagas alone, as ADR-053 asks of the Domain. A feature brings only the parts it needs.
 
-Worked out and not stored, so that two states cannot contradict each other: whether somebody is writing (there is a draft) and whether a sheet shows (one waits and nobody writes).
+Worked out and no state of their own, so that two states cannot contradict each other: whether somebody is writing (there is a draft) and whether a sheet shows (one waits and nobody writes).
 
 Where a state belongs: can it be worked out, it is display; does one feature need it, it is that feature's state; do several need it, it is interaction.
 
@@ -87,7 +87,7 @@ Persist saves the slices marked for it when the store reports a change and hands
 1. A feature never knows another feature. The code breaks this one: Capture, Export, Focus, Formatting, Import and Outline in Client.App refer to each other in a circle. An architecture rule can check it.
 2. Each state has one owner, and only the owner changes it.
 3. A state that takes an event changes only itself and starts no command. Only a listener or a saga may start a command because of an event. A listener comes first, a saga only where something has to wait between steps; the import is the only one found so far.
-4. What can be worked out is not stored.
+4. What can be worked out is no state. It may be cached (owner, 2026-12-26): a cache belongs to the display, is filled only by working it out, can be thrown away at any time without losing anything, and is never persisted. Nobody changes a cached value; when its state changes, it is worked out again.
 
 ## Tried on paper
 
@@ -117,7 +117,7 @@ What we have to look after with Fluxor:
 
 Still ours: the check that no feature knows another, persist, and the words of this draft.
 
-Watch: every typed letter works out every row again; with 10,000 items that is the largest cost by far ([spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md), table 3). The display has to work out only what changed.
+Watch: every typed letter works out every row again; with 10,000 items that is the largest cost by far ([spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md), table 3). The display has to cache and work out only what changed (rule 4; Redux: memoized selectors).
 
 ## Rejected
 
