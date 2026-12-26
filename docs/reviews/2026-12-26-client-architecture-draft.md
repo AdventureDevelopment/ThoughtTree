@@ -19,6 +19,7 @@ Command → events → each state takes what concerns it → display is worked o
 | --- | --- | --- |
 | Feature | Brings commands; each command says how many items it can handle and whether it is available | Export, Import, Capture, Focus, Archive |
 | State | What is true at the moment; exactly one owner per state | see below |
+| Saga | A process of several steps that waits or takes time; it reacts to events and may start commands | Import; later probably sync and pairing |
 | Skill (working title) | Has no state and knows no feature and no screen; others use it | Formatting, reading and writing Markdown files |
 | Display (working title) | Worked out from the state; remembers nothing and decides nothing | Rows of the outline, "Focus is not offered" |
 
@@ -28,10 +29,10 @@ Command → events → each state takes what concerns it → display is worked o
 | --- | --- |
 | Tree | The items, from the events |
 | Device | What is collapsed on this device |
-| Interaction | Where am I; which items is it about (none, one, several); what am I doing (browsing, writing, sorting, dragging); what lies on top (nothing, menu, sheet) |
+| Interaction | Where am I; which items is it about (none, one, several); what am I doing (browsing, writing, sorting, dragging); what lies on top (nothing, menu, sheet) and which sheet waits for its turn |
 | Writing | The draft of the title or note being written, and whether the toolbar's second row is open; shared by outline, capture and Focus |
 | Message | Which message is showing, for example "archived, 3 items"; its wording is display |
-| One per feature that needs it | For example the format chosen in the export sheet |
+| One per feature that needs it | For example the format chosen in the export sheet, or the running import: its phase, file and progress |
 
 Where something belongs: can it be worked out, it is display; does one feature need it, it is that feature's state; do several need it, it is interaction.
 
@@ -43,7 +44,7 @@ The log, menus and bars, undo. They run through all features and know none of th
 
 1. A feature never knows another feature. The code breaks this one: Capture, Export, Focus, Formatting, Import and Outline in Client.App refer to each other in a circle. An architecture rule can check it.
 2. Each state has one owner, and only the owner changes it.
-3. Whoever notices an event changes only their own state and starts no new command.
+3. A state that takes an event changes only itself and starts no command. Only a saga may start a command because of an event. Something is a saga only if it waits or takes time; Archive is none.
 4. What can be worked out is not stored.
 
 ## Tried on paper
@@ -52,11 +53,13 @@ The log, menus and bars, undo. They run through all features and know none of th
 - **Formatting a title:** the draft keeps the markers as typed (D-70); bold is a command on the draft and needs the text selection, which only the browser knows; the formatted title is display. `##` is no formatting: it belongs to finishing (D-11).
 
 - **Archive with three ticked items:** the output is three tree events with one `actionId`. The tree takes the items out of view, the interaction clears the ticks, the message sees the events of the user's own action and shows itself with Undo, the log writes its line. Archive knows none of them.
+- **Importing a file:** a saga: wait for the file, read it, wait for the user's yes, prepare the branch beside the tree, hang it in; after each step it stops if the import was cancelled. The progress is the import's own state, the tree changes once at the end, so nothing has to be taken back. If the tree changed meanwhile, the saga prepares again. A sheet that is ready while a title is being written waits in the interaction, which brings it up afterwards and knows only that a sheet waits, not which feature it belongs to.
 
 ## Known solutions behind it
 
 - Redux: state in slices, reducers (here: each state takes from the events what concerns it), selectors (here: display). Its "action" is an event in our words. No library is planned.
 - Time travel (Redux): the tree has it, being rebuilt from its events; interaction events would add it for the interaction, useful for finding bugs in tests. It is not undo, which writes new events and leaves the changes of other devices alone (ADR-059).
+- Saga (Redux, and the process manager of event sourcing). In C# one `async` method that reads from top to bottom; no library is planned.
 - Smart and dumb components: dumb components know only the display.
 
 ## Rejected
@@ -67,6 +70,6 @@ The layered proposal of 2026-12-26 with a shared layer under the features (branc
 
 - The names. The owner leans towards interaction state and interaction event, because the word carries no older meaning here; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
 - How an event shows whether it comes from the user's own action here or arrived by sync.
-- Where a running import belongs: it is not the tree yet and goes on when its sheet is closed.
+- What happens when the item an import goes into is archived while it runs (once Archive is built).
 - Whether undo takes back everything done while writing one title, such as a move with Tab, in one step.
 - Whether this fits several panes side by side (ADR-041); on hold.
