@@ -14,3 +14,7 @@ public sealed record Created(ActionId Action, ItemId Item, string Title, Positio
 public sealed record Renamed(ActionId Action, ItemId Item, string Title) : TreeEvent(Action, Item);
 
 public sealed record Archived(ActionId Action, ItemId Item) : TreeEvent(Action, Item);
+
+public sealed record Tagged(ActionId Action, ItemId Item, string Tag) : TreeEvent(Action, Item);
+
+public sealed record Untagged(ActionId Action, ItemId Item, string Tag) : TreeEvent(Action, Item);

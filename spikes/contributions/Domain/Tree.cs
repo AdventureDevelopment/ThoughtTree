@@ -2,7 +2,10 @@ using System.Collections.Immutable;
 
 namespace Contributions.Domain;
 
-public sealed record Item(ItemId Id, string Title, ItemId? Parent, bool Archived);
+public sealed record Item(ItemId Id, string Title, ItemId? Parent, bool Archived)
+{
+    public ImmutableSortedSet<string> Tags { get; init; } = [];
+}
 
 /// The pretend tree: a projection of its events, nothing more.
 public sealed record Tree
@@ -68,6 +71,8 @@ public sealed record Tree
         {
             Renamed renamed => item with { Title = renamed.Title },
             Archived => item with { Archived = true },
+            Tagged tagged => item with { Tags = item.Tags.Add(tagged.Tag) },
+            Untagged untagged => item with { Tags = item.Tags.Remove(untagged.Tag) },
             _ => item,
         };
         return this with { Items = this.Items.SetItem(item.Id, changed) };

@@ -1,4 +1,5 @@
 using Contributions.App.Features.Archive;
+using Contributions.App.Features.Tags;
 using Contributions.App.General;
 using Contributions.Shell.Features.Focus;
 using Contributions.Shell.Features.Outline;
@@ -19,5 +20,6 @@ public static class AppEntries
         new FocusEntry(),
         new SearchEntry(),
         new ArchiveEntry(),
+        new TagsEntry(),
     ];
 }
