@@ -2,4 +2,4 @@
 @inject IState<ImportState> State
 @inject IUserActions User
 
-<ImportProgress View="Displays.Import(State.Value)" User="User" />
+<ImportProgress View="Displays.Import(State.Value)" OnCancel="User.CancelImport" />

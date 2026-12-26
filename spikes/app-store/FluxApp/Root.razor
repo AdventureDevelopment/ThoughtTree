@@ -8,7 +8,7 @@
 
 @if (How.Screen)
 {
-    <Toolbar User="User" ArchiveElsewhere="() => Browser.ArchiveElsewhere(App)" />
+    <Toolbar OnImport="User.StartImport" ArchiveElsewhere="() => Browser.ArchiveElsewhere(App)" />
     <MessagePart />
     <ImportPart />
     <SheetPart />

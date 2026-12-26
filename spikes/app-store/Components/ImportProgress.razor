@@ -4,7 +4,7 @@
         @View.Text
         @if (View.OffersCancel)
         {
-            <button data-testid="cancel-import" @onclick="User.CancelImport">Cancel</button>
+            <button data-testid="cancel-import" @onclick="OnCancel">Cancel</button>
         }
     </p>
 }
@@ -12,5 +12,5 @@
 @code {
     [Parameter, EditorRequired] public ImportView? View { get; set; }
 
-    [Parameter, EditorRequired] public IUserActions User { get; set; } = default!;
+    [Parameter, EditorRequired] public Action OnCancel { get; set; } = default!;
 }

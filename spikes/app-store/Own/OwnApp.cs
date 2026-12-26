@@ -25,7 +25,7 @@ public sealed class OwnApp : IRunningApp, IUserActions
     public OwnApp(Ports ports)
     {
         this.ports = ports;
-        this.Store = new Store.Store([new PaneSlice(PaneId.Left), new PaneSlice(PaneId.Right), new ScreenSlice(), new WritingSlice(), new MessageSlice(), new ImportSlice()]);
+        this.Store = new Store.Store([new PaneSlice(PaneId.Left), new PaneSlice(PaneId.Right), new ScreenSlice(), new WritingSlice(), new MessageSlice(), new ImportSlice(), new KeyboardSlice()]);
         this.commands = new CommandRunner(this.Store, ports.Tree, ports.Ids);
         ports.Tree.Arrived += this.Store.Take;
 
@@ -34,6 +34,7 @@ public sealed class OwnApp : IRunningApp, IUserActions
             new SavedAs(Keys.Pane(PaneId.Left).Name, 1, SavedJson.Default.PaneState),
             new SavedAs(Keys.Pane(PaneId.Right).Name, 1, SavedJson.Default.PaneState),
             new SavedAs(Keys.Writing.Name, 1, SavedJson.Default.WritingState),
+            new SavedAs(Keys.Keyboard.Name, 1, SavedJson.Default.KeyboardState),
         ]);
         this.persist.Hear(hearing);
         new ImportSaga(this.Store, ports).Hear(hearing);
@@ -64,7 +65,8 @@ public sealed class OwnApp : IRunningApp, IUserActions
                 states.Of(Keys.Writing),
                 states.Of(Keys.Message),
                 states.Of(Keys.Screen),
-                states.Of(Keys.Import));
+                states.Of(Keys.Import),
+                states.Of(Keys.Keyboard));
         }
     }
 

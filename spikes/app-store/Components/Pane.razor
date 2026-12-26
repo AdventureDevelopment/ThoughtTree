@@ -1,9 +1,9 @@
 <section data-testid="@($"pane-{View.Pane}")">
-    <button data-testid="archive" disabled="@(!View.OffersArchive)" @onclick="() => User.ArchiveTicked(View.Pane)">Archive</button>
+    <button data-testid="archive" disabled="@(!View.OffersArchive)" @onclick="OnArchive">Archive</button>
     <ul>
         @foreach (var row in View.Rows)
         {
-            <Row @key="row.Item" Pane="View.Pane" View="row" User="User" />
+            <Row @key="row.Item" View="row" OnTick="OnTick" OnFocus="OnFocus" OnOpenTitle="OnOpenTitle" OnType="OnType" OnFinish="OnFinish" OnDrop="OnDrop" />
         }
     </ul>
 </section>
@@ -13,7 +13,19 @@
 
     [Parameter, EditorRequired] public PaneView View { get; set; } = default!;
 
-    [Parameter, EditorRequired] public IUserActions User { get; set; } = default!;
+    [Parameter, EditorRequired] public Action OnArchive { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<ItemId> OnTick { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<ItemId> OnFocus { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<ItemId> OnOpenTitle { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<string> OnType { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action OnFinish { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action OnDrop { get; set; } = default!;
 
     protected override void OnAfterRender(bool firstRender) => Renders++;
 }

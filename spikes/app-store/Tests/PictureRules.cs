@@ -36,6 +36,20 @@ namespace AppStore.Tests
         [Fact]
         public void The_check_finds_a_slice_that_reaches_the_tree_store() => Uses("AppStore.Planted.Slices", IsAWayOut).ShouldNotBeEmpty();
 
+        [Fact]
+        public void A_dumb_component_fetches_nothing_and_knows_no_command() => Fetching(typeof(AppStore.Components.Row).Assembly).ShouldBeEmpty();
+
+        [Fact]
+        public void The_check_finds_a_component_that_fetches() => Fetching(typeof(PictureRules).Assembly).ShouldNotBeEmpty();
+
+        private static List<string> Fetching(System.Reflection.Assembly assembly) =>
+            [.. assembly.GetTypes()
+                .Where(type => type.IsAssignableTo(typeof(Microsoft.AspNetCore.Components.ComponentBase)))
+                .SelectMany(type => type.GetProperties(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic))
+                .Where(property => property.PropertyType == typeof(AppStore.Shared.IUserActions)
+                    || property.IsDefined(typeof(Microsoft.AspNetCore.Components.InjectAttribute), false))
+                .Select(property => $"{property.DeclaringType} {property.Name}")];
+
         private static bool IsAWayOut(string target) =>
             Regex.IsMatch(target, @"^AppStore\.(Own\.(Commands|Features|Listeners|Store\.Store$)|Flux\.(Features|Effects)|Shared\.Tree\.TreeStore|Shared\.(Ports|IPace|IPretendFile))|^Fluxor\.(IDispatcher|IStore|IState`1)|^System\.Threading\.Tasks");
 
@@ -78,6 +92,12 @@ namespace AppStore.Planted.Features.Two
 
 namespace AppStore.Planted.Slices
 {
+    public sealed class FetchingComponent : Microsoft.AspNetCore.Components.ComponentBase
+    {
+        [Microsoft.AspNetCore.Components.Inject]
+        public AppStore.Shared.Tree.TreeStore Tree { get; set; } = default!;
+    }
+
     public sealed class ReachingSlice(AppStore.Shared.Tree.TreeStore tree)
     {
         public Task Write() => tree.Write(AppStore.Shared.Events.Origin.ThisDevice, _ => []);

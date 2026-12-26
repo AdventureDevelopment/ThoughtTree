@@ -12,6 +12,8 @@ public static class Keys
     public static readonly SliceKey<ScreenState> Screen = new("screen");
     public static readonly SliceKey<ImportState> Import = new("import");
 
+    public static readonly SliceKey<KeyboardState> Keyboard = new("keyboard");
+
     public static SliceKey<PaneState> Pane(PaneId pane) => new($"pane.{pane}");
 }
 
@@ -25,6 +27,16 @@ public sealed class PaneSlice(PaneId pane) : Slice<PaneState>(Keys.Pane(pane), P
         ItemFocused focused when focused.Pane == this.pane => state with { Focused = focused.Item },
         TreeEventsArrived arrived => state.Fitting(arrived.Tree),
         Rehydrated again => (again.Saved.Of<PaneState>(this.Name) ?? state).Fitting(again.Tree),
+        _ => state,
+    };
+}
+
+public sealed class KeyboardSlice() : Slice<KeyboardState>(Keys.Keyboard, KeyboardState.Start)
+{
+    protected override KeyboardState Take(KeyboardState state, IEvent happened) => happened switch
+    {
+        ItemFocused focused => new KeyboardState(focused.Pane),
+        Rehydrated again => again.Saved.Of<KeyboardState>(this.Name) ?? state,
         _ => state,
     };
 }

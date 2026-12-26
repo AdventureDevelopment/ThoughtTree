@@ -37,6 +37,12 @@ public sealed record ScreenState(ImmutableList<SheetId> Sheets)
     public static readonly ScreenState Start = new([]);
 }
 
+/// Interaction, per screen: the pane the keyboard is in. Which row, that pane's focus says; a sheet on top is worked out.
+public sealed record KeyboardState(PaneId Pane)
+{
+    public static readonly KeyboardState Start = new(PaneId.Left);
+}
+
 public sealed record Draft(PaneId Pane, ItemId Item, string Text);
 
 public sealed record WritingState(Draft? Draft)

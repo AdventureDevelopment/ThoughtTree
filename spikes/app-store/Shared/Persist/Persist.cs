@@ -92,5 +92,6 @@ public sealed class SliceSaver(ISliceStorage storage)
 [JsonSerializable(typeof(PaneState))]
 [JsonSerializable(typeof(Dictionary<PaneId, PaneState>))]
 [JsonSerializable(typeof(WritingState))]
+[JsonSerializable(typeof(KeyboardState))]
 [JsonSerializable(typeof(List<TreeEvent>))]
 public sealed partial class SavedJson : JsonSerializerContext;

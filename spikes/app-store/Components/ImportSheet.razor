@@ -1,11 +1,26 @@
-<div role="dialog" data-testid="sheet">
+<div role="dialog" data-testid="sheet" tabindex="-1" @ref="sheet">
     <p>Import @Count.ToString("N0") thoughts?</p>
-    <button data-testid="yes" @onclick="() => User.AnswerImport(true)">Import</button>
-    <button data-testid="no" @onclick="() => User.AnswerImport(false)">Not now</button>
+    <button data-testid="yes" @onclick="() => OnAnswer(true)">Import</button>
+    <button data-testid="no" @onclick="() => OnAnswer(false)">Not now</button>
 </div>
 
 @code {
+    private ElementReference sheet;
+    private bool hadKeyboard;
+
     [Parameter, EditorRequired] public int Count { get; set; }
 
-    [Parameter, EditorRequired] public IUserActions User { get; set; } = default!;
+    [Parameter] public bool HasKeyboard { get; set; }
+
+    [Parameter, EditorRequired] public Action<bool> OnAnswer { get; set; } = default!;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var moves = this.HasKeyboard && !this.hadKeyboard;
+        this.hadKeyboard = this.HasKeyboard;
+        if (moves)
+        {
+            await this.sheet.FocusAsync();
+        }
+    }
 }

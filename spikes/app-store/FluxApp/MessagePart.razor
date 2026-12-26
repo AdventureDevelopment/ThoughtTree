@@ -2,4 +2,4 @@
 @inject IState<MessageState> State
 @inject IUserActions User
 
-<Message Text="@Displays.Message(State.Value)" User="User" />
+<Message Text="@Displays.Message(State.Value)" OnUndo="User.Undo" />

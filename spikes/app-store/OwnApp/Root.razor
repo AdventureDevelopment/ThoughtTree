@@ -6,16 +6,25 @@
 @if (How.Screen)
 {
     var view = App.View;
-    <Toolbar User="App" ArchiveElsewhere="() => Browser.ArchiveElsewhere(App)" />
-    <Message Text="@view.Message" User="App" />
-    <ImportProgress View="view.Import" User="App" />
+    <Toolbar OnImport="App.StartImport" ArchiveElsewhere="() => Browser.ArchiveElsewhere(App)" />
+    <Message Text="@view.Message" OnUndo="App.Undo" />
+    <ImportProgress View="view.Import" OnCancel="App.CancelImport" />
     @if (view.Sheet == ImportPreparation.Sheet)
     {
-        <ImportSheet Count="view.AskedCount" User="App" />
+        <ImportSheet Count="view.AskedCount" HasKeyboard="true" OnAnswer="App.AnswerImport" />
     }
     <main>
-        <Pane View="view.Left" User="App" />
-        <Pane View="view.Right" User="App" />
+        @foreach (var pane in new[] { view.Left, view.Right })
+        {
+            <Pane View="pane"
+                  OnArchive="() => App.ArchiveTicked(pane.Pane)"
+                  OnTick="item => App.Tick(pane.Pane, item)"
+                  OnFocus="item => App.Focus(pane.Pane, item)"
+                  OnOpenTitle="item => App.BeginWriting(pane.Pane, item)"
+                  OnType="App.Type"
+                  OnFinish="App.FinishWriting"
+                  OnDrop="App.DropWriting" />
+        }
     </main>
 }
 

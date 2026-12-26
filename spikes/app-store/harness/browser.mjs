@@ -43,7 +43,89 @@ async function check(name, steps) {
   await context.close();
 }
 
+// The element that really has the keyboard, as pane, row and kind.
+const keyboard = page => page.evaluate(() => {
+  const element = document.activeElement;
+  const pane = element.closest('[data-testid^=pane-]')?.dataset.testid;
+  const row = element.closest('[data-testid=row]')?.querySelector('[data-testid=title]')?.innerText;
+  return [pane, row, element.dataset.testid ?? element.tagName].filter(Boolean).join(' / ');
+});
+const keyboardIs = async (page, expected) => {
+  for (let wait = 0; wait < 40 && await keyboard(page) !== expected; wait++) await page.waitForTimeout(25);
+  assert.equal(await keyboard(page), expected);
+};
+// Presses a button without giving it the keyboard, as an event from elsewhere would arrive.
+const fromElsewhere = page => page.evaluate(() => document.querySelector('[data-testid=other-device]').click());
+
+const keyboardChecks = app !== 'OwnApp' ? [] : [
+  check('keyboard: opening a title moves it there, Enter and Escape move it to the row', async ({ page, row }) => {
+    for (const key of ['Enter', 'Escape']) {
+      await row('Right', 'Thought 3').getByTestId('title').click();
+      await keyboardIs(page, 'pane-Right / title-input');
+      await page.keyboard.press(key);
+      await keyboardIs(page, 'pane-Right / Thought 3 / tick');
+    }
+  }),
+  check('keyboard: an event from another device while writing leaves field and caret alone', async ({ page, row, rows }) => {
+    await row('Right', 'Thought 4').getByTestId('title').click();
+    await keyboardIs(page, 'pane-Right / title-input');
+    await page.keyboard.press('End');
+    await page.keyboard.press('ArrowLeft');
+    await fromElsewhere(page);
+    await row('Right', 'Thought 1').waitFor({ state: 'detached' });
+    assert.equal(await rows('Right'), 4);
+    await keyboardIs(page, 'pane-Right / title-input');
+    await page.keyboard.type('X');
+    assert.equal(await page.getByTestId('title-input').inputValue(), 'Thought X4');
+  }),
+  ...['Left', 'Right'].map(side => check(`keyboard: the sheet takes it and gives it back to the ${side} pane`, async ({ page, row, text, gone }) => {
+    await row(side, 'Thought 2').getByTestId('tick').focus();
+    await page.getByTestId('import').click();
+    await text('sheet', 'Import');
+    await keyboardIs(page, 'sheet');
+    await page.getByTestId('no').click();
+    await gone('sheet');
+    await keyboardIs(page, `pane-${side} / Thought 2 / tick`);
+  })),
+  check('keyboard: a sheet that waited for a title gives it back to the row of that title', async ({ page, row, text, gone }) => {
+    await page.getByTestId('import').click();
+    await row('Right', 'Thought 5').getByTestId('title').click();
+    await page.waitForTimeout(1000);
+    await keyboardIs(page, 'pane-Right / title-input');
+    await page.keyboard.press('Enter');
+    await text('sheet', 'Import');
+    await keyboardIs(page, 'sheet');
+    await page.getByTestId('no').click();
+    await gone('sheet');
+    await keyboardIs(page, 'pane-Right / Thought 5 / tick');
+  }),
+  check('keyboard: leaving an open title for the other pane is not undone by the next redraw', async ({ page, row }) => {
+    await row('Left', 'Thought 4').getByTestId('title').click();
+    await keyboardIs(page, 'pane-Left / title-input');
+    await row('Right', 'Thought 3').getByTestId('tick').focus();
+    await fromElsewhere(page);
+    await row('Right', 'Thought 1').waitFor({ state: 'detached' });
+    await keyboardIs(page, 'pane-Right / Thought 3 / tick');
+  }),
+  check('keyboard: a reload brings it back to the open title in the other pane', async ({ page, row }) => {
+    await row('Right', 'Thought 4').getByTestId('title').click();
+    await keyboardIs(page, 'pane-Right / title-input');
+    await page.waitForTimeout(200);
+    await page.reload();
+    await page.getByTestId('title-input').waitFor();
+    await keyboardIs(page, 'pane-Right / title-input');
+  }),
+  check('keyboard: when its row is archived elsewhere it is nowhere', async ({ page, row }) => {
+    await row('Right', 'Thought 1').getByTestId('tick').focus();
+    await keyboardIs(page, 'pane-Right / Thought 1 / tick');
+    await fromElsewhere(page);
+    await row('Right', 'Thought 1').waitFor({ state: 'detached' });
+    await keyboardIs(page, 'BODY');
+  }),
+];
+
 await Promise.all([
+  ...keyboardChecks,
   check('three ticked thoughts are archived with one message, Undo brings them back', async ({ page, pane, tick, ticks, rows, text, gone }) => {
     for (const title of ['Thought 1', 'Thought 2', 'Thought 3']) await tick('Left', title);
     assert.equal(await ticks('Right'), 0);

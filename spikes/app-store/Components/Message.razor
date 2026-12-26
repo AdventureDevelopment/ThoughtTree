@@ -1,10 +1,10 @@
 @if (Text is not null)
 {
-    <p role="status" data-testid="message">@Text <button data-testid="undo" @onclick="User.Undo">Undo</button></p>
+    <p role="status" data-testid="message">@Text <button data-testid="undo" @onclick="OnUndo">Undo</button></p>
 }
 
 @code {
     [Parameter, EditorRequired] public string? Text { get; set; }
 
-    [Parameter, EditorRequired] public IUserActions User { get; set; } = default!;
+    [Parameter, EditorRequired] public Action OnUndo { get; set; } = default!;
 }

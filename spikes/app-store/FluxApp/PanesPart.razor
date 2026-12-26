@@ -7,6 +7,13 @@
 <main>
     @foreach (var pane in Enum.GetValues<PaneId>())
     {
-        <Pane View="Displays.Pane(pane, Tree.Value.Tree, Panes.Value.Of(pane), Writing.Value)" User="User" />
+        <Pane View="Displays.Pane(pane, Tree.Value.Tree, Panes.Value.Of(pane), Writing.Value)"
+              OnArchive="() => User.ArchiveTicked(pane)"
+              OnTick="item => User.Tick(pane, item)"
+              OnFocus="item => User.Focus(pane, item)"
+              OnOpenTitle="item => User.BeginWriting(pane, item)"
+              OnType="User.Type"
+              OnFinish="User.FinishWriting"
+              OnDrop="User.DropWriting" />
     }
 </main>

@@ -1,37 +1,55 @@
-<li class="@(View.Focused ? "focused" : null)" style="margin-left:@(View.Depth)em" data-testid="row">
-    <input type="checkbox" data-testid="tick" checked="@View.Ticked" @onchange="() => User.Tick(Pane, View.Item)" />
+<li class="@(View.Focused ? "focused" : null)" style="margin-left:@(View.Depth)em" data-testid="row" @onfocusin="() => OnFocus(View.Item)">
+    <input type="checkbox" data-testid="tick" checked="@View.Ticked" @onchange="() => OnTick(View.Item)" @ref="tick" />
     @if (View.Writing)
     {
-        <input data-testid="title-input" value="@View.Title" @oninput="typed => User.Type((string)typed.Value!)" @onkeydown="Key" />
+        <input data-testid="title-input" value="@View.Title" @oninput="typed => OnType((string)typed.Value!)" @onkeydown="Key" @ref="title" />
     }
     else
     {
-        <span data-testid="title" @onclick="() => User.BeginWriting(Pane, View.Item)">@View.Title</span>
+        <span data-testid="title" @onclick="() => OnOpenTitle(View.Item)">@View.Title</span>
     }
 </li>
 
 @code {
     private RowView? drawn;
-
-    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+    private ElementReference tick;
+    private ElementReference title;
 
     [Parameter, EditorRequired] public RowView View { get; set; } = default!;
 
-    [Parameter, EditorRequired] public IUserActions User { get; set; } = default!;
+    [Parameter, EditorRequired] public Action<ItemId> OnTick { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<ItemId> OnFocus { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<ItemId> OnOpenTitle { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<string> OnType { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action OnFinish { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action OnDrop { get; set; } = default!;
 
     protected override bool ShouldRender() => this.drawn != this.View;
 
-    protected override void OnAfterRender(bool firstRender) => this.drawn = this.View;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var before = this.drawn;
+        this.drawn = this.View;
+        if (this.View.HasKeyboard && (before is not { HasKeyboard: true } || before.Writing != this.View.Writing))
+        {
+            await (this.View.Writing ? this.title : this.tick).FocusAsync();
+        }
+    }
 
     private void Key(KeyboardEventArgs pressed)
     {
         if (pressed.Key == "Enter")
         {
-            this.User.FinishWriting();
+            this.OnFinish();
         }
         else if (pressed.Key == "Escape")
         {
-            this.User.DropWriting();
+            this.OnDrop();
         }
     }
 }
