@@ -120,6 +120,18 @@ await Promise.all([
     await pane('Left').getByTestId('chip').click();
     await titles('Left', everything);
   }),
+  check('star: in both panes, gives way to the circle in one; ancestors in a search are faded', async ({ page, pane, row }) => {
+    await row('Left', 'Rome').focus();
+    await pane('Left').getByTestId('star').first().click();
+    for (const side of ['Left', 'Right']) await pane(side).getByRole('button', { name: 'Take the star off Rome' }).waitFor();
+    await pane('Left').getByTestId('select').click();
+    await pane('Left').getByRole('button', { name: 'Take the star off Rome' }).waitFor({ state: 'detached' });
+    await pane('Right').getByRole('button', { name: 'Take the star off Rome' }).click();
+    await pane('Right').getByRole('button', { name: 'Take the star off Rome' }).waitFor({ state: 'detached' });
+    await pane('Right').getByTestId('search').fill('rome');
+    await page.waitForFunction(() => document.querySelectorAll('.faded').length === 1);
+    assert.match(await pane('Right').locator('.faded').innerText(), /Travel/);
+  }),
   check('keyboard: arrows go from row to row, and a hit stays a tap on the title', async ({ page, pane, row, keyboardIs }) => {
     await row('Left', 'Travel').focus();
     await page.keyboard.press('ArrowDown');

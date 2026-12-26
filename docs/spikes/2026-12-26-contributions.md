@@ -13,7 +13,7 @@ Code: `spikes/contributions/`. Picture: `docs/reviews/2026-12-26-client-architec
 | 1 Views as data | Holds. A view is a small record that turns rows into rows; Focus, search and tag filter work one after the other, so search in Focus stays in the branch without either knowing the other. Collapsed rows and the new line come on top, in the outline |
 | 2 New line and renaming | Holds. The outline keeps the position, the interaction the text. The line shows only while somebody writes in it, so the two states cannot contradict each other |
 | 3 Decorations | Hold as data: a mark at a spot, a part of the title, or the whole row (faded). The row turns them into buttons and a checkbox with names. Circle and star want the same spot; the row's fixed order decides |
-| 4 Adding Tags | One new file and two lines in the list at the start; besides that only the pretend Domain, because a tag is stored in the tree (commit 71c7a8b; the filter's fading came later, in the same file). Each of the nine entries can be taken off, the bar and the interaction included |
+| 4 Adding Tags | One new file and two lines in the list at the start; besides that only the pretend Domain, because a tag is stored in the tree (commit 71c7a8b; the filter's fading came later, in the same file). Each of the eight entries can be taken off, the bar and the interaction included |
 | 5 Components without Domain | Holds. Components name rows by a key; only the application layer turns it into an item. A component that names a Domain type, or reads one out of a state, does not build |
 | 6 Speed | Table 2; rows near the screen: own section |
 | 7 Checks | Ten, each with a planted breach that it finds (`Tests/PictureRules.cs`, `harness/planted-domain.sh`). New: a view holds only values, contributors live where no markup exists |
@@ -64,7 +64,7 @@ Why a tick is fast: the outline listens once for all rows and draws the one row 
 7. **A highlight cannot be tapped on its own.** It is part of the title, so a tap opens the title. Only marks report taps.
 8. **A filter that is switched off by its own decoration can trap the user:** take the last tag away while filtering by it, and no chip is left to tap. A filter needs a visible switch of its own, as search has.
 9. **Ancestors are worked out twice:** the view knows which rows are only context, but the decoration "faded" has to find out again.
-10. **The order of the list at the start now means three things:** order in the menus, order of the views, order of decorations at a spot. The three filters built here give the same rows in any order; a flat view would not.
+10. **The order of the list at the start now means three things:** order in the menus, order of the views, order of decorations at a spot. The three filters built here should give the same rows in any order (reasoned, not tried); a flat view would not.
 11. **The rule against two states holds only by the letter**, as for the bar before: the display behind the outline reads the tree and the state of every contributor. It is safe because it asks after an event. The rule should say that.
 12. **A key counts only in the loop itself.** With the row in a fragment, one row going away rebuilt all later rows, and the caret jumped in the title being written. Only the browser test noticed.
 
