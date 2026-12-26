@@ -39,7 +39,7 @@ public sealed class FocusEffects(FocusDisplay display, TreeStore tree)
     {
         var item = this.tree.Tree.Find(this.display.Item!.Value)!;
         var line = Line.Renaming(item, new LineRules(EnterMeans.End, EscapeMeans.Forget, Moving.Fixed, null));
-        dispatcher.Dispatch(new OpenLine(new OpenedLine(FocusDisplay.Opener, line)));
+        dispatcher.Dispatch(new OpenLine(new OpenedLine(FocusDisplay.Opener, line), Opening.Instead));
         return Task.CompletedTask;
     }
 }

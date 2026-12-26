@@ -14,6 +14,13 @@ public enum EscapeMeans
     Keep,
 }
 
+/// Over: the line written in before goes on when the new one ends.
+public enum Opening
+{
+    Instead,
+    Over,
+}
+
 public enum Moving
 {
     Free,

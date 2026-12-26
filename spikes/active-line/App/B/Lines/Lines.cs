@@ -10,7 +10,7 @@ public readonly record struct Opener(string Name);
 
 public sealed record OpenedLine(Opener By, Line Line);
 
-public sealed record OpenLine(OpenedLine Line);
+public sealed record OpenLine(OpenedLine Line, Opening Opening);
 
 public sealed record LinesChanged(ImmutableList<OpenedLine> Open) : IEvent;
 
@@ -48,7 +48,7 @@ public sealed class LinesEffects(IState<LinesState> lines, TreeStore tree, IName
     [EffectMethod]
     public Task Handle(OpenLine open, IDispatcher dispatcher)
     {
-        dispatcher.Dispatch(new LinesChanged(this.After(new SaveAndGoOn()).Add(open.Line)));
+        dispatcher.Dispatch(new LinesChanged((open.Opening is Opening.Over ? this.After(new SaveAndGoOn()) : this.AfterAllEnded()).Add(open.Line)));
         return Task.CompletedTask;
     }
 
@@ -75,11 +75,17 @@ public sealed class LinesEffects(IState<LinesState> lines, TreeStore tree, IName
     {
         if (wanted.By is WantedBy.User)
         {
-            this.After(new SaveAndGoOn());
-            dispatcher.Dispatch(new LinesChanged([]));
+            dispatcher.Dispatch(new LinesChanged(this.AfterAllEnded()));
         }
 
         return Task.CompletedTask;
+    }
+
+    /// The ones below were saved when something opened over them.
+    private ImmutableList<OpenedLine> AfterAllEnded()
+    {
+        this.After(new SaveAndGoOn());
+        return [];
     }
 
     private ImmutableList<OpenedLine> After(LineKey key)

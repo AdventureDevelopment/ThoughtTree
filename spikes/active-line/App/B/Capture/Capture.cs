@@ -36,7 +36,7 @@ public sealed class CaptureEffects(TreeStore tree, INames names)
     public Task Handle(IDispatcher dispatcher)
     {
         var line = Line.NewAt(this.names.Next(), this.tree.Tree.EndOf(Inbox), new LineRules(EnterMeans.NextLine, EscapeMeans.Keep, Moving.Free, Inbox));
-        dispatcher.Dispatch(new OpenLine(new OpenedLine(CaptureDisplay.Opener, line)));
+        dispatcher.Dispatch(new OpenLine(new OpenedLine(CaptureDisplay.Opener, line), Opening.Over));
         return Task.CompletedTask;
     }
 }

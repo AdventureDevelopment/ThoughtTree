@@ -273,6 +273,20 @@ public abstract class Scenarios
     }
 
     [Fact]
+    public void Opening_a_row_saves_and_ends_the_title_of_the_focus_even_if_no_field_reports_that_it_was_left()
+    {
+        this.Do(this.app.Focus(new("travel")));
+        this.Do(this.app.RenameHeading());
+        this.Type("Trips");
+        this.Do(this.app.Rename(new("rome")));
+
+        this.HeadingIs("Trips");
+        this.Outline(0, "[Rome]", "Lisbon");
+        this.Do(this.app.Rename(new("lisbon")));
+        this.Outline(0, "Rome", "[Lisbon]");
+    }
+
+    [Fact]
     public void Asking_for_the_export_sheet_ends_the_line_and_saves_it()
     {
         this.Do(this.app.NewLineBelow(new("rome")));

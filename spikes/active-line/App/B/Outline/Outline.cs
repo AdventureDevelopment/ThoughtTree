@@ -27,7 +27,7 @@ public sealed class OutlineEffects(TreeStore tree, INames names, IEnumerable<IHo
 
     private static Task Open(Line line, IDispatcher dispatcher)
     {
-        dispatcher.Dispatch(new OpenLine(new OpenedLine(OutlineDisplay.Opener, line)));
+        dispatcher.Dispatch(new OpenLine(new OpenedLine(OutlineDisplay.Opener, line), Opening.Instead));
         return Task.CompletedTask;
     }
 }
