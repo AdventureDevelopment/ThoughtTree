@@ -9,8 +9,8 @@ TL;DR: Features bring commands and know no other feature. Each state has one own
 Command → events → each state takes what concerns it → display is worked out → the components draw it.
 
 - A command decides what happens; an action is one use of it (glossary, `docs/architecture.md` section 12).
-- A command's output is events and no separate result. Two kinds, side by side: tree events last and are synced (ADR-002); interaction events are short-lived, concern this screen only and never enter the event log.
-- An interaction event is named after what happened ("item ticked", "sheet opened", "copied"), not "interaction state changed".
+- A command's output is events and no separate result. Two kinds, side by side: tree events last and are synced (ADR-002); app events are short-lived, concern this screen only and never enter the event log.
+- An app event is named after what happened ("item ticked", "sheet opened", "copied"), not "state changed".
 - Tree events also arrive from other devices, so whoever takes an event must be able to tell the user's own action on this device from what arrived by sync.
 
 ## The parts
@@ -23,14 +23,30 @@ Command → events → each state takes what concerns it → display is worked o
 | Skill (working title) | Has no state and knows no feature and no screen; others use it | Formatting, reading and writing Markdown files |
 | Display (working title) | Worked out from the state; remembers nothing and decides nothing | Rows of the outline, "Focus is not offered" |
 
+## The stores and their slices
+
+A slice is one state with the way it takes events; it belongs to one owner. A store holds slices. For each event it does this:
+
+1. Hand the event with the current state to every slice.
+2. Take back each slice's new state; a slice the event does not concern returns the old one.
+3. When all are done, report the change once.
+
+The components, the log, persist and the sagas listen to step 3. The store knows no feature: each feature hands in its slices.
+
+- **Tree store:** the tree, built from its events, lasting and synced. `TreeInMemory` is close to it. An event counts as saved only when the local store has it (ADR-088).
+- **App store (working title):** every other slice, the current state only, never synced. It listens to the tree store, never the other way round. Some slices exist once per pane (interaction), others once for the app (settings, collapsed, import).
+
+"Device" is no store: ADR-013 names under it settings, the place where the user left off and unfinished work, which are ordinary slices that are persisted.
+
 ## The states
 
 | State | Holds |
 | --- | --- |
 | Tree | The items, from the events |
-| Device | What is collapsed on this device |
+| Collapsed | What is collapsed on this device; persisted |
+| Settings | Language, hand side, sync mode and the like; persisted |
 | Interaction | Where am I; which items is it about (none, one, several); what am I doing (browsing, writing, sorting, dragging); what lies on top (nothing, menu, sheet) and which sheet waits for its turn |
-| Writing | The draft of the title or note being written, and whether the toolbar's second row is open; shared by outline, capture and Focus |
+| Writing | The draft of the title or note being written, and whether the toolbar's second row is open; shared by outline, capture and Focus; the draft is persisted |
 | Message | Which message is showing, for example "archived, 3 items"; its wording is display |
 | One per feature that needs it | For example the format chosen in the export sheet, or the running import: its phase, file and progress |
 
@@ -38,7 +54,9 @@ Where something belongs: can it be worked out, it is display; does one feature n
 
 ## The cross-cutting concerns
 
-The log, menus and bars, undo. They run through all features and know none of them. Menus, bars and shortcuts ask the commands; whether an unavailable command is hidden or greyed out is their rule (D-206).
+The log, persist, menus and bars, undo. They run through all features and know none of them. Menus, bars and shortcuts ask the commands; whether an unavailable command is hidden or greyed out is their rule (D-206).
+
+Persist saves the slices marked for it when the store reports a change and hands them back at the start with an event ("rehydrate"); each slice decides what still fits, by the same rule as while the app runs (a focused item that is gone). Saved state carries a version; slices that belong to a tree are saved per tree; the draft needs the same protection as the tree. "Pick up where you left off" (D-116) is the promise to the user, persist the mechanism.
 
 ## Rules that follow
 
@@ -51,16 +69,25 @@ The log, menus and bars, undo. They run through all features and know none of th
 
 - **Writing a title:** typing changes only the draft; finishing compares it with the tree and writes an event only if it differs; Escape drops the draft. A new line is in the draft only, so the display works out the rows from the tree and the writing.
 - **Formatting a title:** the draft keeps the markers as typed (D-70); bold is a command on the draft and needs the text selection, which only the browser knows; the formatted title is display. `##` is no formatting: it belongs to finishing (D-11).
-
 - **Archive with three ticked items:** the output is three tree events with one `actionId`. The tree takes the items out of view, the interaction clears the ticks, the message sees the events of the user's own action and shows itself with Undo, the log writes its line. Archive knows none of them.
 - **Importing a file:** a saga: wait for the file, read it, wait for the user's yes, prepare the branch beside the tree, hang it in; after each step it stops if the import was cancelled. The progress is the import's own state, the tree changes once at the end, so nothing has to be taken back. If the tree changed meanwhile, the saga prepares again. A sheet that is ready while a title is being written waits in the interaction, which brings it up afterwards and knows only that a sheet waits, not which feature it belongs to.
 
 ## Known solutions behind it
 
-- Redux: state in slices, reducers (here: each state takes from the events what concerns it), selectors (here: display). Its "action" is an event in our words. No library is planned.
-- Time travel (Redux): the tree has it, being rebuilt from its events; interaction events would add it for the interaction, useful for finding bugs in tests. It is not undo, which writes new events and leaves the changes of other devices alone (ADR-059).
+- Redux: state in slices, reducers (here: each state takes from the events what concerns it), selectors (here: display), persist (redux-persist). Its "action" is an event in our words.
+- Time travel (Redux): the tree has it, being rebuilt from its events; app events would add it for the app state, useful for finding bugs in tests. It is not undo, which writes new events and leaves the changes of other devices alone (ADR-059).
 - Saga (Redux, and the process manager of event sourcing). In C# one `async` method that reads from top to bottom; no library is planned.
 - Smart and dumb components: dumb components know only the display.
+
+## Library or not
+
+Leaning: no library, but the known words and shapes. A spike decides, with Fluxor as the alternative (MIT). To find out for Fluxor: state per pane, the AOT build (it finds its parts by reflection), .NET 11 (its newest version, 6.11.0, names .NET 8 to 10).
+
+Safeguards without a library (owner, 2026-12-26: good):
+
+1. The known words only: store, slice, saga, selector.
+2. Build checks: no feature knows another, the store knows no feature.
+3. If the store grows beyond its three steps, look at Fluxor again.
 
 ## Rejected
 
@@ -68,7 +95,7 @@ The layered proposal of 2026-12-26 with a shared layer under the features (branc
 
 ## Open
 
-- The names. The owner leans towards interaction state and interaction event, because the word carries no older meaning here; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
+- The names. The owner leans towards "interaction", because the word carries no older meaning here; it names one slice, and app store, app state and app event are working titles for the whole; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
 - How an event shows whether it comes from the user's own action here or arrived by sync.
 - What happens when the item an import goes into is archived while it runs (once Archive is built).
 - Whether undo takes back everything done while writing one title, such as a move with Tab, in one step.
