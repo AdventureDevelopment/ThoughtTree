@@ -36,7 +36,7 @@ Smart and dumb components (owner, 2026-12-26):
 - A feature has few smart components, as a rule one; everything below it is dumb.
 - A smart component decides nothing either: what is shown is display, what happens is a command.
 - A dumb component is handed its values and reports taps upwards. It fetches nothing itself, except its texts. In C# fetching shows as `[Inject]`, so an architecture rule can check it.
-- Where the keyboard is follows from the state: the interaction knows it, the display says "this field has the keyboard", and the component is handed that and moves the cursor only when it changes.
+- Where the keyboard is follows from the state: the interaction knows the pane, an open sheet has it as long as it shows and gives it back by itself, the display says "this field has the keyboard", and the component is handed that and moves the cursor only when it changes. Tried in the spike, with two panes. The sheet itself takes the keyboard, not its yes button; otherwise the Enter that finishes a title also confirms the sheet.
 - A dumb component can be used by several features without tying them together, because it knows none of them.
 
 ## The stores and their slices
@@ -64,7 +64,7 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | Tree | The items, from the events |
 | Collapsed | What is collapsed on this device; persisted |
 | Settings | Language, hand side, sync mode and the like; persisted |
-| Interaction, per pane | Where am I; which items is it about (none, one, several); what am I doing (browsing, sorting, dragging); which menu is open; where the keyboard is |
+| Interaction, per pane | Where am I; which items is it about (none, one, several); what am I doing (browsing, sorting, dragging); which menu is open; which pane has the keyboard |
 | Waiting sheets, once per screen | Which sheets are asked for or wait for their turn; a pane in which somebody writes holds them back for all panes |
 | Writing | The draft of the title or note being written, and whether the toolbar's second row is open; shared by outline, capture and Focus; the draft is persisted |
 | Message | Which message is showing, for example "archived, 3 items"; its wording is display. It goes away at the next action, which the slice notices by itself; only a message that goes away after a time would need a listener with a timer |
@@ -111,7 +111,7 @@ Owner decision, 2026-12-26: Fluxor (MIT) for the app store; a proven library wei
 What we have to look after with Fluxor:
 
 1. It reports once per state that changed, so whoever listens may see one state new and another still old. A listener looks at one state only, or takes what it needs from the event.
-2. It finds reducers and effects by their attribute while the app runs; a forgotten one is no build error. An architecture rule should find it.
+2. It finds reducers and effects by their attribute while the app runs; a forgotten one is no build error. A test finds it by the shape of the method (tried in the spike).
 3. It does not start with full trimming (`TrimMode=full`); normal trimming with AOT works.
 4. Its words differ from ours: its "action" is our command or event, its "feature" is one state, its "effect" is our listener. The code uses its words only where Fluxor asks for them.
 
@@ -128,7 +128,7 @@ The layered proposal of 2026-12-26 with a shared layer under the features (branc
 - The names. The owner leans towards "interaction", because the word carries no older meaning here; it names one slice, and app store, app state and app event are working titles for the whole; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
 - What happens to a draft whose item is archived on another device; in the spike its text is lost.
 - When an import stops preparing again, if the tree keeps changing.
-- Whether the keyboard goes back to the right place when a sheet closes, with the interaction remembering it; untested.
+- Where the keyboard goes when its row is archived on another device. Not tried: a moved row, the on-screen keyboard, a screen reader.
 - What happens when the item an import goes into is archived while it runs (once Archive is built).
 - Whether undo takes back everything done while writing one title, such as a move with Tab, in one step.
 - How the three columns on the desktop use the panes (ADR-041); on hold. Two panes on one tree worked in the spike.
