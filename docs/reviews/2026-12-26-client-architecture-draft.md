@@ -35,7 +35,8 @@ Smart and dumb components (owner, 2026-12-26):
 
 - A feature has few smart components, as a rule one; everything below it is dumb.
 - A smart component decides nothing either: what is shown is display, what happens is a command.
-- A dumb component is handed its values and reports taps upwards. It fetches nothing itself, except its texts. In C# fetching shows as `[Inject]`, so an architecture rule can check it.
+- A dumb component is handed its values and reports taps upwards. It fetches nothing itself, except its texts; in C# fetching shows as `[Inject]`.
+- A component is dumb unless it is marked as smart (owner, 2026-12-26). The marker is Fluxor's base class `FluxorComponent`, which a component connected to the store needs anyway to redraw. A forgotten marker shows: the component fetches without it, and the test fails.
 - Where the keyboard is follows from the state: the interaction knows the pane, an open sheet has it as long as it shows and gives it back by itself, the display says "this field has the keyboard", and the component is handed that and moves the cursor only when it changes. Tried in the spike, with two panes. The sheet itself takes the keyboard, not its yes button; otherwise the Enter that finishes a title also confirms the sheet.
 - A dumb component can be used by several features without tying them together, because it knows none of them.
 
@@ -84,10 +85,20 @@ Persist saves the slices marked for it when the store reports a change and hands
 
 ## Rules that follow
 
-1. A feature never knows another feature. The code breaks this one: Capture, Export, Focus, Formatting, Import and Outline in Client.App refer to each other in a circle. An architecture rule can check it.
+1. A feature never knows another feature. The code breaks this one: Capture, Export, Focus, Formatting, Import and Outline in Client.App refer to each other in a circle. 
 2. Each state has one owner, and only the owner changes it.
 3. A state that takes an event changes only itself and starts no command. Only a listener or a saga may start a command because of an event. A listener comes first, a saga only where something has to wait between steps; the import is the only one found so far.
 4. What can be worked out is no state. It may be cached (owner, 2026-12-26): a cache belongs to the display, is filled only by working it out, can be thrown away at any time without losing anything, and is never persisted. Nobody changes a cached value; when its state changes, it is worked out again.
+
+## Architecture tests
+
+Owner, 2026-12-26. A check of its own is only for what no spec can notice, because the app works although the rule is broken. The spike has all three, each also tried on a planted breach:
+
+1. No feature knows another.
+2. A component without the smart marker fetches nothing except its texts.
+3. A slice only calculates: it reaches no listener, no tree store and no browser.
+
+The code breaks the first rule, so the known breaches go into a list in `eng/`, as `eng/pending-renames.txt` does for names: what is on it may stay for the time being, anything new fails the branch check, and the list only gets shorter. It shows how far the untangling is.
 
 ## Tried on paper
 
@@ -115,7 +126,7 @@ What we have to look after with Fluxor:
 3. It does not start with full trimming (`TrimMode=full`); normal trimming with AOT works.
 4. Its words differ from ours: its "action" is our command or event, its "feature" is one state, its "effect" is our listener. The code uses its words only where Fluxor asks for them.
 
-Still ours: the check that no feature knows another, persist, and the words of this draft.
+Still ours: the architecture tests below, persist, and the words of this draft.
 
 Watch: every typed letter works out every row again; with 10,000 items that is the largest cost by far ([spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md), table 3). The display has to cache and work out only what changed (rule 4; Redux: memoized selectors).
 
@@ -131,4 +142,5 @@ The layered proposal of 2026-12-26 with a shared layer under the features (branc
 - Where the keyboard goes when its row is archived on another device. Not tried: a moved row, the on-screen keyboard, a screen reader.
 - What happens when the item an import goes into is archived while it runs (once Archive is built).
 - Whether undo takes back everything done while writing one title, such as a move with Tab, in one step.
+- Components that need no state but do something in the browser, such as the note editor: neither smart by the marker nor allowed to fetch. If there are several, a marker interface of our own.
 - How the three columns on the desktop use the panes (ADR-041); on hold. Two panes on one tree worked in the spike.
