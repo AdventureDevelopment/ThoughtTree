@@ -1,0 +1,16 @@
+@using AppStore.Flux.Parts.Interaction
+@inherits FluxorComponent
+@inject IStateSelection<InteractionState, SheetId?> Sheet
+
+@if (Sheet.Value is { } sheet)
+{
+    <SheetFrame @key="sheet" Sheet="sheet" />
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        this.Sheet.Select(state => state.OpenSheet);
+        base.OnInitialized();
+    }
+}

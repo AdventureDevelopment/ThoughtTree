@@ -1,0 +1,17 @@
+@using AppStore.Flux.Features.Outline
+@inherits FluxorComponent
+@inject IState<TreeState> Tree
+@inject IDispatcher Dispatcher
+
+<ul>
+    @foreach (var row in OutlineRows.Of(Tree.Value.Tree))
+    {
+        <OutlineLine @key="row.Item" Pane="Context" View="row" OnTitle="this.Open" />
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public PaneId Context { get; set; }
+
+    private void Open(OutlineRow row) => this.Dispatcher.Dispatch(new TitleOpened(OutlineRows.Writer, this.Context, row.Item, row.Title));
+}

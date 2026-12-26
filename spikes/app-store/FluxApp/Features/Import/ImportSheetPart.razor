@@ -1,7 +1,0 @@
-@using AppStore.Flux.Features.Import
-@using AppStore.Shared.Features.Import
-@inherits FluxorComponent
-@inject IState<ImportState> State
-@inject IDispatcher Dispatcher
-
-<ImportSheet HasKeyboard="true" Count="((State.Value as AskingUser)?.Count ?? 0)" OnAnswer="yes => Dispatcher.Dispatch(new AnswerImport(yes))" />

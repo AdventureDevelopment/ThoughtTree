@@ -1,40 +1,10 @@
-@using AppStore.Flux
-@using AppStore.FluxShell.Features.Import
-@using AppStore.FluxShell.Features.Outline
-@using AppStore.FluxShell.Parts.Bar
-@using AppStore.FluxShell.Parts.Message
-@using AppStore.FluxShell.Parts.Sheets
-@using AppStore.Shared.Features.Import
-@inject Start How
-@inject IStore Store
-@inject IRunningApp App
-@inject IJSRuntime Js
-
 <Fluxor.Blazor.Web.StoreInitializer />
-
-@if (How.Screen)
-{
-    <Toolbar ArchiveElsewhere="() => Browser.ArchiveElsewhere(App)"><BarPart /></Toolbar>
-    <MessagePart Words="MessageTexts.Of" />
-    <ImportPart />
-    <SheetPart>
-        <Sheet Context="sheet"><DynamicComponent Type="Sheets[sheet]" /></Sheet>
-    </SheetPart>
-    <PanesPart>
-        <Bar Context="pane"><BarPart Pane="pane" /></Bar>
-    </PanesPart>
-}
-
-@code {
-    /// The one place that knows which sheet belongs to which name.
-    private static readonly Dictionary<SheetId, Type> Sheets = new() { [ImportPreparation.Sheet] = typeof(ImportSheetPart) };
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+<Place Name="@PlaceNames.PageTop" />
+<Place Name="@PlaceNames.PageStatus" />
+<Place Name="@PlaceNames.PageSheet" />
+<main>
+    @foreach (var pane in Enum.GetValues<PaneId>())
     {
-        if (firstRender)
-        {
-            await this.Store.Initialized;
-            await this.Js.InvokeVoidAsync("deviceStore.ready", DotNetObjectReference.Create(new Measurement(this.App)));
-        }
+        <PaneFrame Pane="pane" />
     }
-}
+</main>

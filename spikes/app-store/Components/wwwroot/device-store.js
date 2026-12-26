@@ -22,6 +22,7 @@
     appendLog: async batch => { await run('log', 'readwrite', table => table.add(batch)); },
     loadSlice: async key => (await run('slices', 'readonly', table => table.get(key))) ?? null,
     saveSlice: async (key, content) => { await run('slices', 'readwrite', table => table.put(content, key)); },
+    address: () => location.href,
     ready: measurement => { window.measurement = measurement; },
   };
 })();

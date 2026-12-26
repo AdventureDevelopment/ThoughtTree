@@ -11,18 +11,18 @@ const server = await createServer({ port, root, data: root });
 const browser = await chromium.launch();
 const errors = [];
 
-async function open(context) {
+async function open(context, query = '', ready = '[data-testid=row]') {
   const page = await context.newPage();
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   page.on('pageerror', error => errors.push(String(error)));
-  await page.goto(`http://localhost:${port}/`);
-  await page.waitForFunction(() => window.measurement && document.querySelector('[data-testid=row]'));
+  await page.goto(`http://localhost:${port}/${query}`);
+  await page.waitForFunction(shown => window.measurement && document.querySelector(shown), ready);
   return page;
 }
 
-async function check(name, steps) {
+async function check(name, steps, query, ready) {
   const context = await browser.newContext();
-  const page = await open(context);
+  const page = await open(context, query, ready);
   const pane = side => page.getByTestId(`pane-${side}`);
   const kit = {
     page, pane,
@@ -141,6 +141,54 @@ const stricterChecks = app !== 'FluxApp' ? [] : [
     await text('message', 'Imported 5,000 thoughts');
     assert.equal(await page.getByTestId('undo').count(), 0);
   }),
+  check('capture: the title field adds a thought, and the keyboard is in it', async ({ page, pane, row }) => {
+    await pane('Right').getByTestId('add').click();
+    await keyboardIs(page, 'pane-Right / title-input');
+    await page.keyboard.type('Books');
+    await page.keyboard.press('Enter');
+    await row('Left', 'Books').waitFor();
+    await pane('Right').getByTestId('add').waitFor();
+    await keyboardIs(page, 'pane-Right / Books / tick');
+  }),
+  check('capture: a draft for a new thought survives a reload', async ({ page, pane, row }) => {
+    await pane('Right').getByTestId('add').click();
+    await keyboardIs(page, 'pane-Right / title-input');
+    await page.keyboard.type('Books');
+    await page.waitForTimeout(200);
+    await page.reload();
+    await page.getByTestId('title-input').waitFor();
+    assert.equal(await page.getByTestId('title-input').inputValue(), 'Books');
+    await page.getByTestId('title-input').press('Enter');
+    await row('Left', 'Books').waitFor();
+  }),
+  check('capture: a sheet that waited comes after the captured title', async ({ page, pane, text }) => {
+    await page.getByTestId('import').click();
+    await pane('Left').getByTestId('add').click();
+    await page.waitForTimeout(1000);
+    assert.equal(await page.getByTestId('sheet').count(), 0);
+    await page.keyboard.press('Escape');
+    await text('sheet', 'Import');
+  }),
+  ...['outline', 'archive', 'capture', 'import', 'message', 'undo', 'bar', 'persist'].map(without => check(`without ${without} the rest is drawn and works`, async ({ page, pane, row }) => {
+    const there = async id => await page.getByTestId(id).count() > 0;
+    assert.equal(await there('row'), without !== 'outline');
+    assert.equal(await there('archive'), without !== 'archive' && without !== 'bar');
+    assert.equal(await there('import'), without !== 'import' && without !== 'bar');
+    assert.equal(await there('add'), without !== 'capture');
+    if (without !== 'capture' && without !== 'outline') {
+      await pane('Left').getByTestId('add').click();
+      await page.keyboard.type('Books');
+      await page.keyboard.press('Enter');
+      await row('Right', 'Books').waitFor();
+    }
+    if (without !== 'outline') {
+      await row('Left', 'Thought 3').getByTestId('title').click();
+      await page.keyboard.press('End');
+      await page.keyboard.type('!');
+      await page.keyboard.press('Enter');
+      await row('Right', 'Thought 3!').getByTestId('title').waitFor();
+    }
+  }, `?without=${without}`, 'section')),
 ];
 
 await Promise.all([

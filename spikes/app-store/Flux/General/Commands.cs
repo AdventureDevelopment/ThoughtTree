@@ -25,20 +25,9 @@ public interface ICommandOffer
 
     WorksOn WorksOn { get; }
 
-    /// Whatever state of its own feature the answer depends on; the bar asks again when it changes.
-    IStateChangedNotifier? DependsOn { get; }
-
     bool IsAvailable(IReadOnlyCollection<ItemId> items, Tree tree);
 
     object For(IReadOnlyCollection<ItemId> items);
-}
-
-/// What a slice says when it wants to be saved; persist asks for this and knows no state.
-public interface ISavedSlice
-{
-    Shared.Persist.SavedAs SavedAs { get; }
-
-    object ToSave { get; }
 }
 
 public sealed class TreeCommandEffects(TreeStore tree, IIds ids)

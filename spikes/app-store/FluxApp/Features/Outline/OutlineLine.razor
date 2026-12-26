@@ -1,0 +1,26 @@
+@using AppStore.Flux.Features.Outline
+<li style="margin-left:@(View.Depth)em" data-testid="row">
+    <Place Name="@PlaceNames.RowStart" Context="new RowPlace(Pane, View.Item)" />
+    <Place Name="@PlaceNames.Title" Context="new TitlePlace(OutlineRows.Writer, Pane, View.Item)">
+        <span data-testid="title" @onclick="() => OnTitle(View)">@View.Title</span>
+    </Place>
+</li>
+
+@code {
+    private OutlineRow? drawn;
+
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+
+    [Parameter, EditorRequired] public OutlineRow View { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<OutlineRow> OnTitle { get; set; } = default!;
+
+    protected override void OnInitialized() => this.drawn = this.View;
+
+    protected override bool ShouldRender()
+    {
+        var changed = this.drawn != this.View;
+        this.drawn = this.View;
+        return changed;
+    }
+}

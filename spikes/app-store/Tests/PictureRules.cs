@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using AppStore.Flux;
+using AppStore.Flux.General;
 using AppStore.Own;
 using ArchUnitNET.Domain;
 using ArchUnitNET.Domain.Extensions;
@@ -13,13 +13,11 @@ namespace AppStore.Tests
     public sealed class PictureRules
     {
         private static readonly Architecture Built = new ArchLoader()
-            .LoadAssemblies(typeof(OwnApp).Assembly, typeof(FluxSetup).Assembly, typeof(PictureRules).Assembly)
+            .LoadAssemblies(typeof(OwnApp).Assembly, typeof(AppSetup).Assembly, typeof(PictureRules).Assembly)
             .Build();
 
-        [Theory]
-        [InlineData("AppStore.Own")]
-        [InlineData("AppStore.Flux")]
-        public void No_feature_knows_another(string version) => FeaturesThatKnowAnother(version).ShouldBeEmpty();
+        [Fact]
+        public void No_own_feature_knows_another() => FeaturesThatKnowAnother("AppStore.Own").ShouldBeEmpty();
 
         [Fact]
         public void The_own_store_names_nothing_but_events() =>
@@ -53,7 +51,7 @@ namespace AppStore.Tests
                 .Select(property => $"{property.DeclaringType} {property.Name}")];
 
         [Fact]
-        public void No_reducer_or_effect_lacks_its_attribute() => WithoutAttribute(typeof(FluxSetup).Assembly).ShouldBeEmpty();
+        public void No_reducer_or_effect_lacks_its_attribute() => WithoutAttribute(typeof(AppSetup).Assembly).ShouldBeEmpty();
 
         [Fact]
         public void The_check_finds_a_forgotten_attribute() =>
@@ -62,7 +60,7 @@ namespace AppStore.Tests
         /// By shape, not by class name: takes and returns a state Fluxor keeps, or takes the dispatcher.
         private static List<string> WithoutAttribute(System.Reflection.Assembly assembly)
         {
-            var states = typeof(FluxSetup).Assembly.GetTypes()
+            var states = typeof(AppSetup).Assembly.GetTypes()
                 .Where(type => type.BaseType is { IsGenericType: true } parent && parent.GetGenericTypeDefinition() == typeof(Fluxor.Feature<>))
                 .Select(type => type.BaseType!.GetGenericArguments()[0])
                 .ToHashSet();
@@ -126,7 +124,7 @@ namespace AppStore.Planted.Slices
 {
     public static class ForgetfulReducers
     {
-        public static AppStore.Shared.Parts.Sheets.ScreenState On(AppStore.Shared.Parts.Sheets.ScreenState state, AppStore.Shared.Events.SheetClosed closed) => state;
+        public static AppStore.Flux.General.TreeState On(AppStore.Flux.General.TreeState state, AppStore.Shared.Events.SheetClosed closed) => state;
     }
 
     public sealed class ForgetfulEffects

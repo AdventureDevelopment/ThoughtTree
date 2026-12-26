@@ -1,0 +1,13 @@
+@using AppStore.Flux.Features.Capture
+@inherits FluxorComponent
+@inject IDispatcher Dispatcher
+
+<p data-testid="capture">
+    <Place Name="@PlaceNames.Title" Context="new TitlePlace(CaptureEffects.Writer, Context, null)">
+        <button data-testid="add" @onclick="() => Dispatcher.Dispatch(new AddThought(Context))">Add a thought</button>
+    </Place>
+</p>
+
+@code {
+    [Parameter, EditorRequired] public PaneId Context { get; set; }
+}

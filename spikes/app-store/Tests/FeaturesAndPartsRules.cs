@@ -1,86 +1,96 @@
 using System.Text.RegularExpressions;
-using AppStore.Flux;
+using AppStore.Flux.General;
 using ArchUnitNET.Domain;
 using ArchUnitNET.Loader;
 using Shouldly;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace AppStore.Tests
 {
     /// The stricter rule: features and cross-cutting parts do not know each other. Fluxor version only.
-    public sealed class FeaturesAndPartsRules(ITestOutputHelper output)
+    public sealed class FeaturesAndPartsRules
     {
         private static readonly Architecture Built = new ArchLoader()
-            .LoadAssemblies(typeof(FluxSetup).Assembly, typeof(FluxShell.Root).Assembly, typeof(Shared.Ports).Assembly, typeof(FeaturesAndPartsRules).Assembly)
+            .LoadAssemblies(typeof(AppSetup).Assembly, typeof(FluxShell.Root).Assembly, typeof(Shared.Ports).Assembly, typeof(FeaturesAndPartsRules).Assembly)
             .Build();
 
         private static readonly Regex Owned = new(@"^AppStore\.(?:Flux|FluxShell|Shared|Planted\w*)\.(?<kind>Features|Parts)\.(?<name>\w+)");
-
-        private readonly ITestOutputHelper output = output;
 
         [Fact]
         public void Features_and_parts_do_not_know_each_other() => Breaches("AppStore.Flux", "AppStore.FluxShell", "AppStore.Shared").ShouldBeEmpty();
 
         [Fact]
-        public void What_is_general_knows_neither() => Uses("AppStore.Flux.General", "AppStore.Shared.Events", "AppStore.Shared.Persist", "AppStore.Shared.States", "AppStore.Shared.Tree")
-            .Where(use => Owned.IsMatch(use.To))
+        public void Whoever_is_neither_knows_neither() => Outsiders("AppStore.Flux", "AppStore.FluxShell", "AppStore.Shared").ShouldBeEmpty();
+
+        [Fact]
+        public void The_list_of_entries_knows_entries_only() => Uses("AppStore.FluxShell")
+            .Where(use => use.From == "AppStore.FluxShell.AppEntries" && Owned.IsMatch(use.To) && !use.To.EndsWith("Entry"))
             .ShouldBeEmpty();
 
+        [Fact]
+        public void No_component_works_from_two_states() => SeveralStates(typeof(FluxShell.Root).Assembly).ShouldBeEmpty();
+
+        /// The one exception: a place has to look up what fills it.
+        [Fact]
+        public void Only_a_place_fetches_without_being_smart() => Fetching(typeof(FluxShell.Root).Assembly).ShouldBe(["Place"]);
+
         [Theory]
-        [InlineData("PlantedFeatureKnowsPart", "Feature")]
-        [InlineData("PlantedFeatureInjectsPartState", "Feature")]
-        [InlineData("PlantedPartKnowsFeature", "Part")]
-        [InlineData("PlantedFeatureKnowsFeature", "Feature")]
-        [InlineData("PlantedDisplayReachesFurther", "Display")]
-        public void The_check_finds_a_planted_breach(string planted, string from)
-        {
-            var found = Breaches($"AppStore.{planted}");
+        [InlineData("PlantedFeatureKnowsPart")]
+        [InlineData("PlantedFeatureInjectsPartState")]
+        [InlineData("PlantedPartKnowsFeature")]
+        [InlineData("PlantedFeatureKnowsFeature")]
+        [InlineData("PlantedDisplayReadsPart")]
+        public void The_check_finds_a_planted_breach(string planted) => Breaches($"AppStore.{planted}").ShouldNotBeEmpty();
 
-            found.ShouldNotBeEmpty();
-            found.ShouldAllBe(breach => breach.Contains(from));
-        }
+        [Theory]
+        [InlineData("PlantedPlaceKnowsPart")]
+        [InlineData("PlantedPlaceKnowsFeature")]
+        public void The_check_finds_a_planted_place_that_knows_its_filling(string planted) => Outsiders($"AppStore.{planted}").ShouldNotBeEmpty();
 
         [Fact]
-        public void The_check_lets_display_read_a_state() => Breaches("AppStore.PlantedDisplayReads").ShouldBeEmpty();
+        public void The_check_finds_a_planted_component_with_two_states() =>
+            SeveralStates(typeof(FeaturesAndPartsRules).Assembly).ShouldBe(["TwoStates"]);
 
-        /// Not a rule: shows what would break if writing were a feature.
-        [Fact]
-        public void Writing_as_a_feature_would_breach_the_rule()
-        {
-            var breaches = BreachesCounting("Writing", "AppStore.Flux", "AppStore.FluxShell", "AppStore.Shared");
+        private static List<string> Breaches(params string[] namespaces) =>
+        [
+            .. Uses(namespaces).Where(use => IsBreach(Owned.Match(use.From), Owned.Match(use.To))).Select(use => $"{use.From} -> {use.To}"),
+        ];
 
-            breaches.ForEach(this.output.WriteLine);
-            breaches.ShouldNotBeEmpty();
-        }
+        private static bool IsBreach(Match from, Match to) =>
+            from.Success && to.Success
+            && !(from.Groups["kind"].Value == "Parts" && to.Groups["kind"].Value == "Parts")
+            && (from.Groups["kind"].Value, from.Groups["name"].Value) != (to.Groups["kind"].Value, to.Groups["name"].Value);
 
-        private static List<string> Breaches(params string[] namespaces) => BreachesCounting(null, namespaces);
+        /// Places, general things and the root. The list of entries is checked on its own; the harness and the own store's board are no part of this app.
+        private static List<string> Outsiders(params string[] namespaces) =>
+        [
+            .. Uses(namespaces)
+                .Where(use => !Owned.IsMatch(use.From) && Owned.IsMatch(use.To))
+                .Where(use => !Regex.IsMatch(use.From, @"^AppStore\.(FluxShell\.AppEntries|Flux(Shell)?\.Harness\.|Shared\.Display\.)"))
+                .Select(use => $"{use.From} -> {use.To}"),
+        ];
 
-        private static List<string> BreachesCounting(string? countedAsFeature, params string[] namespaces)
-        {
-            return [.. Uses(namespaces)
-                .Where(use => IsBreach(use.From, use.To))
-                .Select(use => $"{use.From} -> {use.To}")];
+        private static List<string> SeveralStates(System.Reflection.Assembly assembly) =>
+        [
+            .. Components(assembly)
+                .Where(component => Injected(component).Count(property => property.PropertyType.IsAssignableTo(typeof(Fluxor.IStateChangedNotifier))) > 1)
+                .Select(component => component.Name),
+        ];
 
-            bool IsBreach(string from, string to)
-            {
-                var (one, other) = (Owned.Match(from), Owned.Match(to));
-                if (!one.Success || !other.Success || (Kind(one) == "Parts" && Kind(other) == "Parts"))
-                {
-                    return false;
-                }
+        private static List<string> Fetching(System.Reflection.Assembly assembly) =>
+        [
+            .. Components(assembly)
+                .Where(component => !component.IsAssignableTo(typeof(Fluxor.Blazor.Web.Components.FluxorComponent)) && component.Namespace?.EndsWith("Harness") != true)
+                .Where(component => Injected(component).Any())
+                .Select(component => component.Name),
+        ];
 
-                var sameOwner = Kind(one) == Kind(other) && one.Groups["name"].Value == other.Groups["name"].Value;
-                return !sameOwner && !(Kind(one) == "Features" && Kind(other) == "Parts" && IsDisplay(from) && IsWhatDisplayMayRead(to));
-            }
+        private static IEnumerable<System.Type> Components(System.Reflection.Assembly assembly) =>
+            assembly.GetTypes().Where(type => type.IsAssignableTo(typeof(Microsoft.AspNetCore.Components.ComponentBase)));
 
-            string Kind(Match owner) => owner.Groups["name"].Value == countedAsFeature ? "Features" : owner.Groups["kind"].Value;
-        }
-
-        /// A smart component injects the state only to be drawn again; what it shows comes from display.
-        private static bool IsDisplay(string type) => Regex.IsMatch(type, @"(Display|^AppStore\.FluxShell\..*Part)([+/`<].*)?$");
-
-        private static bool IsWhatDisplayMayRead(string type) => Regex.IsMatch(type, @"(State|Draft|Display)$");
+        private static IEnumerable<System.Reflection.PropertyInfo> Injected(System.Type component) =>
+            component.GetProperties(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)
+                .Where(property => property.DeclaringType == component && property.IsDefined(typeof(Microsoft.AspNetCore.Components.InjectAttribute), false));
 
         private static List<(string From, string To)> Uses(params string[] namespaces)
         {
@@ -154,20 +164,7 @@ namespace AppStore.PlantedFeatureKnowsFeature.Features.Two
     public sealed class Other;
 }
 
-namespace AppStore.PlantedDisplayReachesFurther.Features.One
-{
-    public static class RowsDisplay
-    {
-        public static object Starts() => new Parts.Two.PartCommand();
-    }
-}
-
-namespace AppStore.PlantedDisplayReachesFurther.Parts.Two
-{
-    public sealed class PartCommand;
-}
-
-namespace AppStore.PlantedDisplayReads.Features.One
+namespace AppStore.PlantedDisplayReadsPart.Features.One
 {
     public static class RowsDisplay
     {
@@ -175,7 +172,45 @@ namespace AppStore.PlantedDisplayReads.Features.One
     }
 }
 
-namespace AppStore.PlantedDisplayReads.Parts.Two
+namespace AppStore.PlantedDisplayReadsPart.Parts.Two
 {
     public sealed class PartState;
+}
+
+namespace AppStore.PlantedPlaceKnowsPart.Places
+{
+    public sealed class PlantedPlace
+    {
+        public System.Type Fills() => typeof(Parts.Two.Part);
+    }
+}
+
+namespace AppStore.PlantedPlaceKnowsPart.Parts.Two
+{
+    public sealed class Part;
+}
+
+namespace AppStore.PlantedPlaceKnowsFeature.Places
+{
+    public sealed class PlantedPlace
+    {
+        public object Fills() => new Features.Two.Feature();
+    }
+}
+
+namespace AppStore.PlantedPlaceKnowsFeature.Features.Two
+{
+    public sealed class Feature;
+}
+
+namespace AppStore.PlantedComponent
+{
+    public sealed class TwoStates : Microsoft.AspNetCore.Components.ComponentBase
+    {
+        [Microsoft.AspNetCore.Components.Inject]
+        public Fluxor.IState<string> One { get; set; } = default!;
+
+        [Microsoft.AspNetCore.Components.Inject]
+        public Fluxor.IStateSelection<string, int> Two { get; set; } = default!;
+    }
 }

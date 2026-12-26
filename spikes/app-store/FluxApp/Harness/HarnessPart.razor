@@ -1,0 +1,17 @@
+@using AppStore.Flux.Harness
+@inject FluxHarness App
+@inject IStore Store
+@inject IJSRuntime Js
+
+<button data-testid="other-device" @onclick="() => Browser.ArchiveElsewhere(App)">Another device archives the first ticked thought</button>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await this.Store.Initialized;
+            await this.Js.InvokeVoidAsync("deviceStore.ready", DotNetObjectReference.Create(new Measurement(this.App)));
+        }
+    }
+}

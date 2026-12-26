@@ -1,6 +1,5 @@
 using AppStore.Flux.General;
 using AppStore.Shared.Tree;
-using Fluxor;
 
 namespace AppStore.Flux.Features.Archive;
 
@@ -20,8 +19,6 @@ public sealed class ArchiveOffer : ICommandOffer
     public string Text => "Archive";
 
     public WorksOn WorksOn => WorksOn.Items;
-
-    public IStateChangedNotifier? DependsOn => null;
 
     public bool IsAvailable(IReadOnlyCollection<ItemId> items, Tree tree) => items.Any(tree.Shows);
 

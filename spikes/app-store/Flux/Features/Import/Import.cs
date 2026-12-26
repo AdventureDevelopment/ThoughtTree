@@ -24,8 +24,6 @@ public sealed class ImportOffer(IState<ImportState> import) : ICommandOffer
 
     public WorksOn WorksOn => WorksOn.TheApp;
 
-    public IStateChangedNotifier DependsOn => this.import;
-
     public bool IsAvailable(IReadOnlyCollection<ItemId> items, Tree tree) => this.import.Value is NoImport;
 
     public object For(IReadOnlyCollection<ItemId> items) => new StartImport();
@@ -83,7 +81,7 @@ public sealed class ImportCommandEffects(IState<ImportState> import, Ports ports
 /// The saga: one effect per step, the step in the import state.
 public sealed class ImportEffects(IState<ImportState> import, Ports ports)
 {
-    public static readonly MessageId Imported = new("imported");
+    public static readonly Words Imported = new(new MessageId("import"), "Imported 1 thought", "Imported {0:N0} thoughts");
 
     private readonly IState<ImportState> import = import;
     private readonly Ports ports = ports;
@@ -129,7 +127,7 @@ public sealed class ImportEffects(IState<ImportState> import, Ports ports)
         }
 
         dispatcher.Dispatch(new ImportFinished(step.Run));
-        dispatcher.Dispatch(new MessageWanted(Imported, step.Count));
+        dispatcher.Dispatch(new WorkFinished(Imported.Name, step.Count));
     }
 
     private async Task PreparePart(ImportEvent happened, IDispatcher dispatcher)

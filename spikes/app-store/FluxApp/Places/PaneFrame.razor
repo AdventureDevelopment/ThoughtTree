@@ -1,0 +1,9 @@
+<section data-testid="@($"pane-{Pane}")">
+    <Place Name="@PlaceNames.PaneBar" Context="Pane" />
+    <Place Name="@PlaceNames.PaneBody" Context="Pane" />
+    <Place Name="@PlaceNames.PaneEnd" Context="Pane" />
+</section>
+
+@code {
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+}

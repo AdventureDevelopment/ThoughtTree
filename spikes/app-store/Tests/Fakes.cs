@@ -1,4 +1,7 @@
-using AppStore.Flux;
+using AppStore.Flux.General;
+using AppStore.Flux.Harness;
+using AppStore.FluxShell;
+using AppStore.FluxShell.Harness;
 using AppStore.Own;
 using AppStore.Shared;
 using AppStore.Shared.Display;
@@ -118,11 +121,13 @@ public sealed class OwnVersion : IVersion
 
 public sealed class FluxVersion : IVersion
 {
-    public static IRunningApp On(Device device) => new ServiceCollection()
-        .AddFluxVersion(_ => device.Ports())
+    public static IRunningApp On(Device device) => ServicesOn(device).GetRequiredService<FluxHarness>();
+
+    public static IServiceProvider ServicesOn(Device device, string? without = null) => new ServiceCollection()
+        .AddApp(_ => device.Ports(), [.. AppEntries.Parts.Concat(AppEntries.Features).Where(entry => entry.Name != without), new HarnessEntry()])
         .BuildServiceProvider()
         .CreateScope().ServiceProvider
-        .GetRequiredService<IRunningApp>();
+        .WithMiddleware();
 }
 
 public static class Reading

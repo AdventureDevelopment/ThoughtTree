@@ -1,40 +1,15 @@
 @using AppStore.Flux.Parts.Bar
-@using AppStore.Flux.Parts.Interaction
 @inherits FluxorComponent
 @inject CommandBar Bar
-@inject IState<PanesState> Panes
-@inject IState<TreeState> Tree
 
-@if (Pane is { } pane)
-{
-    <CommandButtons Commands="Bar.ForItems(pane)" OnChoose="name => Bar.ChooseForItems(pane, name)" />
-}
-else
-{
-    <CommandButtons Commands="Bar.ForTheApp()" OnChoose="Bar.ChooseForTheApp" />
-}
+<CommandButtons Commands="Bar.For(Context)" OnChoose="name => Bar.Choose(Context, name)" />
 
 @code {
-    [Parameter] public PaneId? Pane { get; set; }
+    [Parameter] public PaneId? Context { get; set; }
 
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        foreach (var state in this.Bar.DependsOn)
-        {
-            state.StateChanged += this.Redraw;
-        }
+        this.SubscribeToAction<IEvent>(happened => { });
     }
-
-    protected override ValueTask DisposeAsyncCore(bool disposing)
-    {
-        foreach (var state in this.Bar.DependsOn)
-        {
-            state.StateChanged -= this.Redraw;
-        }
-
-        return base.DisposeAsyncCore(disposing);
-    }
-
-    private void Redraw(object? sender, EventArgs changed) => _ = this.InvokeAsync(this.StateHasChanged);
 }

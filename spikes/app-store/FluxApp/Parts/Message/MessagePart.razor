@@ -2,12 +2,11 @@
 @using AppStore.Flux.Parts.Undo
 @inherits FluxorComponent
 @inject IState<MessageState> State
+@inject IEnumerable<Words> AllWords
 @inject IDispatcher Dispatcher
 
-<Message Text="@Words(State.Value.Shown)" OnUndo="UndoOffered" />
+<Message Text="@MessageDisplay.Text(State.Value.Shown, AllWords)" OnUndo="UndoOffered" />
 
 @code {
-    [Parameter, EditorRequired] public Func<ShownMessage?, string?> Words { get; set; } = default!;
-
     private Action? UndoOffered => this.State.Value.Shown?.Undo is { } action ? () => this.Dispatcher.Dispatch(new UndoAction(action)) : null;
 }

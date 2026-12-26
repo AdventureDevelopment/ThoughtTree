@@ -1,12 +1,16 @@
 using AppStore.Components;
-using AppStore.Flux;
+using AppStore.Flux.General;
 using AppStore.FluxShell;
-using Microsoft.AspNetCore.Components;
+using AppStore.FluxShell.Harness;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.JSInterop;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<Root>("#app");
-builder.Services.AddSingleton(services => Start.From(services.GetRequiredService<NavigationManager>().Uri));
-builder.Services.AddFluxVersion(services => services.GetRequiredService<Start>().Ports(services.GetRequiredService<IJSRuntime>()));
-await builder.Build().RunAsync();
+var start = Start.From(((IJSInProcessRuntime)builder.Services.BuildServiceProvider().GetRequiredService<IJSRuntime>()).Invoke<string>("deviceStore.address"));
+builder.Services.AddApp(
+    services => start.Ports(services.GetRequiredService<IJSRuntime>()),
+    [.. AppEntries.Parts.Concat(AppEntries.Features).Where(entry => entry.Name != start.Without), new HarnessEntry()]);
+var host = builder.Build();
+host.Services.WithMiddleware();
+await host.RunAsync();

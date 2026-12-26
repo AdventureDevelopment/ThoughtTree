@@ -1,0 +1,13 @@
+@using AppStore.Flux.Features.Import
+@using AppStore.Shared.Features.Import
+@inherits FluxorComponent
+@inject IState<ImportState> State
+@inject IDispatcher Dispatcher
+
+<p>Import @(((State.Value as AskingUser)?.Count ?? 0).ToString("N0")) thoughts?</p>
+<button data-testid="yes" @onclick="() => this.Answer(true)">Import</button>
+<button data-testid="no" @onclick="() => this.Answer(false)">Not now</button>
+
+@code {
+    private void Answer(bool yes) => this.Dispatcher.Dispatch(new AnswerImport(yes));
+}

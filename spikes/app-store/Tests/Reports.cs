@@ -1,5 +1,5 @@
-using AppStore.Flux;
 using AppStore.Flux.General;
+using AppStore.Flux.Harness;
 using AppStore.Flux.Parts.Interaction;
 using AppStore.Own;
 using AppStore.Shared;
@@ -77,16 +77,15 @@ public sealed class Reports
 
     private IRunningApp Flux()
     {
-        var services = new ServiceCollection().AddFluxVersion(_ => this.device.Ports()).BuildServiceProvider().CreateScope().ServiceProvider;
-        var app = services.GetRequiredService<IRunningApp>();
+        var services = FluxVersion.ServicesOn(this.device);
+        var app = services.GetRequiredService<FluxHarness>();
         app.Start().IsCompletedSuccessfully.ShouldBeTrue();
         var tree = services.GetRequiredService<IState<TreeState>>();
-        var panes = services.GetRequiredService<IState<PanesState>>();
+        var interaction = services.GetRequiredService<IState<InteractionState>>();
         var message = services.GetRequiredService<IState<AppStore.Flux.Parts.Message.MessageState>>();
-        var writing = services.GetRequiredService<IState<WritingState>>();
-        foreach (var state in new IStateChangedNotifier[] { tree, panes, message, writing })
+        foreach (var state in new IStateChangedNotifier[] { tree, interaction, message })
         {
-            state.StateChanged += (_, _) => this.See(tree.Value.Tree, panes.Value.Of(PaneId.Left), message.Value.Shown is not null, writing.Value);
+            state.StateChanged += (_, _) => this.See(tree.Value.Tree, interaction.Value.Panes.Of(PaneId.Left), message.Value.Shown is not null, new WritingState(null as AppStore.Shared.Parts.Writing.Draft));
         }
 
         return app;

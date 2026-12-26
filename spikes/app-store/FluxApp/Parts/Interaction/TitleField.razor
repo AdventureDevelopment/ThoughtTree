@@ -1,0 +1,54 @@
+@using AppStore.Flux.Parts.Interaction
+@inherits FluxorComponent
+@inject IStateSelection<InteractionState, TitleView?> Title
+@inject IDispatcher Dispatcher
+
+@if (Title.Value is { } title)
+{
+    <input data-testid="title-input" value="@title.Text" @ref="field"
+           @oninput="typed => Dispatcher.Dispatch(new DraftTyped((string)typed.Value!))"
+           @onfocus="() => Dispatcher.Dispatch(new TitleFieldFocused())"
+           @onkeydown="Key" />
+}
+else
+{
+    @Otherwise
+}
+
+@code {
+    private ElementReference field;
+    private bool hadKeyboard;
+
+    [Parameter, EditorRequired] public TitlePlace Context { get; set; } = default!;
+
+    [Parameter] public RenderFragment? Otherwise { get; set; }
+
+    protected override void OnInitialized()
+    {
+        this.Title.Select(state => state.TitleOf(this.Context));
+        base.OnInitialized();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var hasKeyboard = this.Title.Value is { HasKeyboard: true };
+        var moves = hasKeyboard && !this.hadKeyboard;
+        this.hadKeyboard = hasKeyboard;
+        if (moves)
+        {
+            await this.field.FocusAsync();
+        }
+    }
+
+    private void Key(KeyboardEventArgs pressed)
+    {
+        if (pressed.Key == "Enter")
+        {
+            this.Dispatcher.Dispatch(new WritingConfirmed());
+        }
+        else if (pressed.Key == "Escape")
+        {
+            this.Dispatcher.Dispatch(new WritingEnded());
+        }
+    }
+}

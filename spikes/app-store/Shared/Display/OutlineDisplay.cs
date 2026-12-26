@@ -1,11 +1,10 @@
-using AppStore.Shared.Display;
 using AppStore.Shared.Parts.Interaction;
 using AppStore.Shared.Parts.Writing;
 using AppStore.Shared.States;
 
-namespace AppStore.Shared.Features.Outline;
+namespace AppStore.Shared.Display;
 
-/// Display alone may read what a cross-cutting part holds: the tick, the focus and the draft of the title.
+/// The rows of the own-store version, with tick, focus and draft in one.
 public static class OutlineDisplay
 {
     public static PaneView Rows(PaneId id, Tree.Tree tree, PaneState pane, WritingState writing, bool keyboardHere = false)

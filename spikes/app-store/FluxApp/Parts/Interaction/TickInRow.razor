@@ -1,0 +1,31 @@
+@using AppStore.Flux.Parts.Interaction
+@inherits FluxorComponent
+@inject IStateSelection<InteractionState, TickView> Tick
+@inject IDispatcher Dispatcher
+
+<input type="checkbox" data-testid="tick" class="@(Tick.Value.Focused ? "focused" : null)" checked="@Tick.Value.Ticked" @ref="box"
+       @onchange="() => Dispatcher.Dispatch(new ItemTicked(Context.Pane, Context.Item))"
+       @onfocus="() => Dispatcher.Dispatch(new ItemFocused(Context.Pane, Context.Item))" />
+
+@code {
+    private ElementReference box;
+    private bool hadKeyboard;
+
+    [Parameter, EditorRequired] public RowPlace Context { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        this.Tick.Select(state => state.TickOf(this.Context));
+        base.OnInitialized();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var moves = this.Tick.Value.HasKeyboard && !this.hadKeyboard;
+        this.hadKeyboard = this.Tick.Value.HasKeyboard;
+        if (moves)
+        {
+            await this.box.FocusAsync();
+        }
+    }
+}

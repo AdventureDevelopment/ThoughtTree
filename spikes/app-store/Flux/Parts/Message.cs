@@ -1,3 +1,4 @@
+using AppStore.Flux.General;
 using AppStore.Shared.Events;
 using AppStore.Shared.States;
 using AppStore.Shared.Tree;
@@ -34,5 +35,14 @@ public static class MessageReducers
     }
 
     [ReducerMethod]
-    public static MessageState On(MessageState state, MessageWanted wanted) => new(new ShownMessage(wanted.Message, wanted.Count, null));
+    public static MessageState On(MessageState state, WorkFinished finished) => new(new ShownMessage(finished.Work, finished.Count, null));
+}
+
+public static class MessageDisplay
+{
+    public static readonly Words Archived = new(MessageFeature.Archived, "Archived 1 thought", "Archived {0:N0} thoughts");
+
+    public static string? Text(ShownMessage? shown, IEnumerable<Words> words) => shown is null
+        ? null
+        : words.SingleOrDefault(one => one.Name == shown.Name) is { } found ? string.Format(shown.Count == 1 ? found.One : found.Many, shown.Count) : null;
 }

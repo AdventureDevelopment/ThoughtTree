@@ -1,0 +1,17 @@
+<div role="dialog" data-testid="sheet" tabindex="-1" @ref="frame">
+    <Place Name="@PlaceNames.Sheet" Only="@Sheet.Value" />
+</div>
+
+@code {
+    private ElementReference frame;
+
+    [Parameter, EditorRequired] public SheetId Sheet { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await this.frame.FocusAsync();
+        }
+    }
+}
