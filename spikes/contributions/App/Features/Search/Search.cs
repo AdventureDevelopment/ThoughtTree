@@ -25,25 +25,10 @@ public static class SearchReducers
     public static SearchState On(SearchState state, SearchTyped typed) => new(state.Words.SetItem(typed.Pane, typed.Words));
 }
 
-/// The matches with their ancestors (D-12), read from the last row up.
+/// The matches with their ancestors (D-12).
 public sealed record MatchesView(string Words) : View
 {
-    public override ViewRows Of(ViewRows rows, Tree tree)
-    {
-        var kept = new List<ViewRow>();
-        var childDepth = 0;
-        foreach (var row in rows.Rows.Reverse())
-        {
-            if (row.Depth < childDepth || Matches.Find(tree.Find(row.Item)!.Title, this.Words) >= 0)
-            {
-                kept.Add(row);
-                childDepth = row.Depth;
-            }
-        }
-
-        kept.Reverse();
-        return rows with { Rows = kept, Folding = Folding.AllOpen };
-    }
+    public override ViewRows Of(ViewRows rows, Tree tree) => rows.OnlyWithAncestors(item => Matches.Find(tree.Find(item)!.Title, this.Words) >= 0);
 }
 
 public static class Matches

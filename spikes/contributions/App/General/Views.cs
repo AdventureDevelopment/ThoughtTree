@@ -16,6 +16,24 @@ public sealed record ViewRows(IReadOnlyList<ViewRow> Rows, ItemId? Home, Folding
 {
     public static ViewRows WholeTree(Tree tree) =>
         new([.. tree.Outline().Select(row => new ViewRow(row.Item.Id, row.Depth))], null, Folding.AsTheUserLeftIt);
+
+    /// What any filter needs: the wanted rows and whatever stands above them, read from the last row up.
+    public ViewRows OnlyWithAncestors(Func<ItemId, bool> wanted)
+    {
+        var kept = new List<ViewRow>();
+        var childDepth = 0;
+        foreach (var row in this.Rows.Reverse())
+        {
+            if (row.Depth < childDepth || wanted(row.Item))
+            {
+                kept.Add(row);
+                childDepth = row.Depth;
+            }
+        }
+
+        kept.Reverse();
+        return this with { Rows = kept, Folding = Folding.AllOpen };
+    }
 }
 
 /// The second contribution: which rows there are, in which order. Plain data, equal when it means the same, so its rows can be cached.
