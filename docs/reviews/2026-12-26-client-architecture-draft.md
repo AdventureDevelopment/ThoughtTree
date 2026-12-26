@@ -68,11 +68,13 @@ Search contributes two: a view that filters and a decoration that highlights. Ta
 
 **One place in one row.** The text field stands instead of the title, in the one row in which somebody writes, a new line included. That is no decoration; the row being written in offers a place for it, all other rows offer none.
 
-**Opening a row for writing** (owner, 2026-12-26: the outline opens it, and the text has one shared place). The outline knows which row is open and what finishing means there, renaming or creating; the interaction has the text and knows that somebody writes. Capture and Focus open their own fields the same way. Thought through only:
+**The active line** (owner's idea, 2026-12-26; a spike tries it). The line being written is one thing: its text, its place and the moves made while writing, because one key can need both (a space in an empty title nests the line, D-2; Backspace moves it out, D-3). An independent reading the same day showed that text and place in two hands get out of step; this replaces that split. Three layers:
 
-- Both halves change with the same events, so they stay in step: "opened, with this text", and at the end "kept" or "cancelled". "Kept" comes only once the event is saved, so a failed save loses neither row nor text.
-- Whoever opens a second field while one is open finishes the first one before.
-- Only the text is persisted, with the name of who opened it and for which item. After a reload the opener hears that and opens its row again, so there is no second half that could be missing.
+- the line as a state with its rules, tested without a browser;
+- one smart component that shows it, the same in the outline, in Capture (D-18: its lines behave exactly like the outline's) and in Focus;
+- inside it a dumb text field that gets a text and reports keys.
+
+Open, and the spike's question: how the outline learns where the gap is without the two tying each other up.
 
 Where it comes from: VS Code, whose core knows none of its features and whose [file decorations](https://code.visualstudio.com/api/references/vscode-api#FileDecorationProvider) are a letter, a hint and a colour, asked for only when a file is drawn; and MyLifeOrganized (the owner's screenshots), whose view settings (filter, grouping, sorting, hierarchy) all decide which rows there are. In both, selecting belongs to the list; that its circle is a decoration is the owner's idea.
 
@@ -198,10 +200,18 @@ The questions on behaviour (a draft, an import, undo) do not touch the architect
   - The way from the code as it is: what holds for new and moved state, what for the rest.
   - The download with Fluxor and AOT is close to the budget (PF5), and the real app is not measured.
 - From the second spike ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-contributions/docs/spikes/2026-12-26-contributions.md), "Where the picture breaks or needs more"):
-  - The outline has to know whether its pane has the keyboard. The interaction knows, but the two do not know each other, and no contribution says it. (In which row somebody writes, the outline knows by opening it.)
+  - The outline has to know whether its pane has the keyboard. The interaction knows, but the two do not know each other, and no contribution says it. (In which row somebody writes: see "The active line".)
   - The ticks exist twice, in the outline and as a copy in the bar, against "one owner per state".
   - A contributor can forget "new for these items"; only a test in the browser notices.
   - A view has to say more than its rows: where a new line goes when it shows none, and that collapsed items open.
+- From the independent reading of this draft (2026-12-26):
+  - Whether the outline is a feature like the others or the core that features may know while it knows none of them. The owner has not decided.
+  - "Do not know each other" holds partly by the letter: some general events have one sender and one receiver.
+  - The interaction is a collection of leftovers (menu, dragging, keyboard, waiting sheets, text) and not one thing.
+  - A sheet one writes in, such as Capture, would hide itself, since sheets wait while somebody writes.
+  - Going back has no owner: the trail through Focus, the scroll position, the browser's Back.
+  - `@@name` in a title adds a tag when the title is finished (D-14), and no contribution covers that.
+  - D-88 rules out editing while sorting; the draft lets the title do what it always does while selecting.
 - Drawing only the rows near the screen: with Blazor's `Virtualize` the keyboard and typed letters get lost while scrolling (same report), so all rows are drawn until that is solved.
 - Views: whether a group heading, a row without an item, can be ticked or collapsed. No grouping exists, so nothing is built for it.
 - A new item in a filtered view. In MyLifeOrganized (owner, 2026-12-26) it goes under the current item, whatever the view shows; it takes over tags where its parent is set to hand them down, which is a matter of the tree and not of the view; and it vanishes if it does not match the view. That does not bother the owner (note, 2026-12-26).
