@@ -50,20 +50,25 @@ Owner, 2026-12-26; thought through only, not tried. A feature contributes in up 
 | View | Which rows are there, and in which order? | The outline |
 | Decoration | What does this row look like? | The row |
 
-**View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps what is collapsed and where a new line is open. Where a new line stands decides on rows; what is written in it does not, so the draft's text stays with the interaction.
+**View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps what is collapsed, where a new line is open, whether the user is selecting, and which items are ticked. Where a new line stands decides on rows; what is written in it does not, so the draft's text stays with the interaction.
 
 **Decoration.** Something about one item that changes neither the number of rows nor their order: the circle of a selection, a tag, a search hit, a conflict.
 
-- A row has fixed spots and a handful of looks. A decoration says which spot and which look; it brings no markup and no style of its own. A new look is a design decision and changes the row.
-- The outline asks for the decorations of an item when it draws its row, and again when a contributor says "new for these items". The selection answers "empty circle" or "full circle" while selecting, and nothing otherwise.
-- A decoration can be tapped and is read out by a screen reader, so it has a name and says what a tap means. The row reports the tap; the contributor hears it.
+- A row has fixed spots and a handful of looks. A decoration names one spot or the whole row ("faded", "highlighted"), and a look; it brings no markup and no style of its own. A new look is a design decision and changes the row.
+- Two decorations can want the same spot, as the circle and the star do in MyLifeOrganized. The row decides which one shows, by a fixed order; the contributors do not know of each other.
+- Nothing set, nothing shown: no pale, empty flag on every row. What is not set yet is set by a command.
+- The outline asks for the decorations of an item when it draws its row, and again when a contributor says "new for these items".
+- Anyone may contribute a decoration, the outline included, so there is one way for something to get onto a row. The outline knows what is ticked; its decoration answers "empty circle" or "full circle" while selecting, and nothing otherwise.
+- Each thing answers for its own tap, whether the user is selecting or not: the circle ticks, the title does what it always does. So a decoration that can be tapped says what the tap means, and has a name for a screen reader. The row reports the tap; the contributor hears it.
 - A decoration may concern a part of the title, such as the word that was found.
 
 Search contributes two: a view that filters and a decoration that highlights. Tags, when they come, bring a decoration, and neither outline nor row changes.
 
+**Selecting.** The outline reports that selecting began or ended and which items are ticked; the bars hear it, change by themselves and hand the items to the commands. Ticked means this item only, not its branch. Whether the branch comes along is the command's decision (archiving and moving take it along), and so is what happens when an item and one below it are both ticked.
+
 **One place in one row.** The text field stands instead of the title, in the one row in which somebody writes, a new line included. That is no decoration; the row being written in offers a place for it, all other rows offer none.
 
-Where it comes from: VS Code, whose core knows none of its features and whose [file decorations](https://code.visualstudio.com/api/references/vscode-api#FileDecorationProvider) are a letter, a hint and a colour, asked for only when a file is drawn; and MyLifeOrganized (the owner's screenshots), whose view settings (filter, grouping, sorting, hierarchy) all decide which rows there are. In VS Code's trees the checkbox belongs to the row and is no decoration; the owner finds both workable.
+Where it comes from: VS Code, whose core knows none of its features and whose [file decorations](https://code.visualstudio.com/api/references/vscode-api#FileDecorationProvider) are a letter, a hint and a colour, asked for only when a file is drawn; and MyLifeOrganized (the owner's screenshots), whose view settings (filter, grouping, sorting, hierarchy) all decide which rows there are. In both, selecting belongs to the list; that its circle is a decoration is the owner's idea.
 
 ## The stores and their slices
 
@@ -88,9 +93,9 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | State | Holds |
 | --- | --- |
 | Tree | The items, from the events |
-| Outline | What is collapsed on this device, persisted; where a new line is open |
+| Outline | What is collapsed on this device, persisted; per pane, where a new line is open, whether the user is selecting, and which items are ticked |
 | Settings | Language, hand side, sync mode and the like; persisted |
-| Interaction, per pane | Where am I; which items is it about (none, one, several); what am I doing (browsing, sorting, dragging); which menu is open; which pane has the keyboard |
+| Interaction, per pane | Where am I; what am I doing (browsing, dragging); which menu is open; which pane has the keyboard |
 | Waiting sheets, once per screen | Which sheets are asked for or wait for their turn; a pane in which somebody writes holds them back for all panes |
 | Interaction, writing: once for the app, since one can only write in one place | The draft of the title or note being written, persisted, and whether the toolbar's second row is open; the answer to "what am I doing" |
 | Message | Which message is showing, for example "archived, 3 items"; its wording is display. It goes away at the next action, which the slice notices by itself; only a message that goes away after a time would need a listener with a timer |
@@ -145,7 +150,7 @@ The code breaks the first rule, so the known breaches go into a list in `eng/`, 
 
 - **Writing a title:** typing changes only the draft; finishing compares it with the tree and writes an event only if it differs; Escape drops the draft. A new line is not in the tree; the outline knows where it is open, the draft knows its text.
 - **Formatting a title:** the draft keeps the markers as typed (D-70); bold is a command on the draft and needs the text selection, which only the browser knows; the formatted title is display. `##` is no formatting: it belongs to finishing (D-11).
-- **Archive with three ticked items:** the output is three tree events with one `actionId`. The tree takes the items out of view, the interaction clears the ticks, the message sees the events of the user's own action and shows itself with Undo, the log writes its line. Archive knows none of them.
+- **Archive with three ticked items:** the output is three tree events with one `actionId`. The tree takes the items out of view, the outline clears the ticks, the message sees the events of the user's own action and shows itself with Undo, the log writes its line. Archive knows none of them.
 - **Importing a file:** a saga: wait for the file, read it, wait for the user's yes, prepare the branch beside the tree, hang it in; after each step it stops if the import was cancelled. The progress is the import's own state, the tree changes once at the end, so nothing has to be taken back. If the tree changed meanwhile, the saga prepares again. A sheet that is ready while a title is being written waits its turn and shows afterwards; the state of the waiting sheets knows only that a sheet waits, not which feature it belongs to.
 
 ## Known solutions behind it
