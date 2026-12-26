@@ -8,10 +8,14 @@ TL;DR: Features bring commands and know no other feature. Each state has one own
 
 Command → events → each state takes what concerns it → display is worked out → the components draw it.
 
+- Three words, three meanings:
+  - Command: "Archive this!" A wish; it can be refused.
+  - Event: "Was archived." A fact; nobody can refuse it any more.
+  - Side effect: "Save this to the device." Work outside the stores; it takes time and can fail, and its outcome comes back as an event.
 - A command decides what happens; an action is one use of it (glossary, `docs/architecture.md` section 12).
 - A command's output is events and no separate result. Two kinds, side by side: tree events last and are synced (ADR-002); app events are short-lived, concern this screen only and never enter the event log.
 - An app event is named after what happened ("item ticked", "sheet opened", "copied"), not "state changed".
-- Tree events also arrive from other devices, so whoever takes an event must be able to tell the user's own action on this device from what arrived by sync.
+- Tree events also arrive from other devices, so whoever takes an event must be able to tell the user's own action on this device from what arrived by sync. Idea: the tree store knows the difference, since it writes the one and receives the other, and passes it on with the event.
 
 ## The parts
 
@@ -48,7 +52,7 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | Settings | Language, hand side, sync mode and the like; persisted |
 | Interaction | Where am I; which items is it about (none, one, several); what am I doing (browsing, writing, sorting, dragging); what lies on top (nothing, menu, sheet) and which sheet waits for its turn |
 | Writing | The draft of the title or note being written, and whether the toolbar's second row is open; shared by outline, capture and Focus; the draft is persisted |
-| Message | Which message is showing, for example "archived, 3 items"; its wording is display |
+| Message | Which message is showing, for example "archived, 3 items"; its wording is display. It goes away at the next action, which the slice notices by itself; only a message that goes away after a time would need a listener with a timer |
 | One per feature that needs it | For example the format chosen in the export sheet, or the running import: its phase, file and progress |
 
 Slice or listener: what only remembers is a slice (the message), what does something outside is a listener (persist). Slices and commands only calculate; side effects happen in listeners and sagas alone, as ADR-053 asks of the Domain. A feature brings only the parts it needs.
@@ -100,7 +104,7 @@ The layered proposal of 2026-12-26 with a shared layer under the features (branc
 ## Open
 
 - The names. The owner leans towards "interaction", because the word carries no older meaning here; it names one slice, and app store, app state and app event are working titles for the whole; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
-- How an event shows whether it comes from the user's own action here or arrived by sync.
+- Whether the tree store passes on with each event if it is the user's own action here or arrived by sync (the idea under "The flow"); the spike tries it.
 - What happens when the item an import goes into is archived while it runs (once Archive is built).
 - Whether undo takes back everything done while writing one title, such as a move with Tab, in one step.
 - Whether this fits several panes side by side (ADR-041); on hold.
