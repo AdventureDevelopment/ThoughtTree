@@ -18,6 +18,9 @@ public sealed record SavedAs(string Key, int Version, JsonTypeInfo Type);
 
 public sealed record SavedSlice(int Version, JsonElement State);
 
+/// Both panes and which of them has the keyboard, as the Fluxor version saves them.
+public sealed record SavedPanes(Dictionary<PaneId, PaneState> ByPane, PaneId Keyboard);
+
 public sealed class SavedStates(IReadOnlyDictionary<string, object> states)
 {
     private readonly IReadOnlyDictionary<string, object> states = states;
@@ -90,7 +93,7 @@ public sealed class SliceSaver(ISliceStorage storage)
 
 [JsonSerializable(typeof(SavedSlice))]
 [JsonSerializable(typeof(PaneState))]
-[JsonSerializable(typeof(Dictionary<PaneId, PaneState>))]
+[JsonSerializable(typeof(SavedPanes))]
 [JsonSerializable(typeof(WritingState))]
 [JsonSerializable(typeof(KeyboardState))]
 [JsonSerializable(typeof(List<TreeEvent>))]

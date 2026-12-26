@@ -49,14 +49,14 @@ public static class Displays
     };
 
     /// While a sheet is open it has the keyboard; the place below it stays remembered, so closing needs no "go back".
-    public static bool KeyboardIn(PaneId pane, KeyboardState keyboard, SheetId? openSheet) => openSheet is null && keyboard.Pane == pane;
+    public static bool KeyboardIn(PaneId pane, PaneId keyboard, SheetId? openSheet) => openSheet is null && keyboard == pane;
 
     public static BoardView Board(Tree.Tree tree, PaneState left, PaneState right, WritingState writing, MessageState message, ScreenState screen, ImportState import, KeyboardState? keyboard = null)
     {
         var sheet = OpenSheet(screen, writing, tree);
         return new(
-            Pane(PaneId.Left, tree, left, writing, keyboard is not null && KeyboardIn(PaneId.Left, keyboard, sheet)),
-            Pane(PaneId.Right, tree, right, writing, keyboard is not null && KeyboardIn(PaneId.Right, keyboard, sheet)),
+            Pane(PaneId.Left, tree, left, writing, keyboard is not null && KeyboardIn(PaneId.Left, keyboard.Pane, sheet)),
+            Pane(PaneId.Right, tree, right, writing, keyboard is not null && KeyboardIn(PaneId.Right, keyboard.Pane, sheet)),
             Message(message),
             sheet,
             Import(import),

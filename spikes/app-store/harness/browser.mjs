@@ -57,7 +57,7 @@ const keyboardIs = async (page, expected) => {
 // Presses a button without giving it the keyboard, as an event from elsewhere would arrive.
 const fromElsewhere = page => page.evaluate(() => document.querySelector('[data-testid=other-device]').click());
 
-const keyboardChecks = app !== 'OwnApp' ? [] : [
+const keyboardChecks = [
   check('keyboard: opening a title moves it there, Enter and Escape move it to the row', async ({ page, row }) => {
     for (const key of ['Enter', 'Escape']) {
       await row('Right', 'Thought 3').getByTestId('title').click();

@@ -11,7 +11,15 @@
 </li>
 
 @code {
+    private enum Place
+    {
+        Elsewhere,
+        Tick,
+        Title,
+    }
+
     private RowView? drawn;
+    private Place keyboard;
     private ElementReference tick;
     private ElementReference title;
 
@@ -29,15 +37,23 @@
 
     [Parameter, EditorRequired] public Action OnDrop { get; set; } = default!;
 
-    protected override bool ShouldRender() => this.drawn != this.View;
+    protected override void OnInitialized() => this.drawn = this.View;
+
+    protected override bool ShouldRender()
+    {
+        var changed = this.drawn != this.View;
+        this.drawn = this.View;
+        return changed;
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        var before = this.drawn;
-        this.drawn = this.View;
-        if (this.View.HasKeyboard && (before is not { HasKeyboard: true } || before.Writing != this.View.Writing))
+        var place = this.View is { HasKeyboard: true } ? (this.View.Writing ? Place.Title : Place.Tick) : Place.Elsewhere;
+        var moves = place != this.keyboard && place != Place.Elsewhere;
+        this.keyboard = place;
+        if (moves)
         {
-            await (this.View.Writing ? this.title : this.tick).FocusAsync();
+            await (place == Place.Title ? this.title : this.tick).FocusAsync();
         }
     }
 

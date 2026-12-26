@@ -9,7 +9,7 @@ namespace AppStore.Flux.Effects;
 /// Fluxor's place for a concern that runs through all features; it holds the start back until the states are loaded.
 public sealed class PersistMiddleware(TreeStore tree, SliceSaver saver) : Middleware
 {
-    private static readonly SavedAs Panes = new(PanesFeature.Name, 1, SavedJson.Default.DictionaryPaneIdPaneState);
+    private static readonly SavedAs Panes = new(PanesFeature.Name, 1, SavedJson.Default.SavedPanes);
     private static readonly SavedAs Writing = new(WritingFeature.Name, 1, SavedJson.Default.WritingState);
 
     private readonly TreeStore tree = tree;
@@ -27,7 +27,7 @@ public sealed class PersistMiddleware(TreeStore tree, SliceSaver saver) : Middle
 
     public override void AfterDispatch(object action)
     {
-        this.SaveWhenChanged(Panes, state => new Dictionary<Shared.States.PaneId, Shared.States.PaneState>(((PanesState)state).ByPane));
+        this.SaveWhenChanged(Panes, state => state is PanesState panes ? new SavedPanes(new(panes.ByPane), panes.Keyboard) : state);
         this.SaveWhenChanged(Writing, state => state);
     }
 

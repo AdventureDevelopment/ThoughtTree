@@ -2,12 +2,13 @@
 @inject IState<TreeState> Tree
 @inject IState<PanesState> Panes
 @inject IState<WritingState> Writing
+@inject IState<ScreenState> Screen
 @inject IUserActions User
 
 <main>
     @foreach (var pane in Enum.GetValues<PaneId>())
     {
-        <Pane View="Displays.Pane(pane, Tree.Value.Tree, Panes.Value.Of(pane), Writing.Value)"
+        <Pane View="Displays.Pane(pane, Tree.Value.Tree, Panes.Value.Of(pane), Writing.Value, HasKeyboard(pane))"
               OnArchive="() => User.ArchiveTicked(pane)"
               OnTick="item => User.Tick(pane, item)"
               OnFocus="item => User.Focus(pane, item)"
@@ -17,3 +18,8 @@
               OnDrop="User.DropWriting" />
     }
 </main>
+
+@code {
+    private bool HasKeyboard(PaneId pane) =>
+        Displays.KeyboardIn(pane, this.Panes.Value.Keyboard, Displays.OpenSheet(this.Screen.Value, this.Writing.Value, this.Tree.Value.Tree));
+}

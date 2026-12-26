@@ -50,6 +50,36 @@ namespace AppStore.Tests
                     || property.IsDefined(typeof(Microsoft.AspNetCore.Components.InjectAttribute), false))
                 .Select(property => $"{property.DeclaringType} {property.Name}")];
 
+        [Fact]
+        public void No_reducer_or_effect_lacks_its_attribute() => WithoutAttribute(typeof(FluxSetup).Assembly).ShouldBeEmpty();
+
+        [Fact]
+        public void The_check_finds_a_forgotten_attribute() =>
+            WithoutAttribute(typeof(PictureRules).Assembly).ShouldBe(["ForgetfulReducers.On", "ForgetfulEffects.Handle"], ignoreOrder: true);
+
+        /// By shape, not by class name: takes and returns a state Fluxor keeps, or takes the dispatcher.
+        private static List<string> WithoutAttribute(System.Reflection.Assembly assembly)
+        {
+            var states = typeof(FluxSetup).Assembly.GetTypes()
+                .Where(type => type.BaseType is { IsGenericType: true } parent && parent.GetGenericTypeDefinition() == typeof(Fluxor.Feature<>))
+                .Select(type => type.BaseType!.GetGenericArguments()[0])
+                .ToHashSet();
+            return [.. assembly.GetTypes()
+                .Where(type => !type.IsAssignableTo(typeof(Fluxor.IMiddleware)))
+                .SelectMany(type => type.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.DeclaredOnly))
+                .Where(method => Lacks(method, states))
+                .Select(method => $"{method.DeclaringType!.Name}.{method.Name}")];
+        }
+
+        private static bool Lacks(System.Reflection.MethodInfo method, HashSet<System.Type> states)
+        {
+            var parameters = method.GetParameters().Select(parameter => parameter.ParameterType).ToList();
+            var reduces = method.IsStatic && states.Contains(method.ReturnType) && parameters.FirstOrDefault() == method.ReturnType;
+            var acts = parameters.Contains(typeof(Fluxor.IDispatcher)) && method.ReturnType == typeof(Task);
+            return (reduces && !method.IsDefined(typeof(Fluxor.ReducerMethodAttribute), false))
+                || (acts && !method.IsDefined(typeof(Fluxor.EffectMethodAttribute), false));
+        }
+
         private static bool IsAWayOut(string target) =>
             Regex.IsMatch(target, @"^AppStore\.(Own\.(Commands|Features|Listeners|Store\.Store$)|Flux\.(Features|Effects)|Shared\.Tree\.TreeStore|Shared\.(Ports|IPace|IPretendFile))|^Fluxor\.(IDispatcher|IStore|IState`1)|^System\.Threading\.Tasks");
 
@@ -92,6 +122,16 @@ namespace AppStore.Planted.Features.Two
 
 namespace AppStore.Planted.Slices
 {
+    public static class ForgetfulReducers
+    {
+        public static AppStore.Shared.States.ScreenState On(AppStore.Shared.States.ScreenState state, AppStore.Shared.Events.SheetClosed closed) => state;
+    }
+
+    public sealed class ForgetfulEffects
+    {
+        public Task Handle(AppStore.Shared.Events.SheetClosed closed, Fluxor.IDispatcher dispatcher) => Task.CompletedTask;
+    }
+
     public sealed class FetchingComponent : Microsoft.AspNetCore.Components.ComponentBase
     {
         [Microsoft.AspNetCore.Components.Inject]

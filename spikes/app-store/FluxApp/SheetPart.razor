@@ -7,5 +7,5 @@
 
 @if (Displays.OpenSheet(Screen.Value, Writing.Value, Tree.Value.Tree) == ImportPreparation.Sheet)
 {
-    <ImportSheet Count="((Import.Value as AskingUser)?.Count ?? 0)" OnAnswer="User.AnswerImport" />
+    <ImportSheet HasKeyboard="true" Count="((Import.Value as AskingUser)?.Count ?? 0)" OnAnswer="User.AnswerImport" />
 }

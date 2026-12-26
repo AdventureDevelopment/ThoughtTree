@@ -27,5 +27,5 @@
 
     [Parameter, EditorRequired] public Action OnDrop { get; set; } = default!;
 
-    protected override void OnAfterRender(bool firstRender) => Renders++;
+    protected override void OnParametersSet() => Renders++;
 }
