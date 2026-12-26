@@ -68,6 +68,12 @@ Search contributes two: a view that filters and a decoration that highlights. Ta
 
 **One place in one row.** The text field stands instead of the title, in the one row in which somebody writes, a new line included. That is no decoration; the row being written in offers a place for it, all other rows offer none.
 
+**Opening a row for writing** (owner, 2026-12-26: the outline opens it, and the text has one shared place). The outline knows which row is open and what finishing means there, renaming or creating; the interaction has the text and knows that somebody writes. Capture and Focus open their own fields the same way. Thought through only:
+
+- Both halves change with the same events, so they stay in step: "opened, with this text", and at the end "kept" or "cancelled". "Kept" comes only once the event is saved, so a failed save loses neither row nor text.
+- Whoever opens a second field while one is open finishes the first one before.
+- Only the text is persisted, with the name of who opened it and for which item. After a reload the opener hears that and opens its row again, so there is no second half that could be missing.
+
 Where it comes from: VS Code, whose core knows none of its features and whose [file decorations](https://code.visualstudio.com/api/references/vscode-api#FileDecorationProvider) are a letter, a hint and a colour, asked for only when a file is drawn; and MyLifeOrganized (the owner's screenshots), whose view settings (filter, grouping, sorting, hierarchy) all decide which rows there are. In both, selecting belongs to the list; that its circle is a decoration is the owner's idea.
 
 ## The stores and their slices
@@ -192,7 +198,7 @@ The questions on behaviour (a draft, an import, undo) do not touch the architect
   - The way from the code as it is: what holds for new and moved state, what for the rest.
   - The download with Fluxor and AOT is close to the budget (PF5), and the real app is not measured.
 - From the second spike ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-contributions/docs/spikes/2026-12-26-contributions.md), "Where the picture breaks or needs more"):
-  - The outline has to know in which row somebody writes and whether it has the keyboard. The interaction knows, but the two do not know each other, and no contribution says it.
+  - The outline has to know whether its pane has the keyboard. The interaction knows, but the two do not know each other, and no contribution says it. (In which row somebody writes, the outline knows by opening it.)
   - The ticks exist twice, in the outline and as a copy in the bar, against "one owner per state".
   - A contributor can forget "new for these items"; only a test in the browser notices.
   - A view has to say more than its rows: where a new line goes when it shows none, and that collapsed items open.
