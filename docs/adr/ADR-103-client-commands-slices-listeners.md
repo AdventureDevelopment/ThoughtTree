@@ -9,12 +9,15 @@ Relies on ADR-013 (device state stays on the device), ADR-041 (UI state in Clien
 Features:
 
 - **MUST NOT** let a feature use a type of another feature; only the composition root and the page that lays the features out know them all
-- **MUST** keep what several features need (interaction, waiting sheets, message; the log, persist, undo, menus and bars) apart from every feature, in folders named after what they hold; features may use it, it knows no feature
+- **MUST NOT** let a feature and a cross-cutting part (interaction, waiting sheets, message, log, persist, undo, menus and bars) know each other; both know only the events and the form of a command, and a part passes on a name it finds in an event (of a sheet, for the log) without understanding it
+- **MUST** hand a command the items it works on; it does not ask what is selected
+- **MUST** keep app events that concern more than one part in a place of their own and general ("sheet wanted", "copied"); an event that concerns one feature stays in it
+- **MAY** let display read the state of a cross-cutting part it shows (a tick on a row); it changes nothing
 - **MUST** let a feature bring its commands; menus, bars and shortcuts ask each command whether it is available for the chosen items (D-206) and know no feature
 
 Commands and events:
 
-- **MUST** let a command only decide: it reads states and puts out events, tree events (ADR-002) or app events, and no other result; app events never enter the event log
+- **MUST** let a command only decide: it reads the tree and its own feature's state and puts out events, tree events (ADR-002) or app events, and no other result; app events never enter the event log
 - **MUST** let commands that change the tree run one after the other, each deciding on the tree the one before left; a command with both kinds of events saves its tree events first
 - **MUST** hand on tree events together with the tree they lead to and whether they come from the user's action on this device or from sync
 
@@ -32,7 +35,7 @@ Components:
 
 Checks:
 
-- **MUST** check with architecture tests that no feature uses another, that no unmarked component fetches, and that no slice reaches a listener, the tree store or a port
+- **MUST** check with architecture tests that no feature uses another, that no feature and no cross-cutting part use each other except display reading a state, that no unmarked component fetches, and that no slice reaches a listener, the tree store or a port
 - **MUST** list the breaches known when this ADR is accepted in a file in `eng/`; the list only gets shorter
 
 verify:

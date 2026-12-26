@@ -75,11 +75,19 @@ Slice or listener: what only remembers is a slice (the message), what does somet
 
 Worked out and no state of their own, so that two states cannot contradict each other: whether somebody is writing (there is a draft) and whether a sheet shows (one waits and nobody writes).
 
-Where a state belongs: can it be worked out, it is display; does one feature need it, it is that feature's state; do several need it, it is interaction.
+Where a state belongs: can it be worked out, it is display; does one feature need it, it is that feature's state; do several need it, it is a cross-cutting part's state (interaction, writing), which they reach through events.
 
 ## The cross-cutting concerns
 
-The log, persist, menus and bars, undo. They run through all features and know none of them. Menus, bars and shortcuts ask the commands; whether an unavailable command is hidden or greyed out is their rule (D-206).
+The log, persist, menus and bars, undo. They run through all features and know none of them, and no feature knows them (owner, 2026-12-26). Both know only the events and the form of a command:
+
+- Archive does not ask for a message or a log line; it puts out "was archived", and message and log hear it.
+- Export does not ask what is selected; the menu hands the command the items.
+- Export does not open its sheet; it puts out "a sheet is wanted, called export", and the waiting sheets pass the name on without understanding it.
+- App events that concern more than one part are general and have a place of their own; "import: 3,000 read" stays in Import.
+- Display alone reads the state of such a part where it shows it, such as the tick on a row; it changes nothing.
+
+ Menus, bars and shortcuts ask the commands; whether an unavailable command is hidden or greyed out is their rule (D-206).
 
 Persist saves the slices marked for it when the store reports a change and hands them back at the start with an event ("rehydrate"); each slice decides what still fits, by the same rule as while the app runs (a focused item that is gone). Saved state carries a version; slices that belong to a tree are saved per tree; the draft needs the same protection as the tree. "Pick up where you left off" (D-116) is the promise to the user, persist the mechanism.
 
@@ -94,7 +102,7 @@ Persist saves the slices marked for it when the store reports a change and hands
 
 Owner, 2026-12-26. A check of its own is only for what no spec can notice, because the app works although the rule is broken. The spike has all three, each also tried on a planted breach:
 
-1. No feature knows another.
+1. No feature knows another, and no feature and no cross-cutting part know each other, except display reading a state.
 2. A component without the smart marker fetches nothing except its texts.
 3. A slice only calculates: it reaches no listener, no tree store and no browser.
 
