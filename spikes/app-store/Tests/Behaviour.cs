@@ -305,6 +305,38 @@ public abstract class Behaviour<TVersion>
         this.app.Failures.ShouldBe(["unreadable"]);
     }
 
+    /// Not wanted, but what "prepare again" means when somebody keeps working.
+    [Fact]
+    public void An_import_does_not_end_while_the_tree_keeps_changing()
+    {
+        this.device.Turns.Open = false;
+        this.app.User.StartImport();
+        this.app.User.AnswerImport(true);
+        for (var turn = 0; turn < 100; turn++)
+        {
+            this.app.Arrives(new Renamed(Elsewhere, new("b"), $"Travel {turn}"));
+            this.device.Turns.LetOnePass();
+        }
+
+        this.app.View.Import!.Text.ShouldStartWith("Preparing 0");
+        this.app.User.CancelImport();
+        this.device.Turns.Release();
+        this.TreeIsUntouched(expectedEvents: 105);
+    }
+
+    /// Not wanted either: the draft is kept but out of sight, and the next title replaces it.
+    [Fact]
+    public void A_draft_on_an_item_archived_elsewhere_is_hidden_and_the_next_title_replaces_it()
+    {
+        this.Write("Travel", "Travel to Rome");
+        this.app.Arrives(new Archived(Elsewhere, new("b")));
+        this.app.View.Left.Rows.ShouldAllBe(row => !row.Writing);
+        this.Write("Books", "Books to read");
+        this.app.Arrives(new Unarchived(Elsewhere, new("b")));
+
+        this.app.Titles().ShouldNotContain("Travel to Rome");
+    }
+
     private IRunningApp Reload()
     {
         var reloaded = TVersion.On(this.device);
@@ -337,10 +369,10 @@ public abstract class Behaviour<TVersion>
         this.device.Turns.LetOnePass();
     }
 
-    private void TreeIsUntouched()
+    private void TreeIsUntouched(int expectedEvents = 5)
     {
         this.app.Titles().Length.ShouldBe(5);
-        this.device.Log.Count.ShouldBe(5);
+        this.device.Log.Count.ShouldBe(expectedEvents);
         this.app.View.Import.ShouldBeNull();
         this.app.View.Sheet.ShouldBeNull();
         this.app.Failures.ShouldBeEmpty();

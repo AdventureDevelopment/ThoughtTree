@@ -12,7 +12,7 @@ const servers = await Promise.all(Object.entries(apps).map(([app, port]) => {
 }));
 const browser = await chromium.launch();
 const results = {};
-for (const mode of [{ screen: 'off', runs: 30, events: 500 }, { screen: 'on', runs: 10, events: 5 }]) {
+for (const mode of [{ screen: 'off', runs: 30, events: 500 }, { screen: 'on', runs: 10, events: 2 }]) {
   for (const items of [1000, 10000]) {
     for (let round = 0; round < rounds; round++) {
       for (const [app, port] of Object.entries(apps)) {
