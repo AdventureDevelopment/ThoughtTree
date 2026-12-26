@@ -42,7 +42,7 @@ Smart and dumb components (owner, 2026-12-26):
 
 ## The three contributions
 
-Owner, 2026-12-26; thought through only, not tried. A feature contributes in up to three ways, and whoever takes a contribution knows its form, not who it comes from or why.
+Owner, 2026-12-26; tried in a second spike ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-contributions/docs/spikes/2026-12-26-contributions.md)), where it held: Tags came last and changed no file of the outline, the row, the bar or another feature. What it left open is under "Open". A feature contributes in up to three ways, and whoever takes a contribution knows its form, not who it comes from or why.
 
 | Contribution | Answers | Taken by |
 | --- | --- | --- |
@@ -191,9 +191,14 @@ The questions on behaviour (a draft, an import, undo) do not touch the architect
   - Components may not know the Domain (ADR-053); the spike's do.
   - The way from the code as it is: what holds for new and moved state, what for the rest.
   - The download with Fluxor and AOT is close to the budget (PF5), and the real app is not measured.
-- Drawing only the rows near the screen: whether it works with rows of different height, the keyboard and a screen reader.
+- From the second spike ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-contributions/docs/spikes/2026-12-26-contributions.md), "Where the picture breaks or needs more"):
+  - The outline has to know in which row somebody writes and whether it has the keyboard. The interaction knows, but the two do not know each other, and no contribution says it.
+  - The ticks exist twice, in the outline and as a copy in the bar, against "one owner per state".
+  - A contributor can forget "new for these items"; only a test in the browser notices.
+  - A view has to say more than its rows: where a new line goes when it shows none, and that collapsed items open.
+- Drawing only the rows near the screen: with Blazor's `Virtualize` the keyboard and typed letters get lost while scrolling (same report), so all rows are drawn until that is solved.
 - Views: whether a group heading, a row without an item, can be ticked or collapsed. No grouping exists, so nothing is built for it.
-- A new item in a filtered view. In MyLifeOrganized (owner, 2026-12-26) it goes under the current item, whatever the view shows; it takes over tags where its parent is set to hand them down, which is a matter of the tree and not of the view; and it vanishes if it does not match the view. Whether it may vanish without a word in ThoughtTree is open.
+- A new item in a filtered view. In MyLifeOrganized (owner, 2026-12-26) it goes under the current item, whatever the view shows; it takes over tags where its parent is set to hand them down, which is a matter of the tree and not of the view; and it vanishes if it does not match the view. That does not bother the owner (note, 2026-12-26).
 - The names. The owner leans towards "interaction", because the word carries no older meaning here; it names one slice, and app store, app state and app event are working titles for the whole; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
 - What happens to a draft whose item is archived on another device; in the spike its text is lost.
 - When an import stops preparing again, if the tree keeps changing.
