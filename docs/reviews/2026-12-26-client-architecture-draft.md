@@ -37,7 +37,7 @@ Smart and dumb components (owner, 2026-12-26):
 - A smart component decides nothing either: what is shown is display, what happens is a command.
 - A dumb component is handed its values and reports taps upwards. It fetches nothing itself, except its texts; in C# fetching shows as `[Inject]`.
 - A component is dumb unless it is marked as smart (owner, 2026-12-26). The marker is Fluxor's base class `FluxorComponent`, which a component connected to the store needs anyway to redraw. A forgotten marker shows: the component fetches without it, and the test fails.
-- Where the keyboard is follows from the state: the interaction knows the pane, an open sheet has it as long as it shows and gives it back by itself, the display says "this field has the keyboard", and the component is handed that and moves the cursor only when it changes. Tried in the spike, with two panes. The sheet itself takes the keyboard, not its yes button; otherwise the Enter that finishes a title also confirms the sheet.
+- Where the keyboard is follows from the state: the panes know which of them is active and tell each, the outline knows its current item, an open overlay has the keyboard as long as it shows and gives it back when it closes, the display says "this field has the keyboard", and the component is handed that and moves the cursor only when it changes. Tried in the spike with two panes, but with pane and current item in one state; the split is not tried. The sheet itself takes the keyboard, not its yes button; otherwise the Enter that finishes a title also confirms the sheet.
 - A dumb component can be used by several features without tying them together, because it knows none of them.
 
 ## The three contributions
@@ -85,6 +85,17 @@ Search contributes two: a view that filters and a decoration that highlights. Ta
 
 Where it comes from: VS Code, whose core knows none of its features and whose [file decorations](https://code.visualstudio.com/api/references/vscode-api#FileDecorationProvider) are a letter, a hint and a colour, asked for only when a file is drawn; and MyLifeOrganized (the owner's screenshots), whose view settings (filter, grouping, sorting, hierarchy) all decide which rows there are. In both, selecting belongs to the list; that its circle is a decoration is the owner's idea.
 
+## Outline, active line, overlays, panes
+
+Owner, 2026-12-27. These four take the place of the interaction, which had become a collection of leftovers. Each has one job:
+
+- **Outline:** the rows and what the user does with them, dragging included. It does the mechanics (which row is under the finger, opening a collapsed one while hovering); where something may land and what dropping means is a command.
+- **Active line:** what is being written (above).
+- **Overlays:** what is open over the page (menus, sheets), in which order, and what Back closes next. Only a sheet that arrives by itself, such as an import that is ready, waits while somebody writes; one the user opens does not. An overlay gives the keyboard back to where it was when it closes.
+- **Panes:** what stands side by side, what each shows, and which one is active; they tell each pane whether it is active, so nobody has to ask.
+
+VS Code cuts it the same way for panes, for dragging (the list does the mechanics, whoever uses it answers what may land and what a drop does) and for giving the keyboard back (read in its source, 2026-12-27). It has two parts for menus and dialogs; here they are one, because Back on a phone closes whichever is open. Not tried in a spike.
+
 ## The stores and their slices
 
 A slice is one state with the way it takes events; it belongs to one owner. A store holds slices. For each event it does this:
@@ -108,17 +119,17 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | State | Holds |
 | --- | --- |
 | Tree | The items, from the events |
-| Outline | What is collapsed on this device, persisted; per pane, the current item (at most one, not the same as ticked), whether the user is selecting, and which items are ticked |
+| Outline | What is collapsed on this device, persisted; per pane, the current item (at most one, not the same as ticked), whether the user is selecting, which items are ticked, and what is being dragged |
 | Settings | Language, hand side, sync mode and the like; persisted |
-| Interaction, per pane | Where am I; what am I doing (browsing, dragging); which menu is open; which pane has the keyboard |
-| Waiting sheets, once per screen | Which sheets are asked for or wait for their turn; a pane in which somebody writes holds them back for all panes |
+| Panes, once per screen | What each pane shows (which place, which item in Focus) and which pane is active |
+| Overlays, once per screen | Which menus and sheets are open, in which order, and which sheets that arrived by themselves wait while somebody writes |
 | Active line: once for the app, since one can only write in one place | The open lines: text, place, moves made while writing, and the opener's name and four answers; persisted. Known to outline, Capture and Focus |
 | Message | Which message is showing, for example "archived, 3 items"; its wording is display. It goes away at the next action, which the slice notices by itself; only a message that goes away after a time would need a listener with a timer |
 | One per feature that needs it | For example the format chosen in the export sheet, or the running import: its phase, file and progress |
 
 Slice or listener: what only remembers is a slice (the message), what does something outside is a listener (persist). Slices and commands only calculate; side effects happen in listeners and sagas alone, as ADR-053 asks of the Domain. A feature brings only the parts it needs.
 
-Worked out and no state of their own, so that two states cannot contradict each other: whether somebody is writing (a line is open), whether a waiting sheet shows (one waits and nobody writes), and whether the Capture sheet is open (it has a line; it is none of the waiting sheets).
+Worked out and no state of their own, so that two states cannot contradict each other: whether somebody is writing (a line is open), whether a sheet that arrived by itself shows (one waits and nobody writes), and whether the Capture sheet is open (it has a line).
 
 Where a state belongs: can it be worked out, it is display; does one feature need it, it is that feature's state; do several need it, it is a cross-cutting part's state, which they reach through events.
 
@@ -128,7 +139,7 @@ The log, persist, menus and bars, undo. They run through all features and know n
 
 - Archive does not ask for a message or a log line; it puts out "was archived", and message and log hear it.
 - Export does not ask what is selected; the menu hands the command the items.
-- Export does not open its sheet; it puts out "a sheet is wanted, called export", and the waiting sheets pass the name on without understanding it.
+- Export does not open its sheet; it puts out "a sheet is wanted, called export", and the overlays pass the name on without understanding it.
 - App events that concern more than one part are general and have a place of their own; "import: 3,000 read" stays in Import.
 
 Places (owner, 2026-12-26): pages, panes, dialogs and menus offer places and know no feature. Features and parts register what fills them, by name.
@@ -166,7 +177,7 @@ The code breaks the first rule, so the known breaches go into a list in `eng/`, 
 - **Writing a title:** typing changes only the active line; finishing compares its text with the text at opening, not with the tree, and writes an event only if it differs, so a rename from another device is not undone; Escape does what the opener said. A new line is not in the tree; the line knows its place, and the rows are worked out from the tree and that gap.
 - **Formatting a title:** the draft keeps the markers as typed (D-70); bold is a command on the draft and needs the text selection, which only the browser knows; the formatted title is display. `##` is no formatting: it belongs to finishing (D-11).
 - **Archive with three ticked items:** the output is three tree events with one `actionId`. The tree takes the items out of view, the outline clears the ticks, the message sees the events of the user's own action and shows itself with Undo, the log writes its line. Archive knows none of them.
-- **Importing a file:** a saga: wait for the file, read it, wait for the user's yes, prepare the branch beside the tree, hang it in; after each step it stops if the import was cancelled. The progress is the import's own state, the tree changes once at the end, so nothing has to be taken back. If the tree changed meanwhile, the saga prepares again. A sheet that is ready while a title is being written waits its turn and shows afterwards; the state of the waiting sheets knows only that a sheet waits, not which feature it belongs to.
+- **Importing a file:** a saga: wait for the file, read it, wait for the user's yes, prepare the branch beside the tree, hang it in; after each step it stops if the import was cancelled. The progress is the import's own state, the tree changes once at the end, so nothing has to be taken back. If the tree changed meanwhile, the saga prepares again. A sheet that is ready while a title is being written waits its turn and shows afterwards; the overlays know only that a sheet waits, not which feature it belongs to.
 
 ## Known solutions behind it
 
@@ -207,14 +218,14 @@ The questions on behaviour (a draft, an import, undo) do not touch the architect
   - The way from the code as it is: what holds for new and moved state, what for the rest.
   - The download with Fluxor and AOT is close to the budget (PF5), and the real app is not measured.
 - From the second spike ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-contributions/docs/spikes/2026-12-26-contributions.md), "Where the picture breaks or needs more"):
-  - The outline has to know whether its pane has the keyboard. The interaction knows, but the two do not know each other, and no contribution says it. (In which row somebody writes: see "The active line".)
   - The ticks exist twice, in the outline and as a copy in the bar, against "one owner per state".
   - A contributor can forget "new for these items"; only a test in the browser notices.
   - A view has to say more than its rows: where a new line goes when it shows none, and that collapsed items open.
 - From the independent reading of this draft (2026-12-26):
   - Whether the outline is a feature or the core. In the spike of the active line nothing knows the outline, so there it is a feature, and the core is the tree, the line and the function that makes rows. "Add here" from a menu was not built and could change this.
   - "Do not know each other" holds partly by the letter: some general events have one sender and one receiver.
-  - The interaction is a collection of leftovers (menu, dragging, keyboard, waiting sheets, text) and not one thing.
+  - The outline takes on more and more (rows, ticks, dragging). If it grows too large, dragging can become a part inside it that nobody outside notices.
+  - Pane and current item in two states: the first spike found that the keyboard could then jump to a wrong row. The panes telling each pane whether it is active is meant to avoid that; not tried.
   - Going back has no owner: the trail through Focus, the scroll position, the browser's Back.
   - `@@name` in a title adds a tag when the title is finished (D-14), and no contribution covers that.
   - D-88 rules out editing while sorting; the draft lets the title do what it always does while selecting.
@@ -225,7 +236,7 @@ The questions on behaviour (a draft, an import, undo) do not touch the architect
 - Drawing only the rows near the screen: with Blazor's `Virtualize` the keyboard and typed letters get lost while scrolling (same report), so all rows are drawn until that is solved.
 - Views: whether a group heading, a row without an item, can be ticked or collapsed. No grouping exists, so nothing is built for it.
 - A new item in a filtered view. In MyLifeOrganized (owner, 2026-12-26) it goes under the current item, whatever the view shows; it takes over tags where its parent is set to hand them down, which is a matter of the tree and not of the view; and it vanishes if it does not match the view. That does not bother the owner (note, 2026-12-26).
-- The names. The owner leans towards "interaction", because the word carries no older meaning here; it names one slice, and app store, app state and app event are working titles for the whole; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
+- The names. Overlays is decided (owner, 2026-12-27). App store, app state and app event are working titles for the whole; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
 - What happens to a draft whose item is archived on another device; in the spike its text is lost.
 - When an import stops preparing again, if the tree keeps changing.
 - Where the keyboard goes when its row is archived on another device. Not tried: a moved row, the on-screen keyboard, a screen reader.
