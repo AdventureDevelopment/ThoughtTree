@@ -100,6 +100,15 @@ note) goes into the feature's branch; every other answer (queue entries, renames
 commit into one docs branch from `main` (`claude/docs-<date>`), without a pull request, so it starts no preview build;
 its pull request opens after the feature merges, updated from `main` first (owner, 2026-12-20).
 
+How you write to me (owner, 2026-12-27: too much text buries the critical points):
+- The first line of every message is the marker, in bold: "**Needs you:** <the question>" or "**Nothing needed from
+  you.**" The question never stands anywhere else, and there is at most one.
+- After it at most ten lines. Whatever I need not act on goes on the page of the topic, linked, not into the message.
+- These always go under the marker, however short the message is: something I decided is contradicted; a thing without
+  an easy way back; a check that was skipped, failed or never tried; a mistake of yours.
+- The page of the topic has the open question at the top, then what you decided yourself, one line each, then the rest.
+- When I ask for an explanation, the answer may be longer; the marker stays first.
+
 At the end of each coordinator session, list what was learned in it (what went wrong, what a review missed, what
 worked) and ask me which of it becomes a rule (AGENTS.md or an ADR), a check (architecture rule, analyzer or
 `.editorconfig` setting) or an entry in docs/plan/next-work.md; a lesson not written down where agents read it is

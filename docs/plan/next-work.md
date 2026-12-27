@@ -316,6 +316,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/reviews/2026-12-12-ux-concept-trace.md`): a full trace as in "Trace the UX concept at the checkpoint", before
   release 1 fixes the stored formats.
 
+- **A hook that checks how the coordinator writes to the owner** · `waiting: the first slice of the new core` (owner, 2026-12-27; `.claude/commands/coordinator.md`, "How you write to me"): a hook at the end of a turn refuses a message of the coordinator that has no marker in its first line. To try once the hooks of the first slice are shown to run in a cloud session.
+
 ## Device queue
 
 - **The app log on a phone** (owner, 2026-12-24; D-205, `docs/design/2026-12-24-app-log.md`), on the owner's phone.
