@@ -709,7 +709,7 @@ Kinds of tests and loops: tests are not a numbered stack; they are grouped by ro
 
 | Loop | Time | Contains |
 | --- | --- | --- |
-| Inner loop (the agent while working) | Seconds to minutes | Compiler; specifications, properties and component rules of the area being changed; the UI specification classes of that area in Chromium; all UI specifications before each push |
+| Inner loop (the agent while working) | Seconds to minutes | Compiler; specifications, properties and component rules of the area being changed; the UI specification classes of that area in Chromium. The whole set runs in the branch check, which is green for the newest pushed commit before an agent says "done" (owner, 2026-12-27) |
 | Branch check | Within a few minutes; runs in CI on every push to a branch (owner decision 2026-11-15, saves CI minutes) | Build with warnings as errors, analyzers, banned APIs and architecture tests, all specifications and securing tests that need no browser (including regression seeds and format data), UI specifications in headless Chromium, licence check, every `verify` line that needs no browser, container, Azure account or network |
 | Push gate (runs on pull requests only; required for merge) | Within the time budget (for example 10 minutes) | Everything in the branch check, plus: all specifications and all securing tests (including size budget and complexity checks), regression seeds, mutation testing of changed Domain code, UI specifications in all three browsers, end-to-end smoke set in Chromium, self-hosted container test (CI with Docker; from the first server release, decision 5) |
 | Nightly | Hours | Long simulations, full end-to-end in three browsers, mutation testing of the whole Domain |

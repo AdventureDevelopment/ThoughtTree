@@ -45,7 +45,8 @@ change nothing before I answer (owner, 2026-12-08).
   options you see, and wait (owner, 2026-12-14);
 - where no headless browser can test a behaviour (for example where the caret lands with an Android keyboard), say so
   in one line of the report and put it into the preview steps for me;
-- run the inner loop locally, then push and let CI run the full branch check instead of long local runs;
+- run the inner loop locally, then push and let CI run the full branch check instead of long local runs; report "done"
+  only when everything is pushed and CI is green for the newest commit (AGENTS.md section 4);
 - a feature with touch gestures gets a Firefox for Android step in the preview steps, since no spec covers that
   browser;
 - spike code goes into its own pull request, so a docs pull request stays without a preview;
@@ -94,6 +95,8 @@ change nothing before I answer (owner, 2026-12-08).
 - Send a worker each of my answers with priority "now" and check that it confirms it.
 - A throwaway spike for me to try on my devices goes into a draft pull request marked "do not merge", only for its
   preview, and is closed after my go or no-go (owner, 2026-12-14).
+- When a worker reports "done", look yourself whether CI is green for the newest commit of its branch (owner,
+  2026-12-27).
 - Read worker reports from their messages; check workers with get_session and the newest result events only.
 - Put each decision to me in the first line of a message ("How you write to me"), never with AskUserQuestion (owner,
   2026-12-27); options and their risks go right below it. "Card"
