@@ -36,6 +36,8 @@ Also with everything inside. Source: D-99
 
 **holds**: One Undo brings it all back, so there is nothing to ask
 
+because of → We only ask where there's no way back
+
 #### The whole branch goes with it and comes back with it
 
 What I had archived earlier stays archived.
@@ -288,6 +290,10 @@ led to → A second action erases the text for good
 
 led to → The text lives beside the events, not in them
 
+### We only ask where there's no way back
+
+**holds**
+
 ## How do I get things off this device?
 
 ### Remove a tree from this device
@@ -311,6 +317,8 @@ It names every tree that goes, offers a copy first, and then starts like the fir
 #### It asks first, like the few others that can't be undone
 
 **holds**: It can't be undone
+
+because of → We only ask where there's no way back
 
 ### No such button, I clear the website data in the browser
 
