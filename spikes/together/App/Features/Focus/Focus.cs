@@ -130,7 +130,7 @@ public sealed class FocusViews(IState<FocusState> focus) : IViewSource
     public View? For(PaneId pane) => this.focus.Value.In(pane) is { } one ? new BranchView(one.Item) : null;
 }
 
-public sealed record FocusHead(OpenedName Name, string Title, Opener Opener, bool IsWritten);
+public sealed record FocusHead(OpenedName Name, string Title, Opener Opener, bool IsWritten, string Note);
 
 /// The heading above the branch; asked after an event, when all states have taken it.
 public sealed class FocusDisplay(IState<FocusState> focus, IState<LinesState> lines, TreeStore tree) : IOpenThings
@@ -144,6 +144,6 @@ public sealed class FocusDisplay(IState<FocusState> focus, IState<LinesState> li
     public static Opener OpenerOf(FocusOpened one) => new(one.Name.Value);
 
     public FocusHead? Heading(PaneId pane) => this.focus.Value.In(pane) is { } one && this.tree.Tree.Find(one.Item) is { } item
-        ? new FocusHead(one.Name, item.Title, OpenerOf(one), this.lines.Value.Of(OpenerOf(one)) is not null)
+        ? new FocusHead(one.Name, item.Title, OpenerOf(one), this.lines.Value.Of(OpenerOf(one)) is not null, item.Note)
         : null;
 }

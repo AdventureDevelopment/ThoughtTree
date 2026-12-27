@@ -56,6 +56,9 @@ public sealed class Registry(IServiceCollection services)
     public Registry Decorates<TDecorator>()
         where TDecorator : class, IDecorator => this.Brings<IDecorator, TDecorator>();
 
+    public Registry Marks<TMark>()
+        where TMark : class, ITitleMark => this.Brings<ITitleMark, TMark>();
+
     public Registry Fills(string place, Type component)
     {
         this.services.AddSingleton(new Filling(place, component));

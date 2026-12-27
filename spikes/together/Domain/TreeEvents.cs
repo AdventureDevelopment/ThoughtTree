@@ -20,3 +20,5 @@ public sealed record Archived(ActionId Action, ItemId Item) : TreeEvent(Action, 
 public sealed record Tagged(ActionId Action, ItemId Item, string Tag) : TreeEvent(Action, Item);
 
 public sealed record Untagged(ActionId Action, ItemId Item, string Tag) : TreeEvent(Action, Item);
+
+public sealed record Noted(ActionId Action, ItemId Item, string Text) : TreeEvent(Action, Item);

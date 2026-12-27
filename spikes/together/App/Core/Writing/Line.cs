@@ -57,7 +57,7 @@ public sealed record SaveAndGoOn : LineKey;
 /// No line: writing has ended.
 public sealed record Step(Line? Line, IReadOnlyList<TreeEvent> Events);
 
-public sealed record LineWorld(Tree Tree, INames Names);
+public sealed record LineWorld(Tree Tree, INames Names, IReadOnlyList<ITitleMark> Marks);
 
 /// The line being written: its text, its place and the moves made while writing. New: where an item goes that the tree does not have yet.
 /// Before: where the item stood before it was moved from here.
@@ -105,6 +105,7 @@ public sealed record Line(ItemId Item, string Text, string Original, Position? N
     }
 
     /// Finishing is the same everywhere: an item the tree does not have is created, one it has is renamed if the text changed.
+    /// Then each contributor takes out its own part. What becomes of it is decided on the tree that has the item, and all of it is one action.
     private (string Title, IReadOnlyList<TreeEvent> Events) Finished(LineWorld world)
     {
         if (this.IsEmptyNew || (this.New is null && this.Text == this.Original))
@@ -112,7 +113,18 @@ public sealed record Line(ItemId Item, string Text, string Original, Position? N
             return (this.Text, []);
         }
 
-        var title = this.Text.Trim();
-        return (title, [this.New is not null ? new Created(Action(world), this.Item, title, this.PlaceIn(world.Tree)) : new Renamed(Action(world), this.Item, title)]);
+        var (title, action) = (this.Text.Trim(), Action(world));
+        var becomes = new List<ITreeCommand>();
+        foreach (var mark in world.Marks.OrderBy(mark => mark.Takes))
+        {
+            if (mark.Take(title, this.Item) is { } taken)
+            {
+                title = taken.Title.Trim();
+                becomes.Add(taken.Becomes);
+            }
+        }
+
+        IReadOnlyList<TreeEvent> own = this.New is not null ? [new Created(action, this.Item, title, this.PlaceIn(world.Tree))] : title != this.Original ? [new Renamed(action, this.Item, title)] : [];
+        return (title, becomes.Aggregate(own, (events, next) => [.. events, .. next.Decide(world.Tree.With(events), action)]));
     }
 }

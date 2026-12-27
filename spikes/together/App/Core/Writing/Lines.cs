@@ -50,11 +50,12 @@ public static class LinesReducers
     public static LinesState On(LinesState state, LinesChanged changed) => new(changed.Open);
 }
 
-public sealed class LinesEffects(IState<LinesState> lines, TreeStore tree, INames names, IEnumerable<ILiesOver> over)
+public sealed class LinesEffects(IState<LinesState> lines, TreeStore tree, INames names, IEnumerable<ITitleMark> marks, IEnumerable<ILiesOver> over)
 {
     private readonly IState<LinesState> lines = lines;
     private readonly TreeStore tree = tree;
     private readonly INames names = names;
+    private readonly IReadOnlyList<ITitleMark> marks = [.. marks];
     private readonly ILiesOver? over = over.SingleOrDefault();
 
     [EffectMethod]
@@ -153,7 +154,7 @@ public sealed class LinesEffects(IState<LinesState> lines, TreeStore tree, IName
             return [];
         }
 
-        var (line, events) = written.Line.After(key, new LineWorld(this.tree.Tree, this.names));
+        var (line, events) = written.Line.After(key, new LineWorld(this.tree.Tree, this.names, this.marks));
         this.tree.Write(events);
         var below = this.lines.Value.Open.RemoveAt(this.lines.Value.Open.Count - 1);
         return line is null ? below : below.Add(written with { Line = line });
@@ -167,15 +168,38 @@ public sealed class SomebodyWrites(IState<LinesState> lines) : ISomebodyWrites
     public bool Writes => this.lines.Value.Written is not null;
 }
 
-public sealed record LineView(RowKey Item, string Text, bool HasKeyboard);
+public sealed record LineView(RowKey Item, string Text, bool HasKeyboard, IReadOnlyList<Suggestion> Suggestions);
 
 /// What the field of an opener shows; asked after an event, when all states have taken it.
-public sealed class LineDisplay(IState<LinesState> lines, IEnumerable<ILiesOver> over)
+public sealed class LineDisplay(IState<LinesState> lines, TreeStore tree, IEnumerable<ITitleMark> marks, IEnumerable<ILiesOver> over)
 {
     private readonly IState<LinesState> lines = lines;
     private readonly ILiesOver? over = over.SingleOrDefault();
 
-    public LineView? Of(Opener opener) => this.lines.Value.Of(opener) is { } line
-        ? new LineView(RowKey.Of(line.Item), line.Text, this.lines.Value.Written!.By == opener && this.over?.Lies != true)
-        : null;
+    private readonly TreeStore tree = tree;
+    private readonly IReadOnlyList<ITitleMark> marks = [.. marks];
+    private (string Text, Tree Tree, IReadOnlyList<Suggestion> Suggestions) suggested = ("", Tree.Empty, []);
+
+    public LineView? Of(Opener opener)
+    {
+        if (this.lines.Value.Of(opener) is not { } line)
+        {
+            return null;
+        }
+
+        var hasKeyboard = this.lines.Value.Written!.By == opener && this.over?.Lies != true;
+        return new LineView(RowKey.Of(line.Item), line.Text, hasKeyboard, hasKeyboard ? this.SuggestionsFor(line.Text) : []);
+    }
+
+    private IReadOnlyList<Suggestion> SuggestionsFor(string text)
+    {
+        var now = this.tree.Tree;
+        if (this.suggested.Text != text || !ReferenceEquals(this.suggested.Tree, now))
+        {
+            var fresh = this.marks.SelectMany(mark => mark.Suggest(text, now)).ToList();
+            this.suggested = (text, now, fresh.SequenceEqual(this.suggested.Suggestions) ? this.suggested.Suggestions : fresh);
+        }
+
+        return this.suggested.Suggestions;
+    }
 }

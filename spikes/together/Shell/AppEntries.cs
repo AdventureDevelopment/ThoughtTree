@@ -1,7 +1,9 @@
 using Contributions.App.Features.Archive;
 using Contributions.App.Features.Move;
+using Contributions.App.Features.Note;
 using Contributions.App.Features.Star;
 using Contributions.App.Features.Tags;
+using Contributions.App.Features.Templates;
 using Contributions.App.General;
 using Contributions.App.Parts.Decorations;
 using Contributions.App.Parts.Targets;
@@ -45,5 +47,7 @@ public static class AppEntries
         new StarEntry(),
         new ExportEntry(),
         new CaptureEntry(),
+        new NoteEntry(),
+        new TemplatesEntry(),
     ];
 }

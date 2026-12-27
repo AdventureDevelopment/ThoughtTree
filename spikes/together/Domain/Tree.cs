@@ -5,6 +5,8 @@ namespace Contributions.Domain;
 public sealed record Item(ItemId Id, string Title, ItemId? Parent, bool Archived)
 {
     public ImmutableSortedSet<string> Tags { get; init; } = [];
+
+    public string Note { get; init; } = "";
 }
 
 /// The pretend tree: a projection of its events, nothing more.
@@ -122,6 +124,7 @@ public sealed record Tree
             Renamed renamed => item with { Title = renamed.Title },
             Archived => item with { Archived = true },
             Tagged tagged => item with { Tags = item.Tags.Add(tagged.Tag) },
+            Noted noted => item with { Note = noted.Text },
             Untagged untagged => item with { Tags = item.Tags.Remove(untagged.Tag) },
             _ => item,
         };

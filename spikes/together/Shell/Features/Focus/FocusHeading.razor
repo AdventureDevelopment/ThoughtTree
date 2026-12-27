@@ -15,6 +15,10 @@
             <span data-testid="focus-title" @onclick="() => Dispatcher.Dispatch(new HeadingTapped(Pane))">@focused.Title</span>
         }
     </h2>
+    @if (focused.Note.Length > 0)
+    {
+        <p data-testid="focus-note">@focused.Note</p>
+    }
 }
 
 @code {

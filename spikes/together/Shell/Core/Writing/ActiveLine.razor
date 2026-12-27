@@ -6,6 +6,10 @@
 @if (shown is { } line)
 {
     <TextField @key="line.Item" Text="@line.Text" HasKeyboard="line.HasKeyboard" OnKey="key => Dispatcher.Dispatch(new LineKeyPressed(Opener, line.Item, key))" />
+    @if (line.Suggestions.Count > 0)
+    {
+        <SuggestionList Suggestions="line.Suggestions" OnChosen="chosen => Dispatcher.Dispatch(new LineKeyPressed(Opener, line.Item, new Typed(chosen.Title)))" />
+    }
 }
 
 @code {

@@ -1,0 +1,13 @@
+@* A tap leaves the keyboard in the field. *@
+<span data-testid="suggestions" role="listbox" aria-label="Suggestions">
+    @foreach (var suggestion in Suggestions)
+    {
+        <button role="option" data-testid="suggestion" tabindex="-1" @onmousedown:preventDefault="true" @onclick="() => OnChosen(suggestion)">@suggestion.Name</button>
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Suggestion> Suggestions { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<Suggestion> OnChosen { get; set; } = default!;
+}

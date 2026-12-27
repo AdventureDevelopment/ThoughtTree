@@ -145,6 +145,12 @@ public sealed class Screen
 
     public ImmutableList<TreeEvent> Unsaved => this.services.GetRequiredService<TreeStore>().Unsaved;
 
+    public IEnumerable<string> Suggestions => this.Offered.Select(one => one.Name);
+
+    public void TakeSuggestion(string name) => this.Type(this.Offered.Single(one => one.Name == name).Title);
+
+    private IReadOnlyList<Suggestion> Offered => this.services.GetRequiredService<LineDisplay>().Of(this.Lines.Written!.By)!.Suggestions;
+
     /// The lines of the open sheet, as Rows.
     public IEnumerable<string>? Capture => this.services.GetRequiredService<CaptureDisplay>().Rows()?.Select(row => new string(' ', 2 * row.Depth) + (row.Title ?? $"[{this.Lines.Of(CaptureDisplay.Opener)!.Text}]"));
 
