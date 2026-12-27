@@ -22,12 +22,15 @@ public static class PanesReducers
 }
 
 /// What each pane is told. Asked after an event, when all states have taken it.
-public sealed class PanesDisplay(IState<PanesState> panes, IEnumerable<ILiesOver> over, IEnumerable<ISomebodyWrites> writers, IDispatcher dispatcher)
+public sealed class PanesDisplay(IState<PanesState> panes, IEnumerable<ILiesOver> over, IEnumerable<ISomebodyWrites> writers, IEnumerable<IFillsPane> fillers, IDispatcher dispatcher)
 {
     private readonly IState<PanesState> panes = panes;
     private readonly ILiesOver? over = over.SingleOrDefault();
     private readonly ISomebodyWrites? writer = writers.SingleOrDefault();
+    private readonly IReadOnlyList<IFillsPane> fillers = [.. fillers];
     private readonly IDispatcher dispatcher = dispatcher;
+
+    public string BodyOf(PaneId pane) => this.fillers.Any(filler => filler.In(pane)) ? PlaceNames.PaneInstead : PlaceNames.PaneBody;
 
     /// While something lies over the page or somebody writes, no pane has the keyboard.
     public PaneStanding Of(PaneId pane) => pane == this.panes.Value.Active && this.over?.Lies != true && this.writer?.Writes != true ? PaneStanding.Active : PaneStanding.Waiting;

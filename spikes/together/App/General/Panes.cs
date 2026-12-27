@@ -21,3 +21,9 @@ public sealed record PageHidden : IEvent;
 
 /// What had the keyboard is gone from the page, and nobody took it.
 public sealed record KeyboardLost(PaneId Pane) : IEvent;
+
+/// Whoever shows something in a pane at the moment instead of its usual contents. What it draws is registered under PlaceNames.PaneInstead.
+public interface IFillsPane
+{
+    bool In(PaneId pane);
+}

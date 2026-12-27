@@ -122,22 +122,25 @@ public static class OutlineReducers
     private static OutlineState With(OutlineState state, Folds folds, ImmutableHashSet<ItemId> collapsed) => state with { Collapsed = state.Collapsed.SetItem(folds, collapsed) };
 }
 
-public sealed class SelectedItem(IState<OutlineState> outline) : ISelectedItem
+public sealed class SelectedItem(IState<OutlineState> outline, OutlineDisplay display) : ISelectedItem
 {
+    private readonly OutlineDisplay display = display;
     private readonly IState<OutlineState> outline = outline;
 
-    public ItemId? In(PaneId pane) => this.outline.Value.SelectedIn(pane);
+    public ItemId? In(PaneId pane) => this.display.ShowsIn(pane) ? this.outline.Value.SelectedIn(pane) : null;
 }
 
-public sealed class AddHereOffer : ICommandOffer
+public sealed class AddHereOffer(OutlineDisplay display) : ICommandOffer
 {
+    private readonly OutlineDisplay display = display;
+
     public string Name => "add-here";
 
     public string Text => "Add here";
 
     public Reach Reach => Reach.OneItem;
 
-    public bool IsAvailable(Target target, Tree tree) => target.Items.Count <= 1;
+    public bool IsAvailable(Target target, Tree tree) => target.Items.Count <= 1 && this.display.ShowsIn(target.Pane);
 
     public object For(Target target) => new AddHere(target);
 }

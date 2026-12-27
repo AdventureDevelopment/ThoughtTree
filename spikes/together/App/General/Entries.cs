@@ -19,6 +19,7 @@ public static class PlaceNames
     public const string PageOver = "page.over";
     public const string PaneTop = "pane.top";
     public const string PaneBody = "pane.body";
+    public const string PaneInstead = "pane.instead";
     public const string BarInstead = "bar.instead";
 
     public static string Over(string contents) => $"over.{contents}";

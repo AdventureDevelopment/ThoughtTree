@@ -11,6 +11,7 @@ using Contributions.App.Parts.Targets;
 using Contributions.Shell.Features.Capture;
 using Contributions.Shell.Features.Export;
 using Contributions.Shell.Features.Focus;
+using Contributions.Shell.Features.Map;
 using Contributions.Shell.Features.MultiSelect;
 using Contributions.Shell.Features.Outline;
 using Contributions.Shell.Features.Search;
@@ -51,5 +52,6 @@ public static class AppEntries
         new CaptureEntry(),
         new NoteEntry(),
         new TemplatesEntry(),
+        new MapEntry(),
     ];
 }

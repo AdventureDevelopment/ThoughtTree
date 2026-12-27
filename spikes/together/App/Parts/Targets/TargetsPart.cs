@@ -6,10 +6,10 @@ namespace Contributions.App.Parts.Targets;
 /// The one spot that works out which items a command is about. It keeps nothing.
 public sealed class TargetsPart(IEnumerable<ISelectedItem> selected, IEnumerable<IPickedItems> picked) : ITargets
 {
-    private readonly ISelectedItem? selected = selected.SingleOrDefault();
+    private readonly IReadOnlyList<ISelectedItem> selected = [.. selected];
     private readonly IPickedItems? picked = picked.SingleOrDefault();
 
-    public Target Of(PaneId pane) => new(pane, (this.picked?.In(pane), this.selected?.In(pane)) switch
+    public Target Of(PaneId pane) => new(pane, (this.picked?.In(pane), this.selected.Select(one => one.In(pane)).FirstOrDefault(item => item is not null)) switch
     {
         ({ } several, _) => [.. several],
         (_, { } one) => [one],

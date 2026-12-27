@@ -176,7 +176,7 @@ namespace Contributions.Tests
         private static List<string> OutlineNamesLooks(params string[] namespaces) =>
         [
             .. Uses(namespaces)
-                .Where(use => Regex.IsMatch(use.From, @"\.Features\.Outline\.") && !Regex.IsMatch(use.From, @"\.(Row|RowShell|RowSpots|TitleParts|OutlineEntry)\b"))
+                .Where(use => Regex.IsMatch(use.From, @"\.Features\.Outline\.") && !Regex.IsMatch(use.From, @"\.(Row|RowShell|Spots|TitleParts|OutlineEntry)\b"))
                 .Where(use => Regex.IsMatch(use.To, @"^Contributions\.App\.(Parts\.Decorations\.|General\.(IDecorations|ISignedUp|IDecorator|Decoration|Mark|Highlight|WholeRow|Look|RowLook|Spot)$)"))
                 .Select(use => $"{use.From} -> {use.To}"),
         ];

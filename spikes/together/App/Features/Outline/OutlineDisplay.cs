@@ -37,14 +37,18 @@ public sealed record RowFace(string Title, RowStanding Standing, RowKeyboard Key
 public sealed record Redraw(bool List, IReadOnlyCollection<RowKey> Rows);
 
 /// Hands each pane its rows. Asked after an event, when all states have taken it, so it may read several.
-public sealed class OutlineDisplay(IState<TreeState> tree, IState<OutlineState> outline, IEnumerable<IViewSource> views, IState<LinesState> lines, IEnumerable<IOpenThings> openThings) : IShownItems
+public sealed class OutlineDisplay(IState<TreeState> tree, IState<OutlineState> outline, IEnumerable<IViewSource> views, IState<LinesState> lines, IEnumerable<IOpenThings> openThings, IEnumerable<IFillsPane> fillers) : IShownItems
 {
+    private readonly IReadOnlyList<IFillsPane> fillers = [.. fillers];
     private readonly Dictionary<PaneId, PaneOutline> panes = Enum.GetValues<PaneId>()
         .ToDictionary(pane => pane, pane => new PaneOutline(pane, tree, outline, [.. views], lines, [.. openThings]));
 
     public PaneOutline Of(PaneId pane) => this.panes[pane];
 
-    IReadOnlyList<ItemId> IShownItems.In(PaneId pane) => this.panes[pane].ItemsShown();
+    /// Not while somebody else fills the pane.
+    public bool ShowsIn(PaneId pane) => !this.fillers.Any(filler => filler.In(pane));
+
+    IReadOnlyList<ItemId>? IShownItems.In(PaneId pane) => this.ShowsIn(pane) ? this.panes[pane].ItemsShown() : null;
 
     /// A view that no pane shows, and whose collapsed items last no longer than it does.
     public bool IsForgotten(Folds folds) => folds.Last is FoldsLast.WhileTheViewShows && this.panes.Values.All(pane => pane.Folds != folds);

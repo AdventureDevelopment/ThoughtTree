@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Contributions.App.Core.Writing;
 using Contributions.App.Features.Capture;
 using Contributions.App.Features.Focus;
+using Contributions.App.Features.Map;
 using Contributions.App.Features.MultiSelect;
 using Contributions.App.Features.Outline;
 using Contributions.App.Features.Search;
@@ -128,7 +129,10 @@ public sealed class Screen
 
     public void Happens(IEvent happened) => this.dispatcher.Dispatch(happened);
 
-    public string? Selected(PaneId pane = Pane) => this.services.GetRequiredService<ISelectedItem>().In(pane)?.Value;
+    public string? Selected(PaneId pane = Pane) => this.services.GetServices<ISelectedItem>().Select(one => one.In(pane)).FirstOrDefault(item => item is not null)?.Value;
+
+    /// The titles on the map, the middle first; null while the outline shows.
+    public string? Map => this.services.GetRequiredService<MapDisplay>().Nodes(Pane, PaneStanding.Waiting) is { Count: > 0 } nodes ? string.Join(", ", nodes.Select(node => node.Title + string.Concat(this.MapLooks(node.Item)))) : null;
 
     /// Who has the keyboard once everything has settled: an overlay, a field, or a row in a pane.
     public string Keyboard => string.Join(" and ", this.Overlays.TakeLast(1).Concat(Enum.GetValues<PaneId>().SelectMany(this.KeyboardIn)).Concat(this.Lines.Open.Select(line => line.By).Distinct().Where(by => this.services.GetRequiredService<LineDisplay>().Of(by)!.HasKeyboard).Select(by => $"{by.Name} field")));
@@ -195,10 +199,18 @@ public sealed class Screen
     {
         var standing = this.services.GetRequiredService<PanesDisplay>().Of(pane);
         var outline = this.services.GetRequiredService<OutlineDisplay>().Of(pane);
+        if (this.services.GetService<MapDisplay>()?.Nodes(pane, standing) is { Count: > 0 } nodes)
+        {
+            return nodes.Where(node => node.Keyboard is NodeKeyboard.HasIt).Select(node => $"{pane} map {node.Item.Value}");
+        }
+
         return outline.Rows.Where(row => outline.Face(row.Key, standing).Keyboard is RowKeyboard.HasIt).Select(row => $"{pane} {row.Key.Value}");
     }
 
-    private IReadOnlyList<Decoration> LooksOf(PaneId pane, RowKey row) => this.drawn.TryGetValue((pane, row), out var one) ? RowSpots.Shown(one.Looks) : [];
+    private IReadOnlyList<Decoration> LooksOf(PaneId pane, RowKey row) => this.drawn.TryGetValue((pane, row), out var one) ? Spots.Shown(one.Looks) : [];
+
+    private IEnumerable<string> MapLooks(RowKey item) => Spots.Shown([.. this.Contributors.Select(one => one.In(Pane)).OfType<Looks>().SelectMany(looks => looks.Of(this.Tree.Find(new(item.Value))!))])
+        .Select(look => look switch { Mark { Look: Look.EmptyCircle } => "○", Mark { Look: Look.FullCircle } => "●", Mark { Look: Look.Star } => "★", Mark mark => $"#{mark.Text}", WholeRow => "~", _ => "" });
 
     private void Draw()
     {

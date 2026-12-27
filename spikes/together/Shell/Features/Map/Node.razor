@@ -1,0 +1,60 @@
+@using Contributions.App.Features.Map
+
+@* Only draws. Pressing it does not move the keyboard by itself: otherwise it would be selected before the tap is heard, and the first tap would count as the second. *@
+<div class="node @(View.Standing is NodeStanding.Selected ? "current" : null) @(Looks.Contains(new WholeRow(RowLook.Faded)) ? "faded" : null)" style="left:@(View.X)%;top:@(View.Y)%"
+     data-testid="node" data-item="@View.Item.Value" tabindex="@(View.Keyboard is NodeKeyboard.Elsewhere ? -1 : 0)" @ref="point" @onmousedown:preventDefault="true" @onclick="() => OnTapped(View.Item)" @onfocus="Focused" @onkeydown="pressed => OnKey(View.Item, pressed.Key)">
+    @foreach (var mark in Looks.OfType<Mark>())
+    {
+        @if (mark.Look is Look.EmptyCircle or Look.FullCircle)
+        {
+            <button data-testid="circle" tabindex="-1" role="checkbox" aria-checked="@(mark.Look is Look.FullCircle ? "true" : "false")" aria-label="@mark.Name" @onclick="() => OnMark(mark)" @onclick:stopPropagation="true">@(mark.Look is Look.FullCircle ? "●" : "○")</button>
+        }
+        else
+        {
+            <button data-testid="@(mark.Look is Look.Chip ? "chip" : "star")" tabindex="-1" aria-label="@mark.Name" @onclick="() => OnMark(mark)" @onclick:stopPropagation="true">@(mark.Look is Look.Chip ? mark.Text : "★")</button>
+        }
+    }
+    <span data-testid="node-title">@View.Title</span>
+    @if (View.Standing is NodeStanding.Selected)
+    {
+        <button data-testid="more" tabindex="-1" aria-label="More" @onclick="() => OnMore(View.Item)" @onclick:stopPropagation="true">⋯</button>
+    }
+</div>
+
+@code {
+    private bool hadKeyboard;
+    private ElementReference point;
+
+    [Parameter, EditorRequired] public MapNode View { get; set; } = default!;
+
+    [Parameter, EditorRequired] public IReadOnlyList<Decoration> Looks { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey> OnTapped { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey> OnFocused { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey, string> OnKey { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey> OnMore { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<Mark> OnMark { get; set; } = default!;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var has = this.View.Keyboard is NodeKeyboard.HasIt;
+        var moves = has && !this.hadKeyboard;
+        this.hadKeyboard = has;
+        if (moves)
+        {
+            await this.point.FocusAsync(preventScroll: true);
+        }
+    }
+
+    private void Focused()
+    {
+        if (!this.hadKeyboard)
+        {
+            this.OnFocused(this.View.Item);
+        }
+    }
+}

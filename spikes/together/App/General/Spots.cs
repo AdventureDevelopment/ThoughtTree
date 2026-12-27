@@ -1,8 +1,7 @@
-using Contributions.App.General;
+namespace Contributions.App.General;
 
-namespace Contributions.App.Features.Outline;
-
-public static class RowSpots
+/// Which looks show when several want the same spot: the same in a row of the outline and at a node of the map.
+public static class Spots
 {
     /// Before the title there is room for one: the first of these looks wins.
     private static readonly IReadOnlyList<Look> BeforeTitle = [Look.FullCircle, Look.EmptyCircle, Look.Star];

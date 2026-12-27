@@ -106,13 +106,13 @@ public sealed record TickingView(int Count, bool AllShownAreTicked);
 public sealed class TickingDisplay(IState<MultiSelectState> state, IEnumerable<IShownItems> shown)
 {
     private readonly IState<MultiSelectState> state = state;
-    private readonly IShownItems? shown = shown.SingleOrDefault();
+    private readonly IReadOnlyList<IShownItems> shown = [.. shown];
 
     public TickingView? Of(PaneId pane) => this.state.Value.Ticked.TryGetValue(pane, out var ticked) ? new TickingView(ticked.Count, this.AllAreTicked(ticked, pane)) : null;
 
     public IEvent All(PaneId pane) => this.Of(pane)?.AllShownAreTicked == true ? new NoneTicked(pane) : new AllTicked(pane, this.In(pane));
 
-    private IReadOnlyList<ItemId> In(PaneId pane) => this.shown?.In(pane) ?? [];
+    private IReadOnlyList<ItemId> In(PaneId pane) => this.shown.Select(one => one.In(pane)).FirstOrDefault(items => items is not null) ?? [];
 
     private bool AllAreTicked(ImmutableHashSet<ItemId> ticked, PaneId pane) => !ticked.IsEmpty && this.In(pane) is { Count: > 0 } items && ticked.Count >= items.Count && items.All(ticked.Contains);
 }

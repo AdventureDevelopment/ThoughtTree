@@ -12,14 +12,14 @@
         <section @key="pane.Pane" data-testid="@($"pane-{pane.Pane}")" data-pane="@pane.Pane">
             <CascadingValue Value="pane.Standing">
                 <Place Name="@PlaceNames.PaneTop" Pane="pane.Pane" />
-                <Place Name="@PlaceNames.PaneBody" Pane="pane.Pane" />
+                <Place @key="pane.Body" Name="@pane.Body" Pane="pane.Pane" />
             </CascadingValue>
         </section>
     }
 </main>
 
 @code {
-    private (PaneId Pane, PaneStanding Standing)[] told = [];
+    private (PaneId Pane, PaneStanding Standing, string Body)[] told = [];
 
     protected override void OnInitialized()
     {
@@ -43,5 +43,5 @@
         return base.DisposeAsyncCore(disposing);
     }
 
-    private (PaneId Pane, PaneStanding Standing)[] Now() => [.. Enum.GetValues<PaneId>().Select(pane => (pane, this.Display.Of(pane)))];
+    private (PaneId Pane, PaneStanding Standing, string Body)[] Now() => [.. Enum.GetValues<PaneId>().Select(pane => (pane, this.Display.Of(pane), this.Display.BodyOf(pane)))];
 }
