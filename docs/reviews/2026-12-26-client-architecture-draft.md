@@ -52,7 +52,7 @@ Owner, 2026-12-26; tried in a second spike ([report](https://github.com/Adventur
 
 **View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the selected item and, for each view, what is collapsed. Where a new line stands belongs to the active line (below); the outline leaves the gap for it.
 
-**Collapsed belongs to the view** (owner, 2026-12-27, as in MyLifeOrganized): each saved view remembers for itself what is collapsed in it. The view itself is shared across devices (ADR-062); what is collapsed in it stays on the device (ADR-013), a question that may come up again once devices sync (note, owner, 2026-12-27). The whole tree counts as one view and Focus belongs to it, so D-79 stays as it is. A search is a view for a short while: what it opens or the user collapses in it is gone when it ends, and the tree is as it was before. Not tried in a spike.
+**Collapsed belongs to the view** (owner, 2026-12-27, as in MyLifeOrganized): each saved view remembers for itself what is collapsed in it. The view itself is shared across devices (ADR-062); what is collapsed in it stays on the device (ADR-013), a question that may come up again once devices sync (note, owner, 2026-12-27). The whole tree counts as one view and Focus belongs to it, so D-79 stays as it is. A search is a view for a short while and opens whatever has a match inside (owner, 2026-12-27; MyLifeOrganized leaves it collapsed): what it opens or the user collapses in it is gone when it ends, and the tree is as it was before. Not tried in a spike.
 
 **Decoration.** Something about one item that changes neither the number of rows nor their order: the circle for ticking, a tag, a search hit, a conflict.
 
@@ -78,7 +78,7 @@ The commands for the ticked items (move, tag, archive) come from their features.
 
 "All" ticks what shows, scrolled out of sight included, and nothing inside a collapsed item, as in MyLifeOrganized (owner's screenshots, 2026-12-27). The outline says which items show whenever its rows change, to nobody in particular, and "All" is handed them as every command is handed its items.
 
-Ticked means this item only, not its branch. Whether the branch comes along is the command's decision (archiving and moving take it along), and so is what happens when an item and one below it are both ticked.
+Ticked means this item only, not its branch. Whether the branch comes along is the command's decision (archiving and moving take it along), and so is what happens when an item and one below it are both ticked: when moving, the lower one stays inside the upper one (owner, 2026-12-27, as in MyLifeOrganized).
 
 **One place in one row.** The text field stands instead of the title, in the one row in which somebody writes, a new line included. That is no decoration; the row being written in offers a place for it, all other rows offer none.
 
