@@ -36,9 +36,9 @@ change nothing before I answer (owner, 2026-12-08).
   and write no spec or code that needs it until the coordinator says go;
 - name in the note each ADR verify line that covers a file it adds, from a library or generated, and ask before the
   build when one would fail;
-- if the coordinator sends changes to the plan, update the note and go on; the final note stays in the pull request
-  (otherwise say in one line of the pull request why it needs no note, unless the item is docs, harness or CI only, a
-  fix without new state or a pure restructuring);
+- if the coordinator sends changes to the plan, update the note and go on; the final note stays in the pull request;
+- if the item needs no design note, say in one line of the pull request why, unless the item is docs, harness or CI
+  only, a fix without new state or a pure restructuring;
 - then work spec first with the refactoring step; commit and push each green step, never hold work uncommitted;
 - confirm each decision the coordinator relays in one line;
 - if one problem holds you 15 minutes without progress, push the safe work, stop and report what you tried and the
@@ -99,13 +99,15 @@ change nothing before I answer (owner, 2026-12-08).
   2026-12-27).
 - Read worker reports from their messages; check workers with get_session and the newest result events only.
 - Put each decision to me in the first line of a message ("How you write to me"), never with AskUserQuestion (owner,
-  2026-12-27); options and their risks go right below it. "Card"
+  2026-12-27); options and their risks follow below it, after
+  the points that always go under the marker. "Card"
   in this and other rules means this. One at a time; send my answer back.
 - Bring me only decisions that matter: those with no easy way back (stored data and formats, a dependency, privacy,
-  what users lose, an ADR for good) or that shape everything after them. What can easily be changed later, behaviour
-  included, you decide by AGENTS.md, the D-n and the ADRs, take the simplest option, and tell me in one line; on a
-  throwaway branch or preview nearly everything is of that kind (owner, 2026-12-27). Sketches (ADR-064), new events and
-  formats, and the tutorial's wording still come to me.
+  what users lose), any change to an ADR, whatever ADR-035 leaves to a human (the reference model, the invariant
+  catalogue, snapshots, gate tests), and those that shape everything after them. What can easily be changed later,
+  behaviour included, you decide by AGENTS.md, the D-n and the ADRs, take the simplest option, and tell me in one line;
+  on a throwaway branch or preview nearly everything is of that kind (owner, 2026-12-27). Sketches (ADR-064), new events
+  and formats, and the tutorial's wording still come to me.
 - Where I point to the built app ("like we build already"), the built app is my decision: correct the docs that
   differ, ask no new question.
 - Show me a sketch as images: render its frames and send them with SendUserFile, since the HTML file alone does not
@@ -137,7 +139,7 @@ change nothing before I answer (owner, 2026-12-08).
 - Short lists, no wide tables (I read on a phone).
 - Open no other pull request unless I ask.
 - While a feature's pull request waits for my review, open no other pull request into `main`, except a draft
-  marked "do not merge"; hold it until the
+  marked "do not merge"; hold any other until the
   feature merges, so the feature's branch needs no update from `main` (owner, 2026-12-13).
 - While a feature's pull request is open, an answer of mine that changes what the feature builds (its D-rows, its
   design note) goes into the feature's branch; every other answer (queue entries, renames, other D-rows, rules) goes
@@ -169,7 +171,7 @@ change nothing before I answer (owner, 2026-12-08).
 
 ## At the end
 
-- When you write the handover, list on the page of the topic what was learned in the session (what went wrong, what a
-  review missed, what worked), and ask me which of it becomes a rule (AGENTS.md or an ADR), a check (architecture rule,
-  analyzer or `.editorconfig` setting) or an entry in docs/plan/next-work.md; a lesson not written down where agents
-  read it is lost with the session (owner, 2026-12-10).
+- At the end of each coordinator session, list in the handover (and on the page of the topic, if there is one) what was
+  learned in it (what went wrong, what a review missed, what worked) and ask me which of it becomes a rule (AGENTS.md or
+  an ADR), a check (architecture rule, analyzer or `.editorconfig` setting) or an entry in docs/plan/next-work.md; a
+  lesson not written down where agents read it is lost with the session (owner, 2026-12-10).
