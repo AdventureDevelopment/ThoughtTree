@@ -50,7 +50,9 @@ Owner, 2026-12-26; tried in a second spike ([report](https://github.com/Adventur
 | View | Which rows are there, and in which order? | The outline |
 | Decoration | What does this row look like? | Decorations, for the row |
 
-**View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the selected item and what is collapsed. Where a new line stands belongs to the active line (below); the outline leaves the gap for it.
+**View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the selected item and, for each view, what is collapsed. Where a new line stands belongs to the active line (below); the outline leaves the gap for it.
+
+**Collapsed belongs to the view** (owner, 2026-12-27, as in MyLifeOrganized): each saved view remembers for itself what is collapsed in it. The whole tree counts as one view and Focus belongs to it, so D-79 stays as it is. A search is a view for a short while: what it opens or the user collapses in it is gone when it ends, and the tree is as it was before. Not tried in a spike.
 
 **Decoration.** Something about one item that changes neither the number of rows nor their order: the circle for ticking, a tag, a search hit, a conflict.
 
@@ -122,7 +124,7 @@ An event that comes in meanwhile waits in a queue, which Fluxor has built in.
 The components, the log, persist and the sagas listen to step 3. The store knows no feature: each feature hands in its slices.
 
 - **Tree store:** the tree, built from its events, lasting and synced. `TreeInMemory` is close to it. An event counts as saved only when the local store has it (ADR-088).
-- **App store (working title):** every other slice, the current state only, never synced. It listens to the tree store, never the other way round. It is built with Fluxor (below). Some states exist per pane, others once for the app (settings, collapsed, import); Fluxor holds one state per type, so a state per pane is one state with all panes inside, by pane.
+- **App store (working title):** every other slice, the current state only, never synced. It listens to the tree store, never the other way round. It is built with Fluxor (below). Some states exist per pane, others once for the app (settings, import), and collapsed per view, so two panes that show the same view share it; Fluxor holds one state per type, so a state per pane is one state with all panes inside, by pane.
 - **Order:** commands that change the tree wait for each other and decide when their turn comes, so a second tap on Archive does not archive twice. A command with tree and app events saves the tree event first, so a failed save keeps the draft.
 
 "Device" is no store: ADR-013 names under it settings, the place where the user left off and unfinished work, which are ordinary slices that are persisted.
@@ -132,7 +134,7 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | State | Holds |
 | --- | --- |
 | Tree | The items, from the events |
-| Outline | What is collapsed on this device, persisted; per pane, the selected item (at most one, not the same as ticked) and what is being dragged |
+| Outline | What is collapsed on this device, per view, persisted (not for a search); per pane, the selected item (at most one, not the same as ticked) and what is being dragged |
 | Multi-select | Whether the user is ticking, and which items are ticked |
 | Settings | Language, hand side, sync mode and the like; persisted |
 | Panes, once per screen | What each pane shows (which place, which item in Focus) and which pane is active |
@@ -245,6 +247,7 @@ To settle in the ADRs, without a spike:
 - Undo is worked out from the event log (ADR-059), so a command may read the log as well as the tree.
 - The log listens; `AGENTS.md` section 4b still has each feature hand over its lines.
 - When a component may use several states: a row needs the tree and what is collapsed.
+- Collapsed is kept per view; ADR-013 names it per tree only.
 - A view says more than its rows: where a new line goes when it shows none, and that collapsed items open.
 - What belongs to the small core that features may know directly. In the [spike of the active line](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-active-line/docs/spikes/2026-12-26-active-line.md) it is the tree, the line and the function that makes rows. A general event with one sender and one receiver hides such a dependency.
 - How a component is marked that needs no state but does something in the browser, such as the note editor.
