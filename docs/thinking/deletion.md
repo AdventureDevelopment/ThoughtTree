@@ -218,6 +218,24 @@ The app says so.
 
 **holds**
 
+because of → Deleting user data has to be for real
+
+##### For real means everything
+
+If the text survives in an older version, it is not erased.
+
+**holds**
+
+##### Nobody can make a mistake
+
+With levels, I would have to understand what each one leaves behind.
+
+**holds**
+
+##### One action, one rule
+
+**holds**
+
 #### Only what is archived can be erased
 
 **holds**: So the everyday action and the final one stay apart

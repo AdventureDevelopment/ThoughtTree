@@ -167,3 +167,10 @@
 {"at": "2026-12-27T14:02:00+01:00", "action": 50, "by": "me", "event": "item.tagged", "item": "askrule", "tag": "holds"}
 {"at": "2026-12-27T14:02:00+01:00", "action": 50, "by": "me", "event": "relation.added", "from": "noask", "type": "because of", "to": "askrule"}
 {"at": "2026-12-27T14:02:00+01:00", "action": 50, "by": "me", "event": "relation.added", "from": "asks", "type": "because of", "to": "askrule"}
+{"at": "2026-12-27T14:08:00+01:00", "action": 51, "by": "Claude", "event": "item.created", "item": "wholereal", "parent": "allornothing", "title": "For real means everything", "note": "If the text survives in an older version, it is not erased."}
+{"at": "2026-12-27T14:08:00+01:00", "action": 51, "by": "Claude", "event": "item.created", "item": "wholesafe", "parent": "allornothing", "title": "Nobody can make a mistake", "note": "With levels, I would have to understand what each one leaves behind."}
+{"at": "2026-12-27T14:08:00+01:00", "action": 51, "by": "Claude", "event": "item.created", "item": "wholesimple", "parent": "allornothing", "title": "One action, one rule"}
+{"at": "2026-12-27T14:08:00+01:00", "action": 52, "by": "me", "event": "item.tagged", "item": "wholereal", "tag": "holds"}
+{"at": "2026-12-27T14:08:00+01:00", "action": 52, "by": "me", "event": "item.tagged", "item": "wholesafe", "tag": "holds"}
+{"at": "2026-12-27T14:08:00+01:00", "action": 52, "by": "me", "event": "item.tagged", "item": "wholesimple", "tag": "holds"}
+{"at": "2026-12-27T14:08:00+01:00", "action": 52, "by": "me", "event": "relation.added", "from": "allornothing", "type": "because of", "to": "rights"}
