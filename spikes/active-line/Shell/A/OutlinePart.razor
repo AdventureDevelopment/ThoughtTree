@@ -1,0 +1,17 @@
+@using LineSpike.App.A.Outline
+@inherits SmartList
+@inject OutlineDisplay Display
+@inject IDispatcher Dispatcher
+
+<ul data-testid="outline">
+    @foreach (var row in Shown!)
+    {
+        <RowPart @key="Keys.Of(row)" View="row" OnTitle="item => Dispatcher.Dispatch(new RenameHere(item))" OnBelow="item => Dispatcher.Dispatch(new NewLineBelow(item))">
+            <Field><LinePlace Name="outline-gap" /></Field>
+        </RowPart>
+    }
+</ul>
+
+@code {
+    protected override IReadOnlyList<Row>? Now => this.Display.Rows;
+}

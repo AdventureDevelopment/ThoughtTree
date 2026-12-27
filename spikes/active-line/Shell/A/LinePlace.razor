@@ -1,0 +1,7 @@
+@inject LinePlaces Places
+
+<DynamicComponent Type="Places.Fillings[Name]" />
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = default!;
+}

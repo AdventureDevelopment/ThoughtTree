@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Active line spike</title>
+    <base href="/" />
+    <style>ul { list-style: none; padding: 0 } [role=dialog] { border: 1px solid }</style>
+    <script type="importmap"></script>
+</head>
+<body>
+    <div id="app">Loading</div>
+    <script>
+        window.spike = { address: () => location.href, kept: () => ({ ...localStorage }), keep: (name, value) => localStorage.setItem(name, value) };
+        const tell = (...told) => DotNet.invokeMethodAsync('LineSpike.Shell', ...told);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') tell('Hidden'); });
+    </script>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+@using LineSpike.App.B.Capture
+@inherits SmartList
+@inject CaptureDisplay Display
+@inject IDispatcher Dispatcher
+
+<button data-testid="capture" @onmousedown:preventDefault="true" @onclick="() => Dispatcher.Dispatch(new OpenCapture())">Capture</button>
+@if (Shown is { } rows)
+{
+    <ul role="dialog" data-testid="capture-sheet">
+        @foreach (var row in rows)
+        {
+            <RowPart @key="Keys.Of(row)" View="row" OnTitle="_ => { }" OnBelow="_ => { }">
+                <Field><ActiveLine Opener="CaptureDisplay.Opener" /></Field>
+            </RowPart>
+        }
+    </ul>
+}
+
+@code {
+    protected override IReadOnlyList<Row>? Now => this.Display.Rows;
+}

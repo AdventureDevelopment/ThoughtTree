@@ -1,0 +1,12 @@
+@inherits Smart<string?>
+@inject SheetsDisplay Sheets
+@inject IDispatcher Dispatcher
+
+@if (Shown is { } sheet)
+{
+    <div role="dialog" data-testid="sheet">@sheet <button data-testid="close-sheet" @onclick="() => Dispatcher.Dispatch(new SheetClosed())">Close</button></div>
+}
+
+@code {
+    protected override string? Now => this.Sheets.Shown;
+}

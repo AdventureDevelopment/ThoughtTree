@@ -1,0 +1,9 @@
+@using LineSpike.App.C.Writing
+
+<TextField @key="Held.Line.Item" Text="@Held.Line.Text" HasKeyboard="Held.Standing is Standing.Written" OnKey="key => OnKey(new LineKeyPressed(Held.Line.Item, key))" />
+
+@code {
+    [Parameter, EditorRequired] public HeldLine Held { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<object> OnKey { get; set; } = default!;
+}
