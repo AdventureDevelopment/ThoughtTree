@@ -1,0 +1,69 @@
+@using Contributions.App.Features.Outline
+@inherits FluxorComponent
+@inject IEnumerable<IDecorations> Decorations
+
+<Row View="View" Face="FaceOf(View.Key)" Looks="looks" WritingPlace="WritingPlace" OnFocused="OnFocused" OnKey="OnKey" OnFold="OnFold" OnTitle="OnTitle" OnMore="OnMore" OnMark="onMark" />
+
+@* Knows which item its row is and is told by Decorations what it looks like. Marked as smart by Fluxor's base class. *@
+@code {
+    private OutlineRow? drawnView;
+    private IReadOnlyList<Decoration> looks = [];
+    private ISignedUp? signedUp;
+    private bool asked;
+    private Action drawAgain = default!;
+    private Action<Mark> onMark = default!;
+
+    [Parameter, EditorRequired] public OutlineRow View { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Func<RowKey, RowFace> FaceOf { get; set; } = default!;
+
+    [Parameter, EditorRequired] public RowSignals Signals { get; set; } = default!;
+
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+
+    [Parameter, EditorRequired] public RenderFragment WritingPlace { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey> OnFocused { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey, string> OnKey { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey> OnFold { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey> OnTitle { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey> OnMore { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.drawAgain = () =>
+        {
+            this.asked = true;
+            this.StateHasChanged();
+        };
+        this.onMark = mark => this.signedUp!.Tap(mark);
+        this.Signals.Add(this.View.Key, this.drawAgain);
+        this.signedUp = this.Decorations.SingleOrDefault()?.SignUp(this.Pane, this.View.Key, this.Wear);
+        this.drawnView = this.View;
+    }
+
+    protected override bool ShouldRender()
+    {
+        var needed = this.asked || this.drawnView != this.View;
+        (this.asked, this.drawnView) = (false, this.View);
+        return needed;
+    }
+
+    protected override ValueTask DisposeAsyncCore(bool disposing)
+    {
+        this.Signals.Remove(this.View.Key, this.drawAgain);
+        this.signedUp?.Dispose();
+        return base.DisposeAsyncCore(disposing);
+    }
+
+    private void Wear(IReadOnlyList<Decoration> decorations)
+    {
+        this.looks = RowSpots.Shown(decorations);
+        this.drawAgain();
+    }
+}

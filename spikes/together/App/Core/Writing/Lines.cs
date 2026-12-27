@@ -1,0 +1,181 @@
+using System.Collections.Immutable;
+using Contributions.App.General;
+using Contributions.Domain;
+using Fluxor;
+
+namespace Contributions.App.Core.Writing;
+
+/// Who opened a line. The lines only compare it.
+public readonly record struct Opener(string Name);
+
+public sealed record OpenedLine(Opener By, Line Line);
+
+public sealed record OpenLine(OpenedLine Line, Opening Opening);
+
+/// Saves what is written and ends it.
+public sealed record EndWriting;
+
+/// Ends the line of this opener, if it is the one written in; one that waits below goes on.
+public sealed record EndLine(Opener By);
+
+/// Pressed in the field of this item; a field that is no longer written in still reports that it was left.
+public sealed record LineKeyPressed(Opener By, RowKey Item, LineKey Key) : IEvent;
+
+/// The user took the keyboard out of the field.
+public sealed record LineLeft(Opener By) : IEvent;
+
+public sealed record LinesChanged(ImmutableList<OpenedLine> Open) : IEvent
+{
+    public Line? Of(Opener opener) => new LinesState(this.Open).Of(opener);
+}
+
+/// The last one is written in; the ones before it go on when it ends.
+public sealed record LinesState(ImmutableList<OpenedLine> Open)
+{
+    public OpenedLine? Written => this.Open.LastOrDefault();
+
+    public Line? Of(Opener opener) => this.Open.FindLast(line => line.By == opener)?.Line;
+}
+
+public sealed class LinesFeature : Feature<LinesState>
+{
+    public override string GetName() => "lines";
+
+    protected override LinesState GetInitialState() => new([]);
+}
+
+public static class LinesReducers
+{
+    [ReducerMethod]
+    public static LinesState On(LinesState state, LinesChanged changed) => new(changed.Open);
+}
+
+public sealed class LinesEffects(IState<LinesState> lines, TreeStore tree, INames names, IEnumerable<ILiesOver> over)
+{
+    private readonly IState<LinesState> lines = lines;
+    private readonly TreeStore tree = tree;
+    private readonly INames names = names;
+    private readonly ILiesOver? over = over.SingleOrDefault();
+
+    [EffectMethod]
+    public Task On(OpenLine open, IDispatcher dispatcher)
+    {
+        dispatcher.Dispatch(new LinesChanged((open.Opening is Opening.Over ? this.After(new SaveAndGoOn()) : this.AfterAllEnded()).Add(open.Line)));
+        return Task.CompletedTask;
+    }
+
+    [EffectMethod(typeof(EndWriting))]
+    public Task OnEnd(IDispatcher dispatcher) => this.EndAll(dispatcher);
+
+    [EffectMethod]
+    public Task On(EndLine end, IDispatcher dispatcher)
+    {
+        if (this.lines.Value.Written?.By == end.By)
+        {
+            dispatcher.Dispatch(new LinesChanged(this.After(new Leave())));
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// What lies over the page took the keyboard, not the user: the line goes on.
+    [EffectMethod]
+    public Task On(LineKeyPressed pressed, IDispatcher dispatcher)
+    {
+        if (this.lines.Value.Written is not { } written || written.By != pressed.By || written.Line.Item != pressed.Item.Item || (pressed.Key is Leave && this.over?.Lies == true))
+        {
+            return Task.CompletedTask;
+        }
+
+        if (pressed.Key is Leave)
+        {
+            dispatcher.Dispatch(new LineLeft(pressed.By));
+        }
+
+        dispatcher.Dispatch(new LinesChanged(this.After(pressed.Key)));
+        return Task.CompletedTask;
+    }
+
+    /// Something the user opens lies over the line, and the line goes on when it closes. What comes by itself waits anyway.
+    [EffectMethod]
+    public Task On(IOpensOverlay wanted, IDispatcher dispatcher) => wanted.By is WantedBy.User ? this.SaveAndGoOn(dispatcher) : Task.CompletedTask;
+
+    [EffectMethod(typeof(PageHidden))]
+    public Task OnHidden(IDispatcher dispatcher) => this.SaveAndGoOn(dispatcher);
+
+    /// The user is on a row now, for example by a link.
+    [EffectMethod(typeof(RowFocused))]
+    public Task OnFocused(IDispatcher dispatcher) => this.EndAll(dispatcher);
+
+    /// Who archives the item themselves is done with its title; by another device it does not vanish under the writer.
+    [EffectMethod]
+    public Task On(TreeEventsArrived arrived, IDispatcher dispatcher)
+    {
+        if (arrived.From is Origin.Here && arrived.Events.OfType<Archived>().Any() && this.lines.Value.Written is { Line: { New: null } line } && !arrived.Tree.Shows(line.Item))
+        {
+            dispatcher.Dispatch(new LinesChanged(this.After(new Leave())));
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private Task SaveAndGoOn(IDispatcher dispatcher)
+    {
+        if (this.lines.Value.Written is not null)
+        {
+            dispatcher.Dispatch(new LinesChanged(this.After(new SaveAndGoOn())));
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private Task EndAll(IDispatcher dispatcher)
+    {
+        if (this.lines.Value.Written is not null)
+        {
+            dispatcher.Dispatch(new LinesChanged(this.AfterAllEnded()));
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// The ones below were saved when something opened over them.
+    private ImmutableList<OpenedLine> AfterAllEnded()
+    {
+        this.After(new Leave());
+        return [];
+    }
+
+    private ImmutableList<OpenedLine> After(LineKey key)
+    {
+        if (this.lines.Value.Written is not { } written)
+        {
+            return [];
+        }
+
+        var (line, events) = written.Line.After(key, new LineWorld(this.tree.Tree, this.names));
+        this.tree.Write(events);
+        var below = this.lines.Value.Open.RemoveAt(this.lines.Value.Open.Count - 1);
+        return line is null ? below : below.Add(written with { Line = line });
+    }
+}
+
+public sealed class SomebodyWrites(IState<LinesState> lines) : ISomebodyWrites
+{
+    private readonly IState<LinesState> lines = lines;
+
+    public bool Writes => this.lines.Value.Written is not null;
+}
+
+public sealed record LineView(RowKey Item, string Text, bool HasKeyboard);
+
+/// What the field of an opener shows; asked after an event, when all states have taken it.
+public sealed class LineDisplay(IState<LinesState> lines, IEnumerable<ILiesOver> over)
+{
+    private readonly IState<LinesState> lines = lines;
+    private readonly ILiesOver? over = over.SingleOrDefault();
+
+    public LineView? Of(Opener opener) => this.lines.Value.Of(opener) is { } line
+        ? new LineView(RowKey.Of(line.Item), line.Text, this.lines.Value.Written!.By == opener && this.over?.Lies != true)
+        : null;
+}

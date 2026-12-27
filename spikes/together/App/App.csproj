@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>Contributions.App</RootNamespace>
+    <AssemblyName>Contributions.App</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Contributions.Tests" />
+    <ProjectReference Include="../Domain/Domain.csproj" />
+    <PackageReference Include="Fluxor" Version="6.11.0" />
+  </ItemGroup>
+</Project>

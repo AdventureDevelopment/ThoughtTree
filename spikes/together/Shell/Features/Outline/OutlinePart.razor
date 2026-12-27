@@ -1,0 +1,146 @@
+@using Contributions.App.Features.Outline
+@using Contributions.Shell.Adapters
+@inherits FluxorComponent
+@inject OutlineDisplay Display
+@inject RowDrawing Drawing
+@inject ListScroll Scroll
+@inject ListDragging Dragging
+@inject IDispatcher Dispatcher
+
+@* The row stands in the loop itself: through a fragment its key would not count, and every row after a new one would be made anew. *@
+<ul data-testid="outline" data-rows data-keyboard="own" @ref="list">
+    @if (Drawing.Kind is RowDrawingKind.NearTheScreen)
+    {
+        <Virtualize Items="Outline.Rows.ToList()" ItemSize="24" SpacerElement="li" Context="row">
+            <RowShell @key="keys.Of(row.Key)" View="row" Pane="Pane" FaceOf="faceOf" Signals="signals" WritingPlace="writingPlace"
+                  OnFocused="Focused" OnKey="Key" OnFold="Fold" OnTitle="Open" OnMore="More" />
+        </Virtualize>
+    }
+    else
+    {
+        @foreach (var row in Outline.Rows)
+        {
+            <RowShell @key="keys.Of(row.Key)" View="row" Pane="Pane" FaceOf="faceOf" Signals="signals" WritingPlace="writingPlace"
+                  OnFocused="Focused" OnKey="Key" OnFold="Fold" OnTitle="Open" OnMore="More" />
+        }
+    }
+</ul>
+<Finger Pane="Pane" />
+
+@code {
+    private readonly RowSignals signals = new();
+    private readonly Dictionary<OpenedName, double> scrolledTo = [];
+    private readonly FieldRowKeys keys = new();
+    private bool listChanged;
+    private double? goesBackTo;
+    private PaneStanding knownStanding;
+    private ElementReference list;
+    private Func<RowKey, RowFace> faceOf = default!;
+    private RenderFragment writingPlace = default!;
+    private IDisposable? drag;
+
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+
+    [CascadingParameter] public PaneStanding Standing { get; set; }
+
+    private PaneOutline Outline => this.Display.Of(this.Pane);
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.faceOf = row => this.Outline.Face(row, this.Standing);
+        this.writingPlace = @<ActiveLine Opener="PaneOutline.OpenerOf(Pane)" />;
+        this.keys.Shown(this.Outline.Rows.Select(row => row.Key).ToList(), this.Outline.Written);
+        this.SubscribeToAction<IEvent>(this.Hear);
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (this.knownStanding != this.Standing && this.Outline.RowThatMayHaveTheKeyboard is { } row)
+        {
+            this.signals.DrawAgain([row]);
+        }
+
+        this.knownStanding = this.Standing;
+    }
+
+    protected override bool ShouldRender()
+    {
+        var needed = this.listChanged || this.goesBackTo is not null;
+        this.listChanged = false;
+        return needed;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            this.drag = this.Dragging.In(this.list, row => this.Dispatcher.Dispatch(new RowLifted(this.Pane, row)), (row, over, half) => this.Dispatcher.Dispatch(this.Outline.Dropped(row, over, half)));
+        }
+
+        if (this.goesBackTo is { } position)
+        {
+            this.goesBackTo = null;
+            this.Scroll.To(this.list, position);
+        }
+    }
+
+    protected override ValueTask DisposeAsyncCore(bool disposing)
+    {
+        this.drag?.Dispose();
+        return base.DisposeAsyncCore(disposing);
+    }
+
+    /// Where the list is scrolled to only the browser knows, so it is read here, before the rows of the thing that was opened are drawn.
+    private void Hear(IEvent happened)
+    {
+        var open = this.Outline.OpenThings;
+        foreach (var opened in open.Where(one => one.Pane == this.Pane && !this.scrolledTo.ContainsKey(one.Name)))
+        {
+            this.scrolledTo[opened.Name] = this.Scroll.Of(this.list);
+        }
+
+        foreach (var closed in this.scrolledTo.Keys.Where(name => !open.Any(one => one.Name == name)).ToList())
+        {
+            this.goesBackTo = this.scrolledTo[closed];
+            this.scrolledTo.Remove(closed);
+        }
+
+        var redraw = this.Outline.After(happened);
+        this.listChanged = redraw.List;
+        if (this.listChanged)
+        {
+            this.keys.Shown(this.Outline.Rows.Select(row => row.Key).ToList(), this.Outline.Written);
+        }
+
+        if (this.listChanged || this.goesBackTo is not null)
+        {
+            this.StateHasChanged();
+        }
+
+        this.signals.DrawAgain(redraw.Rows);
+    }
+
+    private void Focused(RowKey row) => this.Dispatcher.Dispatch(new RowFocused(this.Pane, row));
+
+    private void Fold(RowKey row) => this.Dispatcher.Dispatch(this.Outline.FoldOf(row));
+
+    private void Open(RowKey row) => this.Dispatcher.Dispatch(new TitleTapped(this.Pane, row));
+
+    private void More(RowKey row)
+    {
+        foreach (var happens in this.Outline.MenuOf(row).ToList())
+        {
+            this.Dispatcher.Dispatch(happens);
+        }
+    }
+
+    private void Key(RowKey row, string key)
+    {
+        if (this.Outline.RowFor(row, key) is { } next)
+        {
+            this.Focused(next);
+            this.Scroll.ShowTheKeyboard();
+        }
+    }
+}

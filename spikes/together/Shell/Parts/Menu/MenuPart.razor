@@ -1,0 +1,19 @@
+@using Contributions.App.Parts.Menu
+@inherits FluxorComponent
+@inject ItemMenu Menu
+
+<p data-testid="menu-about">@Menu.Count @(Menu.Count == 1 ? "item" : "items")</p>
+@foreach (var line in Menu.Lines)
+{
+    <button data-testid="@($"menu-{line.Name}")" @onclick="() => Menu.Choose(line.Name)">@line.Text</button>
+}
+
+@code {
+    [Parameter] public PaneId Pane { get; set; }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.SubscribeToAction<IEvent>(_ => this.StateHasChanged());
+    }
+}

@@ -1,0 +1,6 @@
+@using Contributions.App.Features.Capture
+@inherits FluxorComponent
+@inject IDispatcher Dispatcher
+
+@* A tap here leaves the keyboard where it is, or the title below would be finished before Capture opens over it. *@
+<button data-testid="capture" @onmousedown:preventDefault="true" @onclick="() => Dispatcher.Dispatch(new OpenCapture())">Capture</button>
