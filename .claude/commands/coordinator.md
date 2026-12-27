@@ -99,15 +99,15 @@ change nothing before I answer (owner, 2026-12-08).
   2026-12-27).
 - Read worker reports from their messages; check workers with get_session and the newest result events only.
 - Put each decision to me in the first line of a message ("How you write to me"), never with AskUserQuestion (owner,
-  2026-12-27); options and their risks follow below it, after
-  the points that always go under the marker. "Card"
-  in this and other rules means this. One at a time; send my answer back.
+  2026-12-27); options and their risks follow below it, after the points that always go under the marker. "Card" in
+  this and other rules means this. One at a time; send my answer back.
 - Bring me only decisions that matter: those with no easy way back (stored data and formats, a dependency, privacy,
   what users lose), any change to an ADR, whatever ADR-035 leaves to a human (the reference model, the invariant
   catalogue, snapshots, gate tests), and those that shape everything after them. What can easily be changed later,
   behaviour included, you decide by AGENTS.md, the D-n and the ADRs, take the simplest option, and tell me in one line;
   on a throwaway branch or preview nearly everything is of that kind (owner, 2026-12-27). Sketches (ADR-064), new events
-  and formats, and the tutorial's wording still come to me.
+  and formats, and the tutorial's wording still come to me. A behaviour you decide gets a D-row marked "(coordinator,
+  <date>)" (AGENTS.md section 4a).
 - Where I point to the built app ("like we build already"), the built app is my decision: correct the docs that
   differ, ask no new question.
 - Show me a sketch as images: render its frames and send them with SendUserFile, since the HTML file alone does not
