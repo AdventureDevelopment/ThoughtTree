@@ -99,7 +99,15 @@ Search contributes two: a view that filters and a decoration that highlights. Ta
 - the commands to begin, to end, and "All";
 - the contents of a place in the bar: the counter, "All" and "Done". The bar offers the place and knows nobody; while someone fills it, its usual contents wait.
 
-While the user is ticking nothing is edited and the capture button is gone; expanding and collapsing work as always (D-88; owner, 2026-12-27). Beginning to tick finishes an open line, its text saved. Multi-select tells the line that nothing is written now, which it may, since the line belongs to the small core; the line opens nothing until it is told otherwise, and Capture is unavailable because the line is. A tap on the title ticks an item without children and expands or collapses one with children (D-88): the outline does what it does with the second, and for the first puts out that the item was tapped, which multi-select hears. Thought through, not tried; the last spike left editing on.
+While the user is ticking nothing is edited and the capture button is gone; expanding and collapsing work as always (D-88; owner, 2026-12-27). Multi-select only says what is: sorting is on (owner, 2026-12-27). Each decides for itself what that means, and none of them knows multi-select:
+
+- the line finishes what is open, its text saved, when sorting begins, and opens nothing while it is on;
+- the outline takes a tap on a title differently (D-88): an item with children expands or collapses, for one without it puts out that the item was tapped, which multi-select hears and ticks it;
+- Capture hides its button.
+
+Whoever needs it reads whether sorting is on and keeps no copy, so nobody can miss the end; without multi-select it is never on.
+
+Thought through, not tried; the last spike left editing on.
 
 The commands for the ticked items (move, tag, archive) come from their features. Multi-select only says which items it is about now; the bar shows the commands that can handle several and hands them the items. Which commands a bar shows and in which order belongs to the bar (D-88 names a fixed list; if the user could ever choose, as in MyLifeOrganized, that would be a setting of the bar).
 
@@ -163,6 +171,8 @@ What follows for the forms that had one sender and one receiver in the last spik
 | "This fills the bar", multi-select to bar | One form with "this fills the pane": this fills the place called ___ |
 | "These items are picked", multi-select to "which items a command is about" | Stays; the core must not know a feature |
 | "This item was dropped here", outline to Move | Stays, so that Move can be taken off |
+
+New with D-88 is the form "sorting is on": multi-select fills it in; line, outline and Capture read it.
 
 ## The stores and their slices
 
