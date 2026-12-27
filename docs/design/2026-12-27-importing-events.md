@@ -24,13 +24,13 @@ Neither knows the old client. The builder gets a solution filter without it, and
 - `Line`, `LineState`, `LineListener`, `LineDisplay`, `ActiveLine.razor`, `TextField.razor`.
 - `IPage` (background, back, drawn, keyboard opened), `IKeyboardFocus` (focus, caret).
 - `UserEvent`, `AppEvent`: every event is one; `SheetArrived`, `SheetClosed`.
-- `IEntry`: name, states, listeners, what fills which place (`FilledPlace.razor`).
+- `IFeature`: name, states, listeners, what fills which place (`FilledPlace.razor`).
 
 **`Parts/`**: `Overlays/` (`OverlaysState`, `OverlaysDisplay`, `SheetFrame.razor`); `Log/` (`LogListener`, `LogText`, `IClipboard`, `LogButtons.razor`).
 
-**`Outline/`**: `OutlineState`, `OutlineDisplay`, `OutlinePart.razor`, `Row.razor`, `OutlineEntry`. The draft's smart row shell comes once something decorates rows.
+**`Outline/`**: `OutlineState`, `OutlineDisplay`, `OutlinePart.razor`, `Row.razor`, `OutlineFeature`. The draft's smart row shell comes once something decorates rows.
 
-**`Import/`**: `EventFile`, `ImportState`, `ImportSaga`, `TakeIn`, `ImportDisplay`, `IChosenFile`, `ImportButton.razor`, `ImportSheet.razor`, `ImportEntry`.
+**`Import/`**: `EventFile`, `ImportState`, `ImportSaga`, `TakeIn`, `ImportDisplay`, `IChosenFile`, `ImportButton.razor`, `ImportSheet.razor`, `ImportFeature`.
 
 **Several states, one display:** a display listens to events, reads its states once all have taken the event, and hands its smart component one finished value (`OutlineDisplay`: tree, selection, line; `OverlaysDisplay`: sheets, line).
 
