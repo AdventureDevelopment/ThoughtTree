@@ -1,0 +1,16 @@
+.log-button {
+    flex: 1 1 auto;
+    min-block-size: var(--touch-target);
+    border: var(--divider-width) solid var(--divider-strong);
+    border-radius: var(--radius);
+    background: var(--surface-content);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--text-size-small);
+    cursor: pointer;
+}
+
+.log-button:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--focus-width));
+}
