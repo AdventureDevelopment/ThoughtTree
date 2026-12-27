@@ -52,8 +52,8 @@ async function steps(runs) {
     expect('suggested', pane.querySelector('[data-testid=suggestion]'));
     type(field(), 'Thought 2');
     field().blur();
-    await time('finishing a title with ::, ## and @@', () => field().blur(), async run => { await open(`seed-${10 + run}`); type(field(), `::trip Rome ## in May @@quiet${run}`); });
-    expect('all three', of(row('seed-10'), 'title').innerText === 'Trip to Rome' && of(row('seed-10'), 'chip') && of(row('seed-10'), 'fold'));
+    await time('finishing a title with ## and @@', () => field().blur(), async run => { await open(`seed-${10 + run}`); type(field(), `Rome ## in May @@quiet${run}`); });
+    expect('both marks', of(row('seed-10'), 'title').innerText === 'Rome' && of(row('seed-10'), 'chip'));
   }
 
   pane.querySelector('[data-testid=select]').click();

@@ -170,6 +170,21 @@ public sealed class PileBehaviour
         this.screen.Selected()!.ShouldStartWith("new-");
     }
 
+    /// Seen here, decided by nobody: only the title of a page keeps it open. Whoever writes among its rows finds themselves in the whole tree, with their text.
+    [Fact]
+    public void A_Focus_archived_elsewhere_goes_while_somebody_writes_among_its_rows()
+    {
+        this.Open("focus", "travel");
+        this.screen.GoTo("rome");
+        this.screen.Choose("add-here");
+        this.screen.Type("Florence");
+        this.screen.Elsewhere(new Archived(Elsewhere, new("travel")));
+
+        this.screen.Heading.ShouldBeNull();
+        this.screen.RowsOf(PaneId.Left).ShouldBe(["Ideas", "  Write a book", "    First chapter", "  Garden", "Notebook", "[Florence]"]);
+        this.screen.Keyboard.ShouldBe("outline Left field");
+    }
+
     /// Two changes to one pile while events wait: the Focus goes because its title is finished, the map comes.
     [Fact]
     public void A_page_that_goes_and_one_that_comes_at_the_same_time_do_not_undo_each_other()
