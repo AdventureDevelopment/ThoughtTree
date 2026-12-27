@@ -291,3 +291,15 @@ That's how co-workers come in.
 ### Each tree has its own key, so my other trees stay closed
 
 What is worth keeping, I take over into my own tree.
+
+# Which decisions need me?
+
+## Only those that are important
+
+Not just some behaviour that can easily be changed later.
+
+**holds**
+
+because of → We only weigh for long where there's no way back
+
+## We only weigh for long where there's no way back

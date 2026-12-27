@@ -68,7 +68,11 @@ my devices goes into a draft pull request marked "do not merge", only for its pr
 no-go (owner, 2026-12-14). Read worker reports from their messages; check workers with get_session and the newest result events only. Put each
 decision card to me with AskUserQuestion, one at a time, and send my answer back. Decide yourself, by AGENTS.md and
 the ADRs, a question without effect on the UI, stored data, an ADR or the reference model (such as which type holds a
-state), and tell me the decision in one line instead of a card. Where I point to the built app ("like we build
+state), and tell me the decision in one line instead of a card. Bring me only decisions that matter: those with
+no easy way back (stored data and formats, a dependency, privacy, what users lose, an ADR for good) or that shape
+everything after them. What can easily be changed later, behaviour included, you decide by the D-n, the ADRs and the
+draft in force, take the simplest option, and tell me in one line; on a throwaway branch or preview nearly everything is
+of that kind (owner, 2026-12-27). Where I point to the built app ("like we build
 already"), the built app is my decision: correct the docs that differ, ask no new question. Show me a sketch as
 images: render its frames and send them with SendUserFile, since the HTML file alone does not show for me (owner,
 2026-12-22). If a worker is stuck (a permission
