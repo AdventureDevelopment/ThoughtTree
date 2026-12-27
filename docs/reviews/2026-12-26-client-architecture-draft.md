@@ -287,6 +287,10 @@ Watch: every typed letter works out every row again; with 10,000 items that is t
 One feature first, then the owner decides (owner, 2026-12-27): rebuild the app feature by feature, or start anew and take over what is worth salvaging. Starting anew is postponed until then, not rejected.
 
 - The first feature is **Import** (owner, 2026-12-27), because it touches more than the others: the only saga, a sheet that waits while somebody writes, progress and cancelling, a file from the browser, many tree events at once, message and log.
+- **Importing events comes before importing readable files** (direction, owner, 2026-12-27), because it keeps the history; a readable file brings only the result, and all of it in one moment. It is the same step as merging another device's file (ADR-007): take the events not known yet, skip the known ones. So a file that grew can be imported again. The first file for it is `docs/thinking/thinking.events.jsonl`.
+  - To settle in an ADR: a file of events that is not encrypted. ADR-019 forbids exporting the log unencrypted and lets readable files in only with new ids and ordinary events; reading such a file in is not covered.
+  - To settle with "Identity and signed events" (`docs/architecture.md` section 9): from whom the events come, for example an agent as a device of its own, and what is checked, since the file is not signed.
+  - It needs no guessing of formats and encodings, so it tests the saga less than readable files do; those follow.
 - What Import needs from the new parts (app store, overlays, the form of a command, message, log as a listener) is built with it, only as far as Import needs it. The rest of the app stays as it is meanwhile, so for a while both ways stand side by side; how they meet is settled in the design note.
 - What the decision looks at: how much of the old code could stay, whether moving was easier than writing it anew, and whether the other features stayed untouched.
 - Decisions, event model, formats and those specs that speak only of behaviour hold either way.

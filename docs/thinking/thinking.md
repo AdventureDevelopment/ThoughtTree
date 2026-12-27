@@ -154,6 +154,10 @@ So features could come to know each other in a circle, and no test noticed.
 
 **holds**: It has to be a real feature, and it touches more
 
+##### Import the events first, readable files later
+
+**holds**: It keeps the history
+
 ### It comes clean from the start
 
 No special rules for old code would be needed.

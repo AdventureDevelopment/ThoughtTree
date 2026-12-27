@@ -85,3 +85,5 @@
 {"at": "2026-12-27T10:47:00+01:00", "action": 40, "by": "both", "event": "item.created", "item": "against", "parent": "angles", "title": "An independent reader makes the case against it"}
 {"at": "2026-12-27T10:47:00+01:00", "action": 40, "by": "both", "event": "item.created", "item": "try-phone", "parent": "angles", "title": "The spike on my phone"}
 {"at": "2026-12-27T10:47:00+01:00", "action": 40, "by": "both", "event": "relation.added", "from": "angle-phone", "type": "tried in", "to": "try-phone"}
+{"at": "2026-12-27T11:14:00+01:00", "action": 41, "by": "me", "event": "item.created", "item": "import-events", "parent": "first-import", "title": "Import the events first, readable files later"}
+{"at": "2026-12-27T11:14:00+01:00", "action": 41, "by": "me", "event": "item.tagged", "item": "import-events", "tag": "holds", "why": "It keeps the history"}
