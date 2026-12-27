@@ -9,6 +9,13 @@ public enum Takes
     TheRest,
 }
 
+/// How the line began the title stands in. A mark may mean something only in a new one (D-108).
+public enum LineBegan
+{
+    AsANewOne,
+    WithATitle,
+}
+
 /// The title as it reads when this one is chosen.
 public sealed record Suggestion(string Name, string Title);
 
@@ -20,8 +27,8 @@ public interface ITitleMark
 {
     Takes Takes { get; }
 
-    IReadOnlyList<Suggestion> Suggest(string title, Tree tree);
+    IReadOnlyList<Suggestion> Suggest(string title, LineBegan began, Tree tree);
 
-    /// Null while its mark is not in the title, or a backslash stands before it.
-    Taken? Take(string title, ItemId item);
+    /// Asked once, when the user has finished the title. Null when its mark is not in it, or a backslash stands before it.
+    Taken? Take(string title, LineBegan began, ItemId item);
 }

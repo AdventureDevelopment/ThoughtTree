@@ -45,14 +45,14 @@ async function steps(runs) {
   const marks = 'note' in window.measured;
   if (marks) {
     await open('seed-4');
-    type(field(), 'Thought 4 @@Einkauf @@Eis');
+    type(field(), 'Thought 4 @@Essays @@Echo');
     field().blur();
     await open('seed-2');
-    await time('letter after @@ with suggestions', run => type(field(), `Thought 2 @@${run % 2 ? 'E' : 'Ei'}`));
+    await time('letter after @@ with suggestions', run => type(field(), `Thought 2 @@${run % 2 ? 'E' : 'Es'}`));
     expect('suggested', pane.querySelector('[data-testid=suggestion]'));
     type(field(), 'Thought 2');
     field().blur();
-    await time('finishing a title with ::, ## and @@', () => field().blur(), async run => { await open(`seed-${10 + run}`); type(field(), `::trip Rome ## in May @@bald${run}`); });
+    await time('finishing a title with ::, ## and @@', () => field().blur(), async run => { await open(`seed-${10 + run}`); type(field(), `::trip Rome ## in May @@quiet${run}`); });
     expect('all three', of(row('seed-10'), 'title').innerText === 'Trip to Rome' && of(row('seed-10'), 'chip') && of(row('seed-10'), 'fold'));
   }
 
@@ -75,6 +75,13 @@ async function steps(runs) {
   await rest();
   pane.querySelector('[data-testid=focus-close]').click();
   await new Promise(next => setTimeout(next, 500));
+  const back = document.querySelector('[data-testid=back]');
+  const covered = async () => { if (!pane.querySelector('[data-testid=outline]')) { back.click(); await rest(); } };
+  const map = pane.querySelector('button[data-testid=map]'), focus = pane.querySelector('[data-testid=focus]');
+  await time('opening a map', () => map.click(), covered);
+  await time('back from the map to the rows', () => back.click(), async () => { if (pane.querySelector('[data-testid=outline]')) { map.click(); await rest(); } });
+  await time('opening a Focus', () => focus.click(), async () => { if (pane.querySelector('[data-testid=focus-heading]')) { back.click(); await rest(); } });
+  await time('back from a Focus', () => back.click(), async () => { if (!pane.querySelector('[data-testid=focus-heading]')) { focus.click(); await rest(); } });
   await time('collapsing or opening one item', () => of(row('seed-6'), 'fold').click());
   await time('letter in the search field', run => type(pane.querySelector('[data-testid=search]'), run % 2 ? 'Thou' : 'Thoug'));
   return results;
@@ -95,7 +102,7 @@ for (let round = 0; round < rounds; round++) {
     add('opening', performance.now() - opened);
     await page.waitForTimeout(300);
     add('memory after opening, .NET, MB', await page.evaluate(() => window.measurement.invokeMethodAsync('MegabytesInUse')));
-    await page.evaluate(marks => { window.measured = marks ? { note: true } : {}; }, way.startsWith('together'));
+    await page.evaluate(marks => { window.measured = marks ? { note: true } : {}; }, way !== 'frame');
     for (const [what, milliseconds] of Object.entries(await page.evaluate(steps, items >= 10000 ? 5 : 9))) add(what, milliseconds);
     await context.close();
   }

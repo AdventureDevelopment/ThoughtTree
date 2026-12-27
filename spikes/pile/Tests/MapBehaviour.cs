@@ -132,7 +132,7 @@ public sealed class MapBehaviour
     {
         this.OpenOn("rome");
         this.screen.Does(new App.Features.Capture.OpenCapture());
-        this.screen.Type("Milk");
+        this.screen.Type("Silence");
         this.screen.Press(new Escape());
 
         this.screen.Keyboard.ShouldBe("Left map rome");

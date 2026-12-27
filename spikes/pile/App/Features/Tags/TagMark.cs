@@ -31,7 +31,7 @@ public sealed partial class TagMark : ITitleMark
     public static IReadOnlyList<string> AllIn(Tree tree) => [.. tree.Outline().SelectMany(row => row.Item.Tags).Distinct().Order(StringComparer.OrdinalIgnoreCase)];
 
     /// Only for a mark at the end: where the caret is, only the browser knows.
-    public IReadOnlyList<Suggestion> Suggest(string title, Tree tree)
+    public IReadOnlyList<Suggestion> Suggest(string title, LineBegan began, Tree tree)
     {
         if (Unfinished().Match(title) is not { Success: true } typed)
         {
@@ -46,7 +46,7 @@ public sealed partial class TagMark : ITitleMark
         return [.. this.known.Tags.Where(tag => tag.StartsWith(typed.Groups[1].Value, StringComparison.OrdinalIgnoreCase)).Select(tag => new Suggestion(tag, $"{title[..typed.Index]}@@{tag} "))];
     }
 
-    public Taken? Take(string title, ItemId item) => Mark().Matches(title) is { Count: > 0 } found
+    public Taken? Take(string title, LineBegan began, ItemId item) => Mark().Matches(title) is { Count: > 0 } found
         ? new Taken(Mark().Replace(title, ""), new AddTags(item, [.. found.Select(one => one.Groups[1].Value)]))
         : null;
 

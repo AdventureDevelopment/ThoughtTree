@@ -130,6 +130,8 @@ public sealed class Screen
 
     public IEnumerable<string> Overlays => this.services.GetRequiredService<OverlaysDisplay>().Shown.Select(one => one.Name);
 
+    public string ExportText => this.services.GetRequiredService<App.Features.Export.ExportDisplay>().Text;
+
     public ItemMenu Menu => this.services.GetRequiredService<ItemMenu>();
 
     public void OpenMenu(string item) => this.dispatcher.Dispatch(new MenuAsked(Pane, new RowKey(item)));

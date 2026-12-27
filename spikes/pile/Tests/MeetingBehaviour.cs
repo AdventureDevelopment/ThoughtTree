@@ -214,18 +214,18 @@ public sealed class MeetingBehaviour
         this.Capture();
         this.screen.Keyboard.ShouldBe("capture field");
         this.screen.History.ShouldBe(["capture"]);
-        this.screen.Type("Milk");
+        this.screen.Type("Silence");
         this.screen.Press(new Enter());
         this.screen.Type(" ");
-        this.screen.Type("Oat");
-        this.screen.Capture.ShouldBe(["Milk", "  [Oat]"]);
-        this.Left(5, "  [Rome in]", "  Lisbon", "Notebook", "  Milk");
+        this.screen.Type("At dawn");
+        this.screen.Capture.ShouldBe(["Silence", "  [At dawn]"]);
+        this.Left(5, "  [Rome in]", "  Lisbon", "Notebook", "  Silence");
         this.screen.Press(new Escape());
 
         this.screen.Capture.ShouldBeNull();
         this.screen.History.ShouldBeEmpty();
         this.screen.Keyboard.ShouldBe("outline Left field");
-        this.Left(5, "  [Rome in]", "  Lisbon", "Notebook", "  Milk", "    Oat");
+        this.Left(5, "  [Rome in]", "  Lisbon", "Notebook", "  Silence", "    At dawn");
     }
 
     [Fact]
@@ -233,12 +233,12 @@ public sealed class MeetingBehaviour
     {
         this.WriteTitle("rome", "Rome in");
         this.Capture();
-        this.screen.Type("Milk");
+        this.screen.Type("Silence");
         this.screen.Back();
 
         this.screen.Capture.ShouldBeNull();
         this.screen.Keyboard.ShouldBe("outline Left field");
-        this.Left(8, "  Milk");
+        this.Left(8, "  Silence");
     }
 
     /// D-203: the next line goes below, and Backspace at the top does nothing.
@@ -247,16 +247,16 @@ public sealed class MeetingBehaviour
     {
         this.screen.GoTo("rome");
         this.Capture();
-        this.screen.Type("Milk");
+        this.screen.Type("Silence");
         this.screen.Press(new Enter());
         this.screen.Press(new Backspace());
-        this.screen.Capture.ShouldBe(["Milk", "[]"]);
-        this.screen.Type("Bread");
+        this.screen.Capture.ShouldBe(["Silence", "[]"]);
+        this.screen.Type("Letters");
         this.screen.Press(new Enter());
         this.screen.Press(new Enter());
 
         this.screen.Capture.ShouldBeNull();
-        this.Left(7, "Notebook", "  Milk", "  Bread");
+        this.Left(7, "Notebook", "  Silence", "  Letters");
         this.screen.Keyboard.ShouldBe("Left rome");
     }
 

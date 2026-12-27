@@ -16,9 +16,9 @@ public sealed partial class NoteMark : ITitleMark
 {
     public Takes Takes => Takes.TheRest;
 
-    public IReadOnlyList<Suggestion> Suggest(string title, Tree tree) => [];
+    public IReadOnlyList<Suggestion> Suggest(string title, LineBegan began, Tree tree) => [];
 
-    public Taken? Take(string title, ItemId item) =>
+    public Taken? Take(string title, LineBegan began, ItemId item) =>
         Mark().Match(title) is { Success: true } found ? new Taken(title[..found.Index].TrimEnd(), new AddToNote(item, title[(found.Index + found.Length)..].Trim())) : null;
 
     [GeneratedRegex(@"(?<!\\)##")]

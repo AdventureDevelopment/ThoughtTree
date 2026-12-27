@@ -120,22 +120,22 @@ await Promise.all([
     await page.getByTestId('capture').click();
     await keyboardIs('title-input');
     await depth(1);
-    await page.keyboard.type('Milk\n Oat');
+    await page.keyboard.type('Silence\n At dawn');
     await page.keyboard.press('Escape');
     await page.getByTestId('capture-sheet').waitFor({ state: 'detached' });
-    await titles('Left', [...everything.with(5, '[Rome!]'), 'Milk', 'Oat']);
+    await titles('Left', [...everything.with(5, '[Rome!]'), 'Silence', 'At dawn']);
     await keyboardIs(field);
     await depth(0);
     await page.keyboard.type('X');
-    await titles('Left', [...everything.with(5, '[RXome!]'), 'Milk', 'Oat']);
+    await titles('Left', [...everything.with(5, '[RXome!]'), 'Silence', 'At dawn']);
   }),
   check("Capture over a selected row: tapping outside, Close and the browser's Back keep the text", async ({ page, row, titles, keyboardIs }) => {
     await row('Left', 'Rome').focus();
     const kept = [];
     for (const [text, close] of Object.entries({
-      Milk: () => page.getByTestId('capture-outside').click({ position: { x: 5, y: 300 } }),
-      Bread: () => page.getByTestId('capture-close').click(),
-      Eggs: () => page.evaluate(() => history.back()),
+      Silence: () => page.getByTestId('capture-outside').click({ position: { x: 5, y: 300 } }),
+      Letters: () => page.getByTestId('capture-close').click(),
+      Maps: () => page.evaluate(() => history.back()),
     })) {
       await page.getByTestId('capture').click();
       await keyboardIs('title-input');

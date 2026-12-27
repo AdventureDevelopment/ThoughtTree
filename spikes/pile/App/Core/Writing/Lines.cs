@@ -211,7 +211,7 @@ public sealed class LineDisplay(IState<LinesState> lines, TreeStore tree, IEnume
 
     private readonly TreeStore tree = tree;
     private readonly IReadOnlyList<ITitleMark> marks = [.. marks];
-    private (string Text, Tree Tree, IReadOnlyList<Suggestion> Suggestions) suggested = ("", Tree.Empty, []);
+    private (string Text, LineBegan Began, Tree Tree, IReadOnlyList<Suggestion> Suggestions) suggested = ("", LineBegan.AsANewOne, Tree.Empty, []);
 
     public LineView? Of(Opener opener)
     {
@@ -221,16 +221,16 @@ public sealed class LineDisplay(IState<LinesState> lines, TreeStore tree, IEnume
         }
 
         var hasKeyboard = this.lines.Value.Written!.By == opener && this.over?.Lies != true;
-        return new LineView(RowKey.Of(line.Item), line.Text, hasKeyboard, hasKeyboard ? this.SuggestionsFor(line.Text) : []);
+        return new LineView(RowKey.Of(line.Item), line.Text, hasKeyboard, hasKeyboard ? this.SuggestionsFor(line.Text, line.Began) : []);
     }
 
-    private IReadOnlyList<Suggestion> SuggestionsFor(string text)
+    private IReadOnlyList<Suggestion> SuggestionsFor(string text, LineBegan began)
     {
         var now = this.tree.Tree;
-        if (this.suggested.Text != text || !ReferenceEquals(this.suggested.Tree, now))
+        if (this.suggested.Text != text || this.suggested.Began != began || !ReferenceEquals(this.suggested.Tree, now))
         {
-            var fresh = this.marks.SelectMany(mark => mark.Suggest(text, now)).ToList();
-            this.suggested = (text, now, fresh.SequenceEqual(this.suggested.Suggestions) ? this.suggested.Suggestions : fresh);
+            var fresh = this.marks.SelectMany(mark => mark.Suggest(text, began, now)).ToList();
+            this.suggested = (text, began, now, fresh.SequenceEqual(this.suggested.Suggestions) ? this.suggested.Suggestions : fresh);
         }
 
         return this.suggested.Suggestions;

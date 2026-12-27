@@ -51,7 +51,7 @@ public sealed record Escape : LineKey;
 /// The keyboard went somewhere else.
 public sealed record Leave : LineKey;
 
-/// Save, and go on writing: the page is hidden, or something opens over the line (D-94).
+/// Save the text as it was typed, marks included, and go on writing: the page is hidden, or something opens over the line (D-94). That is no finishing.
 public sealed record SaveAndGoOn : LineKey;
 
 /// No line: writing has ended.
@@ -59,13 +59,15 @@ public sealed record Step(Line? Line, IReadOnlyList<TreeEvent> Events);
 
 public sealed record LineWorld(Tree Tree, INames Names, IReadOnlyList<ITitleMark> Marks);
 
-/// The line being written: its text, its place and the moves made while writing. New: where an item goes that the tree does not have yet.
-/// Before: where the item stood before it was moved from here.
-public sealed record Line(ItemId Item, string Text, string Original, Position? New, Position? Before, LineRules Rules)
+/// The line being written: its text, its place and the moves made while writing. Saved: the title as the tree has it from here. New: where an item goes that the tree does not have yet.
+/// Before: where the item stood before it was moved from here. Opened: the title it began with, none for a new one; the tree may have the item since, saved in between.
+public sealed record Line(ItemId Item, string Text, string Saved, Position? New, Position? Before, string? Opened, LineRules Rules)
 {
-    public static Line Renaming(Item item, LineRules rules) => new(item.Id, item.Title, item.Title, null, null, rules);
+    public static Line Renaming(Item item, LineRules rules) => new(item.Id, item.Title, item.Title, null, null, item.Title, rules);
 
-    public static Line NewAt(ItemId item, Position at, LineRules rules) => new(item, "", "", at, null, rules);
+    public static Line NewAt(ItemId item, Position at, LineRules rules) => new(item, "", "", at, null, null, rules);
+
+    public LineBegan Began => this.Opened is null ? LineBegan.AsANewOne : LineBegan.WithATitle;
 
     public Position PlaceIn(Tree tree) => this.New is { } place ? tree.Settled(place) : tree.PositionOf(this.Item);
 
@@ -76,11 +78,11 @@ public sealed record Line(ItemId Item, string Text, string Original, Position? N
         Backspace when this.Text != "" => new Step(this, []),
         Backspace when this.MovedOut(world.Tree) is { } place => this.MovedTo(place, world),
         Backspace => new Step(this.New is not null && this.Rules.Backspace is BackspaceAtTheTop.DropsTheLine ? null : this, []),
-        Enter when this.Rules.Enter is EnterMeans.NextLine && !this.IsEmptyNew => new Step(this.Next(world), this.Finished(world).Events),
+        Enter when this.Rules.Enter is EnterMeans.NextLine && !this.IsEmptyNew => new Step(this.Next(world), this.Finished(world)),
         Escape when this.Rules.Escape is EscapeMeans.Forget => new Step(null, this.Before is { } before ? [new Moved(Action(world), this.Item, before)] : []),
-        Enter or Escape or Leave => new Step(null, this.Finished(world).Events),
+        Enter or Escape or Leave => new Step(null, this.Finished(world)),
         SaveAndGoOn when this.IsEmptyNew => new Step(this, []),
-        SaveAndGoOn => this.Saved(world),
+        SaveAndGoOn => this.SavedAsTyped(world),
         _ => throw new ArgumentOutOfRangeException(nameof(key)),
     };
 
@@ -98,33 +100,35 @@ public sealed record Line(ItemId Item, string Text, string Original, Position? N
 
     private Line Next(LineWorld world) => NewAt(new ItemId(world.Names.Next()), new Position(this.PlaceIn(world.Tree).Parent, this.Item), this.Rules);
 
-    private Step Saved(LineWorld world)
-    {
-        var (title, events) = this.Finished(world);
-        return new Step(this with { Text = title, Original = title, New = null, Before = null }, events);
-    }
+    private Step SavedAsTyped(LineWorld world) =>
+        new(this with { Saved = this.Title, New = null, Before = null }, this.New is not null || this.Text != this.Saved ? this.Written(this.Title, Action(world), world) : []);
 
-    /// Finishing is the same everywhere: an item the tree does not have is created, one it has is renamed if the text changed.
-    /// Then each contributor takes out its own part. What becomes of it is decided on the tree that has the item, and all of it is one action.
-    private (string Title, IReadOnlyList<TreeEvent> Events) Finished(LineWorld world)
+    private string Title => this.Text.Trim();
+
+    /// The same everywhere: an item the tree does not have is created, one it has is renamed if the text changed.
+    private IReadOnlyList<TreeEvent> Written(string title, ActionId action, LineWorld world) =>
+        this.New is not null ? [new Created(action, this.Item, title, this.PlaceIn(world.Tree))] : title != this.Saved ? [new Renamed(action, this.Item, title)] : [];
+
+    /// Now each contributor takes out its own part, unless the title is the one the line began with. What becomes of it is decided on the tree that has the item, and all of it is one action.
+    private IReadOnlyList<TreeEvent> Finished(LineWorld world)
     {
-        if (this.IsEmptyNew || (this.New is null && this.Text == this.Original))
+        if (this.IsEmptyNew || (this.Text == this.Opened && this.Text == this.Saved))
         {
-            return (this.Text, []);
+            return [];
         }
 
-        var (title, action) = (this.Text.Trim(), Action(world));
+        var (title, action) = (this.Title, Action(world));
+        IReadOnlyList<ITitleMark> marks = title == this.Opened ? [] : world.Marks;
         var becomes = new List<ITreeCommand>();
-        foreach (var mark in world.Marks.OrderBy(mark => mark.Takes))
+        foreach (var mark in marks.OrderBy(mark => mark.Takes))
         {
-            if (mark.Take(title, this.Item) is { } taken)
+            if (mark.Take(title, this.Began, this.Item) is { } taken)
             {
                 title = taken.Title.Trim();
                 becomes.Add(taken.Becomes);
             }
         }
 
-        IReadOnlyList<TreeEvent> own = this.New is not null ? [new Created(action, this.Item, title, this.PlaceIn(world.Tree))] : title != this.Original ? [new Renamed(action, this.Item, title)] : [];
-        return (title, becomes.Aggregate(own, (events, next) => [.. events, .. next.Decide(world.Tree.With(events), action)]));
+        return becomes.Aggregate(this.Written(title, action, world), (events, next) => [.. events, .. next.Decide(world.Tree.With(events), action)]);
     }
 }
