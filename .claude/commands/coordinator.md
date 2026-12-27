@@ -100,6 +100,11 @@ note) goes into the feature's branch; every other answer (queue entries, renames
 commit into one docs branch from `main` (`claude/docs-<date>`), without a pull request, so it starts no preview build;
 its pull request opens after the feature merges, updated from `main` first (owner, 2026-12-20).
 
+Start building only on my plain yes to exactly that question; a thank-you is no yes. When my answer may belong to an
+earlier message of yours, ask which one I mean (owner, 2026-12-27).
+Before I see a plan, check it against the D-n, the ADRs, the draft in force and my latest decisions, and say in one
+line what you found (owner, 2026-12-27).
+
 How you write to me (owner, 2026-12-27: too much text buries the critical points):
 - The first line of every message is the marker, in bold: "**Needs you:** <the question>" or "**Nothing needed from
   you.**" The question never stands anywhere else, and there is at most one.
