@@ -68,13 +68,20 @@ Search contributes two: a view that filters and a decoration that highlights. Ta
 
 **One place in one row.** The text field stands instead of the title, in the one row in which somebody writes, a new line included. That is no decoration; the row being written in offers a place for it, all other rows offer none.
 
-**The active line** (owner's idea, 2026-12-26; a spike tries it). The line being written is one thing: its text, its place and the moves made while writing, because one key can need both (a space in an empty title nests the line, D-2; Backspace moves it out, D-3). An independent reading the same day showed that text and place in two hands get out of step; this replaces that split. Three layers:
+**The active line** (owner's idea, 2026-12-26; tried in a spike, [report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-active-line/docs/spikes/2026-12-26-active-line.md)). The line being written is one thing: its text, its place and the moves made while writing, because one key can need both (a space in an empty title nests the line, D-2; Backspace moves it out, D-3). An independent reading the same day showed that text and place in two hands get out of step; this replaces that split. Three layers:
 
 - the line as a state with its rules, tested without a browser;
 - one smart component that shows it, the same in the outline, in Capture (D-18: its lines behave exactly like the outline's) and in Focus;
 - inside it a dumb text field that gets a text and reports keys.
 
-Open, and the spike's question: how the outline learns where the gap is without the two tying each other up.
+**One direction** (owner, 2026-12-27): outline, Capture and Focus know the line directly; the line knows none of them. This is the one place where features know a shared part and not only its events.
+
+- The line never asks who opened it. The opener hands over a name, which the line only compares, and four answers: what Enter means, what Escape means, whether the line may move, and which item it cannot leave.
+- Finishing is the same everywhere: an item the tree does not have is created, one it has is renamed if the text changed.
+- The outline needs to know its own gap, not that somebody writes.
+- A new line stands instead of the open one, or over it (Capture over a title, then back to it).
+- The spike compared this with contracts (dependency inversion), shared code with a line in each feature, and a line drafted into a copy of the tree. All passed the same scenarios; one direction needs the least code and no contract with a single user.
+- When a row moves in the page, its field must not lose the keyboard, since that looks like leaving the field; only a test in the browser notices.
 
 Where it comes from: VS Code, whose core knows none of its features and whose [file decorations](https://code.visualstudio.com/api/references/vscode-api#FileDecorationProvider) are a letter, a hint and a colour, asked for only when a file is drawn; and MyLifeOrganized (the owner's screenshots), whose view settings (filter, grouping, sorting, hierarchy) all decide which rows there are. In both, selecting belongs to the list; that its circle is a decoration is the owner's idea.
 
@@ -105,7 +112,7 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | Settings | Language, hand side, sync mode and the like; persisted |
 | Interaction, per pane | Where am I; what am I doing (browsing, dragging); which menu is open; which pane has the keyboard |
 | Waiting sheets, once per screen | Which sheets are asked for or wait for their turn; a pane in which somebody writes holds them back for all panes |
-| Interaction, writing: once for the app, since one can only write in one place | The draft of the title or note being written, persisted, and whether the toolbar's second row is open; the answer to "what am I doing" |
+| Active line: once for the app, since one can only write in one place | The open lines: text, place, moves made while writing, and the opener's name and four answers; persisted. Known to outline, Capture and Focus |
 | Message | Which message is showing, for example "archived, 3 items"; its wording is display. It goes away at the next action, which the slice notices by itself; only a message that goes away after a time would need a listener with a timer |
 | One per feature that needs it | For example the format chosen in the export sheet, or the running import: its phase, file and progress |
 
@@ -205,13 +212,16 @@ The questions on behaviour (a draft, an import, undo) do not touch the architect
   - A contributor can forget "new for these items"; only a test in the browser notices.
   - A view has to say more than its rows: where a new line goes when it shows none, and that collapsed items open.
 - From the independent reading of this draft (2026-12-26):
-  - Whether the outline is a feature like the others or the core that features may know while it knows none of them. The owner has not decided.
+  - Whether the outline is a feature or the core. In the spike of the active line nothing knows the outline, so there it is a feature, and the core is the tree, the line and the function that makes rows. "Add here" from a menu was not built and could change this.
   - "Do not know each other" holds partly by the letter: some general events have one sender and one receiver.
   - The interaction is a collection of leftovers (menu, dragging, keyboard, waiting sheets, text) and not one thing.
-  - A sheet one writes in, such as Capture, would hide itself, since sheets wait while somebody writes.
   - Going back has no owner: the trail through Focus, the scroll position, the browser's Back.
   - `@@name` in a title adds a tag when the title is finished (D-14), and no contribution covers that.
   - D-88 rules out editing while sorting; the draft lets the title do what it always does while selecting.
+- From the spike of the active line:
+  - Items that are not saved yet. Who types on during a slow or failed save needs the line before to be in the tree already. The spike shows such items at once, marked, and sends them again; ADR-088 has to be read against that, and it changes "a command saves the tree event first".
+  - The note in Focus does not fit the line: Enter is a letter there, and `## ` creates an item (D-155).
+  - Not tried: a phone, the on-screen keyboard, two panes, undo.
 - Drawing only the rows near the screen: with Blazor's `Virtualize` the keyboard and typed letters get lost while scrolling (same report), so all rows are drawn until that is solved.
 - Views: whether a group heading, a row without an item, can be ticked or collapsed. No grouping exists, so nothing is built for it.
 - A new item in a filtered view. In MyLifeOrganized (owner, 2026-12-26) it goes under the current item, whatever the view shows; it takes over tags where its parent is set to hand them down, which is a matter of the tree and not of the view; and it vanishes if it does not match the view. That does not bother the owner (note, 2026-12-26).
