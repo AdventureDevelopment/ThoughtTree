@@ -296,6 +296,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Line-level merge of note conflicts** · `waiting: "Exchange and pairing"` (owner, 2026-12-22; comparison with MLO Web's announcement of 2026-12-19): then a `decision` that blocks nothing: whether edits to different lines of one note on two devices merge automatically instead of showing a conflict (ADR-009, ADR-018).
 - **Conflicts** · `waiting: "Exchange and pairing"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-018; D-22, D-23, D-127, D-165): which of the two flows
   stands, or both, is decided when conflicts are built (card H of the same review, owner, 2026-12-12).
+- **Focus and an open line take in changes from outside** · `waiting: "Exchange and pairing"` (found by a reader of the client, 2026-12-27, with a trial page in headless Chromium): when events come from outside the outline, Focus goes on showing the old title and note, and leaving it writes them back, which undoes the change without a word; a selected item that was archived leaves no row to reach by keyboard, and the text of an open line goes into the archived item. Nothing comes from outside before the exchange. If the client's new core is there by then, it applies to the new parts instead.
 - **Exchange and pairing** · `waiting: "Slice 3: encrypt local data"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-007; D-19 to D-21, D-182, D-187,
   D-193).
 - **Several trees** · `waiting: "Slice 2: keep the tree on the device (local store)"` (owner, 2026-12-12; card C of the same review; decision 3; D-116, D-117, D-119,
@@ -314,6 +315,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Trace the UX concept before release 1** · `waiting: the last of the release 1 feature entries above` (owner, 2026-12-12; card D of
   `docs/reviews/2026-12-12-ux-concept-trace.md`): a full trace as in "Trace the UX concept at the checkpoint", before
   release 1 fixes the stored formats.
+
+- **A hook that checks how the coordinator writes to the owner** · `waiting: the first slice of the new core` (owner, 2026-12-27; `.claude/commands/coordinator.md`, "How you write to me"): a hook at the end of a turn refuses a message of the coordinator that has no marker in its first line. To try once the hooks of the first slice are shown to run in a cloud session.
 
 ## Device queue
 

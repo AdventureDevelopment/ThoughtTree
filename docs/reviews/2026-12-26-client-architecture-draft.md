@@ -263,7 +263,7 @@ Persist saves the slices marked for it when the store reports a change and hands
 ## Rules that follow
 
 1. A feature never knows another feature. The code breaks this one: Capture, Export, Focus, Formatting, Import and Outline in Client.App refer to each other in a circle.
-2. Each state has one owner, and only the owner changes it.
+2. Each state has one owner, and only the owner changes it. It is named after what it remembers, without exception; a name that needs an "and" is two states (owner, 2026-12-27).
 3. A state that takes an event changes only itself and starts no command. Only a listener or a saga may start a command because of an event. A listener comes first, a saga only where something has to wait between steps; the import is the only one found so far.
 4. What can be worked out is no state. It may be cached (owner, 2026-12-26): a cache belongs to the display, is filled only by working it out, can be thrown away at any time without losing anything, and is never persisted. Nobody changes a cached value; when its state changes, it is worked out again.
 
@@ -309,23 +309,24 @@ Watch: every typed letter works out every row again; with 10,000 items that is t
 
 ## The way there
 
-One feature first, then the owner decides (owner, 2026-12-27): go on like this, rebuild the old code, or start anew. The first feature is tried **as a new core beside the running app** (owner, 2026-12-27):
+A first slice, then the owner decides (owner, 2026-12-27): go on like this, rebuild the old code, or start anew. It is tried **as a new core beside the running app** (owner, 2026-12-27):
 
 - The owner's fear, which this answers: agents work by patterns and use existing solutions again, and here that would be the worst. So what they see is chosen.
 - The new core gets a project of its own that does not know the old client; the compiler enforces it. A new project needs a change of ADR-054.
 - Whoever builds the new part does not get to see the old client code: the worker's checkout leaves it out. What the old code does reaches them as scenarios, written by another worker, who says what it does and not how.
 - The place where old and new are wired together stays tiny and is built by someone else.
-- The first feature becomes the pattern: the owner and an independent reader look at it closely before a second one is built.
+- The first slice becomes the pattern: the owner and an independent reader look at it closely before anything else is built on it.
 - Nothing new is built in the old part, and the list of what is still old only gets shorter.
 - Not tried yet: whether a worker gets by without the old code, and how small the wiring stays.
 
-- The active line comes second, before the owner decides for good, because Import does not test the hard part: writing, Focus and the keyboard (independent reader, 2026-12-27).
-- The first feature is **Import** (owner, 2026-12-27), because it touches more than the others: the only saga, a sheet that waits while somebody writes, progress and cancelling, a file from the browser, many tree events at once, message and log.
+- The first slice holds **two features: importing events, and writing in the outline** (owner, 2026-12-27), because it needs experience with the UI. Import alone does not test the hard part, writing and the keyboard (independent reader, 2026-12-27), and only a second feature shows that one is added beside the other.
+- **Import** is one of the two (owner, 2026-12-27), because it touches more than the others: the only saga, a sheet that waits while somebody writes, progress and cancelling, a file from the browser, many tree events at once, message and log.
 - **Importing events comes before importing readable files** (direction, owner, 2026-12-27), because it keeps the history; a readable file brings only the result, and all of it in one moment. It is the same step as merging another device's file (ADR-007): take the events not known yet, skip the known ones. So a file that grew can be imported again. The first file for it is `docs/thinking/thinking.events.jsonl`.
   - To settle in an ADR: a file of events that is not encrypted. ADR-019 forbids exporting the log unencrypted and lets readable files in only with new ids and ordinary events; reading such a file in is not covered.
   - To settle with "Identity and signed events" (`docs/architecture.md` section 9): what is checked, since the file is not signed. The events an agent writes come from a device of its own, "Claude" (owner, 2026-12-27, for the time being). Open with it: the device says who wrote an event down, not whose thought it is; in a conversation the agent also writes down what the owner said. The thinking file keeps that apart in `by`.
   - It needs no guessing of formats and encodings, so it tests the saga less than readable files do; those follow.
 - What Import needs from the new parts (app store, overlays, the form of a command, message, log as a listener) is built with it, only as far as Import needs it. The rest of the app stays as it is meanwhile, so for a while both ways stand side by side; how they meet is settled in the design note.
+- **It is measured from the start** (owner, 2026-12-27), to see where it stumbles or takes too much time: the app on the phone (from a tap or a letter to what is drawn, reading and taking in a file), and the building (time per step, questions about the old code, red checks, files changed outside the feature's folder). The app only logs events, each with its time; it calculates nothing and is not intelligent about it (owner, 2026-12-27; D-205). How long something took is worked out afterwards, outside the app, from the log the owner copies.
 - What the decision looks at: whether the feature came without changes to existing files, whether anything of the old patterns came back, how large the wiring is, and what it cost.
 - Decisions, event model, formats and those specs that speak only of behaviour hold either way.
 

@@ -37,6 +37,10 @@
 /.github/workflows/agent-review*             @ProductOwnerRole
 /.github/agent-review/                       @ProductOwnerRole
 
+# The coordinator's and reviewers' rules, the settings and hooks for agents: owner
+# review for good (owner decision 2026-12-27).
+/.claude/                                    @ProductOwnerRole
+
 # Interim, until the independent reviewer agent exists: remove these three
 # lines (owner decision 2026-11-16, ADR-035) when it is a required check.
 /AGENTS.md                                   @ProductOwnerRole

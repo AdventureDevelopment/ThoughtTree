@@ -115,3 +115,8 @@
 {"at": "2026-12-27T11:59:00+01:00", "action": 49, "by": "Claude", "event": "relation.added", "from": "mcp-key", "type": "answered by", "to": "our-tree"}
 {"at": "2026-12-27T11:59:00+01:00", "action": 49, "by": "Claude", "event": "item.created", "item": "own-key", "parent": "our-tree", "title": "Each tree has its own key, so my other trees stay closed", "note": "What is worth keeping, I take over into my own tree."}
 {"at": "2026-12-27T11:59:00+01:00", "action": 49, "by": "Claude", "event": "item.created", "item": "file-first", "parent": "mcp", "title": "The file with our conversations is the simplest version of it", "note": "If it proves itself, we know what more is needed."}
+{"at": "2026-12-27T14:44:00+01:00", "action": 50, "by": "me", "event": "item.created", "item": "deciding", "parent": null, "title": "Which decisions need me?"}
+{"at": "2026-12-27T14:44:00+01:00", "action": 50, "by": "me", "event": "item.created", "item": "important", "parent": "deciding", "title": "Only those that are important", "note": "Not just some behaviour that can easily be changed later."}
+{"at": "2026-12-27T14:44:00+01:00", "action": 50, "by": "me", "event": "item.tagged", "item": "important", "tag": "holds"}
+{"at": "2026-12-27T14:44:00+01:00", "action": 51, "by": "Claude", "event": "item.created", "item": "noback", "parent": "deciding", "title": "We only weigh for long where there's no way back"}
+{"at": "2026-12-27T14:44:00+01:00", "action": 51, "by": "Claude", "event": "relation.added", "from": "important", "type": "because of", "to": "noback"}
