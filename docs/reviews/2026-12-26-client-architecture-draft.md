@@ -50,7 +50,7 @@ Owner, 2026-12-26; tried in a second spike ([report](https://github.com/Adventur
 | View | Which rows are there, and in which order? | The outline |
 | Decoration | What does this row look like? | The row |
 
-**View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the current item, what is collapsed, where a new line is open, whether the user is selecting, and which items are ticked. Where a new line stands decides on rows; what is written in it does not, so the draft's text stays with the interaction.
+**View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the current item, what is collapsed, whether the user is selecting, and which items are ticked. Where a new line stands belongs to the active line (below); the outline leaves the gap for it.
 
 **Decoration.** Something about one item that changes neither the number of rows nor their order: the circle of a selection, a tag, a search hit, a conflict.
 
@@ -108,7 +108,7 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | State | Holds |
 | --- | --- |
 | Tree | The items, from the events |
-| Outline | What is collapsed on this device, persisted; per pane, the current item (at most one, not the same as ticked), where a new line is open, whether the user is selecting, and which items are ticked |
+| Outline | What is collapsed on this device, persisted; per pane, the current item (at most one, not the same as ticked), whether the user is selecting, and which items are ticked |
 | Settings | Language, hand side, sync mode and the like; persisted |
 | Interaction, per pane | Where am I; what am I doing (browsing, dragging); which menu is open; which pane has the keyboard |
 | Waiting sheets, once per screen | Which sheets are asked for or wait for their turn; a pane in which somebody writes holds them back for all panes |
@@ -118,7 +118,7 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 
 Slice or listener: what only remembers is a slice (the message), what does something outside is a listener (persist). Slices and commands only calculate; side effects happen in listeners and sagas alone, as ADR-053 asks of the Domain. A feature brings only the parts it needs.
 
-Worked out and no state of their own, so that two states cannot contradict each other: whether somebody is writing (there is a draft) and whether a sheet shows (one waits and nobody writes).
+Worked out and no state of their own, so that two states cannot contradict each other: whether somebody is writing (a line is open), whether a waiting sheet shows (one waits and nobody writes), and whether the Capture sheet is open (it has a line; it is none of the waiting sheets).
 
 Where a state belongs: can it be worked out, it is display; does one feature need it, it is that feature's state; do several need it, it is a cross-cutting part's state, which they reach through events.
 
@@ -163,7 +163,7 @@ The code breaks the first rule, so the known breaches go into a list in `eng/`, 
 
 ## Tried on paper
 
-- **Writing a title:** typing changes only the draft; finishing compares it with the tree and writes an event only if it differs; Escape drops the draft. A new line is not in the tree; the outline knows where it is open, the draft knows its text.
+- **Writing a title:** typing changes only the active line; finishing compares its text with the text at opening, not with the tree, and writes an event only if it differs, so a rename from another device is not undone; Escape does what the opener said. A new line is not in the tree; the line knows its place, and the rows are worked out from the tree and that gap.
 - **Formatting a title:** the draft keeps the markers as typed (D-70); bold is a command on the draft and needs the text selection, which only the browser knows; the formatted title is display. `##` is no formatting: it belongs to finishing (D-11).
 - **Archive with three ticked items:** the output is three tree events with one `actionId`. The tree takes the items out of view, the outline clears the ticks, the message sees the events of the user's own action and shows itself with Undo, the log writes its line. Archive knows none of them.
 - **Importing a file:** a saga: wait for the file, read it, wait for the user's yes, prepare the branch beside the tree, hang it in; after each step it stops if the import was cancelled. The progress is the import's own state, the tree changes once at the end, so nothing has to be taken back. If the tree changed meanwhile, the saga prepares again. A sheet that is ready while a title is being written waits its turn and shows afterwards; the state of the waiting sheets knows only that a sheet waits, not which feature it belongs to.
