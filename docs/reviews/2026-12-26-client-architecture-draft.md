@@ -2,7 +2,7 @@
 
 Status: in progress, 2026-12-27. A record of the talk between the owner and the coordinator. Nothing here is decided except where it names a D-n, the glossary or an owner decision with its date; the rules are proposed as ADR-103 and ADR-104; it is no work order, and no code follows from it yet.
 
-TL;DR: Features contribute commands, views and decorations, and know no other feature. Each state has one owner. What the screen shows is worked out from the state; it may be cached, but it is no state. The cross-cutting concerns run through all features without knowing one.
+TL;DR: Features contribute commands, views, decorations and shortcuts in the text, and know no other feature. The tree is the structure; the outline and the maps are ways of showing it. Each state has one owner. What the screen shows is worked out from the state; it may be cached, but it is no state. The cross-cutting concerns run through all features without knowing one.
 
 ## The flow
 
@@ -29,53 +29,66 @@ Command → events → each state takes what concerns it → display is worked o
 | Skill (working title) | Has no state and knows no feature and no screen; others use it | Formatting, reading and writing Markdown files |
 | Display (working title) | Worked out from the state; decides nothing and remembers nothing but a cache (rule 4) | Rows of the outline, "Focus is not offered" |
 | Smart component | Connects one feature to the store: takes its display, passes it down, turns taps and keys into commands | The export sheet, the outline of one pane |
-| Dumb component | Gets values, draws them and reports what was tapped; knows no store, no command and no feature | A row, a menu, the frame of a sheet, a button |
+| Dumb component | Gets values, draws them and reports what was tapped; knows no store, no command and no feature | What a node looks like, a menu, the frame of a sheet, a button |
 
 Smart and dumb components (owner, 2026-12-26):
 
 - A feature has few smart components, as a rule one; everything below it is dumb.
 - A smart component decides nothing either: what is shown is display, what happens is a command.
-- The row is two components (owner, 2026-12-27): a thin smart shell that knows its item and gets the look, and a dumb row inside that draws.
+- An outline's row is two components (owner, 2026-12-27): a thin smart shell that knows its item and gets the look, and a dumb one inside that draws.
 - A dumb component is handed its values and reports taps upwards. It fetches nothing itself, except its texts; in C# fetching shows as `[Inject]`.
 - A component is dumb unless it is marked as smart (owner, 2026-12-26). The marker is Fluxor's base class `FluxorComponent`, which a component connected to the store needs anyway to redraw. A forgotten marker shows: the component fetches without it, and the test fails.
 - Where the keyboard is follows from the state: the panes know which of them is active and tell each, the outline knows its selected item, an open overlay has the keyboard as long as it shows and gives it back when it closes, the display says "this field has the keyboard", and the component is handed that and moves the cursor only when it changes. Tried in the spike with two panes, first with pane and selected item in one state, then in two. The sheet itself takes the keyboard, not its yes button; otherwise the Enter that finishes a title also confirms the sheet.
 - A dumb component can be used by several features without tying them together, because it knows none of them.
 
-## The three contributions
+## Item, node, row
 
-Owner, 2026-12-26; tried in a second spike ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-contributions/docs/spikes/2026-12-26-contributions.md)), where it held: Tags came last and changed no file of the outline, the row, the bar or another feature. What it left open is under "Open". A feature contributes in up to three ways, and whoever takes a contribution knows its form, not who it comes from or why.
+An **item** is the thought in the tree. A **node** is how it appears where it is shown (owner, 2026-12-27); one item can have several. In the outline a node is a **row**, on a map a point. "Row" is said only where the outline is meant.
+
+## The four contributions
+
+Owner, 2026-12-26; tried in a second spike ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-contributions/docs/spikes/2026-12-26-contributions.md)), where it held, and again with all parts in one app ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-together/docs/spikes/2026-12-27-together.md)): Tags came last and changed only its own files. A feature contributes in up to four ways, and whoever takes a contribution knows its form, not who it comes from or why.
 
 | Contribution | Answers | Taken by |
 | --- | --- | --- |
 | Command | What can be done with these items? | Menus, bars, shortcuts |
 | View | Which items are there, and in which order? | Whoever shows them: the outline as rows, later a map |
-| Decoration | What does this row look like? | Decorations, for the row |
+| Decoration | What does this item look like? | Decorations, for the nodes |
+| Shortcut in the text | What does this mark in a title mean? | The active line |
 
-**View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the selected item and, for each view, what is collapsed. Where a new line stands belongs to the active line (below); the outline leaves the gap for it.
+**View.** Whoever shows items does not decide which ones; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the selected item and, for each view, what is collapsed. Where a new line stands belongs to the active line (below); the outline leaves the gap for it.
 
 **The outline is one way of showing, a map is another** (owner, 2026-12-27). A map has no rows, so it stands beside the outline and is not squeezed into it. Two are in the concept: the connection map (one item in the middle and what it is linked to, D-168 to D-174) and the atlas (the whole tree, everything in its place; a dream, D-149).
 
-- Fits by thought: commands, "which items is a command about" and Decorations know items, not rows. "All" takes the items that show, wherever they show. A pane shows a place, and a map is one.
-- Has to give way: whatever says "row" in a general form. A decoration names a spot of a row; on a map the same look needs a spot of its own there, and whoever draws decides.
-- What the connection map shows follows from the item in the middle and the relations, so it is worked out. Which item is in the middle, what is selected and how far it is zoomed is the map's own state, as the selected item is the outline's.
+Tried with a very plain connection map, added last ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-together/docs/spikes/2026-12-27-together.md)):
+
+- Ticking, tags, fading, the menu, Back, the panes and the keyboard worked on it at once.
+- 13 existing files had to change, mostly because forms said "row" or took it that only one feature shows items. A form that says "at most one" (the selected item) stopped the app when the map came; it has to allow several speakers.
+- A decoration names a spot of a node. Whoever draws the node decides where that spot is and which decoration wins it.
+- Which item is in the middle is the map's own state, as the selected item is the outline's; the rest is worked out.
+- The outline loses its scroll position behind the map, since it lives in the component; it belongs into the outline's state.
+- Outline and map share the function that applies the views. Some forty lines about the keyboard are alike and stay apart until a third way of showing comes.
 - New with the atlas: a map must not move, so where a place lies is stored. That is content of the tree and not a state of the screen, and it needs events and an ADR of its own when the atlas is built.
 
-Not tried in a spike.
+**Collapsed belongs to the view** (owner, 2026-12-27, as in MyLifeOrganized): each saved view remembers for itself what is collapsed in it. The view itself is shared across devices (ADR-062); what is collapsed in it stays on the device (ADR-013), a question that may come up again once devices sync (note, owner, 2026-12-27). The whole tree counts as one view and Focus belongs to it, so D-79 stays as it is. A search is a view for a short while and opens whatever has a match inside (owner, 2026-12-27; MyLifeOrganized leaves it collapsed): what it opens or the user collapses in it is gone when it ends, and the tree is as it was before. Tried in the last spike.
 
-**Collapsed belongs to the view** (owner, 2026-12-27, as in MyLifeOrganized): each saved view remembers for itself what is collapsed in it. The view itself is shared across devices (ADR-062); what is collapsed in it stays on the device (ADR-013), a question that may come up again once devices sync (note, owner, 2026-12-27). The whole tree counts as one view and Focus belongs to it, so D-79 stays as it is. A search is a view for a short while and opens whatever has a match inside (owner, 2026-12-27; MyLifeOrganized leaves it collapsed): what it opens or the user collapses in it is gone when it ends, and the tree is as it was before. Not tried in a spike.
+**Decoration.** Something about one item that changes neither which items show nor their order: the circle for ticking, a tag, a search hit, a conflict.
 
-**Decoration.** Something about one item that changes neither the number of rows nor their order: the circle for ticking, a tag, a search hit, a conflict.
-
-- A row has fixed spots and a handful of looks. A decoration names one spot or the whole row ("faded", "highlighted"), and a look; it brings no markup and no style of its own. A new look is a design decision and changes the row.
-- Two decorations can want the same spot, as the circle and the star do in MyLifeOrganized. The row decides which one shows, by a fixed order; the contributors do not know of each other.
-- Nothing set, nothing shown: no pale, empty flag on every row. What is not set yet is set by a command.
-- **Decorations** is a part of its own (owner, 2026-12-27; tried in a spike, [report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-decorations/docs/spikes/2026-12-27-decorations.md)). Contributors sign up with it at the start, the outline does not know it. It works out what each item looks like from the contributors' states, notices by itself when a state has changed, and tells only the rows that now look different. No contributor announces anything, so none can forget to. The outline says which rows there are, Decorations what an item looks like, the row draws.
+- A node has fixed spots and a handful of looks. A decoration names one spot or the whole node ("faded", "highlighted"), and a look; it brings no markup and no style of its own. A new look is a design decision and changes whoever draws nodes.
+- Two decorations can want the same spot, as the circle and the star do in MyLifeOrganized. The node decides which one shows, by a fixed order; the contributors do not know of each other.
+- Nothing set, nothing shown: no pale, empty flag on every node. What is not set yet is set by a command.
+- **Decorations** is a part of its own (owner, 2026-12-27; tried in a spike, [report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-decorations/docs/spikes/2026-12-27-decorations.md)). Contributors sign up with it at the start, the outline does not know it. It works out what each item looks like from the contributors' states, notices by itself when a state has changed, and tells only the nodes that now look different. No contributor announces anything, so none can forget to. The outline or a map says which nodes there are, Decorations what an item looks like, the node draws. It still asks each contributor, once per pane and event; a look that depends on how many items are marked can stay old, and only a test of exactly that finds it.
 - The principle behind it is Tell, don't ask, in the owner's words (2026-12-27): don't decide for someone else what it could decide itself. The outline had been going round collecting looks that were none of its business. Reading is not the fault: Archive reads the tree to do its own work, and the bar fetches the finished answer "these items are ticked" when it needs it. VS Code has such a part between its contributors and its file tree too, but there a contributor still has to announce which files changed.
-- Anyone may contribute a decoration, so there is one way for something to get onto a row. The circle comes from multi-select (below): empty or full while ticking, and nothing otherwise.
-- Each thing answers for its own tap, whether the user is ticking or not: the circle ticks, the title does what it always does. So a decoration that can be tapped says what the tap means, and has a name for a screen reader. The row reports the tap; the contributor hears it.
+- Anyone may contribute a decoration, so there is one way for something to get onto a node. The circle comes from multi-select (below): empty or full while ticking, and nothing otherwise.
+- Each thing answers for its own tap, whether the user is ticking or not: the circle ticks, the title does what it always does. So a decoration that can be tapped says what the tap means, and has a name for a screen reader. The node reports the tap; the contributor hears it.
 - A decoration may concern a part of the title, such as the word that was found.
 
-Search contributes two: a view that filters and a decoration that highlights. Tags, when they come, bring a decoration, and neither outline nor row changes.
+Search contributes two: a view that filters and a decoration that highlights. Tags, when they come, bring a decoration and a shortcut, and nothing else changes.
+
+**Shortcut in the text.** `##` (the note, D-11), `::` (templates, D-108) and `@@` (Tags, D-14). A feature says what it suggests while somebody types, what the title is without its part, and which command its part becomes. The active line knows no mark at all; it hands over the text, and each takes out its own part. What comes from finishing one title is one action.
+
+- `@@name` works anywhere in the line, after `##` too (owner, 2026-12-27): marks that take one word go first, the one that takes the rest goes last. So `Paper beats screens ## at least for first drafts @@writing` gives a title, a note and a tag.
+- Whether `@@name` also works while writing a note is open (owner, 2026-12-27: not enough use of notes yet to know). The note editor would then be a second taker of the same contribution.
 
 **Multi-select** is a feature of its own (owner, 2026-12-27), a mode the user switches on (the sort mode of D-88). The outline knows nothing of it; taken off the list at the start, circles and counter are gone and everything else runs on. It brings:
 
@@ -86,13 +99,13 @@ Search contributes two: a view that filters and a decoration that highlights. Ta
 
 The commands for the ticked items (move, tag, archive) come from their features. Multi-select only says which items it is about now; the bar shows the commands that can handle several and hands them the items. Which commands a bar shows and in which order belongs to the bar (D-88 names a fixed list; if the user could ever choose, as in MyLifeOrganized, that would be a setting of the bar).
 
-"All" ticks what shows, scrolled out of sight included, and nothing inside a collapsed item, as in MyLifeOrganized (owner's screenshots, 2026-12-27). The outline says which items show whenever its rows change, to nobody in particular, and "All" is handed them as every command is handed its items.
+"All" ticks what shows, scrolled out of sight included, and nothing inside a collapsed item, as in MyLifeOrganized (owner's screenshots, 2026-12-27). It fetches the items that show when it is tapped, from whoever shows them, and keeps no copy.
 
 **Which items a command is about** is worked out in one small spot without a state, for bar, menu and dragging alike: the ticked ones if the item is among them, otherwise the item alone. So the outline reports only which item was dropped where, and Move gets all ticked ones (D-88). It knows no feature, only the forms "selected item" and "picked items" (tried in the spike of the frame).
 
 Ticked means this item only, not its branch. Whether the branch comes along is the command's decision (archiving and moving take it along), and so is what happens when an item and one below it are both ticked: when moving, the lower one stays inside the upper one (owner, 2026-12-27, as in MyLifeOrganized).
 
-**One place in one row.** The text field stands instead of the title, in the one row in which somebody writes, a new line included. That is no decoration; the row being written in offers a place for it, all other rows offer none.
+**One place in one node.** The text field stands instead of the title, in the one node in which somebody writes, a new line included. That is no decoration; the node being written in offers a place for it, all others offer none.
 
 **The active line** (owner's idea, 2026-12-26; tried in a spike, [report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-active-line/docs/spikes/2026-12-26-active-line.md)). The line being written is one thing: its text, its place and the moves made while writing, because one key can need both (a space in an empty title nests the line, D-2; Backspace moves it out, D-3). An independent reading the same day showed that text and place in two hands get out of step; this replaces that split. Three layers:
 
@@ -102,7 +115,7 @@ Ticked means this item only, not its branch. Whether the branch comes along is t
 
 **One direction** (owner, 2026-12-27): outline, Capture and Focus know the line directly; the line knows none of them. This is the one place where features know a shared part and not only its events.
 
-- The line never asks who opened it. The opener hands over a name, which the line only compares, and four answers: what Enter means, what Escape means, whether the line may move, and which item it cannot leave.
+- The line never asks who opened it. The opener hands over a name, which the line only compares, and five answers: what Enter means, what Escape means, what Backspace does at the top (D-3 and D-203 differ), whether the line may move, and which item it cannot leave.
 - Finishing is the same everywhere: an item the tree does not have is created, one it has is renamed if the text changed.
 - The outline needs to know its own gap, not that somebody writes.
 - A new line stands instead of the open one, or over it (Capture over a title, then back to it).
@@ -118,10 +131,10 @@ Owner, 2026-12-27. These five take the place of the interaction, which had becom
 - **Outline:** the rows and what the user does with them, dragging included. It does the mechanics (which row is under the finger, opening a collapsed one while hovering); where something may land and what dropping means is a command.
 - **Active line:** what is being written (above).
 - **Overlays:** what is open over the page (menus, sheets), and in which order. Only a sheet that arrives by itself, such as an import that is ready, waits while somebody writes; one the user opens does not. An overlay gives the keyboard back to where it was when it closes.
-- **Panes:** what stands side by side, what each shows, and which one is active; they tell each pane whether it is active, so nobody has to ask.
-- **History:** what Back does next (D-131). It listens (owner's form, 2026-12-27): "opened" puts an entry on top, "closed" takes it out, however it was closed and also from the middle. The command Back looks at the top entry and puts out "back, for this one"; whoever that is hears it, closes itself and restores where the user was, the outline its scroll position and selected item. Nobody tells History anything extra, since both events exist anyway. They have a general form ("something Back can close was opened, called X"), so History does not know what a Focus or a menu is. Like undo it brings a command and listens to everyone; undo takes back changes, Back takes back where the user is. All panes share one History (owner, 2026-12-27): Back undoes the last step, also in the other pane, and takes the user there; the browser has one Back too.
+- **Panes:** what stands side by side, what each shows, and which one is active; they tell each pane whether it is active, so nobody has to ask. Each pane has a pile of pages, such as outline, map, Focus; the top one shows (owner, 2026-12-27). In the last spike nobody owned this, and Focus opened from the map showed its heading above a map that stayed. Features only say which page is wanted. The pile says what shows; how a page arrives is presentation, for example a Focus that swipes in from the right over the map (one possible way, note, owner, 2026-12-27). The pile is not tried yet.
+- **History:** what Back does next (D-131). Whoever has something open that Back can close says so when asked, in a general form, so History does not know what a Focus or a menu is; History compares after each event, as Decorations does, and keeps only the order in which things opened. An entry goes when it is no longer open, however that came about. The command Back puts out "back, for the top one"; whoever that is hears it, closes itself and restores where the user was. The owner's form (2026-12-27) listened to "opened" and "closed"; the last spike found that both can be forgotten and that comparing states forgets nothing. The price: who does not hear Back blocks it, which a check finds. What lies on what in a pane is the panes' business; History must not keep the same a second time. Like undo it brings a command; undo takes back changes, Back takes back where the user is. All panes share one History (owner, 2026-12-27): Back undoes the last step, also in the other pane, and takes the user there; the browser has one Back too.
 
-VS Code cuts it the same way for panes, for dragging (the list does the mechanics, whoever uses it answers what may land and what a drop does) and for giving the keyboard back (read in its source, 2026-12-27). It has two parts for menus and dialogs; here they are one. History is not taken from there. All but the active line were tried together in a spike ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-frame/docs/spikes/2026-12-27-frame.md)).
+VS Code cuts it the same way for panes, for dragging (the list does the mechanics, whoever uses it answers what may land and what a drop does) and for giving the keyboard back (read in its source, 2026-12-27). It has two parts for menus and dialogs; here they are one. History is not taken from there. All were tried together ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-together/docs/spikes/2026-12-27-together.md)), first without the active line ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-frame/docs/spikes/2026-12-27-frame.md)).
 
 ## The stores and their slices
 
@@ -146,13 +159,13 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | State | Holds |
 | --- | --- |
 | Tree | The items, from the events |
-| Outline | What is collapsed on this device, per view, persisted (not for a search); per pane, the selected item (at most one, not the same as ticked) and what is being dragged |
+| Outline | What is collapsed on this device, per view, persisted (not for a search); per pane, the selected item (at most one, not the same as ticked), the scroll position and what is being dragged |
 | Multi-select | Whether the user is ticking, and which items are ticked |
 | Settings | Language, hand side, sync mode and the like; persisted |
-| Panes, once per screen | What each pane shows (which place, which item in Focus) and which pane is active |
+| Panes, once per screen | Per pane the pile of pages (outline, map, Focus on an item), and which pane is active |
 | Overlays, once per screen | Which menus and sheets are open, in which order, and which sheets that arrived by themselves wait while somebody writes |
 | History | The order in which things were opened that Back can close |
-| Active line: once for the app, since one can only write in one place | The open lines: text, place, moves made while writing, and the opener's name and four answers; persisted. Known to outline, Capture and Focus |
+| Active line: once for the app, since one can only write in one place | The open lines: text, place, moves made while writing, and the opener's name and five answers; persisted. Known to outline, Capture and Focus |
 | Message | Which message is showing, for example "archived, 3 items"; its wording is display. It goes away at the next action, which the slice notices by itself; only a message that goes away after a time would need a listener with a timer |
 | One per feature that needs it | For example the format chosen in the export sheet, or the running import: its phase, file and progress |
 
@@ -175,7 +188,7 @@ Places (owner, 2026-12-26): pages, panes, dialogs and menus offer places and kno
 
 - A pane shows something, the outline or a Focus, and does not know which. A Focus page knows its title, its note and a place for the branch below.
 - The dialog frame knows that a sheet is on top, its frame, ✕ and Escape. Export registers a sheet called "export" and a command for the menu of an item.
-- Rows offer no places, except the one row being written in. The spike tried a place on every row: taps became faster, but opening 10,000 items took 9.2 s instead of 2.3 s ([spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md), table 5). Hence the decorations.
+- Nodes offer no places, except the one being written in. The spike tried a place on every row: taps became faster, but opening 10,000 items took 9.2 s instead of 2.3 s ([spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md), table 5). Hence the decorations.
 - Only the start of the app knows all features: a list with one entry each, in the order of the menus. Take one off, and that feature is gone while everything else works.
 - Known pattern: plug-ins, and Blazor's own router, which knows none of its pages.
 - The price: a place does not show in the code what may fill it, and a wrong name leaves it empty without failing the build.
@@ -241,37 +254,34 @@ Only what the architecture needs. Questions on behaviour come up when their feat
 
 To try out:
 
-- A fourth contribution, the shortcut in the text: what does this mark in a title mean? `@@` (Tags, D-14), `::` (templates, D-108) and perhaps `##` (the note, D-11). A feature says its mark, what it suggests while somebody types, and what becomes of its part when the title is finished; the active line knows only that there are marks, hands over the text, and each takes out its own part.
-  - `@@name` works anywhere in the line, after `##` too (owner, 2026-12-27): marks that take one word go first, the one that takes the rest goes last. So `Paper beats screens ## at least for first drafts @@writing` gives a title, a note and a tag.
-  - Whether all of it is saved as one action, so that one undo takes it back.
-  - Whether `@@name` also works while writing a note is open (owner, 2026-12-27: not enough use of notes yet to know). The note editor would then be a second taker of the same contribution; the marks need not change.
-- Collapsed per view, and a search that leaves nothing behind.
-- A second way of showing beside the outline, such as a very plain connection map: which general forms still say "row"?
+- The pile of pages per pane: Focus from the map and a map from inside a Focus, and that pile and History do not keep the same thing twice.
 
-From the spike of the frame ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-frame/docs/spikes/2026-12-27-frame.md)): multi-select, the split row, History, panes and overlays, and dragging hold; no part knows a feature, and the app runs without any one of them. What it left:
+To decide:
 
-- History misses what is not announced: a thing that closes as a consequence (a check finds it), and a filter that changes on somebody else's event, such as a tap on a tag (no check finds it; D-131 asks for Back to end it).
-- About twenty general forms came in, several with one sender and one receiver.
-- Five finished answers are fetched instead of told, such as "which items are ticked"; by the principle above that is fine. The other way round, multi-select keeps a copy of the items that show, for "All"; it could fetch them when "All" is tapped (not tried).
-- The keyboard lands in a wrong row when two mistakes meet: a pane is told it is active before the outline has taken the event, and a row reports a keyboard it was told to take. Rule: tell after the event, and report only what the user did.
-- Not tried: a phone, other browsers, the device's own Back button.
+- What belongs to the small core that features may know directly. The last spike suggests: the tree with its store and the form of a command, the line, the views and the function that applies them, which look wins a spot, and which items a command is about. Whether Move belongs in it too, so that dragging starts it directly.
+- While ticking: no editing (D-88), or the title does what it always does (draft; built in the spike).
+- A half-typed mark when the app goes to the background: it counts, so `@@wri` becomes a tag (D-94; built), or it waits.
+- `::` in the title of an existing item: works (built), or only for new items (D-108).
 
-From the spike of Decorations: Decorations still asks each contributor, once per pane and event. A look that depends on how many items are marked can stay old, and only a test of exactly that finds it.
+Known, and to be kept in mind:
+
+- The keyboard lands in a wrong row when two mistakes meet: a pane is told it is active before the outline has taken the event, and a node reports a keyboard it was told to take. Rule: tell after the event, and report only what the user did.
+- "End the writing, then do it" cannot be said in one go: the end is worked out in a listener, so the second event overtakes it.
+- Not tried: a phone, the on-screen keyboard, other browsers, the device's own Back button, undo, a reload with an open line.
 
 To measure:
 
 - The split row on a phone with about 3,000 items, the size the owner's outline in MyLifeOrganized has. The split stays (owner, 2026-12-27); at 10,000 items it costs memory and time on opening (report of the frame, table 1).
-- The download of the real app with Fluxor and AOT. The spikes were close to the budget (PF5).
+- The download of the real app with Fluxor and AOT. The last spike, with test data and without the real features, was above the budget (PF5; report of the last spike, "Times").
 
 To settle in the ADRs, without a spike:
 
 - Undo is worked out from the event log (ADR-059), so a command may read the log as well as the tree.
 - The log listens; `AGENTS.md` section 4b still has each feature hand over its lines.
 - When a component may use several states: a row needs the tree and what is collapsed.
-- Node is how an item appears where it is shown, a row in the outline and a point on a map (owner, 2026-12-27); ADR-063 says "in the tree". This draft still says "row" in many places where it means the item or the node; it is cleared up when the spike has listed the forms.
+- Node is how an item appears where it is shown (owner, 2026-12-27); ADR-063 says "in the tree".
 - Collapsed is kept per view; ADR-013 names it per tree only.
 - A view says more than its rows: where a new line goes when it shows none, and that collapsed items open.
-- What belongs to the small core that features may know directly. In the [spike of the active line](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-active-line/docs/spikes/2026-12-26-active-line.md) it is the tree, the line and the function that makes rows. A general event with one sender and one receiver hides such a dependency.
 - How a component is marked that needs no state but does something in the browser, such as the note editor.
 - The way from the code as it is, step by step: what holds for new and moved state, what for the rest.
 - The names. Selected is the one item the user is on (D-91), ticked are the several chosen ones (D-88); VS Code's "focused" and "selected" would clash with Focus and D-91 (owner, 2026-12-27). Overlays is decided (owner, 2026-12-27). App store, app state, app event, display and skill are working titles.
