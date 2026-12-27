@@ -87,3 +87,7 @@
 {"at": "2026-12-27T10:47:00+01:00", "action": 40, "by": "both", "event": "relation.added", "from": "angle-phone", "type": "tried in", "to": "try-phone"}
 {"at": "2026-12-27T11:14:00+01:00", "action": 41, "by": "me", "event": "item.created", "item": "import-events", "parent": "first-import", "title": "Import the events first, readable files later"}
 {"at": "2026-12-27T11:14:00+01:00", "action": 41, "by": "me", "event": "item.tagged", "item": "import-events", "tag": "holds", "why": "It keeps the history"}
+{"at": "2026-12-27T11:22:00+01:00", "action": 42, "by": "me", "event": "item.created", "item": "claude-device", "parent": "source", "title": "Claude's events come from Claude, as a device of its own"}
+{"at": "2026-12-27T11:22:00+01:00", "action": 42, "by": "me", "event": "item.tagged", "item": "claude-device", "tag": "holds", "why": "For now"}
+{"at": "2026-12-27T11:22:00+01:00", "action": 42, "by": "me", "event": "item.created", "item": "two-writers", "parent": "claude-device", "title": "Maybe we have to differentiate further, since I write in the conversation too"}
+{"at": "2026-12-27T11:22:00+01:00", "action": 43, "by": "Claude", "event": "item.created", "item": "wrote-thought", "parent": "two-writers", "title": "Who wrote it down is not the same as whose thought it is"}

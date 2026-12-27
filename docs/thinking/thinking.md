@@ -60,6 +60,14 @@ replaced by → A why on a change, like a commit message
 
 Reminds me of my wish to interact with Zotero for source management.
 
+### Claude's events come from Claude, as a device of its own
+
+**holds**: For now
+
+#### Maybe we have to differentiate further, since I write in the conversation too
+
+##### Who wrote it down is not the same as whose thought it is
+
 ## Why did something change?
 
 New. Rewording has a reason too.
