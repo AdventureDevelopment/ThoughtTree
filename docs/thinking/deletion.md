@@ -268,9 +268,15 @@ replaced by → Stored in blocks of its own
 
 The pattern is called crypto-shredding.
 
-**discarded**
+**discarded**: Then the data is only locked, not gone
 
 replaced by → The text lives beside the events, not in them
+
+##### The data is still there
+
+##### It takes up space, and time when reading and transmitting
+
+##### Encryption can be reversed, given enough resources and time
 
 ### Deleting user data has to be for real
 
@@ -279,6 +285,8 @@ In the documents since 27 November, but only as the reason for a name. Source: G
 **holds**: The rights people in the EU have over their data
 
 led to → A second action erases the text for good
+
+led to → The text lives beside the events, not in them
 
 ## How do I get things off this device?
 

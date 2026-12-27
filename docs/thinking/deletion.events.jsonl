@@ -157,3 +157,8 @@
 {"at": "2026-12-27T13:50:00+01:00", "action": 46, "by": "me", "event": "item.created", "item": "rights", "parent": "gone", "title": "Deleting user data has to be for real", "note": "In the documents since 27 November, but only as the reason for a name. Source: GDPR, Art. 17, \"right to erasure\""}
 {"at": "2026-12-27T13:50:00+01:00", "action": 46, "by": "me", "event": "item.tagged", "item": "rights", "tag": "holds", "why": "The rights people in the EU have over their data"}
 {"at": "2026-12-27T13:50:00+01:00", "action": 46, "by": "me", "event": "relation.added", "from": "rights", "type": "led to", "to": "erase"}
+{"at": "2026-12-27T13:59:00+01:00", "action": 47, "by": "me", "event": "relation.added", "from": "rights", "type": "led to", "to": "apart"}
+{"at": "2026-12-27T13:59:00+01:00", "action": 47, "by": "me", "event": "item.tagged", "item": "key", "tag": "discarded", "why": "Then the data is only locked, not gone"}
+{"at": "2026-12-27T13:59:00+01:00", "action": 47, "by": "me", "event": "item.created", "item": "keystill", "parent": "key", "title": "The data is still there"}
+{"at": "2026-12-27T13:59:00+01:00", "action": 47, "by": "me", "event": "item.created", "item": "keycost", "parent": "key", "title": "It takes up space, and time when reading and transmitting"}
+{"at": "2026-12-27T13:59:00+01:00", "action": 47, "by": "me", "event": "item.created", "item": "keybreak", "parent": "key", "title": "Encryption can be reversed, given enough resources and time"}
