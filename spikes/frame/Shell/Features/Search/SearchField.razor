@@ -1,0 +1,9 @@
+@using Contributions.App.Features.Search
+@inherits FluxorComponent
+@inject IDispatcher Dispatcher
+
+<input type="search" data-testid="search" aria-label="Search" @oninput="typed => Dispatcher.Dispatch(new SearchTyped(Pane, (string)typed.Value!))" />
+
+@code {
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+}

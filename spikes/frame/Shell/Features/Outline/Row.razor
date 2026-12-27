@@ -1,0 +1,119 @@
+@using Contributions.App.Features.Outline
+@implements IDisposable
+@inject IEnumerable<IDecorations> Decorations
+
+@{ var face = FaceOf(View.Key); }
+<li class="row @(face.Standing is RowStanding.Current ? "current" : null) @(looks.Contains(new WholeRow(RowLook.Faded)) ? "faded" : null)" style="margin-left:@(View.Depth)em" data-testid="row" tabindex="@(face.Keyboard is RowKeyboard.Elsewhere ? -1 : 0)" @ref="line"
+    @onfocus="() => OnFocused(View.Key)" @onkeydown="pressed => OnKey(View.Key, pressed.Key)">
+    @if (View.Fold is not Fold.NothingInside)
+    {
+        <button data-testid="fold" tabindex="-1" aria-label="@(View.Fold is Fold.Open ? "Collapse" : "Expand")" @onclick="() => OnFold(View.Key)">@(View.Fold is Fold.Open ? "▾" : "▸")</button>
+    }
+    @Marks(Spot.BeforeTitle)
+    @if (face.Standing is RowStanding.Written)
+    {
+        @WritingPlace
+    }
+    else
+    {
+        <span data-testid="title" @onclick="() => OnTitle(View.Key, face.Title)">@foreach (var (text, found) in TitleParts.Of(face.Title, looks))
+        {
+            if (found)
+            {
+                <mark>@text</mark>
+            }
+            else
+            {
+                @text
+            }
+        }</span>
+    }
+    @Marks(Spot.AfterTitle)
+</li>
+
+@code {
+    private OutlineRow? drawnView;
+    private IReadOnlyList<Decoration> looks = [];
+    private ISignedUp? signedUp;
+    private bool asked;
+    private bool hadKeyboard;
+    private Action drawAgain = default!;
+    private ElementReference line;
+
+    [Parameter, EditorRequired] public OutlineRow View { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Func<RowKey, RowFace> FaceOf { get; set; } = default!;
+
+    [Parameter, EditorRequired] public RowSignals Signals { get; set; } = default!;
+
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+
+    [Parameter, EditorRequired] public RenderFragment WritingPlace { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey> OnFocused { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey, string> OnKey { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey> OnFold { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey, string> OnTitle { get; set; } = default!;
+
+    public void Dispose()
+    {
+        this.Signals.Remove(this.View.Key, this.drawAgain);
+        this.signedUp?.Dispose();
+    }
+
+    protected override void OnInitialized()
+    {
+        this.drawAgain = () =>
+        {
+            this.asked = true;
+            this.StateHasChanged();
+        };
+        this.Signals.Add(this.View.Key, this.drawAgain);
+        this.signedUp = this.Decorations.SingleOrDefault()?.SignUp(this.Pane, this.View.Key, this.Wear);
+        this.drawnView = this.View;
+    }
+
+    protected override bool ShouldRender()
+    {
+        var needed = this.asked || this.drawnView != this.View;
+        (this.asked, this.drawnView) = (false, this.View);
+        return needed;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var has = this.FaceOf(this.View.Key).Keyboard is RowKeyboard.HasIt;
+        var moves = has && !this.hadKeyboard;
+        this.hadKeyboard = has;
+        if (moves)
+        {
+            await this.line.FocusAsync();
+        }
+    }
+
+    private void Wear(IReadOnlyList<Decoration> decorations)
+    {
+        this.looks = RowSpots.Shown(decorations);
+        this.drawAgain();
+    }
+
+    private RenderFragment Marks(Spot spot) =>
+        @<text>@foreach (var mark in looks.OfType<Mark>().Where(mark => mark.Spot == spot))
+        {
+            @switch (mark.Look)
+            {
+                case Look.Chip:
+                    <button class="chip" data-testid="chip" tabindex="-1" aria-label="@mark.Name" @onclick="() => signedUp!.Tap(mark)">@mark.Text</button>
+                    break;
+                case Look.Star:
+                    <button data-testid="star" tabindex="-1" aria-label="@mark.Name" @onclick="() => signedUp!.Tap(mark)">★</button>
+                    break;
+                case Look.EmptyCircle or Look.FullCircle:
+                    <button data-testid="circle" tabindex="-1" role="checkbox" aria-checked="@(mark.Look is Look.FullCircle ? "true" : "false")" aria-label="@mark.Name" @onclick="() => signedUp!.Tap(mark)">@(mark.Look is Look.FullCircle ? "●" : "○")</button>
+                    break;
+            }
+        }</text>;
+}

@@ -1,0 +1,11 @@
+<Fluxor.Blazor.Web.StoreInitializer />
+<Place Name="@PlaceNames.PageTop" />
+<main>
+    @foreach (var pane in Enum.GetValues<PaneId>())
+    {
+        <section data-testid="@($"pane-{pane}")">
+            <Place Name="@PlaceNames.PaneTop" Pane="pane" />
+            <Place Name="@PlaceNames.PaneBody" Pane="pane" />
+        </section>
+    }
+</main>

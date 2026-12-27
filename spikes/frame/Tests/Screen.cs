@@ -1,0 +1,165 @@
+using Contributions.App.Features.Focus;
+using Contributions.App.Features.MultiSelect;
+using Contributions.App.Features.Outline;
+using Contributions.App.Features.Search;
+using Contributions.App.General;
+using Contributions.App.Harness;
+using Contributions.App.Parts.Bar;
+using Contributions.App.Parts.Interaction;
+using Contributions.Domain;
+using Contributions.Shell;
+using Fluxor;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Contributions.Tests;
+
+/// The tree's log as the tests need it: it can fail.
+public sealed class Log : ITreeLog
+{
+    private readonly Memory seed = new(null);
+
+    public List<TreeEvent> Written { get; } = [];
+
+    public bool Fails { get; set; }
+
+    public IReadOnlyList<TreeEvent> Load() => this.seed.Load();
+
+    public Task Append(IReadOnlyList<TreeEvent> events)
+    {
+        if (this.Fails)
+        {
+            throw new IOException("no space");
+        }
+
+        this.Written.AddRange(events);
+        return Task.CompletedTask;
+    }
+}
+
+/// Both panes without a browser: what their rows would show, and what a user can do. A row signs up when it appears and shows only what it was told since.
+public sealed class Screen
+{
+    private const PaneId Pane = PaneId.Left;
+
+    private readonly IServiceProvider services;
+    private readonly IDispatcher dispatcher;
+    private readonly Dictionary<(PaneId Pane, RowKey Row), (IReadOnlyList<Decoration> Looks, ISignedUp SignedUp)> drawn = [];
+
+    public Screen(string? without = null, params IEntry[] more)
+    {
+        SynchronizationContext.SetSynchronizationContext(null);
+        this.services = new ServiceCollection()
+            .AddSingleton<ITreeLog>(this.Log)
+            .AddSingleton<INames>(new Memory(null))
+            .AddApp([.. AppEntries.Parts.Concat(AppEntries.Features).Where(entry => entry.Name != without), .. more])
+            .BuildServiceProvider().CreateScope().ServiceProvider.WithTree();
+        this.dispatcher = this.services.GetRequiredService<IDispatcher>();
+        this.services.GetRequiredService<IStore>().UnhandledException += (_, failed) => this.Failures.Add(failed.Exception.Message);
+        this.services.GetRequiredService<IActionSubscriber>().SubscribeToAction<IEvent>(this, _ => this.Draw());
+        this.services.GetRequiredService<IStore>().InitializeAsync();
+    }
+
+    public Log Log { get; } = new();
+
+    public List<string> Failures { get; } = [];
+
+    public IEnumerable<IDecorator> Contributors => this.services.GetServices<IDecorator>();
+
+    /// Every time a row was told its looks, the first time included.
+    public List<(PaneId Pane, string Item)> Told { get; } = [];
+
+    /// One line per row: indented by depth, ▸ when collapsed, [..] when written in, the highlight in *..*, then the marks.
+    public string Rows => string.Join("\n", this.RowsOf(Pane));
+
+    public Tree Tree => this.services.GetRequiredService<TreeStore>().Tree;
+
+    public PaneOutline Outline => this.services.GetRequiredService<OutlineDisplay>().Of(Pane);
+
+    public string? Heading => this.services.GetRequiredService<FocusDisplay>().Heading(Pane);
+
+    public bool Offers(string command) => this.services.GetRequiredService<CommandBar>().For(Pane).Any(offer => offer.Name == command && offer.Available);
+
+    public void Choose(string command) => this.services.GetRequiredService<CommandBar>().Choose(Pane, command);
+
+    public IEnumerable<string> InTheBar => this.services.GetRequiredService<CommandBar>().For(Pane).Select(command => command.Name);
+
+    /// What multi-select puts into the bar: how many, and what "All" reads.
+    public string Ticking => TickingView.Of(this.services.GetRequiredService<IState<MultiSelectState>>().Value, Pane) is { } ticking ? $"{ticking.Count} {(ticking.AllShownAreTicked ? "None" : "All")}" : "";
+
+    public bool TheBarIsFilled => this.services.GetRequiredService<CommandBar>().IsFilled(Pane);
+
+    public void All() => this.dispatcher.Dispatch(new AllTapped(Pane));
+
+    public void Done() => this.dispatcher.Dispatch(new TickingEnded(Pane));
+
+    public void GoTo(string item) => this.dispatcher.Dispatch(new RowFocused(Pane, new RowKey(item)));
+
+    public void TapFold(string item) => this.dispatcher.Dispatch(new FoldTapped(new RowKey(item)));
+
+    public void Search(string words) => this.dispatcher.Dispatch(new SearchTyped(Pane, words));
+
+    public void LeaveFocus() => this.dispatcher.Dispatch(new FocusLeft(Pane));
+
+    public void OpenTitle(string item) => this.dispatcher.Dispatch(new TitleOpened(Pane, new RowKey(item), this.Tree.Find(new(item))!.Title));
+
+    public void Type(string text) => this.dispatcher.Dispatch(new DraftTyped(text));
+
+    public void Finish() => this.dispatcher.Dispatch(new WritingConfirmed());
+
+    public void Drop() => this.dispatcher.Dispatch(new WritingEnded());
+
+    public void Tap(string item, Look look)
+    {
+        var mark = this.LooksOf(Pane, new RowKey(item)).OfType<Mark>().Single(mark => mark.Look == look);
+        this.drawn[(Pane, new RowKey(item))].SignedUp.Tap(mark);
+    }
+
+    public void Elsewhere(params TreeEvent[] events) => this.services.GetRequiredService<TreeStore>().Write(_ => events);
+
+    public IEnumerable<string> RowsOf(PaneId pane)
+    {
+        var outline = this.services.GetRequiredService<OutlineDisplay>().Of(pane);
+        return outline.Rows.Select(row =>
+        {
+            var face = outline.Face(row.Key);
+            var looks = this.LooksOf(pane, row.Key);
+            var title = face.Standing is RowStanding.Written
+                ? $"[{this.services.GetRequiredService<IState<InteractionState>>().Value.Draft!.Text}]"
+                : string.Concat(Contributions.Shell.Features.Outline.TitleParts.Of(face.Title, looks).Select(part => part.Found ? $"*{part.Text}*" : part.Text));
+            var marks = looks.OfType<Mark>().Select(mark => mark.Look switch { Look.EmptyCircle => " ○", Look.FullCircle => " ●", Look.Star => " ★", _ => $" #{mark.Text}" });
+            return new string(' ', 2 * row.Depth) + (row.Fold is Fold.Collapsed ? "▸" : "") + (looks.OfType<WholeRow>().Any() ? $"~{title}" : title) + string.Concat(marks);
+        });
+    }
+
+    private IReadOnlyList<Decoration> LooksOf(PaneId pane, RowKey row) => this.drawn.TryGetValue((pane, row), out var one) ? RowSpots.Shown(one.Looks) : [];
+
+    private void Draw()
+    {
+        if (this.services.GetService<OutlineDisplay>() is not { } outline || this.services.GetService<IDecorations>() is not { } decorations)
+        {
+            return;
+        }
+
+        var there = Enum.GetValues<PaneId>().SelectMany(pane => outline.Of(pane).Rows.Select(row => (Pane: pane, Row: row.Key))).ToHashSet();
+        foreach (var gone in this.drawn.Keys.Where(place => !there.Contains(place)).ToList())
+        {
+            this.drawn[gone].SignedUp.Dispose();
+            this.drawn.Remove(gone);
+        }
+
+        foreach (var place in there.Where(place => !this.drawn.ContainsKey(place)))
+        {
+            IReadOnlyList<Decoration> first = [];
+            var signedUp = decorations.SignUp(place.Pane, place.Row, looks =>
+            {
+                first = looks;
+                this.Told.Add((place.Pane, place.Row.Value));
+                if (this.drawn.TryGetValue(place, out var known))
+                {
+                    this.drawn[place] = known with { Looks = looks };
+                }
+            });
+            this.drawn[place] = (first, signedUp);
+        }
+    }
+}
