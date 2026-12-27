@@ -61,7 +61,7 @@ Owner, 2026-12-26; tried in a second spike ([report](https://github.com/Adventur
 - Two decorations can want the same spot, as the circle and the star do in MyLifeOrganized. The row decides which one shows, by a fixed order; the contributors do not know of each other.
 - Nothing set, nothing shown: no pale, empty flag on every row. What is not set yet is set by a command.
 - **Decorations** is a part of its own (owner, 2026-12-27; tried in a spike, [report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-decorations/docs/spikes/2026-12-27-decorations.md)). Contributors sign up with it at the start, the outline does not know it. It works out what each item looks like from the contributors' states, notices by itself when a state has changed, and tells only the rows that now look different. No contributor announces anything, so none can forget to. The outline says which rows there are, Decorations what an item looks like, the row draws.
-- The principle behind it is Tell, don't ask (owner): the outline had been going round asking everyone. VS Code has such a part between its contributors and its file tree too, but there a contributor still has to announce which files changed.
+- The principle behind it is Tell, don't ask, in the owner's words (2026-12-27): don't decide for someone else what it could decide itself. The outline had been going round collecting looks that were none of its business. Reading is not the fault: Archive reads the tree to do its own work, and the bar fetches the finished answer "these items are ticked" when it needs it. VS Code has such a part between its contributors and its file tree too, but there a contributor still has to announce which files changed.
 - Anyone may contribute a decoration, so there is one way for something to get onto a row. The circle comes from multi-select (below): empty or full while ticking, and nothing otherwise.
 - Each thing answers for its own tap, whether the user is ticking or not: the circle ticks, the title does what it always does. So a decoration that can be tapped says what the tap means, and has a name for a screen reader. The row reports the tap; the contributor hears it.
 - A decoration may concern a part of the title, such as the word that was found.
@@ -239,7 +239,7 @@ From the spike of the frame ([report](https://github.com/AdventureDevelopment/Th
 
 - History misses what is not announced: a thing that closes as a consequence (a check finds it), and a filter that changes on somebody else's event, such as a tap on a tag (no check finds it; D-131 asks for Back to end it).
 - About twenty general forms came in, several with one sender and one receiver.
-- Five small questions are still asked instead of told, such as "which items are ticked". Each is one value worked out from a state; told, each receiver would keep a copy.
+- Five finished answers are fetched instead of told, such as "which items are ticked"; by the principle above that is fine. The other way round, multi-select keeps a copy of the items that show, for "All"; it could fetch them when "All" is tapped (not tried).
 - The keyboard lands in a wrong row when two mistakes meet: a pane is told it is active before the outline has taken the event, and a row reports a keyboard it was told to take. Rule: tell after the event, and report only what the user did.
 - Not tried: a phone, other browsers, the device's own Back button.
 
