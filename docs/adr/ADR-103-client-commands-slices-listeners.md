@@ -4,6 +4,8 @@ id: ADR-103 · status: Proposed · kind: constraint
 
 applies_to: `src/ThoughtTree.Client*/**`
 
+Older than the draft `docs/reviews/2026-12-26-client-architecture-draft.md` (state of 2026-12-26). Where they differ, the draft and the design note of the trial count; this ADR is rewritten from the draft after the trial of the first slice, then the owner decides on it.
+
 Relies on ADR-013 (device state stays on the device), ADR-041 (UI state in Client.App, navigation state per view), ADR-053 (pure core, the UI binds to view models), ADR-054 (feature folders; the folder of a part is named after what it holds) and ADR-088 (when an event counts as saved); the library for the app state is ADR-104. Words, examples and what was rejected: `docs/reviews/2026-12-26-client-architecture-draft.md`.
 
 Features and places:
