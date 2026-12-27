@@ -9,16 +9,16 @@
     @if (Drawing.Kind is RowDrawingKind.NearTheScreen)
     {
         <Virtualize Items="Outline.Rows.ToList()" ItemSize="24" SpacerElement="li" Context="row">
-            <Row @key="row.Key" View="row" Pane="Pane" FaceOf="Outline.Face" Signals="signals" WritingPlace="writingPlace"
-              OnFocused="Focused" OnKey="Key" OnFold="Fold" OnTitle="Open" />
+            <RowShell @key="row.Key" View="row" Pane="Pane" FaceOf="Outline.Face" Signals="signals" WritingPlace="writingPlace"
+                  OnFocused="Focused" OnKey="Key" OnFold="Fold" OnTitle="Open" />
         </Virtualize>
     }
     else
     {
         @foreach (var row in Outline.Rows)
         {
-            <Row @key="row.Key" View="row" Pane="Pane" FaceOf="Outline.Face" Signals="signals" WritingPlace="writingPlace"
-              OnFocused="Focused" OnKey="Key" OnFold="Fold" OnTitle="Open" />
+            <RowShell @key="row.Key" View="row" Pane="Pane" FaceOf="Outline.Face" Signals="signals" WritingPlace="writingPlace"
+                  OnFocused="Focused" OnKey="Key" OnFold="Fold" OnTitle="Open" />
         }
     }
 </ul>

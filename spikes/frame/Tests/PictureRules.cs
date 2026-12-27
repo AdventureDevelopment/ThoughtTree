@@ -81,9 +81,9 @@ namespace Contributions.Tests
         [Fact]
         public void A_planted_view_that_holds_a_state_is_found() => ViewsThatHoldMore(Planted).ShouldBe(["LivingView"]);
 
-        /// Two exceptions: a place has to look up what fills it, and a row signs up for its looks.
+        /// One exception: a place has to look up what fills it.
         [Fact]
-        public void Only_a_place_and_a_row_fetch_without_being_smart() => Fetching(Shell).ShouldBe(["Place", "Row"], ignoreOrder: true);
+        public void Only_a_place_fetches_without_being_smart() => Fetching(Shell).ShouldBe(["Place"]);
 
         [Fact]
         public void A_planted_component_that_fetches_is_found() => Fetching(Planted).ShouldBe(["FetchingRow"]);
@@ -116,7 +116,7 @@ namespace Contributions.Tests
         private static List<string> OutlineNamesLooks(params string[] namespaces) =>
         [
             .. Uses(namespaces)
-                .Where(use => Regex.IsMatch(use.From, @"\.Features\.Outline\.") && !Regex.IsMatch(use.From, @"\.(Row|RowSpots|TitleParts|OutlineEntry)\b"))
+                .Where(use => Regex.IsMatch(use.From, @"\.Features\.Outline\.") && !Regex.IsMatch(use.From, @"\.(Row|RowShell|RowSpots|TitleParts|OutlineEntry)\b"))
                 .Where(use => Regex.IsMatch(use.To, @"^Contributions\.App\.(Parts\.Decorations\.|General\.(IDecorations|ISignedUp|IDecorator|Decoration|Mark|Highlight|WholeRow|Look|RowLook|Spot)$)"))
                 .Select(use => $"{use.From} -> {use.To}"),
         ];
