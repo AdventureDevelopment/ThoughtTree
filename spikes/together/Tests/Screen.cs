@@ -145,6 +145,8 @@ public sealed class Screen
 
     public ImmutableList<TreeEvent> Unsaved => this.services.GetRequiredService<TreeStore>().Unsaved;
 
+    public IEnumerable<string> CollapsedViews => this.services.GetRequiredService<IState<OutlineState>>().Value.Collapsed.Keys.Select(folds => folds.View);
+
     public IEnumerable<string> Suggestions => this.Offered.Select(one => one.Name);
 
     public void TakeSuggestion(string name) => this.Type(this.Offered.Single(one => one.Name == name).Title);

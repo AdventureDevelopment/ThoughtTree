@@ -98,7 +98,7 @@ await Promise.all([
     await pane('Left').getByTestId('all').click();
     assert.equal(await pane('Left').getByTestId('counter').innerText(), '0 selected');
     await pane('Left').getByTestId('done').click();
-    assert.equal((await bar()).length, 7);
+    assert.equal((await bar()).length, 8);
   }),
   check('tags: a chip with a name, a tap filters, a second one ends it', async ({ pane, row, titles }) => {
     await row('Left', 'Rome').focus();
@@ -378,7 +378,7 @@ await Promise.all([
     await page.getByTestId('finger').waitFor({ state: 'detached' });
     await titles('Left', everything);
   }, '?without=move'),
-  ...['outline', 'multi-select', 'focus', 'search', 'archive', 'tags', 'star', 'export', 'history', 'overlays', 'menu', 'bar', 'targets', 'decorations', 'capture', 'note', 'templates'].map(without => check(`without ${without} the rest is drawn and works`, async ({ page, pane, row, titles }) => {
+  ...['outline', 'multi-select', 'focus', 'search', 'archive', 'tags', 'star', 'export', 'history', 'overlays', 'menu', 'bar', 'targets', 'decorations', 'capture', 'note', 'templates', 'saved-views'].map(without => check(`without ${without} the rest is drawn and works`, async ({ page, pane, row, titles }) => {
     const there = async id => await pane('Left').getByTestId(id).count() > 0;
     for (const [id, owner] of Object.entries({ row: 'outline', 'add-here': 'outline', focus: 'focus', search: 'search', archive: 'archive', tag: 'tags', select: 'multi-select', star: 'star', export: 'export' })) {
       const needsBar = !['row', 'search'].includes(id);

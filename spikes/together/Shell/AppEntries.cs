@@ -1,6 +1,7 @@
 using Contributions.App.Features.Archive;
 using Contributions.App.Features.Move;
 using Contributions.App.Features.Note;
+using Contributions.App.Features.SavedViews;
 using Contributions.App.Features.Star;
 using Contributions.App.Features.Tags;
 using Contributions.App.Features.Templates;
@@ -39,6 +40,7 @@ public static class AppEntries
     [
         new OutlineEntry(),
         new MultiSelectEntry(),
+        new SavedViewsEntry(),
         new FocusEntry(),
         new SearchEntry(),
         new MoveEntry(),

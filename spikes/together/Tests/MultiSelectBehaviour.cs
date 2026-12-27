@@ -15,14 +15,14 @@ public sealed class MultiSelectBehaviour
     [Fact]
     public void While_ticking_the_bar_shows_its_place_and_the_commands_for_several_items()
     {
-        this.screen.InTheBar.ShouldBe(["add-here", "select", "focus", "archive", "tag", "star", "export"]);
+        this.screen.InTheBar.ShouldBe(["add-here", "select", "saved-view", "focus", "archive", "tag", "star", "export"]);
         this.screen.Choose("select");
         this.screen.TheBarIsFilled.ShouldBeTrue();
         this.screen.InTheBar.ShouldBe(["archive", "tag", "star", "export"]);
         this.screen.Done();
 
         this.screen.TheBarIsFilled.ShouldBeFalse();
-        this.screen.InTheBar.Count().ShouldBe(7);
+        this.screen.InTheBar.Count().ShouldBe(8);
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public sealed class MultiSelectBehaviour
     {
         var app = new Screen("multi-select");
         app.GoTo("rome");
-        app.InTheBar.ShouldBe(["add-here", "focus", "archive", "tag", "star", "export"]);
+        app.InTheBar.ShouldBe(["add-here", "saved-view", "focus", "archive", "tag", "star", "export"]);
         app.Choose("tag");
         app.RowsOf(PaneId.Left).ElementAt(5).ShouldBe("  Rome #later");
         app.Failures.ShouldBeEmpty();
