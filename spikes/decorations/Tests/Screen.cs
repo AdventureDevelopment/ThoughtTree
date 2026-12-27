@@ -35,30 +35,35 @@ public sealed class Log : ITreeLog
     }
 }
 
-/// The left pane without a browser: what its rows would show, and what a user can do.
+/// Both panes without a browser: what their rows would show, and what a user can do. A row signs up when it appears and shows only what it was told since.
 public sealed class Screen
 {
     private const PaneId Pane = PaneId.Left;
 
     private readonly IServiceProvider services;
     private readonly IDispatcher dispatcher;
+    private readonly Dictionary<(PaneId Pane, RowKey Row), (IReadOnlyList<Decoration> Looks, ISignedUp SignedUp)> drawn = [];
 
-    public Screen(string? without = null)
+    public Screen(string? without = null, params IEntry[] more)
     {
         SynchronizationContext.SetSynchronizationContext(null);
         this.services = new ServiceCollection()
             .AddSingleton<ITreeLog>(this.Log)
             .AddSingleton<INames>(new Memory(null))
-            .AddApp([.. AppEntries.Parts.Concat(AppEntries.Features).Where(entry => entry.Name != without)])
+            .AddApp([.. AppEntries.Parts.Concat(AppEntries.Features).Where(entry => entry.Name != without), .. more])
             .BuildServiceProvider().CreateScope().ServiceProvider.WithTree();
         this.dispatcher = this.services.GetRequiredService<IDispatcher>();
         this.services.GetRequiredService<IStore>().UnhandledException += (_, failed) => this.Failures.Add(failed.Exception.Message);
+        this.services.GetRequiredService<IActionSubscriber>().SubscribeToAction<IEvent>(this, _ => this.Draw());
         this.services.GetRequiredService<IStore>().InitializeAsync();
     }
 
     public Log Log { get; } = new();
 
     public List<string> Failures { get; } = [];
+
+    /// Every time a row was told its looks, the first time included.
+    public List<(PaneId Pane, string Item)> Told { get; } = [];
 
     /// One line per row: indented by depth, ▸ when collapsed, [..] when written in, the highlight in *..*, then the marks.
     public string Rows => string.Join("\n", this.RowsOf(Pane));
@@ -91,8 +96,8 @@ public sealed class Screen
 
     public void Tap(string item, Look look)
     {
-        var mark = this.Outline.Face(new RowKey(item)).Decorations.OfType<Mark>().Single(mark => mark.Look == look);
-        this.dispatcher.Dispatch(new DecorationTapped(Pane, new RowKey(item), mark.By, mark.Text));
+        var mark = this.LooksOf(Pane, new RowKey(item)).OfType<Mark>().Single(mark => mark.Look == look);
+        this.drawn[(Pane, new RowKey(item))].SignedUp.Tap(mark);
     }
 
     public void Elsewhere(params TreeEvent[] events) => this.services.GetRequiredService<TreeStore>().Write(_ => events);
@@ -103,11 +108,44 @@ public sealed class Screen
         return outline.Rows.Select(row =>
         {
             var face = outline.Face(row.Key);
+            var looks = this.LooksOf(pane, row.Key);
             var title = face.Standing is RowStanding.Written
                 ? $"[{this.services.GetRequiredService<IState<InteractionState>>().Value.Draft!.Text}]"
-                : string.Concat(Contributions.Shell.Features.Outline.TitleParts.Of(face).Select(part => part.Found ? $"*{part.Text}*" : part.Text));
-            var marks = face.Decorations.OfType<Mark>().Select(mark => mark.Look switch { Look.EmptyCircle => " ○", Look.FullCircle => " ●", Look.Star => " ★", _ => $" #{mark.Text}" });
-            return new string(' ', 2 * row.Depth) + (row.Fold is Fold.Collapsed ? "▸" : "") + (face.Decorations.OfType<WholeRow>().Any() ? $"~{title}" : title) + string.Concat(marks);
+                : string.Concat(Contributions.Shell.Features.Outline.TitleParts.Of(face.Title, looks).Select(part => part.Found ? $"*{part.Text}*" : part.Text));
+            var marks = looks.OfType<Mark>().Select(mark => mark.Look switch { Look.EmptyCircle => " ○", Look.FullCircle => " ●", Look.Star => " ★", _ => $" #{mark.Text}" });
+            return new string(' ', 2 * row.Depth) + (row.Fold is Fold.Collapsed ? "▸" : "") + (looks.OfType<WholeRow>().Any() ? $"~{title}" : title) + string.Concat(marks);
         });
+    }
+
+    private IReadOnlyList<Decoration> LooksOf(PaneId pane, RowKey row) => this.drawn.TryGetValue((pane, row), out var one) ? RowSpots.Shown(one.Looks) : [];
+
+    private void Draw()
+    {
+        if (this.services.GetService<OutlineDisplay>() is not { } outline || this.services.GetService<ILooks>() is not { } decorations)
+        {
+            return;
+        }
+
+        var there = Enum.GetValues<PaneId>().SelectMany(pane => outline.Of(pane).Rows.Select(row => (Pane: pane, Row: row.Key))).ToHashSet();
+        foreach (var gone in this.drawn.Keys.Where(place => !there.Contains(place)).ToList())
+        {
+            this.drawn[gone].SignedUp.Dispose();
+            this.drawn.Remove(gone);
+        }
+
+        foreach (var place in there.Where(place => !this.drawn.ContainsKey(place)))
+        {
+            IReadOnlyList<Decoration> first = [];
+            var signedUp = decorations.SignUp(place.Pane, place.Row, looks =>
+            {
+                first = looks;
+                this.Told.Add((place.Pane, place.Row.Value));
+                if (this.drawn.TryGetValue(place, out var known))
+                {
+                    this.drawn[place] = known with { Looks = looks };
+                }
+            });
+            this.drawn[place] = (first, signedUp);
+        }
     }
 }

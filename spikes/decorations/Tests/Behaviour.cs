@@ -207,16 +207,32 @@ public sealed class Behaviour
     }
 
     [Fact]
-    public void A_tick_asks_for_one_row_and_selecting_for_every_row()
+    public void Only_the_rows_that_look_different_are_told()
     {
-        this.screen.Outline.After(new WritingEnded());
-        this.screen.Outline.After(new LooksChanged(PaneId.Left, [new("rome")])).ShouldSatisfyAllConditions(
-            redraw => redraw.List.ShouldBeFalse(),
-            redraw => redraw.EveryRow.ShouldBeFalse(),
-            redraw => redraw.Rows.ShouldBe([new RowKey("rome")]));
-        this.screen.Outline.After(new LooksChanged(PaneId.Left, null)).EveryRow.ShouldBeTrue();
-        this.screen.Outline.After(new LooksChanged(PaneId.Right, null)).EveryRow.ShouldBeFalse();
-        this.screen.Outline.After(new DraftTyped("R")).Rows.ShouldBeEmpty();
+        this.TellsRowsWhen(() => this.screen.Choose("select")).ShouldBe(8);
+        this.TellsRowsWhen(() => this.screen.Tap("rome", Look.EmptyCircle)).ShouldBe(1);
+        this.TellsRowsWhen(() => this.screen.OpenTitle("rome")).ShouldBe(0);
+        this.TellsRowsWhen(() => this.screen.Type("R")).ShouldBe(0);
+        this.TellsRowsWhen(() => this.screen.Drop()).ShouldBe(0);
+        this.TellsRowsWhen(() => this.screen.Choose("select")).ShouldBe(8);
+        this.TellsRowsWhen(() => this.screen.Search("rome")).ShouldBe(2);
+    }
+
+    [Fact]
+    public void A_star_is_told_to_the_row_in_each_pane()
+    {
+        this.screen.GoTo("rome");
+        this.TellsRowsWhen(() => this.screen.Choose("star")).ShouldBe(2);
+    }
+
+    /// The circle's name holds the title, so a rename changes a look; the search word moves inside the title.
+    [Fact]
+    public void A_rename_elsewhere_reaches_the_looks()
+    {
+        this.screen.Search("rome");
+        this.screen.Elsewhere(new Renamed(Elsewhere, new("rome"), "Ancient Rome"));
+
+        this.Shows("~Travel", "  Ancient *Rome*");
     }
 
     [Fact]
@@ -301,13 +317,20 @@ public sealed class Behaviour
         app.Choose("focus");
         app.RowsOf(PaneId.Left).Count().ShouldBe(without == "focus" ? 9 : 3);
         app.Search("rome");
-        app.Rows.Contains("*Rome*").ShouldBe(without != "search");
+        app.Rows.Contains("*Rome*").ShouldBe(without is not "search" and not "decorations");
         app.Search("");
         app.GoTo("lisbon");
         app.Offers("archive").ShouldBe(without != "archive");
         app.Choose("archive");
         app.Rows.Contains("Lisbon").ShouldBe(without == "archive");
         app.Failures.ShouldBeEmpty();
+    }
+
+    private int TellsRowsWhen(Action happens)
+    {
+        this.screen.Told.Clear();
+        happens();
+        return this.screen.Told.Count;
     }
 
     private void Shows(params string[] rows)

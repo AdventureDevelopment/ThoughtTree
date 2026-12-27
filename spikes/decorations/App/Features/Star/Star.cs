@@ -47,32 +47,12 @@ public sealed class Stars(IState<StarState> stars) : IDecorator
         this.stars.Value.Items.Contains(item.Id) ? [new Mark(Id, Spot.BeforeTitle, Look.Star, "", $"Take the star off {item.Title}")] : [];
 }
 
-/// The star shows in every pane, and "new for these items" names one, so it is said once for each.
-public sealed class StarLooks
-{
-    [EffectMethod]
-    public Task On(StarToggled toggled, IDispatcher dispatcher) => Say([.. toggled.Items.Select(RowKey.Of)], dispatcher);
-
-    [EffectMethod]
-    public Task On(DecorationTapped tapped, IDispatcher dispatcher) => tapped.By == Stars.Id ? Say([tapped.Row], dispatcher) : Task.CompletedTask;
-
-    private static Task Say(IReadOnlyCollection<RowKey> rows, IDispatcher dispatcher)
-    {
-        foreach (var pane in Enum.GetValues<PaneId>())
-        {
-            dispatcher.Dispatch(new LooksChanged(pane, rows));
-        }
-
-        return Task.CompletedTask;
-    }
-}
-
 public sealed class StarEntry : IEntry
 {
     public string Name => "star";
 
     public void Register(Registry registry) => registry
-        .Hears(typeof(StarFeature), typeof(StarReducers), typeof(StarLooks))
+        .Hears(typeof(StarFeature), typeof(StarReducers))
         .Offers<StarOffer>()
         .Decorates<Stars>();
 }

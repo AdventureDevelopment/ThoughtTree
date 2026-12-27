@@ -44,6 +44,26 @@ namespace Contributions.PlantedPartKnowsFeature.Features.Two
     public sealed class Feature;
 }
 
+namespace Contributions.PlantedOutline.Features.Outline
+{
+    public sealed class PaneOutline(IEnumerable<ILooks> looks)
+    {
+        private readonly IEnumerable<ILooks> looks = looks;
+
+        public override string ToString() => this.looks.ToString()!;
+    }
+}
+
+namespace Contributions.PlantedDecorations.Parts.Decorations
+{
+    public sealed class DecorationsPart(IEnumerable<IViewSource> views)
+    {
+        private readonly IEnumerable<IViewSource> views = views;
+
+        public override string ToString() => this.views.ToString()!;
+    }
+}
+
 namespace Contributions.PlantedForm.General
 {
     public sealed record FormOfADecoration(Features.Tags.TagName Tag);

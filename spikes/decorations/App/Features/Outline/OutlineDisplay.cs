@@ -28,28 +28,27 @@ public enum RowKeyboard
     HasIt,
 }
 
-/// What a row looks like at the moment it is drawn.
-public sealed record RowFace(string Title, RowStanding Standing, RowKeyboard Keyboard, IReadOnlyList<Decoration> Decorations);
+/// What the outline knows about a row at the moment it is drawn.
+public sealed record RowFace(string Title, RowStanding Standing, RowKeyboard Keyboard);
 
-/// What to draw again after an event: the list, single rows, or every row.
-public sealed record Redraw(bool List, bool EveryRow, IReadOnlyCollection<RowKey> Rows);
+/// What to draw again after an event: the list, or single rows.
+public sealed record Redraw(bool List, IReadOnlyCollection<RowKey> Rows);
 
 /// Hands each pane its rows. Asked after an event, when all states have taken it, so it may read several.
-public sealed class OutlineDisplay(IState<TreeState> tree, IState<OutlineState> outline, IEnumerable<IViewSource> views, IEnumerable<IDecorator> decorators, IEnumerable<IPresence> presence)
+public sealed class OutlineDisplay(IState<TreeState> tree, IState<OutlineState> outline, IEnumerable<IViewSource> views, IEnumerable<IPresence> presence)
 {
     private readonly Dictionary<PaneId, PaneOutline> panes = Enum.GetValues<PaneId>()
-        .ToDictionary(pane => pane, pane => new PaneOutline(pane, tree, outline, [.. views], [.. decorators], presence.SingleOrDefault()));
+        .ToDictionary(pane => pane, pane => new PaneOutline(pane, tree, outline, [.. views], presence.SingleOrDefault()));
 
     public PaneOutline Of(PaneId pane) => this.panes[pane];
 }
 
-public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<OutlineState> outline, IReadOnlyList<IViewSource> sources, IReadOnlyList<IDecorator> decorators, IPresence? presence)
+public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<OutlineState> outline, IReadOnlyList<IViewSource> sources, IPresence? presence)
 {
     private readonly PaneId pane = pane;
     private readonly IState<TreeState> tree = tree;
     private readonly IState<OutlineState> outline = outline;
     private readonly IReadOnlyList<IViewSource> sources = sources;
-    private readonly IReadOnlyList<IDecorator> decorators = decorators;
     private readonly IPresence? presence = presence;
 
     private (Tree Tree, IReadOnlyList<View> Views) viewedFrom = (Tree.Empty, []);
@@ -71,7 +70,7 @@ public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<Outl
         var standing = now.Written == row.Item ? RowStanding.Written : now.Current == row.Item ? RowStanding.Current : RowStanding.Plain;
         var keyboard = this.TabStop(now) != row ? RowKeyboard.Elsewhere
             : now.Current == row.Item && now.Keyboard is Keyboard.OnRow ? RowKeyboard.HasIt : RowKeyboard.TabStop;
-        return new RowFace(item?.Title ?? "", standing, keyboard, item is null ? [] : RowSpots.Shown(this.decorators.SelectMany(decorator => decorator.For(this.pane, item))));
+        return new RowFace(item?.Title ?? "", standing, keyboard);
     }
 
     /// The row the keyboard goes to from this one with that key.
@@ -107,13 +106,7 @@ public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<Outl
             rows.UnionWith(new[] { TabStop(before.Listed, before.Presence), TabStop(now.Listed, now.Presence) }.OfType<RowKey>());
         }
 
-        var looks = happened as LooksChanged;
-        if (looks?.Pane == this.pane)
-        {
-            rows.UnionWith(looks.Rows ?? []);
-        }
-
-        return new Redraw(before.Listed != now.Listed, looks?.Pane == this.pane && looks.Rows is null, rows);
+        return new Redraw(before.Listed != now.Listed, rows);
     }
 
     /// D-95: inside an item that shows what is in it, otherwise directly below it; with nothing chosen, at the end of the view.

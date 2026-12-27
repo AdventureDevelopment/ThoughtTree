@@ -31,6 +31,19 @@ namespace Contributions.Tests
         [InlineData("PlantedPartKnowsFeature")]
         public void A_planted_acquaintance_is_found(string planted) => Breaches($"Contributions.{planted}").ShouldNotBeEmpty();
 
+        /// The rows the outline draws sign up for their looks; the outline itself says which rows there are and names no look. Its circle is a contributor like any other.
+        [Fact]
+        public void The_outline_does_not_know_that_rows_have_looks() => OutlineNamesLooks("Contributions.App", "Contributions.Shell").ShouldBeEmpty();
+
+        [Fact]
+        public void A_planted_outline_that_asks_for_looks_is_found() => OutlineNamesLooks("Contributions.PlantedOutline").ShouldNotBeEmpty();
+
+        [Fact]
+        public void Decorations_does_not_know_which_rows_there_are() => DecorationsNamesRows("Contributions.App").ShouldBeEmpty();
+
+        [Fact]
+        public void Planted_decorations_that_ask_for_the_rows_are_found() => DecorationsNamesRows("Contributions.PlantedDecorations").ShouldNotBeEmpty();
+
         /// So the forms of command, view and decoration name nobody who uses them.
         [Fact]
         public void Whoever_is_neither_knows_neither() => Outsiders("Contributions.App", "Contributions.Shell").ShouldBeEmpty();
@@ -67,9 +80,9 @@ namespace Contributions.Tests
         [Fact]
         public void A_planted_view_that_holds_a_state_is_found() => ViewsThatHoldMore(Planted).ShouldBe(["LivingView"]);
 
-        /// The one exception: a place has to look up what fills it.
+        /// Two exceptions: a place has to look up what fills it, and a row signs up for its looks.
         [Fact]
-        public void Only_a_place_fetches_without_being_smart() => Fetching(Shell).ShouldBe(["Place"]);
+        public void Only_a_place_and_a_row_fetch_without_being_smart() => Fetching(Shell).ShouldBe(["Place", "Row"], ignoreOrder: true);
 
         [Fact]
         public void A_planted_component_that_fetches_is_found() => Fetching(Planted).ShouldBe(["FetchingRow"]);
@@ -99,6 +112,22 @@ namespace Contributions.Tests
             from.Success && to.Success
             && !(from.Groups["kind"].Value == "Parts" && to.Groups["kind"].Value == "Parts")
             && (from.Groups["kind"].Value, from.Groups["name"].Value) != (to.Groups["kind"].Value, to.Groups["name"].Value);
+
+        private static List<string> OutlineNamesLooks(params string[] namespaces) =>
+        [
+            .. Uses(namespaces)
+                .Where(use => Regex.IsMatch(use.From, @"\.Features\.Outline\.") && !Regex.IsMatch(use.From, @"\.(Row|RowSpots|TitleParts|SelectionCircle|SelectingReducers|SelectingEffects|OutlineEntry)\b"))
+                .Where(use => Regex.IsMatch(use.To, @"^Contributions\.App\.(Parts\.Decorations\.|General\.(ILooks|ISignedUp|IDecorator|Decoration|Mark|Highlight|WholeRow|Look|RowLook|Spot)$)"))
+                .Select(use => $"{use.From} -> {use.To}"),
+        ];
+
+        private static List<string> DecorationsNamesRows(params string[] namespaces) =>
+        [
+            .. Uses(namespaces)
+                .Where(use => use.From.Contains(".Parts.Decorations."))
+                .Where(use => Regex.IsMatch(use.To, @"^Contributions\.App\.(Features\.|General\.(IViewSource|View|ViewRows|ViewRow|IPresence|Presence)$)"))
+                .Select(use => $"{use.From} -> {use.To}"),
+        ];
 
         /// The list is checked on its own; harness and start (which chooses what is drawn for the measurement) are no part of the picture.
         private static List<string> Outsiders(params string[] namespaces) =>

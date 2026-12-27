@@ -43,20 +43,6 @@ public sealed class TagChips(IState<TagFilterState> filter) : IDecorator
     }
 }
 
-public sealed class TagLooks
-{
-    [EffectMethod]
-    public Task On(DecorationTapped tapped, IDispatcher dispatcher)
-    {
-        if (tapped.By == TagChips.Id)
-        {
-            dispatcher.Dispatch(new LooksChanged(tapped.Pane, null));
-        }
-
-        return Task.CompletedTask;
-    }
-}
-
 public sealed record TagFilterState(ImmutableDictionary<PaneId, string> Tags);
 
 public sealed class TagFilterFeature : Feature<TagFilterState>
@@ -92,7 +78,7 @@ public sealed class TagsEntry : IEntry
     public string Name => "tags";
 
     public void Register(Registry registry) => registry
-        .Hears(typeof(TagFilterFeature), typeof(TagReducers), typeof(TagLooks))
+        .Hears(typeof(TagFilterFeature), typeof(TagReducers))
         .Offers<TagOffer>()
         .Shows<TagViews>()
         .Decorates<TagChips>();

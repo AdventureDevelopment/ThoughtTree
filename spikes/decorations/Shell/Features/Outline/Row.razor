@@ -1,21 +1,22 @@
 @using Contributions.App.Features.Outline
 @implements IDisposable
+@inject IEnumerable<ILooks> Decorations
 
 @{ var face = FaceOf(View.Key); }
-<li class="row @(face.Standing is RowStanding.Current ? "current" : null) @(face.Decorations.Contains(new WholeRow(RowLook.Faded)) ? "faded" : null)" style="margin-left:@(View.Depth)em" data-testid="row" tabindex="@(face.Keyboard is RowKeyboard.Elsewhere ? -1 : 0)" @ref="line"
+<li class="row @(face.Standing is RowStanding.Current ? "current" : null) @(looks.Contains(new WholeRow(RowLook.Faded)) ? "faded" : null)" style="margin-left:@(View.Depth)em" data-testid="row" tabindex="@(face.Keyboard is RowKeyboard.Elsewhere ? -1 : 0)" @ref="line"
     @onfocus="() => OnFocused(View.Key)" @onkeydown="pressed => OnKey(View.Key, pressed.Key)">
     @if (View.Fold is not Fold.NothingInside)
     {
         <button data-testid="fold" tabindex="-1" aria-label="@(View.Fold is Fold.Open ? "Collapse" : "Expand")" @onclick="() => OnFold(View.Key)">@(View.Fold is Fold.Open ? "▾" : "▸")</button>
     }
-    @Marks(face, Spot.BeforeTitle)
+    @Marks(Spot.BeforeTitle)
     @if (face.Standing is RowStanding.Written)
     {
         @WritingPlace
     }
     else
     {
-        <span data-testid="title" @onclick="() => OnTitle(View.Key, face.Title)">@foreach (var (text, found) in TitleParts.Of(face))
+        <span data-testid="title" @onclick="() => OnTitle(View.Key, face.Title)">@foreach (var (text, found) in TitleParts.Of(face.Title, looks))
         {
             if (found)
             {
@@ -27,12 +28,13 @@
             }
         }</span>
     }
-    @Marks(face, Spot.AfterTitle)
+    @Marks(Spot.AfterTitle)
 </li>
 
 @code {
     private OutlineRow? drawnView;
-    private int drawnRound;
+    private IReadOnlyList<Decoration> looks = [];
+    private ISignedUp? signedUp;
     private bool asked;
     private bool hadKeyboard;
     private Action drawAgain = default!;
@@ -44,8 +46,7 @@
 
     [Parameter, EditorRequired] public RowSignals Signals { get; set; } = default!;
 
-    /// Rises when every row has to be drawn again.
-    [Parameter, EditorRequired] public int Round { get; set; }
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
 
     [Parameter, EditorRequired] public RenderFragment WritingPlace { get; set; } = default!;
 
@@ -57,9 +58,11 @@
 
     [Parameter, EditorRequired] public Action<RowKey, string> OnTitle { get; set; } = default!;
 
-    [Parameter, EditorRequired] public Action<RowKey, Mark> OnMark { get; set; } = default!;
-
-    public void Dispose() => this.Signals.Remove(this.View.Key, this.drawAgain);
+    public void Dispose()
+    {
+        this.Signals.Remove(this.View.Key, this.drawAgain);
+        this.signedUp?.Dispose();
+    }
 
     protected override void OnInitialized()
     {
@@ -69,13 +72,14 @@
             this.StateHasChanged();
         };
         this.Signals.Add(this.View.Key, this.drawAgain);
-        (this.drawnView, this.drawnRound) = (this.View, this.Round);
+        this.signedUp = this.Decorations.SingleOrDefault()?.SignUp(this.Pane, this.View.Key, this.Wear);
+        this.drawnView = this.View;
     }
 
     protected override bool ShouldRender()
     {
-        var needed = this.asked || this.drawnView != this.View || this.drawnRound != this.Round;
-        (this.asked, this.drawnView, this.drawnRound) = (false, this.View, this.Round);
+        var needed = this.asked || this.drawnView != this.View;
+        (this.asked, this.drawnView) = (false, this.View);
         return needed;
     }
 
@@ -90,19 +94,25 @@
         }
     }
 
-    private RenderFragment Marks(RowFace face, Spot spot) =>
-        @<text>@foreach (var mark in face.Decorations.OfType<Mark>().Where(mark => mark.Spot == spot))
+    private void Wear(IReadOnlyList<Decoration> decorations)
+    {
+        this.looks = RowSpots.Shown(decorations);
+        this.drawAgain();
+    }
+
+    private RenderFragment Marks(Spot spot) =>
+        @<text>@foreach (var mark in looks.OfType<Mark>().Where(mark => mark.Spot == spot))
         {
             @switch (mark.Look)
             {
                 case Look.Chip:
-                    <button class="chip" data-testid="chip" tabindex="-1" aria-label="@mark.Name" @onclick="() => OnMark(View.Key, mark)">@mark.Text</button>
+                    <button class="chip" data-testid="chip" tabindex="-1" aria-label="@mark.Name" @onclick="() => signedUp!.Tap(mark)">@mark.Text</button>
                     break;
                 case Look.Star:
-                    <button data-testid="star" tabindex="-1" aria-label="@mark.Name" @onclick="() => OnMark(View.Key, mark)">★</button>
+                    <button data-testid="star" tabindex="-1" aria-label="@mark.Name" @onclick="() => signedUp!.Tap(mark)">★</button>
                     break;
                 case Look.EmptyCircle or Look.FullCircle:
-                    <button data-testid="circle" tabindex="-1" role="checkbox" aria-checked="@(mark.Look is Look.FullCircle ? "true" : "false")" aria-label="@mark.Name" @onclick="() => OnMark(View.Key, mark)">@(mark.Look is Look.FullCircle ? "●" : "○")</button>
+                    <button data-testid="circle" tabindex="-1" role="checkbox" aria-checked="@(mark.Look is Look.FullCircle ? "true" : "false")" aria-label="@mark.Name" @onclick="() => signedUp!.Tap(mark)">@(mark.Look is Look.FullCircle ? "●" : "○")</button>
                     break;
             }
         }</text>;

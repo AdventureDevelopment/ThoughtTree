@@ -50,7 +50,7 @@ public static class SelectingReducers
         : state with { Ticked = state.Ticked.ToImmutableDictionary(pane => pane.Key, pane => pane.Value.Where(arrived.Tree.Shows).ToImmutableHashSet()) };
 }
 
-/// A slice may not start anything, so this says "new for these items" and reports what is ticked.
+/// A slice may not start anything, so this reports what is ticked.
 public sealed class SelectingEffects(IState<OutlineState> outline)
 {
     private readonly IState<OutlineState> outline = outline;
@@ -58,7 +58,6 @@ public sealed class SelectingEffects(IState<OutlineState> outline)
     [EffectMethod]
     public Task On(SelectingToggled toggled, IDispatcher dispatcher)
     {
-        dispatcher.Dispatch(new LooksChanged(toggled.Pane, null));
         this.Report(toggled.Pane, dispatcher);
         return Task.CompletedTask;
     }
@@ -68,7 +67,6 @@ public sealed class SelectingEffects(IState<OutlineState> outline)
     {
         if (tapped.By == SelectionCircle.Id)
         {
-            dispatcher.Dispatch(new LooksChanged(tapped.Pane, [tapped.Row]));
             this.Report(tapped.Pane, dispatcher);
         }
 

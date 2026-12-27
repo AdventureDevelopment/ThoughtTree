@@ -43,11 +43,20 @@ public sealed record WholeRow(RowLook Look) : Decoration;
 
 public sealed record DecorationTapped(PaneId Pane, RowKey Row, DecoratorId By, string Text) : IEvent;
 
-/// The third contribution: what a row looks like. Asked when the row is drawn.
+/// The third contribution: what an item looks like. A contributor announces nothing.
 public interface IDecorator
 {
     IEnumerable<Decoration> For(PaneId pane, Item item);
 }
 
-/// "New for these items": rows already drawn ask again. Without rows it means all of the pane.
-public sealed record LooksChanged(PaneId Pane, IReadOnlyCollection<RowKey>? Rows) : IEvent;
+/// A row says which item it is and is told what it looks like: at once, and again whenever that has changed. At most one part does this.
+public interface ILooks
+{
+    ISignedUp SignUp(PaneId pane, RowKey row, Action<IReadOnlyList<Decoration>> told);
+}
+
+/// Signed up until disposed.
+public interface ISignedUp : IDisposable
+{
+    void Tap(Mark mark);
+}

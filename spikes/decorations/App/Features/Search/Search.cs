@@ -58,13 +58,3 @@ public sealed class SearchHits(IState<SearchState> search) : IDecorator
         return Matches.Find(item.Title, words) is >= 0 and var start ? [new Highlight(start, words.Length)] : [new WholeRow(RowLook.Faded)];
     }
 }
-
-public sealed class SearchLooks
-{
-    [EffectMethod]
-    public Task On(SearchTyped typed, IDispatcher dispatcher)
-    {
-        dispatcher.Dispatch(new LooksChanged(typed.Pane, null));
-        return Task.CompletedTask;
-    }
-}
