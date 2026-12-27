@@ -21,16 +21,16 @@ Neither knows the old client. The builder gets a solution filter without it, and
 **`Core/`**:
 
 - `IOpenTree`, `TreeListener`, `TreeChanged` (events, new tree, own or arrived).
-- `Line`, `LineState`, `LineListener`, `LineDisplay`, `ActiveLine.razor`, `TextField.razor`.
+- `Line`, `OpenLine`, `LineListener`, `LineDisplay`, `ActiveLine.razor`, `TextField.razor`.
 - `IPage` (background, back, drawn, keyboard opened), `IKeyboardFocus` (focus, caret).
 - `UserEvent`, `AppEvent`: every event is one; `SheetArrived`, `SheetClosed`.
 - `IFeature`: name, states, listeners, what fills which place (`FilledPlace.razor`).
 
-**`Parts/`**: `Overlays/` (`OverlaysState`, `OverlaysDisplay`, `SheetFrame.razor`); `Log/` (`LogListener`, `LogText`, `IClipboard`, `LogButtons.razor`).
+**`Parts/`**: `Overlays/` (`OpenSheets`, `OverlaysDisplay`, `SheetFrame.razor`); `Log/` (`LogListener`, `LogText`, `IClipboard`, `LogButtons.razor`).
 
-**`Outline/`**: `OutlineState`, `OutlineDisplay`, `OutlinePart.razor`, `Row.razor`, `OutlineFeature`. The smart row shell comes with decorations.
+**`Outline/`**: `SelectedItem`, `OutlineDisplay`, `OutlinePart.razor`, `Row.razor`, `OutlineFeature`. The smart row shell comes with decorations.
 
-**`Import/`**: `EventFile`, `ImportState`, `ImportSaga`, `TakeIn`, `ImportDisplay`, `IChosenFile`, `ImportButton.razor`, `ImportSheet.razor`, `ImportFeature`.
+**`Import/`**: `EventFile`, `ImportProcess`, `ImportedLines`, `ImportSaga`, `TakeIn`, `ImportDisplay`, `IChosenFile`, `ImportButton.razor`, `ImportSheet.razor`, `ImportFeature`.
 
 **Several states, one display:** once all states have taken an event, a display reads its own and hands its smart component one finished value (`OutlineDisplay`: tree, selection, line; `OverlaysDisplay`: sheets, line).
 
@@ -41,9 +41,9 @@ Writing: the first tap selects, the second opens the line and sets the focus ins
 Importing:
 
 1. `ImportButton`, a native file field, puts out `FileChosen`. `ImportSaga` fetches the text; `EventFile` only reads it, without BOM or carriage returns.
-2. `ImportState` becomes Ready, or Refused with the unreadable line. The saga puts out `SheetArrived`; the sheet waits while a line is open.
-3. `ImportDisplay` compares with the lines taken in before: new, known, not understood.
-4. On confirming, `TakeIn` makes the events on the tree as it is, each item last under its parent. `ImportState` keeps every line.
+2. `ImportProcess` becomes Ready, or Refused with the unreadable line. The saga puts out `SheetArrived`; the sheet waits while a line is open.
+3. `ImportDisplay` compares with `ImportedLines`: new, known, not understood.
+4. On confirming, `TakeIn` makes the events on the tree as it is, each item last under its parent. `ImportedLines` keeps every line.
 
 Each file gets a run number. Closing the sheet cancels; late steps of older runs are ignored.
 
@@ -65,7 +65,7 @@ Into a trial branch, not `main`: Core, Parts, Outline, checks; then Import alone
 
 - `FeatureReferenceRules`: features don't know each other; features and parts, the log included, don't either; the core knows none.
 - `ComponentFetchRules`: a component without `FluxorComponent` fetches only its texts.
-- `SliceRules`: a slice only calculates; it reaches no listener, tree or port.
+- `SliceRules`: a state, named after what it remembers, only calculates; it reaches no listener, tree or port.
 - `FeatureChangeRules`: a feature brings its folders and one line in `Features.cs`, nothing else under `src/`. A core change (`Parts/` included) adds no feature and says in `eng/core-changes.txt` what was missing. The branch name says which: `feature/<name>` or `core/<topic>`.
 
 One script checks this three times (owner): a Claude Code hook refuses the edit beforehand, naming reason and way out ("report what the core lacks"); a hook at the end finds changes made through the shell; the branch check compares with the base. CODEOWNERS lists script, hooks and `core-changes.txt`; the hook refuses edits to script and hooks, and to `core-changes.txt` on a feature branch. First step: a planted breach in a cloud session. The first pull request brings core and Outline together, so the check counts from Import on.
@@ -74,7 +74,7 @@ This only proves features with button and sheet. Archive first needs core change
 
 ## State and signs
 
-Import: None, Reading, Ready, Refused; plus lines taken in. At most one line open, one item selected. Nothing stored. Existing types change only in the wiring. Not chosen: Import first.
+`ImportProcess`: None, Reading, Ready, Refused. At most one line open, one item selected. Nothing stored. Existing types change only in the wiring. Not chosen: Import first.
 
 ## Scenarios
 
