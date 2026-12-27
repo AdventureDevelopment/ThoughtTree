@@ -7,3 +7,14 @@ Our conversations about ThoughtTree, kept the way ThoughtTree would keep them (o
 - **After each topic that is finished with the owner,** the coordinator adds its events: the question, the answers that were weighed, what was discarded and why. The owner's words are quoted where possible.
 - What was suggested by an agent says so in `by`. Placing and tags are a suggestion; the owner places the thoughts in the app.
 - Event names follow the ADRs, except what is not decided or built yet: `why` (row "A why on a change" in `docs/architecture.md` section 9) and `by`. Ids are short words, and device and clock are left out.
+
+## What stays out
+
+The repository is public (owner, 2026-12-27: the file belongs to ThoughtTree and shows it eating its own dog food). Only thoughts about ThoughtTree go in. Before each push, read the new lines and leave out:
+
+- anything about the owner as a person: name, work, health, daily life, mood;
+- other people, companies and customers;
+- what the owner keeps in other apps: titles, folders and screenshots from there. Say what was learned from it, not what it said;
+- quotes that contain any of this; reword them or leave them out.
+
+When in doubt, ask the owner before pushing: a pushed line stays in the history even if it is removed later. This goes before "never removed" above.

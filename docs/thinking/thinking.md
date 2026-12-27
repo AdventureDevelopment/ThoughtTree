@@ -109,3 +109,15 @@ Claude writes down the question, the answers and what was discarded. Where it be
 New thoughts are added at the end. The path stays, not only the result.
 
 **holds**: That's what I hoped for the first time I came up with that idea! It wasn't clear enough for me to formulate
+
+### Where does this file live?
+
+#### In a private repository
+
+**discarded**: It belongs to ThoughtTree and demonstrates eat your own dog food
+
+#### In the public repository of ThoughtTree
+
+**holds**: It belongs to ThoughtTree and demonstrates eat your own dog food
+
+##### Anything that doesn't belong to ThoughtTree stays out

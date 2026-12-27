@@ -45,3 +45,9 @@
 {"at": "2026-12-27T09:59:00+01:00", "action": 21, "by": "Claude", "event": "item.created", "item": "context", "parent": "capture", "title": "I give Claude a branch as context before it suggests anything"}
 {"at": "2026-12-27T10:16:00+01:00", "action": 22, "by": "me", "event": "item.created", "item": "events", "parent": "capture", "title": "The events are the file, the tree is worked out from them", "note": "New thoughts are added at the end. The path stays, not only the result."}
 {"at": "2026-12-27T10:20:00+01:00", "action": 23, "by": "me", "event": "item.tagged", "item": "events", "tag": "holds", "why": "That's what I hoped for the first time I came up with that idea! It wasn't clear enough for me to formulate"}
+{"at": "2026-12-27T10:22:00+01:00", "action": 24, "by": "Claude", "event": "item.created", "item": "where", "parent": "capture", "title": "Where does this file live?"}
+{"at": "2026-12-27T10:22:00+01:00", "action": 24, "by": "Claude", "event": "item.created", "item": "private", "parent": "where", "title": "In a private repository"}
+{"at": "2026-12-27T10:22:00+01:00", "action": 24, "by": "Claude", "event": "item.created", "item": "public", "parent": "where", "title": "In the public repository of ThoughtTree"}
+{"at": "2026-12-27T10:22:00+01:00", "action": 25, "by": "me", "event": "item.tagged", "item": "public", "tag": "holds", "why": "It belongs to ThoughtTree and demonstrates eat your own dog food"}
+{"at": "2026-12-27T10:22:00+01:00", "action": 25, "by": "me", "event": "item.tagged", "item": "private", "tag": "discarded", "why": "It belongs to ThoughtTree and demonstrates eat your own dog food"}
+{"at": "2026-12-27T10:22:00+01:00", "action": 25, "by": "me", "event": "item.created", "item": "only", "parent": "public", "title": "Anything that doesn't belong to ThoughtTree stays out"}
