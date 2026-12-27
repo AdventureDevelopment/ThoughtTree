@@ -3,6 +3,7 @@
 @inherits FluxorComponent
 @inject PanesDisplay Display
 @inject BrowserKeyboard Browser
+@inject PanesThatFit Fit
 @inject IDispatcher Dispatcher
 
 @* It hears events, not the state of the panes: that one reports while the outline may still have to take the same event, and the keyboard would land in the row that was selected before. *@
@@ -43,5 +44,5 @@
         return base.DisposeAsyncCore(disposing);
     }
 
-    private (PaneId Pane, PaneStanding Standing, string Body)[] Now() => [.. Enum.GetValues<PaneId>().Select(pane => (pane, this.Display.Of(pane), this.Display.BodyOf(pane)))];
+    private (PaneId Pane, PaneStanding Standing, string Body)[] Now() => [.. this.Fit.All.Select(pane => (pane, this.Display.Of(pane), this.Display.BodyOf(pane)))];
 }

@@ -21,7 +21,9 @@ public sealed class Memory(int? items, bool longTitles = false) : ITreeLog, INam
     private readonly bool longTitles = longTitles;
     private int last;
 
-    public IReadOnlyList<TreeEvent> Load() => this.items is { } count ? this.Flat(count) : Branches();
+    public int? Thoughts { get; init; }
+
+    public IReadOnlyList<TreeEvent> Load() => this.Thoughts is { } thoughts ? ThoughtSeeds.Of(thoughts) : this.items is { } count ? this.Flat(count) : Branches();
 
     public Task Append(IReadOnlyList<TreeEvent> events) => Task.CompletedTask;
 

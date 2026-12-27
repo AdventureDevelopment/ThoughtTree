@@ -3,7 +3,7 @@
 @inject IStateSelection<SearchState, string> Words
 @inject IDispatcher Dispatcher
 
-<input type="search" data-testid="search" aria-label="Search" value="@Words.Value" @oninput="typed => Dispatcher.Dispatch(SearchInput.Of(Pane, (string)typed.Value!))" />
+<input type="search" data-testid="search" aria-label="Search" placeholder="Search" value="@Words.Value" @oninput="typed => Dispatcher.Dispatch(SearchInput.Of(Pane, (string)typed.Value!))" />
 
 @code {
     [Parameter, EditorRequired] public PaneId Pane { get; set; }

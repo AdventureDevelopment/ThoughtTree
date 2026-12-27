@@ -1,7 +1,7 @@
 @using Contributions.App.Features.Map
 
 @* Only draws. Pressing it does not move the keyboard by itself: otherwise it would be selected before the tap is heard, and the first tap would count as the second. *@
-<div class="node @(View.Standing is NodeStanding.Selected ? "current" : null) @(Looks.Contains(new WholeRow(RowLook.Faded)) ? "faded" : null)" style="left:@(View.X)%;top:@(View.Y)%"
+<div class="node @(View.Standing is NodeStanding.Selected ? "current" : null) @(Looks.Contains(new WholeRow(RowLook.Faded)) ? "faded" : null) x-@View.X y-@View.Y"
      data-testid="node" data-item="@View.Item.Value" tabindex="@(View.Keyboard is NodeKeyboard.Elsewhere ? -1 : 0)" @ref="point" @onmousedown:preventDefault="true" @onclick="() => OnTapped(View.Item)" @onfocus="Focused" @onkeydown="pressed => OnKey(View.Item, pressed.Key)">
     @foreach (var mark in Looks.OfType<Mark>())
     {

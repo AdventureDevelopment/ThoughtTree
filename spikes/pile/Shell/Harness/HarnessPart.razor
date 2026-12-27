@@ -1,9 +1,13 @@
 @using Contributions.App.Harness
 @inject AppHarness App
+@inject Seeds Seeds
 @inject IStore Store
 @inject IJSRuntime Js
 
-<button data-testid="other-device" @onclick="@(() => App.ArchiveElsewhere("rome"))">Another device archives Rome</button>
+@if (Seeds.Kind is SeedKind.ForTheScripts)
+{
+    <button data-testid="other-device" @onclick="@(() => App.ArchiveElsewhere("rome"))">Another device archives Rome</button>
+}
 
 @code {
     protected override async Task OnAfterRenderAsync(bool firstRender)

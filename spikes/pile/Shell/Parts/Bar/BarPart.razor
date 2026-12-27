@@ -2,15 +2,17 @@
 @inherits FluxorComponent
 @inject CommandBar Bar
 
-@if (Bar.IsFilled(Pane))
-{
-    <Place Name="@PlaceNames.BarInstead" Pane="Pane" />
-}
+<div class="bar">
+    @if (Bar.IsFilled(Pane))
+    {
+        <Place Name="@PlaceNames.BarInstead" Pane="Pane" />
+    }
 
-@foreach (var command in Bar.For(Pane))
-{
-    <button data-testid="@command.Name" disabled="@(!command.Available)" @onclick="() => Bar.Choose(Pane, command.Name)">@command.Text</button>
-}
+    @foreach (var command in Bar.For(Pane))
+    {
+        <button data-testid="@command.Name" disabled="@(!command.Available)" @onclick="() => Bar.Choose(Pane, command.Name)">@command.Text</button>
+    }
+</div>
 
 @code {
     [Parameter, EditorRequired] public PaneId Pane { get; set; }

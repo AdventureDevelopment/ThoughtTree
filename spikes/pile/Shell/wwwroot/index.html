@@ -2,14 +2,32 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Contributions spike</title>
     <base href="/" />
     <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="preview.css" />
     <script type="importmap"></script>
 </head>
 <body>
-    <div id="app">Loading</div>
+    <header id="notice">
+        <p><strong>Spike, only for trying out.</strong> A reload loses everything.</p>
+        <button id="times-button" aria-expanded="false" aria-controls="times">Times</button>
+        <a href=".">Start page</a>
+    </header>
+    <div id="times" data-keyboard="own" role="region" aria-label="Times on this device" hidden>
+        <p>Milliseconds on this device. They stay on this page; nothing is sent.</p>
+        <table>
+            <thead><tr><th>Step</th><th>Last</th><th>Median (count)</th><th>On screen</th></tr></thead>
+            <tbody></tbody>
+        </table>
+        <p id="times-setting"></p>
+        <p>Last and median: the step, its drawing and the layout, counted as in the spike's report. On screen: median until the picture shows. The first times of each step are slower.</p>
+    </div>
+    <div id="app">Loading. The first time takes longer, because the app is downloaded.</div>
     <script src="spike.js"></script>
+    <script src="places.js"></script>
+    <script src="times.js"></script>
     <script src="frame.js"></script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
 </body>

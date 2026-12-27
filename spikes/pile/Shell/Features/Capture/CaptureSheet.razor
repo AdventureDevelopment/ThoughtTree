@@ -11,7 +11,7 @@
         <ul>
             @foreach (var row in rows)
             {
-                <li @key="keys.Of(row.Item)" data-testid="captured" style="margin-left:@(row.Depth)em">
+                <li @key="keys.Of(row.Item)" class="depth-@Math.Min(row.Depth, 20)" data-testid="captured">
                     @if (row.Title is { } title)
                     {
                         @title

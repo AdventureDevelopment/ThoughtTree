@@ -4,7 +4,7 @@
 @inject IDispatcher Dispatcher
 
 <div class="map" data-testid="map" data-keyboard="own" data-rows>
-    <button class="node" style="left:0;top:0" data-testid="map-close" @onclick="Close">✕</button>
+    <button class="node corner" data-testid="map-close" @onclick="Close">✕</button>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         @foreach (var node in nodes.Skip(1))
         {
