@@ -1,0 +1,49 @@
+@using Contributions.App.Features.Capture
+@inherits FluxorComponent
+@inject CaptureDisplay Display
+@inject IDispatcher Dispatcher
+
+@if (shown is { } rows)
+{
+    <div class="dimmed" data-testid="capture-outside" @onmousedown:preventDefault="true" @onclick="Close"></div>
+    <div class="overlay" role="dialog" aria-label="Capture" data-testid="capture-sheet" data-keyboard="own">
+        <button data-testid="capture-close" @onmousedown:preventDefault="true" @onclick="Close">Close</button>
+        <ul>
+            @foreach (var row in rows)
+            {
+                <li @key="keys.Of(row.Item)" data-testid="captured" style="margin-left:@(row.Depth)em">
+                    @if (row.Title is { } title)
+                    {
+                        @title
+                    }
+                    else
+                    {
+                        <ActiveLine Opener="CaptureDisplay.Opener" />
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    private readonly FieldRowKeys keys = new();
+    private IReadOnlyList<CapturedRow>? shown;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.SubscribeToAction<IEvent>(_ =>
+        {
+            var now = this.Display.Rows();
+            if (now is null != this.shown is null || (now is not null && !now.SequenceEqual(this.shown!)))
+            {
+                this.shown = now;
+                this.keys.Shown(now?.Select(row => row.Item).ToList() ?? [], now?.First(row => row.Title is null).Item);
+                this.StateHasChanged();
+            }
+        });
+    }
+
+    private void Close() => this.Dispatcher.Dispatch(new EndLine(CaptureDisplay.Opener));
+}

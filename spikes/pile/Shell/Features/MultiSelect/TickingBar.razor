@@ -1,0 +1,21 @@
+@using Contributions.App.Features.MultiSelect
+@inherits FluxorComponent
+@inject TickingDisplay Display
+@inject IDispatcher Dispatcher
+
+@if (Display.Of(Pane) is { } ticking)
+{
+    <span data-testid="counter">@ticking.Count selected</span>
+    <button data-testid="all" @onclick="() => Dispatcher.Dispatch(new AllTapped(Pane))">@(ticking.AllShownAreTicked ? "None" : "All")</button>
+    <button data-testid="done" @onclick="() => Dispatcher.Dispatch(new TickingEnded(Pane))">Done</button>
+}
+
+@code {
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.SubscribeToAction<IEvent>(_ => this.StateHasChanged());
+    }
+}

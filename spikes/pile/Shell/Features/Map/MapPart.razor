@@ -1,0 +1,70 @@
+@using Contributions.App.Features.Map
+@inherits FluxorComponent
+@inject MapDisplay Display
+@inject IDispatcher Dispatcher
+
+<div class="map" data-testid="map" data-keyboard="own" data-rows>
+    <button class="node" style="left:0;top:0" data-testid="map-close" @onclick="Close">✕</button>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        @foreach (var node in nodes.Skip(1))
+        {
+            <line x1="50" y1="50" x2="@node.X" y2="@node.Y" stroke="currentColor" vector-effect="non-scaling-stroke" />
+        }
+    </svg>
+    @foreach (var node in nodes)
+    {
+        <NodeShell @key="node.Item" View="node" Pane="Pane" OnTapped="Tapped" OnFocused="Focused" OnKey="Key" OnMore="More" />
+    }
+</div>
+
+@code {
+    private IReadOnlyList<MapNode> nodes = [];
+
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+
+    [CascadingParameter] public PaneStanding Standing { get; set; }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.SubscribeToAction<IEvent>(_ => this.Look());
+    }
+
+    protected override void OnParametersSet() => this.nodes = this.Display.Nodes(this.Pane, this.Standing);
+
+    private void Look()
+    {
+        var now = this.Display.Nodes(this.Pane, this.Standing);
+        if (!now.SequenceEqual(this.nodes))
+        {
+            this.nodes = now;
+            this.StateHasChanged();
+        }
+    }
+
+    private void Tapped(RowKey item) => this.Dispatcher.Dispatch(new NodeTapped(this.Pane, item));
+
+    private void Focused(RowKey item) => this.Dispatcher.Dispatch(new RowFocused(this.Pane, item));
+
+    private void More(RowKey item) => this.Dispatcher.Dispatch(new MenuAsked(this.Pane, item));
+
+    private void Close()
+    {
+        if (this.Display.NameIn(this.Pane) is { } name)
+        {
+            this.Dispatcher.Dispatch(new MapLeft(name));
+        }
+    }
+
+    private void Key(RowKey item, string key)
+    {
+        if (key == "Enter")
+        {
+            this.Tapped(item);
+        }
+        else if (this.Display.NextTo(this.Pane, item, key) is { } next)
+        {
+            this.Focused(next);
+        }
+    }
+}

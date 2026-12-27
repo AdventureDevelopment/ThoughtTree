@@ -1,0 +1,10 @@
+@using Contributions.App.Features.Export
+@inherits FluxorComponent
+@inject ExportDisplay Display
+
+
+<p data-testid="export-text">@Display.Text</p>
+
+@code {
+    [Parameter] public PaneId Pane { get; set; }
+}

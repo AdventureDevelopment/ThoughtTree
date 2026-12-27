@@ -1,0 +1,16 @@
+@using Contributions.App.Features.Search
+@inherits FluxorComponent
+@inject IStateSelection<SearchState, string> Words
+@inject IDispatcher Dispatcher
+
+<input type="search" data-testid="search" aria-label="Search" value="@Words.Value" @oninput="typed => Dispatcher.Dispatch(SearchInput.Of(Pane, (string)typed.Value!))" />
+
+@code {
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+
+    protected override void OnInitialized()
+    {
+        this.Words.Select(state => state.In(this.Pane));
+        base.OnInitialized();
+    }
+}

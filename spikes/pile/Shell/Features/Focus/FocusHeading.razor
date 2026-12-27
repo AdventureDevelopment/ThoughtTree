@@ -1,0 +1,32 @@
+@using Contributions.App.Features.Focus
+@inherits FluxorComponent
+@inject FocusDisplay Display
+@inject IDispatcher Dispatcher
+
+@if (Display.Heading(Pane) is { } focused)
+{
+    <h2 data-testid="focus-heading"><button data-testid="focus-close" aria-label="Leave Focus" @onclick="() => Dispatcher.Dispatch(new FocusLeft(focused.Name))">✕</button>
+        @if (focused.IsWritten)
+        {
+            <ActiveLine Opener="focused.Opener" />
+        }
+        else
+        {
+            <span data-testid="focus-title" @onclick="() => Dispatcher.Dispatch(new HeadingTapped(Pane))">@focused.Title</span>
+        }
+    </h2>
+    @if (focused.Note.Length > 0)
+    {
+        <p data-testid="focus-note">@focused.Note</p>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.SubscribeToAction<IEvent>(_ => { });
+    }
+}
