@@ -80,7 +80,7 @@ Tried with a very plain connection map, added last ([report](https://github.com/
 - **Decorations** is a part of its own (owner, 2026-12-27; tried in a spike, [report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-decorations/docs/spikes/2026-12-27-decorations.md)). Contributors sign up with it at the start, the outline does not know it. It works out what each item looks like from the contributors' states, notices by itself when a state has changed, and tells only the nodes that now look different. No contributor announces anything, so none can forget to. The outline or a map says which nodes there are, Decorations what an item looks like, the node draws. It still asks each contributor, once per pane and event; a look that depends on how many items are marked can stay old, and only a test of exactly that finds it.
 - The principle behind it is Tell, don't ask, in the owner's words (2026-12-27): don't decide for someone else what it could decide itself. The outline had been going round collecting looks that were none of its business. Reading is not the fault: Archive reads the tree to do its own work, and the bar fetches the finished answer "these items are ticked" when it needs it. VS Code has such a part between its contributors and its file tree too, but there a contributor still has to announce which files changed.
 - Anyone may contribute a decoration, so there is one way for something to get onto a node. The circle comes from multi-select (below): empty or full while ticking, and nothing otherwise.
-- Each thing answers for its own tap, whether the user is ticking or not: the circle ticks, the title does what it always does. So a decoration that can be tapped says what the tap means, and has a name for a screen reader. The node reports the tap; the contributor hears it.
+- Each thing answers for its own tap: the circle ticks, the mark expands and collapses, also while ticking. So a decoration that can be tapped says what the tap means, and has a name for a screen reader. The node reports the tap; the contributor hears it.
 - A decoration may concern a part of the title, such as the word that was found.
 
 Search contributes two: a view that filters and a decoration that highlights. Tags, when they come, bring a decoration and a shortcut, and nothing else changes.
@@ -96,6 +96,8 @@ Search contributes two: a view that filters and a decoration that highlights. Ta
 - the circle, as a decoration;
 - the commands to begin, to end, and "All";
 - the contents of a place in the bar: the counter, "All" and "Done". The bar offers the place and knows nobody; while someone fills it, its usual contents wait.
+
+While the user is ticking nothing is edited and the capture button is gone; expanding and collapsing work as always (D-88; owner, 2026-12-27). Beginning to tick finishes an open line, its text saved. Neither the outline nor the line may know multi-select for that: multi-select says in a general form that nothing is written now, and the line opens nothing as long as somebody says so. Thought through, not tried; the last spike left editing on.
 
 The commands for the ticked items (move, tag, archive) come from their features. Multi-select only says which items it is about now; the bar shows the commands that can handle several and hands them the items. Which commands a bar shows and in which order belongs to the bar (D-88 names a fixed list; if the user could ever choose, as in MyLifeOrganized, that would be a setting of the bar).
 
@@ -259,7 +261,6 @@ To try out:
 To decide:
 
 - What belongs to the small core that features may know directly. The last spike suggests: the tree with its store and the form of a command, the line, the views and the function that applies them, which look wins a spot, and which items a command is about. Whether Move belongs in it too, so that dragging starts it directly.
-- While ticking: no editing (D-88), or the title does what it always does (draft; built in the spike).
 - A half-typed mark when the app goes to the background: it counts, so `@@wri` becomes a tag (D-94; built), or it waits.
 - `::` in the title of an existing item: works (built), or only for new items (D-108).
 
