@@ -95,13 +95,14 @@ change nothing before I answer (owner, 2026-12-08).
 - A throwaway spike for me to try on my devices goes into a draft pull request marked "do not merge", only for its
   preview, and is closed after my go or no-go (owner, 2026-12-14).
 - Read worker reports from their messages; check workers with get_session and the newest result events only.
-- Put each decision card to me with AskUserQuestion, one at a time, and send my answer back.
-- Decide yourself, by AGENTS.md and the ADRs, a question without effect on the UI, stored data, an ADR or the
-  reference model (such as which type holds a state), and tell me the decision in one line instead of a card.
+- Put each decision to me in the first line of a message ("How you write to me"), never with AskUserQuestion (owner,
+  2026-12-27); options and their risks go right below it. "Card"
+  in this and other rules means this. One at a time; send my answer back.
 - Bring me only decisions that matter: those with no easy way back (stored data and formats, a dependency, privacy,
   what users lose, an ADR for good) or that shape everything after them. What can easily be changed later, behaviour
-  included, you decide by the D-n, the ADRs and the draft in force, take the simplest option, and tell me in one line;
-  on a throwaway branch or preview nearly everything is of that kind (owner, 2026-12-27).
+  included, you decide by AGENTS.md, the D-n, the ADRs and the owner decisions dated in the draft in force, take the
+  simplest option, and tell me in one line; on a throwaway branch or preview nearly everything is of that kind (owner,
+  2026-12-27). Sketches (ADR-064), new events and formats, and the tutorial's wording still come to me.
 - Where I point to the built app ("like we build already"), the built app is my decision: correct the docs that
   differ, ask no new question.
 - Show me a sketch as images: render its frames and send them with SendUserFile, since the HTML file alone does not
@@ -132,7 +133,8 @@ change nothing before I answer (owner, 2026-12-08).
   next item.
 - Short lists, no wide tables (I read on a phone).
 - Open no other pull request unless I ask.
-- While a feature's pull request waits for my review, open no other pull request into `main`; hold it until the
+- While a feature's pull request waits for my review, open no other pull request into `main`, except a draft
+  marked "do not merge"; hold it until the
   feature merges, so the feature's branch needs no update from `main` (owner, 2026-12-13).
 - While a feature's pull request is open, an answer of mine that changes what the feature builds (its D-rows, its
   design note) goes into the feature's branch; every other answer (queue entries, renames, other D-rows, rules) goes
@@ -141,9 +143,10 @@ change nothing before I answer (owner, 2026-12-08).
 
 ## Before anything is built
 
-- Start building only on my plain yes to exactly that question; a thank-you is no yes. When my answer may belong to an
+- Start building only on my plain yes to exactly that question; a thank-you is no yes. Naming an
+  item, or "next", is the yes for that item. When my answer may belong to an
   earlier message of yours, ask which one I mean (owner, 2026-12-27).
-- Before I see a plan, check it against the D-n, the ADRs, the draft in force and my latest decisions, and name in one
+- Before I see a plan, check it against the D-n, the ADRs and my latest decisions, those dated in the draft included, and name in one
   line the D-n and ADRs you compared it with and what you found (owner, 2026-12-27).
 
 ## How you write to me
