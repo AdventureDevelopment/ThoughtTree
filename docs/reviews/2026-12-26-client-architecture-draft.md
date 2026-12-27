@@ -89,6 +89,7 @@ Search contributes two: a view that filters and a decoration that highlights. Ta
 
 - `@@name` works anywhere in the line, after `##` too (owner, 2026-12-27): marks that take one word go first, the one that takes the rest goes last. So `Paper beats screens ## at least for first drafts @@writing` gives a title, a note and a tag.
 - A mark waits until the user has finished the title (D-94; owner, 2026-12-27). An interruption saves the text as typed, `@@wri` included, and is not finishing. The last spike did it the other way; the line has to tell the two apart.
+- `::` works only on a new line, not in the title of an existing item (D-108; owner, 2026-12-27), so the line says whether it began as a new one.
 - Whether `@@name` also works while writing a note is open (owner, 2026-12-27: not enough use of notes yet to know). The note editor would then be a second taker of the same contribution.
 
 **Multi-select** is a feature of its own (owner, 2026-12-27), a mode the user switches on (the sort mode of D-88). The outline knows nothing of it; taken off the list at the start, circles and counter are gone and everything else runs on. It brings:
@@ -138,6 +139,18 @@ Owner, 2026-12-27. These five take the place of the interaction, which had becom
 - **History:** what Back does next (D-131). Whoever has something open that Back can close says so when asked, in a general form, so History does not know what a Focus or a menu is; History compares after each event, as Decorations does, and keeps only the order in which things opened. An entry goes when it is no longer open, however that came about. The command Back puts out "back, for the top one"; whoever that is hears it, closes itself and restores where the user was. The owner's form (2026-12-27) listened to "opened" and "closed"; the last spike found that both can be forgotten and that comparing states forgets nothing. The price: who does not hear Back blocks it, which a check finds. What lies on what in a pane is the panes' business; History must not keep the same a second time. Like undo it brings a command; undo takes back changes, Back takes back where the user is. All panes share one History (owner, 2026-12-27): Back undoes the last step, also in the other pane, and takes the user there; the browser has one Back too.
 
 VS Code cuts it the same way for panes, for dragging (the list does the mechanics, whoever uses it answers what may land and what a drop does) and for giving the keyboard back (read in its source, 2026-12-27). It has two parts for menus and dialogs; here they are one. History is not taken from there. All were tried together ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-together/docs/spikes/2026-12-27-together.md)), first without the active line ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-frame/docs/spikes/2026-12-27-frame.md)).
+
+## The small core
+
+What features may know directly; everything else they reach through events and general forms. As the last spike suggests:
+
+- the tree with its store, and the form of a command;
+- the active line;
+- the views and the function that applies them;
+- which look wins a spot;
+- which items a command is about.
+
+Moving stays a feature: the outline reports which item was dropped where. Starting the command directly would be shorter, but then Move could no longer be taken off. A general form with one sender and one receiver is looked at each time: it may be two parts that should simply know each other.
 
 ## The stores and their slices
 
@@ -257,12 +270,8 @@ Only what the architecture needs. Questions on behaviour come up when their feat
 
 To try out:
 
+- While the user is ticking nothing is written, and a mark waits until the title is finished: both as described above, without line and multi-select knowing each other.
 - The pile of pages per pane: Focus from the map and a map from inside a Focus, and that pile and History do not keep the same thing twice.
-
-To decide:
-
-- What belongs to the small core that features may know directly. The last spike suggests: the tree with its store and the form of a command, the line, the views and the function that applies them, which look wins a spot, and which items a command is about. Whether Move belongs in it too, so that dragging starts it directly.
-- `::` in the title of an existing item: works (built), or only for new items (D-108).
 
 Known, and to be kept in mind:
 
