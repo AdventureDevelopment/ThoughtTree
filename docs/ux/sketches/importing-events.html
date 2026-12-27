@@ -1,0 +1,1564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Importing events, in the trial of the new core</title>
+<style>
+:root{--bg:#efece6;--fg:#2a2520;--muted:#6d645a}
+@media (prefers-color-scheme:dark){:root{--bg:#171512;--fg:#ece5da;--muted:#a89e90;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;padding:20px 16px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}p{max-width:75ch;margin:0 0 8px}
+.frames{display:flex;flex-wrap:wrap;gap:18px}
+iframe{display:block;width:390px;height:700px;border:0;border-radius:20px}
+table{border-collapse:collapse;font-size:13px}th,td{padding:6px 10px;text-align:start;vertical-align:top;border-bottom:1px solid var(--muted)}
+</style>
+</head>
+<body>
+<!-- Sketch for docs/design/2026-12-27-importing-events.md (ADR-064; D-140, D-160, D-204, D-205). Not yet accepted by the owner. Images: importing-events/. Built from the markup of the other sketches here, tokens.css and app.css of main; only parts with a dashed outline and the label "proposed" are new. Where this sketch and docs/ux-concept.md differ, the concept wins. -->
+<h1>Importing events, in the trial of the new core</h1>
+<p><b>Not yet accepted by the owner.</b> Only parts with a dashed outline and the label “proposed” are new. The numbers of the first import are those of <code>docs/thinking/thinking.events.jsonl</code>; the grown file is made up.</p>
+<p><label><input type="checkbox" id="unmarked"> Hide the “proposed” marks</label></p>
+<div id="sections"></div>
+<h2>The words, English and German</h2>
+<table><tr><th>English</th><th>German</th></tr><tr><td>Import events…</td><td>Ereignisse importieren…</td></tr><tr><td>Copy log · Copied · Clear log</td><td>Protokoll kopieren · Kopiert · Protokoll leeren</td></tr><tr><td>Import into “My thoughts”</td><td>In „Meine Gedanken“ importieren</td></tr><tr><td>New thoughts · Other changes</td><td>Neue Gedanken · Andere Änderungen</td></tr><tr><td>Already here · Not shown yet</td><td>Schon da · Noch nicht sichtbar</td></tr><tr><td>ThoughtTree can’t show tags and links yet. They are kept until you reload this page.</td><td>ThoughtTree kann Tags und Verknüpfungen noch nicht zeigen. Sie bleiben erhalten, bis du die Seite neu lädst.</td></tr><tr><td>Import 76 thoughts</td><td>76 Gedanken importieren</td></tr><tr><td>Nothing new. Everything in this file is already here.</td><td>Nichts Neues. Alles aus dieser Datei ist schon da.</td></tr><tr><td>Line 58 can’t be read, so nothing was imported. Your thoughts are as they were.</td><td>Zeile 58 ist nicht lesbar, deshalb wurde nichts importiert. Deine Gedanken sind wie vorher.</td></tr></table>
+<template id="app-css"><style>:root {
+    color-scheme: light dark;
+    --surface: #f7f3ec;
+    --surface-content: #fffdf8;
+    --text: #2a2520;
+    --text-muted: #6d645a;
+    --divider: #e9e1d4;
+    --divider-strong: #908578;
+    --mark-branch: #b07a48;
+    --mark-leaf: #9a8f80;
+    --popover-surface: var(--surface);
+    --popover-border: var(--divider-strong);
+    --accent: #9a5e28;
+    --on-accent: #ffffff;
+    --accent-text: #84511f;
+    --selection: #f3e7d5;
+    --scrim: rgb(42 37 32 / 0.4);
+
+    --font: "Inter", "Noto Sans Math", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-code: ui-monospace, Menlo, Consolas, monospace;
+    --font-weight-strong: 600;
+    --text-size: 1rem;
+    --line-height: 1.4;
+    --line-height-compact: 1;
+    --title-lines: 2;
+    --text-size-small: 0.75rem;
+    --text-size-code: 0.875em;
+    --text-size-symbol-large: 1.5rem;
+    --icon-stroke-width: 1.5;
+    --mark-size: 0.875rem;
+    --mark-stroke: 1;
+    --mark-fill-opacity: 0.75;
+    --node-height: 2.75rem;
+    --touch-target: 2.75rem;
+    --touch-target-compact: 2.25rem;
+    --mark-column: 1.5rem;
+    --mark-gap: 0.25rem;
+    --indent-step: calc((var(--mark-column) + var(--mark-size)) / 2 + var(--mark-gap));
+    --title-start: calc(var(--mark-column) + var(--mark-gap));
+    --first-line-middle: calc(var(--node-height) / 2);
+    --node-padding-block: 0.25rem;
+    --node-padding-end: 0.75rem;
+    --indent-none: 0rem;
+    --space-small: 0.25rem;
+    --space: 0.75rem;
+    --radius: 0.5rem;
+    --popover-width: 11rem;
+    --divider-width: 1px;
+    --focus-width: 2px;
+    --caret-width: 2px;
+    --motion-short: 150ms;
+    --motion-bar: 1500ms;
+    --reading-width: 40rem;
+    --column-width: calc(var(--reading-width) + var(--title-start) + var(--space));
+    --text-size-focus-title: 1.25rem;
+    --layer-menu: 1;
+    --layer-sheet: 2;
+    --layer-drag: 3;
+    --line-height-note: 1.5;
+    --capture-button-size: 3.5rem;
+    --floating-shadow: 0 0.1875rem 0.625rem rgb(42 37 32 / 0.3);
+    --sheet-max-height: 50dvh;
+    --log-height: 37dvh;
+    --message-time: 4s;
+    --lifted-opacity: 0.35;
+    --marker-opacity: 0.6;
+    --landing-width: 3px;
+    --disabled-opacity: 0.4;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --surface: #1c1915;
+        --surface-content: #23201b;
+        --text: #ece5da;
+        --text-muted: #a89e90;
+        --divider: #363029;
+        --divider-strong: #7a7166;
+        --mark-branch: #bf8d60;
+        --mark-leaf: #7d7468;
+        --accent: #e3a35f;
+        --on-accent: #2a160d;
+        --accent-text: #ecb985;
+        --selection: #3b2e1e;
+        --scrim: rgb(0 0 0 / 0.5);
+        --floating-shadow: 0 0.1875rem 0.625rem rgb(0 0 0 / 0.5);
+    }
+}
+:root {
+    --bar-height: var(--touch-target);
+}
+
+@media (orientation: landscape) and (max-height: 30rem) {
+    :root {
+        --bar-height: var(--touch-target-compact);
+    }
+}
+
+@media (pointer: fine) and (min-width: 48rem) {
+    :root {
+        --bar-height: var(--touch-target-compact);
+    }
+}
+
+html.dragging,
+html.dragging body {
+    overscroll-behavior-y: none;
+}
+
+#blazor-error-ui {
+    display: none;
+}
+
+html,
+body {
+    margin: 0;
+    background: var(--surface);
+    color: var(--text);
+    font: var(--text-size) / var(--line-height) var(--font);
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.screen {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+}
+
+.top-bar {
+    padding-inline: var(--space);
+    border-block-end: var(--divider-width) solid var(--divider);
+    background: var(--surface);
+}
+
+.tree-name {
+    margin: 0;
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--text-size-small);
+    font-weight: var(--font-weight-strong);
+    line-height: var(--touch-target);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.outline {
+    flex: 1;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--surface-content);
+    --indent: var(--indent-none);
+    --indent-of-odd-level: var(--indent-none);
+    --indent-of-even-level: var(--indent-none);
+}
+
+.children {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.children.at-even-level {
+    --indent-of-even-level: calc(var(--indent-of-odd-level) + var(--indent-step));
+    --indent: var(--indent-of-even-level);
+}
+
+.children.at-odd-level {
+    --indent-of-odd-level: calc(var(--indent-of-even-level) + var(--indent-step));
+    --indent: var(--indent-of-odd-level);
+}
+
+.node {
+    --first-line-margin: max(var(--node-padding-block), var(--first-line-middle) - 0.5lh);
+    display: flex;
+    align-items: baseline;
+    min-height: var(--node-height);
+    padding-inline-start: var(--indent);
+    border-block-end: var(--divider-width) solid var(--divider);
+}
+
+.node:has(> .node-note) {
+    display: grid;
+    grid-template-columns: var(--mark-column) minmax(0, max-content) auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        "mark title count . menu"
+        "note note note note note";
+    align-items: baseline;
+}
+
+.node:has(> .node-note) > .mark-arrow,
+.node:has(> .node-note) > .mark-dot {
+    grid-area: mark;
+}
+
+.node:has(> .node-note) > .node-title {
+    grid-area: title;
+}
+
+.node:has(> .node-note) > .inside-count {
+    grid-area: count;
+}
+
+.node:has(> .node-note) > .item-menu-button {
+    grid-area: menu;
+}
+
+.node-note {
+    grid-area: note;
+    box-sizing: border-box;
+    margin-block-end: var(--node-padding-block);
+    padding-inline-start: var(--title-start);
+    padding-inline-end: var(--node-padding-end);
+    color: var(--text-muted);
+    font-size: var(--text-size-small);
+    line-height: var(--line-height-note);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.note-first-line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.node-note.formatted-note:not(.note-first-line) {
+    white-space: normal;
+}
+
+.node-note.formatted-note > :last-child {
+    margin-block-end: 0;
+}
+
+.node-note.formatted-note h1,
+.node-note.formatted-note h2,
+.node-note.formatted-note h3,
+.node-note.formatted-note h4,
+.node-note.formatted-note h5,
+.node-note.formatted-note h6 {
+    margin-block: var(--space-small) 0;
+    font-size: inherit;
+}
+
+.note-first-line > p {
+    display: inline;
+}
+
+.node.selected,
+.node.editing {
+    background: var(--selection);
+}
+
+.node:not(.editing) {
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.node.lifted {
+    opacity: var(--lifted-opacity);
+}
+
+.node.drag-ghost {
+    position: fixed;
+    z-index: var(--layer-drag);
+    inset-block-start: 0;
+    box-sizing: border-box;
+    margin: 0;
+    opacity: 1;
+    box-shadow: var(--floating-shadow);
+    pointer-events: none;
+}
+
+.node.landing-inside {
+    border-radius: var(--radius);
+    outline: var(--landing-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--landing-width));
+}
+
+.node.landing-above,
+.node.landing-below {
+    position: relative;
+}
+
+.node.landing-above::before,
+.node.landing-below::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(var(--indent) + var(--mark-column) / 2);
+    inset-inline-end: var(--space);
+    height: var(--landing-width);
+    border-radius: var(--landing-width);
+    background: var(--accent);
+    pointer-events: none;
+}
+
+.node.landing-above::before {
+    inset-block-start: calc(-1 * var(--landing-width) / 2);
+}
+
+.node.landing-below::after {
+    inset-block-end: calc(-1 * var(--landing-width) / 2);
+}
+
+.growing-field {
+    display: grid;
+}
+
+.growing-field::after {
+    content: attr(data-draft) " ";
+    grid-area: 1 / 1;
+    visibility: hidden;
+    white-space: pre-wrap;
+}
+
+.growing-input {
+    grid-area: 1 / 1;
+    margin: 0;
+    resize: none;
+    background: transparent;
+    caret-color: var(--accent);
+    outline: none;
+}
+
+.node-title,
+.title-input,
+.title-field::after {
+    box-sizing: content-box;
+    padding-inline-start: var(--mark-gap);
+    padding-inline-end: var(--node-padding-end);
+    border: 0;
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.node-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-block: var(--first-line-margin) var(--node-padding-block);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--title-lines);
+    overflow: hidden;
+}
+
+.title-field {
+    flex: 1;
+    min-width: 0;
+    margin-block: var(--first-line-margin) var(--node-padding-block);
+}
+
+.title-field::after {
+    max-height: calc(var(--title-lines) * 1lh);
+    overflow: hidden;
+}
+
+.title-input {
+    max-height: calc(var(--title-lines) * 1lh);
+    padding-block: 0;
+    overflow-y: auto;
+    color: inherit;
+}
+
+.line:focus-visible {
+    outline: none;
+}
+
+.line:focus-visible > .node:not(.selected),
+.tool:focus-visible,
+.bar-action:focus-visible,
+.capture-close:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--focus-width));
+}
+
+.mark-arrow,
+.mark-dot,
+.captured-mark {
+    flex: none;
+    align-self: stretch;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: calc(var(--first-line-middle) - var(--mark-size) / 2) 0 0;
+    width: var(--mark-column);
+}
+
+.mark-arrow {
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    cursor: pointer;
+}
+
+.mark {
+    width: var(--mark-size);
+    height: var(--mark-size);
+    fill: currentColor;
+}
+
+.dot-mark {
+    color: var(--mark-leaf);
+}
+
+.collapsed-mark,
+.expanded-mark {
+    color: var(--mark-branch);
+    stroke: currentColor;
+    stroke-width: var(--mark-stroke);
+    stroke-linejoin: round;
+}
+
+.collapsed-mark {
+    fill-opacity: var(--mark-fill-opacity);
+}
+
+.expanded-mark {
+    fill: none;
+}
+
+.log-mark {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--icon-stroke-width);
+    stroke-linecap: round;
+}
+
+.inside-count {
+    flex: none;
+    padding-inline-end: var(--node-padding-end);
+    color: var(--text-muted);
+    font-size: var(--text-size-small);
+    font-variant-numeric: tabular-nums;
+}
+
+.bottom-bar > .more-button {
+    padding-inline: 0;
+    border-radius: var(--radius);
+}
+
+.more-button[aria-expanded="true"] {
+    background: var(--selection);
+    color: var(--accent-text);
+}
+
+.menu-backdrop {
+    position: fixed;
+    z-index: var(--layer-menu);
+    inset: 0;
+}
+
+.more-menu,
+.item-menu {
+    z-index: var(--layer-menu);
+    display: flex;
+    flex-direction: column;
+    min-width: var(--popover-width);
+    padding-block: var(--space-small);
+    border: var(--divider-width) solid var(--popover-border);
+    border-radius: var(--radius);
+    background: var(--popover-surface);
+    animation: popover-opens var(--motion-short) ease-out;
+}
+
+.more-menu {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: var(--space-small);
+    margin-block-end: var(--space-small);
+}
+
+.line {
+    position: relative;
+}
+
+.item-menu {
+    position: absolute;
+    inset-block-start: var(--node-height);
+    inset-inline-end: var(--space-small);
+}
+
+.item-menu-button {
+    flex: none;
+    align-self: flex-start;
+    block-size: calc(2 * var(--first-line-middle));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--touch-target);
+    margin-inline-start: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--accent-text);
+    cursor: pointer;
+}
+
+@supports (anchor-name: --item-menu) {
+    .item-menu-button[aria-expanded="true"] {
+        anchor-name: --item-menu;
+    }
+
+    .item-menu {
+        position: fixed;
+        position-anchor: --item-menu;
+        inset: auto;
+        inset-block-start: anchor(end);
+        inset-inline-end: anchor(end);
+        position-try-fallbacks: flip-block;
+    }
+}
+
+.item-menu-button[aria-expanded="true"] {
+    background: var(--surface);
+}
+
+@keyframes popover-opens {
+    from {
+        opacity: 0;
+        transform: translateY(var(--space-small));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .more-menu,
+    .item-menu {
+        animation: none;
+    }
+}
+
+.menu-entry {
+    display: flex;
+    align-items: center;
+    gap: var(--space);
+    min-height: var(--touch-target);
+    padding-inline: var(--space);
+    border: 0;
+    border-block-end: var(--divider-width) solid var(--divider);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.menu-entry:last-child {
+    border-block-end: 0;
+}
+
+.menu-entry:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--focus-width));
+}
+
+.untitled {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.bottom-bar,
+.editing-toolbar {
+    display: flex;
+    padding-inline: var(--space-small);
+    padding-block: 0 env(safe-area-inset-bottom);
+    border-block-start: var(--divider-width) solid var(--divider);
+    background: var(--surface);
+}
+
+.bar-area {
+    position: relative;
+}
+
+.bottom-bar > *,
+.editing-toolbar > * {
+    flex: 1 1 0;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: var(--bar-height);
+}
+
+.bottom-bar > :last-child,
+.editing-toolbar > :last-child {
+    flex: none;
+    min-inline-size: var(--touch-target);
+}
+
+.bar-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-block: 0;
+    padding-inline: var(--space);
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    line-height: var(--line-height-compact);
+    cursor: pointer;
+}
+
+.bar-icon {
+    flex: none;
+    inline-size: var(--text-size-symbol-large);
+    block-size: var(--text-size-symbol-large);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--icon-stroke-width);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.add-here > .bar-icon {
+    stroke: var(--accent);
+}
+
+.bar-label {
+    font-size: var(--text-size-small);
+    white-space: nowrap;
+}
+
+.tool {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+.focus-top-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space);
+    padding-inline-start: var(--space-small);
+}
+
+.focus-top-bar > .tree-name {
+    color: var(--text-muted);
+    font-weight: normal;
+}
+
+.back-button {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--touch-target);
+    block-size: var(--touch-target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--selection);
+    color: var(--accent-text);
+    cursor: pointer;
+}
+
+.back-button:focus-visible,
+.sheet-button:focus-visible,
+.capture-button:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: var(--focus-width);
+}
+
+.focus-screen {
+    display: contents;
+}
+
+.focus-page {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--surface-content);
+}
+
+.focus-content {
+    max-inline-size: var(--reading-width);
+    padding-block: var(--space) 0;
+    padding-inline: var(--title-start) var(--space);
+}
+
+.focus-title-field {
+    position: relative;
+    margin-block-end: var(--space);
+    font-size: var(--text-size-focus-title);
+}
+
+.note-field {
+    margin-block-end: var(--space);
+    line-height: var(--line-height-note);
+}
+
+.focus-title-input,
+.focus-title-field::after {
+    box-sizing: border-box;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    line-height: inherit;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.focus-title-input {
+    overflow: hidden;
+    color: var(--text);
+    font-weight: normal;
+}
+
+.focus-title-reader {
+    z-index: 1;
+    grid-area: 1 / 1;
+    min-block-size: 1lh;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    pointer-events: none;
+}
+
+.focus-title-field[data-writing="true"] > .focus-title-reader {
+    visibility: hidden;
+}
+
+.focus-title-field:not([data-writing="true"]) > .focus-title-input {
+    position: absolute;
+    inset: 0;
+    color: transparent;
+}
+
+.focus-title-field:not([data-writing="true"])::after {
+    display: none;
+}
+
+.focus-title-input::placeholder {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.note-field {
+    display: grid;
+}
+
+.note-field > .note-reader,
+.note-field > .note-editor {
+    position: relative;
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+}
+
+.note-field[data-writing="true"] > .note-reader {
+    visibility: hidden;
+}
+
+.note-field:not([data-writing="true"]) > .note-editor {
+    opacity: 0;
+}
+
+.note-reader,
+.note-editor {
+    min-block-size: calc(var(--line-height-note) * 1em);
+    overflow-wrap: anywhere;
+    color: var(--text);
+}
+
+.note-reader {
+    z-index: 1;
+}
+
+.note-placeholder {
+    color: var(--text-muted);
+}
+
+.note-editor .cm-editor {
+    background-color: transparent;
+    color: var(--text);
+    font-size: inherit;
+}
+
+.note-editor .cm-editor.cm-focused {
+    outline: none;
+}
+
+.note-editor .cm-scroller {
+    overflow: visible;
+    font-family: inherit;
+    line-height: inherit;
+}
+
+.note-editor .cm-content {
+    padding: 0;
+    caret-color: var(--accent);
+}
+
+.note-editor .cm-line {
+    padding: 0;
+}
+
+.note-editor .cm-placeholder {
+    color: var(--text-muted);
+}
+
+.note-editor .cm-cursor,
+.note-editor .cm-dropCursor {
+    border-inline-start: var(--caret-width) solid var(--accent);
+    border-inline-end: 0;
+}
+
+.note-editor .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground,
+.note-editor .cm-selectionBackground,
+.note-editor .cm-content ::selection {
+    background-color: var(--selection);
+}
+
+.note-editor .cm-md-marker {
+    color: var(--text-muted);
+    opacity: var(--marker-opacity);
+}
+
+.note-editor .cm-md-bullet {
+    color: var(--text-muted);
+}
+
+.note-editor .cm-md-table-line {
+    font-family: var(--font-code);
+    font-size: var(--text-size-code);
+}
+
+.formatted-note > :first-child {
+    margin-block-start: 0;
+}
+
+.formatted-note p,
+.formatted-note ul,
+.formatted-note ol,
+.formatted-note blockquote,
+.formatted-note table {
+    margin-block: 0 var(--space-small);
+}
+
+.formatted-note h1,
+.formatted-note h2,
+.formatted-note h3,
+.formatted-note h4,
+.formatted-note h5,
+.formatted-note h6,
+.note-heading {
+    font-size: var(--text-size);
+    font-weight: var(--font-weight-strong);
+}
+
+.formatted-note h1,
+.formatted-note h2,
+.formatted-note h3,
+.formatted-note h4,
+.formatted-note h5,
+.formatted-note h6 {
+    margin-block: var(--space) var(--space-small);
+}
+
+.formatted-note ul,
+.formatted-note ol {
+    padding-inline-start: calc(var(--space) * 1.75);
+}
+
+.formatted-note li > p {
+    margin-block: 0;
+}
+
+.formatted-note blockquote {
+    margin-inline: 0;
+    padding-inline-start: var(--space);
+    border-inline-start: var(--focus-width) solid var(--divider-strong);
+}
+
+.formatted-note blockquote,
+.note-quote,
+.note-address {
+    color: var(--text-muted);
+}
+
+.formatted-note a,
+.note-link,
+.link-text {
+    color: var(--accent-text);
+    text-decoration: underline;
+}
+
+.formatted-note strong,
+.note-strong {
+    font-weight: var(--font-weight-strong);
+}
+
+.formatted-note em,
+.note-emphasis {
+    font-style: italic;
+}
+
+.formatted-note s,
+.note-struck {
+    text-decoration: line-through;
+}
+
+.formatted-note code,
+.note-code {
+    border-radius: var(--space-small);
+    background: var(--selection);
+    font-family: var(--font-code);
+    font-size: var(--text-size-code);
+}
+
+.formatted-note code {
+    padding-inline: var(--space-small);
+}
+
+.formatted-note table {
+    border-collapse: collapse;
+}
+
+.formatted-note th,
+.formatted-note td {
+    padding-block: var(--space-small);
+    padding-inline: 0 var(--space);
+    border-block-end: var(--divider-width) solid var(--divider);
+    text-align: start;
+}
+
+.formatted-note th {
+    font-weight: var(--font-weight-strong);
+}
+
+.formatted-note hr {
+    border: 0;
+    border-block-start: var(--divider-width) solid var(--divider-strong);
+}
+
+.picture-placeholder,
+.note-editor .cm-md-picture {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.focus-top-bar {
+    order: -2;
+}
+
+.note-toolbar-place {
+    container: note-toolbar / inline-size;
+    anchor-name: --note-toolbar;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--column-width);
+    padding-block-end: env(safe-area-inset-bottom);
+    border-block-start: var(--divider-width) solid var(--divider);
+    background: var(--surface);
+}
+
+.screen:not([data-keyboard="on-screen"]) .note-toolbar-place {
+    order: -1;
+    padding-block-end: 0;
+    border-block: 0 var(--divider-width) solid var(--divider);
+}
+
+@media (pointer: coarse) {
+    .screen[data-keyboard="none"] .note-toolbar-place {
+        display: none;
+    }
+}
+
+.note-toolbar {
+    display: flex;
+    flex-direction: column;
+    padding-inline: var(--space-small);
+}
+
+.note-toolbar-row {
+    display: flex;
+    align-items: center;
+}
+
+.note-toolbar .second-row {
+    justify-content: space-between;
+    border-block-start: var(--divider-width) solid var(--divider);
+}
+
+.note-toolbar[data-second-row="closed"] .second-row {
+    display: none;
+}
+
+.note-toolbar .tool {
+    flex: none;
+    box-sizing: border-box;
+    min-inline-size: var(--touch-target-compact);
+    block-size: var(--bar-height);
+    padding-inline: var(--space-small);
+}
+
+.note-toolbar .tool[aria-pressed="true"],
+.note-toolbar .expand-tool[aria-expanded="true"] {
+    background: var(--selection);
+    color: var(--accent-text);
+}
+
+.note-toolbar .tool[aria-disabled="true"] {
+    opacity: 0.4;
+}
+
+.note-toolbar .tool:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--focus-width));
+}
+
+.note-toolbar .mark {
+    inline-size: var(--mark-size);
+    block-size: var(--mark-size);
+    fill: currentColor;
+}
+
+.expand-divider {
+    flex: none;
+    align-self: center;
+    inline-size: var(--divider-width);
+    block-size: calc(var(--bar-height) - 2 * var(--space-small));
+    margin-inline: var(--space-small);
+    background: var(--divider);
+}
+
+.row-gap {
+    flex: 1 1 0;
+}
+
+@container note-toolbar (min-width: 37rem) {
+    .note-toolbar {
+        flex-direction: row;
+    }
+
+    .note-toolbar-row,
+    .note-toolbar[data-second-row] .second-row {
+        display: contents;
+    }
+
+    .note-toolbar .expand-tool,
+    .note-toolbar .expand-divider {
+        display: none;
+    }
+
+    .note-toolbar [data-command="Undo"] { order: 1; }
+    .note-toolbar [data-command="Redo"] { order: 2; }
+    .note-toolbar [data-command="Bold"] { order: 3; }
+    .note-toolbar [data-command="Italic"] { order: 4; }
+    .note-toolbar [data-command="Strikethrough"] { order: 5; }
+    .note-toolbar [data-command="Code"] { order: 6; }
+    .note-toolbar [data-command="Heading"] { order: 7; }
+    .note-toolbar [data-command="BulletList"] { order: 8; }
+    .note-toolbar [data-command="NumberedList"] { order: 9; }
+    .note-toolbar [data-command="Quote"] { order: 10; }
+    .note-toolbar [data-command="Outdent"] { order: 11; }
+    .note-toolbar [data-command="Indent"] { order: 12; }
+    .note-toolbar [data-command="Table"] { order: 13; }
+    .note-toolbar [data-command="WebLink"] { order: 14; }
+    .note-toolbar [data-command="Divider"] { order: 15; }
+    .note-toolbar .row-gap { order: 16; }
+    .note-toolbar .first-row > :last-child { order: 17; }
+}
+
+.branch {
+    flex: none;
+    overflow: visible;
+    border-block-start: var(--divider-width) solid var(--divider);
+    --indent: var(--indent-step);
+    --indent-of-odd-level: var(--indent-step);
+    --indent-of-even-level: var(--indent-step);
+}
+
+@media (min-width: 48rem) {
+    .focus-page {
+        display: flex;
+        flex-direction: column;
+        background: var(--surface);
+    }
+
+    .focus-content,
+    .focus-page > .branch {
+        box-sizing: border-box;
+        inline-size: 100%;
+        max-inline-size: var(--column-width);
+        margin-inline: auto;
+        border-inline: var(--divider-width) solid var(--divider-strong);
+        background: var(--surface-content);
+    }
+
+    .focus-page > .branch {
+        flex-grow: 1;
+    }
+
+    .note-toolbar-place {
+        margin-inline: auto;
+    }
+
+    .note-toolbar {
+        border-inline: var(--divider-width) solid var(--divider-strong);
+    }
+
+    .screen:not([data-keyboard="on-screen"]:has(.note-toolbar)):has(.focus-page) .capture-button {
+        inset-inline-end: calc((100% - var(--column-width)) / 2 + var(--space));
+    }
+}
+
+.sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--layer-sheet);
+    background: var(--scrim);
+}
+
+.paste-sheet,
+.page-sheet {
+    position: fixed;
+    z-index: var(--layer-sheet);
+    inset-inline: 0;
+    inset-block-end: 0;
+    max-inline-size: var(--reading-width);
+    margin-inline: auto;
+    padding: var(--space);
+    padding-block-end: calc(var(--space) + env(safe-area-inset-bottom));
+    border-block-start: var(--divider-width) solid var(--divider-strong);
+    border-start-start-radius: var(--radius);
+    border-start-end-radius: var(--radius);
+    background: var(--surface);
+}
+
+.sheet-title {
+    margin: 0;
+    font-size: var(--text-size);
+    font-weight: var(--font-weight-strong);
+}
+
+.sheet-text {
+    margin-block: var(--space-small) var(--space);
+    color: var(--text-muted);
+    font-size: var(--text-size-small);
+}
+
+.sheet-button {
+    display: block;
+    inline-size: 100%;
+    min-block-size: var(--touch-target);
+    margin-block-start: var(--space-small);
+    border: var(--divider-width) solid var(--divider-strong);
+    border-radius: var(--radius);
+    background: var(--surface-content);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.sheet-button.default-answer {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.sheet-button[aria-disabled="true"] {
+    opacity: var(--disabled-opacity);
+}
+
+.page-sheet {
+    box-sizing: border-box;
+    max-block-size: 100dvh;
+    overflow-y: auto;
+}
+
+.page-sheet:focus {
+    outline: none;
+}
+
+.sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space);
+    margin-block-end: var(--space-small);
+}
+
+.sheet-header > .sheet-title {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.sheet-close {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--touch-target);
+    block-size: var(--touch-target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--accent-text);
+    cursor: pointer;
+}
+
+.sheet-options {
+    min-inline-size: 0;
+    margin: 0 0 var(--space);
+    padding: 0;
+    border: 0;
+}
+
+.sheet-options > legend {
+    padding: 0;
+    color: var(--text-muted);
+    font-size: var(--text-size-small);
+}
+
+.sheet-option {
+    display: flex;
+    align-items: center;
+    gap: var(--space);
+    min-block-size: var(--touch-target);
+    border-block-end: var(--divider-width) solid var(--divider);
+    cursor: pointer;
+}
+
+.sheet-option > input {
+    flex: none;
+    inline-size: var(--mark-size);
+    block-size: var(--mark-size);
+    margin: 0 var(--space-small);
+    accent-color: var(--accent);
+}
+
+.sheet-option small {
+    display: block;
+    color: var(--text-muted);
+    font-size: var(--text-size-small);
+}
+
+.sheet-notice {
+    margin: 0 0 var(--space);
+    padding: var(--space);
+    border-radius: var(--radius);
+    background: var(--selection);
+    font-size: var(--text-size-small);
+    line-height: var(--line-height-note);
+}
+
+.log-switch {
+    box-sizing: border-box;
+    margin-block-end: var(--space);
+    padding-block: var(--space-small);
+}
+
+.log-text {
+    box-sizing: border-box;
+    display: block;
+    inline-size: 100%;
+    block-size: var(--log-height);
+    margin-block-end: var(--space);
+    padding: var(--space);
+    border: var(--divider-width) solid var(--divider-strong);
+    border-radius: var(--radius);
+    background: var(--surface-content);
+    color: var(--text);
+    font-family: var(--font-code);
+    font-size: var(--text-size-code);
+    line-height: var(--line-height-note);
+    resize: none;
+}
+
+.sheet-line {
+    margin: 0 0 var(--space);
+    font-size: var(--text-size-small);
+}
+
+.sheet-link {
+    min-block-size: var(--touch-target-compact);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent-text);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.sheet-notice > p {
+    margin: 0;
+}
+
+.file-name {
+    margin: 0;
+    font-weight: var(--font-weight-strong);
+    overflow-wrap: anywhere;
+}
+
+.progress-band {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-small) var(--space);
+    padding: var(--space-small) var(--space);
+    border-block-end: var(--divider-width) solid var(--divider);
+    background: var(--selection);
+    font-size: var(--text-size-small);
+    overflow-wrap: anywhere;
+}
+
+.progress-band > progress {
+    inline-size: 100%;
+    accent-color: var(--accent);
+}
+
+.progress-band > .band-button {
+    grid-area: 1 / 2 / 3 / 3;
+    min-block-size: var(--touch-target);
+    padding: 0 var(--space);
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--accent-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.moving-bar {
+    overflow: hidden;
+    block-size: var(--space-small);
+    border-radius: var(--radius);
+    background: var(--divider);
+}
+
+.moving-bar::before {
+    content: "";
+    display: block;
+    inline-size: 25%;
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    animation: bar-moves var(--motion-bar) linear infinite;
+}
+
+@keyframes bar-moves {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(400%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .moving-bar::before {
+        animation: none;
+        transform: translateX(150%);
+    }
+}
+
+.band-button:focus-visible,
+.sheet-close:focus-visible,
+.sheet-link:focus-visible,
+.log-text:focus-visible,
+.sheet-option > input:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: var(--focus-width);
+}
+
+.capture-button {
+    position: fixed;
+    z-index: var(--layer-menu);
+    inset-inline-end: var(--space);
+    inset-block-end: calc(var(--bar-height) + env(safe-area-inset-bottom) + var(--space));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--capture-button-size);
+    block-size: var(--capture-button-size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: var(--floating-shadow);
+    cursor: pointer;
+}
+
+.screen[data-keyboard="on-screen"]:has(.note-toolbar) .capture-button {
+    position-anchor: --note-toolbar;
+    inset-inline-end: calc(anchor(end, 0) + var(--space));
+    inset-block-end: calc(anchor(start, calc(var(--bar-height) + env(safe-area-inset-bottom))) + var(--space));
+}
+
+@supports not (anchor-name: --note-toolbar) {
+    .screen[data-keyboard="on-screen"]:has(.note-toolbar[data-second-row="open"]) .capture-button {
+        inset-block-end: calc(2 * var(--bar-height) + var(--divider-width) + env(safe-area-inset-bottom) + var(--space));
+    }
+}
+
+.capture-sheet {
+    position: fixed;
+    z-index: var(--layer-sheet);
+    inset-inline: 0;
+    inset-block-end: calc(var(--bar-height) + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    max-inline-size: var(--reading-width);
+    max-block-size: var(--sheet-max-height);
+    margin-inline: auto;
+    border-block-start: var(--divider-width) solid var(--divider-strong);
+    border-start-start-radius: var(--radius);
+    border-start-end-radius: var(--radius);
+    background: var(--surface-content);
+}
+
+.capture-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space);
+    padding-inline: var(--space) var(--space-small);
+    border-block-end: var(--divider-width) solid var(--divider);
+    color: var(--text-muted);
+    font-size: var(--text-size-small);
+}
+
+.capture-target {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.capture-close {
+    flex: none;
+    min-block-size: var(--touch-target);
+    padding-inline: var(--space);
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--accent-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.capture-lines {
+    flex: 1 1 auto;
+}
+
+.captured {
+    cursor: default;
+}
+
+
+.capture-toolbar {
+    position: fixed;
+    z-index: var(--layer-sheet);
+    inset-inline: 0;
+    inset-block-end: 0;
+}
+
+.message-area {
+    position: fixed;
+    z-index: var(--layer-sheet);
+    inset-inline: 0;
+    inset-block-start: calc(var(--touch-target) + var(--space));
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.message {
+    margin: 0;
+    overflow-wrap: anywhere;
+    padding: var(--space-small) var(--space);
+    border-radius: var(--radius);
+    background: var(--text);
+    color: var(--surface);
+    font-size: var(--text-size-small);
+    animation: message-fades var(--message-time) step-end forwards;
+}
+
+@keyframes message-fades {
+    to {
+        visibility: hidden;
+    }
+}
+
+.trial-bar{display:flex;gap:var(--space-small);padding:var(--space-small) var(--space) var(--space);border-block-start:var(--divider-width) solid var(--divider-strong);background:var(--surface)}
+.trial-bar>.sheet-button{flex:1 1 auto;inline-size:auto;font-size:var(--text-size-small)}
+.file-counts{margin:var(--space-small) 0 var(--space)}
+.file-counts>div{display:flex;justify-content:space-between;gap:var(--space);padding-block:var(--space-small);border-block-end:var(--divider-width) solid var(--divider)}
+.file-counts dd{margin:0;font-weight:var(--font-weight-strong)}</style></template>
+<template id="marks-css"><style>[data-proposed]{outline:2px dashed #b0389a;outline-offset:-2px}.trial-bar[data-proposed]{position:relative}
+.page-sheet[data-proposed]{overflow:visible}
+[data-proposed]::before{content:"proposed";position:absolute;inset-block-end:100%;inset-inline-start:8px;padding:1px 6px;background:#b0389a;color:#fff;font:600 10px/1.5 system-ui,sans-serif;border-radius:4px 4px 0 0}</style></template>
+<template class="frame" data-name="1-page" data-title="The page" data-text="The outline in the look of the app, without the marks, since nothing collapses in this trial. Below it: import, and the log to copy or clear."><div class="screen"><header class="top-bar"><h1 class="tree-name">My thoughts</h1></header><ul class="outline" role="tree" aria-label="Outline"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">My thoughts</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Paper beats screens</span></div></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Ask about the old maps</span></div></li></ul></li></ul><div class="trial-bar" data-proposed><button class="sheet-button">Import events…</button><button class="sheet-button">Copy log</button><button class="sheet-button">Clear log</button></div></div></template><template class="frame" data-name="2-first-time" data-title="The file for the first time" data-text="What is new, what is already here, and what can’t be shown yet. Nothing is added before the button."><div class="screen"><header class="top-bar"><h1 class="tree-name">My thoughts</h1></header><ul class="outline" role="tree" aria-label="Outline"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">My thoughts</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Paper beats screens</span></div></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Ask about the old maps</span></div></li></ul></li></ul><div class="trial-bar" data-proposed><button class="sheet-button">Import events…</button><button class="sheet-button">Copy log</button><button class="sheet-button">Clear log</button></div></div><div class="sheet-backdrop"></div><section class="page-sheet" role="dialog" aria-label="Import into My thoughts" data-proposed><div class="sheet-header"><h2 class="sheet-title">Import into “My thoughts”</h2><button class="sheet-close" aria-label="Close"><svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg></button></div><p class="file-name">thinking.events.jsonl</p><dl class="file-counts"><div><dt>New thoughts</dt><dd>76</dd></div><div><dt>Other changes</dt><dd>1</dd></div><div><dt>Already here</dt><dd>0</dd></div><div><dt>Not shown yet</dt><dd>40</dd></div></dl><div class="sheet-notice"><p>ThoughtTree can’t show tags and links yet. They are kept until you reload this page.</p></div><button class="sheet-button default-answer">Import 76 thoughts</button></section></template><template class="frame" data-name="3-grown" data-title="The same file, grown" data-text="Only the new lines come in."><div class="screen"><header class="top-bar"><h1 class="tree-name">My thoughts</h1></header><ul class="outline" role="tree" aria-label="Outline"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">My thoughts</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Paper beats screens</span></div></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Ask about the old maps</span></div></li></ul></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Who draws the circle?</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Every row offers places, and features fill them</span></div></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">The outline draws the circle itself</span></div></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">The outline asks around what each thought looks like</span></div><ul class="children at-odd-level" role="group"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Claude had copied it wrongly from VS Code</span></div></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Tell, don’t ask</span></div></li></ul></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Decorations tells each thought what it looks like</span></div></li></ul></li></ul><div class="trial-bar" data-proposed><button class="sheet-button">Import events…</button><button class="sheet-button">Copy log</button><button class="sheet-button">Clear log</button></div></div><div class="sheet-backdrop"></div><section class="page-sheet" role="dialog" aria-label="Import into My thoughts" data-proposed><div class="sheet-header"><h2 class="sheet-title">Import into “My thoughts”</h2><button class="sheet-close" aria-label="Close"><svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg></button></div><p class="file-name">thinking.events.jsonl</p><dl class="file-counts"><div><dt>New thoughts</dt><dd>5</dd></div><div><dt>Other changes</dt><dd>0</dd></div><div><dt>Already here</dt><dd>117</dd></div><div><dt>Not shown yet</dt><dd>3</dd></div></dl><div class="sheet-notice"><p>ThoughtTree can’t show tags and links yet. They are kept until you reload this page.</p></div><button class="sheet-button default-answer">Import 5 thoughts</button></section></template><template class="frame" data-name="4-nothing-new" data-title="Nothing new" data-text=""><div class="screen"><header class="top-bar"><h1 class="tree-name">My thoughts</h1></header><ul class="outline" role="tree" aria-label="Outline"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">My thoughts</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Paper beats screens</span></div></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Ask about the old maps</span></div></li></ul></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Who draws the circle?</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Every row offers places, and features fill them</span></div></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">The outline draws the circle itself</span></div></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">The outline asks around what each thought looks like</span></div><ul class="children at-odd-level" role="group"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Claude had copied it wrongly from VS Code</span></div></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Tell, don’t ask</span></div></li></ul></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Decorations tells each thought what it looks like</span></div></li></ul></li></ul><div class="trial-bar" data-proposed><button class="sheet-button">Import events…</button><button class="sheet-button">Copy log</button><button class="sheet-button">Clear log</button></div></div><div class="sheet-backdrop"></div><section class="page-sheet" role="dialog" aria-label="Import into My thoughts" data-proposed><div class="sheet-header"><h2 class="sheet-title">Import into “My thoughts”</h2><button class="sheet-close" aria-label="Close"><svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg></button></div><p class="file-name">thinking.events.jsonl</p><p class="sheet-line">Nothing new. Everything in this file is already here.</p></section></template><template class="frame" data-name="5-unreadable" data-title="A line that can’t be read" data-text="The file is refused as a whole."><div class="screen"><header class="top-bar"><h1 class="tree-name">My thoughts</h1></header><ul class="outline" role="tree" aria-label="Outline"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">My thoughts</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Paper beats screens</span></div></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Ask about the old maps</span></div></li></ul></li></ul><div class="trial-bar" data-proposed><button class="sheet-button">Import events…</button><button class="sheet-button">Copy log</button><button class="sheet-button">Clear log</button></div></div><div class="sheet-backdrop"></div><section class="page-sheet" role="dialog" aria-label="Import into My thoughts" data-proposed><div class="sheet-header"><h2 class="sheet-title">Import into “My thoughts”</h2><button class="sheet-close" aria-label="Close"><svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg></button></div><p class="file-name">thinking.events.jsonl</p><p class="sheet-line">Line 58 can’t be read, so nothing was imported. Your thoughts are as they were.</p></section></template><template class="frame" data-name="6-log-copied" data-title="The log, copied" data-text="The button itself says so; there is no message in this trial."><div class="screen"><header class="top-bar"><h1 class="tree-name">My thoughts</h1></header><ul class="outline" role="tree" aria-label="Outline"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">My thoughts</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Paper beats screens</span></div></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Ask about the old maps</span></div></li></ul></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Who draws the circle?</span></div><ul class="children at-even-level" role="group"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Every row offers places, and features fill them</span></div></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">The outline draws the circle itself</span></div></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">The outline asks around what each thought looks like</span></div><ul class="children at-odd-level" role="group"><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Claude had copied it wrongly from VS Code</span></div></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Tell, don’t ask</span></div></li></ul></li><li class="line" role="treeitem"><div class="node"><span class="mark-dot" aria-hidden="true"></span><span class="node-title">Decorations tells each thought what it looks like</span></div></li></ul></li></ul><div class="trial-bar" data-proposed><button class="sheet-button">Import events…</button><button class="sheet-button">Copied</button><button class="sheet-button">Clear log</button></div></div></template>
+<script>
+const sections = document.getElementById("sections");
+const unmarked = document.getElementById("unmarked");
+function page(frame, scheme) {
+    const query = "@media (prefers-color-scheme: dark)";
+    const css = document.getElementById("app-css").innerHTML.replaceAll(query, scheme === "dark" ? "@media all" : "@media not all");
+    const marks = unmarked.checked ? "" : document.getElementById("marks-css").innerHTML;
+    return `<!doctype html><html lang="en" style="color-scheme:${scheme}"><meta charset="utf-8">${css}${marks}<body>${frame.innerHTML}</body></html>`;
+}
+function draw() {
+    sections.replaceChildren();
+    for (const frame of document.querySelectorAll("template.frame")) {
+        const title = document.createElement("h2");
+        title.textContent = frame.dataset.title;
+        const text = document.createElement("p");
+        text.textContent = frame.dataset.text;
+        const pair = document.createElement("div");
+        pair.className = "frames";
+        for (const scheme of ["light", "dark"]) {
+            const view = document.createElement("iframe");
+            view.title = `${frame.dataset.title}, ${scheme}`;
+            view.dataset.image = `${frame.dataset.name}-${scheme}`;
+            view.srcdoc = page(frame, scheme);
+            pair.append(view);
+        }
+        sections.append(title, text, pair);
+    }
+}
+unmarked.addEventListener("change", draw);
+draw();
+</script>
+</body>
+</html>
