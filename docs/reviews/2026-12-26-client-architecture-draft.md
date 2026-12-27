@@ -88,6 +88,7 @@ Search contributes two: a view that filters and a decoration that highlights. Ta
 **Shortcut in the text.** `##` (the note, D-11), `::` (templates, D-108) and `@@` (Tags, D-14). A feature says what it suggests while somebody types, what the title is without its part, and which command its part becomes. The active line knows no mark at all; it hands over the text, and each takes out its own part. What comes from finishing one title is one action.
 
 - `@@name` works anywhere in the line, after `##` too (owner, 2026-12-27): marks that take one word go first, the one that takes the rest goes last. So `Paper beats screens ## at least for first drafts @@writing` gives a title, a note and a tag.
+- A mark waits until the user has finished the title (D-94; owner, 2026-12-27). An interruption saves the text as typed, `@@wri` included, and is not finishing. The last spike did it the other way; the line has to tell the two apart.
 - Whether `@@name` also works while writing a note is open (owner, 2026-12-27: not enough use of notes yet to know). The note editor would then be a second taker of the same contribution.
 
 **Multi-select** is a feature of its own (owner, 2026-12-27), a mode the user switches on (the sort mode of D-88). The outline knows nothing of it; taken off the list at the start, circles and counter are gone and everything else runs on. It brings:
@@ -261,7 +262,6 @@ To try out:
 To decide:
 
 - What belongs to the small core that features may know directly. The last spike suggests: the tree with its store and the form of a command, the line, the views and the function that applies them, which look wins a spot, and which items a command is about. Whether Move belongs in it too, so that dragging starts it directly.
-- A half-typed mark when the app goes to the background: it counts, so `@@wri` becomes a tag (D-94; built), or it waits.
 - `::` in the title of an existing item: works (built), or only for new items (D-108).
 
 Known, and to be kept in mind:
