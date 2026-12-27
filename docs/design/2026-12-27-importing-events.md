@@ -10,13 +10,14 @@
 - Import keeps what Domain lacks (written time, author, why, unknown kinds).
 - Event ids come from the file's first line, the line's text and its occurrence; a changed line counts as new.
 - Texts, styles and test ids live with the feature; ADR-103, 104 stay Proposed.
+- Trial only (owner, 2026-12-27): no saved draft (ADR-013); titles cut at 1,000 characters without a message (ADR-087).
 
 ## Projects
 
 - `ThoughtTree.Client.Trial.App`: plain C#; knows Domain, Fluxor.
 - `ThoughtTree.Client.Trial`: components, `Adapters/`, `Features.cs`; knows `Trial.App`, not Domain.
 
-Neither knows the old client. The builder gets a solution filter without it, and `tokens.css`. Architecture rules by project name (interop, UI without Domain, threads) cover both.
+Neither knows the old client. The builder gets a solution filter without it, and `tokens.css`. Architecture rules cover both.
 
 **`Core/`**:
 
@@ -29,7 +30,7 @@ Neither knows the old client. The builder gets a solution filter without it, and
 
 **`Parts/`**: `Overlays/` (`OpenSheets`, `OverlaysDisplay`, `SheetFrame.razor`); `Log/` (`LogListener`, `LogText`, `IClipboard`, `LogButtons.razor`).
 
-**`Outline/`**: `SelectedItems` (one state, by pane), `OutlineDisplay`, `OutlinePart.razor`, `Row.razor`, `OutlineFeature`. The smart row shell comes with decorations.
+**`Outline/`**: `SelectedItems` (one state, by pane), `OutlineDisplay`, `OutlinePart.razor`, `Row.razor`, `OutlineFeature`.
 
 **`Import/`**: `EventFile`, `ImportProcess`, `ImportedLines`, `ImportSaga`, `TakeIn`, `ImportDisplay`, `IChosenFile`, `ImportButton.razor`, `ImportSheet.razor`, `ImportFeature`.
 
@@ -52,13 +53,11 @@ Each file gets a run number. Closing the sheet cancels; late steps of older runs
 
 `IOpenTree` gives the tree as a value, "add these events", a run of stamps, each after the last (else ids decide the order), item ids, "the tree changed". The app alone owns the tree.
 
-Someone else wires it, in six files: the tree's holder gets the door; the old screen takes the holder from outside; one registration; pages found in the second assembly; two references. Leaving the old screen saves its title. Project rules change only on the trial branch.
+Someone else wires it: the tree's holder gets the door; the old screen takes the holder from outside; one registration; pages found in the second assembly; two references. Leaving the old screen saves its title. Project rules change only on the trial branch.
 
 ## The log
 
 `LogListener` writes one line per event, by itself: time, `user` or `app` (its kind), area (its folder), name, and of its details only numbers and enum values, never text; `DynamicallyAccessedMembers` on the two base types keeps the properties it reads through trimming and AOT.
-
-Durations are worked out outside the app.
 
 ## Two pull requests, and the checks
 
@@ -69,7 +68,7 @@ Into a trial branch, not `main`: Core, Parts, Outline, checks; then Import alone
 - `SliceRules`: a state, named after what it remembers, only calculates; it reaches no listener, tree or port.
 - `FeatureChangeRules`: a feature brings its folders and one line in `Features.cs`, nothing else under `src/`. A core change (`Parts/` included) adds no feature and says in `eng/core-changes.txt` what was missing. The branch name says which: `feature/<name>` or `core/<topic>`.
 
-One script checks three times (owner): a hook refuses the edit beforehand, naming reason and way out ("report what the core lacks"); a hook at the end finds changes made through the shell; the branch check compares with the base. CODEOWNERS lists script, hooks and `core-changes.txt`; the hook refuses edits to script and hooks, and to `core-changes.txt` on a feature branch. The check counts from Import on.
+One script checks three times (owner): a hook refuses the edit beforehand, naming reason and way out; a hook at the end finds changes made through the shell; the branch check compares with the base. CODEOWNERS lists script, hooks and `core-changes.txt`; the hook refuses edits to script and hooks, and to `core-changes.txt` on a feature branch. The check counts from Import on.
 
 This only proves features with button and sheet. Archive first needs core changes: menu, message, "these items are meant", "is it available", a place for ⋯.
 
@@ -97,5 +96,5 @@ Android (Chrome, Firefox), iPhone:
 ## For the owner before anything is stored or goes to `main`
 
 - The event format: id, clock and device the same everywhere (INV-13).
-- Unencrypted, unsigned files (ADR-019, 006); ADR-054, 103, 104.
+- Unencrypted, unsigned files (ADR-019, 006); ADR-054, 103, 104; the draft (ADR-013), the message at the title limit (ADR-087).
 - AGENTS.md: "one `app.css`", and each feature handing over its log lines (4b); log names that differ from D-205; no switch, gone after a reload (D-205 (3), (5)).
