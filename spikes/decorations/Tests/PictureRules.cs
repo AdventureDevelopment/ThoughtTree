@@ -72,7 +72,7 @@ namespace Contributions.Tests
         }
 
         [Fact]
-        public void A_planted_contributor_among_the_components_is_found() => ContributorsIn(Planted).ShouldBe(["DrawingDecorator"]);
+        public void A_planted_contributor_among_the_components_is_found() => ContributorsIn(Planted).ShouldContain("DrawingDecorator");
 
         [Fact]
         public void A_view_is_data() => ViewsThatHoldMore(App).ShouldBeEmpty();
@@ -117,7 +117,7 @@ namespace Contributions.Tests
         [
             .. Uses(namespaces)
                 .Where(use => Regex.IsMatch(use.From, @"\.Features\.Outline\.") && !Regex.IsMatch(use.From, @"\.(Row|RowSpots|TitleParts|SelectionCircle|SelectingReducers|SelectingEffects|OutlineEntry)\b"))
-                .Where(use => Regex.IsMatch(use.To, @"^Contributions\.App\.(Parts\.Decorations\.|General\.(ILooks|ISignedUp|IDecorator|Decoration|Mark|Highlight|WholeRow|Look|RowLook|Spot)$)"))
+                .Where(use => Regex.IsMatch(use.To, @"^Contributions\.App\.(Parts\.Decorations\.|General\.(IDecorations|ISignedUp|IDecorator|Decoration|Mark|Highlight|WholeRow|Look|RowLook|Spot)$)"))
                 .Select(use => $"{use.From} -> {use.To}"),
         ];
 

@@ -36,10 +36,15 @@ public sealed class TagChips(IState<TagFilterState> filter) : IDecorator
 
     private readonly IState<TagFilterState> filter = filter;
 
-    public IEnumerable<Decoration> For(PaneId pane, Item item)
+    public Looks? In(PaneId pane) => new Chips(this.filter.Value.Tags.GetValueOrDefault(pane));
+
+    private sealed record Chips(string? Filter) : Looks
     {
-        var context = this.filter.Value.Tags.TryGetValue(pane, out var filtered) && !item.Tags.Contains(filtered);
-        return [.. item.Tags.Select(tag => new Mark(Id, Spot.AfterTitle, Look.Chip, tag, $"Tag {tag}: show all with it")), .. context ? new[] { new WholeRow(RowLook.Faded) } : []];
+        public override IEnumerable<Decoration> Of(Item item) =>
+        [
+            .. item.Tags.Select(tag => new Mark(Id, Spot.AfterTitle, Look.Chip, tag, $"Tag {tag}: show all with it")),
+            .. this.Filter is { } tag && !item.Tags.Contains(tag) ? new[] { new WholeRow(RowLook.Faded) } : [],
+        ];
     }
 }
 

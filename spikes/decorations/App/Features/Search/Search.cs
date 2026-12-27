@@ -48,13 +48,11 @@ public sealed class SearchHits(IState<SearchState> search) : IDecorator
 {
     private readonly IState<SearchState> search = search;
 
-    public IEnumerable<Decoration> For(PaneId pane, Item item)
-    {
-        if (this.search.Value.In(pane) is not { Length: > 0 } words)
-        {
-            return [];
-        }
+    public Looks? In(PaneId pane) => this.search.Value.In(pane) is { Length: > 0 } words ? new Hits(words) : null;
 
-        return Matches.Find(item.Title, words) is >= 0 and var start ? [new Highlight(start, words.Length)] : [new WholeRow(RowLook.Faded)];
+    private sealed record Hits(string Words) : Looks
+    {
+        public override IEnumerable<Decoration> Of(Item item) =>
+            Matches.Find(item.Title, this.Words) is >= 0 and var start ? [new Highlight(start, this.Words.Length)] : [new WholeRow(RowLook.Faded)];
     }
 }

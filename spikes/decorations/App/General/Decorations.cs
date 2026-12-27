@@ -43,14 +43,21 @@ public sealed record WholeRow(RowLook Look) : Decoration;
 
 public sealed record DecorationTapped(PaneId Pane, RowKey Row, DecoratorId By, string Text) : IEvent;
 
-/// The third contribution: what an item looks like. A contributor announces nothing.
+/// What one contributor makes of any item. Plain data like a view, equal when it means the same: so it can be seen to have changed, and nobody has to say so.
+/// What it reads besides the item must be a part of it.
+public abstract record Looks
+{
+    public abstract IEnumerable<Decoration> Of(Item item);
+}
+
+/// The third contribution: what items look like in a pane.
 public interface IDecorator
 {
-    IEnumerable<Decoration> For(PaneId pane, Item item);
+    Looks? In(PaneId pane);
 }
 
 /// A row says which item it is and is told what it looks like: at once, and again whenever that has changed. At most one part does this.
-public interface ILooks
+public interface IDecorations
 {
     ISignedUp SignUp(PaneId pane, RowKey row, Action<IReadOnlyList<Decoration>> told);
 }

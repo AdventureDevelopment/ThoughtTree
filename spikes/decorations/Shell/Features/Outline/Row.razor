@@ -1,6 +1,6 @@
 @using Contributions.App.Features.Outline
 @implements IDisposable
-@inject IEnumerable<ILooks> Decorations
+@inject IEnumerable<IDecorations> Decorations
 
 @{ var face = FaceOf(View.Key); }
 <li class="row @(face.Standing is RowStanding.Current ? "current" : null) @(looks.Contains(new WholeRow(RowLook.Faded)) ? "faded" : null)" style="margin-left:@(View.Depth)em" data-testid="row" tabindex="@(face.Keyboard is RowKeyboard.Elsewhere ? -1 : 0)" @ref="line"

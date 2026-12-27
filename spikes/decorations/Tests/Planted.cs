@@ -46,9 +46,9 @@ namespace Contributions.PlantedPartKnowsFeature.Features.Two
 
 namespace Contributions.PlantedOutline.Features.Outline
 {
-    public sealed class PaneOutline(IEnumerable<ILooks> looks)
+    public sealed class PaneOutline(IEnumerable<IDecorations> looks)
     {
-        private readonly IEnumerable<ILooks> looks = looks;
+        private readonly IEnumerable<IDecorations> looks = looks;
 
         public override string ToString() => this.looks.ToString()!;
     }
@@ -91,7 +91,7 @@ namespace Contributions.PlantedComponents
 {
     public sealed class DrawingDecorator : IDecorator
     {
-        public IEnumerable<Decoration> For(PaneId pane, Item item) => [];
+        public Looks? In(PaneId pane) => null;
     }
 
     public sealed record LivingView(IState<TreeState> State) : View

@@ -121,7 +121,7 @@ public sealed class Screen
 
     private void Draw()
     {
-        if (this.services.GetService<OutlineDisplay>() is not { } outline || this.services.GetService<ILooks>() is not { } decorations)
+        if (this.services.GetService<OutlineDisplay>() is not { } outline || this.services.GetService<IDecorations>() is not { } decorations)
         {
             return;
         }
