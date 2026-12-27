@@ -1,0 +1,18 @@
+@using Contributions.App.Parts.Bar
+@inherits FluxorComponent
+@inject CommandBar Bar
+
+@foreach (var command in Bar.For(Pane))
+{
+    <button data-testid="@command.Name" disabled="@(!command.Available)" @onclick="() => Bar.Choose(Pane, command.Name)">@command.Text</button>
+}
+
+@code {
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.SubscribeToAction<IEvent>(_ => { });
+    }
+}

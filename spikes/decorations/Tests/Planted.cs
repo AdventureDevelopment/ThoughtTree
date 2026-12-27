@@ -1,0 +1,114 @@
+using Contributions.App.General;
+using Contributions.Domain;
+using Fluxor;
+using Microsoft.AspNetCore.Components;
+
+namespace Contributions.PlantedFeatureKnowsFeature.Features.One
+{
+    public sealed class Feature
+    {
+        public object Makes() => new Two.Other();
+    }
+}
+
+namespace Contributions.PlantedFeatureKnowsFeature.Features.Two
+{
+    public sealed class Other;
+}
+
+namespace Contributions.PlantedFeatureKnowsPart.Features.One
+{
+    public sealed class FeatureEffects(IState<Parts.Two.PartState> state)
+    {
+        private readonly IState<Parts.Two.PartState> state = state;
+
+        public override string ToString() => this.state.ToString()!;
+    }
+}
+
+namespace Contributions.PlantedFeatureKnowsPart.Parts.Two
+{
+    public sealed class PartState;
+}
+
+namespace Contributions.PlantedPartKnowsFeature.Parts.One
+{
+    public sealed class Part
+    {
+        public bool Asks(object other) => other is Features.Two.Feature;
+    }
+}
+
+namespace Contributions.PlantedPartKnowsFeature.Features.Two
+{
+    public sealed class Feature;
+}
+
+namespace Contributions.PlantedForm.General
+{
+    public sealed record FormOfADecoration(Features.Tags.TagName Tag);
+}
+
+namespace Contributions.PlantedForm.Features.Tags
+{
+    public sealed record TagName(string Value);
+}
+
+namespace Contributions.PlantedList
+{
+    public static class AppEntries
+    {
+        public static object All() => new Features.Tags.TagName("later");
+    }
+}
+
+namespace Contributions.PlantedList.Features.Tags
+{
+    public sealed record TagName(string Value);
+}
+
+namespace Contributions.PlantedComponents
+{
+    public sealed class DrawingDecorator : IDecorator
+    {
+        public IEnumerable<Decoration> For(PaneId pane, Item item) => [];
+    }
+
+    public sealed record LivingView(IState<TreeState> State) : View
+    {
+        public override ViewRows Of(ViewRows rows, Tree tree) => rows;
+    }
+
+    public sealed class FetchingRow : ComponentBase
+    {
+        [Inject]
+        public TreeStore Tree { get; set; } = default!;
+    }
+
+    public sealed class TwoStates : ComponentBase
+    {
+        [Inject]
+        public IState<string> One { get; set; } = default!;
+
+        [Inject]
+        public IStateSelection<string, int> Two { get; set; } = default!;
+    }
+}
+
+namespace Contributions.PlantedSlice
+{
+    public static class ReachingReducers
+    {
+        public static Task Write(TreeStore tree) => tree.Write(_ => []);
+    }
+
+    public static class ForgetfulReducers
+    {
+        public static TreeState On(TreeState state, WritingEnded ended) => state;
+    }
+
+    public sealed class ForgetfulEffects
+    {
+        public Task Handle(WritingEnded ended, IDispatcher dispatcher) => Task.CompletedTask;
+    }
+}
