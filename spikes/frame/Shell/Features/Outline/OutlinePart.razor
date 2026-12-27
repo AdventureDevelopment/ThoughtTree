@@ -4,6 +4,7 @@
 @inject OutlineDisplay Display
 @inject RowDrawing Drawing
 @inject ListScroll Scroll
+@inject ListDragging Dragging
 @inject IDispatcher Dispatcher
 
 @* The row stands in the loop itself: through a fragment its key would not count, and every row after a new one would be made anew. *@
@@ -24,6 +25,7 @@
         }
     }
 </ul>
+<Finger Pane="Pane" />
 
 @code {
     private readonly RowSignals signals = new();
@@ -34,6 +36,7 @@
     private ElementReference list;
     private Func<RowKey, RowFace> faceOf = default!;
     private RenderFragment writingPlace = default!;
+    private IDisposable? drag;
 
     [Parameter, EditorRequired] public PaneId Pane { get; set; }
 
@@ -68,11 +71,22 @@
 
     protected override void OnAfterRender(bool firstRender)
     {
+        if (firstRender)
+        {
+            this.drag = this.Dragging.In(this.list, row => this.Dispatcher.Dispatch(new RowLifted(this.Pane, row)), (row, over, half) => this.Dispatcher.Dispatch(this.Outline.Dropped(row, over, half)));
+        }
+
         if (this.goesBackTo is { } position)
         {
             this.goesBackTo = null;
             this.Scroll.To(this.list, position);
         }
+    }
+
+    protected override ValueTask DisposeAsyncCore(bool disposing)
+    {
+        this.drag?.Dispose();
+        return base.DisposeAsyncCore(disposing);
     }
 
     /// Where the list is scrolled to only the browser knows, so it is read here, before the rows of the thing that was opened are drawn.

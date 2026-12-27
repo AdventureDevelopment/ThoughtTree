@@ -109,19 +109,25 @@ public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<Outl
 
         if (!before.Any(row => row.Key == gone))
         {
-            return this.Above(gone.Item).Select(RowKey.Of).FirstOrDefault(places.ContainsKey, rows[0].Key);
+            return this.tree.Value.Tree.Above(gone.Item).Select(RowKey.Of).FirstOrDefault(places.ContainsKey, rows[0].Key);
         }
 
         var was = before.Index().First(row => row.Item.Key == gone).Index;
         return before.Take(was).Reverse().Concat(before.Skip(was + 1)).Select(row => row.Key).FirstOrDefault(places.ContainsKey, rows[0].Key);
     }
 
-    private IEnumerable<ItemId> Above(ItemId item)
+    /// The upper half of a row means before it, the lower half after it, or as the first one inside if what is in it shows.
+    public IEvent Dropped(RowKey row, RowKey? over, RowHalf half)
     {
-        for (var above = this.tree.Value.Tree.Find(item)?.Parent; above is { } next; above = this.tree.Value.Tree.Find(next)?.Parent)
+        var now = this.tree.Value.Tree;
+        var (rows, places) = this.List();
+        if (over is not { } target || now.Find(target.Item) is not { } item || !places.TryGetValue(target, out var place))
         {
-            yield return next;
+            return new DragGivenUp();
         }
+
+        return new ItemDropped(this.pane, row, half is RowHalf.Lower && rows[place].Fold is Fold.Open ? new Position(item.Id, null)
+            : new Position(item.Parent, half is RowHalf.Lower ? item.Id : now.Before(item.Id)));
     }
 
     public Redraw After(IEvent happened)

@@ -11,7 +11,9 @@ public sealed class OutlineEntry : IEntry
     public void Register(Registry registry) => registry
         .Hears(typeof(OutlineFeature), typeof(OutlineReducers), typeof(OutlineEffects), typeof(ShownRowsEffects))
         .Brings<OutlineDisplay>()
+        .Brings<FingerDisplay>()
         .Brings<ListScroll>()
+        .Brings<ListDragging>()
         .Brings<ISelectedItem, SelectedItem>()
         .Offers<AddHereOffer>()
         .Fills(PlaceNames.PaneBody, typeof(OutlinePart));

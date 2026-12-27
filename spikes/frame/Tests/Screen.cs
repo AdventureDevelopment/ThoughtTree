@@ -118,6 +118,12 @@ public sealed class Screen
 
     public void CloseOverlay(string name) => this.dispatcher.Dispatch(new OverlayClosed(new OpenedName(name)));
 
+    public string? AtTheFinger => this.services.GetRequiredService<FingerDisplay>().In(Pane);
+
+    public void Lift(string item) => this.dispatcher.Dispatch(new RowLifted(Pane, new RowKey(item)));
+
+    public void Drop(string item, string? over, RowHalf half) => this.dispatcher.Dispatch(this.Outline.Dropped(new RowKey(item), over is null ? null : new RowKey(over), half));
+
     public void Happens(IEvent happened) => this.dispatcher.Dispatch(happened);
 
     public string? Selected(PaneId pane = Pane) => this.services.GetRequiredService<ISelectedItem>().In(pane)?.Value;

@@ -39,6 +39,21 @@ public sealed record Tree
         return true;
     }
 
+    public IEnumerable<ItemId> Above(ItemId item)
+    {
+        for (var above = this.Find(item)?.Parent; above is { } next; above = this.Find(next)?.Parent)
+        {
+            yield return next;
+        }
+    }
+
+    /// The one before it inside the same parent, or nothing for the first one.
+    public ItemId? Before(ItemId item) =>
+        this.Children[this.Find(item)?.Parent ?? Top] is var siblings && siblings.IndexOf(item) is > 0 and var index ? siblings[index - 1] : null;
+
+    /// Those that no other one of them stands above: what a command needs that takes the branch along.
+    public IEnumerable<ItemId> Topmost(IReadOnlySet<ItemId> items) => items.Where(item => this.Shows(item) && !this.Above(item).Any(items.Contains));
+
     public IEnumerable<(Item Item, int Depth)> Outline() => this.Below(Top, 0);
 
     public Tree With(IEnumerable<TreeEvent> events) => events.Aggregate(this, (tree, next) => tree.With(next));
@@ -47,24 +62,18 @@ public sealed record Tree
     {
         if (treeEvent is Created created)
         {
-            var parent = created.At.Parent ?? Top;
-            var siblings = this.Children.GetValueOrDefault(parent) ?? [];
-            var index = created.At.After switch
-            {
-                null => 0,
-                { } last when !siblings.IsEmpty && siblings[^1] == last => siblings.Count,
-                { } other => siblings.IndexOf(other) + 1,
-            };
-            return this with
-            {
-                Items = this.Items.SetItem(created.Item, new Item(created.Item, created.Title, created.At.Parent, false)),
-                Children = this.Children.SetItem(parent, siblings.Insert(index, created.Item)),
-            };
+            return this.Place(new Item(created.Item, created.Title, created.At.Parent, false), created.At);
         }
 
         if (this.Find(treeEvent.Item) is not { } item)
         {
             return this;
+        }
+
+        if (treeEvent is Moved moved)
+        {
+            var left = item.Parent ?? Top;
+            return (this with { Children = this.Children.SetItem(left, this.Children[left].Remove(item.Id)) }).Place(item with { Parent = moved.To.Parent }, moved.To);
         }
 
         var changed = treeEvent switch
@@ -76,6 +85,19 @@ public sealed record Tree
             _ => item,
         };
         return this with { Items = this.Items.SetItem(item.Id, changed) };
+    }
+
+    private Tree Place(Item item, Position at)
+    {
+        var parent = at.Parent ?? Top;
+        var siblings = this.Children.GetValueOrDefault(parent) ?? [];
+        var index = at.After switch
+        {
+            null => 0,
+            { } last when !siblings.IsEmpty && siblings[^1] == last => siblings.Count,
+            { } other => siblings.IndexOf(other) + 1,
+        };
+        return this with { Items = this.Items.SetItem(item.Id, item), Children = this.Children.SetItem(parent, siblings.Insert(index, item.Id)) };
     }
 
     private IEnumerable<(Item Item, int Depth)> Below(ItemId parent, int depth)

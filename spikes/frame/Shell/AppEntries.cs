@@ -1,4 +1,5 @@
 using Contributions.App.Features.Archive;
+using Contributions.App.Features.Move;
 using Contributions.App.Features.Star;
 using Contributions.App.Features.Tags;
 using Contributions.App.General;
@@ -39,6 +40,7 @@ public static class AppEntries
         new MultiSelectEntry(),
         new FocusEntry(),
         new SearchEntry(),
+        new MoveEntry(),
         new ArchiveEntry(),
         new TagsEntry(),
         new StarEntry(),

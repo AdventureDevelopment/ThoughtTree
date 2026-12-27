@@ -22,7 +22,8 @@ public sealed record OutlineState(
     ImmutableDictionary<PaneId, ItemId> Selected,
     ImmutableHashSet<PaneId> OnRows,
     LeftAt? CameFrom,
-    ImmutableDictionary<OpenedName, LeftAt> Left)
+    ImmutableDictionary<OpenedName, LeftAt> Left,
+    RowLifted? Lifted)
 {
     public ItemId? SelectedIn(PaneId pane) => this.Selected.TryGetValue(pane, out var item) ? item : null;
 
@@ -34,11 +35,16 @@ public sealed record LeftAt(PaneId Pane, ItemId? Selected);
 /// The outline moved the selection itself, because the selected row was gone. It makes no pane active.
 public sealed record SelectionMoved(PaneId Pane, RowKey Row) : IEvent;
 
+public sealed record RowLifted(PaneId Pane, RowKey Row) : IEvent;
+
+/// The finger let go where no row is, or the drag was broken off.
+public sealed record DragGivenUp : IEvent;
+
 public sealed class OutlineFeature : Feature<OutlineState>
 {
     public override string GetName() => "outline";
 
-    protected override OutlineState GetInitialState() => new([], null, ImmutableDictionary<PaneId, ItemId>.Empty, [], null, ImmutableDictionary<OpenedName, LeftAt>.Empty);
+    protected override OutlineState GetInitialState() => new([], null, ImmutableDictionary<PaneId, ItemId>.Empty, [], null, ImmutableDictionary<OpenedName, LeftAt>.Empty, null);
 }
 
 public static class OutlineReducers
@@ -71,6 +77,15 @@ public static class OutlineReducers
 
     [ReducerMethod]
     public static OutlineState On(OutlineState state, TitleKept kept) => state.Line?.Item == kept.Row.Item ? state with { Line = null } : state;
+
+    [ReducerMethod]
+    public static OutlineState On(OutlineState state, RowLifted lifted) => state with { Lifted = lifted };
+
+    [ReducerMethod(typeof(ItemDropped))]
+    public static OutlineState OnDroppedItem(OutlineState state) => state with { Lifted = null };
+
+    [ReducerMethod(typeof(DragGivenUp))]
+    public static OutlineState OnGivenUp(OutlineState state) => state with { Lifted = null };
 
     /// A dropped new line leaves the user where they were before it.
     [ReducerMethod]
@@ -184,4 +199,16 @@ public sealed class ShownRowsEffects(OutlineDisplay display, IState<OutlineState
             }
         }
     }
+}
+
+/// What stands at the finger while dragging: the title of one item, or how many.
+public sealed class FingerDisplay(IState<OutlineState> outline, IEnumerable<ITargets> targets, TreeStore tree)
+{
+    private readonly IState<OutlineState> outline = outline;
+    private readonly ITargets? targets = targets.SingleOrDefault();
+    private readonly TreeStore tree = tree;
+
+    public string? In(PaneId pane) => this.outline.Value.Lifted is not { } lifted || lifted.Pane != pane ? null
+        : this.targets?.Of(pane, lifted.Row.Item).Items is { Count: > 1 } several ? $"{several.Count} items"
+        : this.tree.Tree.Find(lifted.Row.Item)?.Title;
 }

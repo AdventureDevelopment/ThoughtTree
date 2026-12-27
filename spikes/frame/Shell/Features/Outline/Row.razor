@@ -1,7 +1,7 @@
 @using Contributions.App.Features.Outline
 
 @* Only draws: it is handed everything and reports what was tapped. *@
-<li class="row @(Face.Standing is RowStanding.Current ? "current" : null) @(Looks.Contains(new WholeRow(RowLook.Faded)) ? "faded" : null)" style="margin-left:@(View.Depth)em" data-testid="row" tabindex="@(Face.Keyboard is RowKeyboard.Elsewhere ? -1 : 0)" @ref="line"
+<li class="row @(Face.Standing is RowStanding.Current ? "current" : null) @(Looks.Contains(new WholeRow(RowLook.Faded)) ? "faded" : null)" style="margin-left:@(View.Depth)em" data-testid="row" data-row="@View.Key.Value" tabindex="@(Face.Keyboard is RowKeyboard.Elsewhere ? -1 : 0)" @ref="line"
     @onfocus="Focused" @onkeydown="pressed => OnKey(View.Key, pressed.Key)">
     @if (View.Fold is not Fold.NothingInside)
     {

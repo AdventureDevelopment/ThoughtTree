@@ -10,9 +10,16 @@ const browser = await launch();
 const errors = [];
 const everything = ['Ideas', 'Write a book', 'First chapter', 'Garden', 'Travel', 'Rome', 'Lisbon', 'Notebook'];
 
-async function check(name, steps, query = '', ready) {
+// Real touch, as the browser gets it from a finger.
+async function finger(page) {
+  const devtools = await page.context().newCDPSession(page);
+  const send = (type, points) => devtools.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  return { down: at => send('touchStart', [at]), move: at => send('touchMove', [at]), up: () => send('touchEnd', []) };
+}
+
+async function check(name, steps, query = '', ready, device = {}) {
   if (!name.includes(only)) return;
-  const context = await browser.newContext();
+  const context = await browser.newContext(device);
   try {
     const page = await open(context, at + query, ready, errors);
     const pane = side => page.getByTestId(`pane-${side}`);
@@ -20,9 +27,13 @@ async function check(name, steps, query = '', ready) {
       for (let wait = 0; wait < 60 && JSON.stringify(await read()) !== JSON.stringify(expected); wait++) await page.waitForTimeout(25);
       assert.deepEqual(await read(), expected);
     };
+    const middle = async (side, title, part = 0.5) => {
+      const box = await row(side, title).boundingBox();
+      return { x: box.x + 100, y: box.y + box.height * part };
+    };
+    const row = (side, title) => pane(side).getByTestId('row').filter({ has: page.getByTestId('title').getByText(title, { exact: true }) });
     await steps({
-      page, pane,
-      row: (side, title) => pane(side).getByTestId('row').filter({ has: page.getByTestId('title').getByText(title, { exact: true }) }),
+      page, pane, row, middle,
       titles: (side, expected) => until(() => pane(side).getByTestId('row').evaluateAll(rows => rows.map(row => row.querySelector('[data-testid=title]')?.innerText ?? `[${row.querySelector('input')?.value}]`)), expected),
       depth: expected => until(() => page.evaluate(() => history.state?.depth), expected),
       keyboardIs: expected => until(() => keyboard(page), expected),
@@ -322,6 +333,91 @@ await Promise.all([
     await pane('Right').getByTestId('done').click();
     await keyboardIs('pane-Right / Rome / row');
   }),
+  check('drag with the mouse: hold lifts, letting go drops, and the click that follows opens nothing', async ({ page, titles, middle, keyboardIs }) => {
+    const from = await middle('Left', 'Notebook'), to = await middle('Left', 'Rome', 0.8);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.getByTestId('finger').waitFor();
+    assert.equal(await page.getByTestId('finger').innerText(), 'Notebook');
+    await page.mouse.move(to.x, to.y, { steps: 4 });
+    assert.equal(await page.locator('[data-drop=Lower]').count(), 1);
+    await page.mouse.up();
+    await titles('Right', ['Ideas', 'Write a book', 'First chapter', 'Garden', 'Travel', 'Rome', 'Notebook', 'Lisbon']);
+    assert.equal(await page.getByTestId('finger').count() + await page.locator('[data-drop]').count() + await page.getByTestId('title-input').count(), 0);
+    await keyboardIs('pane-Left / Notebook / row');
+    await page.keyboard.press('ArrowUp');
+    await keyboardIs('pane-Left / Rome / row');
+  }),
+  check('drag: held on a title and let go in place it neither moves nor opens; a short tap opens it', async ({ page, row, titles, keyboardIs }) => {
+    await row('Left', 'Rome').getByTestId('title').click({ delay: 700 });
+    await titles('Left', everything);
+    await keyboardIs('pane-Left / Rome / row');
+    await row('Left', 'Rome').getByTestId('title').click();
+    await keyboardIs('pane-Left / title-input');
+  }),
+  check('drag: Escape gives up', async ({ page, titles, middle }) => {
+    const from = await middle('Left', 'Notebook'), to = await middle('Left', 'Rome', 0.8);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.getByTestId('finger').waitFor();
+    await page.mouse.move(to.x, to.y);
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    await page.getByTestId('finger').waitFor({ state: 'detached' });
+    await titles('Left', everything);
+  }),
+  check('drag by touch while ticking: a ticked one takes all along and shows how many, one that is not ticked goes alone', async ({ page, pane, titles, middle }) => {
+    const touch = await finger(page);
+    await pane('Left').getByRole('button', { name: 'Select', exact: true }).tap();
+    await pane('Left').getByRole('checkbox', { name: 'Select Rome' }).tap();
+    await pane('Left').getByRole('checkbox', { name: 'Select Garden' }).tap();
+    await touch.down(await middle('Left', 'Rome'));
+    await page.getByTestId('finger').waitFor();
+    assert.equal(await page.getByTestId('finger').innerText(), '2 items');
+    await touch.move(await middle('Left', 'Notebook', 0.8));
+    await touch.up();
+    await titles('Right', ['Ideas', 'Write a book', 'First chapter', 'Travel', 'Lisbon', 'Notebook', 'Garden', 'Rome']);
+    await touch.down(await middle('Left', 'Lisbon'));
+    await page.getByTestId('finger').waitFor();
+    assert.equal(await page.getByTestId('finger').innerText(), 'Lisbon');
+    await touch.move(await middle('Left', 'Ideas', 0.2));
+    await touch.up();
+    await titles('Right', ['Lisbon', 'Ideas', 'Write a book', 'First chapter', 'Travel', 'Notebook', 'Garden', 'Rome']);
+    assert.equal(await pane('Left').getByTestId('counter').innerText(), '2 selected');
+    assert.equal(await page.getByTestId('title-input').count(), 0);
+  }, '', undefined, { hasTouch: true }),
+  check('drag by touch: moving at once scrolls and lifts nothing; once lifted, the list no longer scrolls', async ({ page, pane, middle }) => {
+    const touch = await finger(page);
+    const list = pane('Left').getByTestId('outline');
+    const at = await middle('Left', 'Thought 12');
+    await touch.down(at);
+    for (let step = 1; step <= 10; step++) await touch.move({ x: at.x, y: at.y - 20 * step });
+    await page.waitForTimeout(600);
+    assert.equal(await page.getByTestId('finger').count(), 0);
+    await touch.up();
+    await page.waitForTimeout(300);
+    const scrolled = await list.evaluate(one => one.scrollTop);
+    assert.ok(scrolled > 50, `scrolled ${scrolled}`);
+    const again = await middle('Left', 'Thought 20');
+    await touch.down(again);
+    await page.getByTestId('finger').waitFor();
+    for (let step = 1; step <= 5; step++) await touch.move({ x: again.x, y: again.y - 20 * step });
+    await touch.up();
+    await page.getByTestId('finger').waitFor({ state: 'detached' });
+    assert.equal(await list.evaluate(one => one.scrollTop), scrolled);
+    const order = await pane('Left').getByTestId('title').evaluateAll(all => all.map(one => one.innerText));
+    assert.ok(order.indexOf('Thought 20') < 18, `at ${order.indexOf('Thought 20')}`);
+  }, '?items=300', undefined, { hasTouch: true, isMobile: true, viewport: { width: 800, height: 700 } }),
+  check('without move a row can be lifted, and nothing happens when it is dropped', async ({ page, titles, middle }) => {
+    const from = await middle('Left', 'Notebook'), to = await middle('Left', 'Rome', 0.8);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.getByTestId('finger').waitFor();
+    await page.mouse.move(to.x, to.y);
+    await page.mouse.up();
+    await page.getByTestId('finger').waitFor({ state: 'detached' });
+    await titles('Left', everything);
+  }, '?without=move'),
   ...['outline', 'multi-select', 'focus', 'search', 'archive', 'tags', 'star', 'export', 'history', 'overlays', 'menu', 'bar', 'targets', 'writing', 'decorations'].map(without => check(`without ${without} the rest is drawn and works`, async ({ page, pane, row, titles }) => {
     const there = async id => await pane('Left').getByTestId(id).count() > 0;
     for (const [id, owner] of Object.entries({ row: 'outline', 'add-here': 'outline', focus: 'focus', search: 'search', archive: 'archive', tag: 'tags', select: 'multi-select', star: 'star', export: 'export' })) {

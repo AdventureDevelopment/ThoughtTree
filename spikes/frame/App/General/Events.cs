@@ -38,3 +38,12 @@ public sealed record WritingEnded : IEvent;
 
 /// The browser took the keyboard out of the field. Leaving it saves (D-94).
 public sealed record FieldLeft(PaneId Pane) : IEvent;
+
+public enum RowHalf
+{
+    Upper,
+    Lower,
+}
+
+/// An item was dragged and dropped there. What that means, and whether it may land there, is up to whoever hears it.
+public sealed record ItemDropped(PaneId Pane, RowKey Row, Position At) : IEvent;

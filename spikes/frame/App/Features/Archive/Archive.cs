@@ -6,20 +6,7 @@ namespace Contributions.App.Features.Archive;
 /// An archived item takes its branch along, so of two where one is below the other, only the upper one is archived.
 public sealed record ArchiveItems(IReadOnlySet<ItemId> Items) : ITreeCommand
 {
-    public IReadOnlyList<TreeEvent> Decide(Tree tree, ActionId action) => [.. this.Items.Where(item => tree.Shows(item) && !this.HasOneAbove(tree, item)).Select(item => new Archived(action, item))];
-
-    private bool HasOneAbove(Tree tree, ItemId item)
-    {
-        for (var above = tree.Find(item)?.Parent; above is { } next; above = tree.Find(next)?.Parent)
-        {
-            if (this.Items.Contains(next))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    public IReadOnlyList<TreeEvent> Decide(Tree tree, ActionId action) => [.. tree.Topmost(this.Items).Select(item => new Archived(action, item))];
 }
 
 public sealed class ArchiveOffer : ICommandOffer

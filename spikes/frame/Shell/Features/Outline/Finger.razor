@@ -1,0 +1,28 @@
+@using Contributions.App.Features.Outline
+@inherits FluxorComponent
+@inject FingerDisplay Display
+
+@if (text is not null)
+{
+    <div class="finger" data-testid="finger">@text</div>
+}
+
+@code {
+    private string? text;
+
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.SubscribeToAction<IEvent>(_ =>
+        {
+            var now = this.Display.In(this.Pane);
+            if (now != this.text)
+            {
+                this.text = now;
+                this.StateHasChanged();
+            }
+        });
+    }
+}
