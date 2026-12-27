@@ -48,7 +48,7 @@ Owner, 2026-12-26; tried in a second spike ([report](https://github.com/Adventur
 | --- | --- | --- |
 | Command | What can be done with these items? | Menus, bars, shortcuts |
 | View | Which rows are there, and in which order? | The outline |
-| Decoration | What does this row look like? | The row |
+| Decoration | What does this row look like? | Decorations, for the row |
 
 **View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the selected item, what is collapsed, whether the user is ticking, and which items are ticked. Where a new line stands belongs to the active line (below); the outline leaves the gap for it.
 
@@ -57,8 +57,9 @@ Owner, 2026-12-26; tried in a second spike ([report](https://github.com/Adventur
 - A row has fixed spots and a handful of looks. A decoration names one spot or the whole row ("faded", "highlighted"), and a look; it brings no markup and no style of its own. A new look is a design decision and changes the row.
 - Two decorations can want the same spot, as the circle and the star do in MyLifeOrganized. The row decides which one shows, by a fixed order; the contributors do not know of each other.
 - Nothing set, nothing shown: no pale, empty flag on every row. What is not set yet is set by a command.
-- Who asks and who draws: for each row it shows, the outline asks everyone who signed up at the start whether they have something for this item, without knowing who they are; it hands the answers to the row unread; the row draws them. It asks again when a contributor says "new for these items". Under review: that the outline does the asking bothers the owner (2026-12-27).
-- Anyone may contribute a decoration, the outline included, so there is one way for something to get onto a row. The outline knows what is ticked; its decoration answers "empty circle" or "full circle" while ticking, and nothing otherwise.
+- **Decorations** is a part of its own (owner, 2026-12-27; being measured). Contributors sign up with it at the start, the outline does not know it. It works out what each item looks like from the contributors' states, notices by itself when a state has changed, and tells only the rows that now look different. No contributor announces anything, so none can forget to. The outline says which rows there are, Decorations what an item looks like, the row draws.
+- The principle behind it is Tell, don't ask (owner): the outline had been going round asking everyone. VS Code has such a part between its contributors and its file tree too, but there a contributor still has to announce which files changed.
+- Anyone may contribute a decoration, the outline included, so there is one way for something to get onto a row. The outline knows what is ticked and signs up like anyone else; its decoration answers "empty circle" or "full circle" while ticking, and nothing otherwise.
 - Each thing answers for its own tap, whether the user is ticking or not: the circle ticks, the title does what it always does. So a decoration that can be tapped says what the tap means, and has a name for a screen reader. The row reports the tap; the contributor hears it.
 - A decoration may concern a part of the title, such as the word that was found.
 
@@ -83,7 +84,7 @@ Search contributes two: a view that filters and a decoration that highlights. Ta
 - The spike compared this with contracts (dependency inversion), shared code with a line in each feature, and a line drafted into a copy of the tree. All passed the same scenarios; one direction needs the least code and no contract with a single user.
 - When a row moves in the page, its field must not lose the keyboard, since that looks like leaving the field; only a test in the browser notices.
 
-Where it comes from: VS Code, whose core knows none of its features and whose [file decorations](https://code.visualstudio.com/api/references/vscode-api#FileDecorationProvider) are a letter, a hint and a colour, asked for only when a file is drawn; and MyLifeOrganized (the owner's screenshots), whose view settings (filter, grouping, sorting, hierarchy) all decide which rows there are. In both, ticking several entries belongs to the list; that its circle is a decoration is the owner's idea.
+Where it comes from: VS Code, whose core knows none of its features and whose [file decorations](https://code.visualstudio.com/api/references/vscode-api#FileDecorationProvider) are a letter, a hint and a colour, worked out only when a file is drawn; and MyLifeOrganized (the owner's screenshots), whose view settings (filter, grouping, sorting, hierarchy) all decide which rows there are. In both, ticking several entries belongs to the list; that its circle is a decoration is the owner's idea.
 
 ## Outline, active line, overlays, panes
 
@@ -219,7 +220,7 @@ The questions on behaviour (a draft, an import, undo) do not touch the architect
   - The download with Fluxor and AOT is close to the budget (PF5), and the real app is not measured.
 - From the second spike ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-contributions/docs/spikes/2026-12-26-contributions.md), "Where the picture breaks or needs more"):
   - The ticks exist twice, in the outline and as a copy in the bar, against "one owner per state".
-  - A contributor can forget "new for these items"; only a test in the browser notices.
+  - A contributor can forget "new for these items"; only a test in the browser notices. Decorations as a part of its own is meant to do without that message; what it costs at 10,000 items is being measured.
   - A view has to say more than its rows: where a new line goes when it shows none, and that collapsed items open.
 - From the independent reading of this draft (2026-12-26):
   - Whether the outline is a feature or the core. In the spike of the active line nothing knows the outline, so there it is a feature, and the core is the tree, the line and the function that makes rows. "Add here" from a menu was not built and could change this.
