@@ -242,7 +242,7 @@ Only what the architecture needs. Questions on behaviour come up when their feat
 To try out:
 
 - A fourth contribution, the shortcut in the text: what does this mark in a title mean? `@@` (Tags, D-14), `::` (templates, D-108) and perhaps `##` (the note, D-11). A feature says its mark, what it suggests while somebody types, and what becomes of its part when the title is finished; the active line knows only that there are marks, hands over the text, and each takes out its own part.
-  - `@@name` works anywhere in the line, after `##` too (owner, 2026-12-27): marks that take one word go first, the one that takes the rest goes last. So `Socken ## the grey ones @@Einkauf` gives a title, a note and a tag.
+  - `@@name` works anywhere in the line, after `##` too (owner, 2026-12-27): marks that take one word go first, the one that takes the rest goes last. So `Paper beats screens ## at least for first drafts @@writing` gives a title, a note and a tag.
   - Whether all of it is saved as one action, so that one undo takes it back.
   - Whether `@@name` also works while writing a note is open (owner, 2026-12-27: not enough use of notes yet to know). The note editor would then be a second taker of the same contribution; the marks need not change.
 - Collapsed per view, and a search that leaves nothing behind.
