@@ -2,7 +2,7 @@
 
 Our conversations about ThoughtTree, kept the way ThoughtTree would keep them (owner, 2026-12-27).
 
-- `thinking.events.jsonl` is the source: one event per line, with time, action and who it came from. Lines are only added at the end, never changed or removed; a mistake is corrected by a new event.
+- `thinking.events.jsonl` is the source: one event per line, with time, action and who it came from. Lines are only added at the end, never changed or removed, also when they tell of an earlier day (`at` is when it was thought, a date alone where the time is not known); a mistake is corrected by a new event.
 - `thinking.md` is the tree worked out from it, for importing into the app. Never edit it by hand; run `python3 -I docs/thinking/tree.py`.
 - **After each topic that is finished with the owner,** the coordinator adds its events: the question, the answers that were weighed, what was discarded and why. The owner's words are quoted where possible.
 - What was suggested by an agent says so in `by`. Placing and tags are a suggestion; the owner places the thoughts in the app.
@@ -16,5 +16,7 @@ The repository is public (owner, 2026-12-27: the file belongs to ThoughtTree and
 - other people, companies and customers;
 - what the owner keeps in other apps: titles, folders and screenshots from there. Say what was learned from it, not what it said;
 - quotes that contain any of this; reword them or leave them out.
+
+The test: does the sentence say something about ThoughtTree or about the owner? "It kind of bothers me" about a design goes in, since the unease led to a reason; how the owner felt that evening stays out, and what followed from it goes in.
 
 When in doubt, ask the owner before pushing: a pushed line stays in the history even if it is removed later. This goes before "never removed" above.

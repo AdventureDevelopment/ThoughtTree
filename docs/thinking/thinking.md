@@ -121,3 +121,33 @@ New thoughts are added at the end. The path stays, not only the result.
 **holds**: It belongs to ThoughtTree and demonstrates eat your own dog food
 
 ##### Anything that doesn't belong to ThoughtTree stays out
+
+# Why does every feature need so much tidying up afterwards?
+
+## Cross-cutting concerns are an aspect of their own
+
+Logging, for example, runs through all features and belongs to none of them.
+
+**holds**
+
+led to → Decorations tells each thought what it looks like
+
+## The architecture tests check the layers, not the features among each other
+
+So features could come to know each other in a circle, and no test noticed.
+
+**holds**
+
+## Start again from scratch, with the rules found so far?
+
+**postponed**
+
+## A shared layer under the features
+
+**discarded**: It's layered architecture, like put everything in shared and all is well
+
+## There are known solutions to these problems
+
+Redux for the state, smart and dumb components.
+
+**holds**

@@ -51,3 +51,15 @@
 {"at": "2026-12-27T10:22:00+01:00", "action": 25, "by": "me", "event": "item.tagged", "item": "public", "tag": "holds", "why": "It belongs to ThoughtTree and demonstrates eat your own dog food"}
 {"at": "2026-12-27T10:22:00+01:00", "action": 25, "by": "me", "event": "item.tagged", "item": "private", "tag": "discarded", "why": "It belongs to ThoughtTree and demonstrates eat your own dog food"}
 {"at": "2026-12-27T10:22:00+01:00", "action": 25, "by": "me", "event": "item.created", "item": "only", "parent": "public", "title": "Anything that doesn't belong to ThoughtTree stays out"}
+{"at": "2026-12-25", "action": 26, "by": "me", "event": "item.created", "item": "tidying", "parent": null, "title": "Why does every feature need so much tidying up afterwards?"}
+{"at": "2026-12-25", "action": 26, "by": "me", "event": "item.created", "item": "concerns", "parent": "tidying", "title": "Cross-cutting concerns are an aspect of their own", "note": "Logging, for example, runs through all features and belongs to none of them."}
+{"at": "2026-12-25T22:41:00+01:00", "action": 27, "by": "both", "event": "item.created", "item": "rules", "parent": "tidying", "title": "The architecture tests check the layers, not the features among each other", "note": "So features could come to know each other in a circle, and no test noticed."}
+{"at": "2026-12-25T22:41:00+01:00", "action": 27, "by": "both", "event": "item.tagged", "item": "rules", "tag": "holds"}
+{"at": "2026-12-25T23:30:00+01:00", "action": 28, "by": "me", "event": "item.created", "item": "scratch", "parent": "tidying", "title": "Start again from scratch, with the rules found so far?"}
+{"at": "2026-12-26", "action": 29, "by": "Claude", "event": "item.created", "item": "shared", "parent": "tidying", "title": "A shared layer under the features"}
+{"at": "2026-12-26T00:22:00+01:00", "action": 30, "by": "me", "event": "item.tagged", "item": "shared", "tag": "discarded", "why": "It's layered architecture, like put everything in shared and all is well"}
+{"at": "2026-12-26T06:54:00+01:00", "action": 31, "by": "me", "event": "item.created", "item": "known", "parent": "tidying", "title": "There are known solutions to these problems", "note": "Redux for the state, smart and dumb components."}
+{"at": "2026-12-26T06:54:00+01:00", "action": 31, "by": "me", "event": "item.tagged", "item": "known", "tag": "holds"}
+{"at": "2026-12-26T06:54:00+01:00", "action": 31, "by": "me", "event": "item.tagged", "item": "concerns", "tag": "holds"}
+{"at": "2026-12-26T06:54:00+01:00", "action": 31, "by": "me", "event": "relation.added", "from": "concerns", "type": "led to", "to": "deco"}
+{"at": "2026-12-27T10:29:00+01:00", "action": 32, "by": "me", "event": "item.tagged", "item": "scratch", "tag": "postponed"}
