@@ -272,6 +272,14 @@ The pattern is called crypto-shredding.
 
 replaced by → The text lives beside the events, not in them
 
+### Deleting user data has to be for real
+
+In the documents since 27 November, but only as the reason for a name. Source: GDPR, Art. 17, "right to erasure"
+
+**holds**: The rights people in the EU have over their data
+
+led to → A second action erases the text for good
+
 ## How do I get things off this device?
 
 ### Remove a tree from this device

@@ -154,3 +154,6 @@
 {"at": "2026-12-27", "action": 44, "by": "me", "event": "item.created", "item": "whyarch", "parent": "archive", "title": "Archiving can carry a why, like a commit message", "note": "The why can be left empty."}
 {"at": "2026-12-27", "action": 44, "by": "me", "event": "item.tagged", "item": "whyarch", "tag": "open", "why": "The decision record is still to come"}
 {"at": "2026-12-27T12:20:00+01:00", "action": 45, "by": "me", "event": "item.title-changed", "item": "deletion", "title": "Deletion? User Data? Git repo?", "why": "My original question"}
+{"at": "2026-12-27T13:50:00+01:00", "action": 46, "by": "me", "event": "item.created", "item": "rights", "parent": "gone", "title": "Deleting user data has to be for real", "note": "In the documents since 27 November, but only as the reason for a name. Source: GDPR, Art. 17, \"right to erasure\""}
+{"at": "2026-12-27T13:50:00+01:00", "action": 46, "by": "me", "event": "item.tagged", "item": "rights", "tag": "holds", "why": "The rights people in the EU have over their data"}
+{"at": "2026-12-27T13:50:00+01:00", "action": 46, "by": "me", "event": "relation.added", "from": "rights", "type": "led to", "to": "erase"}
