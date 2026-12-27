@@ -56,6 +56,9 @@ public sealed class AppHarness(TreeStore tree, IDispatcher dispatcher)
 
     public void RenameElsewhere(string item, string title) => _ = this.tree.Write(_ => [new Renamed(Elsewhere, new ItemId(item), title)]);
 
+    /// A jump into a pane that no tap in the browser has prepared, as by a link.
+    public void JumpTo(string pane, string item) => this.dispatcher.Dispatch(new RowFocused(Enum.Parse<PaneId>(pane), new RowKey(item)));
+
     private bool ticking;
 
     private IEvent ToggleTicking()

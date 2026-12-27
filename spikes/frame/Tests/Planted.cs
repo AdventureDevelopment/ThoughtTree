@@ -2,6 +2,7 @@ using Contributions.App.General;
 using Contributions.Domain;
 using Fluxor;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace Contributions.PlantedFeatureKnowsFeature.Features.One
 {
@@ -143,5 +144,34 @@ namespace Contributions.PlantedSlice
     public sealed class ForgetfulEffects
     {
         public Task Handle(WritingEnded ended, IDispatcher dispatcher) => Task.CompletedTask;
+    }
+}
+
+namespace Contributions.PlantedOpener
+{
+    public sealed record DetailOpened(OpenedName Name, PaneId Pane) : IOpened;
+
+    public static class SilentReducers
+    {
+        [ReducerMethod]
+        public static TreeState On(TreeState state, TreeEventsArrived arrived) => state;
+    }
+}
+
+namespace Contributions.PlantedPanes.Parts.Panes
+{
+    public sealed class TooEarlyPanes : ComponentBase
+    {
+        [Inject]
+        public IState<string> Active { get; set; } = default!;
+    }
+}
+
+namespace Contributions.PlantedBrowser.Features.One
+{
+    public sealed class BrowserRow : ComponentBase
+    {
+        [Inject]
+        public IJSRuntime Js { get; set; } = default!;
     }
 }

@@ -289,6 +289,14 @@ await Promise.all([
     await titles('Right', everything);
     await keyboardIs('pane-Right / Travel / row');
   }),
+  check('panes: a jump that changes pane and selected item in one event lands in its row, not in the one selected before', async ({ page, row, keyboardIs }) => {
+    await row('Right', 'Lisbon').focus();
+    await row('Left', 'Ideas').focus();
+    await page.evaluate(() => window.measurement.invokeMethodAsync('JumpTo', 'Right', 'rome'));
+    await keyboardIs('pane-Right / Rome / row');
+    await page.waitForTimeout(100);
+    await keyboardIs('pane-Right / Rome / row');
+  }),
   check('keyboard: a row archived elsewhere hands it to its neighbour; typing in the search field keeps it there', async ({ page, pane, row, keyboardIs }) => {
     await row('Left', 'Rome').focus();
     await page.evaluate(() => window.measurement.invokeMethodAsync('ArchiveElsewhere', 'rome'));

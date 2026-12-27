@@ -19,6 +19,9 @@ public sealed class Measurement(AppHarness app)
     public Task ArchiveAllButOne() => this.app.ArchiveAllButOne();
 
     [JSInvokable]
+    public void JumpTo(string pane, string item) => this.app.JumpTo(pane, item);
+
+    [JSInvokable]
     public void ArchiveElsewhere(string item) => this.app.ArchiveElsewhere(item);
 }
 

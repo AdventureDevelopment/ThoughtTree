@@ -106,6 +106,65 @@ namespace Contributions.Tests
         [Fact]
         public void A_planted_forgotten_attribute_is_found() => WithoutAttribute(Planted).ShouldBe(["ForgetfulReducers.On", "ForgetfulEffects.Handle"], ignoreOrder: true);
 
+        /// Whoever opens something Back can close also says when it closes, and hears Back. What lies over the page is closed by the overlays.
+        [Fact]
+        public void Whoever_opens_also_closes_and_hears_Back() => OpensOnly(App).ShouldBeEmpty();
+
+        [Fact]
+        public void A_planted_one_that_only_opens_is_found() => OpensOnly(Planted).ShouldBe(["Contributions.PlantedOpener"]);
+
+        /// It has to leave by its own event, or its entry in the history stays.
+        [Fact]
+        public void No_state_drops_by_itself_what_Back_can_close() => DropsSilently(App).ShouldBeEmpty();
+
+        [Fact]
+        public void A_planted_one_that_drops_it_is_found() => DropsSilently(Planted).ShouldBe(["SilentReducers.On"]);
+
+        /// A state reports while the next one still has to take the same event; the keyboard then lands in the row selected before.
+        [Fact]
+        public void The_panes_tell_after_the_event_and_not_when_their_state_changes() => TellsFromAState(Shell).ShouldBeEmpty();
+
+        [Fact]
+        public void Planted_panes_that_tell_from_their_state_are_found() => TellsFromAState(Planted).ShouldBe(["TooEarlyPanes"]);
+
+        [Fact]
+        public void Only_adapters_reach_the_browser() => ReachesTheBrowser("Contributions.App", "Contributions.Shell").ShouldBeEmpty();
+
+        [Fact]
+        public void A_planted_component_that_reaches_the_browser_is_found() => ReachesTheBrowser("Contributions.PlantedBrowser").ShouldNotBeEmpty();
+
+        private static List<string> OpensOnly(Assembly assembly)
+        {
+            return [.. Openers(assembly).Where(home => !assembly.GetTypes().Any(type => type.Namespace == home && type.IsAssignableTo(typeof(IClosed))) || !MethodsIn(assembly, home).Any(method => Takes(method, typeof(BackFor))))];
+        }
+
+        private static List<string> DropsSilently(Assembly assembly) =>
+        [
+            .. Openers(assembly)
+                .SelectMany(home => MethodsIn(assembly, home))
+                .Where(method => method.IsStatic && method.IsDefined(typeof(ReducerMethodAttribute), false) && Takes(method, typeof(TreeEventsArrived)))
+                .Select(method => $"{method.DeclaringType!.Name}.{method.Name}"),
+        ];
+
+        private static IEnumerable<string> Openers(Assembly assembly) => assembly.GetTypes()
+            .Where(type => type.IsClass && !type.IsNested && type.IsAssignableTo(typeof(IOpened)) && !type.IsAssignableTo(typeof(IOpensOverlay)))
+            .Select(type => type.Namespace!).Distinct();
+
+        private static IEnumerable<MethodInfo> MethodsIn(Assembly assembly, string home) => assembly.GetTypes().Where(type => type.Namespace == home)
+            .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly));
+
+        private static bool Takes(MethodInfo method, Type happened) => method.GetParameters().Any(parameter => parameter.ParameterType == happened);
+
+        private static List<string> TellsFromAState(Assembly assembly) =>
+            [.. Components(assembly).Where(type => type.Namespace!.EndsWith("Parts.Panes")).Where(type => Injected(type).Any(property => property.PropertyType.IsAssignableTo(typeof(IStateChangedNotifier)))).Select(type => type.Name)];
+
+        private static List<string> ReachesTheBrowser(params string[] namespaces) =>
+        [
+            .. Uses(namespaces).Where(use => use.To.StartsWith("Microsoft.JSInterop."))
+                .Where(use => !Regex.IsMatch(use.From, @"\.(Adapters|Harness)\.") && !use.From.Contains("Program"))
+                .Select(use => $"{use.From} -> {use.To}"),
+        ];
+
         private static List<string> Breaches(params string[] namespaces) =>
             [.. Uses(namespaces).Where(use => IsBreach(Owned.Match(use.From), Owned.Match(use.To))).Select(use => $"{use.From} -> {use.To}")];
 
@@ -159,7 +218,7 @@ namespace Contributions.Tests
         private static List<string> Fetching(Assembly assembly) =>
         [
             .. Components(assembly)
-                .Where(component => !component.IsAssignableTo(typeof(Fluxor.Blazor.Web.Components.FluxorComponent)) && component.Namespace?.EndsWith("Harness") != true && component.Name != "TwoStates")
+                .Where(component => !component.IsAssignableTo(typeof(Fluxor.Blazor.Web.Components.FluxorComponent)) && component.Namespace?.EndsWith("Harness") != true && component.Name is not ("TwoStates" or "TooEarlyPanes" or "BrowserRow"))
                 .Where(component => Injected(component).Any())
                 .Select(component => component.Name),
         ];
