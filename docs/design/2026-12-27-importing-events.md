@@ -98,4 +98,4 @@ Android (Chrome, Firefox), iPhone:
 
 - The event format: id, clock and device the same everywhere (INV-13).
 - Unencrypted, unsigned files (ADR-019, 006); ADR-054, 103, 104.
-- AGENTS.md: "one `app.css`", and each feature handing over its log lines (4b); log names that differ from D-205.
+- AGENTS.md: "one `app.css`", and each feature handing over its log lines (4b); log names that differ from D-205; no switch, gone after a reload (D-205 (3), (5)).
