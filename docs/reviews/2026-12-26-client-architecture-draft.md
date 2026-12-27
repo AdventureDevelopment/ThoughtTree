@@ -309,18 +309,18 @@ Watch: every typed letter works out every row again; with 10,000 items that is t
 
 ## The way there
 
-One feature first, then the owner decides (owner, 2026-12-27): go on like this, rebuild the old code, or start anew. The first feature is tried **as a new core beside the running app** (owner, 2026-12-27):
+A first slice, then the owner decides (owner, 2026-12-27): go on like this, rebuild the old code, or start anew. It is tried **as a new core beside the running app** (owner, 2026-12-27):
 
 - The owner's fear, which this answers: agents work by patterns and use existing solutions again, and here that would be the worst. So what they see is chosen.
 - The new core gets a project of its own that does not know the old client; the compiler enforces it. A new project needs a change of ADR-054.
 - Whoever builds the new part does not get to see the old client code: the worker's checkout leaves it out. What the old code does reaches them as scenarios, written by another worker, who says what it does and not how.
 - The place where old and new are wired together stays tiny and is built by someone else.
-- The first feature becomes the pattern: the owner and an independent reader look at it closely before a second one is built.
+- The first slice becomes the pattern: the owner and an independent reader look at it closely before anything else is built on it.
 - Nothing new is built in the old part, and the list of what is still old only gets shorter.
 - Not tried yet: whether a worker gets by without the old code, and how small the wiring stays.
 
-- The active line comes second, before the owner decides for good, because Import does not test the hard part: writing, Focus and the keyboard (independent reader, 2026-12-27).
-- The first feature is **Import** (owner, 2026-12-27), because it touches more than the others: the only saga, a sheet that waits while somebody writes, progress and cancelling, a file from the browser, many tree events at once, message and log.
+- The first slice holds **two features: importing events, and writing in the outline** (owner, 2026-12-27), because it needs experience with the UI. Import alone does not test the hard part, writing and the keyboard (independent reader, 2026-12-27), and only a second feature shows that one is added beside the other.
+- **Import** is one of the two (owner, 2026-12-27), because it touches more than the others: the only saga, a sheet that waits while somebody writes, progress and cancelling, a file from the browser, many tree events at once, message and log.
 - **Importing events comes before importing readable files** (direction, owner, 2026-12-27), because it keeps the history; a readable file brings only the result, and all of it in one moment. It is the same step as merging another device's file (ADR-007): take the events not known yet, skip the known ones. So a file that grew can be imported again. The first file for it is `docs/thinking/thinking.events.jsonl`.
   - To settle in an ADR: a file of events that is not encrypted. ADR-019 forbids exporting the log unencrypted and lets readable files in only with new ids and ordinary events; reading such a file in is not covered.
   - To settle with "Identity and signed events" (`docs/architecture.md` section 9): what is checked, since the file is not signed. The events an agent writes come from a device of its own, "Claude" (owner, 2026-12-27, for the time being). Open with it: the device says who wrote an event down, not whose thought it is; in a conversation the agent also writes down what the owner said. The thinking file keeps that apart in `by`.
