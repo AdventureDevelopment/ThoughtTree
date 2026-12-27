@@ -209,39 +209,27 @@ The layered proposal of 2026-12-26 with a shared layer under the features (branc
 
 ## Open
 
-The questions on behaviour (a draft, an import, undo) do not touch the architecture; they belong to the features and are asked when those are built.
+Only what the architecture needs. Questions on behaviour come up when their feature is built.
 
-- From the independent reading of ADR-103 and ADR-104 (2026-12-26). Neither can be accepted as it stands, and neither follows the three contributions yet:
-  - Undo is worked out from the event log (ADR-059), but ADR-103 lets a command read only the tree and its own feature's state.
-  - `AGENTS.md` section 4b has each feature hand its lines to the log; the picture has the log listen.
-  - A row needs the tree and what is collapsed, which are two states in Fluxor; the rule against two states is too strict.
-  - Components may not know the Domain (ADR-053); the spike's do.
-  - The way from the code as it is: what holds for new and moved state, what for the rest.
-  - The download with Fluxor and AOT is close to the budget (PF5), and the real app is not measured.
-- From the second spike ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-contributions/docs/spikes/2026-12-26-contributions.md), "Where the picture breaks or needs more"):
-  - The ticks exist twice, in the outline and as a copy in the bar, against "one owner per state".
-  - A contributor can forget "new for these items"; only a test in the browser notices. Decorations as a part of its own is meant to do without that message; what it costs at 10,000 items is being measured.
-  - A view has to say more than its rows: where a new line goes when it shows none, and that collapsed items open.
-- From the independent reading of this draft (2026-12-26):
-  - Whether the outline is a feature or the core. In the spike of the active line nothing knows the outline, so there it is a feature, and the core is the tree, the line and the function that makes rows. "Add here" from a menu was not built and could change this.
-  - "Do not know each other" holds partly by the letter: some general events have one sender and one receiver.
-  - The outline takes on more and more (rows, ticks, dragging). If it grows too large, dragging can become a part inside it that nobody outside notices.
-  - Pane and selected item in two states: the first spike found that the keyboard could then jump to a wrong row. The panes telling each pane whether it is active is meant to avoid that; not tried.
-  - Going back has no owner: the trail through Focus, the scroll position, the browser's Back.
-  - `@@name` in a title adds a tag when the title is finished (D-14), and no contribution covers that.
-  - D-88 rules out editing while sorting; the draft lets the title do what it always does while ticking.
-- From the spike of the active line:
-  - Items that are not saved yet. Who types on during a slow or failed save needs the line before to be in the tree already. The spike shows such items at once, marked, and sends them again; ADR-088 has to be read against that, and it changes "a command saves the tree event first".
-  - The note in Focus does not fit the line: Enter is a letter there, and `## ` creates an item (D-155).
-  - Not tried: a phone, the on-screen keyboard, two panes, undo.
-- Drawing only the rows near the screen: with Blazor's `Virtualize` the keyboard and typed letters get lost while scrolling (same report), so all rows are drawn until that is solved.
-- Views: whether a group heading, a row without an item, can be ticked or collapsed. No grouping exists, so nothing is built for it.
-- A new item in a filtered view. In MyLifeOrganized (owner, 2026-12-26) it goes under the selected item, whatever the view shows; it takes over tags where its parent is set to hand them down, which is a matter of the tree and not of the view; and it vanishes if it does not match the view. That does not bother the owner (note, 2026-12-26).
-- The names. Selected is the one item the user is on (D-91), ticked are the several chosen ones (D-88); VS Code's "focused" and "selected" would clash with Focus and D-91 (owner, 2026-12-27). Overlays is decided (owner, 2026-12-27). App store, app state and app event are working titles for the whole; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
-- What happens to a draft whose item is archived on another device; in the spike its text is lost.
-- When an import stops preparing again, if the tree keeps changing.
-- Where the keyboard goes when its row is archived on another device. Not tried: a moved row, the on-screen keyboard, a screen reader.
-- What happens when the item an import goes into is archived while it runs (once Archive is built).
-- Whether undo takes back everything done while writing one title, such as a move with Tab, in one step.
-- Components that need no state but do something in the browser, such as the note editor: neither smart by the marker nor allowed to fetch. If there are several, a marker interface of our own.
-- How the three columns on the desktop use the panes (ADR-041); on hold. Two panes on one tree worked in the spike.
+To try out:
+
+- Going back has no owner: the trail through Focus, the scroll position, the browser's Back.
+- Pane and selected item are two states. The first spike found that the keyboard could then jump to a wrong row; the panes telling each pane whether it is active is meant to avoid that.
+- The ticks exist twice, in the outline and as a copy in the bar, against "one owner per state"; and the bar asks every command whether it is available, against Tell, don't ask.
+- `@@name` in a title adds a tag when the title is finished (D-14). The active line may not know Tags, and no contribution covers it.
+- Decorations as a part of its own: a spike is running.
+
+To measure:
+
+- The download of the real app with Fluxor and AOT. The spikes were close to the budget (PF5).
+
+To settle in the ADRs, without a spike:
+
+- Undo is worked out from the event log (ADR-059), so a command may read the log as well as the tree.
+- The log listens; `AGENTS.md` section 4b still has each feature hand over its lines.
+- When a component may use several states: a row needs the tree and what is collapsed.
+- A view says more than its rows: where a new line goes when it shows none, and that collapsed items open.
+- What belongs to the small core that features may know directly. In the [spike of the active line](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-active-line/docs/spikes/2026-12-26-active-line.md) it is the tree, the line and the function that makes rows. A general event with one sender and one receiver hides such a dependency.
+- How a component is marked that needs no state but does something in the browser, such as the note editor.
+- The way from the code as it is, step by step: what holds for new and moved state, what for the rest.
+- The names. Selected is the one item the user is on (D-91), ticked are the several chosen ones (D-88); VS Code's "focused" and "selected" would clash with Focus and D-91 (owner, 2026-12-27). Overlays is decided (owner, 2026-12-27). App store, app state, app event, display and skill are working titles.
