@@ -50,22 +50,33 @@ Owner, 2026-12-26; tried in a second spike ([report](https://github.com/Adventur
 | View | Which rows are there, and in which order? | The outline |
 | Decoration | What does this row look like? | Decorations, for the row |
 
-**View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the selected item, what is collapsed, whether the user is ticking, and which items are ticked. Where a new line stands belongs to the active line (below); the outline leaves the gap for it.
+**View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the selected item and what is collapsed. Where a new line stands belongs to the active line (below); the outline leaves the gap for it.
 
 **Decoration.** Something about one item that changes neither the number of rows nor their order: the circle for ticking, a tag, a search hit, a conflict.
 
 - A row has fixed spots and a handful of looks. A decoration names one spot or the whole row ("faded", "highlighted"), and a look; it brings no markup and no style of its own. A new look is a design decision and changes the row.
 - Two decorations can want the same spot, as the circle and the star do in MyLifeOrganized. The row decides which one shows, by a fixed order; the contributors do not know of each other.
 - Nothing set, nothing shown: no pale, empty flag on every row. What is not set yet is set by a command.
-- **Decorations** is a part of its own (owner, 2026-12-27; being measured). Contributors sign up with it at the start, the outline does not know it. It works out what each item looks like from the contributors' states, notices by itself when a state has changed, and tells only the rows that now look different. No contributor announces anything, so none can forget to. The outline says which rows there are, Decorations what an item looks like, the row draws.
+- **Decorations** is a part of its own (owner, 2026-12-27; tried in a spike, [report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-decorations/docs/spikes/2026-12-27-decorations.md)). Contributors sign up with it at the start, the outline does not know it. It works out what each item looks like from the contributors' states, notices by itself when a state has changed, and tells only the rows that now look different. No contributor announces anything, so none can forget to. The outline says which rows there are, Decorations what an item looks like, the row draws.
 - The principle behind it is Tell, don't ask (owner): the outline had been going round asking everyone. VS Code has such a part between its contributors and its file tree too, but there a contributor still has to announce which files changed.
-- Anyone may contribute a decoration, the outline included, so there is one way for something to get onto a row. The outline knows what is ticked and signs up like anyone else; its decoration answers "empty circle" or "full circle" while ticking, and nothing otherwise.
+- Anyone may contribute a decoration, so there is one way for something to get onto a row. The circle comes from multi-select (below): empty or full while ticking, and nothing otherwise.
 - Each thing answers for its own tap, whether the user is ticking or not: the circle ticks, the title does what it always does. So a decoration that can be tapped says what the tap means, and has a name for a screen reader. The row reports the tap; the contributor hears it.
 - A decoration may concern a part of the title, such as the word that was found.
 
 Search contributes two: a view that filters and a decoration that highlights. Tags, when they come, bring a decoration, and neither outline nor row changes.
 
-**Ticking.** The outline reports that ticking began or ended and which items are ticked; the bars hear it, change by themselves and hand the items to the commands. Ticked means this item only, not its branch. Whether the branch comes along is the command's decision (archiving and moving take it along), and so is what happens when an item and one below it are both ticked.
+**Multi-select** is a feature of its own (owner, 2026-12-27), a mode the user switches on (the sort mode of D-88). The outline knows nothing of it; taken off the list at the start, circles and counter are gone and everything else runs on. It brings:
+
+- the state: whether the user is ticking, and which items are ticked. How many there are is worked out, and so is whether "All" reads "None" (all that show are ticked). An item archived elsewhere loses its tick, because multi-select hears the event;
+- the circle, as a decoration;
+- the commands to begin, to end, and "All";
+- the contents of a place in the bar: the counter, "All" and "Done". The bar offers the place and knows nobody; while someone fills it, its usual contents wait.
+
+The commands for the ticked items (move, tag, archive) come from their features. Multi-select only says which items it is about now; the bar shows the commands that can handle several and hands them the items. Which commands a bar shows and in which order belongs to the bar (D-88 names a fixed list; if the user could ever choose, as in MyLifeOrganized, that would be a setting of the bar).
+
+"All" ticks what shows, scrolled out of sight included, and nothing inside a collapsed item, as in MyLifeOrganized (owner's screenshots, 2026-12-27). The outline says which items show whenever its rows change, to nobody in particular, and "All" is handed them as every command is handed its items.
+
+Ticked means this item only, not its branch. Whether the branch comes along is the command's decision (archiving and moving take it along), and so is what happens when an item and one below it are both ticked.
 
 **One place in one row.** The text field stands instead of the title, in the one row in which somebody writes, a new line included. That is no decoration; the row being written in offers a place for it, all other rows offer none.
 
@@ -84,7 +95,7 @@ Search contributes two: a view that filters and a decoration that highlights. Ta
 - The spike compared this with contracts (dependency inversion), shared code with a line in each feature, and a line drafted into a copy of the tree. All passed the same scenarios; one direction needs the least code and no contract with a single user.
 - When a row moves in the page, its field must not lose the keyboard, since that looks like leaving the field; only a test in the browser notices.
 
-Where it comes from: VS Code, whose core knows none of its features and whose [file decorations](https://code.visualstudio.com/api/references/vscode-api#FileDecorationProvider) are a letter, a hint and a colour, worked out only when a file is drawn; and MyLifeOrganized (the owner's screenshots), whose view settings (filter, grouping, sorting, hierarchy) all decide which rows there are. In both, ticking several entries belongs to the list; that its circle is a decoration is the owner's idea.
+Where it comes from: VS Code, whose core knows none of its features and whose [file decorations](https://code.visualstudio.com/api/references/vscode-api#FileDecorationProvider) are a letter, a hint and a colour, worked out only when a file is drawn; and MyLifeOrganized (the owner's screenshots), whose view settings (filter, grouping, sorting, hierarchy) all decide which rows there are. In VS Code, selecting several belongs to the list itself; that it is a feature of its own here, and its circle a decoration, is the owner's idea.
 
 ## Outline, active line, overlays, panes, history
 
@@ -121,7 +132,8 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | State | Holds |
 | --- | --- |
 | Tree | The items, from the events |
-| Outline | What is collapsed on this device, persisted; per pane, the selected item (at most one, not the same as ticked), whether the user is ticking, which items are ticked, and what is being dragged |
+| Outline | What is collapsed on this device, persisted; per pane, the selected item (at most one, not the same as ticked) and what is being dragged |
+| Multi-select | Whether the user is ticking, and which items are ticked |
 | Settings | Language, hand side, sync mode and the like; persisted |
 | Panes, once per screen | What each pane shows (which place, which item in Focus) and which pane is active |
 | Overlays, once per screen | Which menus and sheets are open, in which order, and which sheets that arrived by themselves wait while somebody writes |
@@ -179,7 +191,7 @@ The code breaks the first rule, so the known breaches go into a list in `eng/`, 
 
 - **Writing a title:** typing changes only the active line; finishing compares its text with the text at opening, not with the tree, and writes an event only if it differs, so a rename from another device is not undone; Escape does what the opener said. A new line is not in the tree; the line knows its place, and the rows are worked out from the tree and that gap.
 - **Formatting a title:** the draft keeps the markers as typed (D-70); bold is a command on the draft and needs the text selection, which only the browser knows; the formatted title is display. `##` is no formatting: it belongs to finishing (D-11).
-- **Archive with three ticked items:** the output is three tree events with one `actionId`. The tree takes the items out of view, the outline clears the ticks, the message sees the events of the user's own action and shows itself with Undo, the log writes its line. Archive knows none of them.
+- **Archive with three ticked items:** the output is three tree events with one `actionId`. The tree takes the items out of view, multi-select clears the ticks, the message sees the events of the user's own action and shows itself with Undo, the log writes its line. Archive knows none of them.
 - **Importing a file:** a saga: wait for the file, read it, wait for the user's yes, prepare the branch beside the tree, hang it in; after each step it stops if the import was cancelled. The progress is the import's own state, the tree changes once at the end, so nothing has to be taken back. If the tree changed meanwhile, the saga prepares again. A sheet that is ready while a title is being written waits its turn and shows afterwards; the overlays know only that a sheet waits, not which feature it belongs to.
 
 ## Known solutions behind it
@@ -217,9 +229,10 @@ To try out:
 
 - History: whether knowing only the order is enough, how it goes together with the browser's own history and a reload, and whether two panes share one.
 - Pane and selected item are two states. The first spike found that the keyboard could then jump to a wrong row; the panes telling each pane whether it is active is meant to avoid that.
-- The ticks exist twice, in the outline and as a copy in the bar, against "one owner per state"; and the bar asks every command whether it is available, against Tell, don't ask.
+- Multi-select as a feature of its own: whether the ticks then exist once, and whether "All" works without the outline and multi-select knowing each other.
+- Dragging one ticked item takes all ticked ones along (D-88), but the outline drags and does not know the ticks.
 - `@@name` in a title adds a tag when the title is finished (D-14). The active line may not know Tags, and no contribution covers it.
-- Decorations as a part of its own: a spike is running.
+- From the spike of Decorations: it holds, and a tick and a typed letter cost what they did before. Decorations still asks each contributor, once per pane and event. A look that depends on how many items are marked can stay old, and only a test of exactly that finds it. The row fetches its look itself, so it is not dumb by the rule above; splitting it into a smart shell and a dumb row is proposed, not decided and not tried.
 
 To measure:
 
