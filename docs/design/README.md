@@ -29,7 +29,7 @@ Needed only for a work item that adds a type, a stored or synced state or an eve
 - New events or stored formats: <none, or each one; each is an owner card>
 - Specs that guard the types that change: <spec classes, or "none">
 - Warning signs (measured, before -> after): <sign number: value -> value>, or "none"
-- Alternative considered: <one>, not chosen because <reason>
+- Alternative considered: <the known solution, from .NET, a library or a well-known app, where one exists and is not the plan; otherwise another one>, not chosen because <reason>
 - Decisions for the owner: <none, or neutral cards: options with consequences and risks>
 ```
 
