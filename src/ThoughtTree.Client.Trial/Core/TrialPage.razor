@@ -1,0 +1,16 @@
+@page "/trial"
+@inherits FluxorComponent
+<HeadContent>
+    <link rel="stylesheet" href="_content/ThoughtTree.Client.Trial/tokens.css" />
+    <link rel="stylesheet" href="_content/ThoughtTree.Client.Trial/ThoughtTree.Client.Trial.bundle.scp.css" />
+</HeadContent>
+<Fluxor.Blazor.Web.StoreInitializer />
+<CascadingValue TValue="Fillings" Value="this.Fillings" IsFixed="true">
+    <main class="trial-page">
+        <FilledPlace Name="PlaceName.Page" />
+        <footer class="trial-bar">
+            <FilledPlace Name="PlaceName.Bar" />
+        </footer>
+        <FilledPlace Name="PlaceName.Overlay" />
+    </main>
+</CascadingValue>

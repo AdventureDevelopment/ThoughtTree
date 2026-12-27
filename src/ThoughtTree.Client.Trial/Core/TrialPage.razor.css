@@ -1,0 +1,16 @@
+.trial-page {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    background: var(--surface);
+    color: var(--text);
+    font: var(--text-size) / var(--line-height) var(--font);
+}
+
+.trial-bar {
+    display: flex;
+    gap: var(--space-small);
+    padding: var(--space-small) var(--space) calc(var(--space) + env(safe-area-inset-bottom));
+    border-block-start: var(--divider-width) solid var(--divider-strong);
+    background: var(--surface);
+}

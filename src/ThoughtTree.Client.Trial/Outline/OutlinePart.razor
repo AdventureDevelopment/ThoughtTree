@@ -1,0 +1,10 @@
+@inherits FluxorComponent
+<header class="top-bar">
+    <h1 class="tree-name" dir="auto" data-testid="@OutlineTestIds.TreeName">@this.Outline.TreeName.Text</h1>
+</header>
+<ul class="rows" role="tree" aria-label="@this.Texts[OutlineTexts.Outline]">
+    @foreach (var row in this.Outline.Rows)
+    {
+        <Row @key="row.Key" Shown="row" Tapped="this.Tap" />
+    }
+</ul>

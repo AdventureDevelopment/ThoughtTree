@@ -1,0 +1,14 @@
+<span class="title-field" data-draft="@this.Text">
+    <textarea class="title-input"
+              id="@this.Id"
+              data-testid="@LineTestIds.TitleInput"
+              rows="1"
+              dir="auto"
+              enterkeyhint="next"
+              aria-label="@this.Texts[LineTexts.Title]"
+              @bind:get="this.Text"
+              @bind:set="this.TypeAsync"
+              @bind:event="oninput"
+              @onkeydown="this.KeyDownAsync"
+              @onblur="this.Left"></textarea>
+</span>

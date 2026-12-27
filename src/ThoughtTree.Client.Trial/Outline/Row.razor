@@ -1,0 +1,34 @@
+<li role="none">
+    @if (this.IsWriting)
+    {
+        <div class="row selected" role="treeitem" aria-level="@this.Level" aria-selected="true" data-testid="@OutlineTestIds.Row">
+            <span class="mark-dot" aria-hidden="true"></span>
+            <ActiveLine />
+        </div>
+    }
+    else
+    {
+        <div class="@this.RowClass"
+             role="treeitem"
+             tabindex="0"
+             aria-level="@this.Level"
+             aria-selected="@this.Selected"
+             data-testid="@OutlineTestIds.Row"
+             @onmousedown:preventDefault="true"
+             @onclick="this.TapAsync"
+             @onkeypress="this.KeyPressAsync"
+             @onkeypress:preventDefault="true">
+            <span class="mark-dot" aria-hidden="true"></span>
+            <span class="@this.TitleClass" dir="auto">@this.Title</span>
+        </div>
+    }
+    @if (this.HasRows)
+    {
+        <ul class="@this.RowsClass" role="group">
+            @foreach (var row in this.Shown.Rows)
+            {
+                <Row @key="row.Key" Shown="row" Tapped="this.Tapped" />
+            }
+        </ul>
+    }
+</li>

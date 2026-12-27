@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <!-- A test app around the page of the new core, with a made-up tree and hooks to let events arrive (docs/architecture.md section 8). -->
+  <PropertyGroup>
+    <IsTestProject>false</IsTestProject>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\ThoughtTree.Client.Trial\ThoughtTree.Client.Trial.csproj" />
+    <ProjectReference Include="..\..\..\src\ThoughtTree.Client.Trial.App\ThoughtTree.Client.Trial.App.csproj" />
+    <ProjectReference Include="..\ThoughtTree.Client.Trial.Testing\ThoughtTree.Client.Trial.Testing.csproj" />
+  </ItemGroup>
+
+  <!-- The security headers of the running app, so the page is tried under its policy (ADR-045); copied, because a linked file is not served. -->
+  <PropertyGroup>
+    <SitePolicy>wwwroot\staticwebapp.config.json</SitePolicy>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Remove="$(SitePolicy)" />
+    <Content Include="$(SitePolicy)" />
+  </ItemGroup>
+
+  <Target Name="CopySitePolicy" BeforeTargets="BeforeBuild;ResolveProjectStaticWebAssets;AssignTargetPaths">
+    <Copy SourceFiles="..\..\..\src\ThoughtTree.Client\$(SitePolicy)" DestinationFolder="wwwroot" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

@@ -1,0 +1,40 @@
+.sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--layer-sheet);
+    background: var(--scrim);
+}
+
+.sheet {
+    position: fixed;
+    z-index: var(--layer-sheet);
+    inset-inline: 0;
+    inset-block-end: 0;
+    box-sizing: border-box;
+    max-inline-size: var(--reading-width);
+    max-block-size: 100dvh;
+    margin-inline: auto;
+    padding: var(--space);
+    padding-block-end: calc(var(--space) + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    border-block-start: var(--divider-width) solid var(--divider-strong);
+    border-start-start-radius: var(--radius);
+    border-start-end-radius: var(--radius);
+    background: var(--surface);
+}
+
+.sheet:focus {
+    outline: none;
+}
+
+.sheet-close {
+    display: block;
+    inline-size: var(--touch-target);
+    block-size: var(--touch-target);
+    margin-inline-start: auto;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--accent-text);
+    cursor: pointer;
+}

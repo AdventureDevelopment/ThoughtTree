@@ -20,12 +20,14 @@
   </Folder>
   <Folder Name="/tests/support/">
     <Project Path="tests/support/ThoughtTree.Client.SpecHost/ThoughtTree.Client.SpecHost.csproj" />
+    <Project Path="tests/support/ThoughtTree.Client.Trial.SpecHost/ThoughtTree.Client.Trial.SpecHost.csproj" />
     <Project Path="tests/support/ThoughtTree.Client.Trial.Testing/ThoughtTree.Client.Trial.Testing.csproj" />
     <Project Path="tests/support/ThoughtTree.Testing/ThoughtTree.Testing.csproj" />
   </Folder>
   <Folder Name="/tests/specify/">
     <Project Path="tests/specify/ThoughtTree.Client.App.Specs/ThoughtTree.Client.App.Specs.csproj" />
     <Project Path="tests/specify/ThoughtTree.Client.Trial.App.Specs/ThoughtTree.Client.Trial.App.Specs.csproj" />
+    <Project Path="tests/specify/ThoughtTree.Client.Trial.Specs/ThoughtTree.Client.Trial.Specs.csproj" />
     <Project Path="tests/specify/ThoughtTree.Client.Specs/ThoughtTree.Client.Specs.csproj" />
     <Project Path="tests/specify/ThoughtTree.Contracts.Specs/ThoughtTree.Contracts.Specs.csproj" />
     <Project Path="tests/specify/ThoughtTree.Domain.Specs/ThoughtTree.Domain.Specs.csproj" />

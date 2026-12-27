@@ -1,0 +1,9 @@
+@inherits FluxorComponent
+@if (this.IsOpen)
+{
+    <div class="sheet-backdrop" @onclick="this.Close"></div>
+    <section class="sheet" id="@this.Sheet.Element.Value" role="dialog" aria-modal="true" tabindex="-1" @onkeydown="this.KeyDown">
+        <button type="button" class="sheet-close" aria-label="@this.Texts[SheetTexts.Close]" @onclick="this.Close">✕</button>
+        <FilledPlace Name="this.Sheet.Content" />
+    </section>
+}

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="bbv.LambdaTale" />
+    <PackageReference Include="Microsoft.Playwright" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\ThoughtTree.Client.Specs\Support\StaticSiteHost.cs" Link="Support\StaticSiteHost.cs" />
+    <EmbeddedResource Include="Support\Scripts\*.js" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\support\ThoughtTree.Client.Trial.SpecHost\ThoughtTree.Client.Trial.SpecHost.csproj" />
+  </ItemGroup>
+
+</Project>

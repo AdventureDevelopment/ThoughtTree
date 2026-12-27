@@ -3,3 +3,4 @@
 # tests/secure/ThoughtTree.Architecture.Rules checks one behaviour per scenario in every other spec project.
 # Owner, 2026-12-08. Format: repository-relative folder ending in "/".
 tests/specify/ThoughtTree.Client.Specs/
+tests/specify/ThoughtTree.Client.Trial.Specs/

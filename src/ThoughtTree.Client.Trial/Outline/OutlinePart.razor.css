@@ -1,0 +1,27 @@
+.top-bar {
+    padding-inline: var(--space);
+    border-block-end: var(--divider-width) solid var(--divider);
+    background: var(--surface);
+}
+
+.tree-name {
+    margin: 0;
+    overflow: hidden;
+    font-size: var(--text-size-small);
+    font-weight: var(--font-weight-strong);
+    line-height: var(--touch-target);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rows {
+    flex: 1;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--surface-content);
+    --indent: var(--indent-none);
+    --indent-of-odd-level: var(--indent-none);
+    --indent-of-even-level: var(--indent-none);
+}

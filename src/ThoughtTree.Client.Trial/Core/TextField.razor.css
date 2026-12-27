@@ -1,0 +1,36 @@
+.title-field {
+    flex: 1;
+    display: grid;
+    min-width: 0;
+    margin-block: max(var(--node-padding-block), var(--first-line-middle) - 0.5lh) var(--node-padding-block);
+}
+
+.title-field::after,
+.title-input {
+    grid-area: 1 / 1;
+    box-sizing: content-box;
+    max-height: calc(var(--title-lines) * 1lh);
+    padding-block: 0;
+    padding-inline: var(--mark-gap) var(--node-padding-end);
+    border: 0;
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.title-field::after {
+    content: attr(data-draft) " ";
+    overflow: hidden;
+    visibility: hidden;
+    white-space: pre-wrap;
+}
+
+.title-input {
+    margin: 0;
+    overflow-y: auto;
+    outline: none;
+    resize: none;
+    background: transparent;
+    color: inherit;
+    caret-color: var(--accent);
+}
