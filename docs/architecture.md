@@ -30,7 +30,7 @@ ThoughtTree is a hierarchical note-taking Progressive Web App for structuring th
 | 2 | Privacy & Security | Personal thoughts stay private: end-to-end encryption on the device, the server only relays ciphertext; minimal metadata, in particular nobody operating or observing the server learns where the user is; integrity of events |
 | 3 | Usability | Outliner UX like MLO on touch devices: quick capture, drag-and-drop, gestures; keyboard on desktop; accessible (screen readers, keyboard-only use, contrast, scalable text); English and German; honest about what is protected |
 | 4 | Portability | Runs on phone, tablet and desktop in all major browsers (Chromium-based, Safari, Firefox); installable as PWA, later as store app or package; server self-hostable without Azure; data never locked in (readable export and import) |
-| 5 | Maintainability | Testable (replaceable time and randomness, device simulation); changeable without breaking stored data (downward-compatible events, format versions); manageable by one developer; one language (C#) across client and server |
+| 5 | Maintainability | Extensible: a new feature is added beside the existing ones, which stay unchanged (owner, 2026-12-27); testable (replaceable time and randomness, device simulation); changeable without breaking stored data (downward-compatible events, format versions); manageable by one developer; one language (C#) across client and server |
 | 6 | Performance | Trees with thousands of items stay responsive (targets in section 10) |
 
 **Stakeholders**
@@ -1129,6 +1129,7 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | M1 | An agent changes Domain code | Gate result within 10 minutes; a failure names the broken invariant and the seed | Harness principles |
 | M2 | An agent weakens a test, stored test data or a baseline | Blocked; needs human approval | ADR-035 |
 | M3 | An agent adds a package with an incompatible licence | Push gate fails | ADR-050 |
+| M4 | An agent adds a feature | New files in the feature's own folder; of the existing files only the list of features changes (owner, 2026-12-27) | Open: a check is proposed with the client architecture (`docs/reviews/2026-12-26-client-architecture-draft.md`) |
 
 **Performance** (design targets, not tested as absolute numbers)
 

@@ -4,6 +4,30 @@ Status: in progress, 2026-12-27. A record of the talk between the owner and the 
 
 TL;DR: Features contribute commands, views, decorations and shortcuts in the text, and know no other feature. The tree is the structure; the outline and the maps are ways of showing it. Each state has one owner. What the screen shows is worked out from the state; it may be cached, but it is no state. The cross-cutting concerns run through all features without knowing one.
 
+## The goal: a feature is added, not woven in
+
+What this architecture is measured by (owner, 2026-12-27): maintainability and extensibility. Clean code, architecture and design patterns exist for it.
+
+- **The rule:** a new feature comes as new files in a folder of its own. Existing files stay as they are, except the one list that names the features.
+- If a feature needs a change in the core or in another feature, the core lacks something. That change comes first and on its own, without the feature, and says why.
+- Removing a feature is the counter-check: delete its folder and its line in the list, and everything else still builds and passes its specs.
+- Why it needs a check and not only a sentence: warning sign 10 of `docs/design/README.md` ("the feature edits 3 or more existing members") has existed since 2026-12-10, but it only warns (ADR-097), and it did not stop the growth.
+
+Existing files under `src/` that a feature changed when it was merged (`git diff --diff-filter=MR` of each merge, 2026-12-27):
+
+| Feature | Files changed |
+| --- | --- |
+| Focus (#47) | 24 |
+| Capture (#53) | 25 |
+| Dragging (#74) | 23 |
+| Formatted titles and notes (#85) | 41 |
+| Export (#91) | 47 |
+| Import (#92) | 57 |
+| App log (#95) | 48 |
+
+- The check (proposed): the branch check compares a pull request with `main` and fails when a feature's pull request changes files outside its own folder that are not on the list. Failing on it needs an ADR, since ADR-097 lets warning signs only warn.
+- It holds for the new core from its first feature. For the old code it cannot hold.
+
 ## The flow
 
 Command → events → each state takes what concerns it → display is worked out → the components draw it.
