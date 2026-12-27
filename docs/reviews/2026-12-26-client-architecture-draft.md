@@ -304,7 +304,7 @@ Known, and to be kept in mind:
 To measure:
 
 - The split row on a phone with about 3,000 items, the size the owner's outline in MyLifeOrganized has. The split stays (owner, 2026-12-27); at 10,000 items it costs memory and time on opening (report of the frame, table 1).
-- The download of the real app with Fluxor and AOT. The last spike, with test data and without the real features, was above the budget (PF5; report of the last spike, "Times").
+- The download of the real app with Fluxor and AOT, only to know where it stands against the budget (PF5). It does not reopen the choice of Fluxor (owner, 2026-12-27): the growth is small ([spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md), table 2), and what it brings is worth it.
 
 To settle in the ADRs, without a spike:
 
