@@ -7,9 +7,9 @@
 ## Decided for the trial
 
 - Two new projects; own page with the app's tree and unencrypted files, in previews only.
-- Import keeps what Domain lacks: written time, author, why, unknown kinds.
+- Import keeps what Domain lacks (written time, author, why, unknown kinds).
 - Event ids come from the file's first line, the line's text and its occurrence; a changed line counts as new.
-- The second tap opens a title (D-91); texts, styles and test ids live with the feature; ADR-103, 104 stay Proposed.
+- Texts, styles and test ids live with the feature; ADR-103, 104 stay Proposed.
 
 ## Projects
 
@@ -28,11 +28,11 @@ Neither knows the old client. The builder gets a solution filter without it, and
 
 **`Parts/`**: `Overlays/` (`OverlaysState`, `OverlaysDisplay`, `SheetFrame.razor`); `Log/` (`LogListener`, `LogText`, `IClipboard`, `LogButtons.razor`).
 
-**`Outline/`**: `OutlineState`, `OutlineDisplay`, `OutlinePart.razor`, `Row.razor`, `OutlineFeature`. The draft's smart row shell comes once something decorates rows.
+**`Outline/`**: `OutlineState`, `OutlineDisplay`, `OutlinePart.razor`, `Row.razor`, `OutlineFeature`. The smart row shell comes with decorations.
 
 **`Import/`**: `EventFile`, `ImportState`, `ImportSaga`, `TakeIn`, `ImportDisplay`, `IChosenFile`, `ImportButton.razor`, `ImportSheet.razor`, `ImportFeature`.
 
-**Several states, one display:** a display listens to events, reads its states once all have taken the event, and hands its smart component one finished value (`OutlineDisplay`: tree, selection, line; `OverlaysDisplay`: sheets, line).
+**Several states, one display:** once all states have taken an event, a display reads its own and hands its smart component one finished value (`OutlineDisplay`: tree, selection, line; `OverlaysDisplay`: sheets, line).
 
 ## From tap to tree
 
@@ -49,17 +49,15 @@ Each file gets a run number. Closing the sheet cancels; late steps of older runs
 
 ## Meeting place
 
-`IOpenTree` gives the tree as a value, "add these events", a run of stamps, each after the last (else ids decide the order), item ids, "the tree changed". The app alone owns the tree. Today's app log stays untouched.
+`IOpenTree` gives the tree as a value, "add these events", a run of stamps, each after the last (else ids decide the order), item ids, "the tree changed". The app alone owns the tree.
 
-Someone else wires it, about 20 lines in six files: the tree's holder gets the door; the old screen takes the holder from outside, gaining no members; one registration; pages found in the second assembly; a reference in each old project. Leaving the old screen saves its title. Project rules change only on the trial branch.
+Someone else wires it, about 20 lines in six files: the tree's holder gets the door; the old screen takes the holder from outside; one registration; pages found in the second assembly; two references. Leaving the old screen saves its title. Project rules change only on the trial branch.
 
 ## The log
 
-`LogListener` writes one line per event, by itself: time, `user` or `app` (its kind), area (its folder), name, and of its details only numbers and enum values, never text; `DynamicallyAccessedMembers` on the two base types keeps the properties it reads through trimming and AOT. Users copy or clear the log.
+`LogListener` writes one line per event, by itself: time, `user` or `app` (its kind), area (its folder), name, and of its details only numbers and enum values, never text; `DynamicallyAccessedMembers` on the two base types keeps the properties it reads through trimming and AOT.
 
-Worked out outside the app: opening, letter and next line from `user.page.tapped`, `user.line.typed` and `user.line.enter-pressed` to `app.page.drawn`; reading from `user.import.file-chosen` to `app.import.file-read`; taking in from `user.import.confirmed` to `app.tree.tree-changed`; a standstill only as a late line after a tap.
-
-The builder reports per step: time, questions about the old client, red checks, outside changes.
+Durations are worked out outside the app.
 
 ## Two pull requests, and the checks
 
@@ -68,13 +66,15 @@ Into a trial branch, not `main`: Core, Parts, Outline, checks; then Import alone
 - `FeatureReferenceRules`: features don't know each other; features and parts, the log included, don't either; the core knows none.
 - `ComponentFetchRules`: a component without `FluxorComponent` fetches only its texts.
 - `SliceRules`: a slice only calculates; it reaches no listener, tree or port.
-- `FeatureChangeRules`: the branch check fetches the branch to compare with. A feature brings its folders and one line in `Features.cs`, nothing else under `src/`. A core change (`Parts/` included) adds no feature and says in `eng/core-changes.txt` what was missing. CODEOWNERS lists both files.
+- `FeatureChangeRules`: a feature brings its folders and one line in `Features.cs`, nothing else under `src/`. A core change (`Parts/` included) adds no feature and says in `eng/core-changes.txt` what was missing. The branch name says which: `feature/<name>` or `core/<topic>`.
 
-This only proves features with button and sheet. Archive first needs core changes, on their own: menu, message, "these items are meant", "is it available", a place for ⋯.
+One script checks this three times (owner): a Claude Code hook refuses the edit beforehand, naming reason and way out ("report what the core lacks"); a hook at the end finds changes made through the shell; the branch check compares with the base. CODEOWNERS lists script, hooks and `core-changes.txt`; the hook refuses edits to script and hooks, and to `core-changes.txt` on a feature branch. First step: a planted breach in a cloud session. The first pull request brings core and Outline together, so the check counts from Import on.
+
+This only proves features with button and sheet. Archive first needs core changes: menu, message, "these items are meant", "is it available", a place for ⋯.
 
 ## State and signs
 
-Import: None, Reading, Ready, Refused; plus lines taken in. At most one line open, one item selected. Nothing stored. Existing types change only in the wiring, which measures their signs. Not chosen: Import first.
+Import: None, Reading, Ready, Refused; plus lines taken in. At most one line open, one item selected. Nothing stored. Existing types change only in the wiring. Not chosen: Import first.
 
 ## Scenarios
 
@@ -82,7 +82,7 @@ Writing: a second tap opens the title, caret at the end (D-91); Enter saves and 
 
 Importing: thoughts keep the file's order; a grown file adds only new lines; what isn't understood is kept and counted; an unreadable line refuses the file; equal short names stay apart; closing the sheet changes nothing (D-204); it waits while somebody writes.
 
-Any feature, or the log, can come off.
+Any feature, or the log, comes off.
 
 ## Only a phone shows
 
