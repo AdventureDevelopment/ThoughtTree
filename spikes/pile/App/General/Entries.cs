@@ -19,9 +19,9 @@ public static class PlaceNames
     public const string PageBody = "page.body";
     public const string PageOver = "page.over";
     public const string PaneTop = "pane.top";
-    public const string PaneBody = "pane.body";
-    public const string PaneInstead = "pane.instead";
     public const string BarInstead = "bar.instead";
+
+    public static string Page(string shows) => $"page.{shows}";
 
     public static string Over(string contents) => $"over.{contents}";
 }
@@ -88,7 +88,7 @@ public static class AppSetup
     public static IServiceCollection AddApp(this IServiceCollection services, IEnumerable<IEntry> entries)
     {
         var registry = new Registry(services).Hears(typeof(TreeFeature), typeof(TreeReducers), typeof(TreeCommandEffects))
-            .Hears(typeof(LinesFeature), typeof(LinesReducers), typeof(LinesEffects)).Brings<LineDisplay>().Brings<Targets>();
+            .Hears(typeof(LinesFeature), typeof(LinesReducers), typeof(LinesEffects)).Brings<LineDisplay>().Brings<LineKeeper>().Brings<Targets>();
         foreach (var entry in entries)
         {
             entry.Register(registry);

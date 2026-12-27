@@ -322,7 +322,7 @@ public sealed class Behaviour
         app.RowsOf(PaneId.Left).ElementAt(6).ShouldBe("  Florence");
         app.GoTo("travel");
         app.Choose("focus");
-        app.RowsOf(PaneId.Left).Count().ShouldBe(without == "focus" ? 9 : 3);
+        app.RowsOf(PaneId.Left).Count().ShouldBe(without is "focus" or "panes" ? 9 : 3);
         app.Search("rome");
         app.Rows.Contains("*Rome*").ShouldBe(without is not "search" and not "decorations");
         app.Search("");

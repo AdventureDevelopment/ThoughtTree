@@ -19,7 +19,7 @@ public sealed class HistoryBehaviour
         this.screen.Choose("focus");
         this.screen.Search("book");
         this.screen.OpenMenu("book");
-        this.screen.History.ShouldBe(["focus", "search", "menu"]);
+        this.screen.History.ShouldBe(["rows", "search", "menu"]);
 
         this.screen.Back();
         this.screen.Overlays.ShouldBeEmpty();

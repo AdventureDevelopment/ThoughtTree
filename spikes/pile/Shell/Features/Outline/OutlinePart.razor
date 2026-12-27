@@ -29,10 +29,10 @@
 
 @code {
     private readonly RowSignals signals = new();
-    private readonly Dictionary<OpenedName, double> scrolledTo = [];
     private readonly FieldRowKeys keys = new();
     private bool listChanged;
-    private double? goesBackTo;
+    private ListPosition position = default!;
+    private double? goesTo;
     private PaneStanding knownStanding;
     private ElementReference list;
     private Func<RowKey, RowFace> faceOf = default!;
@@ -48,6 +48,8 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
+        this.position = new ListPosition(this.Display, this.Pane);
+        this.goesTo = this.position.GoesTo();
         this.faceOf = row => this.Outline.Face(row, this.Standing);
         this.writingPlace = @<ActiveLine Opener="PaneOutline.OpenerOf(Pane)" />;
         this.keys.Shown(this.Outline.Rows.Select(row => row.Key).ToList(), this.Outline.Written);
@@ -66,7 +68,7 @@
 
     protected override bool ShouldRender()
     {
-        var needed = this.listChanged || this.goesBackTo is not null;
+        var needed = this.listChanged || this.goesTo is not null;
         this.listChanged = false;
         return needed;
     }
@@ -78,10 +80,10 @@
             this.drag = this.Dragging.In(this.list, row => this.Dispatcher.Dispatch(new RowLifted(this.Pane, row)), (row, over, half) => this.Dispatcher.Dispatch(this.Outline.Dropped(row, over, half)));
         }
 
-        if (this.goesBackTo is { } position)
+        if (this.goesTo is { } place)
         {
-            this.goesBackTo = null;
-            this.Scroll.To(this.list, position);
+            this.goesTo = null;
+            this.Scroll.To(this.list, place);
         }
     }
 
@@ -91,21 +93,14 @@
         return base.DisposeAsyncCore(disposing);
     }
 
-    /// Where the list is scrolled to only the browser knows, so it is read here, before the rows of the thing that was opened are drawn.
     private void Hear(IEvent happened)
     {
-        var open = this.Outline.OpenThings;
-        foreach (var opened in open.Where(one => one.Pane == this.Pane && !this.scrolledTo.ContainsKey(one.Name)))
+        if (this.position.Read(happened, () => this.Scroll.Of(this.list)) is { } read)
         {
-            this.scrolledTo[opened.Name] = this.Scroll.Of(this.list);
+            this.Dispatcher.Dispatch(read);
         }
 
-        foreach (var closed in this.scrolledTo.Keys.Where(name => !open.Any(one => one.Name == name)).ToList())
-        {
-            this.goesBackTo = this.scrolledTo[closed];
-            this.scrolledTo.Remove(closed);
-        }
-
+        this.goesTo = this.position.GoesTo(happened) ?? this.goesTo;
         var redraw = this.Outline.After(happened);
         this.listChanged = redraw.List;
         if (this.listChanged)
@@ -113,7 +108,7 @@
             this.keys.Shown(this.Outline.Rows.Select(row => row.Key).ToList(), this.Outline.Written);
         }
 
-        if (this.listChanged || this.goesBackTo is not null)
+        if (this.listChanged || this.goesTo is not null)
         {
             this.StateHasChanged();
         }

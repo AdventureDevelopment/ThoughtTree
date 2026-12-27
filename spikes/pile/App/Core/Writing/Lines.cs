@@ -6,17 +6,13 @@ using Fluxor;
 namespace Contributions.App.Core.Writing;
 
 /// Who opened a line. The lines only compare it.
-public readonly record struct Opener(string Name);
+public readonly record struct Opener(string Name)
+{
+    /// Of the title a page has. While it is written, the page stays, whatever happens to its item.
+    public static Opener OfTheTitle(Page page) => new(page.Name.Value);
+}
 
 public sealed record OpenedLine(Opener By, Line Line);
-
-public sealed record OpenLine(OpenedLine Line, Opening Opening);
-
-/// Saves what is written and ends it.
-public sealed record EndWriting;
-
-/// Ends the line of this opener, if it is the one written in; one that waits below goes on.
-public sealed record EndLine(Opener By);
 
 /// Pressed in the field of this item; a field that is no longer written in still reports that it was left.
 public sealed record LineKeyPressed(Opener By, RowKey Item, LineKey Key) : IEvent;
@@ -56,46 +52,86 @@ public static class LinesReducers
     public static LinesState On(LinesState state, LinesChanged changed) => new(changed.Open);
 }
 
-public sealed class LinesEffects
+/// Opens, changes and ends the lines, and writes what comes of it into the tree. Whoever ends the writing and then does something calls it directly:
+/// as an event of its own, the end would come after what follows. Its lines are ahead of the state while events wait, so nothing is saved twice.
+public sealed class LineKeeper(TreeStore tree, INames names, IEnumerable<ITitleMark> marks, IDispatcher dispatcher)
 {
-    private readonly IState<LinesState> lines;
-    private readonly TreeStore tree;
-    private readonly INames names;
-    private readonly IReadOnlyList<ITitleMark> marks;
-    private readonly ILiesOver? over;
+    private readonly TreeStore tree = tree;
+    private readonly INames names = names;
+    private readonly IReadOnlyList<ITitleMark> marks = [.. marks];
+    private readonly IDispatcher dispatcher = dispatcher;
+    private ImmutableList<OpenedLine> open = [];
 
-    public LinesEffects(IState<LinesState> lines, TreeStore tree, INames names, IEnumerable<ITitleMark> marks, IEnumerable<ILiesOver> over, IPageVisibility page, IDispatcher dispatcher)
+    public OpenedLine? Written => this.open.LastOrDefault();
+
+    public void Open(OpenedLine line, Opening opening)
     {
-        (this.lines, this.tree, this.names, this.marks, this.over) = (lines, tree, names, [.. marks], over.SingleOrDefault());
-        page.Hidden += () => this.SaveAndGoOn(dispatcher);
-    }
-
-    [EffectMethod]
-    public Task On(OpenLine open, IDispatcher dispatcher)
-    {
-        dispatcher.Dispatch(new LinesChanged((open.Opening is Opening.Over ? this.After(new SaveAndGoOn()) : this.AfterAllEnded()).Add(open.Line)));
-        return Task.CompletedTask;
-    }
-
-    [EffectMethod(typeof(EndWriting))]
-    public Task OnEnd(IDispatcher dispatcher) => this.EndAll(dispatcher);
-
-    [EffectMethod]
-    public Task On(EndLine end, IDispatcher dispatcher)
-    {
-        if (this.lines.Value.Written?.By == end.By)
+        if (opening is Opening.Over)
         {
-            dispatcher.Dispatch(new LinesChanged(this.After(new Leave())));
+            this.Press(new SaveAndGoOn());
+        }
+        else
+        {
+            this.End();
         }
 
-        return Task.CompletedTask;
+        this.Now(this.open.Add(line), []);
+    }
+
+    /// Saves what is written and ends it. The ones below were saved when something opened over them.
+    public void End()
+    {
+        if (this.Written is { } written)
+        {
+            this.Now([], this.After(written, new Leave()).Events);
+        }
+    }
+
+    /// Only the line of this opener, if it is the one written in; one that waits below goes on.
+    public void End(Opener by)
+    {
+        if (this.Written?.By == by)
+        {
+            this.Press(new Leave());
+        }
+    }
+
+    public void Press(LineKey key)
+    {
+        if (this.Written is { } written)
+        {
+            var (line, events) = this.After(written, key);
+            var below = this.open.RemoveAt(this.open.Count - 1);
+            this.Now(line is null ? below : below.Add(written with { Line = line }), events);
+        }
+    }
+
+    private Step After(OpenedLine written, LineKey key) => written.Line.After(key, new LineWorld(this.tree.Tree, this.names, this.marks));
+
+    private void Now(ImmutableList<OpenedLine> open, IReadOnlyList<TreeEvent> events)
+    {
+        this.open = open;
+        this.tree.Write(events);
+        this.dispatcher.Dispatch(new LinesChanged(open));
+    }
+}
+
+public sealed class LinesEffects
+{
+    private readonly LineKeeper keeper;
+    private readonly ILiesOver? over;
+
+    public LinesEffects(LineKeeper keeper, IEnumerable<ILiesOver> over, IPageVisibility page)
+    {
+        (this.keeper, this.over) = (keeper, over.SingleOrDefault());
+        page.Hidden += () => keeper.Press(new SaveAndGoOn());
     }
 
     /// What lies over the page took the keyboard, not the user: the line goes on.
     [EffectMethod]
     public Task On(LineKeyPressed pressed, IDispatcher dispatcher)
     {
-        if (this.lines.Value.Written is not { } written || written.By != pressed.By || written.Line.Item != pressed.Item.Item || (pressed.Key is Leave && this.over?.Lies == true))
+        if (this.keeper.Written is not { } written || written.By != pressed.By || written.Line.Item != pressed.Item.Item || (pressed.Key is Leave && this.over?.Lies == true))
         {
             return Task.CompletedTask;
         }
@@ -105,68 +141,40 @@ public sealed class LinesEffects
             dispatcher.Dispatch(new LineLeft(pressed.By));
         }
 
-        dispatcher.Dispatch(new LinesChanged(this.After(pressed.Key)));
+        this.keeper.Press(pressed.Key);
         return Task.CompletedTask;
     }
 
     /// Something the user opens lies over the line, and the line goes on when it closes. What comes by itself waits anyway.
     [EffectMethod]
-    public Task On(IOpensOverlay wanted, IDispatcher dispatcher) => wanted.By is WantedBy.User ? this.SaveAndGoOn(dispatcher) : Task.CompletedTask;
+    public Task On(IOpensOverlay wanted, IDispatcher dispatcher)
+    {
+        if (wanted.By is WantedBy.User)
+        {
+            this.keeper.Press(new SaveAndGoOn());
+        }
+
+        return Task.CompletedTask;
+    }
 
     /// The user is on a row now, for example by a link.
     [EffectMethod(typeof(RowFocused))]
-    public Task OnFocused(IDispatcher dispatcher) => this.EndAll(dispatcher);
+    public Task OnFocused(IDispatcher dispatcher)
+    {
+        this.keeper.End();
+        return Task.CompletedTask;
+    }
 
     /// Who archives the item themselves is done with its title; by another device it does not vanish under the writer.
     [EffectMethod]
     public Task On(TreeEventsArrived arrived, IDispatcher dispatcher)
     {
-        if (arrived.From is Origin.Here && arrived.Events.OfType<Archived>().Any() && this.lines.Value.Written is { Line: { New: null } line } && !arrived.Tree.Shows(line.Item))
+        if (arrived.From is Origin.Here && arrived.Events.OfType<Archived>().Any() && this.keeper.Written is { Line: { New: null } line } && !arrived.Tree.Shows(line.Item))
         {
-            dispatcher.Dispatch(new LinesChanged(this.After(new Leave())));
+            this.keeper.Press(new Leave());
         }
 
         return Task.CompletedTask;
-    }
-
-    private Task SaveAndGoOn(IDispatcher dispatcher)
-    {
-        if (this.lines.Value.Written is not null)
-        {
-            dispatcher.Dispatch(new LinesChanged(this.After(new SaveAndGoOn())));
-        }
-
-        return Task.CompletedTask;
-    }
-
-    private Task EndAll(IDispatcher dispatcher)
-    {
-        if (this.lines.Value.Written is not null)
-        {
-            dispatcher.Dispatch(new LinesChanged(this.AfterAllEnded()));
-        }
-
-        return Task.CompletedTask;
-    }
-
-    /// The ones below were saved when something opened over them.
-    private ImmutableList<OpenedLine> AfterAllEnded()
-    {
-        this.After(new Leave());
-        return [];
-    }
-
-    private ImmutableList<OpenedLine> After(LineKey key)
-    {
-        if (this.lines.Value.Written is not { } written)
-        {
-            return [];
-        }
-
-        var (line, events) = written.Line.After(key, new LineWorld(this.tree.Tree, this.names, this.marks));
-        this.tree.Write(events);
-        var below = this.lines.Value.Open.RemoveAt(this.lines.Value.Open.Count - 1);
-        return line is null ? below : below.Add(written with { Line = line });
     }
 }
 

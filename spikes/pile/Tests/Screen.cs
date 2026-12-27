@@ -58,6 +58,7 @@ public sealed class Screen
     private readonly IServiceProvider services;
     private readonly IDispatcher dispatcher;
     private readonly FakePage page = new();
+    private readonly Dictionary<PaneId, (ListPosition Position, double At)> lists = [];
     private readonly Dictionary<(PaneId Pane, RowKey Row), (IReadOnlyList<Decoration> Looks, ISignedUp SignedUp)> drawn = [];
 
     public Screen(string? without = null, params IEntry[] more)
@@ -71,7 +72,7 @@ public sealed class Screen
             .BuildServiceProvider().CreateScope().ServiceProvider.WithTree();
         this.dispatcher = this.services.GetRequiredService<IDispatcher>();
         this.services.GetRequiredService<IStore>().UnhandledException += (_, failed) => this.Failures.Add(failed.Exception.Message);
-        this.services.GetRequiredService<IActionSubscriber>().SubscribeToAction<IEvent>(this, _ => this.Draw());
+        this.services.GetRequiredService<IActionSubscriber>().SubscribeToAction<IEvent>(this, this.Hear);
         this.services.GetRequiredService<IStore>().InitializeAsync();
     }
 
@@ -94,11 +95,13 @@ public sealed class Screen
 
     public PaneOutline Outline => this.services.GetRequiredService<OutlineDisplay>().Of(Pane);
 
-    public string? Heading => this.services.GetRequiredService<FocusDisplay>().Heading(Pane) is { } head ? head.IsWritten ? $"[{this.Lines.Of(head.Opener)!.Text}]" : head.Title : null;
+    public string? Heading => this.HeadingOf(Pane);
+
+    public string? HeadingOf(PaneId pane) => this.services.GetRequiredService<FocusDisplay>().Heading(pane) is { } head ? head.IsWritten ? $"[{this.Lines.Of(head.Opener)!.Text}]" : head.Title : null;
 
     public bool Offers(string command) => this.services.GetRequiredService<CommandBar>().For(Pane).Any(offer => offer.Name == command && offer.Available);
 
-    public void Choose(string command) => this.services.GetRequiredService<CommandBar>().Choose(Pane, command);
+    public void Choose(string command, PaneId pane = Pane) => this.services.GetRequiredService<CommandBar>().Choose(pane, command);
 
     public IEnumerable<string> InTheBar => this.services.GetRequiredService<CommandBar>().For(Pane).Select(command => command.Name);
 
@@ -111,13 +114,13 @@ public sealed class Screen
 
     public void Done() => this.dispatcher.Dispatch(new TickingEnded(Pane));
 
-    public void GoTo(string item) => this.dispatcher.Dispatch(new RowFocused(Pane, new RowKey(item)));
+    public void GoTo(string item, PaneId pane = Pane) => this.dispatcher.Dispatch(new RowFocused(pane, new RowKey(item)));
 
     public void TapFold(string item) => this.dispatcher.Dispatch(this.Outline.FoldOf(new RowKey(item)));
 
     public void Search(string words) => this.dispatcher.Dispatch(SearchInput.Of(Pane, words));
 
-    public void LeaveFocus() => this.dispatcher.Dispatch(new FocusLeft(this.services.GetRequiredService<FocusDisplay>().Heading(Pane)!.Name));
+    public void LeaveFocus() => this.dispatcher.Dispatch(new BackFor(this.services.GetRequiredService<FocusDisplay>().Heading(Pane)!.Name, Pane));
 
     public void Back() => this.dispatcher.Dispatch(new BackAsked());
 
@@ -144,7 +147,9 @@ public sealed class Screen
     public string? Selected(PaneId pane = Pane) => this.services.GetServices<ISelectedItem>().Select(one => one.In(pane)).FirstOrDefault(item => item is not null)?.Value;
 
     /// The titles on the map, the middle first; null while the outline shows.
-    public string? Map => this.services.GetRequiredService<MapDisplay>().Nodes(Pane, PaneStanding.Waiting) is { Count: > 0 } nodes ? string.Join(", ", nodes.Select(node => node.Title + string.Concat(this.MapLooks(node.Item)))) : null;
+    public string? Map => this.MapOf(Pane);
+
+    public string? MapOf(PaneId pane) => this.services.GetRequiredService<MapDisplay>().Nodes(pane, PaneStanding.Waiting) is { Count: > 0 } nodes ? string.Join(", ", nodes.Select(node => node.Title + string.Concat(this.MapLooks(pane, node.Item)))) : null;
 
     /// Who has the keyboard once everything has settled: an overlay, a field, or a row in a pane.
     public string Keyboard => string.Join(" and ", this.Overlays.TakeLast(1).Concat(Enum.GetValues<PaneId>().SelectMany(this.KeyboardIn)).Concat(this.Lines.Open.Select(line => line.By).Distinct().Where(by => this.services.GetRequiredService<LineDisplay>().Of(by)!.HasKeyboard).Select(by => $"{by.Name} field")));
@@ -221,8 +226,54 @@ public sealed class Screen
 
     private IReadOnlyList<Decoration> LooksOf(PaneId pane, RowKey row) => this.drawn.TryGetValue((pane, row), out var one) ? Spots.Shown(one.Looks) : [];
 
-    private IEnumerable<string> MapLooks(RowKey item) => Spots.Shown([.. this.Contributors.Select(one => one.In(Pane)).OfType<Looks>().SelectMany(looks => looks.Of(this.Tree.Find(new(item.Value))!))])
+    private IEnumerable<string> MapLooks(PaneId pane, RowKey item) => Spots.Shown([.. this.Contributors.Select(one => one.In(pane)).OfType<Looks>().SelectMany(looks => looks.Of(this.Tree.Find(new(item.Value))!))])
         .Select(look => look switch { Mark { Look: Look.EmptyCircle } => "○", Mark { Look: Look.FullCircle } => "●", Mark { Look: Look.Star } => "★", Mark mark => $"#{mark.Text}", WholeRow => "~", _ => "" });
+
+    /// The pages of a pane from below, without the first one.
+    public IEnumerable<string> PileOf(PaneId pane = Pane) => this.services.GetRequiredService<IState<PanesState>>().Value.Piles[pane].Skip(1).Select(page => $"{page.Shows} {page.About!.Value.Value}");
+
+    /// The names of all pages, by pane, from below, and the same as History has them.
+    public (IReadOnlyList<OpenedName> Pile, IReadOnlyList<OpenedName> InHistory) PagesIn(PaneId pane)
+    {
+        var names = this.services.GetRequiredService<IState<PanesState>>().Value.Piles[pane].Skip(1).Select(page => page.Name).ToList();
+        return (names, [.. this.services.GetRequiredService<IState<HistoryState>>().Value.Entries.Select(entry => entry.Name).Where(names.Contains)]);
+    }
+
+    public IReadOnlyList<OpenThing> HistoryEntries => this.services.GetRequiredService<IState<HistoryState>>().Value.Entries;
+
+    /// The user scrolls the list of a pane; nobody is told.
+    public void Scroll(double to, PaneId pane = Pane) => this.lists[pane] = this.lists[pane] with { At = to };
+
+    /// Null while no list is drawn.
+    public double? ScrolledTo(PaneId pane = Pane) => this.lists.TryGetValue(pane, out var list) ? list.At : null;
+
+    /// As the component does it: the list that is drawn hears the event first, then lists come and go.
+    private void Hear(IEvent happened)
+    {
+        this.Draw();
+        if (this.services.GetService<OutlineDisplay>() is not { } outline)
+        {
+            return;
+        }
+
+        foreach (var pane in Enum.GetValues<PaneId>())
+        {
+            if (this.lists.TryGetValue(pane, out var list) && list.Position.Read(happened, () => list.At) is { } read)
+            {
+                this.dispatcher.Dispatch(read);
+            }
+
+            if (!outline.ShowsIn(pane))
+            {
+                this.lists.Remove(pane);
+                continue;
+            }
+
+            var isThere = this.lists.TryGetValue(pane, out var drawn);
+            var (position, at) = isThere ? drawn : (new ListPosition(outline, pane), 0);
+            this.lists[pane] = (position, (isThere ? position.GoesTo(happened) : position.GoesTo()) ?? at);
+        }
+    }
 
     private void Draw()
     {

@@ -17,7 +17,10 @@ public enum Notice
 }
 
 /// What Back closes next is the last one.
-public sealed record HistoryState(ImmutableList<OpenThing> Entries, Notice Notice);
+public sealed record HistoryState(ImmutableList<OpenThing> Entries, Notice Notice)
+{
+    public static ImmutableList<OpenThing> Following(ImmutableList<OpenThing> entries, IReadOnlyList<OpenThing> open) => [.. entries.Where(open.Contains), .. open.Where(one => !entries.Contains(one))];
+}
 
 /// It noticed that something was opened or closed.
 public sealed record HistoryFollowed(ImmutableList<OpenThing> Entries) : IEvent;
@@ -58,7 +61,7 @@ public sealed class HistoryEffects(IState<HistoryState> history, IEnumerable<IOp
         var open = this.sources.SelectMany(source => source.Open).ToList();
         if (open.Count != entries.Count || !open.All(entries.Contains))
         {
-            dispatcher.Dispatch(new HistoryFollowed([.. entries.Where(open.Contains), .. open.Where(one => !entries.Contains(one))]));
+            dispatcher.Dispatch(new HistoryFollowed(HistoryState.Following(entries, open)));
         }
 
         return Task.CompletedTask;

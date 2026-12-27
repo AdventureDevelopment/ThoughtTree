@@ -127,29 +127,6 @@ public sealed class MapBehaviour
         this.screen.Offers("add-here").ShouldBeFalse();
     }
 
-    /// Does not fit: nobody owns what a pane shows, so the map stays above the Focus that was asked for and shows only what is inside it.
-    [Fact]
-    public void Focus_from_the_map_puts_its_heading_above_a_map_that_stays()
-    {
-        this.OpenOn("rome");
-        this.screen.Choose("focus");
-
-        this.screen.Heading.ShouldBe("Rome");
-        this.screen.Map.ShouldBe("Rome");
-    }
-
-    /// Does not fit either: the Focus is still open underneath, and its view leaves out what is outside.
-    [Fact]
-    public void A_map_opened_in_a_Focus_shows_only_links_inside_it()
-    {
-        this.screen.GoTo("travel");
-        this.screen.Choose("focus");
-        this.OpenOn("rome");
-
-        this.screen.Map.ShouldBe("Rome, Lisbon");
-    }
-
-    /// The title of a Focus is above the map, so writing there still works.
     [Fact]
     public void Capture_over_the_map_and_back()
     {

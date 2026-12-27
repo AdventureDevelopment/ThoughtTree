@@ -21,6 +21,9 @@ public sealed record Folds(string View, FoldsLast Last)
 /// The rows a view leads to, in their order. Home is the item whose children stand at depth 0: where a new line goes when no row says it.
 public sealed record ViewRows(IReadOnlyList<ViewRow> Rows, ItemId? Home, Folds Folds)
 {
+    /// What all of them together leave of the whole tree; each works on what the one before it left.
+    public static ViewRows Of(Tree tree, IEnumerable<View> views) => views.Aggregate(WholeTree(tree), (rows, view) => view.Of(rows, tree));
+
     public static ViewRows WholeTree(Tree tree) =>
         new([.. tree.Outline().Select(row => new ViewRow(row.Item.Id, row.Depth))], null, Folds.OfTheWholeTree);
 

@@ -10,10 +10,8 @@ public sealed class MapEntry : IEntry
     public void Register(Registry registry) => registry
         .Hears(typeof(MapFeature), typeof(MapReducers), typeof(MapEffects))
         .Brings<MapDisplay>()
-        .Brings<IOpenThings, MapDisplay>()
         .Brings<ISelectedItem, MapDisplay>()
         .Brings<IShownItems, MapDisplay>()
-        .Brings<IFillsPlace, MapDisplay>()
         .Offers<MapOffer>()
-        .Fills(PlaceNames.PaneInstead, typeof(MapPart));
+        .Fills(PlaceNames.Page(MapDisplay.Map), typeof(MapPart));
 }

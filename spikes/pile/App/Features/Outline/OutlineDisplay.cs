@@ -37,16 +37,24 @@ public sealed record RowFace(string Title, RowStanding Standing, RowKeyboard Key
 public sealed record Redraw(bool List, IReadOnlyCollection<RowKey> Rows);
 
 /// Hands each pane its rows. Asked after an event, when all states have taken it, so it may read several.
-public sealed class OutlineDisplay(IState<TreeState> tree, IState<OutlineState> outline, IEnumerable<IViewSource> views, IState<LinesState> lines, IEnumerable<IOpenThings> openThings, IEnumerable<IFillsPlace> fillers) : IShownItems
+public sealed class OutlineDisplay(IState<TreeState> tree, IState<OutlineState> outline, IEnumerable<IViewSource> views, IState<LinesState> lines, IEnumerable<IOpenThings> openThings, IEnumerable<IPages> pages) : IShownItems
 {
-    private readonly IReadOnlyList<IFillsPlace> fillers = [.. fillers];
+    private readonly IState<OutlineState> outline = outline;
+    private readonly IReadOnlyList<IOpenThings> openThings = [.. openThings];
+    private readonly IPages? pages = pages.SingleOrDefault();
     private readonly Dictionary<PaneId, PaneOutline> panes = Enum.GetValues<PaneId>()
-        .ToDictionary(pane => pane, pane => new PaneOutline(pane, tree, outline, [.. views], lines, [.. openThings]));
+        .ToDictionary(pane => pane, pane => new PaneOutline(pane, tree, outline, [.. views], lines));
 
     public PaneOutline Of(PaneId pane) => this.panes[pane];
 
-    /// Not while somebody else fills the pane.
-    public bool ShowsIn(PaneId pane) => !this.fillers.IsFilled(PlaceNames.PaneInstead, pane);
+    /// Not while another page lies over the rows.
+    public bool ShowsIn(PaneId pane) => this.pages.TopOf(pane).Shows == Page.Rows;
+
+    /// Where the list of the pane should stand, on which page; no position as long as the user has it.
+    public (OpenedName Page, double? Position) ScrollIn(PaneId pane) => (this.pages.TopOf(pane).Name, this.outline.Value.Places.In(pane)?.Scroll);
+
+    /// What Back can close without another page coming to show: a search, a menu. The pages have their own places.
+    public IReadOnlyList<OpenThing> OpenOnThePages() => [.. this.openThings.SelectMany(source => source.Open).Where(one => this.pages?.Has(one.Name) != true)];
 
     IReadOnlyList<ItemId>? IShownItems.In(PaneId pane) => this.ShowsIn(pane) ? this.panes[pane].ItemsShown() : null;
 
@@ -54,14 +62,13 @@ public sealed class OutlineDisplay(IState<TreeState> tree, IState<OutlineState> 
     public bool IsForgotten(Folds folds) => folds.Last is FoldsLast.WhileTheViewShows && this.panes.Values.All(pane => pane.Folds != folds);
 }
 
-public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<OutlineState> outline, IReadOnlyList<IViewSource> sources, IState<LinesState> lines, IReadOnlyList<IOpenThings> openThings)
+public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<OutlineState> outline, IReadOnlyList<IViewSource> sources, IState<LinesState> lines)
 {
     private readonly PaneId pane = pane;
     private readonly IState<TreeState> tree = tree;
     private readonly IState<OutlineState> outline = outline;
     private readonly IReadOnlyList<IViewSource> sources = sources;
     private readonly IState<LinesState> lines = lines;
-    private readonly IReadOnlyList<IOpenThings> openThings = openThings;
 
     private (Tree Tree, IReadOnlyList<View> Views) viewedFrom = (Tree.Empty, []);
     private ViewRows viewed = ViewRows.WholeTree(Tree.Empty);
@@ -91,9 +98,6 @@ public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<Outl
     public ItemId? Home => this.View().Home;
 
     public RowKey? Written => this.lines.Value.Of(OpenerOf(this.pane)) is { } line ? RowKey.Of(line.Item) : null;
-
-    /// What is open that Back can close, here or in the other pane.
-    public IReadOnlyList<OpenThing> OpenThings => [.. this.openThings.SelectMany(source => source.Open)];
 
     /// The name under which a line of this pane is opened.
     public static Opener OpenerOf(PaneId pane) => new($"outline {pane}");
@@ -222,7 +226,7 @@ public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<Outl
         var views = this.sources.Select(source => source.For(this.pane)).OfType<View>().ToList();
         if (!ReferenceEquals(now, this.viewedFrom.Tree) || !views.SequenceEqual(this.viewedFrom.Views))
         {
-            var fresh = views.Aggregate(ViewRows.WholeTree(now), (rows, view) => view.Of(rows, now));
+            var fresh = ViewRows.Of(now, views);
             this.viewedFrom = (now, views);
             this.viewed = fresh.Home == this.viewed.Home && fresh.Folds == this.viewed.Folds && fresh.Rows.SequenceEqual(this.viewed.Rows) ? this.viewed : fresh;
         }

@@ -172,7 +172,7 @@ namespace Contributions.PlantedWriter.Features.Search
 {
     public sealed class SearchThatWrites
     {
-        public object Opens() => new App.Core.Writing.EndWriting();
+        public object Opens() => new App.Core.Writing.LinesState([]);
     }
 }
 
@@ -191,5 +191,23 @@ namespace Contributions.PlantedBrowser.Features.One
     {
         [Inject]
         public IJSRuntime Js { get; set; } = default!;
+    }
+}
+
+namespace Contributions.PlantedPile
+{
+    public sealed record SecondPile(System.Collections.Immutable.ImmutableDictionary<PaneId, System.Collections.Immutable.ImmutableList<Page>> Pages);
+
+    public sealed class SecondPileFeature : Feature<SecondPile>
+    {
+        public override string GetName() => "second-pile";
+
+        protected override SecondPile GetInitialState() => new(System.Collections.Immutable.ImmutableDictionary<PaneId, System.Collections.Immutable.ImmutableList<Page>>.Empty);
+    }
+
+    public sealed class WritingRow : ComponentBase
+    {
+        [Inject]
+        public App.Core.Writing.LineKeeper Keeper { get; set; } = default!;
     }
 }

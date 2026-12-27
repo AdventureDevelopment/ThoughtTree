@@ -5,7 +5,7 @@
 
 @if (Display.Heading(Pane) is { } focused)
 {
-    <h2 data-testid="focus-heading"><button data-testid="focus-close" aria-label="Leave Focus" @onclick="() => Dispatcher.Dispatch(new FocusLeft(focused.Name))">✕</button>
+    <h2 data-testid="focus-heading"><button data-testid="focus-close" aria-label="Leave Focus" @onclick="() => Dispatcher.Dispatch(new BackFor(focused.Name, Pane))">✕</button>
         @if (focused.IsWritten)
         {
             <ActiveLine Opener="focused.Opener" />

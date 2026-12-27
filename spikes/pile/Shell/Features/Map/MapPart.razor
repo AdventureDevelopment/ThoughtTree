@@ -52,7 +52,7 @@
     {
         if (this.Display.NameIn(this.Pane) is { } name)
         {
-            this.Dispatcher.Dispatch(new MapLeft(name));
+            this.Dispatcher.Dispatch(new BackFor(name, this.Pane));
         }
     }
 

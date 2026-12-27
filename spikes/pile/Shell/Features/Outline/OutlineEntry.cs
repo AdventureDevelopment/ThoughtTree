@@ -17,5 +17,5 @@ public sealed class OutlineEntry : IEntry
         .Brings<ListDragging>()
         .Brings<ISelectedItem, SelectedItem>()
         .Offers<AddHereOffer>()
-        .Fills(PlaceNames.PaneBody, typeof(OutlinePart));
+        .Fills(PlaceNames.Page(Page.Rows), typeof(OutlinePart));
 }

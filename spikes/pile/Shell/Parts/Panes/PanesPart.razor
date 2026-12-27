@@ -12,7 +12,7 @@
         <section @key="pane.Pane" data-testid="@($"pane-{pane.Pane}")" data-pane="@pane.Pane">
             <CascadingValue Value="pane.Standing">
                 <Place Name="@PlaceNames.PaneTop" Pane="pane.Pane" />
-                <Place @key="pane.Body" Name="@pane.Body" Pane="pane.Pane" />
+                <Place @key="pane.Body" Name="@PlaceNames.Page(pane.Body)" Pane="pane.Pane" />
             </CascadingValue>
         </section>
     }

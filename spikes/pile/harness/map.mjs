@@ -81,20 +81,6 @@ await Promise.all([
     await shows(aroundRome.slice(0, 3));
     await has('rome');
   }),
-  // Does not fit yet: the position lives in the outline's component, and that is gone while the map shows.
-  check('Back from the map: the row is selected again, the scroll position is lost', async all => {
-    const { page, pane, row } = all;
-    const list = pane('Left').getByTestId('outline');
-    await list.evaluate(one => { one.scrollTop = 4000; });
-    await row('Left', 'Thought 170').focus();
-    await pane('Left').getByTestId('map').click();
-    await pane('Left').getByTestId('node').waitFor();
-    await page.getByTestId('back').click();
-    await list.waitFor();
-    await page.waitForTimeout(100);
-    await all.keyboardIs('pane-Left / Thought 170 / row');
-    assert.equal(await list.evaluate(one => one.scrollTop), 0);
-  }, '?items=300'),
   check('without the outline the map is drawn and works', async all => {
     const { pane } = all;
     const { node, shows } = helpers(all);

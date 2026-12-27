@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using ArchUnitNET.Loader;
+using Contributions.App.Core.Writing;
 using Contributions.App.General;
 using Fluxor;
 using Microsoft.AspNetCore.Components;
@@ -139,6 +140,39 @@ namespace Contributions.Tests
         [Fact]
         public void A_planted_component_that_reaches_the_browser_is_found() => ReachesTheBrowser("Contributions.PlantedBrowser").ShouldNotBeEmpty();
 
+        /// The pile of a pane is kept once: others ask what shows, or keep a name.
+        [Fact]
+        public void Only_the_panes_keep_pages() => KeepPages(App).ShouldBe(["PanesState"]);
+
+        [Fact]
+        public void A_planted_state_that_keeps_pages_too_is_found() => KeepPages(Planted).ShouldBe(["SecondPile"]);
+
+        /// Events go in, and listeners write: a component that wrote itself would do so before the states have taken its event.
+        [Fact]
+        public void No_component_reaches_the_keeper_of_the_line() => Components(Shell).Where(component => Injected(component).Any(property => property.PropertyType == typeof(LineKeeper))).ShouldBeEmpty();
+
+        [Fact]
+        public void A_planted_component_that_writes_itself_is_found() => Components(Planted).Where(component => Injected(component).Any(property => property.PropertyType == typeof(LineKeeper))).Select(component => component.Name).ShouldBe(["WritingRow"]);
+
+        private static List<string> KeepPages(Assembly assembly) =>
+        [
+            .. assembly.GetTypes().Where(type => type.BaseType is { IsGenericType: true } parent && parent.GetGenericTypeDefinition() == typeof(Feature<>))
+                .Select(type => type.BaseType!.GetGenericArguments()[0])
+                .Where(state => Within(state, []).Contains(typeof(Page))).Select(state => state.Name),
+        ];
+
+        /// The type, what its properties are made of, and what stands in their angle brackets.
+        private static HashSet<Type> Within(Type type, HashSet<Type> seen)
+        {
+            if (seen.Add(type))
+            {
+                var inside = type.GetGenericArguments().Concat(type.Namespace?.StartsWith("Contributions") == true ? type.GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance).Select(property => property.PropertyType) : []);
+                inside.ToList().ForEach(one => Within(one, seen));
+            }
+
+            return seen;
+        }
+
         private static List<string> DeafToBack(Assembly assembly) =>
         [
             .. assembly.GetTypes().Where(type => type.IsClass && !type.IsNested && type.IsAssignableTo(typeof(IOpenThings)))
@@ -220,7 +254,7 @@ namespace Contributions.Tests
         private static List<string> Fetching(Assembly assembly) =>
         [
             .. Components(assembly)
-                .Where(component => !component.IsAssignableTo(typeof(Fluxor.Blazor.Web.Components.FluxorComponent)) && component.Namespace?.EndsWith("Harness") != true && component.Name is not ("TwoStates" or "TooEarlyPanes" or "BrowserRow"))
+                .Where(component => !component.IsAssignableTo(typeof(Fluxor.Blazor.Web.Components.FluxorComponent)) && component.Namespace?.EndsWith("Harness") != true && component.Name is not ("TwoStates" or "TooEarlyPanes" or "BrowserRow" or "WritingRow"))
                 .Where(component => Injected(component).Any())
                 .Select(component => component.Name),
         ];

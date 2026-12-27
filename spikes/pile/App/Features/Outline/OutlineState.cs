@@ -29,29 +29,42 @@ public sealed record WritingHere(PaneId Pane) : IActivatesPane
     PaneId? IActivatesPane.Pane => this.Pane;
 }
 
-/// Selected: the one item the user is on, per pane. OnRows: the panes whose rows get the keyboard as soon as the pane is active.
-/// Left: what was selected when something was opened, to go back to when it closes.
-public sealed record OutlineState(
-    ImmutableDictionary<Folds, ImmutableHashSet<ItemId>> Collapsed,
-    ImmutableDictionary<PaneId, ItemId> Selected,
-    ImmutableHashSet<PaneId> OnRows,
-    ImmutableDictionary<OpenedName, LeftAt> Left,
-    RowLifted? Lifted)
+/// Where the user is on a page. Selected: the one item they are on. Scroll: where the list goes back to; none while the user has it.
+/// Left: where they were when something was opened on this page, to go back to when it closes.
+public sealed record Place(ItemId? Selected, double? Scroll, ImmutableDictionary<OpenedName, LeftAt> Left)
 {
-    public ItemId? SelectedIn(PaneId pane) => this.Selected.TryGetValue(pane, out var item) ? item : null;
+    public static readonly Place Nowhere = new(null, null, ImmutableDictionary<OpenedName, LeftAt>.Empty);
 
-    public OutlineState Select(PaneId pane, ItemId? item) => this with { Selected = item is { } one ? this.Selected.SetItem(pane, one) : this.Selected.Remove(pane) };
+    /// A new page begins at its top, with the item the user came from until its rows are known.
+    public static Place OnANewPage(Place? covered) => Nowhere with { Selected = covered?.Selected, Scroll = 0 };
+
+    public Place Noted(PlaceNoted noted) => this with { Scroll = null, Left = this.Left.SetItem(noted.Name, new LeftAt(noted.Selected, this.Scroll)) };
+
+    public Place Returned(OpenedName name) => this.Left.TryGetValue(name, out var left) ? new(left.Selected, left.Scroll, this.Left.Remove(name)) : this;
+}
+
+public sealed record LeftAt(ItemId? Selected, double? Scroll);
+
+/// OnRows: the panes whose rows get the keyboard as soon as the pane is active.
+public sealed record OutlineState(ImmutableDictionary<Folds, ImmutableHashSet<ItemId>> Collapsed, PerPage<Place> Places, ImmutableHashSet<PaneId> OnRows, RowLifted? Lifted)
+{
+    public ItemId? SelectedIn(PaneId pane) => this.Places.In(pane)?.Selected;
+
+    public OutlineState Select(PaneId pane, ItemId item) => this.Change(pane, place => place with { Selected = item });
+
+    public OutlineState Change(PaneId pane, Func<Place, Place> change) => this with { Places = this.Places.With(pane, change(this.Places.In(pane) ?? Place.Nowhere)) };
 
     public ImmutableHashSet<ItemId> CollapsedIn(Folds folds) => this.Collapsed.GetValueOrDefault(folds, []);
 }
 
-public sealed record LeftAt(PaneId Pane, ItemId? Selected);
-
 /// The user was here when that was opened.
-public sealed record PlaceNoted(OpenedName Name, LeftAt Place) : IEvent;
+public sealed record PlaceNoted(OpenedName Name, PaneId Pane, ItemId? Selected) : IEvent;
 
-/// It is closed, and the user is back where they were.
+/// It is closed, and the user is back where they were, on the page it was opened on.
 public sealed record PlaceReturned(OpenedName Name) : IEvent;
+
+/// Read from the browser before the rows change.
+public sealed record ScrolledTo(PaneId Pane, double Position) : IEvent;
 
 /// The outline moved the selection itself, because the selected row was gone. It makes no pane active.
 public sealed record SelectionMoved(PaneId Pane, RowKey Row) : IEvent;
@@ -65,7 +78,7 @@ public sealed class OutlineFeature : Feature<OutlineState>
 {
     public override string GetName() => "outline";
 
-    protected override OutlineState GetInitialState() => new(ImmutableDictionary<Folds, ImmutableHashSet<ItemId>>.Empty, ImmutableDictionary<PaneId, ItemId>.Empty, [], ImmutableDictionary<OpenedName, LeftAt>.Empty, null);
+    protected override OutlineState GetInitialState() => new(ImmutableDictionary<Folds, ImmutableHashSet<ItemId>>.Empty, PerPage<Place>.Empty, [], null);
 }
 
 public static class OutlineReducers
@@ -114,11 +127,16 @@ public static class OutlineReducers
     public static OutlineState OnGivenUp(OutlineState state) => state with { Lifted = null };
 
     [ReducerMethod]
-    public static OutlineState On(OutlineState state, PlaceNoted noted) => state with { Left = state.Left.SetItem(noted.Name, noted.Place) };
+    public static OutlineState On(OutlineState state, PileChanged changed) => state with { Places = state.Places.After(changed, Place.OnANewPage) };
 
     [ReducerMethod]
-    public static OutlineState On(OutlineState state, PlaceReturned returned) =>
-        state.Left.TryGetValue(returned.Name, out var left) ? state.Select(left.Pane, left.Selected) with { Left = state.Left.Remove(returned.Name) } : state;
+    public static OutlineState On(OutlineState state, ScrolledTo scrolled) => state.Change(scrolled.Pane, place => place with { Scroll = scrolled.Position });
+
+    [ReducerMethod]
+    public static OutlineState On(OutlineState state, PlaceNoted noted) => state.Change(noted.Pane, place => place.Noted(noted));
+
+    [ReducerMethod]
+    public static OutlineState On(OutlineState state, PlaceReturned returned) => state with { Places = state.Places.Each(place => place.Returned(returned.Name)) };
 
     private static OutlineState With(OutlineState state, Folds folds, ImmutableHashSet<ItemId> collapsed) => state with { Collapsed = state.Collapsed.SetItem(folds, collapsed) };
 }
@@ -147,10 +165,11 @@ public sealed class AddHereOffer(OutlineDisplay display) : ICommandOffer
 }
 
 /// Opens lines and says what the line cannot know: what Enter, Escape and Backspace mean here, and where it cannot leave.
-public sealed class OutlineEffects(IState<OutlineState> outline, IState<LinesState> lines, OutlineDisplay display, TreeStore tree, INames names)
+public sealed class OutlineEffects(IState<OutlineState> outline, IState<LinesState> lines, LineKeeper keeper, OutlineDisplay display, TreeStore tree, INames names)
 {
     private readonly IState<OutlineState> outline = outline;
     private readonly IState<LinesState> lines = lines;
+    private readonly LineKeeper keeper = keeper;
     private readonly OutlineDisplay display = display;
     private readonly TreeStore tree = tree;
     private readonly INames names = names;
@@ -170,7 +189,7 @@ public sealed class OutlineEffects(IState<OutlineState> outline, IState<LinesSta
     [EffectMethod(typeof(FoldTapped))]
     public Task OnFold(IDispatcher dispatcher)
     {
-        dispatcher.Dispatch(new EndWriting());
+        this.keeper.End();
         return Task.CompletedTask;
     }
 
@@ -193,20 +212,19 @@ public sealed class OutlineEffects(IState<OutlineState> outline, IState<LinesSta
 
     private Task Open(PaneId pane, Line line, IDispatcher dispatcher)
     {
-        dispatcher.Dispatch(new OpenLine(new OpenedLine(PaneOutline.OpenerOf(pane), line), Opening.Instead));
+        this.keeper.Open(new OpenedLine(PaneOutline.OpenerOf(pane), line), Opening.Instead);
         dispatcher.Dispatch(new WritingHere(pane));
         return Task.CompletedTask;
     }
 }
 
-/// Once a change has settled: notes where the user was when something opens and returns there when it closes, moves the selection to a neighbour if its row is gone, and forgets what belonged to a search that ended.
+/// Once a change has settled: notes where the user was when something opens on a page and returns there when it closes, moves the selection to a neighbour if its row is gone, and forgets what belonged to a search that ended.
 /// It compares, so no change needs to be announced to it.
-public sealed class ShownRowsEffects(OutlineDisplay display, IState<OutlineState> outline, TreeStore tree, IEnumerable<IOpenThings> sources)
+public sealed class ShownRowsEffects(OutlineDisplay display, IState<OutlineState> outline, TreeStore tree)
 {
     private readonly TreeStore tree = tree;
     private readonly OutlineDisplay display = display;
     private readonly IState<OutlineState> outline = outline;
-    private readonly IReadOnlyList<IOpenThings> sources = [.. sources];
     private readonly Dictionary<PaneId, IReadOnlyList<OutlineRow>> before = [];
     private IReadOnlyList<OpenThing> open = [];
 
@@ -214,7 +232,7 @@ public sealed class ShownRowsEffects(OutlineDisplay display, IState<OutlineState
     [EffectMethod(typeof(IEvent))]
     public Task On(IDispatcher dispatcher)
     {
-        var now = this.sources.SelectMany(source => source.Open).ToList();
+        var now = this.display.OpenOnThePages();
         var (opened, closed) = (now.Except(this.open).ToList(), this.open.Except(now).ToList());
         this.open = now;
         opened.ForEach(one => this.Note(one, dispatcher));
@@ -233,7 +251,7 @@ public sealed class ShownRowsEffects(OutlineDisplay display, IState<OutlineState
     {
         if (opened.Pane is { } pane)
         {
-            dispatcher.Dispatch(new PlaceNoted(opened.Name, new LeftAt(pane, this.StillThere(pane))));
+            dispatcher.Dispatch(new PlaceNoted(opened.Name, pane, this.StillThere(pane)));
         }
     }
 
@@ -242,13 +260,13 @@ public sealed class ShownRowsEffects(OutlineDisplay display, IState<OutlineState
         : this.tree.Tree.Find(selected) is null && this.MoveIn(pane) is { } moved ? moved.Row.Item : selected;
 
     private SelectionMoved? MoveIn(PaneId pane) =>
-        this.outline.Value.SelectedIn(pane) is { } selected && this.display.Of(pane).Neighbour(RowKey.Of(selected), this.before.GetValueOrDefault(pane, [])) is { } neighbour
+        this.display.ShowsIn(pane) && this.outline.Value.SelectedIn(pane) is { } selected && this.display.Of(pane).Neighbour(RowKey.Of(selected), this.before.GetValueOrDefault(pane, [])) is { } neighbour
             ? new SelectionMoved(pane, neighbour)
             : null;
 
     private void Settle(IDispatcher dispatcher)
     {
-        foreach (var pane in Enum.GetValues<PaneId>())
+        foreach (var pane in Enum.GetValues<PaneId>().Where(this.display.ShowsIn))
         {
             var (outline, rows) = (this.display.Of(pane), this.display.Of(pane).Rows);
             this.before[pane] = outline.TheLineStandsInAtTheEnd ? this.before.GetValueOrDefault(pane, rows) : rows;

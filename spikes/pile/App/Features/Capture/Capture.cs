@@ -27,10 +27,11 @@ public static class CaptureReducers
 }
 
 /// D-203: as "Add here" with the inbox selected; Backspace at the top of the sheet does nothing.
-public sealed class CaptureEffects(IState<LinesState> lines, INames names)
+public sealed class CaptureEffects(LineKeeper keeper, IState<LinesState> lines, INames names)
 {
     private static readonly LineRules Rules = new(EnterMeans.NextLine, EscapeMeans.Keep, Moving.Free, CaptureDisplay.Inbox, BackspaceAtTheTop.DoesNothing);
 
+    private readonly LineKeeper keeper = keeper;
     private readonly IState<LinesState> lines = lines;
     private readonly INames names = names;
 
@@ -40,7 +41,7 @@ public sealed class CaptureEffects(IState<LinesState> lines, INames names)
         if (this.lines.Value.Of(CaptureDisplay.Opener) is null)
         {
             var line = Line.NewAt(new ItemId(this.names.Next()), new Position(CaptureDisplay.Inbox, null), Rules);
-            dispatcher.Dispatch(new OpenLine(new OpenedLine(CaptureDisplay.Opener, line), Opening.Over));
+            this.keeper.Open(new OpenedLine(CaptureDisplay.Opener, line), Opening.Over);
         }
 
         return Task.CompletedTask;
@@ -51,7 +52,7 @@ public sealed class CaptureEffects(IState<LinesState> lines, INames names)
     {
         if (back.Name == CaptureDisplay.Sheet)
         {
-            dispatcher.Dispatch(new EndLine(CaptureDisplay.Opener));
+            this.keeper.End(CaptureDisplay.Opener);
         }
 
         return Task.CompletedTask;
