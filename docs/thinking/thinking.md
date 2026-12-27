@@ -140,7 +140,7 @@ So features could come to know each other in a circle, and no test noticed.
 
 ## Start again from scratch, with the rules found so far?
 
-**postponed**
+**postponed**: We try the new architecture first. If nothing of the old approach is worth keeping, it can still be thrown away and built anew, with the new insights and rules
 
 ## A shared layer under the features
 

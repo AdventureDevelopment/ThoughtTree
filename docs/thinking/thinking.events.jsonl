@@ -63,3 +63,4 @@
 {"at": "2026-12-26T06:54:00+01:00", "action": 31, "by": "me", "event": "item.tagged", "item": "concerns", "tag": "holds"}
 {"at": "2026-12-26T06:54:00+01:00", "action": 31, "by": "me", "event": "relation.added", "from": "concerns", "type": "led to", "to": "deco"}
 {"at": "2026-12-27T10:29:00+01:00", "action": 32, "by": "me", "event": "item.tagged", "item": "scratch", "tag": "postponed"}
+{"at": "2026-12-27T10:32:00+01:00", "action": 33, "by": "me", "event": "item.tagged", "item": "scratch", "tag": "postponed", "why": "We try the new architecture first. If nothing of the old approach is worth keeping, it can still be thrown away and built anew, with the new insights and rules"}
