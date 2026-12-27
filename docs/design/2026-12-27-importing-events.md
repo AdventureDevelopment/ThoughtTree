@@ -13,8 +13,8 @@
 
 ## Projects
 
-- `ThoughtTree.Client.Next.App`: plain C#; knows Domain, Fluxor.
-- `ThoughtTree.Client.Next`: components, `Adapters/`, `Features.cs`; knows `Next.App`, not Domain.
+- `ThoughtTree.Client.Trial.App`: plain C#; knows Domain, Fluxor.
+- `ThoughtTree.Client.Trial`: components, `Adapters/`, `Features.cs`; knows `Trial.App`, not Domain.
 
 Neither knows the old client. The builder gets a solution filter without it, and `tokens.css`. Architecture rules by project name (interop, UI without Domain, threads) cover both.
 

@@ -129,7 +129,7 @@
         "resolved": "11.0.1",
         "contentHash": "5Qs/f+TsE2DksjIe/VUOq7d3tY4BwXvywPpNaZc7vx3zFB6HPeBR9dYnm2Vxa9Q/pGX7fTidLm7zqMCmAPpREg=="
       },
-      "thoughttree.client.next.app": {
+      "thoughttree.client.trial.app": {
         "type": "Project",
         "dependencies": {
           "Fluxor": "[6.11.0, )",

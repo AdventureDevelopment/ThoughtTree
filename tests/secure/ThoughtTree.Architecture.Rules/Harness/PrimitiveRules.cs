@@ -20,7 +20,7 @@ public sealed class PrimitiveRules
     [
         Assembly.Load("ThoughtTree.Domain"),
         Assembly.Load("ThoughtTree.Client.App"),
-        Assembly.Load("ThoughtTree.Client.Next.App"),
+        Assembly.Load("ThoughtTree.Client.Trial.App"),
     ];
 
     [Fact]

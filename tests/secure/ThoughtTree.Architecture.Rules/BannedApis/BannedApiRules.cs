@@ -119,8 +119,8 @@ public sealed class BannedApiRules
     [InlineData("ThoughtTree.Contracts", new[] { Common })]
     [InlineData("ThoughtTree.Client.App", new[] { Common, Concurrency })]
     [InlineData("ThoughtTree.Client", new[] { Common })]
-    [InlineData("ThoughtTree.Client.Next.App", new[] { Common, Concurrency })]
-    [InlineData("ThoughtTree.Client.Next", new[] { Common })]
+    [InlineData("ThoughtTree.Client.Trial.App", new[] { Common, Concurrency })]
+    [InlineData("ThoughtTree.Client.Trial", new[] { Common })]
     [InlineData("ThoughtTree.Server.Core", new[] { Common, Concurrency })]
     [InlineData("ThoughtTree.Server", new[] { Common })]
     public async Task Each_project_gets_its_banned_symbol_files(string project, string[] expected)

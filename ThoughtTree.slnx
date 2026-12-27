@@ -1,8 +1,8 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/ThoughtTree.Client.App/ThoughtTree.Client.App.csproj" />
-    <Project Path="src/ThoughtTree.Client.Next.App/ThoughtTree.Client.Next.App.csproj" />
-    <Project Path="src/ThoughtTree.Client.Next/ThoughtTree.Client.Next.csproj" />
+    <Project Path="src/ThoughtTree.Client.Trial.App/ThoughtTree.Client.Trial.App.csproj" />
+    <Project Path="src/ThoughtTree.Client.Trial/ThoughtTree.Client.Trial.csproj" />
     <Project Path="src/ThoughtTree.Client/ThoughtTree.Client.csproj" />
     <Project Path="src/ThoughtTree.Contracts/ThoughtTree.Contracts.csproj" />
     <Project Path="src/ThoughtTree.Domain/ThoughtTree.Domain.csproj" />

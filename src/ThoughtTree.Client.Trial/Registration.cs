@@ -1,4 +1,4 @@
-namespace ThoughtTree.Client.Next;
+namespace ThoughtTree.Client.Trial;
 
 public static class Registration
 {

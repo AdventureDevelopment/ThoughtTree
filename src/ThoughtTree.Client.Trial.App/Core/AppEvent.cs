@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace ThoughtTree.Client.Next.App.Core;
+namespace ThoughtTree.Client.Trial.App.Core;
 
 [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)]
-public abstract record UserEvent;
+public abstract record AppEvent;

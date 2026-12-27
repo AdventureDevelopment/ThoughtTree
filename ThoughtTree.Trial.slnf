@@ -1,0 +1,10 @@
+{
+  "solution": {
+    "path": "ThoughtTree.slnx",
+    "projects": [
+      "src/ThoughtTree.Domain/ThoughtTree.Domain.csproj",
+      "src/ThoughtTree.Client.Trial.App/ThoughtTree.Client.Trial.App.csproj",
+      "src/ThoughtTree.Client.Trial/ThoughtTree.Client.Trial.csproj"
+    ]
+  }
+}

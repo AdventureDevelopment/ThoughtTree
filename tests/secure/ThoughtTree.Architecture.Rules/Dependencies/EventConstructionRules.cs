@@ -12,7 +12,7 @@ public sealed class EventConstructionRules
     [Trait("ADR", "ADR-027")]
     [Trait("ADR", "ADR-053")]
     [InlineData(ClientAppProject)]
-    [InlineData(NextAppProject)]
+    [InlineData(TrialAppProject)]
     public void Client_application_layer_builds_no_domain_events(string project)
     {
         var eventTypes = Load(DomainProject).GetExportedTypes().Where(type => !type.IsAbstract && IsEvent(type))

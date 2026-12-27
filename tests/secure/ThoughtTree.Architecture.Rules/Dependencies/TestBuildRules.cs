@@ -16,7 +16,7 @@ public sealed partial class TestBuildRules
 
     private const string BrowserCallbackAttribute = "[JSInvokable";
 
-    private static readonly string[] AdapterNamespaces = [SourceProjects.ClientAdapters, SourceProjects.NextAdapters];
+    private static readonly string[] AdapterNamespaces = [SourceProjects.ClientAdapters, SourceProjects.TrialAdapters];
 
     private const string NeverInProduction = "test builds and their hooks never reach the production build (docs/architecture.md section 8)";
 
@@ -64,8 +64,8 @@ public sealed partial class TestBuildRules
     [InlineData("namespace ThoughtTree.Client.Adapters.Pages;\nclass Button { [JSInvokable] public void Press() { } }", true)]
     [InlineData("class Button { [JSInvokable] public void Press() { } }", true)]
     [InlineData("namespace ThoughtTree.Client.Adapters;\nclass Button { [JSInvokable(\"Press\")] public void Press() { } }", false)]
-    [InlineData("namespace ThoughtTree.Client.Next.Adapters;\nclass Button { [JSInvokable] public void Press() { } }", false)]
-    [InlineData("namespace ThoughtTree.Client.Next.Pages;\nclass Button { [JSInvokable] public void Press() { } }", true)]
+    [InlineData("namespace ThoughtTree.Client.Trial.Adapters;\nclass Button { [JSInvokable] public void Press() { } }", false)]
+    [InlineData("namespace ThoughtTree.Client.Trial.Pages;\nclass Button { [JSInvokable] public void Press() { } }", true)]
     [InlineData("namespace ThoughtTree.Client.Adapters\n{\n    class Button { [JSInvokable] public void Press() { } }\n}", false)]
     [InlineData("namespace ThoughtTree.Client.Adapters;\nclass Button { string host = \"ThoughtTree.Client.SpecHost\"; }", true)]
     public void A_browser_callback_passes_only_in_the_adapters_and_a_test_app_nowhere(string code, bool opensAWay)

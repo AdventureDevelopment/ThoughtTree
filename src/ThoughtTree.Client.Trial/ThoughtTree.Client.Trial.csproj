@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ThoughtTree.Client.Next.App\ThoughtTree.Client.Next.App.csproj" />
+    <ProjectReference Include="..\ThoughtTree.Client.Trial.App\ThoughtTree.Client.Trial.App.csproj" />
   </ItemGroup>
 
 </Project>

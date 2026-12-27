@@ -82,7 +82,7 @@ public sealed class ProjectReferenceRules
     [Theory]
     [Trait("ADR", "ADR-041")]
     [InlineData(ClientAppProject)]
-    [InlineData(NextAppProject)]
+    [InlineData(TrialAppProject)]
     public void Client_application_layer_is_plain_csharp(string project)
     {
         var app = Source(project);

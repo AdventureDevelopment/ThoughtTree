@@ -14,7 +14,7 @@ public sealed class TypeDependencyRules
     private const string AspNetCore = @"^Microsoft\.AspNetCore\.";
     private const string RootNamespace = "ThoughtTree.";
     private const string DomainTypes = @"^ThoughtTree\.Domain\.";
-    private const string CompositionRoots = @"^(Program|ThoughtTree\.Client\.Next\.Registration)(\W.*)?$";
+    private const string CompositionRoots = @"^(Program|ThoughtTree\.Client\.Trial\.Registration)(\W.*)?$";
     private const string LogFolder = "Diagnostics";
     private const string LayoutFolder = "Layout";
 
@@ -80,7 +80,7 @@ public sealed class TypeDependencyRules
     [Trait("ADR", "ADR-053")]
     [Trait("ADR", "ADR-041")]
     [InlineData(ClientAppProject, @"App\.")]
-    [InlineData(NextAppProject, @"Next\.App\.")]
+    [InlineData(TrialAppProject, @"Trial\.App\.")]
     public void Client_application_layer_uses_neither_ui_nor_browser(string project, string own)
     {
         var forbidden =
@@ -96,7 +96,7 @@ public sealed class TypeDependencyRules
     [Theory]
     [Trait("ADR", "ADR-053")]
     [InlineData(ClientProject)]
-    [InlineData(NextProject)]
+    [InlineData(TrialProject)]
     public void Client_never_uses_domain(string project)
     {
         Types().That().ResideInAssembly(Load(project))
@@ -110,7 +110,7 @@ public sealed class TypeDependencyRules
     [Trait("ADR", "ADR-053")]
     [Trait("ADR", "ADR-054")]
     [InlineData(ClientProject, ClientAdapters)]
-    [InlineData(NextProject, NextAdapters)]
+    [InlineData(TrialProject, TrialAdapters)]
     public void Ui_uses_neither_adapters_nor_contracts(string project, string adapters)
     {
         Types().That().ResideInAssembly(Load(project))
@@ -149,7 +149,7 @@ public sealed class TypeDependencyRules
     [Theory]
     [Trait("ADR", "ADR-042")]
     [InlineData(ClientProject, ClientAdapters)]
-    [InlineData(NextProject, NextAdapters)]
+    [InlineData(TrialProject, TrialAdapters)]
     public void Javascript_interop_only_in_the_adapters_namespace(string project, string adapters)
     {
         Types().That().ResideInAssembly(Load(project)).And().DoNotResideInNamespaceOrBelow(adapters)
@@ -164,7 +164,7 @@ public sealed class TypeDependencyRules
     [Trait("ADR", "ADR-027")]
     public void Javascript_interop_not_outside_the_client()
     {
-        Types().That().ResideInAssembly(Load(DomainProject), Load(ContractsProject), Load(ClientAppProject), Load(NextAppProject), Load(ServerCoreProject), Load(ServerProject))
+        Types().That().ResideInAssembly(Load(DomainProject), Load(ContractsProject), Load(ClientAppProject), Load(TrialAppProject), Load(ServerCoreProject), Load(ServerProject))
             .Should().FollowCustomCondition(UsesNoTypeMatching(BrowserInterop), "not use JavaScript interop")
             .Because("ADR-042: every browser API is reached through a C# interface implemented in the client adapters")
             .WithoutRequiringPositiveResults()
