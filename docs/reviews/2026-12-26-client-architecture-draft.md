@@ -99,7 +99,7 @@ Search contributes two: a view that filters and a decoration that highlights. Ta
 - the commands to begin, to end, and "All";
 - the contents of a place in the bar: the counter, "All" and "Done". The bar offers the place and knows nobody; while someone fills it, its usual contents wait.
 
-While the user is ticking nothing is edited and the capture button is gone; expanding and collapsing work as always (D-88; owner, 2026-12-27). Beginning to tick finishes an open line, its text saved. Neither the outline nor the line may know multi-select for that: multi-select says in a general form that nothing is written now, and the line opens nothing as long as somebody says so. A tap on the title ticks an item without children and expands or collapses one with children (D-88): the outline does what it does with the second, and for the first puts out that the item was tapped, which multi-select hears. Thought through, not tried; the last spike left editing on.
+While the user is ticking nothing is edited and the capture button is gone; expanding and collapsing work as always (D-88; owner, 2026-12-27). Beginning to tick finishes an open line, its text saved. Multi-select tells the line that nothing is written now, which it may, since the line belongs to the small core; the line opens nothing until it is told otherwise, and Capture is unavailable because the line is. A tap on the title ticks an item without children and expands or collapses one with children (D-88): the outline does what it does with the second, and for the first puts out that the item was tapped, which multi-select hears. Thought through, not tried; the last spike left editing on.
 
 The commands for the ticked items (move, tag, archive) come from their features. Multi-select only says which items it is about now; the bar shows the commands that can handle several and hands them the items. Which commands a bar shows and in which order belongs to the bar (D-88 names a fixed list; if the user could ever choose, as in MyLifeOrganized, that would be a setting of the bar).
 
@@ -117,7 +117,7 @@ Ticked means this item only, not its branch. Whether the branch comes along is t
 - one smart component that shows it, the same in the outline, in Capture (D-18: its lines behave exactly like the outline's) and in Focus;
 - inside it a dumb text field that gets a text and reports keys.
 
-**One direction** (owner, 2026-12-27): outline, Capture and Focus know the line directly; the line knows none of them. This is the one place where features know a shared part and not only its events.
+**One direction** (owner, 2026-12-27): outline, Capture and Focus know the line directly; the line knows none of them. They may, because the line belongs to the small core (below).
 
 - The line never asks who opened it. The opener hands over a name, which the line only compares, and five answers: what Enter means, what Escape means, what Backspace does at the top (D-3 and D-203 differ), whether the line may move, and which item it cannot leave.
 - Finishing is the same everywhere: an item the tree does not have is created, one it has is renamed if the text changed.
@@ -140,9 +140,11 @@ Owner, 2026-12-27. These five take the place of the interaction, which had becom
 
 VS Code cuts it the same way for panes, for dragging (the list does the mechanics, whoever uses it answers what may land and what a drop does) and for giving the keyboard back (read in its source, 2026-12-27). It has two parts for menus and dialogs; here they are one. History is not taken from there. All were tried together ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-together/docs/spikes/2026-12-27-together.md)), first without the active line ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-frame/docs/spikes/2026-12-27-frame.md)).
 
-## The small core
+## Forms and the small core
 
-What features may know directly; everything else they reach through events and general forms. As the last spike suggests:
+A **form** is like a paper form with blanks: whoever takes it knows the blanks, not who filled them in or why. In the code it is a small interface or record. The four contributions are forms, and so are general events such as "a sheet is wanted, called ___".
+
+The **small core** is what others may know directly. As the last spike suggests:
 
 - the tree with its store, and the form of a command;
 - the active line;
@@ -150,7 +152,17 @@ What features may know directly; everything else they reach through events and g
 - which look wins a spot;
 - which items a command is about.
 
-Moving stays a feature: the outline reports which item was dropped where. Starting the command directly would be shorter, but then Move could no longer be taken off. A general form with one sender and one receiver is looked at each time: it may be two parts that should simply know each other.
+**The rule** (owner, 2026-12-27): a feature may talk to the core directly. A form is needed only where the core or another feature would otherwise have to know a feature. The cross-cutting parts may talk to the core directly too.
+
+What follows for the forms that had one sender and one receiver in the last spike:
+
+| Form | Now |
+| --- | --- |
+| "The app goes to the background", browser to line | No form; the browser adapter tells the line through its port |
+| "Somebody writes", line to overlays and panes | No form; both read the line |
+| "This fills the bar", multi-select to bar | One form with "this fills the pane": this fills the place called ___ |
+| "These items are picked", multi-select to "which items a command is about" | Stays; the core must not know a feature |
+| "This item was dropped here", outline to Move | Stays, so that Move can be taken off |
 
 ## The stores and their slices
 
@@ -270,7 +282,7 @@ Only what the architecture needs. Questions on behaviour come up when their feat
 
 To try out:
 
-- While the user is ticking nothing is written, and a mark waits until the title is finished: both as described above, without line and multi-select knowing each other.
+- While the user is ticking nothing is written, and a mark waits until the title is finished: both as described above, without the line knowing multi-select.
 - The pile of pages per pane: Focus from the map and a map from inside a Focus, and that pile and History do not keep the same thing twice.
 
 Known, and to be kept in mind:
