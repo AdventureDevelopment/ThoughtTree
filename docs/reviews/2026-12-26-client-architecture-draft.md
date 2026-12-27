@@ -1,6 +1,6 @@
 # Client architecture: draft of the owner's picture
 
-Status: in progress, 2026-12-26. A record of the talk between the owner and the coordinator. Nothing here is decided except where it names a D-n, the glossary or an owner decision with its date; the rules are proposed as ADR-103 and ADR-104; it is no work order, and no code follows from it yet.
+Status: in progress, 2026-12-27. A record of the talk between the owner and the coordinator. Nothing here is decided except where it names a D-n, the glossary or an owner decision with its date; the rules are proposed as ADR-103 and ADR-104; it is no work order, and no code follows from it yet.
 
 TL;DR: Features contribute commands, views and decorations, and know no other feature. Each state has one owner. What the screen shows is worked out from the state; it may be cached, but it is no state. The cross-cutting concerns run through all features without knowing one.
 
@@ -35,9 +35,10 @@ Smart and dumb components (owner, 2026-12-26):
 
 - A feature has few smart components, as a rule one; everything below it is dumb.
 - A smart component decides nothing either: what is shown is display, what happens is a command.
+- The row is two components (owner, 2026-12-27): a thin smart shell that knows its item and gets the look, and a dumb row inside that draws.
 - A dumb component is handed its values and reports taps upwards. It fetches nothing itself, except its texts; in C# fetching shows as `[Inject]`.
 - A component is dumb unless it is marked as smart (owner, 2026-12-26). The marker is Fluxor's base class `FluxorComponent`, which a component connected to the store needs anyway to redraw. A forgotten marker shows: the component fetches without it, and the test fails.
-- Where the keyboard is follows from the state: the panes know which of them is active and tell each, the outline knows its selected item, an open overlay has the keyboard as long as it shows and gives it back when it closes, the display says "this field has the keyboard", and the component is handed that and moves the cursor only when it changes. Tried in the spike with two panes, but with pane and selected item in one state; the split is not tried. The sheet itself takes the keyboard, not its yes button; otherwise the Enter that finishes a title also confirms the sheet.
+- Where the keyboard is follows from the state: the panes know which of them is active and tell each, the outline knows its selected item, an open overlay has the keyboard as long as it shows and gives it back when it closes, the display says "this field has the keyboard", and the component is handed that and moves the cursor only when it changes. Tried in the spike with two panes, first with pane and selected item in one state, then in two. The sheet itself takes the keyboard, not its yes button; otherwise the Enter that finishes a title also confirms the sheet.
 - A dumb component can be used by several features without tying them together, because it knows none of them.
 
 ## The three contributions
@@ -109,7 +110,7 @@ Owner, 2026-12-27. These five take the place of the interaction, which had becom
 - **Panes:** what stands side by side, what each shows, and which one is active; they tell each pane whether it is active, so nobody has to ask.
 - **History:** what Back does next (D-131). It listens (owner's form, 2026-12-27): "opened" puts an entry on top, "closed" takes it out, however it was closed and also from the middle. The command Back looks at the top entry and puts out "back, for this one"; whoever that is hears it, closes itself and restores where the user was, the outline its scroll position and selected item. Nobody tells History anything extra, since both events exist anyway. They have a general form ("something Back can close was opened, called X"), so History does not know what a Focus or a menu is. Like undo it brings a command and listens to everyone; undo takes back changes, Back takes back where the user is.
 
-VS Code cuts it the same way for panes, for dragging (the list does the mechanics, whoever uses it answers what may land and what a drop does) and for giving the keyboard back (read in its source, 2026-12-27). It has two parts for menus and dialogs; here they are one. History is not taken from there. Not tried in a spike.
+VS Code cuts it the same way for panes, for dragging (the list does the mechanics, whoever uses it answers what may land and what a drop does) and for giving the keyboard back (read in its source, 2026-12-27). It has two parts for menus and dialogs; here they are one. History is not taken from there. All but the active line were tried together in a spike ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-frame/docs/spikes/2026-12-27-frame.md)).
 
 ## The stores and their slices
 
@@ -229,17 +230,23 @@ Only what the architecture needs. Questions on behaviour come up when their feat
 
 To try out:
 
-A spike of these is running (2026-12-27), except for `@@name`.
-
-- History: whether the two general events are enough, how it goes together with the browser's own history and a reload, and whether two panes share one.
-- Pane and selected item are two states. The first spike found that the keyboard could then jump to a wrong row; the panes telling each pane whether it is active is meant to avoid that.
-- Multi-select as a feature of its own: whether the ticks then exist once, and whether "All" works without the outline and multi-select knowing each other.
-- Dragging one ticked item takes all ticked ones along (D-88), but the outline drags and does not know the ticks. To be tried: the outline reports only which item was dropped where; one small spot works out which items a command is about (the ticked ones if the item is among them, otherwise the item alone), for bar, menu and dragging alike. Whether that spot stays small is the question.
 - `@@name` in a title adds a tag when the title is finished (D-14). The active line may not know Tags, and no contribution covers it.
-- From the spike of Decorations: it holds, and a tick and a typed letter cost what they did before. Decorations still asks each contributor, once per pane and event. A look that depends on how many items are marked can stay old, and only a test of exactly that finds it. The row fetches its look itself, so it would not be dumb; it is to be split into a thin smart shell that knows its item and gets the look, and a dumb row inside that draws (owner, 2026-12-27; not tried).
+- Collapsed per view, and a search that leaves nothing behind.
+
+From the spike of the frame ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-frame/docs/spikes/2026-12-27-frame.md)): multi-select, the split row, History, panes and overlays, and dragging hold; no part knows a feature, and the app runs without any one of them. What it left:
+
+- History misses what is not announced: a thing that closes as a consequence (a check finds it), and a filter that changes on somebody else's event, such as a tap on a tag (no check finds it; D-131 asks for Back to end it).
+- About twenty general forms came in, several with one sender and one receiver.
+- Five small questions are still asked instead of told, such as "which items are ticked". Each is one value worked out from a state; told, each receiver would keep a copy.
+- The keyboard lands in a wrong row when two mistakes meet: a pane is told it is active before the outline has taken the event, and a row reports a keyboard it was told to take. Rule: tell after the event, and report only what the user did.
+- Whether two panes share one History is to be decided; built as one for both.
+- Not tried: a phone, other browsers, the device's own Back button.
+
+From the spike of Decorations: Decorations still asks each contributor, once per pane and event. A look that depends on how many items are marked can stay old, and only a test of exactly that finds it.
 
 To measure:
 
+- The split row on a phone with about 3,000 items, the size the owner's outline in MyLifeOrganized has. The split stays (owner, 2026-12-27); at 10,000 items it costs memory and time on opening (report of the frame, table 1).
 - The download of the real app with Fluxor and AOT. The spikes were close to the budget (PF5).
 
 To settle in the ADRs, without a spike:

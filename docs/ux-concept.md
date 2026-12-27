@@ -50,6 +50,9 @@ What the app calls these things in its own wording is decided with microcopy (to
 
 > It's a structured thought trap. You have an idea, put it in there and sort it out now or later. Inspired by GTD: clear your mind, be sure everything is caught and processed later. Don't forget a thing and structure them as you wish. Work out details, be creative with your thinking, take notes from a speech or a meeting, put them in context now quickly, structure them afterwards. Structuring can lead to complex projects, not as tasks or todos, but as thoughts, which can evolve or spawn todos, appointments (mostly with myself to reserve time slots), delegation.
 
+> I don't want a task manager. I want to structure my thinking, my ideas, not tasks. Tasks may be an outcome. My primary outcome is a clear mind about some area of interest, not about things to do. (2026-12-27)
+
+- The question for every new feature: does it help with thinking, or with getting things done? (owner, 2026-12-27)
 - Items grow: an idea becomes a project, a topic or a vision by working on it, without changing what it is in the app
 - Spawning todos, appointments and delegations is part of the vision but not decided; it is exactly where the risk of drifting into task management begins (architecture section 11, "the MLO trap"); for the architecture and a later product decision
 
