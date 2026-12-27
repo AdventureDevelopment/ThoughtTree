@@ -268,6 +268,7 @@ To settle in the ADRs, without a spike:
 - Undo is worked out from the event log (ADR-059), so a command may read the log as well as the tree.
 - The log listens; `AGENTS.md` section 4b still has each feature hand over its lines.
 - When a component may use several states: a row needs the tree and what is collapsed.
+- Node is how an item appears where it is shown, a row in the outline and a point on a map (owner, 2026-12-27); ADR-063 says "in the tree". This draft still says "row" in many places where it means the item or the node; it is cleared up when the spike has listed the forms.
 - Collapsed is kept per view; ADR-013 names it per tree only.
 - A view says more than its rows: where a new line goes when it shows none, and that collapsed items open.
 - What belongs to the small core that features may know directly. In the [spike of the active line](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-active-line/docs/spikes/2026-12-26-active-line.md) it is the tree, the line and the function that makes rows. A general event with one sender and one receiver hides such a dependency.

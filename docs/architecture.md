@@ -1173,7 +1173,7 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | Tree | One independent outline with its own key and event log; a device can hold several |
 | Item | The thing in the tree: a title, an optional note, tags, and optionally a theme and views (later pictures and files); what it is (thought, idea, project, topic, vision) is up to the user, and an item can grow |
 | Branch | An item together with everything below it |
-| Node | Technical term only: how an item appears in the tree, its line and place; used in rendering and specifications |
+| Node | How an item appears where it is shown: a row in the outline, a point on a map; one item can have several nodes. A technical term for code and specifications, never shown in the app (owner, 2026-12-27) |
 | Title | The short text on an item's line |
 | Heading | A Markdown heading line in a note. Typed and confirmed, it becomes an item inside the focused item, with the text under it as its note; pasted, it does so when the user chooses "Turn headings into thoughts" (D-155, D-163, ADR-072), while the tree uses "Headings become thoughts" (ADR-079). Code, test ids and D-202 call the focused item's title its title; older decision rows (D-151, D-166) call it the heading |
 | Thought | The user-facing word for an item in the texts the user reads (D-140); documents and code say item |

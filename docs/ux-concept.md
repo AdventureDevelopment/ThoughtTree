@@ -38,7 +38,7 @@ This concept uses the following terms (decision D-45, replacing D-44). The archi
 | Thought | The user-facing word for an item: the app's texts say thought(s) (D-140, D-161 "Gedanke"); item stays the technical term in documents, code and tests (ADR-063) |
 | Note | The optional longer text of an item, written in Focus on the item (D-151) |
 | Branch | An item together with everything below it |
-| Node | How an item appears in the tree: its line in the outline and its place; a technical term for code and specifications |
+| Node | How an item appears where it is shown: a row in the outline, a point on a map; one item can have several nodes. A technical term for code and specifications, never shown in the app (owner, 2026-12-27) |
 | Focus | Make an item the temporary top of the view, showing its branch and the item as a page: title, tags and note (D-57, D-151, ADR-065, ADR-072) |
 | Archive | The everyday action that puts an item, its branch or a tree out of view without losing anything; restorable (items from the restore view, trees from More › Trees › Archived trees…), undoable (ADR-091) |
 | Erase | The irreversible action, offered only for archived items and trees as "Erase permanently…": every text goes on every device that syncs, only the structure stays (ADR-091) |
