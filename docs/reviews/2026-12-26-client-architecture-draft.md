@@ -48,10 +48,19 @@ Owner, 2026-12-26; tried in a second spike ([report](https://github.com/Adventur
 | Contribution | Answers | Taken by |
 | --- | --- | --- |
 | Command | What can be done with these items? | Menus, bars, shortcuts |
-| View | Which rows are there, and in which order? | The outline |
+| View | Which items are there, and in which order? | Whoever shows them: the outline as rows, later a map |
 | Decoration | What does this row look like? | Decorations, for the row |
 
 **View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the selected item and, for each view, what is collapsed. Where a new line stands belongs to the active line (below); the outline leaves the gap for it.
+
+**The outline is one way of showing, a map is another** (owner, 2026-12-27). A map has no rows, so it stands beside the outline and is not squeezed into it. Two are in the concept: the connection map (one item in the middle and what it is linked to, D-168 to D-174) and the atlas (the whole tree, everything in its place; a dream, D-149).
+
+- Fits by thought: commands, "which items is a command about" and Decorations know items, not rows. "All" takes the items that show, wherever they show. A pane shows a place, and a map is one.
+- Has to give way: whatever says "row" in a general form. A decoration names a spot of a row; on a map the same look needs a spot of its own there, and whoever draws decides.
+- What the connection map shows follows from the item in the middle and the relations, so it is worked out. Which item is in the middle, what is selected and how far it is zoomed is the map's own state, as the selected item is the outline's.
+- New with the atlas: a map must not move, so where a place lies is stored. That is content of the tree and not a state of the screen, and it needs events and an ADR of its own when the atlas is built.
+
+Not tried in a spike.
 
 **Collapsed belongs to the view** (owner, 2026-12-27, as in MyLifeOrganized): each saved view remembers for itself what is collapsed in it. The view itself is shared across devices (ADR-062); what is collapsed in it stays on the device (ADR-013), a question that may come up again once devices sync (note, owner, 2026-12-27). The whole tree counts as one view and Focus belongs to it, so D-79 stays as it is. A search is a view for a short while and opens whatever has a match inside (owner, 2026-12-27; MyLifeOrganized leaves it collapsed): what it opens or the user collapses in it is gone when it ends, and the tree is as it was before. Not tried in a spike.
 
@@ -237,6 +246,7 @@ To try out:
   - Whether all of it is saved as one action, so that one undo takes it back.
   - Whether `@@name` also works while writing a note is open (owner, 2026-12-27: not enough use of notes yet to know). The note editor would then be a second taker of the same contribution; the marks need not change.
 - Collapsed per view, and a search that leaves nothing behind.
+- A second way of showing beside the outline, such as a very plain connection map: which general forms still say "row"?
 
 From the spike of the frame ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-frame/docs/spikes/2026-12-27-frame.md)): multi-select, the split row, History, panes and overlays, and dragging hold; no part knows a feature, and the app runs without any one of them. What it left:
 
