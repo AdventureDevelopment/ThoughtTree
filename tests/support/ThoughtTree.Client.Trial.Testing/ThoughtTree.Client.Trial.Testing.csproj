@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Fakes of the ports of the new core, no tests (tests/support/README.md, ADR-054). It does not know the old client. -->
+  <PropertyGroup>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\ThoughtTree.Domain\ThoughtTree.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\ThoughtTree.Client.Trial.App\ThoughtTree.Client.Trial.App.csproj" />
+  </ItemGroup>
+
+</Project>

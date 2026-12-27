@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net11.0": {
+      "thoughttree.client.trial.app": {
+        "type": "Project",
+        "dependencies": {
+          "Fluxor": "[6.11.0, )",
+          "ThoughtTree.Domain": "[1.0.0, )"
+        }
+      },
+      "thoughttree.domain": {
+        "type": "Project"
+      },
+      "Fluxor": {
+        "type": "CentralTransitive",
+        "requested": "[6.11.0, )",
+        "resolved": "6.11.0",
+        "contentHash": "UP8iahTHOk1oeht5psBzyUiC91mkWgJBvSn/5mhZFvHkR8rJnEtScqW6n2SxmwiH6/mvZMpqANLqg4Ib6ToQ1Q=="
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="bbv.LambdaTale" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\ThoughtTree.Domain\ThoughtTree.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\ThoughtTree.Client.Trial.App\ThoughtTree.Client.Trial.App.csproj" />
+    <ProjectReference Include="..\..\support\ThoughtTree.Client.Trial.Testing\ThoughtTree.Client.Trial.Testing.csproj" />
+  </ItemGroup>
+
+</Project>
