@@ -102,6 +102,12 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   data has to be real. ADR-091 names it only in half a sentence of its `why`, and "Archive, content and erasure" in
   `docs/architecture.md` section 9 only as the source of the word "erase", so it reads as a side effect that can be weighed.
   The owner decides the wording, and whether it becomes a rule of its own.
+- **Archiving a thought whose file is missing doesn't ask any more** · `decision` · blocks: nothing (owner, 2026-12-27):
+  the app only asks where there is no way back (owner, 2026-12-27; D-160 rule 5, D-99), and archiving has one: Undo. The
+  question in ADR-078, D-180 and D-194 comes from when such a thought was deleted; ADR-091 replaced only the word. If the
+  owner decides for it: amend ADR-078, D-180 and D-194; "Archive 1 thought whose file is missing…" then acts at once,
+  with a message and Undo. Where code exists by then, the next clean-code review carries it out if the app of today stays
+  (owner, 2026-12-27); otherwise Import is built with it from its first spec.
 - **Archive sketches** · `task` (owner, 2026-11-28; ADR-091, "Archive, content and erasure" in `docs/architecture.md`
   section 9; found by the independent review, 2026-11-28 and 2026-11-29; F12 of the feature-list review): the archived
   trees page (More › Trees › Archived trees…, with restoring a tree, and where a tree is archived: the tree's ⋯ in
