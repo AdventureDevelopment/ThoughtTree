@@ -282,6 +282,15 @@ Still ours: the architecture tests below, persist, and the words of this draft.
 
 Watch: every typed letter works out every row again; with 10,000 items that is the largest cost by far ([spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md), table 3). The display has to cache and work out only what changed (rule 4; Redux: memoized selectors).
 
+## The way there
+
+One feature first, then the owner decides (owner, 2026-12-27): rebuild the app feature by feature, or start anew and take over what is worth salvaging. Starting anew is postponed until then, not rejected.
+
+- The first feature is **Import** (owner, 2026-12-27), because it touches more than the others: the only saga, a sheet that waits while somebody writes, progress and cancelling, a file from the browser, many tree events at once, message and log.
+- What Import needs from the new parts (app store, overlays, the form of a command, message, log as a listener) is built with it, only as far as Import needs it. The rest of the app stays as it is meanwhile, so for a while both ways stand side by side; how they meet is settled in the design note.
+- What the decision looks at: how much of the old code could stay, whether moving was easier than writing it anew, and whether the other features stayed untouched.
+- Decisions, event model, formats and those specs that speak only of behaviour hold either way.
+
 ## Rejected
 
 The layered proposal of 2026-12-26 with a shared layer under the features (branch `claude/target-architecture`): it turns the perpendicular axis into a layer (owner, 2026-12-26).
@@ -315,5 +324,4 @@ To settle in the ADRs, without a spike:
 - Collapsed is kept per view; ADR-013 names it per tree only.
 - A view says more than its rows: where a new line goes when it shows none, and that collapsed items open.
 - How a component is marked that needs no state but does something in the browser, such as the note editor.
-- The way from the code as it is, step by step: what holds for new and moved state, what for the rest.
 - The names. Selected is the one item the user is on (D-91), ticked are the several chosen ones (D-88); VS Code's "focused" and "selected" would clash with Focus and D-91 (owner, 2026-12-27). Overlays is decided (owner, 2026-12-27). App store, app state, app event, display and skill are working titles.

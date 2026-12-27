@@ -142,6 +142,18 @@ So features could come to know each other in a circle, and no test noticed.
 
 **postponed**: We try the new architecture first. If nothing of the old approach is worth keeping, it can still be thrown away and built anew, with the new insights and rules
 
+### Move one feature first, then decide
+
+**holds**
+
+#### Export as the first one
+
+**discarded**: Import touches more
+
+#### Import as the first one
+
+**holds**: It has to be a real feature, and it touches more
+
 ## A shared layer under the features
 
 **discarded**: It's layered architecture, like put everything in shared and all is well

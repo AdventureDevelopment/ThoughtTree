@@ -64,3 +64,9 @@
 {"at": "2026-12-26T06:54:00+01:00", "action": 31, "by": "me", "event": "relation.added", "from": "concerns", "type": "led to", "to": "deco"}
 {"at": "2026-12-27T10:29:00+01:00", "action": 32, "by": "me", "event": "item.tagged", "item": "scratch", "tag": "postponed"}
 {"at": "2026-12-27T10:32:00+01:00", "action": 33, "by": "me", "event": "item.tagged", "item": "scratch", "tag": "postponed", "why": "We try the new architecture first. If nothing of the old approach is worth keeping, it can still be thrown away and built anew, with the new insights and rules"}
+{"at": "2026-12-27T10:36:00+01:00", "action": 34, "by": "both", "event": "item.created", "item": "first", "parent": "scratch", "title": "Move one feature first, then decide"}
+{"at": "2026-12-27T10:36:00+01:00", "action": 34, "by": "both", "event": "item.tagged", "item": "first", "tag": "holds"}
+{"at": "2026-12-27T10:36:00+01:00", "action": 34, "by": "Claude", "event": "item.created", "item": "first-export", "parent": "first", "title": "Export as the first one"}
+{"at": "2026-12-27T10:36:00+01:00", "action": 35, "by": "me", "event": "item.created", "item": "first-import", "parent": "first", "title": "Import as the first one"}
+{"at": "2026-12-27T10:36:00+01:00", "action": 35, "by": "me", "event": "item.tagged", "item": "first-import", "tag": "holds", "why": "It has to be a real feature, and it touches more"}
+{"at": "2026-12-27T10:36:00+01:00", "action": 35, "by": "me", "event": "item.tagged", "item": "first-export", "tag": "discarded", "why": "Import touches more"}
