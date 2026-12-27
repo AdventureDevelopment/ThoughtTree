@@ -105,7 +105,7 @@ Owner, 2026-12-27. These five take the place of the interaction, which had becom
 - **Active line:** what is being written (above).
 - **Overlays:** what is open over the page (menus, sheets), and in which order. Only a sheet that arrives by itself, such as an import that is ready, waits while somebody writes; one the user opens does not. An overlay gives the keyboard back to where it was when it closes.
 - **Panes:** what stands side by side, what each shows, and which one is active; they tell each pane whether it is active, so nobody has to ask.
-- **History:** what Back does next (D-131). Whoever opens something Back can close (a menu, a sheet, a search, a Focus) tells it so, and also when it closes in another way, such as with ✕. On Back it tells the last one that it is its turn; that one closes itself and restores where the user was, the outline its scroll position and selected item. History knows only the order, not what is behind an entry. The browser's own history works much the same way.
+- **History:** what Back does next (D-131). It listens (owner's form, 2026-12-27): "opened" puts an entry on top, "closed" takes it out, however it was closed and also from the middle. The command Back looks at the top entry and puts out "back, for this one"; whoever that is hears it, closes itself and restores where the user was, the outline its scroll position and selected item. Nobody tells History anything extra, since both events exist anyway. They have a general form ("something Back can close was opened, called X"), so History does not know what a Focus or a menu is. Like undo it brings a command and listens to everyone; undo takes back changes, Back takes back where the user is.
 
 VS Code cuts it the same way for panes, for dragging (the list does the mechanics, whoever uses it answers what may land and what a drop does) and for giving the keyboard back (read in its source, 2026-12-27). It has two parts for menus and dialogs; here they are one. History is not taken from there. Not tried in a spike.
 
@@ -227,12 +227,14 @@ Only what the architecture needs. Questions on behaviour come up when their feat
 
 To try out:
 
-- History: whether knowing only the order is enough, how it goes together with the browser's own history and a reload, and whether two panes share one.
+A spike of these is running (2026-12-27), except for `@@name`.
+
+- History: whether the two general events are enough, how it goes together with the browser's own history and a reload, and whether two panes share one.
 - Pane and selected item are two states. The first spike found that the keyboard could then jump to a wrong row; the panes telling each pane whether it is active is meant to avoid that.
 - Multi-select as a feature of its own: whether the ticks then exist once, and whether "All" works without the outline and multi-select knowing each other.
-- Dragging one ticked item takes all ticked ones along (D-88), but the outline drags and does not know the ticks.
+- Dragging one ticked item takes all ticked ones along (D-88), but the outline drags and does not know the ticks. To be tried: the outline reports only which item was dropped where; one small spot works out which items a command is about (the ticked ones if the item is among them, otherwise the item alone), for bar, menu and dragging alike. Whether that spot stays small is the question.
 - `@@name` in a title adds a tag when the title is finished (D-14). The active line may not know Tags, and no contribution covers it.
-- From the spike of Decorations: it holds, and a tick and a typed letter cost what they did before. Decorations still asks each contributor, once per pane and event. A look that depends on how many items are marked can stay old, and only a test of exactly that finds it. The row fetches its look itself, so it is not dumb by the rule above; splitting it into a smart shell and a dumb row is proposed, not decided and not tried.
+- From the spike of Decorations: it holds, and a tick and a typed letter cost what they did before. Decorations still asks each contributor, once per pane and event. A look that depends on how many items are marked can stay old, and only a test of exactly that finds it. The row fetches its look itself, so it would not be dumb; it is to be split into a thin smart shell that knows its item and gets the look, and a dumb row inside that draws (owner, 2026-12-27; not tried).
 
 To measure:
 
