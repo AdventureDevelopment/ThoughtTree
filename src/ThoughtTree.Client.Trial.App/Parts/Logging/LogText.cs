@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 using Fluxor;
 using ThoughtTree.Client.Trial.App.Core;
 
-namespace ThoughtTree.Client.Trial.App.Parts.Log;
+namespace ThoughtTree.Client.Trial.App.Parts.Logging;
 
 [FeatureState(CreateInitialStateMethodName = nameof(Empty))]
 public sealed record LogText

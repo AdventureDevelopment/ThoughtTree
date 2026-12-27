@@ -2,9 +2,9 @@ using Fluxor;
 using Fluxor.Blazor.Web.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
-using ThoughtTree.Client.Trial.App.Parts.Log;
+using ThoughtTree.Client.Trial.App.Parts.Logging;
 
-namespace ThoughtTree.Client.Trial.Parts.Log;
+namespace ThoughtTree.Client.Trial.Parts.Logging;
 
 public sealed partial class LogButtons : FluxorComponent
 {

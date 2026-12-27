@@ -1,6 +1,6 @@
 using ThoughtTree.Client.Trial.App.Core;
 using ThoughtTree.Client.Trial.Outline;
-using ThoughtTree.Client.Trial.Parts.Log;
+using ThoughtTree.Client.Trial.Parts.Logging;
 using ThoughtTree.Client.Trial.Parts.Overlays;
 
 namespace ThoughtTree.Client.Trial;

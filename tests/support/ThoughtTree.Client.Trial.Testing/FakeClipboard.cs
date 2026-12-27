@@ -1,4 +1,4 @@
-using ThoughtTree.Client.Trial.App.Parts.Log;
+using ThoughtTree.Client.Trial.App.Parts.Logging;
 
 namespace ThoughtTree.Client.Trial.Testing;
 

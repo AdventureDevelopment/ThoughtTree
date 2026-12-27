@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using Fluxor;
 using ThoughtTree.Client.Trial.App.Core;
 
-namespace ThoughtTree.Client.Trial.App.Parts.Log;
+namespace ThoughtTree.Client.Trial.App.Parts.Logging;
 
 public sealed partial class LogListener(TimeProvider clock, IState<LogText> logText, IClipboard clipboard)
 {

@@ -1,4 +1,4 @@
-namespace ThoughtTree.Client.Trial.App.Parts.Log;
+namespace ThoughtTree.Client.Trial.App.Parts.Logging;
 
 public interface IClipboard
 {

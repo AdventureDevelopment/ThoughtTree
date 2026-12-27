@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 using LambdaTale;
-using ThoughtTree.Client.Trial.App.Parts.Log;
+using ThoughtTree.Client.Trial.App.Parts.Logging;
 using ThoughtTree.Client.Trial.App.Specs.Support;
 
 namespace ThoughtTree.Client.Trial.App.Specs.Parts;

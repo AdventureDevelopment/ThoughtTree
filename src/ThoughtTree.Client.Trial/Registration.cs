@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using ThoughtTree.Client.Trial.Adapters;
 using ThoughtTree.Client.Trial.App.Core;
-using ThoughtTree.Client.Trial.App.Parts.Log;
+using ThoughtTree.Client.Trial.App.Parts.Logging;
 using IFeature = ThoughtTree.Client.Trial.App.Core.IFeature;
 
 namespace ThoughtTree.Client.Trial;

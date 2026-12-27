@@ -24,14 +24,14 @@ public sealed partial class FeatureReferenceRules
 
     [Theory]
     [InlineData(TrialProject + ".Garden.Bed", TrialAppProject + ".Kitchen.Table", 1)]
-    [InlineData(TrialAppProject + ".Garden.Bed", TrialAppProject + ".Parts.Log.LogText", 1)]
-    [InlineData(TrialAppProject + ".Parts.Log.LogText", TrialAppProject + ".Garden.Bed", 1)]
-    [InlineData(TrialAppProject + ".Parts.Log.LogText", TrialAppProject + ".Parts.Overlays.OpenSheets", 1)]
+    [InlineData(TrialAppProject + ".Garden.Bed", TrialAppProject + ".Parts.Logging.LogText", 1)]
+    [InlineData(TrialAppProject + ".Parts.Logging.LogText", TrialAppProject + ".Garden.Bed", 1)]
+    [InlineData(TrialAppProject + ".Parts.Logging.LogText", TrialAppProject + ".Parts.Overlays.OpenSheets", 1)]
     [InlineData(TrialAppProject + ".Core.Line", TrialAppProject + ".Garden.Bed", 1)]
-    [InlineData(TrialProject + ".Core.Page", TrialAppProject + ".Parts.Log.LogText", 1)]
+    [InlineData(TrialProject + ".Core.Page", TrialAppProject + ".Parts.Logging.LogText", 1)]
     [InlineData(TrialProject + ".Garden.Bed", TrialAppProject + ".Garden.Bed", 0)]
     [InlineData(TrialProject + ".Garden.Bed", TrialAppProject + ".Core.Line", 0)]
-    [InlineData(TrialProject + ".Adapters.Clipboard", TrialAppProject + ".Parts.Log.IClipboard", 0)]
+    [InlineData(TrialProject + ".Adapters.Clipboard", TrialAppProject + ".Parts.Logging.IClipboard", 0)]
     [InlineData(TrialProject + ".Features", TrialProject + ".Garden.GardenFeature", 0)]
     public void Planted_references_are_found(string type, string used, int expected) =>
         BreachesIn([(type, [used])]).Count().ShouldBe(expected);

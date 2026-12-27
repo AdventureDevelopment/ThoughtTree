@@ -28,7 +28,7 @@ Neither knows the old client. The builder gets a solution filter without it, and
 - `PaneName`: the key of a state per pane (ADR-041).
 - `IFeature`: name, states, listeners, what fills which place (`FilledPlace.razor`).
 
-**`Parts/`**: `Overlays/` (`OpenSheets`, `OverlaysDisplay`, `SheetFrame.razor`); `Log/` (`LogListener`, `LogText`, `IClipboard`, `LogButtons.razor`).
+**`Parts/`**: `Overlays/` (`OpenSheets`, `OverlaysDisplay`, `SheetFrame.razor`); `Logging/` (`LogListener`, `LogText`, `IClipboard`, `LogButtons.razor`).
 
 **`Outline/`**: `SelectedItems` (one state, by pane), `OutlineDisplay`, `OutlinePart.razor`, `Row.razor`, `OutlineFeature`.
 

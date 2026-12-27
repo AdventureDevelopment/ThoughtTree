@@ -1,5 +1,5 @@
 using ThoughtTree.Client.Trial.App.Core;
 
-namespace ThoughtTree.Client.Trial.App.Parts.Log;
+namespace ThoughtTree.Client.Trial.App.Parts.Logging;
 
 public sealed record LogCopyAsked : UserEvent;

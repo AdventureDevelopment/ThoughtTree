@@ -1,4 +1,4 @@
-namespace ThoughtTree.Client.Trial.Parts.Log;
+namespace ThoughtTree.Client.Trial.Parts.Logging;
 
 public sealed class LogTexts
 {

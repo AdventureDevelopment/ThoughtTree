@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using ThoughtTree.Client.Trial.App.Core;
 using ThoughtTree.Client.Trial.App.Outline;
-using ThoughtTree.Client.Trial.App.Parts.Log;
+using ThoughtTree.Client.Trial.App.Parts.Logging;
 using ThoughtTree.Client.Trial.App.Parts.Overlays;
 using ThoughtTree.Client.Trial.Testing;
 

@@ -1,7 +1,7 @@
 using ThoughtTree.Client.Trial.App.Core;
-using ThoughtTree.Client.Trial.App.Parts.Log;
+using ThoughtTree.Client.Trial.App.Parts.Logging;
 
-namespace ThoughtTree.Client.Trial.Parts.Log;
+namespace ThoughtTree.Client.Trial.Parts.Logging;
 
 public sealed class LogPart : IFeature
 {
