@@ -57,7 +57,7 @@ Owner, 2026-12-26; tried in a second spike ([report](https://github.com/Adventur
 - A row has fixed spots and a handful of looks. A decoration names one spot or the whole row ("faded", "highlighted"), and a look; it brings no markup and no style of its own. A new look is a design decision and changes the row.
 - Two decorations can want the same spot, as the circle and the star do in MyLifeOrganized. The row decides which one shows, by a fixed order; the contributors do not know of each other.
 - Nothing set, nothing shown: no pale, empty flag on every row. What is not set yet is set by a command.
-- The outline asks for the decorations of an item when it draws its row, and again when a contributor says "new for these items".
+- Who asks and who draws: for each row it shows, the outline asks everyone who signed up at the start whether they have something for this item, without knowing who they are; it hands the answers to the row unread; the row draws them. It asks again when a contributor says "new for these items". Under review: that the outline does the asking bothers the owner (2026-12-27).
 - Anyone may contribute a decoration, the outline included, so there is one way for something to get onto a row. The outline knows what is ticked; its decoration answers "empty circle" or "full circle" while ticking, and nothing otherwise.
 - Each thing answers for its own tap, whether the user is ticking or not: the circle ticks, the title does what it always does. So a decoration that can be tapped says what the tap means, and has a name for a screen reader. The row reports the tap; the contributor hears it.
 - A decoration may concern a part of the title, such as the word that was found.
