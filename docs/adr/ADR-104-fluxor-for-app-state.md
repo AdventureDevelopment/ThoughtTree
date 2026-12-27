@@ -4,6 +4,8 @@ id: ADR-104 · status: Proposed · kind: bet ([bet card](bets.md#adr-104))
 
 applies_to: `src/ThoughtTree.Client*/**`, `Directory.Packages.props`
 
+Older than the draft `docs/reviews/2026-12-26-client-architecture-draft.md` (state of 2026-12-26). Where they differ, the draft and the design note of the trial count; this ADR is rewritten from the draft after the trial of the first slice, then the owner decides on it.
+
 Owner decision 2026-12-26 (Fluxor instead of a store of our own, which the spike recommended); relies on ADR-103 (the parts and their rules), ADR-050 (MIT is an approved licence) and ADR-053 (Client.App without Blazor).
 
 - **MUST** hold every state of ADR-103 except the tree in Fluxor; the tree, its events and their storage stay our own
