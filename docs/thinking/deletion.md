@@ -34,7 +34,7 @@ Out of sight, but restorable. Source: ADR-091
 
 Also with everything inside. Source: D-99
 
-**holds**
+**holds**: One Undo brings it all back, so there is nothing to ask
 
 #### The whole branch goes with it and comes back with it
 
