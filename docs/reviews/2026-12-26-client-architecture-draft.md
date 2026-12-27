@@ -37,7 +37,7 @@ Smart and dumb components (owner, 2026-12-26):
 - A smart component decides nothing either: what is shown is display, what happens is a command.
 - A dumb component is handed its values and reports taps upwards. It fetches nothing itself, except its texts; in C# fetching shows as `[Inject]`.
 - A component is dumb unless it is marked as smart (owner, 2026-12-26). The marker is Fluxor's base class `FluxorComponent`, which a component connected to the store needs anyway to redraw. A forgotten marker shows: the component fetches without it, and the test fails.
-- Where the keyboard is follows from the state: the panes know which of them is active and tell each, the outline knows its current item, an open overlay has the keyboard as long as it shows and gives it back when it closes, the display says "this field has the keyboard", and the component is handed that and moves the cursor only when it changes. Tried in the spike with two panes, but with pane and current item in one state; the split is not tried. The sheet itself takes the keyboard, not its yes button; otherwise the Enter that finishes a title also confirms the sheet.
+- Where the keyboard is follows from the state: the panes know which of them is active and tell each, the outline knows its selected item, an open overlay has the keyboard as long as it shows and gives it back when it closes, the display says "this field has the keyboard", and the component is handed that and moves the cursor only when it changes. Tried in the spike with two panes, but with pane and selected item in one state; the split is not tried. The sheet itself takes the keyboard, not its yes button; otherwise the Enter that finishes a title also confirms the sheet.
 - A dumb component can be used by several features without tying them together, because it knows none of them.
 
 ## The three contributions
@@ -50,21 +50,21 @@ Owner, 2026-12-26; tried in a second spike ([report](https://github.com/Adventur
 | View | Which rows are there, and in which order? | The outline |
 | Decoration | What does this row look like? | The row |
 
-**View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the current item, what is collapsed, whether the user is selecting, and which items are ticked. Where a new line stands belongs to the active line (below); the outline leaves the gap for it.
+**View.** The outline does not decide which rows there are; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the selected item, what is collapsed, whether the user is ticking, and which items are ticked. Where a new line stands belongs to the active line (below); the outline leaves the gap for it.
 
-**Decoration.** Something about one item that changes neither the number of rows nor their order: the circle of a selection, a tag, a search hit, a conflict.
+**Decoration.** Something about one item that changes neither the number of rows nor their order: the circle for ticking, a tag, a search hit, a conflict.
 
 - A row has fixed spots and a handful of looks. A decoration names one spot or the whole row ("faded", "highlighted"), and a look; it brings no markup and no style of its own. A new look is a design decision and changes the row.
 - Two decorations can want the same spot, as the circle and the star do in MyLifeOrganized. The row decides which one shows, by a fixed order; the contributors do not know of each other.
 - Nothing set, nothing shown: no pale, empty flag on every row. What is not set yet is set by a command.
 - The outline asks for the decorations of an item when it draws its row, and again when a contributor says "new for these items".
-- Anyone may contribute a decoration, the outline included, so there is one way for something to get onto a row. The outline knows what is ticked; its decoration answers "empty circle" or "full circle" while selecting, and nothing otherwise.
-- Each thing answers for its own tap, whether the user is selecting or not: the circle ticks, the title does what it always does. So a decoration that can be tapped says what the tap means, and has a name for a screen reader. The row reports the tap; the contributor hears it.
+- Anyone may contribute a decoration, the outline included, so there is one way for something to get onto a row. The outline knows what is ticked; its decoration answers "empty circle" or "full circle" while ticking, and nothing otherwise.
+- Each thing answers for its own tap, whether the user is ticking or not: the circle ticks, the title does what it always does. So a decoration that can be tapped says what the tap means, and has a name for a screen reader. The row reports the tap; the contributor hears it.
 - A decoration may concern a part of the title, such as the word that was found.
 
 Search contributes two: a view that filters and a decoration that highlights. Tags, when they come, bring a decoration, and neither outline nor row changes.
 
-**Selecting.** The outline reports that selecting began or ended and which items are ticked; the bars hear it, change by themselves and hand the items to the commands. Ticked means this item only, not its branch. Whether the branch comes along is the command's decision (archiving and moving take it along), and so is what happens when an item and one below it are both ticked.
+**Ticking.** The outline reports that ticking began or ended and which items are ticked; the bars hear it, change by themselves and hand the items to the commands. Ticked means this item only, not its branch. Whether the branch comes along is the command's decision (archiving and moving take it along), and so is what happens when an item and one below it are both ticked.
 
 **One place in one row.** The text field stands instead of the title, in the one row in which somebody writes, a new line included. That is no decoration; the row being written in offers a place for it, all other rows offer none.
 
@@ -83,7 +83,7 @@ Search contributes two: a view that filters and a decoration that highlights. Ta
 - The spike compared this with contracts (dependency inversion), shared code with a line in each feature, and a line drafted into a copy of the tree. All passed the same scenarios; one direction needs the least code and no contract with a single user.
 - When a row moves in the page, its field must not lose the keyboard, since that looks like leaving the field; only a test in the browser notices.
 
-Where it comes from: VS Code, whose core knows none of its features and whose [file decorations](https://code.visualstudio.com/api/references/vscode-api#FileDecorationProvider) are a letter, a hint and a colour, asked for only when a file is drawn; and MyLifeOrganized (the owner's screenshots), whose view settings (filter, grouping, sorting, hierarchy) all decide which rows there are. In both, selecting belongs to the list; that its circle is a decoration is the owner's idea.
+Where it comes from: VS Code, whose core knows none of its features and whose [file decorations](https://code.visualstudio.com/api/references/vscode-api#FileDecorationProvider) are a letter, a hint and a colour, asked for only when a file is drawn; and MyLifeOrganized (the owner's screenshots), whose view settings (filter, grouping, sorting, hierarchy) all decide which rows there are. In both, ticking several entries belongs to the list; that its circle is a decoration is the owner's idea.
 
 ## Outline, active line, overlays, panes
 
@@ -119,7 +119,7 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | State | Holds |
 | --- | --- |
 | Tree | The items, from the events |
-| Outline | What is collapsed on this device, persisted; per pane, the current item (at most one, not the same as ticked), whether the user is selecting, which items are ticked, and what is being dragged |
+| Outline | What is collapsed on this device, persisted; per pane, the selected item (at most one, not the same as ticked), whether the user is ticking, which items are ticked, and what is being dragged |
 | Settings | Language, hand side, sync mode and the like; persisted |
 | Panes, once per screen | What each pane shows (which place, which item in Focus) and which pane is active |
 | Overlays, once per screen | Which menus and sheets are open, in which order, and which sheets that arrived by themselves wait while somebody writes |
@@ -225,18 +225,18 @@ The questions on behaviour (a draft, an import, undo) do not touch the architect
   - Whether the outline is a feature or the core. In the spike of the active line nothing knows the outline, so there it is a feature, and the core is the tree, the line and the function that makes rows. "Add here" from a menu was not built and could change this.
   - "Do not know each other" holds partly by the letter: some general events have one sender and one receiver.
   - The outline takes on more and more (rows, ticks, dragging). If it grows too large, dragging can become a part inside it that nobody outside notices.
-  - Pane and current item in two states: the first spike found that the keyboard could then jump to a wrong row. The panes telling each pane whether it is active is meant to avoid that; not tried.
+  - Pane and selected item in two states: the first spike found that the keyboard could then jump to a wrong row. The panes telling each pane whether it is active is meant to avoid that; not tried.
   - Going back has no owner: the trail through Focus, the scroll position, the browser's Back.
   - `@@name` in a title adds a tag when the title is finished (D-14), and no contribution covers that.
-  - D-88 rules out editing while sorting; the draft lets the title do what it always does while selecting.
+  - D-88 rules out editing while sorting; the draft lets the title do what it always does while ticking.
 - From the spike of the active line:
   - Items that are not saved yet. Who types on during a slow or failed save needs the line before to be in the tree already. The spike shows such items at once, marked, and sends them again; ADR-088 has to be read against that, and it changes "a command saves the tree event first".
   - The note in Focus does not fit the line: Enter is a letter there, and `## ` creates an item (D-155).
   - Not tried: a phone, the on-screen keyboard, two panes, undo.
 - Drawing only the rows near the screen: with Blazor's `Virtualize` the keyboard and typed letters get lost while scrolling (same report), so all rows are drawn until that is solved.
 - Views: whether a group heading, a row without an item, can be ticked or collapsed. No grouping exists, so nothing is built for it.
-- A new item in a filtered view. In MyLifeOrganized (owner, 2026-12-26) it goes under the current item, whatever the view shows; it takes over tags where its parent is set to hand them down, which is a matter of the tree and not of the view; and it vanishes if it does not match the view. That does not bother the owner (note, 2026-12-26).
-- The names. Overlays is decided (owner, 2026-12-27). App store, app state and app event are working titles for the whole; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
+- A new item in a filtered view. In MyLifeOrganized (owner, 2026-12-26) it goes under the selected item, whatever the view shows; it takes over tags where its parent is set to hand them down, which is a matter of the tree and not of the view; and it vanishes if it does not match the view. That does not bother the owner (note, 2026-12-26).
+- The names. Selected is the one item the user is on (D-91), ticked are the several chosen ones (D-88); VS Code's "focused" and "selected" would clash with Focus and D-91 (owner, 2026-12-27). Overlays is decided (owner, 2026-12-27). App store, app state and app event are working titles for the whole; "View" is a saved perspective in the glossary, and "Screen" is used up by types that mean different things. Display and skill are working titles.
 - What happens to a draft whose item is archived on another device; in the spike its text is lost.
 - When an import stops preparing again, if the tree keeps changing.
 - Where the keyboard goes when its row is archived on another device. Not tried: a moved row, the on-screen keyboard, a screen reader.
