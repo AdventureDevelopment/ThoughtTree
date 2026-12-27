@@ -140,7 +140,7 @@ So features could come to know each other in a circle, and no test noticed.
 
 ## Start again from scratch, with the rules found so far?
 
-**postponed**: We try the new architecture first. If nothing of the old approach is worth keeping, it can still be thrown away and built anew, with the new insights and rules
+**open**: Thinking more about it, starting anew becomes more compelling
 
 ### Move one feature first, then decide
 
@@ -153,6 +153,44 @@ So features could come to know each other in a circle, and no test noticed.
 #### Import as the first one
 
 **holds**: It has to be a real feature, and it touches more
+
+### It comes clean from the start
+
+No special rules for old code would be needed.
+
+### Only the client is built anew
+
+The Domain, the scenarios, the decisions and the look come along.
+
+### Agents copy what they find
+
+In a clean app they copy clean code.
+
+### Did we consider all angles?
+
+#### Does it cure the cause?
+
+The tangle came from missing rules, not from old code.
+
+#### Does it push back the day I can think in ThoughtTree?
+
+#### Where does the size come from?
+
+The fast version of the app is over its limit, and nobody knows why yet.
+
+#### Is Blazor still the right foundation?
+
+If we start anew, this is the cheapest moment to ask.
+
+#### Does the new architecture hold on a real phone?
+
+tried in → The spike on my phone
+
+#### What gets lost that no scenario covers?
+
+#### An independent reader makes the case against it
+
+#### The spike on my phone
 
 ## A shared layer under the features
 

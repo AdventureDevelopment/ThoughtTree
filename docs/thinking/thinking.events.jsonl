@@ -70,3 +70,18 @@
 {"at": "2026-12-27T10:36:00+01:00", "action": 35, "by": "me", "event": "item.created", "item": "first-import", "parent": "first", "title": "Import as the first one"}
 {"at": "2026-12-27T10:36:00+01:00", "action": 35, "by": "me", "event": "item.tagged", "item": "first-import", "tag": "holds", "why": "It has to be a real feature, and it touches more"}
 {"at": "2026-12-27T10:36:00+01:00", "action": 35, "by": "me", "event": "item.tagged", "item": "first-export", "tag": "discarded", "why": "Import touches more"}
+{"at": "2026-12-27T10:40:00+01:00", "action": 36, "by": "me", "event": "item.created", "item": "anew-clean", "parent": "scratch", "title": "It comes clean from the start", "note": "No special rules for old code would be needed."}
+{"at": "2026-12-27T10:40:00+01:00", "action": 36, "by": "me", "event": "item.untagged", "item": "scratch", "tag": "postponed"}
+{"at": "2026-12-27T10:40:00+01:00", "action": 36, "by": "me", "event": "item.tagged", "item": "scratch", "tag": "open", "why": "Thinking more about it, starting anew becomes more compelling"}
+{"at": "2026-12-27T10:40:00+01:00", "action": 37, "by": "Claude", "event": "item.created", "item": "anew-client", "parent": "scratch", "title": "Only the client is built anew", "note": "The Domain, the scenarios, the decisions and the look come along."}
+{"at": "2026-12-27T10:40:00+01:00", "action": 37, "by": "Claude", "event": "item.created", "item": "anew-copy", "parent": "scratch", "title": "Agents copy what they find", "note": "In a clean app they copy clean code."}
+{"at": "2026-12-27T10:44:00+01:00", "action": 38, "by": "me", "event": "item.created", "item": "angles", "parent": "scratch", "title": "Did we consider all angles?"}
+{"at": "2026-12-27T10:44:00+01:00", "action": 39, "by": "Claude", "event": "item.created", "item": "angle-cause", "parent": "angles", "title": "Does it cure the cause?", "note": "The tangle came from missing rules, not from old code."}
+{"at": "2026-12-27T10:44:00+01:00", "action": 39, "by": "Claude", "event": "item.created", "item": "angle-food", "parent": "angles", "title": "Does it push back the day I can think in ThoughtTree?"}
+{"at": "2026-12-27T10:44:00+01:00", "action": 39, "by": "Claude", "event": "item.created", "item": "angle-size", "parent": "angles", "title": "Where does the size come from?", "note": "The fast version of the app is over its limit, and nobody knows why yet."}
+{"at": "2026-12-27T10:44:00+01:00", "action": 39, "by": "Claude", "event": "item.created", "item": "angle-blazor", "parent": "angles", "title": "Is Blazor still the right foundation?", "note": "If we start anew, this is the cheapest moment to ask."}
+{"at": "2026-12-27T10:44:00+01:00", "action": 39, "by": "Claude", "event": "item.created", "item": "angle-phone", "parent": "angles", "title": "Does the new architecture hold on a real phone?"}
+{"at": "2026-12-27T10:44:00+01:00", "action": 39, "by": "Claude", "event": "item.created", "item": "angle-lost", "parent": "angles", "title": "What gets lost that no scenario covers?"}
+{"at": "2026-12-27T10:47:00+01:00", "action": 40, "by": "both", "event": "item.created", "item": "against", "parent": "angles", "title": "An independent reader makes the case against it"}
+{"at": "2026-12-27T10:47:00+01:00", "action": 40, "by": "both", "event": "item.created", "item": "try-phone", "parent": "angles", "title": "The spike on my phone"}
+{"at": "2026-12-27T10:47:00+01:00", "action": 40, "by": "both", "event": "relation.added", "from": "angle-phone", "type": "tried in", "to": "try-phone"}
