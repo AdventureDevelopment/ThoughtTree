@@ -107,6 +107,56 @@ public sealed class MarksBehaviour
     [Fact]
     public void With_a_mark_and_no_title_the_item_has_none() => this.Write("## only a note").ShouldSatisfyAllConditions(item => item.Title.ShouldBeEmpty(), item => item.Note.ShouldBe("only a note"));
 
+    [Theory]
+    [InlineData("Socken ## the grey ones @@Einkauf", "Socken", "the grey ones", "Einkauf")]
+    [InlineData("@@Einkauf Socken", "Socken", "", "Einkauf")]
+    [InlineData("Socken @@Einkauf kaufen @@bald", "Socken kaufen", "", "bald,Einkauf")]
+    [InlineData("::trip Rom @@Einkauf ## im Mai", "Trip to Rom", "im Mai", "Einkauf")]
+    [InlineData(@"Socken \@@Einkauf", @"Socken \@@Einkauf", "", "")]
+    [InlineData("Socken @@ kaufen", "Socken @@ kaufen", "", "")]
+    [InlineData("me@@home", "me", "", "home")]
+    public void A_tag_mark_works_anywhere_and_all_of_it_is_one_action(string typed, string title, string note, string tags)
+    {
+        var item = this.Write(typed);
+
+        (item.Title, item.Note, string.Join(",", item.Tags)).ShouldBe((title, note, tags));
+        this.screen.Log.Written.Select(one => one.Action).Distinct().Count().ShouldBe(1);
+    }
+
+    [Fact]
+    public void Existing_tags_are_suggested_and_taken_as_they_are_written()
+    {
+        this.Write("Milk @@Einkauf");
+        this.screen.OpenTitle("lisbon");
+        this.screen.Type("Lisbon ## in spring @@e");
+        this.screen.Suggestions.ShouldBe(["Einkauf"]);
+        this.screen.TakeSuggestion("Einkauf");
+        this.screen.Lines.Written!.Line.Text.ShouldBe("Lisbon ## in spring @@Einkauf ");
+        this.screen.Finish();
+        this.screen.OpenTitle("rome");
+        this.screen.Type("Rome @@einkauf");
+        this.screen.Finish();
+
+        this.screen.Tree.Find(new("rome"))!.Tags.ShouldBe(["Einkauf"]);
+        this.screen.Tree.Find(new("lisbon"))!.Note.ShouldBe("in spring");
+    }
+
+    [Theory]
+    [InlineData("tags", "Socken ## warm @@Einkauf", "Socken", "warm @@Einkauf")]
+    [InlineData("note", "Socken ## warm", "Socken ## warm", "")]
+    [InlineData("templates", "::trip Rom", "::trip Rom", "")]
+    public void Without_a_feature_its_mark_is_text(string without, string typed, string title, string note)
+    {
+        var app = new Screen(without);
+        app.GoTo("rome");
+        app.Choose("add-here");
+        app.Type(typed);
+        app.Finish();
+        var item = app.Tree.Find(app.Log.Written[0].Item)!;
+
+        (item.Title, item.Note).ShouldBe((title, note));
+    }
+
     private Item Write(string text)
     {
         this.screen.GoTo("rome");

@@ -117,5 +117,6 @@ public sealed class TagsEntry : IEntry
         .Brings<IOpenThings, OpenTagFilters>()
         .Offers<TagOffer>()
         .Shows<TagViews>()
-        .Decorates<TagChips>();
+        .Decorates<TagChips>()
+        .Marks<TagMark>();
 }
