@@ -66,6 +66,8 @@ Reminds me of my wish to interact with Zotero for source management.
 
 #### Maybe we have to differentiate further, since I write in the conversation too
 
+answered by → We have a concept for that: several users in one tree
+
 ##### Who wrote it down is not the same as whose thought it is
 
 ## Why did something change?
@@ -213,3 +215,47 @@ tried in → The spike on my phone
 Redux for the state, smart and dumb components.
 
 **holds**
+
+# AI as a co-worker?
+
+## We have a concept for that: several users in one tree
+
+### The conversation is a device of mine, Claude has its own
+
+So each event says whose thought it is, without an extra field.
+
+### Claude writes down what I said, in my name
+
+When importing, I would have to say: yes, I said that.
+
+### Someone who contributes but cannot read along
+
+A colleague who sends a file with their thoughts would be the same.
+
+### A book is something else
+
+It does not write along. It is a source to link to.
+
+## It is a use case for my idea of several users
+
+## Was I too strict to exclude AI as harshly as I did?
+
+### AI as a function of the app stays out
+
+It sees everything, works unasked, and its text looks like mine. Building the structure is the thinking.
+
+### AI as a co-worker is something different
+
+It sees only what I hand over, contributes when I ask, has its name on every thought, and I decide what becomes of it.
+
+### Perhaps the rule needs no loosening
+
+The app takes in thoughts from another user, whoever that is. It has no AI in it.
+
+### The danger is convenience
+
+With a button "Send to Claude", the co-worker would become a function after all.
+
+## What should a co-worker never be allowed to do in my tree?
+
+**open**
