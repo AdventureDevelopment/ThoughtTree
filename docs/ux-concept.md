@@ -54,6 +54,7 @@ What the app calls these things in its own wording is decided with microcopy (to
 >
 > Done tasks you can delete, you don't need them anymore. In ThoughtTree thoughts are there to stay. They are a documentation, or history, or capture of the thought process and part of the outcome: I have thought about it and I can look it up again if I've forgotten about it. With all the context it needs to get the picture in my head again. (2026-12-27)
 
+- The name: the tree is the structure of the thoughts, and it grows; outline and map are ways of looking at it (owner, 2026-12-27)
 - The question for every new feature: does it help with thinking, or with getting things done? (owner, 2026-12-27)
 - Looking a thought up again fails less at finding it than at understanding it any more; that is where the maps come in: the connections (D-168 to D-175) and the picture of the whole with everything in its place (the atlas, open question 15) (owner, 2026-12-27)
 - Items grow: an idea becomes a project, a topic or a vision by working on it, without changing what it is in the app
