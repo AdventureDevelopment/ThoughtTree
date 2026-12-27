@@ -86,16 +86,17 @@ Search contributes two: a view that filters and a decoration that highlights. Ta
 
 Where it comes from: VS Code, whose core knows none of its features and whose [file decorations](https://code.visualstudio.com/api/references/vscode-api#FileDecorationProvider) are a letter, a hint and a colour, worked out only when a file is drawn; and MyLifeOrganized (the owner's screenshots), whose view settings (filter, grouping, sorting, hierarchy) all decide which rows there are. In both, ticking several entries belongs to the list; that its circle is a decoration is the owner's idea.
 
-## Outline, active line, overlays, panes
+## Outline, active line, overlays, panes, history
 
-Owner, 2026-12-27. These four take the place of the interaction, which had become a collection of leftovers. Each has one job:
+Owner, 2026-12-27. These five take the place of the interaction, which had become a collection of leftovers. Each has one job:
 
 - **Outline:** the rows and what the user does with them, dragging included. It does the mechanics (which row is under the finger, opening a collapsed one while hovering); where something may land and what dropping means is a command.
 - **Active line:** what is being written (above).
-- **Overlays:** what is open over the page (menus, sheets), in which order, and what Back closes next. Only a sheet that arrives by itself, such as an import that is ready, waits while somebody writes; one the user opens does not. An overlay gives the keyboard back to where it was when it closes.
+- **Overlays:** what is open over the page (menus, sheets), and in which order. Only a sheet that arrives by itself, such as an import that is ready, waits while somebody writes; one the user opens does not. An overlay gives the keyboard back to where it was when it closes.
 - **Panes:** what stands side by side, what each shows, and which one is active; they tell each pane whether it is active, so nobody has to ask.
+- **History:** what Back does next (D-131). Whoever opens something Back can close (a menu, a sheet, a search, a Focus) tells it so, and also when it closes in another way, such as with ✕. On Back it tells the last one that it is its turn; that one closes itself and restores where the user was, the outline its scroll position and selected item. History knows only the order, not what is behind an entry. The browser's own history works much the same way.
 
-VS Code cuts it the same way for panes, for dragging (the list does the mechanics, whoever uses it answers what may land and what a drop does) and for giving the keyboard back (read in its source, 2026-12-27). It has two parts for menus and dialogs; here they are one, because Back on a phone closes whichever is open. Not tried in a spike.
+VS Code cuts it the same way for panes, for dragging (the list does the mechanics, whoever uses it answers what may land and what a drop does) and for giving the keyboard back (read in its source, 2026-12-27). It has two parts for menus and dialogs; here they are one. History is not taken from there. Not tried in a spike.
 
 ## The stores and their slices
 
@@ -124,6 +125,7 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 | Settings | Language, hand side, sync mode and the like; persisted |
 | Panes, once per screen | What each pane shows (which place, which item in Focus) and which pane is active |
 | Overlays, once per screen | Which menus and sheets are open, in which order, and which sheets that arrived by themselves wait while somebody writes |
+| History | The order in which things were opened that Back can close |
 | Active line: once for the app, since one can only write in one place | The open lines: text, place, moves made while writing, and the opener's name and four answers; persisted. Known to outline, Capture and Focus |
 | Message | Which message is showing, for example "archived, 3 items"; its wording is display. It goes away at the next action, which the slice notices by itself; only a message that goes away after a time would need a listener with a timer |
 | One per feature that needs it | For example the format chosen in the export sheet, or the running import: its phase, file and progress |
@@ -213,7 +215,7 @@ Only what the architecture needs. Questions on behaviour come up when their feat
 
 To try out:
 
-- Going back has no owner: the trail through Focus, the scroll position, the browser's Back.
+- History: whether knowing only the order is enough, how it goes together with the browser's own history and a reload, and whether two panes share one.
 - Pane and selected item are two states. The first spike found that the keyboard could then jump to a wrong row; the panes telling each pane whether it is active is meant to avoid that.
 - The ticks exist twice, in the outline and as a copy in the bar, against "one owner per state"; and the bar asks every command whether it is available, against Tell, don't ask.
 - `@@name` in a title adds a tag when the title is finished (D-14). The active line may not know Tags, and no contribution covers it.
