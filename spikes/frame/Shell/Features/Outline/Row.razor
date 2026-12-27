@@ -2,7 +2,7 @@
 
 @* Only draws: it is handed everything and reports what was tapped. *@
 <li class="row @(Face.Standing is RowStanding.Current ? "current" : null) @(Looks.Contains(new WholeRow(RowLook.Faded)) ? "faded" : null)" style="margin-left:@(View.Depth)em" data-testid="row" tabindex="@(Face.Keyboard is RowKeyboard.Elsewhere ? -1 : 0)" @ref="line"
-    @onfocus="() => OnFocused(View.Key)" @onkeydown="pressed => OnKey(View.Key, pressed.Key)">
+    @onfocus="Focused" @onkeydown="pressed => OnKey(View.Key, pressed.Key)">
     @if (View.Fold is not Fold.NothingInside)
     {
         <button data-testid="fold" tabindex="-1" aria-label="@(View.Fold is Fold.Open ? "Collapse" : "Expand")" @onclick="() => OnFold(View.Key)">@(View.Fold is Fold.Open ? "▾" : "▸")</button>
@@ -27,6 +27,10 @@
         }</span>
     }
     @Marks(Spot.AfterTitle)
+    @if (Face.Standing is RowStanding.Current)
+    {
+        <button data-testid="more" tabindex="-1" aria-label="More" @onclick="() => OnMore(View.Key)">⋯</button>
+    }
 </li>
 
 @code {
@@ -49,6 +53,8 @@
 
     [Parameter, EditorRequired] public Action<RowKey, string> OnTitle { get; set; } = default!;
 
+    [Parameter, EditorRequired] public Action<RowKey> OnMore { get; set; } = default!;
+
     [Parameter, EditorRequired] public Action<Mark> OnMark { get; set; } = default!;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -58,7 +64,16 @@
         this.hadKeyboard = has;
         if (moves)
         {
-            await this.line.FocusAsync();
+            await this.line.FocusAsync(preventScroll: true);
+        }
+    }
+
+    /// Only what the user did is news: a row that was told to take the keyboard does not report it, or a late report would bring an earlier row back.
+    private void Focused()
+    {
+        if (!this.hadKeyboard)
+        {
+            this.OnFocused(this.View.Key);
         }
     }
 

@@ -3,9 +3,9 @@
 @inject FocusDisplay Display
 @inject IDispatcher Dispatcher
 
-@if (Display.Heading(Pane) is { } title)
+@if (Display.Heading(Pane) is { } focused)
 {
-    <h2 data-testid="focus-heading"><button data-testid="focus-back" @onclick="() => Dispatcher.Dispatch(new FocusLeft(Pane))">← Back</button> @title</h2>
+    <h2 data-testid="focus-heading"><button data-testid="focus-close" aria-label="Leave Focus" @onclick="() => Dispatcher.Dispatch(new FocusLeft(focused.Name))">✕</button> @focused.Title</h2>
 }
 
 @code {

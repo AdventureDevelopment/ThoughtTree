@@ -5,34 +5,64 @@ using Fluxor;
 
 namespace Contributions.App.Features.Focus;
 
-public sealed record FocusOpened(PaneId Pane, ItemId Item) : IEvent;
+public sealed record FocusOpened(OpenedName Name, PaneId Pane, ItemId Item) : IOpened;
 
-public sealed record FocusLeft(PaneId Pane) : IEvent;
+public sealed record FocusLeft(OpenedName Name) : IClosed;
 
-public sealed record FocusState(ImmutableDictionary<PaneId, ItemId> Items);
+/// One Focus can be opened inside another; the last one of a pane shows.
+public sealed record FocusState(ImmutableList<FocusOpened> Open)
+{
+    public FocusOpened? In(PaneId pane) => this.Open.FindLast(one => one.Pane == pane);
+}
 
 public sealed class FocusFeature : Feature<FocusState>
 {
     public override string GetName() => "focus";
 
-    protected override FocusState GetInitialState() => new(ImmutableDictionary<PaneId, ItemId>.Empty);
+    protected override FocusState GetInitialState() => new([]);
 }
 
 public static class FocusReducers
 {
     [ReducerMethod]
-    public static FocusState On(FocusState state, FocusOpened opened) => new(state.Items.SetItem(opened.Pane, opened.Item));
+    public static FocusState On(FocusState state, FocusOpened opened) => new(state.Open.Add(opened));
 
     [ReducerMethod]
-    public static FocusState On(FocusState state, FocusLeft left) => new(state.Items.Remove(left.Pane));
-
-    [ReducerMethod]
-    public static FocusState On(FocusState state, TreeEventsArrived arrived) =>
-        state.Items.Values.All(arrived.Tree.Shows) ? state : new(state.Items.Where(focused => arrived.Tree.Shows(focused.Value)).ToImmutableDictionary());
+    public static FocusState On(FocusState state, FocusLeft left) => new(state.Open.RemoveAll(one => one.Name == left.Name));
 }
 
-public sealed class FocusOffer : ICommandOffer
+public sealed class FocusEffects(IState<FocusState> focus)
 {
+    private readonly IState<FocusState> focus = focus;
+
+    [EffectMethod]
+    public Task On(BackFor back, IDispatcher dispatcher)
+    {
+        this.Leave(one => one.Name == back.Name, dispatcher);
+        return Task.CompletedTask;
+    }
+
+    /// A slice that dropped its Focus by itself would leave a dead entry in the history, so the focused item that is gone is left by an event like any other.
+    [EffectMethod]
+    public Task On(TreeEventsArrived arrived, IDispatcher dispatcher)
+    {
+        this.Leave(one => !arrived.Tree.Shows(one.Item), dispatcher);
+        return Task.CompletedTask;
+    }
+
+    private void Leave(Predicate<FocusOpened> which, IDispatcher dispatcher)
+    {
+        foreach (var one in this.focus.Value.Open.FindAll(which))
+        {
+            dispatcher.Dispatch(new FocusLeft(one.Name));
+        }
+    }
+}
+
+public sealed class FocusOffer(INames names) : ICommandOffer
+{
+    private readonly INames names = names;
+
     public string Name => "focus";
 
     public string Text => "Focus";
@@ -41,7 +71,7 @@ public sealed class FocusOffer : ICommandOffer
 
     public bool IsAvailable(Target target, Tree tree) => target.Items is [var item] && tree.Shows(item);
 
-    public object For(Target target) => new FocusOpened(target.Pane, target.Items[0]);
+    public object For(Target target) => new FocusOpened(new OpenedName($"focus {this.names.Next()}"), target.Pane, target.Items[0]);
 }
 
 public sealed record BranchView(ItemId Root) : View
@@ -58,8 +88,10 @@ public sealed class FocusViews(IState<FocusState> focus) : IViewSource
 {
     private readonly IState<FocusState> focus = focus;
 
-    public View? For(PaneId pane) => this.focus.Value.Items.TryGetValue(pane, out var item) ? new BranchView(item) : null;
+    public View? For(PaneId pane) => this.focus.Value.In(pane) is { } one ? new BranchView(one.Item) : null;
 }
+
+public sealed record FocusHead(OpenedName Name, string Title);
 
 /// The heading above the branch; asked after an event, when all states have taken it.
 public sealed class FocusDisplay(IState<FocusState> focus, TreeStore tree)
@@ -67,5 +99,5 @@ public sealed class FocusDisplay(IState<FocusState> focus, TreeStore tree)
     private readonly IState<FocusState> focus = focus;
     private readonly TreeStore tree = tree;
 
-    public string? Heading(PaneId pane) => this.focus.Value.Items.TryGetValue(pane, out var item) ? this.tree.Tree.Find(item)?.Title : null;
+    public FocusHead? Heading(PaneId pane) => this.focus.Value.In(pane) is { } one && this.tree.Tree.Find(one.Item) is { } item ? new FocusHead(one.Name, item.Title) : null;
 }

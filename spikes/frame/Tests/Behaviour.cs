@@ -1,5 +1,5 @@
 using Contributions.App.General;
-using Contributions.App.Parts.Interaction;
+using Contributions.App.Parts.Writing;
 using Contributions.Domain;
 using Contributions.Shell;
 using Shouldly;
@@ -114,7 +114,7 @@ public sealed class Behaviour
 
         this.screen.RowsOf(PaneId.Left).Count().ShouldBe(8);
         this.screen.Log.Written.ShouldBeEmpty();
-        this.screen.Outline.Face(new("rome")).Standing.ShouldBe(App.Features.Outline.RowStanding.Current);
+        this.screen.Outline.Face(new("rome"), PaneStanding.Active).Standing.ShouldBe(App.Features.Outline.RowStanding.Current);
     }
 
     [Fact]
@@ -293,16 +293,16 @@ public sealed class Behaviour
         if (without == "outline")
         {
             var rest = new Screen(without);
-            rest.GoTo("rome");
-            rest.Choose("focus");
-            rest.Heading.ShouldBe("Rome");
-            rest.Choose("archive");
+            rest.Search("rome");
+            rest.OpenMenu("rome");
+            rest.Menu.Choose("archive");
             rest.Tree.Shows(new("rome")).ShouldBeFalse();
+            rest.Back();
             rest.Failures.ShouldBeEmpty();
             return;
         }
 
-        if (without is "bar" or "targets" or "interaction")
+        if (without is "bar" or "targets" or "writing")
         {
             new Screen(without).RowsOf(PaneId.Left).Count().ShouldBe(8);
             return;

@@ -1,14 +1,14 @@
-@using Contributions.App.Parts.Interaction
+@using Contributions.App.Parts.Writing
 @inherits FluxorComponent
-@inject IStateSelection<InteractionState, TitleView?> Title
+@inject IStateSelection<WritingState, TitleView?> Title
 @inject IDispatcher Dispatcher
 
 @if (Title.Value is { } title)
 {
     <input data-testid="title-input" aria-label="Title" value="@title.Text" @ref="field"
            @oninput="typed => Dispatcher.Dispatch(new DraftTyped((string)typed.Value!))"
-           @onfocus="() => Dispatcher.Dispatch(new FieldFocused())"
-           @onblur="() => Dispatcher.Dispatch(new FieldLeft())"
+           @onfocus="() => Dispatcher.Dispatch(new FieldFocused(Pane))"
+           @onblur="Left"
            @onkeydown="Key" @onkeydown:stopPropagation="true" />
 }
 
@@ -26,12 +26,21 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        var has = this.Title.Value is { HasKeyboard: true };
+        var has = this.Title.Value is { Keyboard: FieldKeyboard.InField };
         var moves = has && !this.hadKeyboard;
         this.hadKeyboard = has;
         if (moves)
         {
             await this.field.FocusAsync();
+        }
+    }
+
+    /// The browser also says so when the field goes because the writing is done.
+    private void Left()
+    {
+        if (this.Title.Value is not null)
+        {
+            this.Dispatcher.Dispatch(new FieldLeft(this.Pane));
         }
     }
 

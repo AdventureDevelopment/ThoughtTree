@@ -14,13 +14,31 @@ public sealed record LineOpened(NewLine Line) : IEvent;
 /// Where a new line stands. What is written in it, the interaction knows.
 public sealed record NewLine(ItemId Item, Position At);
 
-public sealed record OutlineState(ImmutableHashSet<ItemId> Collapsed, NewLine? Line);
+/// Selected: the one item the user is on, per pane. OnRows: the panes whose rows get the keyboard as soon as the pane is active.
+/// CameFrom: what was selected when a title was opened. Left: where the user was when something was opened, to go back to when it closes.
+public sealed record OutlineState(
+    ImmutableHashSet<ItemId> Collapsed,
+    NewLine? Line,
+    ImmutableDictionary<PaneId, ItemId> Selected,
+    ImmutableHashSet<PaneId> OnRows,
+    LeftAt? CameFrom,
+    ImmutableDictionary<OpenedName, LeftAt> Left)
+{
+    public ItemId? SelectedIn(PaneId pane) => this.Selected.TryGetValue(pane, out var item) ? item : null;
+
+    public OutlineState Select(PaneId pane, ItemId? item) => this with { Selected = item is { } one ? this.Selected.SetItem(pane, one) : this.Selected.Remove(pane) };
+}
+
+public sealed record LeftAt(PaneId Pane, ItemId? Selected);
+
+/// The outline moved the selection itself, because the selected row was gone. It makes no pane active.
+public sealed record SelectionMoved(PaneId Pane, RowKey Row) : IEvent;
 
 public sealed class OutlineFeature : Feature<OutlineState>
 {
     public override string GetName() => "outline";
 
-    protected override OutlineState GetInitialState() => new([], null);
+    protected override OutlineState GetInitialState() => new([], null, ImmutableDictionary<PaneId, ItemId>.Empty, [], null, ImmutableDictionary<OpenedName, LeftAt>.Empty);
 }
 
 public static class OutlineReducers
@@ -33,10 +51,46 @@ public static class OutlineReducers
     public static OutlineState On(OutlineState state, LineOpened opened) => state with { Line = opened.Line };
 
     [ReducerMethod]
+    public static OutlineState On(OutlineState state, RowFocused focused) => state.Select(focused.Pane, focused.Row.Item) with { OnRows = state.OnRows.Add(focused.Pane) };
+
+    [ReducerMethod]
+    public static OutlineState On(OutlineState state, SelectionMoved moved) => state.Select(moved.Pane, moved.Row.Item);
+
+    [ReducerMethod]
+    public static OutlineState On(OutlineState state, KeyboardWentElsewhere went) => state with { OnRows = went.Pane is { } pane ? state.OnRows.Remove(pane) : [] };
+
+    [ReducerMethod]
+    public static OutlineState On(OutlineState state, KeyboardLost lost) => state with { OnRows = state.OnRows.Add(lost.Pane) };
+
+    [ReducerMethod]
+    public static OutlineState On(OutlineState state, FieldLeft left) => state with { OnRows = state.OnRows.Remove(left.Pane) };
+
+    [ReducerMethod]
+    public static OutlineState On(OutlineState state, TitleOpened opened) =>
+        state.Select(opened.Pane, opened.Row.Item) with { OnRows = state.OnRows.Add(opened.Pane), CameFrom = new LeftAt(opened.Pane, state.SelectedIn(opened.Pane)) };
+
+    [ReducerMethod]
     public static OutlineState On(OutlineState state, TitleKept kept) => state.Line?.Item == kept.Row.Item ? state with { Line = null } : state;
 
-    [ReducerMethod(typeof(WritingEnded))]
-    public static OutlineState OnDropped(OutlineState state) => state.Line is null ? state : state with { Line = null };
+    /// A dropped new line leaves the user where they were before it.
+    [ReducerMethod]
+    public static OutlineState On(OutlineState state, WritingEnded ended) =>
+        state is { Line: not null, CameFrom: { } from } ? state.Select(from.Pane, from.Selected) with { Line = null } : state;
+
+    [ReducerMethod]
+    public static OutlineState On(OutlineState state, IOpened opened) =>
+        state.Left.ContainsKey(opened.Name) ? state : state with { Left = state.Left.Add(opened.Name, new LeftAt(opened.Pane, state.SelectedIn(opened.Pane))) };
+
+    [ReducerMethod]
+    public static OutlineState On(OutlineState state, IClosed closed) =>
+        state.Left.TryGetValue(closed.Name, out var left) ? state.Select(left.Pane, left.Selected) with { Left = state.Left.Remove(closed.Name) } : state;
+}
+
+public sealed class SelectedItem(IState<OutlineState> outline) : ISelectedItem
+{
+    private readonly IState<OutlineState> outline = outline;
+
+    public ItemId? In(PaneId pane) => this.outline.Value.SelectedIn(pane);
 }
 
 public sealed class AddHereOffer : ICommandOffer
@@ -92,14 +146,33 @@ public sealed class OutlineEffects(IState<OutlineState> outline, OutlineDisplay 
     private ActionId NextAction() => new(this.names.Next());
 }
 
-/// Says which items show, once a change has settled. It compares, so no change needs to be announced to it.
-public sealed class ShownRowsEffects(OutlineDisplay display)
+/// Once a change has settled: says which items show, and moves the selection to a neighbour if its row is gone. It compares, so no change needs to be announced to it.
+public sealed class ShownRowsEffects(OutlineDisplay display, IState<OutlineState> outline)
 {
     private readonly OutlineDisplay display = display;
+    private readonly IState<OutlineState> outline = outline;
     private readonly Dictionary<PaneId, IReadOnlyList<OutlineRow>> said = [];
 
+    /// The selection first: what this dispatches waits in the queue, and as long as a move waits, the rows from before are still needed to find the same neighbour again.
     [EffectMethod]
     public Task On(IEvent happened, IDispatcher dispatcher)
+    {
+        var moves = Enum.GetValues<PaneId>().Select(this.MoveIn).OfType<SelectionMoved>().ToList();
+        moves.ForEach(dispatcher.Dispatch);
+        if (moves.Count == 0)
+        {
+            this.SayWhatShows(dispatcher);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private SelectionMoved? MoveIn(PaneId pane) =>
+        this.outline.Value.SelectedIn(pane) is { } selected && this.display.Of(pane).Neighbour(RowKey.Of(selected), this.said.GetValueOrDefault(pane, [])) is { } neighbour
+            ? new SelectionMoved(pane, neighbour)
+            : null;
+
+    private void SayWhatShows(IDispatcher dispatcher)
     {
         foreach (var pane in Enum.GetValues<PaneId>())
         {
@@ -110,7 +183,5 @@ public sealed class ShownRowsEffects(OutlineDisplay display)
                 dispatcher.Dispatch(new RowsShown(pane, outline.ItemsShown()));
             }
         }
-
-        return Task.CompletedTask;
     }
 }

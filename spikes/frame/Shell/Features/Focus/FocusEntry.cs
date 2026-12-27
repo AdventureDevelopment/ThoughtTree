@@ -8,7 +8,7 @@ public sealed class FocusEntry : IEntry
     public string Name => "focus";
 
     public void Register(Registry registry) => registry
-        .Hears(typeof(FocusFeature), typeof(FocusReducers))
+        .Hears(typeof(FocusFeature), typeof(FocusReducers), typeof(FocusEffects))
         .Brings<FocusDisplay>()
         .Offers<FocusOffer>()
         .Shows<FocusViews>()

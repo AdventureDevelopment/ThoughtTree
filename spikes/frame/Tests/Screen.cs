@@ -5,7 +5,11 @@ using Contributions.App.Features.Search;
 using Contributions.App.General;
 using Contributions.App.Harness;
 using Contributions.App.Parts.Bar;
-using Contributions.App.Parts.Interaction;
+using Contributions.App.Parts.History;
+using Contributions.App.Parts.Menu;
+using Contributions.App.Parts.Overlays;
+using Contributions.App.Parts.Panes;
+using Contributions.App.Parts.Writing;
 using Contributions.Domain;
 using Contributions.Shell;
 using Fluxor;
@@ -75,7 +79,7 @@ public sealed class Screen
 
     public PaneOutline Outline => this.services.GetRequiredService<OutlineDisplay>().Of(Pane);
 
-    public string? Heading => this.services.GetRequiredService<FocusDisplay>().Heading(Pane);
+    public string? Heading => this.services.GetRequiredService<FocusDisplay>().Heading(Pane)?.Title;
 
     public bool Offers(string command) => this.services.GetRequiredService<CommandBar>().For(Pane).Any(offer => offer.Name == command && offer.Available);
 
@@ -96,9 +100,30 @@ public sealed class Screen
 
     public void TapFold(string item) => this.dispatcher.Dispatch(new FoldTapped(new RowKey(item)));
 
-    public void Search(string words) => this.dispatcher.Dispatch(new SearchTyped(Pane, words));
+    public void Search(string words) => this.dispatcher.Dispatch(SearchInput.Of(Pane, words));
 
-    public void LeaveFocus() => this.dispatcher.Dispatch(new FocusLeft(Pane));
+    public void LeaveFocus() => this.dispatcher.Dispatch(new FocusLeft(this.services.GetRequiredService<FocusDisplay>().Heading(Pane)!.Name));
+
+    public void Back() => this.dispatcher.Dispatch(new BackAsked());
+
+    public IEnumerable<string> History => this.services.GetRequiredService<IState<HistoryState>>().Value.Entries.Select(entry => entry.Name.Value.Split(' ')[0]);
+
+    public Notice Notice => this.services.GetRequiredService<IState<HistoryState>>().Value.Notice;
+
+    public IEnumerable<string> Overlays => this.services.GetRequiredService<IState<OverlaysState>>().Value.Open.Select(one => one.Name);
+
+    public ItemMenu Menu => this.services.GetRequiredService<ItemMenu>();
+
+    public void OpenMenu(string item) => this.dispatcher.Dispatch(new MenuAsked(Pane, new RowKey(item)));
+
+    public void CloseOverlay(string name) => this.dispatcher.Dispatch(new OverlayClosed(new OpenedName(name)));
+
+    public void Happens(IEvent happened) => this.dispatcher.Dispatch(happened);
+
+    public string? Selected(PaneId pane = Pane) => this.services.GetRequiredService<ISelectedItem>().In(pane)?.Value;
+
+    /// Who has the keyboard once everything has settled: an overlay, a field, or a row in a pane.
+    public string Keyboard => string.Join(" and ", this.Overlays.TakeLast(1).Concat(Enum.GetValues<PaneId>().SelectMany(this.KeyboardIn)));
 
     public void OpenTitle(string item) => this.dispatcher.Dispatch(new TitleOpened(Pane, new RowKey(item), this.Tree.Find(new(item))!.Title));
 
@@ -121,14 +146,22 @@ public sealed class Screen
         var outline = this.services.GetRequiredService<OutlineDisplay>().Of(pane);
         return outline.Rows.Select(row =>
         {
-            var face = outline.Face(row.Key);
+            var face = outline.Face(row.Key, PaneStanding.Waiting);
             var looks = this.LooksOf(pane, row.Key);
             var title = face.Standing is RowStanding.Written
-                ? $"[{this.services.GetRequiredService<IState<InteractionState>>().Value.Draft!.Text}]"
+                ? $"[{this.services.GetRequiredService<IState<WritingState>>().Value.Draft!.Text}]"
                 : string.Concat(Contributions.Shell.Features.Outline.TitleParts.Of(face.Title, looks).Select(part => part.Found ? $"*{part.Text}*" : part.Text));
             var marks = looks.OfType<Mark>().Select(mark => mark.Look switch { Look.EmptyCircle => " ○", Look.FullCircle => " ●", Look.Star => " ★", _ => $" #{mark.Text}" });
             return new string(' ', 2 * row.Depth) + (row.Fold is Fold.Collapsed ? "▸" : "") + (looks.OfType<WholeRow>().Any() ? $"~{title}" : title) + string.Concat(marks);
         });
+    }
+
+    private IEnumerable<string> KeyboardIn(PaneId pane)
+    {
+        var standing = this.services.GetRequiredService<PanesDisplay>().Of(pane);
+        var outline = this.services.GetRequiredService<OutlineDisplay>().Of(pane);
+        return outline.Rows.Where(row => outline.Face(row.Key, standing).Keyboard is RowKeyboard.HasIt).Select(row => $"{pane} {row.Key.Value}")
+            .Concat(TitleView.Of(this.services.GetRequiredService<IState<WritingState>>().Value, pane) is { Keyboard: FieldKeyboard.InField } ? [$"{pane} field"] : []);
     }
 
     private IReadOnlyList<Decoration> LooksOf(PaneId pane, RowKey row) => this.drawn.TryGetValue((pane, row), out var one) ? RowSpots.Shown(one.Looks) : [];

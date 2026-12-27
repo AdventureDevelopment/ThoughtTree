@@ -1,0 +1,10 @@
+@using Contributions.App.Parts.Overlays
+@inherits FluxorComponent
+@inject IState<OverlaysState> Overlays
+@inject IDispatcher Dispatcher
+
+@foreach (var (index, overlay) in Overlays.Value.Open.Index())
+{
+    <OverlayFrame @key="overlay.Name" Name="@overlay.Name" Contents="@overlay.Contents" Pane="overlay.Pane" IsOnTop="index == Overlays.Value.Open.Count - 1"
+                  OnClose="() => Dispatcher.Dispatch(new OverlayClosed(new OpenedName(overlay.Name)))" />
+}

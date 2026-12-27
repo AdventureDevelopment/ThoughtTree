@@ -8,7 +8,7 @@ public sealed class SearchEntry : IEntry
     public string Name => "search";
 
     public void Register(Registry registry) => registry
-        .Hears(typeof(SearchFeature), typeof(SearchReducers))
+        .Hears(typeof(SearchFeature), typeof(SearchReducers), typeof(SearchEffects))
         .Shows<SearchViews>()
         .Decorates<SearchHits>()
         .Fills(PlaceNames.PaneTop, typeof(SearchField));

@@ -24,10 +24,10 @@ public sealed record TreeEventsArrived(IReadOnlyList<TreeEvent> Events, Tree Tre
 /// The items a pane shows, scrolled out of sight included, without what is collapsed or not saved yet. Said whenever that changes, to nobody in particular.
 public sealed record RowsShown(PaneId Pane, IReadOnlyList<ItemId> Items) : IEvent;
 
-public sealed record RowFocused(PaneId Pane, RowKey Row) : IEvent;
+public sealed record RowFocused(PaneId Pane, RowKey Row) : IActivatesPane;
 
 /// The item need not exist yet: a new line chooses its id first, so finishing twice adds it once.
-public sealed record TitleOpened(PaneId Pane, RowKey Row, string Text) : IEvent;
+public sealed record TitleOpened(PaneId Pane, RowKey Row, string Text) : IActivatesPane;
 
 public sealed record TitleWritten(PaneId Pane, RowKey Row, string Text) : IEvent;
 
@@ -35,3 +35,6 @@ public sealed record TitleWritten(PaneId Pane, RowKey Row, string Text) : IEvent
 public sealed record TitleKept(RowKey Row) : IEvent;
 
 public sealed record WritingEnded : IEvent;
+
+/// The browser took the keyboard out of the field. Leaving it saves (D-94).
+public sealed record FieldLeft(PaneId Pane) : IEvent;

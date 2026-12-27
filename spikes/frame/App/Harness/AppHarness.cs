@@ -3,7 +3,7 @@ using Contributions.App.Features.MultiSelect;
 using Contributions.App.Features.Search;
 using Contributions.App.Features.Tags;
 using Contributions.App.General;
-using Contributions.App.Parts.Interaction;
+using Contributions.App.Parts.Writing;
 using Contributions.Domain;
 using Fluxor;
 

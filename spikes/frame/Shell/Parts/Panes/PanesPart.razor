@@ -1,0 +1,47 @@
+@using Contributions.App.Parts.Panes
+@using Contributions.Shell.Adapters
+@inherits FluxorComponent
+@inject PanesDisplay Display
+@inject BrowserKeyboard Browser
+@inject IDispatcher Dispatcher
+
+@* It hears events, not the state of the panes: that one reports while the outline may still have to take the same event, and the keyboard would land in the row that was selected before. *@
+<main>
+    @foreach (var pane in told)
+    {
+        <section @key="pane.Pane" data-testid="@($"pane-{pane.Pane}")" data-pane="@pane.Pane">
+            <CascadingValue Value="pane.Standing">
+                <Place Name="@PlaceNames.PaneTop" Pane="pane.Pane" />
+                <Place Name="@PlaceNames.PaneBody" Pane="pane.Pane" />
+            </CascadingValue>
+        </section>
+    }
+</main>
+
+@code {
+    private (PaneId Pane, PaneStanding Standing)[] told = [];
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.told = this.Now();
+        this.SubscribeToAction<IEvent>(_ =>
+        {
+            var now = this.Now();
+            if (!now.SequenceEqual(this.told))
+            {
+                this.told = now;
+                this.StateHasChanged();
+            }
+        });
+        this.Browser.Begin(pane => this.Dispatcher.Dispatch(new KeyboardWentElsewhere(pane)), this.Display.KeyboardIsLost);
+    }
+
+    protected override ValueTask DisposeAsyncCore(bool disposing)
+    {
+        this.Browser.Dispose();
+        return base.DisposeAsyncCore(disposing);
+    }
+
+    private (PaneId Pane, PaneStanding Standing)[] Now() => [.. Enum.GetValues<PaneId>().Select(pane => (pane, this.Display.Of(pane)))];
+}

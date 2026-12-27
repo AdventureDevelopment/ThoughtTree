@@ -14,10 +14,14 @@ public interface IEntry
 public static class PlaceNames
 {
     public const string PageTop = "page.top";
+    public const string PageBody = "page.body";
+    public const string PageOver = "page.over";
     public const string PaneTop = "pane.top";
     public const string PaneBody = "pane.body";
     public const string BarInstead = "bar.instead";
     public const string TitleField = "title-field";
+
+    public static string Over(string contents) => $"over.{contents}";
 }
 
 public sealed record Filling(string Place, Type Component);

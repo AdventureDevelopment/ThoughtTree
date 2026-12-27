@@ -5,7 +5,22 @@ using Fluxor;
 
 namespace Contributions.App.Features.Search;
 
-public sealed record SearchTyped(PaneId Pane, string Words) : IEvent;
+public sealed record SearchTyped(PaneId Pane, string Words) : IOpened
+{
+    public OpenedName Name => NameIn(this.Pane);
+
+    public static OpenedName NameIn(PaneId pane) => new($"search {pane}");
+}
+
+public sealed record SearchCleared(PaneId Pane) : IClosed
+{
+    public OpenedName Name => SearchTyped.NameIn(this.Pane);
+}
+
+public static class SearchInput
+{
+    public static IEvent Of(PaneId pane, string words) => words.Length == 0 ? new SearchCleared(pane) : new SearchTyped(pane, words);
+}
 
 public sealed record SearchState(ImmutableDictionary<PaneId, string> Words)
 {
@@ -23,6 +38,25 @@ public static class SearchReducers
 {
     [ReducerMethod]
     public static SearchState On(SearchState state, SearchTyped typed) => new(state.Words.SetItem(typed.Pane, typed.Words));
+
+    [ReducerMethod]
+    public static SearchState On(SearchState state, SearchCleared cleared) => new(state.Words.Remove(cleared.Pane));
+}
+
+public sealed class SearchEffects(IState<SearchState> search)
+{
+    private readonly IState<SearchState> search = search;
+
+    [EffectMethod]
+    public Task On(BackFor back, IDispatcher dispatcher)
+    {
+        foreach (var pane in this.search.Value.Words.Keys.Where(pane => SearchTyped.NameIn(pane) == back.Name))
+        {
+            dispatcher.Dispatch(new SearchCleared(pane));
+        }
+
+        return Task.CompletedTask;
+    }
 }
 
 /// The matches with their ancestors (D-12).

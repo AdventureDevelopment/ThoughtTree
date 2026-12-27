@@ -1,56 +1,96 @@
 @using Contributions.App.Features.Outline
+@using Contributions.Shell.Adapters
 @inherits FluxorComponent
 @inject OutlineDisplay Display
 @inject RowDrawing Drawing
+@inject ListScroll Scroll
 @inject IDispatcher Dispatcher
 
 @* The row stands in the loop itself: through a fragment its key would not count, and every row after a new one would be made anew. *@
-<ul data-testid="outline">
+<ul data-testid="outline" data-rows data-keyboard="own" @ref="list">
     @if (Drawing.Kind is RowDrawingKind.NearTheScreen)
     {
         <Virtualize Items="Outline.Rows.ToList()" ItemSize="24" SpacerElement="li" Context="row">
-            <RowShell @key="row.Key" View="row" Pane="Pane" FaceOf="Outline.Face" Signals="signals" WritingPlace="writingPlace"
-                  OnFocused="Focused" OnKey="Key" OnFold="Fold" OnTitle="Open" />
+            <RowShell @key="row.Key" View="row" Pane="Pane" FaceOf="faceOf" Signals="signals" WritingPlace="writingPlace"
+                  OnFocused="Focused" OnKey="Key" OnFold="Fold" OnTitle="Open" OnMore="More" />
         </Virtualize>
     }
     else
     {
         @foreach (var row in Outline.Rows)
         {
-            <RowShell @key="row.Key" View="row" Pane="Pane" FaceOf="Outline.Face" Signals="signals" WritingPlace="writingPlace"
-                  OnFocused="Focused" OnKey="Key" OnFold="Fold" OnTitle="Open" />
+            <RowShell @key="row.Key" View="row" Pane="Pane" FaceOf="faceOf" Signals="signals" WritingPlace="writingPlace"
+                  OnFocused="Focused" OnKey="Key" OnFold="Fold" OnTitle="Open" OnMore="More" />
         }
     }
 </ul>
 
 @code {
     private readonly RowSignals signals = new();
+    private readonly Dictionary<OpenedName, double> scrolledTo = [];
     private bool listChanged;
+    private double? goesBackTo;
+    private PaneStanding knownStanding;
+    private ElementReference list;
+    private Func<RowKey, RowFace> faceOf = default!;
     private RenderFragment writingPlace = default!;
 
     [Parameter, EditorRequired] public PaneId Pane { get; set; }
+
+    [CascadingParameter] public PaneStanding Standing { get; set; }
 
     private PaneOutline Outline => this.Display.Of(this.Pane);
 
     protected override void OnInitialized()
     {
         base.OnInitialized();
+        this.faceOf = row => this.Outline.Face(row, this.Standing);
         this.writingPlace = @<Place Name="@PlaceNames.TitleField" Pane="Pane" />;
         this.SubscribeToAction<IEvent>(this.Hear);
     }
 
+    protected override void OnParametersSet()
+    {
+        if (this.knownStanding != this.Standing && this.Outline.RowThatMayHaveTheKeyboard is { } row)
+        {
+            this.signals.DrawAgain([row]);
+        }
+
+        this.knownStanding = this.Standing;
+    }
+
     protected override bool ShouldRender()
     {
-        var needed = this.listChanged;
+        var needed = this.listChanged || this.goesBackTo is not null;
         this.listChanged = false;
         return needed;
     }
 
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (this.goesBackTo is { } position)
+        {
+            this.goesBackTo = null;
+            this.Scroll.To(this.list, position);
+        }
+    }
+
+    /// Where the list is scrolled to only the browser knows, so it is read here, before the rows of the thing that was opened are drawn.
     private void Hear(IEvent happened)
     {
+        if (happened is IOpened opened && opened.Pane == this.Pane)
+        {
+            this.scrolledTo.TryAdd(opened.Name, this.Scroll.Of(this.list));
+        }
+
+        if (happened is IClosed closed && this.scrolledTo.Remove(closed.Name, out var position))
+        {
+            this.goesBackTo = position;
+        }
+
         var redraw = this.Outline.After(happened);
         this.listChanged = redraw.List;
-        if (this.listChanged)
+        if (this.listChanged || this.goesBackTo is not null)
         {
             this.StateHasChanged();
         }
@@ -64,11 +104,18 @@
 
     private void Open(RowKey row, string title) => this.Dispatcher.Dispatch(new TitleOpened(this.Pane, row, title));
 
+    private void More(RowKey row)
+    {
+        this.Focused(row);
+        this.Dispatcher.Dispatch(new MenuAsked(this.Pane, row));
+    }
+
     private void Key(RowKey row, string key)
     {
         if (this.Outline.RowFor(row, key) is { } next)
         {
             this.Focused(next);
+            this.Scroll.ShowTheKeyboard();
         }
     }
 }

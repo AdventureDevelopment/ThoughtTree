@@ -3,12 +3,15 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { keyboard, launch, open, ownBuild, serve } from './open.mjs';
 
+// ONLY=text: just the checks whose name holds that text.
+const only = process.env.ONLY ?? '';
 const at = await serve(path.resolve(process.argv[2] ?? ownBuild), Number(process.argv[3] ?? 5601));
 const browser = await launch();
 const errors = [];
 const everything = ['Ideas', 'Write a book', 'First chapter', 'Garden', 'Travel', 'Rome', 'Lisbon', 'Notebook'];
 
 async function check(name, steps, query = '', ready) {
+  if (!name.includes(only)) return;
   const context = await browser.newContext();
   try {
     const page = await open(context, at + query, ready, errors);
@@ -21,6 +24,7 @@ async function check(name, steps, query = '', ready) {
       page, pane,
       row: (side, title) => pane(side).getByTestId('row').filter({ has: page.getByTestId('title').getByText(title, { exact: true }) }),
       titles: (side, expected) => until(() => pane(side).getByTestId('row').evaluateAll(rows => rows.map(row => row.querySelector('[data-testid=title]')?.innerText ?? `[${row.querySelector('input')?.value}]`)), expected),
+      depth: expected => until(() => page.evaluate(() => history.state?.depth), expected),
       keyboardIs: expected => until(() => keyboard(page), expected),
     });
     console.log(`ok   ${name}`);
@@ -42,7 +46,7 @@ await Promise.all([
     await titles('Left', ['Write a book']);
     assert.equal(await pane('Left').locator('mark').innerText(), 'book');
     await pane('Left').getByTestId('search').fill('');
-    await pane('Left').getByTestId('focus-back').click();
+    await pane('Left').getByTestId('focus-close').click();
     await titles('Left', everything);
     await titles('Right', everything);
   }),
@@ -115,7 +119,7 @@ await Promise.all([
     const bar = () => pane('Left').locator('> button').evaluateAll(all => all.map(one => one.innerText));
     await row('Left', 'Travel').getByTestId('fold').click();
     await pane('Left').getByTestId('select').click();
-    assert.deepEqual(await bar(), ['All', 'Done', 'Archive', 'Tag “later”', 'Star']);
+    assert.deepEqual(await bar(), ['All', 'Done', 'Archive', 'Tag “later”', 'Star', 'Export']);
     await pane('Left').getByTestId('all').click();
     assert.equal(await pane('Left').getByTestId('counter').innerText(), '6 selected');
     assert.equal(await pane('Left').getByRole('checkbox', { checked: true }).count(), 6);
@@ -123,7 +127,7 @@ await Promise.all([
     await pane('Left').getByTestId('all').click();
     assert.equal(await pane('Left').getByTestId('counter').innerText(), '0 selected');
     await pane('Left').getByTestId('done').click();
-    assert.equal((await bar()).length, 6);
+    assert.equal((await bar()).length, 7);
   }),
   check('tags: a chip with a name, a tap filters, a second one ends it', async ({ pane, row, titles }) => {
     await row('Left', 'Rome').focus();
@@ -164,13 +168,159 @@ await Promise.all([
     await pane('Left').locator('mark').click();
     await keyboardIs('pane-Left / title-input');
   }),
-  ...['outline', 'multi-select', 'focus', 'search', 'archive', 'tags', 'star', 'bar', 'targets', 'interaction', 'decorations'].map(without => check(`without ${without} the rest is drawn and works`, async ({ page, pane, row, titles }) => {
+  check('Back, in the app: closes menu, search and Focus, last one first, and says when nothing is left', async ({ page, pane, row, titles, keyboardIs }) => {
+    await row('Left', 'Ideas').focus();
+    await pane('Left').getByTestId('focus').click();
+    await pane('Left').getByTestId('search').fill('book');
+    await row('Left', 'Write a book').focus();
+    await row('Left', 'Write a book').getByTestId('more').click();
+    await keyboardIs('overlay-menu');
+    await page.getByTestId('back').click();
+    await keyboardIs('pane-Left / Write a book / row');
+    await page.getByTestId('back').click();
+    await titles('Left', ['Write a book', 'First chapter', 'Garden']);
+    assert.equal(await pane('Left').getByTestId('search').inputValue(), '');
+    await page.getByTestId('back').click();
+    await titles('Left', everything);
+    await keyboardIs('pane-Left / Ideas / row');
+    await page.getByTestId('back').click();
+    await page.getByTestId('at-the-start').waitFor();
+  }),
+  check("Back, the browser's: the same, stays in the app at the start, and Forward opens nothing", async ({ page, pane, row, titles, keyboardIs, depth }) => {
+    await row('Left', 'Travel').focus();
+    await pane('Left').getByTestId('focus').click();
+    await titles('Left', ['Rome', 'Lisbon']);
+    await depth(1);
+    await row('Left', 'Lisbon').focus();
+    await pane('Left').getByTestId('export').click();
+    await keyboardIs('overlay-export');
+    await depth(2);
+    await page.evaluate(() => history.back());
+    await keyboardIs('pane-Left / Lisbon / row');
+    await titles('Left', ['Rome', 'Lisbon']);
+    await page.evaluate(() => history.back());
+    await titles('Left', everything);
+    await keyboardIs('pane-Left / Travel / row');
+    await depth(0);
+    await page.evaluate(() => history.forward());
+    await page.waitForTimeout(150);
+    await titles('Left', everything);
+    await depth(0);
+    for (let press = 0; press < 3; press++) {
+      await page.evaluate(() => history.back());
+      await page.getByTestId('at-the-start').waitFor();
+      await depth(0);
+    }
+    await titles('Left', everything);
+  }),
+  check('history: closed another way, also from the middle, the browser follows', async ({ page, pane, row, titles, depth }) => {
+    await row('Left', 'Ideas').focus();
+    await pane('Left').getByTestId('focus').click();
+    await pane('Left').getByTestId('search').fill('book');
+    await depth(2);
+    await pane('Left').getByTestId('focus-close').click();
+    await depth(1);
+    await page.evaluate(() => history.back());
+    await titles('Left', everything);
+    await depth(0);
+    await row('Right', 'Rome').focus();
+    await row('Right', 'Rome').getByTestId('more').click();
+    await page.getByTestId('menu-focus').click();
+    await titles('Right', []);
+    await depth(1);
+    await page.evaluate(() => history.back());
+    await titles('Right', everything);
+  }),
+  check('history: a long press on Back that goes two entries at once closes two things', async ({ page, pane, row, titles, depth }) => {
+    await row('Left', 'Ideas').focus();
+    await pane('Left').getByTestId('focus').click();
+    await pane('Left').getByTestId('search').fill('book');
+    await depth(2);
+    await page.evaluate(() => history.go(-2));
+    await titles('Left', everything);
+    await depth(0);
+  }),
+  check('history: after a reload nothing is open, and Back says so at the first press', async ({ page, pane, row, titles, depth }) => {
+    await row('Left', 'Ideas').focus();
+    await pane('Left').getByTestId('focus').click();
+    await pane('Left').getByTestId('search').fill('book');
+    await depth(2);
+    await page.reload();
+    await page.waitForFunction(() => window.measurement && document.querySelector('[data-testid=row]'));
+    await titles('Left', everything);
+    await depth(0);
+    await page.evaluate(() => history.back());
+    await page.getByTestId('at-the-start').waitFor();
+    await depth(0);
+  }),
+  check('back restores the scroll position, by the app and by the browser', async ({ page, pane, row }) => {
+    const list = pane('Left').getByTestId('outline');
+    const scrolled = () => list.evaluate(one => one.scrollTop);
+    for (const back of [() => page.getByTestId('back').click(), () => page.evaluate(() => history.back()), () => pane('Left').getByTestId('focus-close').click()]) {
+      await list.evaluate(one => { one.scrollTop = 4000; });
+      await row('Left', 'Thought 170').getByTestId('title').click();
+      await page.keyboard.press('Escape');
+      const before = await scrolled();
+      assert.ok(before > 3000, `${before}`);
+      await pane('Left').getByTestId('focus').click();
+      await page.waitForFunction(() => document.querySelectorAll('[data-testid=pane-Left] [data-testid=row]').length === 0);
+      await back();
+      await page.waitForFunction(() => document.querySelectorAll('[data-testid=pane-Left] [data-testid=row]').length === 300);
+      await page.waitForTimeout(50);
+      assert.equal(await scrolled(), before);
+    }
+  }, '?items=300'),
+  check('panes: a tap into the other pane lands in the row that was tapped, back and forth', async ({ row, keyboardIs, page }) => {
+    await row('Right', 'Travel').click({ position: { x: 200, y: 5 } });
+    await keyboardIs('pane-Right / Travel / row');
+    await row('Left', 'Rome').click({ position: { x: 200, y: 5 } });
+    await keyboardIs('pane-Left / Rome / row');
+    await row('Right', 'Notebook').click({ position: { x: 200, y: 5 } });
+    await keyboardIs('pane-Right / Notebook / row');
+    await page.keyboard.press('ArrowUp');
+    await keyboardIs('pane-Right / Lisbon / row');
+  }),
+  check("panes: Back into the other pane lands in the row of before, by the browser's Back too", async ({ page, pane, row, titles, keyboardIs }) => {
+    await row('Right', 'Travel').focus();
+    await pane('Right').getByTestId('focus').click();
+    await row('Right', 'Lisbon').focus();
+    await row('Left', 'Ideas').focus();
+    await page.evaluate(() => history.back());
+    await titles('Right', everything);
+    await keyboardIs('pane-Right / Travel / row');
+  }),
+  check('keyboard: a row archived elsewhere hands it to its neighbour; typing in the search field keeps it there', async ({ page, pane, row, keyboardIs }) => {
+    await row('Left', 'Rome').focus();
+    await page.evaluate(() => window.measurement.invokeMethodAsync('ArchiveElsewhere', 'rome'));
+    await keyboardIs('pane-Left / Travel / row');
+    await pane('Left').getByTestId('search').click();
+    await page.keyboard.type('note');
+    await keyboardIs('pane-Left / search');
+    assert.equal(await pane('Left').getByTestId('search').inputValue(), 'note');
+    await page.keyboard.press('Backspace');
+    for (let letter = 0; letter < 3; letter++) await page.keyboard.press('Backspace');
+    await keyboardIs('pane-Left / search');
+  }),
+  check('keyboard: a sheet takes it, Escape and ✕ give it back; a button that vanishes hands it to the selected row', async ({ page, pane, row, keyboardIs }) => {
+    await row('Right', 'Rome').focus();
+    await row('Right', 'Rome').getByTestId('more').click();
+    await page.keyboard.press('Escape');
+    await keyboardIs('pane-Right / Rome / row');
+    await pane('Right').getByTestId('export').click();
+    await keyboardIs('overlay-export');
+    await page.getByTestId('overlay-close').click();
+    await keyboardIs('pane-Right / Rome / row');
+    await pane('Right').getByTestId('select').click();
+    await pane('Right').getByTestId('done').click();
+    await keyboardIs('pane-Right / Rome / row');
+  }),
+  ...['outline', 'multi-select', 'focus', 'search', 'archive', 'tags', 'star', 'export', 'history', 'overlays', 'menu', 'bar', 'targets', 'writing', 'decorations'].map(without => check(`without ${without} the rest is drawn and works`, async ({ page, pane, row, titles }) => {
     const there = async id => await pane('Left').getByTestId(id).count() > 0;
-    for (const [id, owner] of Object.entries({ row: 'outline', 'add-here': 'outline', focus: 'focus', search: 'search', archive: 'archive', tag: 'tags', select: 'multi-select', star: 'star' })) {
+    for (const [id, owner] of Object.entries({ row: 'outline', 'add-here': 'outline', focus: 'focus', search: 'search', archive: 'archive', tag: 'tags', select: 'multi-select', star: 'star', export: 'export' })) {
       const needsBar = !['row', 'search'].includes(id);
       assert.equal(await there(id), without !== owner && !(needsBar && without === 'bar'), id);
     }
-    if (!['outline', 'bar', 'targets', 'interaction'].includes(without)) {
+    if (!['outline', 'bar', 'targets', 'writing'].includes(without)) {
       await row('Left', 'Rome').focus();
       await pane('Left').getByTestId('add-here').click();
       await page.keyboard.type('Florence');

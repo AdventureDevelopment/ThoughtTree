@@ -35,27 +35,29 @@ public sealed record RowFace(string Title, RowStanding Standing, RowKeyboard Key
 public sealed record Redraw(bool List, IReadOnlyCollection<RowKey> Rows);
 
 /// Hands each pane its rows. Asked after an event, when all states have taken it, so it may read several.
-public sealed class OutlineDisplay(IState<TreeState> tree, IState<OutlineState> outline, IEnumerable<IViewSource> views, IEnumerable<IPresence> presence)
+public sealed class OutlineDisplay(IState<TreeState> tree, IState<OutlineState> outline, IEnumerable<IViewSource> views, IEnumerable<IWrittenItem> written)
 {
     private readonly Dictionary<PaneId, PaneOutline> panes = Enum.GetValues<PaneId>()
-        .ToDictionary(pane => pane, pane => new PaneOutline(pane, tree, outline, [.. views], presence.SingleOrDefault()));
+        .ToDictionary(pane => pane, pane => new PaneOutline(pane, tree, outline, [.. views], written.SingleOrDefault()));
 
     public PaneOutline Of(PaneId pane) => this.panes[pane];
 }
 
-public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<OutlineState> outline, IReadOnlyList<IViewSource> sources, IPresence? presence)
+public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<OutlineState> outline, IReadOnlyList<IViewSource> sources, IWrittenItem? written)
 {
     private readonly PaneId pane = pane;
     private readonly IState<TreeState> tree = tree;
     private readonly IState<OutlineState> outline = outline;
     private readonly IReadOnlyList<IViewSource> sources = sources;
-    private readonly IPresence? presence = presence;
+    private readonly IWrittenItem? written = written;
 
     private (Tree Tree, IReadOnlyList<View> Views) viewedFrom = (Tree.Empty, []);
     private ViewRows viewed = ViewRows.WholeTree(Tree.Empty);
     private (ViewRows Viewed, ImmutableHashSet<ItemId> Collapsed, NewLine? Line, ItemId? Written)? listedFrom;
     private Listed listed = new([], ImmutableDictionary<RowKey, int>.Empty);
-    private (Listed Listed, Presence Presence) drawn = (new([], ImmutableDictionary<RowKey, int>.Empty), Presence.Nowhere);
+    private (Listed Listed, Here Presence) drawn = (new([], ImmutableDictionary<RowKey, int>.Empty), new Here(null, null, false));
+
+    private sealed record Here(ItemId? Current, ItemId? Written, bool OnRows);
 
     private sealed record Listed(IReadOnlyList<OutlineRow> Rows, IReadOnlyDictionary<RowKey, int> Places);
 
@@ -63,15 +65,16 @@ public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<Outl
 
     public IReadOnlyList<ItemId> ItemsShown() => [.. this.Rows.Select(row => row.Key.Item).Where(item => this.tree.Value.Tree.Find(item) is not null)];
 
-    private Presence Presence => this.presence?.In(this.pane) ?? Presence.Nowhere;
+    private Here Presence => new(this.outline.Value.SelectedIn(this.pane), this.written?.In(this.pane), this.outline.Value.OnRows.Contains(this.pane));
 
-    public RowFace Face(RowKey row)
+    /// The pane's standing is what the panes told; without it nobody here can say who has the keyboard.
+    public RowFace Face(RowKey row, PaneStanding standsHere)
     {
         var now = this.Presence;
         var item = this.tree.Value.Tree.Find(row.Item);
         var standing = now.Written == row.Item ? RowStanding.Written : now.Current == row.Item ? RowStanding.Current : RowStanding.Plain;
         var keyboard = this.TabStop(now) != row ? RowKeyboard.Elsewhere
-            : now.Current == row.Item && now.Keyboard is Keyboard.OnRow ? RowKeyboard.HasIt : RowKeyboard.TabStop;
+            : standsHere is PaneStanding.Active && now.OnRows && standing is RowStanding.Current ? RowKeyboard.HasIt : RowKeyboard.TabStop;
         return new RowFace(item?.Title ?? "", standing, keyboard);
     }
 
@@ -89,6 +92,36 @@ public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<Outl
             _ => null,
         };
         return next is { } index ? rows[index].Key : null;
+    }
+
+    /// The one row that looks different when the pane is told something else.
+    public RowKey? RowThatMayHaveTheKeyboard => this.TabStop(this.Presence);
+
+    /// Where the selection goes when its row is gone: the next one above that is left, otherwise below. Null while it still shows.
+    /// A row that went while something else was open is not among those before: then what it stood in.
+    public RowKey? Neighbour(RowKey gone, IReadOnlyList<OutlineRow> before)
+    {
+        var (rows, places) = this.List();
+        if (places.ContainsKey(gone) || rows.Count == 0)
+        {
+            return null;
+        }
+
+        if (!before.Any(row => row.Key == gone))
+        {
+            return this.Above(gone.Item).Select(RowKey.Of).FirstOrDefault(places.ContainsKey, rows[0].Key);
+        }
+
+        var was = before.Index().First(row => row.Item.Key == gone).Index;
+        return before.Take(was).Reverse().Concat(before.Skip(was + 1)).Select(row => row.Key).FirstOrDefault(places.ContainsKey, rows[0].Key);
+    }
+
+    private IEnumerable<ItemId> Above(ItemId item)
+    {
+        for (var above = this.tree.Value.Tree.Find(item)?.Parent; above is { } next; above = this.tree.Value.Tree.Find(next)?.Parent)
+        {
+            yield return next;
+        }
     }
 
     public Redraw After(IEvent happened)
@@ -121,10 +154,10 @@ public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<Outl
             : new Position(this.View().Home, now.LastInside(this.View().Home));
     }
 
-    private static RowKey? TabStop(Listed listed, Presence presence) =>
+    private static RowKey? TabStop(Listed listed, Here presence) =>
         presence.Current is { } item && listed.Places.ContainsKey(RowKey.Of(item)) ? RowKey.Of(item) : listed.Rows.Count > 0 ? listed.Rows[0].Key : null;
 
-    private RowKey? TabStop(Presence presence) => TabStop(this.List(), presence);
+    private RowKey? TabStop(Here presence) => TabStop(this.List(), presence);
 
     private ViewRows View()
     {

@@ -1,0 +1,30 @@
+@using Contributions.App.Parts.History
+@using Contributions.Shell.Adapters
+@inherits FluxorComponent
+@inject IState<HistoryState> History
+@inject IDispatcher Dispatcher
+@inject BrowserHistory Browser
+
+@* A tap here leaves the keyboard where it is, so that Back returns to it. *@
+<button data-testid="back" @onmousedown:preventDefault="true" @onclick="Back">← Back</button>
+@if (History.Value.Notice is Notice.AtTheStart)
+{
+    <span role="status" data-testid="at-the-start">You're at the start</span>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.SubscribeToAction<IEvent>(_ => this.Browser.Follow(this.History.Value.Entries.Count));
+        this.Browser.Begin(this.Back);
+    }
+
+    protected override ValueTask DisposeAsyncCore(bool disposing)
+    {
+        this.Browser.Dispose();
+        return base.DisposeAsyncCore(disposing);
+    }
+
+    private void Back() => this.Dispatcher.Dispatch(new BackAsked());
+}

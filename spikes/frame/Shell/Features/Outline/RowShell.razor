@@ -2,7 +2,7 @@
 @inherits FluxorComponent
 @inject IEnumerable<IDecorations> Decorations
 
-<Row View="View" Face="FaceOf(View.Key)" Looks="looks" WritingPlace="WritingPlace" OnFocused="OnFocused" OnKey="OnKey" OnFold="OnFold" OnTitle="OnTitle" OnMark="onMark" />
+<Row View="View" Face="FaceOf(View.Key)" Looks="looks" WritingPlace="WritingPlace" OnFocused="OnFocused" OnKey="OnKey" OnFold="OnFold" OnTitle="OnTitle" OnMore="OnMore" OnMark="onMark" />
 
 @* Knows which item its row is and is told by Decorations what it looks like. Marked as smart by Fluxor's base class. *@
 @code {
@@ -30,6 +30,8 @@
     [Parameter, EditorRequired] public Action<RowKey> OnFold { get; set; } = default!;
 
     [Parameter, EditorRequired] public Action<RowKey, string> OnTitle { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey> OnMore { get; set; } = default!;
 
     protected override void OnInitialized()
     {
