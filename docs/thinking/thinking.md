@@ -259,3 +259,35 @@ With a button "Send to Claude", the co-worker would become a function after all.
 ## What should a co-worker never be allowed to do in my tree?
 
 **open**
+
+## ThoughtTree as another UI for AI
+
+### A tree instead of a chat
+
+I answer at the thought itself: discard one, ask further about another, leave a third until tomorrow. Nothing scrolls away.
+
+### It is a different product from a place for my own thinking
+
+AI can be one of those I think with, not the purpose.
+
+## An MCP for ThoughtTree
+
+A way for Claude to read and add without carrying files.
+
+### It would have to run on one of my devices, and with the key it sees everything
+
+The server only has the encrypted tree.
+
+answered by → A tree that we share
+
+### The file with our conversations is the simplest version of it
+
+If it proves itself, we know what more is needed.
+
+## A tree that we share
+
+That's how co-workers come in.
+
+### Each tree has its own key, so my other trees stay closed
+
+What is worth keeping, I take over into my own tree.
