@@ -17,7 +17,7 @@ Repeat the steps marked 🦊 in Firefox for Android.
 1. 🦊 **Write.** With 100 thoughts, tap "Rome in the rain", type a few words and press Enter.
    *Expect:* the line stays visible above the keyboard, no letter is lost, the new title stays, and an empty line opens below it. Known: the first tap on a title below only closes the empty line; tap again.
 2. 🦊 **Leave in the middle of a mark.** Tap "The light of Lisbon", type ` @@wri`, switch to another app and come back.
-   *Expect:* the title still reads `@@wri`, and there is no tag "wri". Type `ting` and press Enter: the tag "writing" appears and the mark is gone.
+   *Expect:* the title still reads `@@wri`, and there is no tag "wri". If there is one, please note it: the phone then took the switch for the end of writing, and only a real device shows that. Type `ting` and press Enter: the tag "writing" appears and the mark is gone.
 3. **Tick.** Tap Select, then a circle, then the title of a thought with nothing inside, then a title with a ▾. Tap Done.
    *Expect:* the first two are ticked, the third one collapses, and no keyboard opens.
 4. 🦊 **Map, Focus, Back.** Select "Rome in the rain" and tap Map. On the map tap "A book about walking" once, then Focus. Now use the device's own Back, twice.

@@ -87,7 +87,7 @@ await Promise.all([
     assert.equal(await page.getByTestId('circle').count(), 0);
   }),
   check('ticking: counter, All, None and Done stand in the bar while its usual contents wait', async ({ pane, row }) => {
-    const bar = () => pane('Left').locator('> button').evaluateAll(all => all.map(one => one.innerText));
+    const bar = () => pane('Left').locator('> .bar > button').evaluateAll(all => all.map(one => one.innerText));
     await row('Left', 'Travel').getByTestId('fold').click();
     await pane('Left').getByTestId('select').click();
     assert.deepEqual(await bar(), ['All', 'Done', 'Archive', 'Tag “later”', 'Star', 'Export']);
