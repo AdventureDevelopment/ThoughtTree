@@ -81,8 +81,8 @@ change nothing before I answer (owner, 2026-12-08).
 - Give side jobs (charts, measurements, lookups across files) to a worker too; do none yourself.
 - Claim that a change makes something faster only with a measurement.
 - Give all times in Swiss time.
-- A pull request that touches only paths outside `.github/CODEOWNERS` (such as `.claude/`) gets me as reviewer by hand
-  (owner, 2026-12-14).
+- A pull request that touches only paths outside `.github/CODEOWNERS` gets me as reviewer by hand (owner, 2026-12-14).
+  `.claude/` is listed there (owner, 2026-12-27).
 - Record each of my answers in its branch (feature or docs branch, see below) before you ask me to merge that branch;
   a decision recorded after the merge needs a new pull request.
 - When an answer from a card surprises you, contradicts an earlier one or misses a question, ask again before you pass
