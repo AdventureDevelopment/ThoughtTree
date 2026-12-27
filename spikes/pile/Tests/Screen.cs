@@ -154,7 +154,7 @@ public sealed class Screen
     /// Who has the keyboard once everything has settled: an overlay, a field, or a row in a pane.
     public string Keyboard => string.Join(" and ", this.Overlays.TakeLast(1).Concat(Enum.GetValues<PaneId>().SelectMany(this.KeyboardIn)).Concat(this.Lines.Open.Select(line => line.By).Distinct().Where(by => this.services.GetRequiredService<LineDisplay>().Of(by)!.HasKeyboard).Select(by => $"{by.Name} field")));
 
-    public void OpenTitle(string item) => this.dispatcher.Dispatch(new TitleTapped(Pane, new RowKey(item)));
+    public void OpenTitle(string item, PaneId pane = Pane) => this.dispatcher.Dispatch(new TitleTapped(pane, new RowKey(item)));
 
     public void Type(string text) => this.Press(new Typed(text));
 
@@ -173,6 +173,8 @@ public sealed class Screen
     public void TakeSuggestion(string name) => this.Type(this.Offered.Single(one => one.Name == name).Title);
 
     private IReadOnlyList<Suggestion> Offered => this.services.GetRequiredService<LineDisplay>().Of(this.Lines.Written!.By)!.Suggestions;
+
+    public bool HasCaptureButton => this.services.GetRequiredService<CaptureDisplay>().HasButton;
 
     /// The lines of the open sheet, as Rows.
     public IEnumerable<string>? Capture => this.services.GetRequiredService<CaptureDisplay>().Rows()?.Select(row => new string(' ', 2 * row.Depth) + (row.Title ?? $"[{this.Lines.Of(CaptureDisplay.Opener)!.Text}]"));

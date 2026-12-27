@@ -1,6 +1,27 @@
 @using Contributions.App.Features.Capture
 @inherits FluxorComponent
+@inject CaptureDisplay Display
 @inject IDispatcher Dispatcher
 
 @* A tap here leaves the keyboard where it is, or the title below would be finished before Capture opens over it. *@
-<button data-testid="capture" @onmousedown:preventDefault="true" @onclick="() => Dispatcher.Dispatch(new OpenCapture())">Capture</button>
+@if (shows)
+{
+    <button data-testid="capture" @onmousedown:preventDefault="true" @onclick="() => Dispatcher.Dispatch(new OpenCapture())">Capture</button>
+}
+
+@code {
+    private bool shows = true;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.SubscribeToAction<IEvent>(_ =>
+        {
+            if (this.Display.HasButton != this.shows)
+            {
+                this.shows = !this.shows;
+                this.StateHasChanged();
+            }
+        });
+    }
+}

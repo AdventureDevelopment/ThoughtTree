@@ -54,18 +54,6 @@ await Promise.all([
     await titles('Right', everything.with(5, 'Rome!?').with(6, '[Lisbon]'));
     await keyboardIs('pane-Right / title-input');
   }),
-  check('ticking: a circle is ticked while the title is open; the button Select ends the writing', async all => {
-    const { page, pane, titles, keyboardIs } = all;
-    await writing(all, 'Rome', '!');
-    await pane('Left').getByTestId('select').click();
-    await titles('Left', everything.with(5, 'Rome!'));
-    await writing(all, 'Rome!', '?');
-    await pane('Left').getByRole('checkbox', { name: 'Select Rome!' }).click();
-    await keyboardIs(field);
-    await page.keyboard.type('.');
-    await titles('Left', everything.with(5, '[Rome!?.]'));
-    assert.equal(await pane('Left').getByTestId('counter').innerText(), '1 selected');
-  }),
   check('drag by touch: another row, the title stays open with the keyboard', async all => {
     const { page, titles, middle, keyboardIs } = all;
     const touch = await finger(page);

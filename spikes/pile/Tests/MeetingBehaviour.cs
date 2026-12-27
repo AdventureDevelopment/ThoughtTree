@@ -100,18 +100,6 @@ public sealed class MeetingBehaviour
         this.Left(6, "  Florence");
     }
 
-    /// D-88 has no editing while sorting; the draft lets the title do what it always does. Built: the draft.
-    [Fact]
-    public void Ticking_that_begins_leaves_the_line_open_and_the_row_can_be_ticked()
-    {
-        this.WriteTitle("rome", "Roma");
-        this.screen.Choose("select");
-        this.screen.Tap("rome", Look.EmptyCircle);
-
-        this.Left(5, "  [Roma] ●", "  Lisbon ○");
-        this.screen.Keyboard.ShouldBe("outline Left field");
-    }
-
     [Fact]
     public void Another_row_that_is_dragged_leaves_the_line_open()
     {

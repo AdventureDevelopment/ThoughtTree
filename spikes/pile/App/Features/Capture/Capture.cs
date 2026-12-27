@@ -62,7 +62,7 @@ public sealed class CaptureEffects(LineKeeper keeper, IState<LinesState> lines, 
 public sealed record CapturedRow(RowKey Item, int Depth, string? Title);
 
 /// The lines of the sheet; none while it is closed. The one without a title is the line being written.
-public sealed class CaptureDisplay(IState<CaptureState> capture, IState<LinesState> lines, TreeStore tree) : IOpenThings
+public sealed class CaptureDisplay(IState<CaptureState> capture, IState<LinesState> lines, TreeStore tree, IEnumerable<ISorting> sorting) : IOpenThings
 {
     public static readonly Opener Opener = new("capture");
 
@@ -71,11 +71,15 @@ public sealed class CaptureDisplay(IState<CaptureState> capture, IState<LinesSta
     /// The pretend inbox: an item every seed of the spike has.
     public static readonly ItemId Inbox = new("notebook");
 
+    private readonly IReadOnlyList<ISorting> sorting = [.. sorting];
     private readonly IState<CaptureState> capture = capture;
     private readonly IState<LinesState> lines = lines;
     private readonly TreeStore tree = tree;
 
     public IEnumerable<OpenThing> Open => this.lines.Value.Of(Opener) is null ? [] : [new OpenThing(Sheet, null)];
+
+    /// D-88: no Capture button while sorting.
+    public bool HasButton => !this.sorting.IsOn();
 
     public IReadOnlyList<CapturedRow>? Rows()
     {

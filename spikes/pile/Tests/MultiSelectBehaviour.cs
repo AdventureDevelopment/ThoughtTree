@@ -55,17 +55,6 @@ public sealed class MultiSelectBehaviour
     }
 
     [Fact]
-    public void A_line_that_is_not_saved_yet_is_not_ticked_by_All()
-    {
-        this.screen.GoTo("rome");
-        this.screen.Choose("add-here");
-        this.screen.Choose("select");
-        this.screen.All();
-
-        this.screen.Ticking.ShouldBe("8 None");
-    }
-
-    [Fact]
     public void An_item_archived_elsewhere_loses_its_tick()
     {
         this.screen.Choose("select");

@@ -211,3 +211,11 @@ namespace Contributions.PlantedPile
         public App.Core.Writing.LineKeeper Keeper { get; set; } = default!;
     }
 }
+
+namespace Contributions.PlantedSorting.Core
+{
+    public sealed class LineThatFollows
+    {
+        public bool Began(object happened) => happened is App.Features.MultiSelect.TickingBegan;
+    }
+}

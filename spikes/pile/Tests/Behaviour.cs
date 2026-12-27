@@ -217,11 +217,11 @@ public sealed class Behaviour
     {
         this.TellsRowsWhen(() => this.screen.Choose("select")).ShouldBe(8);
         this.TellsRowsWhen(() => this.screen.Tap("rome", Look.EmptyCircle)).ShouldBe(1);
+        this.TellsRowsWhen(() => this.screen.All()).ShouldBe(7);
+        this.TellsRowsWhen(() => this.screen.Done()).ShouldBe(8);
         this.TellsRowsWhen(() => this.screen.OpenTitle("rome")).ShouldBe(0);
         this.TellsRowsWhen(() => this.screen.Type("R")).ShouldBe(0);
         this.TellsRowsWhen(() => this.screen.Drop()).ShouldBe(0);
-        this.TellsRowsWhen(() => this.screen.All()).ShouldBe(7);
-        this.TellsRowsWhen(() => this.screen.Done()).ShouldBe(8);
         this.TellsRowsWhen(() => this.screen.Search("rome")).ShouldBe(2);
     }
 
@@ -279,15 +279,6 @@ public sealed class Behaviour
         this.screen.Elsewhere(new Archived(Elsewhere, new("travel")));
 
         this.screen.Offers("archive").ShouldBeFalse();
-    }
-
-    [Fact]
-    public void While_selecting_a_title_still_opens()
-    {
-        this.screen.Choose("select");
-        this.screen.OpenTitle("rome");
-
-        this.screen.RowsOf(PaneId.Left).ElementAt(5).ShouldBe("  [Rome] ○");
     }
 
     public static TheoryData<string> Entries => [.. AppEntries.Features.Concat(AppEntries.Parts).Select(entry => entry.Name)];

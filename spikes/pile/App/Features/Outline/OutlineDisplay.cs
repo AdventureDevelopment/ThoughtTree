@@ -105,6 +105,9 @@ public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<Outl
     /// The menu of a row makes it the selected one; the row somebody writes in is that already, and to leave it would end the line.
     public IEnumerable<IEvent> MenuOf(RowKey row) => row == this.Written ? [new MenuAsked(this.pane, row)] : [new RowFocused(this.pane, row), new MenuAsked(this.pane, row)];
 
+    /// As the row shows it: in a search, what does not match is not there.
+    public bool HasInside(RowKey row) => this.List() is var (rows, places) && places.TryGetValue(row, out var place) && rows[place].Fold is not Fold.NothingInside;
+
     public IEvent FoldOf(RowKey row) => new FoldTapped(this.Folds, row);
 
     /// Asked after every event while ticking, so it is cached.

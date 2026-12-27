@@ -54,18 +54,25 @@ public static class LinesReducers
 
 /// Opens, changes and ends the lines, and writes what comes of it into the tree. Whoever ends the writing and then does something calls it directly:
 /// as an event of its own, the end would come after what follows. Its lines are ahead of the state while events wait, so nothing is saved twice.
-public sealed class LineKeeper(TreeStore tree, INames names, IEnumerable<ITitleMark> marks, IDispatcher dispatcher)
+public sealed class LineKeeper(TreeStore tree, INames names, IEnumerable<ITitleMark> marks, IEnumerable<ISorting> sorting, IDispatcher dispatcher)
 {
     private readonly TreeStore tree = tree;
     private readonly INames names = names;
     private readonly IReadOnlyList<ITitleMark> marks = [.. marks];
+    private readonly IReadOnlyList<ISorting> sorting = [.. sorting];
     private readonly IDispatcher dispatcher = dispatcher;
     private ImmutableList<OpenedLine> open = [];
 
     public OpenedLine? Written => this.open.LastOrDefault();
 
+    /// Nothing is written while sorting is on.
     public void Open(OpenedLine line, Opening opening)
     {
+        if (this.sorting.IsOn())
+        {
+            return;
+        }
+
         if (opening is Opening.Over)
         {
             this.Press(new SaveAndGoOn());
@@ -76,6 +83,15 @@ public sealed class LineKeeper(TreeStore tree, INames names, IEnumerable<ITitleM
         }
 
         this.Now(this.open.Add(line), []);
+    }
+
+    /// Asked after every event, so nobody has to say that sorting began.
+    public void EndIfSorting()
+    {
+        if (this.Written is not null && this.sorting.IsOn())
+        {
+            this.End();
+        }
     }
 
     /// Saves what is written and ends it. The ones below were saved when something opened over them.
@@ -125,6 +141,13 @@ public sealed class LinesEffects
     {
         (this.keeper, this.over) = (keeper, over.SingleOrDefault());
         page.Hidden += () => keeper.Press(new SaveAndGoOn());
+    }
+
+    [EffectMethod(typeof(IEvent))]
+    public Task OnEvent(IDispatcher dispatcher)
+    {
+        this.keeper.EndIfSorting();
+        return Task.CompletedTask;
     }
 
     /// What lies over the page took the keyboard, not the user: the line goes on.

@@ -20,6 +20,9 @@ public sealed record NoneTicked(PaneId Pane) : IEvent;
 public sealed record MultiSelectState(ImmutableDictionary<PaneId, ImmutableHashSet<ItemId>> Ticked)
 {
     public MultiSelectState With(PaneId pane, ImmutableHashSet<ItemId> ticked) => this with { Ticked = this.Ticked.SetItem(pane, ticked) };
+
+    public MultiSelectState Tapped(PaneId pane, ItemId item) =>
+        this.Ticked.TryGetValue(pane, out var ticked) ? this.With(pane, ticked.Contains(item) ? ticked.Remove(item) : ticked.Add(item)) : this;
 }
 
 public sealed class MultiSelectFeature : Feature<MultiSelectState>
@@ -46,9 +49,10 @@ public static class MultiSelectReducers
 
     [ReducerMethod]
     public static MultiSelectState On(MultiSelectState state, DecorationTapped tapped) =>
-        tapped.By == TickCircle.Id && state.Ticked.TryGetValue(tapped.Pane, out var ticked)
-            ? state.With(tapped.Pane, ticked.Contains(tapped.Row.Item) ? ticked.Remove(tapped.Row.Item) : ticked.Add(tapped.Row.Item))
-            : state;
+        tapped.By == TickCircle.Id ? state.Tapped(tapped.Pane, tapped.Row.Item) : state;
+
+    [ReducerMethod]
+    public static MultiSelectState On(MultiSelectState state, ItemTapped tapped) => state.Tapped(tapped.Pane, tapped.Item.Item);
 
     [ReducerMethod]
     public static MultiSelectState On(MultiSelectState state, TreeEventsArrived arrived) => state.Ticked.Values.All(ticked => ticked.All(arrived.Tree.Shows))
@@ -97,6 +101,13 @@ public sealed class TickingFillsBar(IState<MultiSelectState> state) : IFillsPlac
     private readonly IState<MultiSelectState> state = state;
 
     public string Place => PlaceNames.BarInstead;
+
+    public bool In(PaneId pane) => this.state.Value.Ticked.ContainsKey(pane);
+}
+
+public sealed class SortingIsOn(IState<MultiSelectState> state) : ISorting
+{
+    private readonly IState<MultiSelectState> state = state;
 
     public bool In(PaneId pane) => this.state.Value.Ticked.ContainsKey(pane);
 }

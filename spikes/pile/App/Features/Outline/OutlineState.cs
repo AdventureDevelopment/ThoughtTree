@@ -149,8 +149,9 @@ public sealed class SelectedItem(IState<OutlineState> outline, OutlineDisplay di
     public ItemId? In(PaneId pane) => this.display.ShowsIn(pane) ? this.outline.Value.SelectedIn(pane) : null;
 }
 
-public sealed class AddHereOffer(OutlineDisplay display) : ICommandOffer
+public sealed class AddHereOffer(OutlineDisplay display, IEnumerable<ISorting> sorting) : ICommandOffer
 {
+    private readonly IReadOnlyList<ISorting> sorting = [.. sorting];
     private readonly OutlineDisplay display = display;
 
     public string Name => "add-here";
@@ -159,14 +160,15 @@ public sealed class AddHereOffer(OutlineDisplay display) : ICommandOffer
 
     public Reach Reach => Reach.OneItem;
 
-    public bool IsAvailable(Target target, Tree tree) => target.Items.Count <= 1 && this.display.ShowsIn(target.Pane);
+    public bool IsAvailable(Target target, Tree tree) => target.Items.Count <= 1 && this.display.ShowsIn(target.Pane) && !this.sorting.IsOn();
 
     public object For(Target target) => new AddHere(target);
 }
 
 /// Opens lines and says what the line cannot know: what Enter, Escape and Backspace mean here, and where it cannot leave.
-public sealed class OutlineEffects(IState<OutlineState> outline, IState<LinesState> lines, LineKeeper keeper, OutlineDisplay display, TreeStore tree, INames names)
+public sealed class OutlineEffects(IState<OutlineState> outline, IState<LinesState> lines, LineKeeper keeper, OutlineDisplay display, TreeStore tree, INames names, IEnumerable<ISorting> sorting)
 {
+    private readonly IReadOnlyList<ISorting> sorting = [.. sorting];
     private readonly IState<OutlineState> outline = outline;
     private readonly IState<LinesState> lines = lines;
     private readonly LineKeeper keeper = keeper;
@@ -181,8 +183,20 @@ public sealed class OutlineEffects(IState<OutlineState> outline, IState<LinesSta
         return this.Open(pane, Line.NewAt(new ItemId(this.names.Next()), this.display.Of(pane).NewLineFrom(command.Target.Items), this.RulesIn(pane)), dispatcher);
     }
 
+    /// D-88: while sorting, an item with something inside expands or collapses, any other one was tapped.
     [EffectMethod]
-    public Task On(TitleTapped tapped, IDispatcher dispatcher) =>
+    public Task On(TitleTapped tapped, IDispatcher dispatcher)
+    {
+        if (!this.sorting.IsOnIn(tapped.Pane))
+        {
+            return this.Rename(tapped, dispatcher);
+        }
+
+        dispatcher.Dispatch(this.display.Of(tapped.Pane).HasInside(tapped.Row) ? this.display.Of(tapped.Pane).FoldOf(tapped.Row) : new ItemTapped(tapped.Pane, tapped.Row));
+        return Task.CompletedTask;
+    }
+
+    private Task Rename(TitleTapped tapped, IDispatcher dispatcher) =>
         this.tree.Tree.Find(tapped.Row.Item) is { } item ? this.Open(tapped.Pane, Line.Renaming(item, this.RulesIn(tapped.Pane)), dispatcher) : Task.CompletedTask;
 
     /// D-201: the title is saved, then the item opens or closes.

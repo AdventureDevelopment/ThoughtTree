@@ -154,6 +154,21 @@ namespace Contributions.Tests
         [Fact]
         public void A_planted_component_that_writes_itself_is_found() => Components(Planted).Where(component => Injected(component).Any(property => property.PropertyType == typeof(LineKeeper))).Select(component => component.Name).ShouldBe(["WritingRow"]);
 
+        /// Whoever reads whether sorting is on asks each time; a list of who can say it is all they hold.
+        [Fact]
+        public void Nobody_keeps_a_copy_of_whether_sorting_is_on() => HearsSorting("Contributions.App", "Contributions.Shell").ShouldBeEmpty();
+
+        [Fact]
+        public void A_planted_one_that_follows_its_beginning_is_found() => HearsSorting("Contributions.PlantedSorting").ShouldNotBeEmpty();
+
+        /// Taking part in the event that sorting began or ended is the only way to a copy: a slice cannot ask.
+        private static List<string> HearsSorting(params string[] namespaces) =>
+        [
+            .. Uses(namespaces).Where(use => use.To is "Contributions.App.Features.MultiSelect.TickingBegan" or "Contributions.App.Features.MultiSelect.TickingEnded" || (use.From.EndsWith("Reducers") && use.To == typeof(ISorting).FullName))
+                .Where(use => !Regex.IsMatch(use.From, @"^Contributions\.(App|Shell)\.(Features\.MultiSelect|Harness)\."))
+                .Select(use => $"{use.From} -> {use.To}"),
+        ];
+
         private static List<string> KeepPages(Assembly assembly) =>
         [
             .. assembly.GetTypes().Where(type => type.BaseType is { IsGenericType: true } parent && parent.GetGenericTypeDefinition() == typeof(Feature<>))

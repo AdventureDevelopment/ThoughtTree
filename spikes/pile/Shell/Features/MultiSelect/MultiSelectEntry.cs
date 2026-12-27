@@ -13,6 +13,7 @@ public sealed class MultiSelectEntry : IEntry
         .Offers<SelectOffer>()
         .Decorates<TickCircle>()
         .Brings<IPickedItems, TickedItems>()
+        .Brings<ISorting, SortingIsOn>()
         .Brings<IFillsPlace, TickingFillsBar>()
         .Fills(PlaceNames.BarInstead, typeof(TickingBar));
 }
