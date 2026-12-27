@@ -65,6 +65,8 @@ public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<Outl
 
     private (Tree Tree, IReadOnlyList<View> Views) viewedFrom = (Tree.Empty, []);
     private ViewRows viewed = ViewRows.WholeTree(Tree.Empty);
+    private (Listed? Listed, Tree? Tree) itemsFrom;
+    private IReadOnlyList<ItemId> items = [];
     private (ViewRows Viewed, ImmutableHashSet<ItemId> Collapsed, WrittenGap? Gap)? listedFrom;
     private Listed listed = new([], ImmutableDictionary<RowKey, int>.Empty);
     private (Listed Listed, Here Presence) drawn = (new([], ImmutableDictionary<RowKey, int>.Empty), new Here(null, null, false));
@@ -101,7 +103,18 @@ public sealed class PaneOutline(PaneId pane, IState<TreeState> tree, IState<Outl
 
     public IEvent FoldOf(RowKey row) => new FoldTapped(this.Folds, row);
 
-    public IReadOnlyList<ItemId> ItemsShown() => [.. this.Rows.Select(row => row.Key.Item).Where(item => this.tree.Value.Tree.Find(item) is not null)];
+    /// Asked after every event while ticking, so it is cached.
+    public IReadOnlyList<ItemId> ItemsShown()
+    {
+        var from = (this.List(), this.tree.Value.Tree);
+        if (!ReferenceEquals(from.Item1, this.itemsFrom.Listed) || !ReferenceEquals(from.Tree, this.itemsFrom.Tree))
+        {
+            this.itemsFrom = from;
+            this.items = [.. from.Item1.Rows.Select(row => row.Key.Item).Where(item => from.Tree.Find(item) is not null)];
+        }
+
+        return this.items;
+    }
 
     private Here Presence => new(this.outline.Value.SelectedIn(this.pane), this.Written?.Item, this.outline.Value.OnRows.Contains(this.pane));
 

@@ -1,4 +1,5 @@
-// Milliseconds with screen and memory, several builds in turn. Usage: node measure.mjs <items> <rounds> <name=wwwroot[?query]> ...
+// Milliseconds and memory, builds in turn, the same steps in every one. Each time holds the event, the drawing by Blazor and the browser's layout; painting is not in it.
+// Usage: node measure.mjs <items> <rounds> <name=wwwroot> ...
 import path from 'node:path';
 import { launch, serve } from './open.mjs';
 
@@ -6,32 +7,77 @@ const items = Number(process.argv[2]);
 const rounds = Number(process.argv[3]);
 const ways = {};
 for (const [index, one] of process.argv.slice(4).entries()) {
-  const [, name, root, query] = one.match(/^([^=]+)=([^?]+)\??(.*)$/);
-  ways[name] = `${await serve(path.resolve(root), 5620 + index)}?items=${items}&${query}`;
+  const [name, root] = one.split('=');
+  ways[name] = `${await serve(path.resolve(root), 5920 + index)}?items=${items}`;
 }
 
-// The same by a real tap: Blazor then draws everything the tap changes in one go. Timed until the page shows it.
-async function realTaps() {
+async function steps(runs) {
   const pane = document.querySelector('[data-testid=pane-Left]');
-  const until = async done => { while (!done()) await new Promise(next => { const channel = new MessageChannel(); channel.port1.onmessage = next; channel.port2.postMessage(0); }); };
-  const median = async (happens, done) => {
+  const of = (row, id) => row.querySelector(`[data-testid=${id}]`);
+  const row = item => pane.querySelector(`[data-row="${item}"]`);
+  const field = () => pane.querySelector('[data-testid=title-input]');
+  const type = (input, text) => { input.value = text; input.dispatchEvent(new Event('input', { bubbles: true })); };
+  const key = name => field()?.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
+  const rest = () => new Promise(next => setTimeout(next, 20));
+  const results = {};
+  const time = async (what, happens, prepare = () => {}, after = () => {}) => {
     const times = [];
-    for (let run = 0; run < 7; run++) {
-      const before = performance.now();
+    for (let run = 0; run < runs + 2; run++) {
+      await prepare(run);
+      await rest();
+      const started = performance.now();
       happens(run);
-      await until(() => done(run));
-      times.push(performance.now() - before);
+      document.body.offsetHeight;
+      if (run > 1) times.push(performance.now() - started);
+      await after(run);
     }
-    return times.toSorted((one, two) => one - two)[3];
+    results[what] = times.toSorted((one, two) => one - two)[Math.floor(runs / 2)];
   };
-  const last = kind => [...pane.querySelectorAll('[data-testid=row]')].at(-1).querySelector(kind);
-  // The earlier form begins and ends with the same button.
-  const press = (...ids) => ids.map(id => pane.querySelector(`[data-testid=${id}]`)).find(Boolean).click();
-  const ticking = await median(run => run % 2 === 0 ? press('select') : press('done', 'select'), run => !last('[data-testid=circle]') === (run % 2 === 1));
-  const circle = pane.querySelectorAll('[data-testid=row]')[2].querySelector('[data-testid=circle]');
-  const tick = await median(() => circle.click(), run => circle.getAttribute('aria-checked') === (run % 2 === 0 ? 'true' : 'false'));
-  const all = pane.querySelector('[data-testid=all]') && await median(() => press('all'), run => last('[data-testid=circle]').getAttribute('aria-checked') === (run % 2 === 0 ? 'true' : 'false'));
-  return { 'tick, real tap': tick, 'ticking begins or ends, real tap': ticking, ...all ? { 'All or None, real tap': all } : {} };
+  const expect = (what, holds) => { if (!holds) throw new Error(what); };
+  const open = async item => { of(row(item), 'title').click(); await rest(); };
+
+  await open('seed-2');
+  await time('typed letter in a title', run => type(field(), `Thought 2 ${'x'.repeat(run)}`));
+  field().blur();
+  await rest();
+  await time('finishing a title', () => field().blur(), async run => { await open('seed-3'); type(field(), `Thought 3 ${run}`); });
+  expect('finished', of(row('seed-3'), 'title').innerText.startsWith('Thought 3 '));
+  const marks = 'note' in window.measured;
+  if (marks) {
+    await open('seed-4');
+    type(field(), 'Thought 4 @@Einkauf @@Eis');
+    field().blur();
+    await open('seed-2');
+    await time('letter after @@ with suggestions', run => type(field(), `Thought 2 @@${run % 2 ? 'E' : 'Ei'}`));
+    expect('suggested', pane.querySelector('[data-testid=suggestion]'));
+    type(field(), 'Thought 2');
+    field().blur();
+    await time('finishing a title with ::, ## and @@', () => field().blur(), async run => { await open(`seed-${10 + run}`); type(field(), `::trip Rome ## in May @@bald${run}`); });
+    expect('all three', of(row('seed-10'), 'title').innerText === 'Trip to Rome' && of(row('seed-10'), 'chip') && of(row('seed-10'), 'fold'));
+  }
+
+  pane.querySelector('[data-testid=select]').click();
+  await rest();
+  await time('tick', () => of(row('seed-5'), 'circle').click());
+  pane.querySelector('[data-testid=done]').click();
+  await rest();
+
+  row('seed-6').focus();
+  await rest();
+  pane.querySelector('[data-testid=focus]').click();
+  await rest();
+  pane.querySelector('[data-testid=add-here]').click();
+  await rest();
+  type(field(), 'Inside');
+  key('Enter');
+  await rest();
+  key('Escape');
+  await rest();
+  pane.querySelector('[data-testid=focus-close]').click();
+  await new Promise(next => setTimeout(next, 500));
+  await time('collapsing or opening one item', () => of(row('seed-6'), 'fold').click());
+  await time('letter in the search field', run => type(pane.querySelector('[data-testid=search]'), run % 2 ? 'Thou' : 'Thoug'));
+  return results;
 }
 
 const browser = await launch();
@@ -41,27 +87,23 @@ for (let round = 0; round < rounds; round++) {
     const add = (what, value) => ((results[what] ??= {})[way] ??= []).push(value);
     const context = await browser.newContext({ viewport: { width: 1200, height: 800 } });
     const page = await context.newPage();
-    const failed = [];
-    page.on('pageerror', error => failed.push(String(error)));
-    page.on('console', message => { if (message.type() === 'error') failed.push(message.text()); });
+    page.on('pageerror', error => console.log(way, String(error)));
+    page.on('console', message => { if (message.type() === 'error') console.log(way, message.text().slice(0, 400)); });
     const opened = performance.now();
     await page.goto(address);
     await page.waitForFunction(`window.measurement && document.querySelectorAll('[data-testid=row]').length === ${2 * items}`, null, { timeout: 60000 });
     add('opening', performance.now() - opened);
     await page.waitForTimeout(300);
-    add('memory in use, .NET, MB', await page.evaluate(() => window.measurement.invokeMethodAsync('MegabytesInUse')));
-    for (const timing of await page.evaluate(runs => window.measurement.invokeMethodAsync('Run', runs, 2), items >= 10000 ? 5 : 10)) add(timing.event, timing.medianMilliseconds);
-    await page.evaluate(() => { const search = document.querySelector('[data-testid=search]'); search.value = ''; search.dispatchEvent(new Event('input', { bubbles: true })); });
-    await page.waitForTimeout(100);
-    for (const [what, milliseconds] of Object.entries(await page.evaluate(realTaps))) add(what, milliseconds);
-    if (failed.length > 0) console.log(way, failed.slice(0, 2));
+    add('memory after opening, .NET, MB', await page.evaluate(() => window.measurement.invokeMethodAsync('MegabytesInUse')));
+    await page.evaluate(marks => { window.measured = marks ? { note: true } : {}; }, way.startsWith('together'));
+    for (const [what, milliseconds] of Object.entries(await page.evaluate(steps, items >= 10000 ? 5 : 9))) add(what, milliseconds);
     await context.close();
   }
 }
 for (const [what, byWay] of Object.entries(results)) {
   for (const [way, values] of Object.entries(byWay)) {
     const sorted = values.toSorted((one, two) => one - two);
-    console.log(`${items} | ${what} | ${way} | ${sorted[Math.floor(sorted.length / 2)].toFixed(2)} (${sorted[0].toFixed(2)} to ${sorted.at(-1).toFixed(2)})`);
+    console.log(`${items} | ${what} | ${way} | ${sorted[Math.floor(sorted.length / 2)].toFixed(1)} (${sorted[0].toFixed(1)} to ${sorted.at(-1).toFixed(1)})`);
   }
 }
 await browser.close();
