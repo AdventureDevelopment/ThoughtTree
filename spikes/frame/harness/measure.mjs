@@ -25,16 +25,13 @@ async function realTaps() {
     return times.toSorted((one, two) => one - two)[3];
   };
   const last = kind => [...pane.querySelectorAll('[data-testid=row]')].at(-1).querySelector(kind);
-  const select = pane.querySelector('[data-testid=select]');
-  const ticking = await median(() => select.click(), run => !last('[data-testid=circle]') === (run % 2 === 1));
+  // The earlier form begins and ends with the same button.
+  const press = (...ids) => ids.map(id => pane.querySelector(`[data-testid=${id}]`)).find(Boolean).click();
+  const ticking = await median(run => run % 2 === 0 ? press('select') : press('done', 'select'), run => !last('[data-testid=circle]') === (run % 2 === 1));
   const circle = pane.querySelectorAll('[data-testid=row]')[2].querySelector('[data-testid=circle]');
   const tick = await median(() => circle.click(), run => circle.getAttribute('aria-checked') === (run % 2 === 0 ? 'true' : 'false'));
-  select.click();
-  await until(() => !last('[data-testid=circle]'));
-  const field = pane.querySelector('[data-testid=search]');
-  const word = run => run % 2 === 0 ? 'Thou' : 'Thoug';
-  const search = await median(run => { field.value = word(run); field.dispatchEvent(new Event('input', { bubbles: true })); }, run => last('mark')?.innerText === word(run));
-  return { 'tick, real tap': tick, 'ticking begins or ends, real tap': ticking, 'letter in the search field, real one': search };
+  const all = pane.querySelector('[data-testid=all]') && await median(() => press('all'), run => last('[data-testid=circle]').getAttribute('aria-checked') === (run % 2 === 0 ? 'true' : 'false'));
+  return { 'tick, real tap': tick, 'ticking begins or ends, real tap': ticking, ...all ? { 'All or None, real tap': all } : {} };
 }
 
 const browser = await launch();
@@ -57,10 +54,6 @@ for (let round = 0; round < rounds; round++) {
     await page.evaluate(() => { const search = document.querySelector('[data-testid=search]'); search.value = ''; search.dispatchEvent(new Event('input', { bubbles: true })); });
     await page.waitForTimeout(100);
     for (const [what, milliseconds] of Object.entries(await page.evaluate(realTaps))) add(what, milliseconds);
-    const begun = performance.now();
-    await page.evaluate(() => window.measurement.invokeMethodAsync('ArchiveAllButOne'));
-    await page.waitForFunction(() => document.querySelectorAll('[data-testid=row]').length === 2, null, { timeout: 60000 });
-    add('all rows but one go', performance.now() - begun);
     if (failed.length > 0) console.log(way, failed.slice(0, 2));
     await context.close();
   }

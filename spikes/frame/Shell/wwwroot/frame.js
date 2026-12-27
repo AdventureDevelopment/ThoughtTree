@@ -9,13 +9,12 @@ window.frame = {
     document.addEventListener('mousedown', pressed => { if (pressed.target.closest('[data-rows] button')) pressed.preventDefault(); });
     // Not at once: on the way from one element to the next the browser has the keyboard nowhere for a moment, and taking it then lands it in the wrong place.
     const look = () => {
-      if (!last || document.activeElement !== document.body) return;
-      if (last.isConnected) return last.focus({ preventScroll: true });
-      last = null;
-      app.invokeMethod('Lost');
+      if (last && !last.isConnected && document.activeElement === document.body) {
+        last = null;
+        app.invokeMethod('Lost');
+      }
     };
-    // An element that only moves in the page is taken out and put in again, and loses the keyboard on the way.
-    new MutationObserver(changes => { if (last && changes.some(change => [...change.removedNodes].some(gone => gone.contains(last)))) setTimeout(look); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(() => { if (last && !last.isConnected) setTimeout(look); }).observe(document.body, { childList: true, subtree: true });
   },
 
   // Depth -1 is the entry before the first one: whoever gets there has gone back past the start.

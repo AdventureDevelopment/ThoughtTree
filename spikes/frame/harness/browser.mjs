@@ -17,8 +17,19 @@ async function finger(page) {
   return { down: at => send('touchStart', [at]), move: at => send('touchMove', [at]), up: () => send('touchEnd', []) };
 }
 
-async function check(name, steps, query = '', ready, device = {}) {
+// Six pages at a time: with all of them at once, some do not start in time.
+const waiting = [];
+let running = 0;
+async function check(name, ...rest) {
   if (!name.includes(only)) return;
+  if (running >= 6) await new Promise(next => waiting.push(next));
+  running++;
+  await run(name, ...rest);
+  running--;
+  waiting.shift()?.();
+}
+
+async function run(name, steps, query = '', ready, device = {}) {
   const context = await browser.newContext(device);
   try {
     const page = await open(context, at + query, ready, errors);

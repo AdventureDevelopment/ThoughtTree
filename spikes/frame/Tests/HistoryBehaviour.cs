@@ -131,6 +131,18 @@ public sealed class HistoryBehaviour
         this.screen.RowsOf(PaneId.Left).Count().ShouldBe(8);
     }
 
+    /// Found by the spike: D-131 wants a filter closed by Back, but the tag filter changes on the general tap on a chip and has no event of its own that could take the form. Nothing else notices.
+    [Fact]
+    public void A_filter_that_changes_on_somebody_elses_event_is_missing_in_the_history()
+    {
+        this.screen.GoTo("rome");
+        this.screen.Choose("tag");
+        this.screen.Tap("rome", Look.Chip);
+        this.screen.RowsOf(PaneId.Left).Count().ShouldBe(2);
+
+        this.screen.History.ShouldBeEmpty();
+    }
+
     [Theory]
     [InlineData("focus", "book")]
     [InlineData("add-here", "new")]
