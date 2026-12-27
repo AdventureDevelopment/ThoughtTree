@@ -57,6 +57,26 @@ public sealed class Mistakes
         NeverEqual.Asked.ShouldBeGreaterThanOrEqualTo(16);
     }
 
+    [Fact]
+    public void Asked_twice_a_contributor_says_the_same() => SayingSomethingElse(new Screen()).ShouldBeEmpty();
+
+    [Fact]
+    public void A_planted_one_that_does_not_is_found() => SayingSomethingElse(new Screen(null, new Planted<NeverEqual>())).ShouldBe(["NeverEqual"]);
+
+    /// Nothing finds this one but a spec of its own behaviour.
+    [Fact]
+    public void One_whose_looks_depend_on_how_many_are_marked_keeps_the_old_look()
+    {
+        var screen = new Screen(null, new Planted<CountsTheMarked>());
+        screen.GoTo("rome");
+        screen.Choose("star");
+        screen.GoTo("travel");
+        screen.Choose("star");
+
+        screen.RowsOf(PaneId.Left).ElementAt(5).ShouldBe("  Rome ★ #1");
+        screen.RowsOf(PaneId.Left).ElementAt(4).ShouldBe("Travel ★ #2");
+    }
+
     /// It is not kept apart from the others: the first tap in any test fails.
     [Fact]
     public void One_that_throws_stops_the_tap_that_drew_it() =>
@@ -69,7 +89,18 @@ public sealed class Mistakes
     public void Planted_looks_that_hold_more_are_found() =>
         LooksThatHoldMore(typeof(Mistakes).Assembly).ShouldBe(["HiddenReader.Reading", "ChangesInPlace.Current", "NeverEqual.Listed"], ignoreOrder: true);
 
-    internal static List<string> LooksThatHoldMore(Assembly assembly) =>
+    private static List<string> SayingSomethingElse(Screen screen)
+    {
+        screen.GoTo("rome");
+        screen.Choose("star");
+        screen.Choose("tag");
+        screen.Tap("rome", Look.Chip);
+        screen.Search("r");
+        screen.Choose("select");
+        return [.. screen.Contributors.Where(one => Enum.GetValues<PaneId>().Any(pane => one.In(pane) != one.In(pane))).Select(one => one.GetType().Name)];
+    }
+
+    private static List<string> LooksThatHoldMore(Assembly assembly) =>
     [
         .. assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(Looks)))
             .Where(type => type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Any(field => !IsData(field.FieldType)))
@@ -127,6 +158,19 @@ public sealed class NeverEqual : IDecorator
             Asked++;
             return this.Items.Contains(item.Id) ? [new WholeRow(RowLook.Faded)] : [];
         }
+    }
+}
+
+public sealed class CountsTheMarked(IState<App.Features.Star.StarState> stars) : IDecorator
+{
+    private readonly IState<App.Features.Star.StarState> stars = stars;
+
+    public Looks? In(PaneId pane) => new Counting { Marked = this.stars.Value.Items };
+
+    private sealed record Counting : Looks
+    {
+        public override IEnumerable<Decoration> Of(Item item) =>
+            this.Marked.Contains(item.Id) ? [new Mark(new("counts"), Spot.AfterTitle, Look.Chip, $"{this.Marked.Count}", "")] : [];
     }
 }
 

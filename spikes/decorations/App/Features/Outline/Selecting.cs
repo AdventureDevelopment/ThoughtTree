@@ -25,12 +25,12 @@ public sealed class SelectionCircle(IState<OutlineState> outline) : IDecorator
 
     private readonly IState<OutlineState> outline = outline;
 
-    public Looks? In(PaneId pane) => this.outline.Value.Ticked.TryGetValue(pane, out var ticked) ? new Circles(ticked) : null;
+    public Looks? In(PaneId pane) => this.outline.Value.Ticked.TryGetValue(pane, out var ticked) ? new Circles { Marked = ticked } : null;
 
-    private sealed record Circles(ImmutableHashSet<ItemId> Ticked) : Looks
+    private sealed record Circles : Looks
     {
         public override IEnumerable<Decoration> Of(Item item) =>
-            [new Mark(Id, Spot.BeforeTitle, this.Ticked.Contains(item.Id) ? Look.FullCircle : Look.EmptyCircle, "", $"Select {item.Title}")];
+            [new Mark(Id, Spot.BeforeTitle, this.Marked.Contains(item.Id) ? Look.FullCircle : Look.EmptyCircle, "", $"Select {item.Title}")];
     }
 }
 

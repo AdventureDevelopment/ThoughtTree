@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Contributions.Domain;
 
 namespace Contributions.App.General;
@@ -47,6 +48,11 @@ public sealed record DecorationTapped(PaneId Pane, RowKey Row, DecoratorId By, s
 /// What it reads besides the item must be a part of it.
 public abstract record Looks
 {
+    /// The items it treats differently from all others, if there are such. When only they change, only their rows are looked at.
+    public ImmutableHashSet<ItemId> Marked { get; init; } = [];
+
+    public bool DiffersOnlyInTheMarked(Looks other) => this with { Marked = [] } == other with { Marked = [] };
+
     public abstract IEnumerable<Decoration> Of(Item item);
 }
 

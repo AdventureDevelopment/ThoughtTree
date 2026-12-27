@@ -62,6 +62,8 @@ public sealed class Screen
 
     public List<string> Failures { get; } = [];
 
+    public IEnumerable<IDecorator> Contributors => this.services.GetServices<IDecorator>();
+
     /// Every time a row was told its looks, the first time included.
     public List<(PaneId Pane, string Item)> Told { get; } = [];
 

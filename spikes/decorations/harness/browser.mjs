@@ -132,6 +132,14 @@ await Promise.all([
     await page.waitForFunction(() => document.querySelectorAll('.faded').length === 1);
     assert.match(await pane('Right').locator('.faded').innerText(), /Travel/);
   }),
+  check('added last: a look that depends on another item follows it', async ({ page, row, pane }) => {
+    await row('Left', 'Travel').getByTestId('title').click();
+    await page.keyboard.press('End');
+    await page.keyboard.type('s');
+    await page.keyboard.press('Enter');
+    await pane('Right').getByRole('button', { name: 'In Travels' }).first().waitFor();
+    assert.equal(await pane('Right').getByRole('button', { name: 'In Travels' }).count(), 2);
+  }, '?with=where'),
   check('keyboard: arrows go from row to row, and a hit stays a tap on the title', async ({ page, pane, row, keyboardIs }) => {
     await row('Left', 'Travel').focus();
     await page.keyboard.press('ArrowDown');
@@ -142,7 +150,7 @@ await Promise.all([
     await pane('Left').locator('mark').click();
     await keyboardIs('pane-Left / title-input');
   }),
-  ...['outline', 'focus', 'search', 'archive', 'tags', 'star', 'bar', 'interaction'].map(without => check(`without ${without} the rest is drawn and works`, async ({ page, pane, row, titles }) => {
+  ...['outline', 'focus', 'search', 'archive', 'tags', 'star', 'bar', 'interaction', 'decorations'].map(without => check(`without ${without} the rest is drawn and works`, async ({ page, pane, row, titles }) => {
     const there = async id => await pane('Left').getByTestId(id).count() > 0;
     for (const [id, owner] of Object.entries({ row: 'outline', 'add-here': 'outline', focus: 'focus', search: 'search', archive: 'archive', tag: 'tags', select: 'outline', star: 'star' })) {
       const needsBar = !['row', 'search'].includes(id);

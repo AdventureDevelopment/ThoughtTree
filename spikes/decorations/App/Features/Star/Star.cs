@@ -43,12 +43,12 @@ public sealed class Stars(IState<StarState> stars) : IDecorator
 
     private readonly IState<StarState> stars = stars;
 
-    public Looks? In(PaneId pane) => new Starred(this.stars.Value.Items);
+    public Looks? In(PaneId pane) => new Starred { Marked = this.stars.Value.Items };
 
-    private sealed record Starred(ImmutableHashSet<ItemId> Items) : Looks
+    private sealed record Starred : Looks
     {
         public override IEnumerable<Decoration> Of(Item item) =>
-            this.Items.Contains(item.Id) ? [new Mark(Id, Spot.BeforeTitle, Look.Star, "", $"Take the star off {item.Title}")] : [];
+            this.Marked.Contains(item.Id) ? [new Mark(Id, Spot.BeforeTitle, Look.Star, "", $"Take the star off {item.Title}")] : [];
     }
 }
 

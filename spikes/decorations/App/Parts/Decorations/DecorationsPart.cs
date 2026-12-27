@@ -4,7 +4,7 @@ using Fluxor;
 
 namespace Contributions.App.Parts.Decorations;
 
-/// After every event it takes each contributor's looks and compares them with the ones before. Where they differ it works out the rows of that pane again;
+/// After every event it takes each contributor's looks and compares them with the ones before. Where only the marked items differ it looks at their rows, otherwise at every row of that pane;
 /// where only the tree changed, the rows of the items its events name. It tells the rows that now look different.
 public sealed class DecorationsPart : IDecorations, IDisposable
 {
@@ -39,9 +39,8 @@ public sealed class DecorationsPart : IDecorations, IDisposable
         {
             var (before, now) = (pane.Looks, this.LooksIn(id));
             pane.Looks = now;
-            var changed = before.Zip(now).Where(looks => looks.First != looks.Second).ToList();
-            var concerned = changed.Count > 0 ? pane.Rows.Values.Where(row => this.LooksDifferent(row, changed)) : [];
-            foreach (var row in concerned.Concat(Touched(pane, happened)).ToList())
+            var concerned = before.Zip(now, (one, other) => this.Concerned(pane, one, other)).SelectMany(rows => rows);
+            foreach (var row in concerned.Concat(Touched(pane, happened)).ToHashSet())
             {
                 row.TellIfDifferent(this.Of(row.Row, now));
             }
@@ -55,8 +54,12 @@ public sealed class DecorationsPart : IDecorations, IDisposable
         _ => [],
     };
 
-    private bool LooksDifferent(SignedUp row, IReadOnlyList<(Looks? Before, Looks? Now)> changed) =>
-        this.tree.Value.Tree.Find(row.Row.Item) is { } item && changed.Any(looks => !(looks.Before?.Of(item) ?? []).SequenceEqual(looks.Now?.Of(item) ?? []));
+    private IEnumerable<SignedUp> Concerned(Pane pane, Looks? before, Looks? now) => (before, now) switch
+    {
+        _ when before == now => [],
+        ({ } one, { } other) when one.DiffersOnlyInTheMarked(other) => one.Marked.SymmetricExcept(other.Marked).Select(item => pane.Rows.GetValueOrDefault(RowKey.Of(item))).OfType<SignedUp>(),
+        _ => pane.Rows.Values.Where(row => this.tree.Value.Tree.Find(row.Row.Item) is { } item && !(before?.Of(item) ?? []).SequenceEqual(now?.Of(item) ?? [])),
+    };
 
     private IReadOnlyList<Decoration> Of(RowKey row, IReadOnlyList<Looks?> looks) =>
         this.tree.Value.Tree.Find(row.Item) is { } item ? [.. looks.OfType<Looks>().SelectMany(one => one.Of(item))] : [];
