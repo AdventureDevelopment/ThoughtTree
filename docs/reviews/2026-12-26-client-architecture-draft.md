@@ -25,7 +25,8 @@ Existing files under `src/` that a feature changed when it was merged (`git diff
 | Import (#92) | 57 |
 | App log (#95) | 48 |
 
-- The check (proposed): the branch check compares a pull request with `main` and fails when a feature's pull request changes files outside its own folder that are not on the list. Failing on it needs an ADR, since ADR-097 lets warning signs only warn.
+- **The check blocks** (owner, 2026-12-27): the branch check compares a pull request with `main` and fails when a feature's pull request changes existing files outside its own folder, other than the list of features. It is a rule of its own beside the warning signs of ADR-097, which go on to warn only; the ADR written from this draft states it and amends ADR-097 where the two meet (sign 10).
+- To settle with the check: how a pull request says that it changes the core and not a feature, so that this does not become the way around it.
 - It holds for the new core from its first feature. For the old code it cannot hold.
 
 ## The flow

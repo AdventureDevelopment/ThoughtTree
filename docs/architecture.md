@@ -1129,7 +1129,7 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | M1 | An agent changes Domain code | Gate result within 10 minutes; a failure names the broken invariant and the seed | Harness principles |
 | M2 | An agent weakens a test, stored test data or a baseline | Blocked; needs human approval | ADR-035 |
 | M3 | An agent adds a package with an incompatible licence | Push gate fails | ADR-050 |
-| M4 | An agent adds a feature | New files in the feature's own folder; of the existing files only the list of features changes (owner, 2026-12-27) | Open: a check is proposed with the client architecture (`docs/reviews/2026-12-26-client-architecture-draft.md`) |
+| M4 | An agent adds a feature | New files in the feature's own folder; of the existing files only the list of features changes (owner, 2026-12-27) | A check that blocks (owner, 2026-12-27); to be built with the new client architecture (`docs/reviews/2026-12-26-client-architecture-draft.md`) |
 
 **Performance** (design targets, not tested as absolute numbers)
 
