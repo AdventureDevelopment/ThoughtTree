@@ -88,17 +88,6 @@
           "Microsoft.Extensions.Validation": "11.0.1"
         }
       },
-      "Microsoft.AspNetCore.Components.Web": {
-        "type": "Transitive",
-        "resolved": "11.0.1",
-        "contentHash": "gnz/rAkDxA93lxyroe0EfdZgSnvzTmnuellQb26c+IiCzWs5rPFCIFrgD0Jm7n03TXWOfyuSt5tcrycYu0fLMA==",
-        "dependencies": {
-          "Microsoft.AspNetCore.Components": "11.0.1",
-          "Microsoft.AspNetCore.Components.Forms": "11.0.1",
-          "Microsoft.Extensions.DependencyInjection": "11.0.1",
-          "Microsoft.JSInterop": "11.0.1"
-        }
-      },
       "Microsoft.AspNetCore.Metadata": {
         "type": "Transitive",
         "resolved": "11.0.1",
@@ -224,6 +213,18 @@
       },
       "thoughttree.domain": {
         "type": "Project"
+      },
+      "Microsoft.AspNetCore.Components.Web": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "gnz/rAkDxA93lxyroe0EfdZgSnvzTmnuellQb26c+IiCzWs5rPFCIFrgD0Jm7n03TXWOfyuSt5tcrycYu0fLMA==",
+        "dependencies": {
+          "Microsoft.AspNetCore.Components": "11.0.1",
+          "Microsoft.AspNetCore.Components.Forms": "11.0.1",
+          "Microsoft.Extensions.DependencyInjection": "11.0.1",
+          "Microsoft.JSInterop": "11.0.1"
+        }
       }
     },
     "net11.0/browser-wasm": {}

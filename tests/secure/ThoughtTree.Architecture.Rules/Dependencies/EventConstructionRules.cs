@@ -8,16 +8,18 @@ namespace ThoughtTree.Architecture.Rules.Dependencies;
 [Trait("Intent", "Secure")]
 public sealed class EventConstructionRules
 {
-    [Fact]
+    [Theory]
     [Trait("ADR", "ADR-027")]
     [Trait("ADR", "ADR-053")]
-    public void Client_application_layer_builds_no_domain_events()
+    [InlineData(ClientAppProject)]
+    [InlineData(NextAppProject)]
+    public void Client_application_layer_builds_no_domain_events(string project)
     {
         var eventTypes = Load(DomainProject).GetExportedTypes().Where(type => !type.IsAbstract && IsEvent(type))
             .Select(type => type.FullName!.Replace(".", @"\.", StringComparison.Ordinal)).ToList();
         eventTypes.ShouldNotBeEmpty();
 
-        Types().That().ResideInAssembly(Load(ClientAppProject))
+        Types().That().ResideInAssembly(Load(project))
             .Should().FollowCustomCondition(CallsNoMethodMatching($@"^\S+ ({string.Join('|', eventTypes)})::\.ctor\("), "build no Domain events")
             .Because("ADR-027 and ADR-053: the command logic that decides which events a user action writes is in the Domain")
             .WithoutRequiringPositiveResults()

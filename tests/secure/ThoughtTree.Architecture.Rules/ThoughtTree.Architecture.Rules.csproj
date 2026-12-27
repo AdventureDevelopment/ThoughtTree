@@ -17,6 +17,8 @@
     <ProjectReference Include="..\..\..\src\ThoughtTree.Domain\ThoughtTree.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\ThoughtTree.Contracts\ThoughtTree.Contracts.csproj" />
     <ProjectReference Include="..\..\..\src\ThoughtTree.Client.App\ThoughtTree.Client.App.csproj" />
+    <ProjectReference Include="..\..\..\src\ThoughtTree.Client.Next.App\ThoughtTree.Client.Next.App.csproj" />
+    <ProjectReference Include="..\..\..\src\ThoughtTree.Client.Next\ThoughtTree.Client.Next.csproj" />
     <ProjectReference Include="..\..\..\src\ThoughtTree.Client\ThoughtTree.Client.csproj" />
     <ProjectReference Include="..\..\..\src\ThoughtTree.Server.Core\ThoughtTree.Server.Core.csproj" />
     <ProjectReference Include="..\..\..\src\ThoughtTree.Server\ThoughtTree.Server.csproj" />

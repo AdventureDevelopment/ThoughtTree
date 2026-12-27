@@ -6,16 +6,20 @@ internal static class SourceProjects
     public const string ContractsProject = "ThoughtTree.Contracts";
     public const string ClientAppProject = "ThoughtTree.Client.App";
     public const string ClientProject = "ThoughtTree.Client";
+    public const string NextAppProject = "ThoughtTree.Client.Next.App";
+    public const string NextProject = "ThoughtTree.Client.Next";
     public const string ServerCoreProject = "ThoughtTree.Server.Core";
     public const string ServerProject = "ThoughtTree.Server";
 
     public const string ClientAdapters = "ThoughtTree.Client.Adapters";
 
+    public const string NextAdapters = "ThoughtTree.Client.Next.Adapters";
+
     public const string ServerEndpoints = "ThoughtTree.Server.Endpoints";
 
     public const string ServerStores = "ThoughtTree.Server.Stores";
 
-    public static readonly IReadOnlyList<string> All = [DomainProject, ContractsProject, ClientAppProject, ClientProject, ServerCoreProject, ServerProject];
+    public static readonly IReadOnlyList<string> All = [DomainProject, ContractsProject, ClientAppProject, ClientProject, NextAppProject, NextProject, ServerCoreProject, ServerProject];
 
     public static readonly IReadOnlyDictionary<string, IReadOnlySet<string>> AllowedReferences =
         new Dictionary<string, IReadOnlySet<string>>
@@ -24,6 +28,8 @@ internal static class SourceProjects
             [ContractsProject] = new HashSet<string>(),
             [ClientAppProject] = new HashSet<string> { DomainProject, ContractsProject },
             [ClientProject] = new HashSet<string> { ClientAppProject, ContractsProject },
+            [NextAppProject] = new HashSet<string> { DomainProject },
+            [NextProject] = new HashSet<string> { NextAppProject },
             [ServerCoreProject] = new HashSet<string> { ContractsProject },
             [ServerProject] = new HashSet<string> { ServerCoreProject, ContractsProject },
         };

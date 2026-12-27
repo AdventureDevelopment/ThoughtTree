@@ -26,8 +26,9 @@ public sealed class ConcurrencyRules
         + "|" + CancellationTokenSourceWithoutTimeProvider;
 
     private static ArchUnitNET.Fluent.Syntax.Elements.Types.GivenTypesConjunction TypesOutsideHosting() =>
-        Types().That().ResideInAssembly(Load(DomainProject), Load(ContractsProject), Load(ClientAppProject), Load(ServerCoreProject))
+        Types().That().ResideInAssembly(Load(DomainProject), Load(ContractsProject), Load(ClientAppProject), Load(NextAppProject), Load(ServerCoreProject))
             .Or().ResideInAssembly(Load(ClientProject)).And().DoNotResideInNamespaceOrBelow(ClientAdapters)
+            .Or().ResideInAssembly(Load(NextProject)).And().DoNotResideInNamespaceOrBelow(NextAdapters)
             .Or().ResideInAssembly(Load(ServerProject)).And().DoNotResideInNamespaceOrBelow(ServerEndpoints);
 
     [Fact]
@@ -35,7 +36,7 @@ public sealed class ConcurrencyRules
     {
         TypesOutsideHosting()
             .Should().FollowCustomCondition(UsesNoTypeMatching(ForbiddenTypes), "use no threads, thread pool, Parallel or timers")
-            .Because($"ADR-039: only {ClientAdapters} and {ServerEndpoints} may use threads and timers; use TimeProvider")
+            .Because($"ADR-039: only {ClientAdapters}, {NextAdapters} and {ServerEndpoints} may use threads and timers; use TimeProvider")
             .WithoutRequiringPositiveResults()
             .ShouldHold();
     }

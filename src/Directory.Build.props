@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <!-- ADR-039: concurrency and timers in Domain, Client.App and Server.Core; Client and Server are checked per namespace by architecture tests. -->
-  <ItemGroup Condition="'$(MSBuildProjectName)' == 'ThoughtTree.Domain' or '$(MSBuildProjectName)' == 'ThoughtTree.Client.App' or '$(MSBuildProjectName)' == 'ThoughtTree.Server.Core'">
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'ThoughtTree.Domain' or '$(MSBuildProjectName)' == 'ThoughtTree.Client.App' or '$(MSBuildProjectName)' == 'ThoughtTree.Client.Next.App' or '$(MSBuildProjectName)' == 'ThoughtTree.Server.Core'">
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Concurrency.txt" />
   </ItemGroup>
 

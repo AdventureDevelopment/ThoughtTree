@@ -12,7 +12,7 @@ public sealed class ProjectReferenceRules
 
     [Fact]
     [Trait("ADR", "ADR-054")]
-    public void Source_folder_holds_exactly_the_six_projects()
+    public void Source_folder_holds_exactly_the_listed_projects()
     {
         Sources.Select(project => project.Name).Order(StringComparer.Ordinal)
             .ShouldBe(All.Order(StringComparer.Ordinal), "ADR-054: a further project needs a real boundary and an ADR change");
@@ -79,16 +79,19 @@ public sealed class ProjectReferenceRules
         core.PackageReferences.ShouldNotContain(reference => reference.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [Theory]
     [Trait("ADR", "ADR-041")]
-    public void Client_application_layer_is_plain_csharp()
+    [InlineData(ClientAppProject)]
+    [InlineData(NextAppProject)]
+    public void Client_application_layer_is_plain_csharp(string project)
     {
-        var app = Source(ClientAppProject);
+        var app = Source(project);
 
         app.Sdk.ShouldBe("Microsoft.NET.Sdk", "ADR-041: Client.App has no Razor and no browser dependencies");
         app.FrameworkReferences.ShouldBeEmpty();
         app.PackageReferences.ShouldNotContain(reference =>
-            reference.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal) || reference.StartsWith("Microsoft.JSInterop", StringComparison.Ordinal));
+            reference.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal) || reference.StartsWith("Microsoft.JSInterop", StringComparison.Ordinal)
+            || reference.Contains(".Blazor", StringComparison.Ordinal));
     }
 
     [Fact]

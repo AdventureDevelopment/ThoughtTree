@@ -14,6 +14,7 @@ public sealed class TypeDependencyRules
     private const string AspNetCore = @"^Microsoft\.AspNetCore\.";
     private const string RootNamespace = "ThoughtTree.";
     private const string DomainTypes = @"^ThoughtTree\.Domain\.";
+    private const string CompositionRoots = @"^(Program|ThoughtTree\.Client\.Next\.Registration)(\W.*)?$";
     private const string LogFolder = "Diagnostics";
     private const string LayoutFolder = "Layout";
 
@@ -22,7 +23,7 @@ public sealed class TypeDependencyRules
 
     [Fact]
     [Trait("ADR", "ADR-054")]
-    public void All_six_source_assemblies_are_loaded()
+    public void All_source_assemblies_are_loaded()
     {
         Instance.Assemblies.Select(assembly => assembly.Name.Split(',')[0]).Order(StringComparer.Ordinal)
             .ShouldBe(All.Order(StringComparer.Ordinal));
@@ -75,41 +76,47 @@ public sealed class TypeDependencyRules
             .ShouldHold();
     }
 
-    [Fact]
+    [Theory]
     [Trait("ADR", "ADR-053")]
     [Trait("ADR", "ADR-041")]
-    public void Client_application_layer_uses_neither_ui_nor_browser()
+    [InlineData(ClientAppProject, @"App\.")]
+    [InlineData(NextAppProject, @"Next\.App\.")]
+    public void Client_application_layer_uses_neither_ui_nor_browser(string project, string own)
     {
-        const string forbidden =
-            @"^(ThoughtTree\.Client\.(?!App\.)|ThoughtTree\.Server\.|Microsoft\.AspNetCore\.|Microsoft\.JSInterop\.|System\.Runtime\.InteropServices\.JavaScript\.)";
+        var forbidden =
+            $@"^(ThoughtTree\.Client\.(?!{own})|ThoughtTree\.Server\.|Microsoft\.AspNetCore\.|Microsoft\.JSInterop\.|System\.Runtime\.InteropServices\.JavaScript\.)";
 
-        Types().That().ResideInAssembly(Load(ClientAppProject))
+        Types().That().ResideInAssembly(Load(project))
             .Should().FollowCustomCondition(UsesNoTypeMatching(forbidden), "use neither UI, server nor browser")
             .Because("ADR-053: dependencies point inwards; ADR-041: Client.App is plain C# without Razor or browser dependencies")
             .WithoutRequiringPositiveResults()
             .ShouldHold();
     }
 
-    [Fact]
+    [Theory]
     [Trait("ADR", "ADR-053")]
-    public void Client_never_uses_domain()
+    [InlineData(ClientProject)]
+    [InlineData(NextProject)]
+    public void Client_never_uses_domain(string project)
     {
-        Types().That().ResideInAssembly(Load(ClientProject))
+        Types().That().ResideInAssembly(Load(project))
             .Should().FollowCustomCondition(UsesNoTypeMatching(DomainTypes), "not use Domain")
             .Because("ADR-053: the UI binds only to view models of the application layer")
             .WithoutRequiringPositiveResults()
             .ShouldHold();
     }
 
-    [Fact]
+    [Theory]
     [Trait("ADR", "ADR-053")]
     [Trait("ADR", "ADR-054")]
-    public void Ui_uses_neither_adapters_nor_contracts()
+    [InlineData(ClientProject, ClientAdapters)]
+    [InlineData(NextProject, NextAdapters)]
+    public void Ui_uses_neither_adapters_nor_contracts(string project, string adapters)
     {
-        Types().That().ResideInAssembly(Load(ClientProject))
-            .And().DoNotResideInNamespaceOrBelow(ClientAdapters)
-            .And().DoNotHaveFullNameMatching(@"^Program(\W.*)?$")
-            .Should().FollowCustomCondition(UsesNoTypeMatching(@"^(ThoughtTree\.Client\.Adapters|ThoughtTree\.Contracts)\."), "use neither adapters nor Contracts")
+        Types().That().ResideInAssembly(Load(project))
+            .And().DoNotResideInNamespaceOrBelow(adapters)
+            .And().DoNotHaveFullNameMatching(CompositionRoots)
+            .Should().FollowCustomCondition(UsesNoTypeMatching($@"^({Escape(adapters)}|ThoughtTree\.Contracts)\."), "use neither adapters nor Contracts")
             .Because("ADR-053: the UI references Application only; ADR-054: UI does not use browser adapters directly (the composition root wires them)")
             .WithoutRequiringPositiveResults()
             .ShouldHold();
@@ -139,13 +146,15 @@ public sealed class TypeDependencyRules
         offenders.ShouldBeEmpty("ADR-053: the UI references Application only; the compiler copies a constant, so the assembly does not show it");
     }
 
-    [Fact]
+    [Theory]
     [Trait("ADR", "ADR-042")]
-    public void Javascript_interop_only_in_the_adapters_namespace()
+    [InlineData(ClientProject, ClientAdapters)]
+    [InlineData(NextProject, NextAdapters)]
+    public void Javascript_interop_only_in_the_adapters_namespace(string project, string adapters)
     {
-        Types().That().ResideInAssembly(Load(ClientProject)).And().DoNotResideInNamespaceOrBelow(ClientAdapters)
+        Types().That().ResideInAssembly(Load(project)).And().DoNotResideInNamespaceOrBelow(adapters)
             .Should().FollowCustomCondition(UsesNoTypeMatching(BrowserInterop), "not use JavaScript interop")
-            .Because($"ADR-042: IJSRuntime and JavaScript interop only in {ClientAdapters}")
+            .Because($"ADR-042: IJSRuntime and JavaScript interop only in {adapters}")
             .WithoutRequiringPositiveResults()
             .ShouldHold();
     }
@@ -155,7 +164,7 @@ public sealed class TypeDependencyRules
     [Trait("ADR", "ADR-027")]
     public void Javascript_interop_not_outside_the_client()
     {
-        Types().That().ResideInAssembly(Load(DomainProject), Load(ContractsProject), Load(ClientAppProject), Load(ServerCoreProject), Load(ServerProject))
+        Types().That().ResideInAssembly(Load(DomainProject), Load(ContractsProject), Load(ClientAppProject), Load(NextAppProject), Load(ServerCoreProject), Load(ServerProject))
             .Should().FollowCustomCondition(UsesNoTypeMatching(BrowserInterop), "not use JavaScript interop")
             .Because("ADR-042: every browser API is reached through a C# interface implemented in the client adapters")
             .WithoutRequiringPositiveResults()
