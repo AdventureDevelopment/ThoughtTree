@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 
+python3 -I eng/feature_check.py branch
 dotnet restore ThoughtTree.slnx --locked-mode
 dotnet build ThoughtTree.slnx --no-restore --configuration Release -warnaserror
 eng/check-bundles.sh

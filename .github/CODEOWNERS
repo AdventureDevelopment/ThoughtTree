@@ -17,6 +17,12 @@
 /eng/approved-log-words.txt                 @ProductOwnerRole
 /eng/log-areas.txt                          @ProductOwnerRole
 
+# The check that a feature changes only its own folders, its data, and what the core lacked (owner decision
+# 2026-12-27); its hooks are in /.claude/ below.
+/eng/feature_check.py                       @ProductOwnerRole
+/eng/feature-check.json                     @ProductOwnerRole
+/eng/core-changes.txt                       @ProductOwnerRole
+
 # Documentation, including all ADRs and the invariant catalogue
 /docs/                                       @ProductOwnerRole
 

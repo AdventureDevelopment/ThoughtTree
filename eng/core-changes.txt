@@ -1,0 +1,3 @@
+# What the core of the new client lacked, one line per core change: "<branch> :: <what was missing>".
+# A branch core/<topic> adds its line here and brings no feature; a branch feature/<name> leaves this file alone.
+# eng/feature_check.py checks both (docs/design/2026-12-27-importing-events.md, "Two pull requests, and the checks").

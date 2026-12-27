@@ -1,0 +1,9 @@
+{
+  "base": "claude/new-core-trial",
+  "sources": "src/",
+  "projects": ["src/ThoughtTree.Client.Next.App/", "src/ThoughtTree.Client.Next/"],
+  "core_folders": ["Core", "Parts"],
+  "feature_list": "src/ThoughtTree.Client.Next/Features.cs",
+  "core_changes": "eng/core-changes.txt",
+  "guarded": ["eng/feature_check.py", "eng/feature-check.json", ".claude/settings.json", ".claude/settings.local.json"]
+}
