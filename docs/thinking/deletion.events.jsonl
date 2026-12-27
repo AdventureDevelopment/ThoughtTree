@@ -153,3 +153,4 @@
 {"at": "2026-12-27", "action": 44, "by": "me", "event": "item.tagged", "item": "stay", "tag": "holds", "why": "They are part of the outcome: I can look it up again if I've forgotten about it"}
 {"at": "2026-12-27", "action": 44, "by": "me", "event": "item.created", "item": "whyarch", "parent": "archive", "title": "Archiving can carry a why, like a commit message", "note": "The why can be left empty."}
 {"at": "2026-12-27", "action": 44, "by": "me", "event": "item.tagged", "item": "whyarch", "tag": "open", "why": "The decision record is still to come"}
+{"at": "2026-12-27T12:20:00+01:00", "action": 45, "by": "me", "event": "item.title-changed", "item": "deletion", "title": "Deletion? User Data? Git repo?", "why": "My original question"}

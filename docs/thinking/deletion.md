@@ -2,7 +2,7 @@
 thoughttree-document: 1
 ---
 
-# What happens when I delete something?
+# Deletion? User Data? Git repo?
 
 ## What happens to a thought I delete?
 
