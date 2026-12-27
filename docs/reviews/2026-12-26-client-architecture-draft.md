@@ -79,6 +79,8 @@ The commands for the ticked items (move, tag, archive) come from their features.
 
 "All" ticks what shows, scrolled out of sight included, and nothing inside a collapsed item, as in MyLifeOrganized (owner's screenshots, 2026-12-27). The outline says which items show whenever its rows change, to nobody in particular, and "All" is handed them as every command is handed its items.
 
+**Which items a command is about** is worked out in one small spot without a state, for bar, menu and dragging alike: the ticked ones if the item is among them, otherwise the item alone. So the outline reports only which item was dropped where, and Move gets all ticked ones (D-88). It knows no feature, only the forms "selected item" and "picked items" (tried in the spike of the frame).
+
 Ticked means this item only, not its branch. Whether the branch comes along is the command's decision (archiving and moving take it along), and so is what happens when an item and one below it are both ticked: when moving, the lower one stays inside the upper one (owner, 2026-12-27, as in MyLifeOrganized).
 
 **One place in one row.** The text field stands instead of the title, in the one row in which somebody writes, a new line included. That is no decoration; the row being written in offers a place for it, all other rows offer none.
@@ -108,7 +110,7 @@ Owner, 2026-12-27. These five take the place of the interaction, which had becom
 - **Active line:** what is being written (above).
 - **Overlays:** what is open over the page (menus, sheets), and in which order. Only a sheet that arrives by itself, such as an import that is ready, waits while somebody writes; one the user opens does not. An overlay gives the keyboard back to where it was when it closes.
 - **Panes:** what stands side by side, what each shows, and which one is active; they tell each pane whether it is active, so nobody has to ask.
-- **History:** what Back does next (D-131). It listens (owner's form, 2026-12-27): "opened" puts an entry on top, "closed" takes it out, however it was closed and also from the middle. The command Back looks at the top entry and puts out "back, for this one"; whoever that is hears it, closes itself and restores where the user was, the outline its scroll position and selected item. Nobody tells History anything extra, since both events exist anyway. They have a general form ("something Back can close was opened, called X"), so History does not know what a Focus or a menu is. Like undo it brings a command and listens to everyone; undo takes back changes, Back takes back where the user is.
+- **History:** what Back does next (D-131). It listens (owner's form, 2026-12-27): "opened" puts an entry on top, "closed" takes it out, however it was closed and also from the middle. The command Back looks at the top entry and puts out "back, for this one"; whoever that is hears it, closes itself and restores where the user was, the outline its scroll position and selected item. Nobody tells History anything extra, since both events exist anyway. They have a general form ("something Back can close was opened, called X"), so History does not know what a Focus or a menu is. Like undo it brings a command and listens to everyone; undo takes back changes, Back takes back where the user is. All panes share one History (owner, 2026-12-27): Back undoes the last step, also in the other pane, and takes the user there; the browser has one Back too.
 
 VS Code cuts it the same way for panes, for dragging (the list does the mechanics, whoever uses it answers what may land and what a drop does) and for giving the keyboard back (read in its source, 2026-12-27). It has two parts for menus and dialogs; here they are one. History is not taken from there. All but the active line were tried together in a spike ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-frame/docs/spikes/2026-12-27-frame.md)).
 
@@ -239,7 +241,6 @@ From the spike of the frame ([report](https://github.com/AdventureDevelopment/Th
 - About twenty general forms came in, several with one sender and one receiver.
 - Five small questions are still asked instead of told, such as "which items are ticked". Each is one value worked out from a state; told, each receiver would keep a copy.
 - The keyboard lands in a wrong row when two mistakes meet: a pane is told it is active before the outline has taken the event, and a row reports a keyboard it was told to take. Rule: tell after the event, and report only what the user did.
-- Whether two panes share one History is to be decided; built as one for both.
 - Not tried: a phone, other browsers, the device's own Back button.
 
 From the spike of Decorations: Decorations still asks each contributor, once per pane and event. A look that depends on how many items are marked can stay old, and only a test of exactly that finds it.
