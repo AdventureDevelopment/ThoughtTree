@@ -1,0 +1,111 @@
+---
+thoughttree-document: 1
+---
+
+# Who draws the circle?
+
+While I tick several thoughts, each one shows a circle. Whose job is that?
+
+## Every row offers places, and features fill them
+
+**discarded**: Opening 10,000 thoughts took 9.2 seconds instead of 2.3
+
+## The outline draws the circle itself
+
+**discarded**: I'm not sure the outline draws the circle. Maybe it triggers the decoration.
+
+replaced by → The outline asks around what each thought looks like
+
+## The outline asks around what each thought looks like
+
+**discarded**: I think I stumbled about because of the principle Tell, don't ask
+
+replaced by → Decorations tells each thought what it looks like
+
+### Claude had copied it wrongly from VS Code
+
+There, the file tree doesn't ask at all. A part in between does the work.
+
+### Don't decide for someone else what it could decide itself
+
+## Decorations tells each thought what it looks like
+
+Features sign up with it, and the outline doesn't know it.
+
+**holds**: Measured with 10,000 thoughts: a tick takes less than half a millisecond
+
+because of → Don't decide for someone else what it could decide itself
+
+## Ticking is a feature of its own and brings the circle
+
+**holds**: I have the feeling it's its own think, apart from outline
+
+### "Sorting is on" is all the others get to know
+
+Each decides for itself what that means.
+
+# How do I keep the why?
+
+Discarded thoughts are part of the outcome, but only with the reason.
+
+## The why is a note on the tag of this thought
+
+replaced by → A why on a change, like a commit message
+
+### Tagged again, it starts afresh
+
+**holds**: The old why stays in the history
+
+## Where does a thought come from?
+
+Reminds me of my wish to interact with Zotero for source management.
+
+## Why did something change?
+
+New. Rewording has a reason too.
+
+replaced by → A why on a change, like a commit message
+
+## A why on a change, like a commit message
+
+**holds**
+
+### What happens when I change a why that three thoughts share?
+
+#### Only this one changes
+
+**discarded**: A why is never edited
+
+#### All three change
+
+**discarded**: A why is never edited
+
+#### The app asks
+
+**discarded**: A why is never edited
+
+#### It's a new commit with a new why. The history stays
+
+**holds**
+
+# Thinking about ThoughtTree within ThoughtTree
+
+Eat my own dog food.
+
+## How can Claude use ThoughtTree to capture our conversations?
+
+### Claude writes my tree
+
+**discarded**: Then it isn't my thinking any more. Building the structure is the thinking
+
+### Claude hands over raw material, I place it
+
+Claude writes down the question, the answers and what was discarded. Where it belongs and what stays is up to me.
+
+### I give Claude a branch as context before it suggests anything
+
+### The events are the file, the tree is worked out from them
+
+New thoughts are added at the end. The path stays, not only the result.
+
+**holds**: That's what I hoped for the first time I came up with that idea! It wasn't clear enough for me to formulate

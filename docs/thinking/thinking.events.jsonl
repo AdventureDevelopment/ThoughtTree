@@ -1,0 +1,47 @@
+{"at": "2026-12-26T16:05:00+01:00", "action": 1, "by": "both", "event": "item.created", "item": "circle", "parent": null, "title": "Who draws the circle?", "note": "While I tick several thoughts, each one shows a circle. Whose job is that?"}
+{"at": "2026-12-26T16:05:00+01:00", "action": 2, "by": "Claude", "event": "item.created", "item": "places", "parent": "circle", "title": "Every row offers places, and features fill them"}
+{"at": "2026-12-26T16:05:00+01:00", "action": 2, "by": "Claude", "event": "item.tagged", "item": "places", "tag": "discarded", "why": "Opening 10,000 thoughts took 9.2 seconds instead of 2.3"}
+{"at": "2026-12-26T16:30:00+01:00", "action": 3, "by": "Claude", "event": "item.created", "item": "itself", "parent": "circle", "title": "The outline draws the circle itself"}
+{"at": "2026-12-26T16:32:00+01:00", "action": 4, "by": "me", "event": "item.tagged", "item": "itself", "tag": "discarded", "why": "I'm not sure the outline draws the circle. Maybe it triggers the decoration."}
+{"at": "2026-12-26T16:32:00+01:00", "action": 4, "by": "me", "event": "item.created", "item": "asks", "parent": "circle", "title": "The outline asks around what each thought looks like"}
+{"at": "2026-12-26T16:32:00+01:00", "action": 4, "by": "me", "event": "relation.added", "from": "itself", "type": "replaced by", "to": "asks"}
+{"at": "2026-12-27T05:31:00+01:00", "action": 5, "by": "me", "event": "item.tagged", "item": "asks", "tag": "bothers me"}
+{"at": "2026-12-27T05:33:00+01:00", "action": 6, "by": "Claude", "event": "item.created", "item": "copied", "parent": "asks", "title": "Claude had copied it wrongly from VS Code", "note": "There, the file tree doesn't ask at all. A part in between does the work."}
+{"at": "2026-12-27T05:33:00+01:00", "action": 6, "by": "Claude", "event": "item.created", "item": "deco", "parent": "circle", "title": "Decorations tells each thought what it looks like", "note": "Features sign up with it, and the outline doesn't know it."}
+{"at": "2026-12-27T05:36:00+01:00", "action": 7, "by": "me", "event": "item.created", "item": "principle", "parent": "asks", "title": "Tell, don't ask"}
+{"at": "2026-12-27T05:36:00+01:00", "action": 7, "by": "me", "event": "item.untagged", "item": "asks", "tag": "bothers me"}
+{"at": "2026-12-27T05:36:00+01:00", "action": 7, "by": "me", "event": "item.tagged", "item": "asks", "tag": "discarded", "why": "I think I stumbled about because of the principle Tell, don't ask"}
+{"at": "2026-12-27T05:36:00+01:00", "action": 7, "by": "me", "event": "relation.added", "from": "asks", "type": "replaced by", "to": "deco"}
+{"at": "2026-12-27T05:36:00+01:00", "action": 7, "by": "me", "event": "relation.added", "from": "deco", "type": "because of", "to": "principle"}
+{"at": "2026-12-27T06:11:00+01:00", "action": 8, "by": "Claude", "event": "item.tagged", "item": "deco", "tag": "holds", "why": "Measured with 10,000 thoughts: a tick takes less than half a millisecond"}
+{"at": "2026-12-27T06:12:00+01:00", "action": 9, "by": "me", "event": "item.created", "item": "ticking", "parent": "circle", "title": "Ticking is a feature of its own and brings the circle"}
+{"at": "2026-12-27T06:12:00+01:00", "action": 9, "by": "me", "event": "item.tagged", "item": "ticking", "tag": "holds", "why": "I have the feeling it's its own think, apart from outline"}
+{"at": "2026-12-27T07:20:00+01:00", "action": 10, "by": "me", "event": "item.title-changed", "item": "principle", "title": "Don't decide for someone else what it could decide itself", "why": "\"Never decide with someone else's data\" sounds too strict"}
+{"at": "2026-12-27T07:43:00+01:00", "action": 11, "by": "me", "event": "item.created", "item": "why", "parent": null, "title": "How do I keep the why?", "note": "Discarded thoughts are part of the outcome, but only with the reason."}
+{"at": "2026-12-27T07:43:00+01:00", "action": 11, "by": "me", "event": "item.created", "item": "tagnote", "parent": "why", "title": "The why is a note on the tag of this thought"}
+{"at": "2026-12-27T07:52:00+01:00", "action": 12, "by": "me", "event": "item.created", "item": "afresh", "parent": "tagnote", "title": "Tagged again, it starts afresh"}
+{"at": "2026-12-27T07:52:00+01:00", "action": 12, "by": "me", "event": "item.tagged", "item": "afresh", "tag": "holds", "why": "The old why stays in the history"}
+{"at": "2026-12-27T09:50:00+01:00", "action": 13, "by": "me", "event": "item.created", "item": "sorting", "parent": "ticking", "title": "\"Sorting is on\" is all the others get to know", "note": "Each decides for itself what that means."}
+{"at": "2026-12-27T10:06:00+01:00", "action": 14, "by": "me", "event": "item.created", "item": "source", "parent": "why", "title": "Where does a thought come from?", "note": "Reminds me of my wish to interact with Zotero for source management."}
+{"at": "2026-12-27T10:06:00+01:00", "action": 14, "by": "me", "event": "item.created", "item": "change", "parent": "why", "title": "Why did something change?", "note": "New. Rewording has a reason too."}
+{"at": "2026-12-27T10:09:00+01:00", "action": 15, "by": "me", "event": "item.created", "item": "commit", "parent": "why", "title": "A why on a change, like a commit message"}
+{"at": "2026-12-27T10:09:00+01:00", "action": 15, "by": "me", "event": "relation.added", "from": "tagnote", "type": "replaced by", "to": "commit"}
+{"at": "2026-12-27T10:09:00+01:00", "action": 15, "by": "me", "event": "relation.added", "from": "change", "type": "replaced by", "to": "commit"}
+{"at": "2026-12-27T10:11:00+01:00", "action": 16, "by": "me", "event": "item.tagged", "item": "commit", "tag": "holds"}
+{"at": "2026-12-27T10:12:00+01:00", "action": 17, "by": "Claude", "event": "item.created", "item": "edit", "parent": "commit", "title": "What happens when I change a why that three thoughts share?"}
+{"at": "2026-12-27T10:12:00+01:00", "action": 17, "by": "Claude", "event": "item.created", "item": "one", "parent": "edit", "title": "Only this one changes"}
+{"at": "2026-12-27T10:12:00+01:00", "action": 17, "by": "Claude", "event": "item.created", "item": "all", "parent": "edit", "title": "All three change"}
+{"at": "2026-12-27T10:12:00+01:00", "action": 17, "by": "Claude", "event": "item.created", "item": "ask", "parent": "edit", "title": "The app asks"}
+{"at": "2026-12-27T10:13:00+01:00", "action": 18, "by": "me", "event": "item.created", "item": "newcommit", "parent": "edit", "title": "It's a new commit with a new why. The history stays"}
+{"at": "2026-12-27T10:13:00+01:00", "action": 18, "by": "me", "event": "item.tagged", "item": "newcommit", "tag": "holds"}
+{"at": "2026-12-27T10:13:00+01:00", "action": 18, "by": "me", "event": "item.tagged", "item": "one", "tag": "discarded", "why": "A why is never edited"}
+{"at": "2026-12-27T10:13:00+01:00", "action": 18, "by": "me", "event": "item.tagged", "item": "all", "tag": "discarded", "why": "A why is never edited"}
+{"at": "2026-12-27T10:13:00+01:00", "action": 18, "by": "me", "event": "item.tagged", "item": "ask", "tag": "discarded", "why": "A why is never edited"}
+{"at": "2026-12-27T09:55:00+01:00", "action": 19, "by": "me", "event": "item.created", "item": "dogfood", "parent": null, "title": "Thinking about ThoughtTree within ThoughtTree", "note": "Eat my own dog food."}
+{"at": "2026-12-27T09:58:00+01:00", "action": 20, "by": "me", "event": "item.created", "item": "capture", "parent": "dogfood", "title": "How can Claude use ThoughtTree to capture our conversations?"}
+{"at": "2026-12-27T09:59:00+01:00", "action": 21, "by": "Claude", "event": "item.created", "item": "claude-writes", "parent": "capture", "title": "Claude writes my tree"}
+{"at": "2026-12-27T09:59:00+01:00", "action": 21, "by": "Claude", "event": "item.tagged", "item": "claude-writes", "tag": "discarded", "why": "Then it isn't my thinking any more. Building the structure is the thinking"}
+{"at": "2026-12-27T09:59:00+01:00", "action": 21, "by": "Claude", "event": "item.created", "item": "raw", "parent": "capture", "title": "Claude hands over raw material, I place it", "note": "Claude writes down the question, the answers and what was discarded. Where it belongs and what stays is up to me."}
+{"at": "2026-12-27T09:59:00+01:00", "action": 21, "by": "Claude", "event": "item.created", "item": "context", "parent": "capture", "title": "I give Claude a branch as context before it suggests anything"}
+{"at": "2026-12-27T10:16:00+01:00", "action": 22, "by": "me", "event": "item.created", "item": "events", "parent": "capture", "title": "The events are the file, the tree is worked out from them", "note": "New thoughts are added at the end. The path stays, not only the result."}
+{"at": "2026-12-27T10:20:00+01:00", "action": 23, "by": "me", "event": "item.tagged", "item": "events", "tag": "holds", "why": "That's what I hoped for the first time I came up with that idea! It wasn't clear enough for me to formulate"}
