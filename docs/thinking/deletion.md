@@ -52,7 +52,11 @@ I see them when I restore it.
 
 #### To keep one thought of it: restore, move, archive again
 
-**holds**
+**holds**: It happens rarely, and there is a way, just a longer one
+
+##### If it becomes a need, we can change it easily
+
+That was the turning point.
 
 #### Its icon is a file cabinet, not a bin
 

@@ -174,3 +174,5 @@
 {"at": "2026-12-27T14:08:00+01:00", "action": 52, "by": "me", "event": "item.tagged", "item": "wholesafe", "tag": "holds"}
 {"at": "2026-12-27T14:08:00+01:00", "action": 52, "by": "me", "event": "item.tagged", "item": "wholesimple", "tag": "holds"}
 {"at": "2026-12-27T14:08:00+01:00", "action": 52, "by": "me", "event": "relation.added", "from": "allornothing", "type": "because of", "to": "rights"}
+{"at": "2026-12-27T14:10:00+01:00", "action": 53, "by": "me", "event": "item.tagged", "item": "onechild", "tag": "holds", "why": "It happens rarely, and there is a way, just a longer one"}
+{"at": "2026-12-27T14:10:00+01:00", "action": 53, "by": "me", "event": "item.created", "item": "easychange", "parent": "onechild", "title": "If it becomes a need, we can change it easily", "note": "That was the turning point."}
