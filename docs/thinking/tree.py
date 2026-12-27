@@ -1,13 +1,16 @@
-"""Works out thinking.md, the tree for importing, from thinking.events.jsonl."""
+"""Works out the tree for importing from an events file: thinking.events.jsonl, or the one named as argument."""
 import json
+import sys
 from pathlib import Path
 
-FOLDER = Path(__file__).parent
+EVENTS_ENDING = ".events.jsonl"
+EVENTS_FILE = Path(__file__).parent / (sys.argv[1] if len(sys.argv) > 1 else f"thinking{EVENTS_ENDING}")
+TREE_FILE = EVENTS_FILE.with_name(EVENTS_FILE.name.removesuffix(EVENTS_ENDING) + ".md")
 MOST_HEADING_LEVELS = 6
 
 
 def read_events():
-    lines = (FOLDER / "thinking.events.jsonl").read_text(encoding="utf-8").splitlines()
+    lines = EVENTS_FILE.read_text(encoding="utf-8").splitlines()
     return [json.loads(line) for line in lines]
 
 
@@ -56,7 +59,7 @@ def write(thoughts, tags, links):
     for item, thought in thoughts.items():
         if thought["parent"] is None:
             add(item, 1)
-    (FOLDER / "thinking.md").write_text("\n\n".join(blocks) + "\n", encoding="utf-8")
+    TREE_FILE.write_text("\n\n".join(blocks) + "\n", encoding="utf-8")
 
 
 write(*project(read_events()))
