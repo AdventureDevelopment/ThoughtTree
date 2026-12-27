@@ -1,0 +1,38 @@
+@using Contributions.App.Features.Map
+@inherits FluxorComponent
+@inject IEnumerable<IDecorations> Decorations
+
+<Node View="View" Looks="looks" OnTapped="OnTapped" OnFocused="OnFocused" OnKey="OnKey" OnMore="OnMore" OnMark="mark => signedUp!.Tap(mark)" />
+
+@code {
+    private IReadOnlyList<Decoration> looks = [];
+    private ISignedUp? signedUp;
+
+    [Parameter, EditorRequired] public MapNode View { get; set; } = default!;
+
+    [Parameter, EditorRequired] public PaneId Pane { get; set; }
+
+    [Parameter, EditorRequired] public Action<RowKey> OnTapped { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey> OnFocused { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey, string> OnKey { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Action<RowKey> OnMore { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.signedUp = this.Decorations.SingleOrDefault()?.SignUp(this.Pane, this.View.Item, looks =>
+        {
+            this.looks = Spots.Shown(looks);
+            this.StateHasChanged();
+        });
+    }
+
+    protected override ValueTask DisposeAsyncCore(bool disposing)
+    {
+        this.signedUp?.Dispose();
+        return base.DisposeAsyncCore(disposing);
+    }
+}

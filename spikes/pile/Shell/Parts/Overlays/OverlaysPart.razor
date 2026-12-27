@@ -1,0 +1,28 @@
+@using Contributions.App.Parts.Overlays
+@inherits FluxorComponent
+@inject OverlaysDisplay Display
+@inject IDispatcher Dispatcher
+
+@foreach (var (index, overlay) in shown.Index())
+{
+    <OverlayFrame @key="overlay.Name" Name="@overlay.Name" Contents="@overlay.Contents" Pane="overlay.Pane" IsOnTop="index == shown.Count - 1"
+                  OnClose="() => Dispatcher.Dispatch(new OverlayClosed(new OpenedName(overlay.Name)))" />
+}
+
+@code {
+    private IReadOnlyList<Overlay> shown = [];
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.SubscribeToAction<IEvent>(_ =>
+        {
+            var now = this.Display.Shown;
+            if (!now.SequenceEqual(this.shown))
+            {
+                this.shown = [.. now];
+                this.StateHasChanged();
+            }
+        });
+    }
+}

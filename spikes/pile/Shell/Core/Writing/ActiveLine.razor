@@ -1,0 +1,34 @@
+@inherits FluxorComponent
+@inject LineDisplay Display
+@inject IDispatcher Dispatcher
+
+@* The same in the outline, in Capture and in Focus: whoever shows it says under which name the line was opened. *@
+@if (shown is { } line)
+{
+    <TextField @key="line.Item" Text="@line.Text" HasKeyboard="line.HasKeyboard" OnKey="key => Dispatcher.Dispatch(new LineKeyPressed(Opener, line.Item, key))" />
+    @if (line.Suggestions.Count > 0)
+    {
+        <SuggestionList Suggestions="line.Suggestions" OnChosen="chosen => Dispatcher.Dispatch(new LineKeyPressed(Opener, line.Item, new Typed(chosen.Title)))" />
+    }
+}
+
+@code {
+    private LineView? shown;
+
+    [Parameter, EditorRequired] public Opener Opener { get; set; }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.shown = this.Display.Of(this.Opener);
+        this.SubscribeToAction<IEvent>(_ =>
+        {
+            var now = this.Display.Of(this.Opener);
+            if (now != this.shown)
+            {
+                this.shown = now;
+                this.StateHasChanged();
+            }
+        });
+    }
+}
