@@ -3,7 +3,6 @@ using Fluxor;
 using Microsoft.Extensions.DependencyInjection;
 using ThoughtTree.Client.App;
 using ThoughtTree.Client.App.Diagnostics;
-using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Files;
 using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Outline;
@@ -25,7 +24,7 @@ public sealed class SpecApp
             .AddSingleton(files)
             .AddSingleton<TreeInMemory>()
             .AddSingleton<OutlineScreen>()
-            .AddAppStore([new ExportParts(), .. features])
+            .AddAppStore([.. FeaturesOfTheApp(), .. features])
             .BuildServiceProvider();
         var started = this.Get<IStore>().InitializeAsync();
         if (!started.IsCompletedSuccessfully)
@@ -54,4 +53,7 @@ public sealed class SpecApp
 
     public TService Get<TService>()
         where TService : notnull => this.services.GetRequiredService<TService>();
+
+    private static IEnumerable<IAppPart> FeaturesOfTheApp() =>
+        typeof(IAppPart).Assembly.GetExportedTypes().Where(type => type.IsClass && type.IsAssignableTo(typeof(IAppPart))).Select(type => (IAppPart)Activator.CreateInstance(type)!);
 }
