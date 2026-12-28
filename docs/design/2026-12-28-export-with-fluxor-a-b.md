@@ -40,7 +40,7 @@
 ## Decisions
 
 - **Who builds:** `TreeInMemory` becomes public with only its constructor public. `Program` registers it, `Device` calls it, the spec host makes it anew in each run.
-- **Spec host:** `SpecRun` makes every service of `AppStoreSetup` anew in each run, by its registration, not by a list. Proof: a scenario leaves a message and an open sheet, the next on the same page sees neither.
+- **Spec host:** `SpecRun` makes every service of `AppStoreSetup` anew in each run, by its registration, not by a list. Proof in `SpecHostSpecs`: a reset takes message and open sheet away.
 - **`Covered` cannot be stored:** the context's field has the type `KeptState`; the cases derive from it, `Covered` from `ScreenState` only. Every state names what is kept, `Covered` the one beneath. The compiler refuses the rest. Spec: leave the app with the sheet open, return, close.
 - **"As last time"** is fixed when the sheet opens, kept in `ChosenExport` (coordinator, D-208), with a scenario.
 - **`page.close-sheet`:** `OutlineLines` takes it from `CloseSheet`'s `CommandName`.
@@ -72,7 +72,7 @@ The menu closes on the kept state.
 
 FIRST: no browser or waiting in application specs; own store per `Device`; ten runs; written first.
 
-New spec classes: `KeepingTheKeyboard…` (command: Tab), `ShowingAListenersErrorSpecs`, `StartingAgainScreenSpecs` (display).
+New spec classes: `KeepingTheKeyboard…` (command: Tab), `ShowingAListenersErrorSpecs` (display).
 
 New rules, each with a planted breach: `FeatureRules` (no feature or part knows another; old breaches in `eng/known-breaches.txt`), `AppStoreRules` (slices only calculate; unmarked components fetch only texts; no `IStore`, `IFeature`), `CommandRules` (a component's command is a user command or listed quiet).
 
@@ -95,8 +95,8 @@ New rules, each with a planted breach: `FeatureRules` (no feature or part knows 
 4. The store's four export members (C).
 5. `End` on `Covered` closes the sheet; the listener would then lose a waiting import. No user path leads there; C to E must not open one.
 
-## Warning signs, before → planned
+## Warning signs, before to planned
 
-`OutlineScreen` 327 → 310 lines, 75 → 72 public: 1 goes; 3, 7 stay. `ScreenState` 64 → 62 public: 3. `Browsing` 28 → 27: 3, 7. `ScreenContext`, `OutlinePage`, `TreeInMemory`: 7. 10: old members leave.
+`OutlineScreen` 327→310 lines, 75→72 public: 1 goes; 3, 7 stay. `ScreenState` 64→62: 3. `Browsing` 28→27: 3, 7. `ScreenContext`, `OutlinePage`, `TreeInMemory`: 7. 10: old members leave.
 
 Tension: "no abstraction that nothing needs" against open/closed. History, places, forms have one user; the draft wins.

@@ -30,7 +30,7 @@ public sealed class TutorialOnTheDevice
     private TutorialOnTheDevice(TreeStart start)
     {
         var clock = new SpecClock();
-        this.screen = new OutlineScreen(clock, new CountingIds(), start, SpecLog.NotKept(clock));
+        this.screen = new OutlineScreen(clock, new CountingIds(), start, SpecLog.NotKept(clock), new SpecAppStore().Dispatcher);
     }
 
     public static IReadOnlyList<string> Languages { get; } =

@@ -19,7 +19,7 @@ public sealed partial class Device
 
     public ImportOffer ImportOffer => this.OpenImportSheet.Match(offer => offer, (offer, _) => offer, refusal => throw new InvalidOperationException($"The file was refused: {refusal}."));
 
-    public ImportMessage ImportMessage => this.screen.Message.ShouldBeOfType<ImportMessage>();
+    public ImportMessage ImportMessage => this.Message.ShouldBeOfType<ImportMessage>();
 
     public ImportPhase? ImportPhase => this.screen.Import?.Phase;
 

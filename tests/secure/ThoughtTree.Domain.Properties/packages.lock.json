@@ -133,6 +133,7 @@
       "thoughttree.client.app": {
         "type": "Project",
         "dependencies": {
+          "Fluxor": "[6.11.0, )",
           "ThoughtTree.Contracts": "[1.0.0, )",
           "ThoughtTree.Domain": "[1.0.0, )"
         }
@@ -152,10 +153,23 @@
       "thoughttree.testing": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.Extensions.DependencyInjection": "[11.0.1, )",
           "Microsoft.Extensions.TimeProvider.Testing": "[11.1.0, )",
           "ThoughtTree.Client.App": "[1.0.0, )",
           "ThoughtTree.Domain": "[1.0.0, )"
         }
+      },
+      "Fluxor": {
+        "type": "CentralTransitive",
+        "requested": "[6.11.0, )",
+        "resolved": "6.11.0",
+        "contentHash": "UP8iahTHOk1oeht5psBzyUiC91mkWgJBvSn/5mhZFvHkR8rJnEtScqW6n2SxmwiH6/mvZMpqANLqg4Ib6ToQ1Q=="
+      },
+      "Microsoft.Extensions.DependencyInjection": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "jP60yZEsYAVbGHSGHF8oi/QBdDo+X1D0iH21/19Wv5BcUxhCILwjNS3qMAn+IDLiAceN9wXCvBx1VWUaT6Z4YQ=="
       },
       "Microsoft.Extensions.TimeProvider.Testing": {
         "type": "CentralTransitive",

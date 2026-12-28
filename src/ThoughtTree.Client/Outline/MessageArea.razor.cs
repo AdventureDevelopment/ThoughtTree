@@ -3,8 +3,10 @@ using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.App.Parts.Message;
 using ThoughtTree.Client.Diagnostics;
 using ThoughtTree.Client.Export;
 using ThoughtTree.Client.Import;
@@ -13,9 +15,8 @@ namespace ThoughtTree.Client.Outline;
 
 public sealed partial class MessageArea : IScreenMessageVisitor<string>
 {
-    [Parameter]
-    [EditorRequired]
-    public ScreenMessage? Message { get; set; }
+    [Inject]
+    private MessageDisplay Display { get; set; } = default!;
 
     [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
@@ -29,9 +30,9 @@ public sealed partial class MessageArea : IScreenMessageVisitor<string>
     [Inject]
     private IStringLocalizer<AppLogTexts> AppLogWords { get; set; } = default!;
 
-    private bool ShowsMessage => this.Message is not null;
+    private bool ShowsMessage => this.Display.Message is not null;
 
-    private string MessageText => this.Message?.Accept(this) ?? "";
+    private string MessageText => this.Display.Message?.Accept(this) ?? "";
 
     public string Visit(CaptureMessage message) =>
         this.Texts[OutlineTexts.CapturedKeyOf(message.Captured), message.Captured.Value, message.Inbox.Text];
@@ -54,4 +55,12 @@ public sealed partial class MessageArea : IScreenMessageVisitor<string>
             ReportKept.InTheBranch => this.ImportWords[ImportTexts.WithReport, words.Value],
         };
     }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.SubscribeToAction<IAppEvent>(this.DrawAgain);
+    }
+
+    private void DrawAgain(IAppEvent happened) => this.StateHasChanged();
 }

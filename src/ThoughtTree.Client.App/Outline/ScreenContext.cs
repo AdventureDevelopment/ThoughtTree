@@ -1,5 +1,7 @@
+using Fluxor;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Domain.Outline;
 
@@ -7,14 +9,16 @@ namespace ThoughtTree.Client.App.Outline;
 
 internal sealed class ScreenContext
 {
+    private readonly IDispatcher appStore;
     private ArrivedFile? waitingFile;
 
-    public ScreenContext(TreeInMemory tree, Navigator navigator, FocusTrail focus, FeatureLog log)
+    public ScreenContext(TreeInMemory tree, Navigator navigator, FocusTrail focus, FeatureLog log, IDispatcher appStore)
     {
         this.Tree = tree;
         this.Navigator = navigator;
         this.Focus = focus;
         this.Log = log;
+        this.appStore = appStore;
     }
 
     public TreeInMemory Tree { get; }
@@ -27,22 +31,19 @@ internal sealed class ScreenContext
 
     public ScreenState State { get; private set; } = Browsing.With(null);
 
-    public ScreenMessage? Message { get; private set; }
-
     public ImportRun? Import { get; private set; }
 
     public ItemId? Root => this.Focus.Current?.Item;
 
     public bool IsOnFocusPage() => this.Root is not null;
 
-    public void Show(ScreenMessage? message)
+    public void Show(ScreenMessage message)
     {
-        this.Message = message;
-        if (message is not null)
-        {
-            this.Log.Tell(MessageLines.Of(message));
-        }
+        this.appStore.Dispatch(new WorkEnded(message));
+        this.Log.Tell(MessageLines.Of(message));
     }
+
+    public void TellThatTheUserActed() => this.appStore.Dispatch(new UserActed());
 
     public void Enter(ScreenState next)
     {
@@ -52,7 +53,7 @@ internal sealed class ScreenContext
 
     public void CloseSheet()
     {
-        this.Show(null);
+        this.TellThatTheUserActed();
         this.Enter(this.State.CloseSheet(this));
     }
 

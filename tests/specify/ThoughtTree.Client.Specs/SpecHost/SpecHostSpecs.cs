@@ -61,6 +61,28 @@ public sealed class SpecHostSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void Resetting_takes_the_message_of_the_run_before_away()
+    {
+        Phone phone = default!;
+
+        "Given the message about an export showing on a phone"
+            .x(async () =>
+            {
+                phone = await Phone.OpenWithTreeAsync(browser, Reading);
+                var export = new PhoneExport(phone);
+                await export.ExportForTheFirstTimeAsync(Reading);
+                await export.ShouldAnnounceTheFileAsync("Reading-list-UNENCRYPTED.md", 1);
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the spec resets the app"
+            .x(async () => await phone.ResetAsync());
+
+        "Then no message shows"
+            .x(async () => await phone.Messages.ShouldShowNoMessageAsync());
+    }
+
+    [Scenario]
     public void Every_run_starts_at_the_same_time()
     {
         Phone phone = default!;

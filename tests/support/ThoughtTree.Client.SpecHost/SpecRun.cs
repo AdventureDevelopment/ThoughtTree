@@ -9,6 +9,7 @@ namespace ThoughtTree.Client.SpecHost;
 public sealed class SpecRun
 {
     private readonly IServiceProvider services;
+    private readonly Dictionary<ServiceDescriptor, object> partsByService = [];
     private readonly Dictionary<Type, object> parts = [];
     private LoadedState state;
 
@@ -42,6 +43,17 @@ public sealed class SpecRun
         return (TPart)part;
     }
 
+    public object Part(ServiceDescriptor service)
+    {
+        if (!this.partsByService.TryGetValue(service, out var part))
+        {
+            part = service.ImplementationFactory is { } factory ? factory(this.services) : ActivatorUtilities.CreateInstance(this.services, service.ImplementationType!);
+            this.partsByService.Add(service, part);
+        }
+
+        return part;
+    }
+
     public void StartAgainWith(LoadedState loaded)
     {
         this.Stopping?.Invoke();
@@ -49,6 +61,7 @@ public sealed class SpecRun
         this.Clock = new SpecClock();
         this.Ids = new CountingIds();
         this.parts.Clear();
+        this.partsByService.Clear();
         this.Started?.Invoke();
     }
 }

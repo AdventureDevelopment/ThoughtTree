@@ -1,3 +1,4 @@
+using Fluxor;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
@@ -17,7 +18,7 @@ public sealed class OutlineScreen : IDragTarget
     private readonly ShownNodes shownOutline = new();
     private readonly ShownNodes shownBranch = new();
 
-    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, FeatureLog log)
+    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, FeatureLog log, IDispatcher appStore)
     {
         this.Log = log;
         this.tree = new TreeInMemory(time, ids);
@@ -26,7 +27,7 @@ public sealed class OutlineScreen : IDragTarget
         this.tree.Written += written => log.TellCounted(TreeLines.Of(written.Kind), written.Times.ForTheLog());
         this.focus = new FocusTrail(this.tree);
         this.navigator = new Navigator(this.tree, log);
-        this.context = new ScreenContext(this.tree, this.navigator, this.focus, log);
+        this.context = new ScreenContext(this.tree, this.navigator, this.focus, log, appStore);
         this.ImportSteps = new ImportSteps(this.context, time, this.DrawAgain);
         this.ExportSteps = new ExportSteps(this.context);
     }
@@ -58,8 +59,6 @@ public sealed class OutlineScreen : IDragTarget
     public TreeName TreeName => TreeName.From(this.tree.Tree.Name);
 
     public CaptureView? Capture => this.state.Capture is { } session ? new CaptureView(this.context.PlainTitleOf(session.Inbox), this.TreeName, this.NodesNow().CapturedUnder(session.Inbox)) : null;
-
-    public ScreenMessage? Message => this.context.Message;
 
     public ScreenMode Mode => this.state.Mode;
 
@@ -325,7 +324,7 @@ public sealed class OutlineScreen : IDragTarget
 
     private void ActQuietly(Func<ScreenState> command)
     {
-        this.context.Show(null);
+        this.context.TellThatTheUserActed();
         this.context.Enter(command());
     }
 

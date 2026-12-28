@@ -28,7 +28,7 @@ internal sealed class ImportSteps
             return null;
         }
 
-        this.context.Show(null);
+        this.context.TellThatTheUserActed();
         if (this.OpenFile is null)
         {
             this.context.Enter(this.context.State.End(this.context));
@@ -39,7 +39,7 @@ internal sealed class ImportSteps
 
     public void Change(Func<ImportSheet, ImportSheet> change)
     {
-        this.context.Show(null);
+        this.context.TellThatTheUserActed();
         if (this.OpenFile is { } file)
         {
             this.context.Enter(this.context.State.Show(change(file.Sheet)));
@@ -48,7 +48,7 @@ internal sealed class ImportSteps
 
     public ImportRun ReadAgain(ArrivedFile file)
     {
-        this.context.Show(null);
+        this.context.TellThatTheUserActed();
         this.context.Enter(this.context.State.Show(file.Sheet.ReadAgain()));
         return this.Begin(file.Target, ImportPhase.ReadingAgain);
     }
