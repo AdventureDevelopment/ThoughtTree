@@ -45,7 +45,7 @@ TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-arch
 | 63 | An outline's row is two components | Something else: the outline |
 | 64 | A dumb component fetches only its texts | §1; checked from step 3 |
 | 65 | The smart marker is `FluxorComponent` | §1 Open; checked from step 3 |
-| 66 | The keyboard follows from the state; an open overlay has it and gives it back; the sheet itself takes it | §1 Open, §2 `Covered`; `SheetFrame` takes it today |
+| 66 | The keyboard follows from the state; an open overlay has it and gives it back; the sheet itself takes it | §1 Open, §2 `Covered`; `SheetFrame` takes it today; Tab stays inside it (D-209) |
 | 67 | A dumb component serves several features | §1: the dialog frame |
 
 ## Item, node, row; the four contributions
@@ -138,7 +138,7 @@ TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-arch
 | 265 | No feature knows another | Steps 9 to 13; known breaches listed from step 3 |
 | 266 | One owner, named after what it remembers | §1, §2: chosen export, what the user chooses in the sheet |
 | 267 | A state starts no command; a listener before a saga | §1 Save |
-| 268 | What can be worked out is no state | §1 Display, with its cache; hence the visible difference of step 11 |
+| 268 | What can be worked out is no state | §1 Display, with its cache; hence D-208 in step 11 |
 | 274 to 276 | The three architecture tests, each with a planted breach | Steps 1 and 3; "starts without any one feature" for Export in step 13 |
 | 278 | Known breaches in a list that only gets shorter | Step 3 |
 | 282, 283, 285 | Writing, formatting, importing | Something else |

@@ -2,7 +2,7 @@
 
 ## For the owner
 
-**What changes.** For you, almost nothing: Export looks and works as today. Inside, it becomes the first feature built like your [draft](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/docs-2026-12-25b/docs/reviews/2026-12-26-client-architecture-draft.md): in a folder of its own, one line in the list of features, and no other feature knows it. The next feature, Import, then comes beside it instead of being woven in.
+**What changes.** Two small things you see: the number in the title of the export sheet follows when an import ends in that thought, and Tab stays inside the sheet. Otherwise Export looks and works as today. Inside, it becomes the first feature built like your [draft](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/docs-2026-12-25b/docs/reviews/2026-12-26-client-architecture-draft.md): in a folder of its own, one line in the list of features, and no other feature knows it. The next feature, Import, then comes beside it instead of being woven in.
 
 **One export.** You choose Export in the menu. The menu hands over the thought. Export says "a sheet is wanted", and the part that looks after sheets shows it. You choose the format and confirm the warning. Export makes the file and gives it to the browser. Only when that worked does it note the export in the tree and say "done"; the message and the log hear that by themselves.
 
@@ -22,8 +22,7 @@ Ordinary mistakes on the way are fixed. If one of these cannot be made to work r
 
 | When | Decision |
 | --- | --- |
-| During B | One small new behaviour: if an import ends in a thought while its export sheet is open, the number in the title follows. Today it stays old, although the file is right |
-| After B | Go on with C, D and E? |
+| After B | Go on with C, D and E? And should Tab stay inside the other three sheets too? |
 | Before `main` | May the parts go in, one by one? With them: the architecture rules rewritten from your draft, the rule on folders (ADR-054), and the rules for agents on how a feature gets into the log (`AGENTS.md`) |
 | Before the check | What it stops (ADR-097), and which shared files a feature may still change, such as the tutorial |
 | Before E | 13 tests of other features mention Export. Move, keep or rewrite them? |
@@ -51,7 +50,7 @@ The rest is for the workers. Every statement of the draft and where it is carrie
 - On `FileSaved` it starts the command `RecordExport`: first the tree event `ItemExported`, then the app event `Exported` with number and file name.
 - `Exported` and `FileNotSaved` fill the general form "work ended, called ___". **Message** takes it; the wording is display, from words Export registered.
 
-**Close.** ✕, Escape and, where allowed, a tap beside the sheet are Overlays' command. Back is History's: "back, for the top one"; Overlays hears it and closes. The chosen export is forgotten, the keyboard returns to the item.
+**Close.** ✕, Escape and, where allowed, a tap beside the sheet are Overlays' command. Back is History's: "back, for the top one"; Overlays hears it and closes. The chosen export is forgotten, the keyboard returns to the item. Tab and Shift+Tab stay inside the sheet (D-209); the page behind is out of reach.
 
 A listener is enough. The file travels in the events: two saves cannot mix.
 
@@ -71,7 +70,7 @@ A listener is enough. The file travels in the events: two saves cannot mix.
 
 **`Covered`: the old screen asks and keeps no copy.** While Export's sheet is open, the old screen must behave as if a sheet of its own were open: leave the keyboard there, let an import wait. `Covered` is that answer, worked out from Overlays, never stored. It disappears when Overlays own every menu and sheet.
 
-**`End`: finish what is open.** Old commands call it before their own work, to save a title or close a sheet, now also one of Overlays. It disappears with the last old command.
+**`End`: finish what is open.** Old commands call it before their own work, to save a title or close a sheet. Behind Export's sheet no user reaches an old command (D-209); `Covered` still answers, by closing it. It disappears with the last old command.
 
 **Back** arrives through `OutlinePage.OnLocationChanged` → `OutlineScreen.Arrive` → `CloseSheet`. There `Covered` answers with the command Back. Nothing old opens over an overlay, so the two never compete.
 
@@ -82,7 +81,7 @@ A listener is enough. The file travels in the events: two saves cannot mix.
 **Read in the code, to be kept:**
 
 - The menu gives the command first and closes second. Otherwise `ScreenContext.Enter` lets a waiting import in under the export sheet.
-- When `End` closes the sheet, the listener stays quiet, or the waiting import is lost.
+- The menu closes on the screen's own state, not on `Covered`, or it would close the new sheet.
 - Fluxor 6.11.0 handles a dispatch at once and queues what comes meanwhile: the log knows the tap, `Arrive` sees the sheet closed.
 - Fluxor searches the whole assembly. Each feature names its parts, so one taken off hears nothing.
 - Fluxor's services are scoped by default, `OutlineScreen` is a singleton: `StoreLifetime.Singleton`.
@@ -144,7 +143,7 @@ Nothing in the app needs 4 to 6 and 8 before 11; until then only specs use them:
 - In the specs' `Support` folders, a feature's own helper (`DeviceExport.cs`, `PhoneExport.cs`) belongs to the feature; shared helpers are covered like the core.
 - Old files under `src/` that still name Export stand in a list that only gets shorter, and may only lose lines. Shared spec helpers on it, such as `TutorialOnTheDevice.cs`, may be rewritten in steps 11 and 12, since they call what goes; after step 12 none is left on it.
 
-**11** takes out the state `Exporting`, Export's members in `OutlineScreen`, `ScreenState`, `Browsing`, `OutlinePage`, and its menu entry. The number in the title that follows is new behaviour: a new D-row beside D-180, marked as waiting for the owner's yes, then its spec, red first.
+**11** takes out the state `Exporting`, Export's members in `OutlineScreen`, `ScreenState`, `Browsing`, `OutlinePage`, and its menu entry. New behaviour, spec red first: the number that follows (D-208) and Tab inside the sheet (D-209).
 
 **12** takes out `BranchFiles`, `ExportSteps`, `ExportLines` and the four members of `TreeInMemory`. `ConfirmingTheWarningSpecs` proves that the command refuses; a new architecture rule with a planted breach, that `ExportConfirmed`, `FileSaved` and `RecordExport` are made only in Export's own chain; `PrintingAnExportSpecs` gets the event, so its text shows no content.
 
