@@ -1,7 +1,6 @@
-using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Domain.Outline;
 
-namespace ThoughtTree.Client.App.Outline;
+namespace ThoughtTree.Client.App.General;
 
 public readonly record struct TitleText
 {
@@ -21,13 +20,9 @@ public readonly record struct TitleText
 
     public bool IsEmpty() => this.Text.Length == 0;
 
-    public TitleText WithoutMarkers() => MarkdownReader.WithoutMarkers(this);
-
     public override string ToString() => this.Text;
 
     internal static TitleText From(Title title) => new(title.Text);
-
-    internal static TitleText PlainFrom(Title title) => From(title).WithoutMarkers();
 
     internal TitleText WithoutLineBreaks() => new(this.Text.ReplaceLineEndings(""));
 

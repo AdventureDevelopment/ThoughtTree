@@ -14,4 +14,8 @@
     <ProjectReference Include="..\..\support\ThoughtTree.Testing\ThoughtTree.Testing.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="ThoughtTree.Client.App.General" />
+  </ItemGroup>
+
 </Project>

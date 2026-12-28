@@ -1,3 +1,5 @@
+using ThoughtTree.Client.App.General;
+
 namespace ThoughtTree.Client.App.Outline;
 
 internal sealed class ShownNodes

@@ -4,4 +4,4 @@
 
 ThoughtTree.Client.App.Export.Formats.
 ThoughtTree.Client.App.Formatting.
-ThoughtTree.Client.App.Outline.ItemCount
+ThoughtTree.Client.App.General.ItemCount

@@ -1,3 +1,5 @@
+using ThoughtTree.Client.App.General;
+
 namespace ThoughtTree.Client.App.Outline;
 
 internal sealed record NodeReading(NodeKey Key, TitleText Title, NoteText Note, ShownNotes Notes, NodeState State, NodeKeyboard Keyboard, ItemMenu Menu, ItemCount Inside, Expansion Expansion)

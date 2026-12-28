@@ -3,6 +3,7 @@ using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Outline;

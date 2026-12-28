@@ -1,6 +1,7 @@
 # Folders of ThoughtTree.Client and ThoughtTree.Client.App that know each other although no feature may know another and no
-# feature and no part may know each other. FeatureRules in tests/secure/ThoughtTree.Architecture.Rules fails on any other
-# pair, and on a pair listed here that is settled. Anyone may use the dumb components in Layout; Layout may use nobody, so the list only gets shorter. Format: "who knows -> whom".
+# feature and no part may know each other. Anyone may use the small core in General, the dumb components in Layout and the
+# skills in Formats and Files; these may use nobody. FeatureRules in tests/secure/ThoughtTree.Architecture.Rules fails on any
+# other pair, and on a pair listed here that is settled, so the list only gets shorter. Format: "who knows -> whom".
 # Source: docs/reviews/2026-12-26-client-architecture-draft.md, "Architecture tests"; docs/design/2026-12-28-export-with-fluxor-a-b.md.
 
 # Where the old screen meets the app store, until it is rebuilt
@@ -10,6 +11,9 @@ Outline -> Parts.Message
 Outline -> Parts.Sheets
 Parts.Logging -> Diagnostics
 Parts.Message -> Outline
+
+# The message in the form of a work that ended (ScreenMessage), until each feature brings its own words
+General -> Outline
 
 # Older than the rule
 Capture -> Diagnostics

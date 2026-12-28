@@ -1,6 +1,7 @@
 using Fluxor;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Domain.Outline;
@@ -60,7 +61,7 @@ internal sealed class ScreenContext
         this.Enter(this.State.CloseSheet(this));
     }
 
-    public TitleText PlainTitleOf(ItemId item) => TitleText.PlainFrom(this.Tree.Tree.Get(item).Title);
+    public TitleText PlainTitleOf(ItemId item) => PlainTitles.Of(this.Tree.Tree.Get(item).Title);
 
     public bool IsAddingItems() => this.Import?.AddsItems() ?? false;
 
