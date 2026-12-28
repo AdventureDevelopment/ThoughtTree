@@ -4,87 +4,77 @@
 - UX decisions, current: D-70, 180, 202, 204, 205, 207 to 209; D-167 is provisional.
 - Behaviour, texts, log lines, stored events: as today.
 
-## The delete test before E
+## What moves into Export's folder
 
-Throwaway copy, Export's folders under `src/` and its line deleted, nothing else.
-
-| Deleted | Result |
+| Today outside | Afterwards |
 | --- | --- |
-| All three folders | `Domain` does not build: 5 errors in `Projection.cs` and `OutlineCommands.cs` |
-| Without the one in Domain | `Client.App` does not build: 6 errors in `IScreenMessageVisitor.cs` and `MessageLines.cs`; Client is not reached |
-
-Nothing to publish or start. Only the test projects of Contracts build, and with Domain the reference model.
-
-## What moves
-
-| Today outside the folder | Afterwards |
-| --- | --- |
-| Menu text in `OutlineTexts`, English and German | `ExportTexts`, same wording |
-| Icon: value of `BarIconShape`, drawing, case in `BarIcon` | `BarIconShape` becomes a value holding its drawing. `BarIconShape.Plus` stays, so no call changes; the switch goes; Export brings its own |
+| Menu text in `OutlineTexts` | `ExportTexts`, same wording |
+| Icon: value of `BarIconShape`, drawing, case in `BarIcon` | `BarIconShape` becomes a value holding its drawing; `BarIconShape.Plus` stays, so no call changes; Export brings its own |
 | `TestIds.OpenExport`, `ExportSheet` | `ExportTestIds` |
-| Message kind in `IScreenMessageVisitor` and `MessageLines` | each message has a `MessageName`, such as "exported" |
-| Message words in `MessageArea` | Export brings a `MessageWording` |
-| Usings in `_Imports.razor` | `_Imports.razor` in Export's folder |
-| Using in `Program.cs` | goes, unused |
+| Kind in `IScreenMessageVisitor`, `MessageLines` | each message has a `MessageName`, such as "exported" |
+| Words in `MessageArea` | Export brings a `MessageWording` |
+| Usings in `_Imports.razor`, `Program.cs` | own `_Imports.razor`; unused |
 
-- **Text:** `FeatureText` (texts class, key, values) says which text, without its language; one dumb component shows it. A value may be a text too (Import's report). `AppStoreRules` allows that component the localizer factory: still "nothing except its texts".
-- **All six message kinds go the new way**, and the visitor goes. The words of the four older kinds stand together in `Outline/OlderWordings`, until their features are rebuilt.
+- **Text:** `FeatureText` (texts class, key, values) says which text, without its language; one dumb component shows it. A value may be a text too (Import's report).
+- **All six message kinds** go the new way, in steps: new form beside the visitor, Export, the four older kinds (`Outline/OlderWordings`), visitor gone.
 - `ScreenMessage` moves to `General`. `ExportMessage` and `NotSavedMessage` keep name and values: accepted specs compare them.
-- **The log's word for a tap** (`on=open-export`) comes from the catalogue `TestIds.All()`. Moved, it would silently become "unknown". So a feature that has test ids says so in a small form, and `All()` asks the features in the list.
-- **Privacy** (ADR-051): `MessageLines` turns a name into a log word, so it enters `eng/approved-log-words.txt`, which needs the owner's review before `main`. In return `LogWordRules` accepts only fixed text for `MessageName.Of`.
+- **The log's word for a tap** (`on=open-export`) comes from `TestIds.All()`. A feature hands over its ids as an explicit list (no reflection: trimming), and `All()` asks the features.
+- **Privacy** (ADR-051): `MessageLines.cs` holds only the one conversion from name to log word; `LogWordRules` accepts only fixed text for `MessageName.Of`.
+- **The list gets in:** `Program.AddServices` reads the static `Features.All`; it gets a second form that takes the list, so a test composes the real app without one feature.
 
-## What still names Export, and why
+## What still names Export under `src/`
 
 | Place | Reason |
 | --- | --- |
-| `Domain/Export`; `Projection.cs`; `OutlineCommands.Export` | the stored event stays readable without the feature; moving it would change the reference model and accepted specs |
-| `TreeLines.cs` | the log line of that stored event |
-| `TutorialTexts` | accepted wording (D-197); it would mention an entry that is gone |
+| `Domain/Export`, `Projection.cs`, `OutlineCommands.cs` | the stored event stays readable without the feature |
+| `TreeLines.cs` | the log line of that event |
+| `TutorialTexts` | accepted wording (D-197) |
 | `Features.cs` | the one line |
-| `eng/log-areas.txt`, `known-breaches.txt`, `only-makers.txt` | lists of rules. The last two demand that each entry still exists, so **two architecture tests will fail in the delete test** |
 
-**So the exact test, with Domain's folder, will not build after E either.** I run it both ways and report both.
+A new source-text rule guards this: the namespace of a listed feature is named outside its folders only in `Features.cs`; exceptions stand in a list with reasons. `FeatureRules` cannot do it: it skips root types, adapters and Domain.
 
-## The tests
+In the tests the event is named by `HistoryGen.cs`, `OutlineProperties.cs`, `ReferenceModel.cs`; `BranchGen.cs` only carries the namespace. All stay.
 
-- Helpers that need Export's types move into its spec folders: `PhoneExport`, `Texts.OfExport`, most of `DeviceExport`.
-- What other features' scenarios call stays in `Support` and knows Export only by the word `export.open`: opening it from the menu, closing the top sheet, naming the menu entry. So those scenarios build without Export and fail by name.
-- **The owner's 13 scenarios stay, unchanged.** I expect twelve to build and fail (nine menu, two waiting import, one log; a waiting one may pass, as nothing covers the file). The tutorial's cannot build, nor can the two securing classes.
-- Six more name Export, all new on this branch: the menu inside Focus (builds, fails); two waiting imports, the arrow keys, two of the spec host (cannot build). The arrow-key one and `ShowingOfferedCommandsSpecs` change one constant's name; neither is on `main`.
+## The delete test
 
-**In the delete test** I run, counted apart:
+**Before E:** with all three folders gone, Domain does not build (5 errors: `Projection.cs`, `OutlineCommands.cs`); with Domain's kept, Client.App does not (6 errors: `IScreenMessageVisitor.cs`, `MessageLines.cs`).
 
-1. build, publish, use in the browser: outline, menu, import, Focus;
-2. tests with Export's own folders under `tests/` deleted: what does not build, by file;
-3. for the rest to run at all, exactly those scenarios are left out, in the copy only, each named; then every failure by name and reason.
+**After E**, each in a throwaway copy:
+
+1. all three folders and the line: Domain will not build while the event lives in that folder;
+2. Domain's folder kept;
+3. first the 4 files of `Domain/Export` to `Domain/Outline`, namespace kept, then as 1. The design review tried this: `src` and the reference model build.
+
+2 and 3 are published and used in the browser (outline, menu, import, Focus), and all tests run. Tests that cannot build are named by file, then left out in the copy only; every failure by name and reason.
+
+**Export's own tests** go with the folder. **Not these, which test the shared `Formats`:** the spec classes `ReadingDamagedFiles`, `ReadingMarkdownFromElsewhere`, `ReadingOpmlFromElsewhere`, `ReadingOwnFiles`, `RecognisingAFile`, `WritingMarkdown`, `WritingOpml`; `UntrustedFileProperties`, `RoundTripProperties`, `PrintingRules`, `DeepDocumentBudgets`. They are kept and run.
+
+**Three architecture tests should fail:** `known-breaches.txt` and `only-makers.txt` demand that each entry exists, and a folder "Export" left anywhere is in no list. They are not loosened: taking a feature off means folder, line and list entries.
+
+## Helpers and scenarios
+
+- Helpers that need Export's types move into its spec folders. What others' scenarios call stays in `Support` and knows only the word `export.open`.
+- **The 13 scenarios stay, unchanged.** Expected: twelve build and fail; the tutorial's cannot build, nor can two securing classes (import round trip, privacy of the log).
+- New on this branch, not on `main`: `ShowingOfferedCommandsSpecs` gets a planted look; two waiting imports, the arrow keys and two of the spec host go into Export's spec folders.
 
 ## Numbers, now → planned
 
-| | Now | Planned |
-| --- | --- | --- |
-| `OutlineTexts` public members (sign 3) | 40 | 39 |
-| `TestIds` public members (sign 3) | 68 | 66 |
-| `MessageArea` members that know a kind | 6 | 0 |
-| Known breaches | 33 | 30 |
-
-`Outline → Export`, `General → Outline` and `Parts.Message → Outline` go. Export still knows Outline and Formatting until they are rebuilt. No new state, no new sign.
+`OutlineTexts` public members 40 → 39, `TestIds` 68 → 66 (sign 3); known breaches 33 → 30. No new state, no new sign.
 
 ## Specs, red first
 
-- `StartingWithoutAFeatureSpecs`: for each feature in the list, the app without it starts, everything registered can be made, and the menu offers the rest. Planted breach: a feature that needs what only another one brings.
-- Every message kind has exactly one wording; planted: one without.
-- A feature's test id is a word of the log; planted: an unknown one stays "unknown".
-- `MessageName.Of` with an open text is found.
+- Before anything: all six `kind=` words; all wordings.
+- `StartingWithoutAFeatureSpecs`, over the `…Feature` entries: the app without it starts, and every sheet an offered command opens is drawn. Planted: a feature that needs another's part; one offered whose sheet nothing draws.
+- Each message kind has one wording; test ids are unique; a feature's id is a word of the log.
+- The rules above, each with a planted breach.
 
-## Commits, each green on its own
+## Commits
 
-1. `ScreenMessage` and `MessageName` in `General`; `MessageLines` reads the name.
-2. `FeatureText`, `MessageWording`; the visitor goes.
-3. Icon, menu text, test ids.
-4. Usings; spec helpers.
-5. The app without a feature.
+1. The specs that fix words and wordings. 2. New form. 3. Export. 4. Older kinds; visitor gone. 5. Icon, menu text, test ids. 6. Usings, source rule, helpers. 7. The app without a feature.
 
-Then the delete test again, and ten runs of the Export, menu, log and waiting-import specs.
+## Decisions for the owner, before `main`
 
-- Alternative: a visitor case "from a feature"; not chosen, every message would be asked for its kind.
-- Decisions for the owner: none new. The 13 scenarios stay open; this test shows what they cost.
+- **Where the stored event lives:** (a) `Domain/Export`: two folders to delete, one stays. (b) Files to `Domain/Outline`, namespace kept: all go; folder and namespace differ. (c) Namespace too: the reference model needs one line changed, with your approval.
+- **Tests of `Formats`:** stay under Export, or move unchanged to `Formats`.
+- **`MessageLines.cs` in `eng/approved-log-words.txt`:** it may turn a message's name into a log word.
+- **The 13 scenarios:** move, keep or rewrite.
