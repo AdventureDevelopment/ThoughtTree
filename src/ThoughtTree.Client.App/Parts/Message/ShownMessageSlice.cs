@@ -6,7 +6,7 @@ namespace ThoughtTree.Client.App.Parts.Message;
 internal sealed class ShownMessageSlice : Feature<ShownMessage>
 {
     [ReducerMethod]
-    public static ShownMessage On(ShownMessage state, WorkEnded ended) => state with { Message = ended.Message };
+    public static ShownMessage On(ShownMessage state, IWorkEnded ended) => state with { Message = ended.Message };
 
     [ReducerMethod(typeof(IUserAction))]
     public static ShownMessage OnTheNextAction(ShownMessage state) => state with { Message = null };

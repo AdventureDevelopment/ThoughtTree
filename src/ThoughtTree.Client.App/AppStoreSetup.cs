@@ -11,7 +11,7 @@ namespace ThoughtTree.Client.App;
 
 public static class AppStoreSetup
 {
-    private static readonly IReadOnlyList<IAppPart> Parts = [new MessagePart(), new SheetsPart(), new HistoryPart(), new LoggingPart(), new CoveredScreenPart()];
+    private static readonly IReadOnlyList<IAppPart> Parts = [new MessagePart(), new SheetsPart(), new HistoryPart(), new LoggingPart(), new CoveredScreenPart(), new MessageLogPart()];
 
     public static IServiceCollection AddAppStore(this IServiceCollection services, IEnumerable<IAppPart> features)
     {

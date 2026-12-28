@@ -40,11 +40,7 @@ internal sealed class ScreenContext
 
     public bool IsOnFocusPage() => this.Root is not null;
 
-    public void Show(ScreenMessage message)
-    {
-        this.appStore.Dispatch(new WorkEnded(message));
-        this.Log.Tell(MessageLines.Of(message));
-    }
+    public void Show(ScreenMessage message) => this.appStore.Dispatch(new WorkEnded(message));
 
     public void Give(IUserCommand command) => this.appStore.Dispatch(command);
 
