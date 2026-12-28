@@ -3,6 +3,7 @@ using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Parts.Message;

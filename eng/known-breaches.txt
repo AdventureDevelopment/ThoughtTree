@@ -10,7 +10,6 @@ Outline -> Parts.Logging
 Outline -> Parts.Message
 Outline -> Parts.Sheets
 Parts.Logging -> Diagnostics
-Parts.Message -> Outline
 
 # The message in the form of a work that ended (ScreenMessage), until each feature brings its own words
 General -> Outline

@@ -9,7 +9,7 @@ namespace ThoughtTree.Architecture.Rules.Harness;
 [Trait("ADR", "ADR-051")]
 public sealed class LogWordRules
 {
-    private const string Word = "LogWord";
+    private static readonly string[] Words = ["LogWord", "MessageName"];
 
     private const string ApprovedList = "eng/approved-log-words.txt";
 
@@ -34,6 +34,8 @@ public sealed class LogWordRules
     [InlineData("class A { object B(string title) => LogWord.Of(title); }", 1)]
     [InlineData("class A { object B(Thing thing) => LogWord.Exactly(thing.Name); }", 1)]
     [InlineData("class A { object B(string title) => LogWord.Of($\"{title}\"); }", 1)]
+    [InlineData("class A { object B = MessageName.Of(\"one\"); }", 0)]
+    [InlineData("class A { object B(string title) => MessageName.Of(title); }", 1)]
     public void Open_words_are_found(string code, int expected) => OpenWordsIn("A.cs", code).Count().ShouldBe(expected);
 
     private static IEnumerable<string> OpenWordsIn(string file, string code)
@@ -42,7 +44,7 @@ public sealed class LogWordRules
         var constants = root.DescendantNodes().OfType<FieldDeclarationSyntax>().Where(field => field.Modifiers.Any(SyntaxKind.ConstKeyword))
             .SelectMany(field => field.Declaration.Variables).Select(variable => variable.Identifier.ValueText).ToHashSet();
         return root.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(call => call.Expression is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: Word } } member && Factories.Contains(member.Name.Identifier.ValueText))
+            .Where(call => call.Expression is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: var type } } member && Words.Contains(type) && Factories.Contains(member.Name.Identifier.ValueText))
             .Where(call => !IsFixed(call.ArgumentList.Arguments.Single().Expression, constants))
             .Select(call => $"{file}: {call}");
     }

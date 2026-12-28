@@ -1,4 +1,4 @@
-using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.App.General;
 
 namespace ThoughtTree.Client.App.Parts.Message;
 
