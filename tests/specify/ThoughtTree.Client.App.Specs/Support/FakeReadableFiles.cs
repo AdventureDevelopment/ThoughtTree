@@ -6,7 +6,8 @@ namespace ThoughtTree.Client.App.Specs.Support;
 internal sealed class FakeReadableFiles : IReadableFiles
 {
     private readonly List<ReadableFile> saved = [];
-    private TaskCompletionSource? open;
+    private TaskCompletionSource? next;
+    private TaskCompletionSource? held;
     private SaveOutcome outcome = SaveOutcome.Saved;
 
     public IReadOnlyList<string> Names => this.saved.Select(file => file.Name.Text).ToList();
@@ -15,15 +16,17 @@ internal sealed class FakeReadableFiles : IReadableFiles
 
     public void Refuse() => this.outcome = SaveOutcome.Failed;
 
-    public void HoldTheNext() => this.open = new TaskCompletionSource();
+    public void HoldTheNext() => this.next = new TaskCompletionSource();
 
-    public void FinishTheHeld() => this.open?.SetResult();
+    public void FinishTheHeld() => this.held?.SetResult();
 
     public async Task<SaveOutcome> SaveAsync(ReadableFile file)
     {
-        if (this.open is { } held)
+        if (this.next is { } hold)
         {
-            await held.Task;
+            this.held = hold;
+            this.next = null;
+            await hold.Task;
         }
 
         this.saved.Add(file);
