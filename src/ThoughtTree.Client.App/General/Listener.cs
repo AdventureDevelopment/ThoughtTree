@@ -2,23 +2,16 @@ using Fluxor;
 
 namespace ThoughtTree.Client.App.General;
 
-internal abstract class Listener<THeard> : Effect<THeard>
+internal abstract class Listener<THeard> : WaitingListener<THeard>
 {
-    private readonly ListenerErrors errors;
-
-    protected Listener(ListenerErrors errors) => this.errors = errors;
-
-    public sealed override Task HandleAsync(THeard action, IDispatcher dispatcher)
+    protected Listener(ListenerErrors errors)
+        : base(errors)
     {
-        try
-        {
-            this.Hear(action, dispatcher);
-        }
-        catch (Exception error)
-        {
-            this.errors.Tell(error);
-        }
+    }
 
+    protected sealed override Task HearAsync(THeard heard, IDispatcher appStore)
+    {
+        this.Hear(heard, appStore);
         return Task.CompletedTask;
     }
 

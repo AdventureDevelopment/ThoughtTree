@@ -73,7 +73,7 @@ public sealed partial class Device
 
     public Device OpenThePickerAgain()
     {
-        OneAfterTheOther(() => this.running = Task.WhenAll(this.running, this.NewImport().ChooseAsync()));
+        InPlace.Run(() => this.running = Task.WhenAll(this.running, this.NewImport().ChooseAsync()));
         return this;
     }
 
@@ -84,9 +84,9 @@ public sealed partial class Device
     }
 
     public Device AnswerTheFirstPicker(string name, string content) =>
-        this.Do(() => OneAfterTheOther(() => this.chosenFiles.AnswerTheFirstPicker(ChosenFile.Of(new ChosenFileName(name), Encoding.UTF8.GetBytes(content)))));
+        this.Do(() => InPlace.Run(() => this.chosenFiles.AnswerTheFirstPicker(ChosenFile.Of(new ChosenFileName(name), Encoding.UTF8.GetBytes(content)))));
 
-    public Device CloseTheFirstPicker() => this.Do(() => OneAfterTheOther(() => this.chosenFiles.AnswerTheFirstPicker(ChosenFile.Closed)));
+    public Device CloseTheFirstPicker() => this.Do(() => InPlace.Run(() => this.chosenFiles.AnswerTheFirstPicker(ChosenFile.Closed)));
 
     public Device StartASlowImport()
     {
@@ -132,20 +132,6 @@ public sealed partial class Device
 
     public IReadOnlyList<NoteBlock> NoteBlocksOf(string title) => this.InFocus(title, () => this.screen.Focus?.FormattedNote) ?? [];
 
-    private static void OneAfterTheOther(Action action)
-    {
-        var context = SynchronizationContext.Current;
-        SynchronizationContext.SetSynchronizationContext(null);
-        try
-        {
-            action();
-        }
-        finally
-        {
-            SynchronizationContext.SetSynchronizationContext(context);
-        }
-    }
-
     private TRead? InFocus<TRead>(string title, Func<TRead?> read)
     {
         var shown = this.Focus(title).Done();
@@ -157,7 +143,7 @@ public sealed partial class Device
     private void TakeSlowTurn(Action turn)
     {
         this.clock.AutoAdvanceAmount = LongerThanASlice;
-        OneAfterTheOther(turn);
+        InPlace.Run(turn);
         this.clock.AutoAdvanceAmount = TimeSpan.Zero;
     }
 

@@ -79,9 +79,9 @@ public sealed partial class Device
         await this.starting;
     }
 
-    public Device ShowTheTree(TimeSpan sinceOpened, WhileOpening page) => this.Do(() => OneAfterTheOther(() => this.page.ShowTheTree(new FirstPicture(sinceOpened, page))));
+    public Device ShowTheTree(TimeSpan sinceOpened, WhileOpening page) => this.Do(() => InPlace.Run(() => this.page.ShowTheTree(new FirstPicture(sinceOpened, page))));
 
-    public Device ShowTheTreeUnseen() => this.Do(() => OneAfterTheOther(() => this.page.ShowTheTree(null)));
+    public Device ShowTheTreeUnseen() => this.Do(() => InPlace.Run(() => this.page.ShowTheTree(null)));
 
     public Device StopKeepingTheLog() => this.Do(this.logStore.Refuse);
 
@@ -93,7 +93,7 @@ public sealed partial class Device
 
     public Device HoldTheAnswersOfTheStore() => this.Do(this.logStore.HoldAnswers);
 
-    public Device LetTheStoreAnswer() => this.Do(() => OneAfterTheOther(this.logStore.Answer));
+    public Device LetTheStoreAnswer() => this.Do(() => InPlace.Run(this.logStore.Answer));
 
     public Device OpenAppLog() => this.Do(() =>
     {
@@ -136,7 +136,7 @@ public sealed partial class Device
         return this;
     }
 
-    public Device Draw() => this.Do(() => OneAfterTheOther(() =>
+    public Device Draw() => this.Do(() => InPlace.Run(() =>
     {
         _ = this.OutlineWithInbox;
         this.page.Draw();
@@ -185,7 +185,7 @@ public sealed partial class Device
 
     private Device Use(UserInput input, Action<Device> action)
     {
-        OneAfterTheOther(() => _ = this.page.Cause.WhileHandlingAsync(
+        InPlace.Run(() => _ = this.page.Cause.WhileHandlingAsync(
             input,
             () =>
             {

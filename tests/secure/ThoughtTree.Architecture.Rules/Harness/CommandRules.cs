@@ -9,7 +9,7 @@ namespace ThoughtTree.Architecture.Rules.Harness;
 [Trait("ADR", "ADR-051")]
 public sealed class CommandRules
 {
-    private const string ListenerName = "Listener`1";
+    private const string ListenerName = "WaitingListener`1";
 
     [Fact]
     public void Every_command_a_component_can_give_names_itself_for_the_log()
@@ -21,7 +21,7 @@ public sealed class CommandRules
     }
 
     [Fact]
-    public void Silent_commands_are_found() => HeardIn(typeof(CommandRules).Assembly).Where(IsASilentCommand).ShouldBe([typeof(SilentCommand)]);
+    public void Silent_commands_are_found() => HeardIn(typeof(CommandRules).Assembly).Where(IsASilentCommand).ShouldBe([typeof(SilentCommand), typeof(SilentSlowCommand)]);
 
     private static IEnumerable<Type> HeardIn(Assembly assembly) => assembly.GetTypes().Where(type => !type.IsAbstract).SelectMany(HeardBy);
 
@@ -32,13 +32,17 @@ public sealed class CommandRules
 
     public sealed record SilentCommand;
 
+    public sealed record SilentSlowCommand;
+
     public sealed record NamedCommand(CommandName Name) : IUserCommand;
 
     public sealed record SomethingHappened : IAppEvent;
 
     internal sealed record InnerCommand;
 
-    private abstract class Listener<THeard>
+    private abstract class Listener<THeard> : WaitingListener<THeard>;
+
+    private abstract class WaitingListener<THeard>
     {
         public abstract void Hear(THeard heard);
     }
@@ -46,6 +50,11 @@ public sealed class CommandRules
     private sealed class HearingSilence : Listener<SilentCommand>
     {
         public override void Hear(SilentCommand heard) => ArgumentNullException.ThrowIfNull(heard);
+    }
+
+    private sealed class HearingSilenceSlowly : WaitingListener<SilentSlowCommand>
+    {
+        public override void Hear(SilentSlowCommand heard) => ArgumentNullException.ThrowIfNull(heard);
     }
 
     private sealed class HearingAName : Listener<NamedCommand>
