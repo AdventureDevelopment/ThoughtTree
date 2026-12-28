@@ -1,6 +1,6 @@
 # Design note: the check that a feature stays in its folder
 
-Sources: owner, 2026-12-28 ("B", no exceptions), 2026-12-27 (stopped three times); [plan](../reviews/2026-12-28-export-with-fluxor-plan.md), step 10.
+Sources: owner, 2026-12-28, 2026-12-27; [plan](../reviews/2026-12-28-export-with-fluxor-plan.md), step 10.
 
 ## The rule
 
@@ -25,7 +25,7 @@ Sources: owner, 2026-12-28 ("B", no exceptions), 2026-12-27 (stopped three times
 
 ## The price
 
-- Changing a shared form takes 2 + one pull request per feature using it: new beside old, each feature, old away. A default implementation in the form saves the later steps.
+- **No exceptions for shared code either** (owner, 2026-12-28). A feature that needs more gets its own small interface; a changed or renamed form goes new beside old, one pull request per feature, old away.
 - The base is always `main`. A feature branch stacked on its unmerged shared pull request is stopped until that merges; one continued after its squash merge, until rebased.
 
 ## What it compares
