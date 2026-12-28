@@ -1,0 +1,6 @@
+# Types that only one type may make, because whoever has one has passed a check, such as a confirmed warning (ADR-041).
+# MakerRules in tests/secure/ThoughtTree.Architecture.Rules reads the constructor calls in the compiled code of src/ and
+# fails on any other maker, and on a listed maker that no longer makes it. Format: type name " :: " name of its maker.
+ExportChoice :: OpeningAnExport
+ReadableFile :: BranchExport
+WarningConfirmed :: ConfirmingTheWarning

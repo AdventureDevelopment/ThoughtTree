@@ -1,6 +1,5 @@
 using System.Text.RegularExpressions;
 using ArchUnitNET.Domain;
-using ArchUnitNET.Loader;
 using ThoughtTree.Architecture.Rules.Support;
 
 namespace ThoughtTree.Architecture.Rules.Dependencies
@@ -33,7 +32,7 @@ namespace ThoughtTree.Architecture.Rules.Dependencies
 
         [Fact]
         public void A_feature_that_knows_another_or_a_part_is_found() =>
-            BreachesIn(new ArchLoader().LoadAssemblies(typeof(FeatureRules).Assembly).Build(), Planted).ShouldBe(["Garden -> Kitchen", "Garden -> Parts.Fence", "Parts.Fence -> Garden", "Layout -> Kitchen"], ignoreOrder: true);
+            BreachesIn(SourceArchitecture.ArchitectureOf(typeof(FeatureRules).Assembly), Planted).ShouldBe(["Garden -> Kitchen", "Garden -> Parts.Fence", "Parts.Fence -> Garden", "Layout -> Kitchen"], ignoreOrder: true);
 
         private static HashSet<string> Source() => BreachesIn(SourceArchitecture.Instance, "");
 

@@ -4,6 +4,7 @@ using Fluxor.Blazor.Web.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Architecture.Rules.Support;
+using ThoughtTree.Client.General;
 using static ThoughtTree.Architecture.Rules.Support.SourceArchitecture;
 using static ThoughtTree.Architecture.Rules.Support.SourceProjects;
 
@@ -14,6 +15,8 @@ namespace ThoughtTree.Architecture.Rules.Dependencies;
 public sealed class AppStoreRules
 {
     private const string FetchingComponents = "eng/fetching-components.txt";
+
+    private const string WaysToHearEvents = @"^Fluxor\.IActionSubscriber |::(SubscribeToAction|add_ActionDispatched)\(";
 
     private const BindingFlags Declared = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
@@ -36,6 +39,11 @@ public sealed class AppStoreRules
     }
 
     [Fact]
+    public void No_component_can_keep_an_event_and_send_it_again() =>
+        CompiledCalls.CallersOf(WaysToHearEvents, SourceArchitecture.Instance, Load(ClientProject))
+            .ShouldBe([nameof(SmartComponent)], ignoreOrder: true, $"{nameof(SmartComponent)} draws again after each event and hands none on; whoever holds an event could give it a second time");
+
+    [Fact]
     public void A_component_without_the_smart_marker_fetches_only_its_texts()
     {
         var listed = Repository.ListedLines(FetchingComponents).ToHashSet(StringComparer.Ordinal);
@@ -55,7 +63,7 @@ public sealed class AppStoreRules
     [Fact]
     public void Unmarked_components_that_fetch_are_found() =>
         ComponentsIn(typeof(AppStoreRules).Assembly).Where(FetchesUnmarked).Select(component => component.Name)
-            .ShouldBe([nameof(StoreHolder), nameof(FeatureHolder), nameof(DispatcherHolder)], ignoreOrder: true);
+            .ShouldBe([nameof(StoreHolder), nameof(FeatureHolder), nameof(DispatcherHolder), nameof(SubscriberKeeper)], ignoreOrder: true);
 
     [Fact]
     public void Slices_with_a_way_out_are_found() =>
@@ -64,6 +72,11 @@ public sealed class AppStoreRules
     [Fact]
     public void Components_with_a_key_to_the_store_are_found() =>
         ComponentsIn(typeof(AppStoreRules).Assembly).SelectMany(KeysToTheStoreIn).ShouldBe([nameof(StoreHolder), nameof(FeatureHolder)], ignoreOrder: true);
+
+    [Fact]
+    public void Components_that_hear_events_are_found() =>
+        CompiledCalls.CallersOf(WaysToHearEvents, ArchitectureOf(typeof(AppStoreRules).Assembly), typeof(AppStoreRules).Assembly)
+            .ShouldBe([nameof(EventKeeper), nameof(SubscriberKeeper), nameof(DispatcherKeeper)], ignoreOrder: true);
 
     private static IEnumerable<Type> SlicesIn(Assembly assembly) => assembly.GetTypes().Where(type => !type.IsAbstract && type.IsAssignableTo(typeof(IFeature)));
 
@@ -142,4 +155,33 @@ public sealed class AppStoreRules
         [Inject]
         private IStringLocalizer<Nothing> Texts { get; set; } = default!;
     }
+}
+
+internal sealed class EventKeeper : FluxorComponent
+{
+    private object? kept;
+
+    public object? Kept => this.kept;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.SubscribeToAction<string>(happened => this.kept = happened);
+    }
+}
+
+internal sealed class SubscriberKeeper : ComponentBase
+{
+    [Inject]
+    private IActionSubscriber Subscriber { get; set; } = default!;
+
+    public void Hear(Action<string> kept) => this.Subscriber.SubscribeToAction(this, kept);
+}
+
+internal sealed class DispatcherKeeper : FluxorComponent
+{
+    [Inject]
+    private IDispatcher Dispatcher { get; set; } = default!;
+
+    public void Hear(List<object> kept) => this.Dispatcher.ActionDispatched += (_, dispatched) => kept.Add(dispatched.Action);
 }
