@@ -11,6 +11,7 @@ using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.General;
 using ThoughtTree.Client.Import;
 using ThoughtTree.Client.Outline;
 
@@ -56,6 +57,7 @@ public partial class Program
         services.AddAppStore(parts);
         services.AddSingleton<OutlineScreen>();
         services.AddSingleton<OfferedLooks>();
+        services.AddSingleton<MessageWordings>();
         services.AddSingleton<BrowserPage>();
         services.AddSingleton<IBrowserPage>(provider => provider.GetRequiredService<BrowserPage>());
         services.AddSingleton<IBrowserHistory>(provider => provider.GetRequiredService<BrowserPage>());

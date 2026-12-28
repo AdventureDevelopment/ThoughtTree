@@ -96,7 +96,9 @@ public sealed class AppStoreRules
             .Concat(component.IsAssignableTo(typeof(OwningComponentBase)) ? [component.Name] : []);
 
     private static bool FetchesUnmarked(Type component) =>
-        !component.IsAssignableTo(typeof(FluxorComponent)) && component.GetProperties(Declared).Any(property => property.IsDefined(typeof(InjectAttribute)) && !property.PropertyType.IsAssignableTo(typeof(IStringLocalizer)));
+        !component.IsAssignableTo(typeof(FluxorComponent)) && component.GetProperties(Declared).Any(property => property.IsDefined(typeof(InjectAttribute)) && !BringsTexts(property.PropertyType));
+
+    private static bool BringsTexts(Type type) => type.IsAssignableTo(typeof(IStringLocalizer)) || type == typeof(IStringLocalizerFactory);
 
     private static bool IsAKeyToTheStore(Type type) => type.IsAssignableTo(typeof(IStore)) || type.IsAssignableTo(typeof(IFeature)) || type == typeof(IServiceProvider);
 
@@ -163,6 +165,12 @@ public sealed class AppStoreRules
     {
         [Inject]
         private IStringLocalizer<Nothing> Texts { get; set; } = default!;
+    }
+
+    private sealed class ReaderOfAnyText : ComponentBase
+    {
+        [Inject]
+        private IStringLocalizerFactory Texts { get; set; } = default!;
     }
 }
 
