@@ -11,7 +11,7 @@ Two queues (owner, 2026-12-12; cards A, G and I of `docs/reviews/2026-12-12-feat
   - `task`: work for one worker session; "next" is the first `task` item.
   - `decision`: the owner decides, no worker starts; the coordinator puts it to the owner as a card. It names the
     items it blocks as "blocks: <item titles>", or "blocks: nothing" (owner, 2026-12-12). A worker that stops for an owner decision keeps its item and marks it `decision`.
-  - `waiting: <trigger>`: skipped until the feature named as its trigger is merged; then it becomes `task` or `decision`.
+  - `waiting: <trigger>`: skipped until the feature or branch named as its trigger is merged; then it becomes `task` or `decision`.
 - The device queue holds the checks that need a real device, most of them an iPhone or iPad; it is worked on only when the owner says that device is at hand.
 
 One pull request per item from `main`; shared code a feature needs comes before it, in its own (AGENTS.md section 4). The three preview slots of the

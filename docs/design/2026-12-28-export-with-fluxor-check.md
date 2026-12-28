@@ -48,21 +48,21 @@ Merge base with `origin/main` against the working tree, new files included.
 | Before "done" | the whole change, also what the shell wrote |
 | Branch check | the same; the step goes into `checks.yml` (whole history) and `eng/branch-check.sh` |
 
-There, script and lists come from `main`; `branch.sh`, which calls the script, comes from the pull request, guarded by CODEOWNERS only, as are the check's tests. If `main`'s script cannot run, only changes outside `src/` and `tests/` pass, such as its repair.
+There, script and lists come from `main`; `branch.sh` comes from the pull request, guarded by CODEOWNERS only, as are the check's tests. If `main`'s script cannot run, only changes outside `src/` and `tests/` pass, such as its repair.
 
-Tried 2026-12-28 in a throwaway copy: a new session, a subagent and an edit after `cd src/…` are refused; about 0.06 seconds per edit. **An edit in a second git worktree is not**; the branch check stops it. The edit hook runs only for `src/` and `tests/` and blocks when it fails, so a broken script never blocks its own repair.
+Tried 2026-12-28 in a throwaway copy: a new session, a subagent, an edit after `cd src/…` and a session in a second worktree are refused. Each hook judges the worktree of the file or the session. **Open:** edits to a worktree outside the project folder, and "done" for a worktree the session is not in; the branch check stops both. The edit hook runs only for `src/` and `tests/` and blocks when it fails, but never its own repair.
 
-"Done" is refused once per turn, or a stuck agent could never report. The second time the user sees: "The breach remains; the branch check will be red."
+"Done" is refused once per turn, so a stuck agent can report; then the user sees that the breach remains.
 
 In short: *"Stopped: this change touches the feature Export and also `TestIds.cs`. A feature changes only its own folder and, in `Features.cs`, its one line `new Export.ExportFeature(),`, without a using. Take one out …"*
 
 ## Tests
 
-`FeatureChangeRules` runs `feature_changes_tests.py`, as `MeasureScriptRules` does; each builds a git repository and uses the script's own path selection:
+`FeatureChangeRules` runs `feature_changes_tests.py`; each test builds a git repository and uses the script's own path selection:
 
 - planted breaches: rows 3 to 5; an added old feature; one moving in twice; the line alone; a feature named as shared; a list deleted, renamed, made unreadable or missing on `main`; no merge base; stacked branch; code, `using` or another form in the list; another list path; uncommitted, new and staged files;
 - harmless changes: rows 1, 2, 6, 7; docs with a broken list; its repair; single-branch clones; `main` merged, committed or not;
-- both hooks with real input, "done" twice, a missing and a broken script.
+- both hooks with real input, in a second worktree, "done" twice, a missing and a broken script.
 
 `SpecApp` finds features by reflection. E moves `DeviceExport.cs`, `PhoneExport.cs`, `ExportInTheItemMenu.cs` into Export folders.
 
@@ -70,8 +70,7 @@ In short: *"Stopped: this change touches the feature Export and also `TestIds.cs
 
 - **ADR:** the draft (line 28) wants one that states this and amends ADR-097 at sign 10: `Proposed`, for the owner, before `main`. The check goes there last, after E.
 - **`AGENTS.md` 4 and 4b:** the tutorial's entry in the queue, marked `waiting: <the feature's branch>`; shared code may name the feature that comes next.
-- **Template:** a line "Tutorial: entry, or why none".
-- **CODEOWNERS:** `/eng/feature-changes/`, `/eng/branch-check.sh`, `Features.cs`.
+- **CODEOWNERS:** `/eng/feature-changes/`, `/eng/branch-check.sh`, `Features.cs`, the check's two test files.
 - **`eng/reusable-setup.txt`:** both scripts and `.claude/settings.json`.
 
 ## Open with the owner
