@@ -13,7 +13,7 @@
 - Without a confirmed warning no file is saved.
 - Message and log stay as they are, and all existing tests pass every time.
 
-If one of these fails, this plan ends.
+Ordinary mistakes on the way are fixed. If one of these cannot be made to work reliably, this plan ends: the trial's code is thrown away, the app and its tests stay as they are, and you get what was found and decide anew. The trial covers no phone and not the faster build planned for release 1.
 
 **What you decide, and when**
 
@@ -21,7 +21,9 @@ If one of these fails, this plan ends.
 | --- | --- |
 | Now | May the trial be built? |
 | After the trial | May the 13 steps start? With it: the two architecture rules, rewritten from your draft |
-| Before step 10 | Which shared files a feature may still change, such as the tutorial |
+| Before step 3 | The rule on folders (ADR-054) gets places for the shared parts |
+| Before step 4 | The rules for agents (`AGENTS.md`): how a feature gets into the log |
+| Before step 10 | The check that stops a feature from changing other files (ADR-097), and which shared files it may still change, such as the tutorial |
 | Before step 11 | One small new behaviour: if an import ends in a thought while its export sheet is open, the number in the title follows. Today it stays old, although the file is right |
 | Before step 13 | 13 tests of other features mention Export. Move, keep or rewrite them? |
 | At the end | Is Export the pattern for the next feature? |
@@ -95,9 +97,11 @@ The log is a listener that knows only general events and one form: "a command of
 
 ## 4. The spike and the steps
 
+**Before the spike** the same specs run ten times on `main`, so that a spec that is unsteady already is not blamed on Fluxor.
+
 **The spike** builds the whole export in the real app, published: sheet, Overlays, History, `Covered`, saving, message, log, the internal events, `StoreLifetime.Singleton`. It runs, ten times over: all Export, log and waiting-import specs unchanged, in the application layer and in the browser, and the architecture rules. In the browser it also shows that the app starts under its security policy and that the sheet draws again without naming the state.
 
-**It ends this plan if** a spec fails, or fails only sometimes; or if one of these needs a copy of "a sheet is open" in the old screen, or a change in old commands one by one.
+**It ends this plan if** a spec cannot be made to pass reliably without a copy of old state, such as "a sheet is open" in the old screen, without changing old commands one by one, or without changing the spec. An ordinary mistake on the way is fixed.
 
 Each step goes in alone: design note, specs first, scenarios unchanged, all rules running. The owner sees a difference only in step 11.
 
@@ -119,9 +123,15 @@ Each step goes in alone: design note, specs first, scenarios unchanged, all rule
 
 Nothing in the app needs 4 to 6 and 8 before 11; until then only specs use them: the price of "the core first". The draft's architecture tests, with planted breaches: no component injects `IStore` or `IFeature` (1); slices only calculate (1); nobody knows a feature, unmarked components fetch nothing (3, with the list of known breaches); the app starts without Export (13).
 
-**7, reading and writing.** The tree store gives a command the event log to read, which the draft allows (line 359), the id of this device, and one general way to write: an event made from a stamp. With these, Export's folder answers itself what its four members of `TreeInMemory` answer today: last format, exported from this device, what was seen, writing the event. In Domain the three questions leave `Projector` for the folder of the stored event, as extension methods, so the protected specs stay as they are.
+**4, no silent command.** Before the log hears commands, a new architecture rule with a planted breach: every command a component can send fills the form "a command of the user" or stands in a list of quiet ones with a reason, as `eng/logged-commands.txt` does for old code. So step 12 can remove `BranchFiles` without losing the guard of `LogLineRules`.
 
-**10, the check.** Proposal for the draft's open point: whoever touches a listed feature's folder changes no other existing file; whoever touches none changes the core and says why. It covers `src/` and `tests/`, except the list of features and its counterpart for the specs. It does not cover `docs/` and the lists in `eng/`, such as `approved-primitives.txt` and `approved-log-words.txt`: ordinary features add to them, and the owner reviews them. Old files that still name Export stand in a list that only gets shorter, and may only lose lines.
+**7, reading and writing.** The tree store gives a command the event log to read, which the draft allows (line 359), the id of this device, and one general way to write: the store gives a stamp, the function handed in returns the event. Client.App builds no Domain event itself (`EventConstructionRules`); it comes from `OutlineCommands`, for Export from `OutlineCommands.Export`. `Projector` has to make its list of events readable, in the agreed order; today it is private. With these, Export's folder answers itself what its four members of `TreeInMemory` answer today: last format, exported from this device, what was seen, writing the event. In Domain the three questions leave `Projector` for the folder of the stored event, as extension methods, so the protected specs stay as they are.
+
+**10, the check.** Proposal for the draft's open point: whoever touches a listed feature's folder changes no other existing file; whoever touches none changes the core and says why. It covers `src/` and `tests/`, except the list of features and its counterpart for the specs. It does not cover `docs/` and the lists in `eng/`, such as `approved-primitives.txt` and `approved-log-words.txt`: ordinary features add to them, and the owner reviews them.
+
+- `app.css` is covered: a new style comes first, on its own, as a change of the core. A feature then uses what is there.
+- In the specs' `Support` folders, a feature's own helper (`DeviceExport.cs`, `PhoneExport.cs`) belongs to the feature; shared helpers are covered like the core.
+- Old files under `src/` that still name Export stand in a list that only gets shorter, and may only lose lines. Shared spec helpers on it, such as `TutorialOnTheDevice.cs`, may be rewritten in steps 11 and 12, since they call what goes; after step 12 none is left on it.
 
 **11** takes out the state `Exporting`, Export's members in `OutlineScreen`, `ScreenState`, `Browsing`, `OutlinePage`, and its menu entry. The number in the title that follows is new behaviour: a new D-row beside D-180, marked as waiting for the owner's yes, then its spec, red first.
 
