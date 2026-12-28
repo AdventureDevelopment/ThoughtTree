@@ -14,13 +14,15 @@ public sealed partial class LogLineRules
 
     private const string CommandList = "eng/logged-commands.txt";
 
+    private const string LineSourceList = "eng/approved-log-line-sources.txt";
+
     private const string QuietMark = "quiet ";
 
     private const char BeforeTheReason = '#';
 
     private const string Named = "Of";
 
-    private const string LineType = "LogLine";
+    private static readonly string[] NamedTypes = ["LogLine", "CommandName"];
 
     private const string LineClass = "Lines";
 
@@ -32,9 +34,15 @@ public sealed partial class LogLineRules
     public void Every_line_is_named_by_a_fixed_area_and_action()
     {
         var areas = Repository.ListedLines(AreaList).ToHashSet(StringComparer.Ordinal);
-        Sources().SelectMany(file => MisnamedIn(file.Path, file.Code, areas))
+        var lineSources = Repository.ListedLines(LineSourceList).ToHashSet(StringComparer.Ordinal);
+        Sources().Where(file => !lineSources.Contains(file.Path)).SelectMany(file => MisnamedIn(file.Path, file.Code, areas))
             .ShouldBeEmpty($"write the name as a literal area.action, with an area of {AreaList} (ADR-051)");
     }
+
+    [Fact]
+    public void Every_listed_line_source_still_makes_a_line_from_a_name() =>
+        Repository.ListedLines(LineSourceList).Where(file => !File.Exists(Repository.PathOf(file)) || NamesIn(File.ReadAllText(Repository.PathOf(file))).All(name => name is LiteralExpressionSyntax))
+            .ShouldBeEmpty($"remove stale lines from {LineSourceList}");
 
     [Fact]
     public void No_two_lines_share_a_name() =>
@@ -72,6 +80,9 @@ public sealed partial class LogLineRules
     [InlineData("LogLine.Of(\"page.Open\")", 1)]
     [InlineData("LogLine.Of(title)", 1)]
     [InlineData("LogLine.Of($\"page.{title}\")", 1)]
+    [InlineData("CommandName.Of(\"page.open\")", 0)]
+    [InlineData("CommandName.Of(\"open\")", 1)]
+    [InlineData("CommandName.Of(title)", 1)]
     public void Misnamed_lines_are_found(string call, int expected) =>
         MisnamedIn("A.cs", $"class A {{ object B = {call}; }}", ["page"]).Count().ShouldBe(expected);
 
@@ -98,7 +109,7 @@ public sealed partial class LogLineRules
         name is LiteralExpressionSyntax { Token.ValueText: var text } && AreaAndAction().Match(text) is { Success: true } match && areas.Contains(match.Groups["area"].Value);
 
     private static IEnumerable<ExpressionSyntax> NamesIn(string code) =>
-        CallsIn(code).Where(call => call.Expression is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: LineType }, Name.Identifier.ValueText: Named })
+        CallsIn(code).Where(call => call.Expression is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: var type }, Name.Identifier.ValueText: Named } && NamedTypes.Contains(type))
             .Select(call => call.ArgumentList.Arguments.Single().Expression);
 
     private static IEnumerable<string> LinesOfCommandsIn(string code) =>

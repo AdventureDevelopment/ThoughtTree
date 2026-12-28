@@ -3,7 +3,7 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-internal sealed record Dragging(ItemId Item, Landing? Landing, ItemId? SelectionBefore) : ScreenState
+internal sealed record Dragging(ItemId Item, Landing? Landing, ItemId? SelectionBefore) : KeptState
 {
     public override ScreenMode Mode => ScreenMode.Dragging;
 

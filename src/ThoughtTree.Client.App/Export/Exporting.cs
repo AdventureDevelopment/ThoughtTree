@@ -5,7 +5,7 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Export;
 
-internal sealed record Exporting(ItemId Selection, ExportSheet Sheet) : ScreenState
+internal sealed record Exporting(ItemId Selection, ExportSheet Sheet) : KeptState
 {
     public override ScreenMode Mode => ScreenMode.Browsing;
 

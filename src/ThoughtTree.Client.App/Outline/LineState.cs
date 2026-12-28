@@ -3,7 +3,7 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-internal abstract record LineState : ScreenState
+internal abstract record LineState : KeptState
 {
     private protected LineState(EditedLine edited)
     {

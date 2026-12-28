@@ -5,7 +5,7 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-internal sealed record ReadingAppLog(ItemId? Selection, AppLogSheet Sheet) : ScreenState
+internal sealed record ReadingAppLog(ItemId? Selection, AppLogSheet Sheet) : KeptState
 {
     public override ScreenMode Mode => ScreenMode.Browsing;
 

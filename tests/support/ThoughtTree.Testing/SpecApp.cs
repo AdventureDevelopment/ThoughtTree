@@ -19,7 +19,7 @@ public sealed class SpecApp
             .AddSingleton(log)
             .AddSingleton<TreeInMemory>()
             .AddSingleton<OutlineScreen>()
-            .AddAppStore()
+            .AddAppStore([])
             .BuildServiceProvider();
         var started = this.Get<IStore>().InitializeAsync();
         if (!started.IsCompletedSuccessfully)

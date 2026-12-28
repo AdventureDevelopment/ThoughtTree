@@ -1,12 +1,28 @@
 using Fluxor;
 using Microsoft.Extensions.DependencyInjection;
+using ThoughtTree.Client.App.General;
+using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.App.Parts.History;
+using ThoughtTree.Client.App.Parts.Log;
 using ThoughtTree.Client.App.Parts.Message;
+using ThoughtTree.Client.App.Parts.Sheets;
 
 namespace ThoughtTree.Client.App;
 
 public static class AppStoreSetup
 {
-    public static IServiceCollection AddAppStore(this IServiceCollection services) => services
-        .AddFluxor(options => options.WithLifetime(StoreLifetime.Singleton).ScanTypes(typeof(ShownMessageSlice)))
-        .AddSingleton(provider => new MessageDisplay(provider.GetRequiredService<IState<ShownMessage>>()));
+    private static readonly IReadOnlyList<IAppPart> Parts = [new MessagePart(), new SheetsPart(), new HistoryPart(), new LogPart(), new CoveredScreenPart()];
+
+    public static IServiceCollection AddAppStore(this IServiceCollection services, IEnumerable<IAppPart> features)
+    {
+        var registry = new PartsRegistry(services);
+        foreach (var part in Parts.Concat(features))
+        {
+            part.Register(registry);
+        }
+
+        return services
+            .AddSingleton<ListenerErrors>()
+            .AddFluxor(options => options.WithLifetime(StoreLifetime.Singleton).ScanTypes(registry.SlicesAndListeners[0], [.. registry.SlicesAndListeners.Skip(1)]));
+    }
 }

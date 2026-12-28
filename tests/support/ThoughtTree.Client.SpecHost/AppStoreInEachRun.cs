@@ -7,7 +7,7 @@ internal static class AppStoreInEachRun
 {
     public static void MakeTheAppStoreAnewInEachRun(this IServiceCollection services)
     {
-        var typesOfTheAppStore = new ServiceCollection().AddAppStore().Select(service => service.ServiceType).ToHashSet();
+        var typesOfTheAppStore = new ServiceCollection().AddAppStore([]).Select(service => service.ServiceType).ToHashSet();
         for (var index = 0; index < services.Count; index++)
         {
             if (typesOfTheAppStore.Contains(services[index].ServiceType))

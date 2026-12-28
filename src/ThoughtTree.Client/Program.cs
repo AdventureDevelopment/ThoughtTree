@@ -46,7 +46,7 @@ public partial class Program
         builder.Services.AddTransient<ILoggedScreen, LogOnScreen>();
         builder.Services.AddTransient<AppLogControls>();
         builder.Services.AddSingleton<TreeInMemory>();
-        builder.Services.AddAppStore();
+        builder.Services.AddAppStore([]);
         builder.Services.AddSingleton<OutlineScreen>();
         builder.Services.AddSingleton<BrowserPage>();
         builder.Services.AddSingleton<IBrowserPage>(services => services.GetRequiredService<BrowserPage>());

@@ -1,4 +1,5 @@
 using ThoughtTree.Client.App.Diagnostics;
+using ThoughtTree.Client.App.Parts.Log;
 
 namespace ThoughtTree.Client.App.Outline;
 
@@ -16,7 +17,7 @@ internal static class OutlineLines
 
     public static LogLine ExpandOrSelectFirstChild { get; } = LogLine.Of("outline.expand-or-select-first-child");
 
-    public static LogLine CloseSheet { get; } = LogLine.Of("page.close-sheet");
+    public static LogLine CloseSheet { get; } = CommandLines.Of(Parts.Sheets.CloseSheet.CommandName);
 
     public static LogLine Arrive { get; } = LogLine.Of("page.arrive");
 

@@ -7,7 +7,7 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, ScrollOffset? Restore) : ScreenState
+internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, ScrollOffset? Restore) : KeptState
 {
     public override ScreenMode Mode => ScreenMode.Browsing;
 

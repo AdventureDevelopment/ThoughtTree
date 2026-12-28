@@ -9,7 +9,7 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-public sealed class OutlineScreen : IDragTarget
+public sealed class OutlineScreen : IDragTarget, ICoveredScreen
 {
     private readonly TreeInMemory tree;
     private readonly Navigator navigator;
@@ -18,7 +18,7 @@ public sealed class OutlineScreen : IDragTarget
     private readonly ShownNodes shownOutline = new();
     private readonly ShownNodes shownBranch = new();
 
-    public OutlineScreen(TreeInMemory tree, TimeProvider time, TreeStart start, FeatureLog log, IDispatcher appStore)
+    public OutlineScreen(TreeInMemory tree, TimeProvider time, TreeStart start, FeatureLog log, IDispatcher appStore, ISheetOverThePage sheet)
     {
         this.Log = log;
         this.tree = tree;
@@ -27,7 +27,7 @@ public sealed class OutlineScreen : IDragTarget
         this.tree.Written += written => log.TellCounted(TreeLines.Of(written.Kind), written.Times.ForTheLog());
         this.focus = new FocusTrail(this.tree);
         this.navigator = new Navigator(this.tree, log);
-        this.context = new ScreenContext(this.tree, this.navigator, this.focus, log, appStore);
+        this.context = new ScreenContext(this.tree, this.navigator, this.focus, log, appStore, sheet);
         this.ImportSteps = new ImportSteps(this.context, time, this.DrawAgain);
         this.ExportSteps = new ExportSteps(this.context);
     }
@@ -267,6 +267,12 @@ public sealed class OutlineScreen : IDragTarget
     internal TreeShape Shape() => TreeShape.Of(this.tree.Tree);
 
     internal ItemCount ShownRows() => this.focus.Current is null ? this.shownOutline.Rows : this.shownBranch.Rows;
+
+    void ICoveredScreen.TheSheetIsGone()
+    {
+        this.context.LetTheWaitingFileIn();
+        this.DrawAgain();
+    }
 
     private void DrawAgain() => this.ChangedByItself?.Invoke();
 

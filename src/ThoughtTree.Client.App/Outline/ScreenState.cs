@@ -13,6 +13,8 @@ internal abstract record ScreenState
     {
     }
 
+    public abstract KeptState Kept { get; }
+
     public abstract ScreenMode Mode { get; }
 
     public abstract KeyboardTarget KeyboardTarget { get; }

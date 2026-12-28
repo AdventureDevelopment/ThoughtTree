@@ -3,7 +3,7 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Focus;
 
-internal sealed record WritingInFocus(Writing Field, PendingPaste Pending) : ScreenState
+internal sealed record WritingInFocus(Writing Field, PendingPaste Pending) : KeptState
 {
     public override ScreenMode Mode => ScreenMode.Writing;
 

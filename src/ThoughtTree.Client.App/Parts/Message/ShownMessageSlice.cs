@@ -8,7 +8,7 @@ internal sealed class ShownMessageSlice : Feature<ShownMessage>
     [ReducerMethod]
     public static ShownMessage On(ShownMessage state, WorkEnded ended) => state with { Message = ended.Message };
 
-    [ReducerMethod(typeof(UserActed))]
+    [ReducerMethod(typeof(IUserAction))]
     public static ShownMessage OnTheNextAction(ShownMessage state) => state with { Message = null };
 
     public override string GetName() => nameof(ShownMessage);
