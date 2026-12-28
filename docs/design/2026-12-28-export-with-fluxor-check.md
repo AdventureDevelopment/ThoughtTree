@@ -6,8 +6,8 @@ Sources: owner, 2026-12-28 ("B", no exceptions), 2026-12-27 (stopped three times
 
 **A change that touches a feature's folder touches nothing else under `src/` and `tests/`, except its one line in the feature list.** The changed paths decide.
 
-- Folder names count in every project. `eng/feature-changes/folders.txt` names the shared folders and the old features. **Any other folder is a feature from its first file**, listed or not. Files outside folders are shared.
-- The script reads both lists as on `main` and refuses an added old feature. A new shared folder is named first, in its own pull request.
+- A folder name stands at `src/<project>/<name>/` or `tests/<intent>/<project>/<name>/` and counts in every project; `tests/data/` is shared. `eng/feature-changes/folders.txt` names the shared folders and the old features. **Any other folder is a feature from its first file**, listed or not. Files outside folders are shared.
+- The script reads both lists as on `main`. It refuses an added old feature, and calling a folder shared that is a feature on `main`, old or not. A new shared folder is named first, in its own pull request.
 - **The line** in `Features.cs`: `new Export.ExportFeature(),`, one entry per line, added or removed alone. Parts are not features.
 - **Not looked at:** everything else, such as `docs/` and `eng/`.
 
@@ -18,10 +18,10 @@ Sources: owner, 2026-12-28 ("B", no exceptions), 2026-12-27 (stopped three times
 | 3. Feature and shared code, or two features | stopped |
 | 4. New folder in neither list, and shared code | stopped |
 | 5. Renamed, deleted file | old and new path count |
-| 6. Old feature moving in: line comes, name leaves the old list | passes, once |
-| 7. `main` has no lists yet (this branch) | passes, says the check starts after its merge |
+| 6. Old feature moving in: line comes, name leaves the old list | passes, once; the line alone is stopped |
+| 7. `main` has no script yet (this branch) | passes, says the check starts after its merge |
 
-**A new stored event type** is shared: record (in `Domain/Outline`, beside the others), `Projection.cs`, reference model and owner's card come in a pull request before the feature.
+**A new stored event type** is shared: record and value types (in `Domain/Outline`, beside the others), `Projection.cs`, `TreeLines.cs`, `HistoryGen.cs`, reference model and owner's card come in a pull request before the feature. `ItemExported` stays. This bends ADR-054 (folders by feature); the `Proposed` ADR says so.
 
 ## The price
 
@@ -32,41 +32,39 @@ Sources: owner, 2026-12-28 ("B", no exceptions), 2026-12-27 (stopped three times
 
 Merge base with `origin/main` against the working tree, new files included.
 
-1. Paths outside `src/` and `tests/`, and `Features.cs` alone, pass before a list is read, so a broken one can be repaired.
-2. Making a readable list unreadable is always refused.
-3. No merge base: `git fetch --unshallow origin main`; in a full clone without `--unshallow`.
-4. Still none, or an unreadable list: it stops and says why.
+1. Deleting or renaming the script or a list is refused.
+2. Paths outside `src/` and `tests/`, and `Features.cs` alone, pass before a list is read, so a broken one can be repaired.
+3. Making a readable list unreadable is refused.
+4. No merge base: `git fetch --unshallow origin +main:refs/remotes/origin/main`; in a full clone without `--unshallow`.
+5. Still none, or a list missing or unreadable on `main`: it stops and says why.
 
 ## Three places, one script
 
 | Place | What it judges |
 | --- | --- |
-| Before an edit | the change plus this file |
+| Before an edit | the change plus this file; a file already changed may be put right |
 | Before "done" | the whole change, also what the shell wrote |
 | Branch check | the same; the step goes into `checks.yml` (whole history) and `eng/branch-check.sh` |
 
-There, script and lists come from `main`; the call in `checks.yml` comes from the pull request, guarded by CODEOWNERS only.
+There, script and lists come from `main`; `branch.sh`, which calls the script, comes from the pull request, guarded by CODEOWNERS only. If `main`'s script cannot run, only changes outside `src/` and `tests/` pass, such as its repair.
 
-Tried 2026-12-28 in a running cloud session: both hooks stop the agent; not tried: subagents, new sessions. A missing script lets an edit through unless the hook says `onFailure: block`; "done" ignores that, by its documentation, so its command refuses itself.
+Tried 2026-12-28 with the real files in a throwaway copy: a new session and a subagent are refused; about 0.06 seconds per edit. The edit hook runs only for `src/` and `tests/` and blocks when it fails, so a broken script never blocks its own repair.
 
 "Done" is refused once per turn, or a stuck agent could never report. The second time the user sees: "The breach remains; the branch check will be red."
 
-Text: *"Stopped: this change touches the feature Export and also `TestIds.cs`. A feature changes only its own folder and its line in `Features.cs`. Take one out. Shared code comes first, in its own pull request. If that is impossible, report it; there is no switch. If you changed nothing, just report."*
+In short: *"Stopped: this change touches the feature Export and also `TestIds.cs`. A feature changes only its own folder and its line in `Features.cs`. Take one out. Shared code comes first, in its own pull request. If that is impossible, report it; there is no switch. If you changed nothing, just report."*
 
 ## Tests
 
 `FeatureChangeRules` runs `feature_changes_tests.py`, as `MeasureScriptRules` does; each builds a git repository and uses the script's own path selection:
 
-- planted breaches: rows 3 to 5; an added old feature; one moving in twice; a list made unreadable; no merge base; stacked branch; uncommitted, new and staged files;
-- harmless changes: rows 1, 2, 6, 7; docs with a broken list; its repair; depth-1 clone;
-- both hooks with real input, "done" twice, a missing script.
+- planted breaches: rows 3 to 5; an added old feature; one moving in twice; the line alone; a feature named as shared; a list deleted, renamed, made unreadable or missing on `main`; no merge base; stacked branch; uncommitted, new and staged files;
+- harmless changes: rows 1, 2, 6, 7; docs with a broken list; its repair; single-branch clone of depth 1;
+- both hooks with real input, "done" twice, a missing and a broken script.
 
 All architecture tests stay.
 
-## Still to build
-
-- `Features.cs`: one entry per line. `SpecApp` names `ExportParts` by hand; reflection replaces that (plan corrected).
-- E moves `DeviceExport.cs`, `PhoneExport.cs`, `ExportInTheItemMenu.cs` into Export folders.
+`Features.cs` has one entry per line; `SpecApp` finds features by reflection. E moves `DeviceExport.cs`, `PhoneExport.cs`, `ExportInTheItemMenu.cs` into Export folders.
 
 ## Rules and files
 
@@ -75,7 +73,7 @@ All architecture tests stay.
 - **`AGENTS.md` 4b:** "name what needs it in the current change; shared code may name the feature that comes next".
 - **Template:** a line "Tutorial: entry, or why none".
 - **CODEOWNERS:** `/eng/feature-changes/`, `/eng/branch-check.sh`, `Features.cs`.
-- **`eng/reusable-setup.txt`:** the script and `.claude/settings.json`; not `folders.txt`.
+- **`eng/reusable-setup.txt`:** both scripts and `.claude/settings.json`.
 
 ## Open with the owner
 
