@@ -8,13 +8,13 @@ TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-arch
 
 | Line | Statement | Where |
 | --- | --- | --- |
-| 11 | A feature is new files in its folder and one line in the list | §4: from step 3 Export has its folder and line; complete in step 7 |
-| 12 | A change of the core comes first, on its own, and says why | Steps 1, 2, 4, 6 come without the feature |
-| 13 | Delete folder and line, the rest builds and passes its specs | Step 7. The code follows; 13 scenarios of other features are the open question there |
-| 14 | It needs a check, not a sentence | Step 7 |
-| 28 | The check blocks; it stands beside the warning signs of ADR-097 | Step 7; the ADR is the owner's |
-| 29 | To settle: how a pull request says that it changes the core | Step 7, a proposal |
-| 30 | It holds from the first feature, not for old code | Step 7: for features on the list |
+| 11 | A feature is new files in its folder and one line in the list | §4: from step 6 Export has its folder and line; complete in step 8 |
+| 12 | A change of the core comes first, on its own, and says why | Steps 1 to 5 come before the feature |
+| 13 | Delete folder and line, the rest builds and passes its specs | Step 8. The code follows; 13 scenarios of other features are the open question there |
+| 14 | It needs a check, not a sentence | Step 5 |
+| 28 | The check blocks; it stands beside the warning signs of ADR-097 | Step 5; the ADR is the owner's |
+| 29 | To settle: how a pull request says that it changes the core | Step 5, a proposal |
+| 30 | It holds from the first feature, not for old code | Step 5, before Export is on the list; old files that name Export may only lose lines |
 
 ## The flow
 
@@ -37,14 +37,14 @@ TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-arch
 | 50 | A command says how many items it handles and whether it is available | §1 Open; step 2 |
 | 51 | Exactly one owner per state | §2, table |
 | 52 | A listener hears events, has side effects, may start commands | §1 Save; §3 the log |
-| 53 | A saga waits between several steps | §1: Export has one side effect, so a listener (line 267) |
-| 54 | A skill has no state and knows no feature | Step 6 |
+| 53 | A saga waits between several steps | §1: a listener is enough; line 267 names the import as the only saga |
+| 54 | A skill has no state and knows no feature | Step 4 |
 | 55 | Display decides nothing | §1 Open |
 | 56, 57, 61 | One smart component per feature, dumb ones below | §1 Open |
 | 62 | A smart component decides nothing | §1: display shows, commands act |
 | 63 | An outline's row is two components | Something else: the outline |
 | 64 | A dumb component fetches only its texts | §1; checked from step 1 |
-| 65 | The smart marker is `FluxorComponent` | §2, smart components; checked from step 1 |
+| 65 | The smart marker is `FluxorComponent` | §1 Open; checked from step 1 |
 | 66 | The keyboard follows from the state; an open overlay has it and gives it back; the sheet itself takes it | §1 Open, §2 `Covered`; `SheetFrame` takes it today |
 | 67 | A dumb component serves several features | §1: the dialog frame |
 
@@ -82,7 +82,7 @@ TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-arch
 
 | Line | Statement | Where |
 | --- | --- | --- |
-| 178 | A form is known by its blanks, not by who fills it | §1: "a sheet is wanted", "sheet closed", "work finished" |
+| 178 | A form is known by its blanks, not by who fills it | §1: "a sheet is wanted", "done with the sheet", "work ended" |
 | 180 to 186 | The small core | Step 2: tree store, form of a command, which items; the rest is something else |
 | 188 | A feature may talk to the core directly | §1: Export's commands and display read the tree |
 | 192 to 200 | Forms of line, bar, multi-select, Move | Something else: not Export's |
@@ -107,8 +107,8 @@ TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-arch
 | 224 | Tree | §2 |
 | 225 to 228, 231 | Outline, multi-select, settings, panes, active line | Something else |
 | 229, 230 | Overlays, History | §1, step 1 |
-| 232 | Message: which one shows, wording is display, goes at the next action by itself | §1, step 4 |
-| 233 | One state per feature that needs it | §1, running export |
+| 232 | Message: which one shows, wording is display, goes at the next action by itself | §1, step 3 |
+| 233 | One state per feature that needs it | §1, chosen export |
 | 235 | Slices and commands only calculate; side effects in listeners | §1 Save; checked from step 1 |
 | 237 | What is worked out is no state | §2 `Covered`; §1 Display |
 | 239 | Where a state belongs | §1: format and warning are Export's; the open sheet is Overlays' |
@@ -122,12 +122,12 @@ TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-arch
 | 246 | Export does not ask what is selected | §1 Open |
 | 247 | "A sheet is wanted, called export" | §1 Open |
 | 248 | General events have a place of their own; the rest stays in the feature | §1: the three forms are general, `FormatChosen` and the like are Export's |
-| 250, 253 | Places filled by name; the dialog frame knows ✕ and Escape; Export registers a sheet and a command | §1 Open, step 3 |
+| 250, 253 | Places filled by name; the dialog frame knows ✕ and Escape; Export registers a sheet and a command | §1 Open, step 6 |
 | 252 | A pane does not know what it shows | Something else: panes |
 | 254 | Nodes offer no places | Something else: Export adds none |
-| 255 | Only the start knows all features: one list | Step 1, `Features.cs`; tested without Export in step 7 |
+| 255 | Only the start knows all features: one list | Step 1, `Features.cs`; tested without Export in step 8 |
 | 256 | Known pattern | Something else: background |
-| 257 | The price: a wrong name leaves a place empty | The specs of step 3 open the sheet by its place |
+| 257 | The price: a wrong name leaves a place empty | The specs of step 6 open the sheet by its place |
 | 259 | Whether an unavailable command is hidden or greyed is the menu's rule | Step 2; Export is always available |
 | 261 | Persist | Something else: a reload never opens the export sheet (D-203) |
 
@@ -135,14 +135,14 @@ TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-arch
 
 | Line | Statement | Where |
 | --- | --- | --- |
-| 265 | No feature knows another | Steps 3 to 7; known breaches listed from step 1 |
-| 266 | One owner, named after what it remembers | §1, §2: running export, as the draft's "running import" (line 233) |
+| 265 | No feature knows another | Steps 3 to 8; known breaches listed from step 1 |
+| 266 | One owner, named after what it remembers | §1, §2: chosen export, what the user chooses in the sheet |
 | 267 | A state starts no command; a listener before a saga | §1 Save |
-| 268 | What can be worked out is no state | §1 Display; hence the visible difference of step 3 |
-| 274 to 276 | The three architecture tests, each with a planted breach | Step 1; "starts without any one feature" for Export in step 7 |
+| 268 | What can be worked out is no state | §1 Display; hence the visible difference of step 6 |
+| 274 to 276 | The three architecture tests, each with a planted breach | Step 1; "starts without any one feature" for Export in step 8 |
 | 278 | Known breaches in a list that only gets shorter | Step 1 |
 | 282, 283, 285 | Writing, formatting, importing | Something else |
-| 284 | The message sees the events of the user's own action | §1 Open, step 4 |
+| 284 | The message sees the events of the user's own action | §1 Open, step 3 |
 
 ## Known solutions, Fluxor
 
@@ -164,13 +164,13 @@ TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-arch
 | --- | --- | --- |
 | 312, 315 to 317, 320 | A new core beside the app, in a project of its own, built without seeing the old code | Something else: replaced by the owner's word of 2026-12-28 to rebuild inside the running app |
 | 314 | Agents copy what they see | §4: old code of Export goes in the step that replaces it |
-| 318 | The first slice is looked at closely before anything is built on it | After step 7, before Import |
+| 318 | The first slice is looked at closely before anything is built on it | After step 8, before Import |
 | 319 | Nothing new in the old part; the list of the old only gets shorter | Step 1, known breaches |
 | 322 to 327 | Writing and importing events first | Something else: the owner starts with Export (2026-12-28) |
 | 328 | Shared parts are built only as far as needed; both ways stand side by side; how they meet is settled in the note | §2 |
 | 329 | Measured from the start | §6, last line |
 | 330 | What the decision looks at | §6, last line |
-| 331 | Decisions and specs hold | §4: all scenarios unchanged |
+| 331 | Decisions and specs hold | §4: all scenarios unchanged; step 8 asks about 13 |
 | 335 | Rejected: a shared layer under the features | Not used |
 
 ## Open
