@@ -2,8 +2,8 @@ using Fluxor;
 using Microsoft.Extensions.DependencyInjection;
 using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Outline;
-using ThoughtTree.Client.App.Parts.CommandLog;
 using ThoughtTree.Client.App.Parts.History;
+using ThoughtTree.Client.App.Parts.Logging;
 using ThoughtTree.Client.App.Parts.Message;
 using ThoughtTree.Client.App.Parts.Sheets;
 
@@ -11,7 +11,7 @@ namespace ThoughtTree.Client.App;
 
 public static class AppStoreSetup
 {
-    private static readonly IReadOnlyList<IAppPart> Parts = [new MessagePart(), new SheetsPart(), new HistoryPart(), new CommandLogPart(), new CoveredScreenPart()];
+    private static readonly IReadOnlyList<IAppPart> Parts = [new MessagePart(), new SheetsPart(), new HistoryPart(), new LoggingPart(), new CoveredScreenPart()];
 
     public static IServiceCollection AddAppStore(this IServiceCollection services, IEnumerable<IAppPart> features)
     {

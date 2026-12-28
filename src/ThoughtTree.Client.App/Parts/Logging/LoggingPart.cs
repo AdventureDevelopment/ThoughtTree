@@ -1,8 +1,8 @@
 using ThoughtTree.Client.App.General;
 
-namespace ThoughtTree.Client.App.Parts.CommandLog;
+namespace ThoughtTree.Client.App.Parts.Logging;
 
-internal sealed class CommandLogPart : IAppPart
+internal sealed class LoggingPart : IAppPart
 {
     public void Register(PartsRegistry parts) => parts.Hears(typeof(UserCommandLog));
 }

@@ -1,7 +1,7 @@
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.General;
 
-namespace ThoughtTree.Client.App.Parts.CommandLog;
+namespace ThoughtTree.Client.App.Parts.Logging;
 
 internal static class CommandLines
 {

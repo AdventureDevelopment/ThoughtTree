@@ -1,5 +1,5 @@
 using ThoughtTree.Client.App.Diagnostics;
-using ThoughtTree.Client.App.Parts.CommandLog;
+using ThoughtTree.Client.App.Parts.Logging;
 
 namespace ThoughtTree.Client.App.Outline;
 

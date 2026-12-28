@@ -13,10 +13,10 @@
 - Forms: `ISheetWanted`, `ISheetDone` (with `SheetName`), `IUserAction`, `IUserCommand` (with `CommandName`), `IOpenThings`.
 - `Listener<TEvent>`: catches a listener's error where it happens; `ListenerErrors` keeps it.
 - `OpenSheets` (state) with slice; `CloseSheet`; `SheetsDisplay`.
-- `BackOrder` (state) with slice, for sheets only until more is rebuilt; `Back`; `HistoryListener` compares after each event.
-- `UserCommandLog`, outside `Diagnostics`: hands a command's name to `FeatureLog`.
+- `BackOrder` (state) with slice, for sheets only until more is rebuilt; `Back`; `FollowingWhatIsOpen` compares after each event.
+- `UserCommandLog`, in `Parts/Logging`: hands a command's name to `FeatureLog`.
 - `ChosenExport` (state) with slice; `OpenExport`, `ChooseFormat`, `ConfirmWarning`, `ExplainWarning`: one handler, one event each; `ExportSheetDone`: how `BranchFiles` says so; `ExportDisplay`: works out the sheet, with its cache.
-- `Covered`: the old screen's answers while a sheet lies over it. `ScreenListener`: tells the screen that it is gone.
+- `Covered`: the old screen's answers while a sheet lies over it. `UncoveringTheScreen`: tells the screen that it is gone.
 
 **B, Client:** `Features`: the list. `ExportFeature`: names Export's parts. `Place`: draws what registered. `SheetsView`: the open sheets in `SheetFrame`.
 
@@ -28,14 +28,14 @@
 | `OutlineScreen` | Export's four members leave; gets the tree store; `StartExport` | commands need the store |
 | `ScreenState`, `Browsing` | Export's members leave | removal |
 | its 8 cases | derive from `KeptState` | see "Covered" |
-| `BranchFiles`, `ExportSteps` | only saving stays | goes in C |
+| `BranchFiles` | only saving stays | goes in C |
 | `MessageArea`, `ExportSheetView` | smart | same markup |
 | `SheetFrame` | opt-in: title as markup, Tab stays inside | three old sheets unchanged |
 | `KeyboardFocus`, `IBrowserPage` | method: go round inside | adds |
 | `OutlinePage`, `Root`, `Program` | places, start | wiring |
 | `TreeInMemory`, `OutlineLines`, `ItemMenuPopover` | a line each | |
 
-`Exporting` goes. Helpers: `Device`, `DeviceExport`, `DeviceCapture`, `TutorialOnTheDevice`, `PhoneExport`, spec host.
+`Exporting`, `ExportSteps` go. Helpers: `Device`, `DeviceExport`, `DeviceCapture`, `TutorialOnTheDevice`, `PhoneExport`, spec host.
 
 ## Decisions
 
@@ -95,8 +95,8 @@ New rules, each with a planted breach: `FeatureRules` (no feature or part knows 
 4. The store's four export members (C).
 5. `End` on `Covered` closes the sheet; the listener would then lose a waiting import. No user path leads there; C to E must not open one.
 
-## Warning signs, before to planned
+## Warning signs, before to built
 
-`OutlineScreen` 327→310 lines, 75→72 public: 1 goes; 3, 7 stay. `ScreenState` 64→62: 3. `Browsing` 28→27: 3, 7. `ScreenContext`, `OutlinePage`, `TreeInMemory`: 7. 10: old members leave.
+`OutlineScreen` 327→335 lines, 75→74 public: 1, 3, 7 stay. `ScreenState` 64→63: 3. `Browsing` 28→27: 3, 7. `ScreenContext`, `OutlinePage`, `TreeInMemory`: 7. 10: old members leave.
 
 Tension: "no abstraction that nothing needs" against open/closed. History, places, forms have one user; the draft wins.

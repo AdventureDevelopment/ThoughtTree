@@ -34,7 +34,7 @@ The rest is for the workers. Every statement of the draft and where it is carrie
 
 ## 1. One export: command → events → states → display → components
 
-**Open.** The menu asks the commands and hands `OpenExport` the item it is about. The command (one item, always available) reads from the tree the last format and whether this device has exported before. Its event `ExportOpened` also fills the form "a sheet is wanted, called export", which says whether a tap beside it closes it: for Export yes, as today; for Import no (D-204 (2)).
+**Open.** The menu asks the commands and hands `OpenExport` the item it is about. The command (one item, always available) reads from the tree the last format and whether this device has exported before. Its event `ExportOpened` also fills the form "a sheet is wanted, called export". A tap beside it closes it, as today; the form says so only when Import needs the other answer (D-204 (2)), so B leaves it out.
 
 - **Chosen export** (Export's state) keeps what the user chooses: item, format, how far the warning is confirmed.
 - **Overlays** puts "export" on top; **History** notices it for Back.
@@ -102,7 +102,7 @@ The log is a listener that knows only general events and one form: "a command of
 | Piece | Steps | Known afterwards |
 | --- | --- | --- |
 | A | 1 | Fluxor starts under the security policy; a message lives in it |
-| B, then stop | 3 without the message's words, 4, 5, 6, 11; of 7 only that the tree store leaves the screen; the log's listener for the user's commands | the sheet, Back, keyboard, waiting import, the old screen beside it; the sheet draws again without naming the state |
+| B, then stop | 3 without the message's words, 4, 5, 6, 11; of 7 only that the tree store leaves the screen; the log's listener for the user's commands (`Parts/Logging`) | the sheet, Back, keyboard, waiting import, the old screen beside it; the sheet draws again without naming the state |
 | C | 2, 12 | saving, refusal, the message at the end, the log's order; whether the specs stay steady |
 | D | rest of 7, 8, 9, 10 | menu and check |
 | E | 13, the message's words of 3 | the folder can be taken off |
@@ -145,7 +145,7 @@ Nothing in the app needs 4 to 6 and 8 before 11; until then only specs use them:
 
 **11** takes out the state `Exporting`, Export's members in `OutlineScreen`, `ScreenState`, `Browsing`, `OutlinePage`, and its menu entry. New behaviour, spec red first: the number that follows (D-208) and Tab inside the sheet (D-209).
 
-**12** takes out `BranchFiles`, `ExportSteps`, `ExportLines` and the four members of `TreeInMemory`. `ConfirmingTheWarningSpecs` proves that the command refuses; a new architecture rule with a planted breach, that `ExportConfirmed`, `FileSaved` and `RecordExport` are made only in Export's own chain; `PrintingAnExportSpecs` gets the event, so its text shows no content.
+**12** takes out `BranchFiles`, `ExportLines` and the four members of `TreeInMemory`. `ConfirmingTheWarningSpecs` proves that the command refuses; a new architecture rule with a planted breach, that `ExportConfirmed`, `FileSaved` and `RecordExport` are made only in Export's own chain; `PrintingAnExportSpecs` gets the event, so its text shows no content.
 
 **Open for the owner, step 13 only.** Without Export, 13 scenarios of other features fail, and two securing test classes (import round trip, privacy of the log). In 12 it is one among several (9 item menu, 2 waiting import, 1 Back in the log); one exports the tutorial. Each group may get its own answer.
 
