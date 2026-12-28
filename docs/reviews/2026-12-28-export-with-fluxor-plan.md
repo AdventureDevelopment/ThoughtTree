@@ -145,7 +145,7 @@ Nothing in the app needs 4 to 6 and 8 before 11; until then only specs use them:
 
 **11** takes out the state `Exporting`, Export's members in `OutlineScreen`, `ScreenState`, `Browsing`, `OutlinePage`, and its menu entry. New behaviour, spec red first: the number that follows (D-208) and Tab inside the sheet (D-209).
 
-**12** takes out `BranchFiles`, `ExportLines` and the four members of `TreeInMemory`. `ConfirmingTheWarningSpecs` proves that the command refuses; a new architecture rule with a planted breach, that `ExportConfirmed`, `FileSaved` and `RecordExport` are made only in Export's own chain; `PrintingAnExportSpecs` gets the event, so its text shows no content.
+**12** takes out `BranchFiles` and `ExportLines`. The four members of `TreeInMemory` go with step 7's reading and writing (piece D), so the store is opened once. `ConfirmingTheWarningSpecs` proves that the command refuses; a new architecture rule with a planted breach, that the links of Export's chain are made only by their one maker, and that no component keeps an event and sends it again; `PrintingAnExportSpecs` gets the event, so its text shows no content.
 
 **Open for the owner, step 13 only.** Without Export, 13 scenarios of other features fail, and two securing test classes (import round trip, privacy of the log). In 12 it is one among several (9 item menu, 2 waiting import, 1 Back in the log); one exports the tutorial. Each group may get its own answer.
 
