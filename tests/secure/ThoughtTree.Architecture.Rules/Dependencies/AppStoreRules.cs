@@ -63,7 +63,7 @@ public sealed class AppStoreRules
     [Fact]
     public void Unmarked_components_that_fetch_are_found() =>
         ComponentsIn(typeof(AppStoreRules).Assembly).Where(FetchesUnmarked).Select(component => component.Name)
-            .ShouldBe([nameof(StoreHolder), nameof(FeatureHolder), nameof(DispatcherHolder), nameof(SubscriberKeeper)], ignoreOrder: true);
+            .ShouldBe([nameof(StoreHolder), nameof(FeatureHolder), nameof(DispatcherHolder), nameof(SubscriberKeeper), nameof(ProviderHolder)], ignoreOrder: true);
 
     [Fact]
     public void Slices_with_a_way_out_are_found() =>
@@ -71,7 +71,7 @@ public sealed class AppStoreRules
 
     [Fact]
     public void Components_with_a_key_to_the_store_are_found() =>
-        ComponentsIn(typeof(AppStoreRules).Assembly).SelectMany(KeysToTheStoreIn).ShouldBe([nameof(StoreHolder), nameof(FeatureHolder)], ignoreOrder: true);
+        ComponentsIn(typeof(AppStoreRules).Assembly).SelectMany(KeysToTheStoreIn).ShouldBe([nameof(StoreHolder), nameof(FeatureHolder), nameof(ProviderHolder), nameof(ProviderOwner)], ignoreOrder: true);
 
     [Fact]
     public void Components_that_hear_events_are_found() =>
@@ -92,12 +92,13 @@ public sealed class AppStoreRules
     }
 
     private static IEnumerable<string> KeysToTheStoreIn(Type component) =>
-        component.GetProperties(Declared).Where(property => property.IsDefined(typeof(InjectAttribute)) && IsAKeyToTheStore(property.PropertyType)).Select(_ => component.Name);
+        component.GetProperties(Declared).Where(property => property.IsDefined(typeof(InjectAttribute)) && IsAKeyToTheStore(property.PropertyType)).Select(_ => component.Name)
+            .Concat(component.IsAssignableTo(typeof(OwningComponentBase)) ? [component.Name] : []);
 
     private static bool FetchesUnmarked(Type component) =>
         !component.IsAssignableTo(typeof(FluxorComponent)) && component.GetProperties(Declared).Any(property => property.IsDefined(typeof(InjectAttribute)) && !property.PropertyType.IsAssignableTo(typeof(IStringLocalizer)));
 
-    private static bool IsAKeyToTheStore(Type type) => type.IsAssignableTo(typeof(IStore)) || type.IsAssignableTo(typeof(IFeature));
+    private static bool IsAKeyToTheStore(Type type) => type.IsAssignableTo(typeof(IStore)) || type.IsAssignableTo(typeof(IFeature)) || type == typeof(IServiceProvider);
 
     private sealed record Nothing;
 
@@ -137,6 +138,14 @@ public sealed class AppStoreRules
         [Inject]
         private IFeature<Nothing> Feature { get; set; } = default!;
     }
+
+    private sealed class ProviderHolder : ComponentBase
+    {
+        [Inject]
+        private IServiceProvider Services { get; set; } = default!;
+    }
+
+    private sealed class ProviderOwner : OwningComponentBase;
 
     private sealed class DispatcherHolder : ComponentBase
     {
