@@ -24,6 +24,10 @@ TL;DR: Export becomes the first feature built as the owner's [draft](https://git
 
 A listener is enough. The file travels in the events: two saves cannot mix.
 
+**Nobody gets around the warning** (ADR-019, ADR-041). The listener saves only on `ExportConfirmed`. That event has a private constructor; its one way in takes the chosen export and gives nothing while the warning is not confirmed. Event and state are internal to Client.App, so no component in Client can create either. The compiler enforces both.
+
+**The file's content stays out of the log** (D-205 (4), ADR-051): the log's listener reads only names from forms, and `FeatureLog` takes only lines of fixed words. `LogWordRules` and `AppLogPrivacyProperties`, which runs an export, guard that.
+
 ## 2. Where it meets today's code
 
 | What | Owner | From step |
@@ -83,7 +87,7 @@ Nothing in the app needs 5 to 9 before 12; until then only specs use them: the p
 
 **11, the check.** Proposal for the draft's open point: whoever touches a listed feature's folder changes no other existing file except the list; whoever touches none changes the core and says why. Old files that still name Export stand in a list that only gets shorter, and may only lose lines.
 
-**12** takes out the state `Exporting`, Export's members in `OutlineScreen`, `ScreenState`, `Browsing`, `OutlinePage`, and its menu entry. New spec, red first: **the number in the title follows when an import ends in the same branch.** The one visible difference; today the old number stays. **13** takes out `BranchFiles`, `ExportSteps`, `ExportLines` and Export's four members of `TreeInMemory`.
+**12** takes out the state `Exporting`, Export's members in `OutlineScreen`, `ScreenState`, `Browsing`, `OutlinePage`, and its menu entry. New spec, red first: **the number in the title follows when an import ends in the same branch.** The one visible difference; today the old number stays. **13** takes out `BranchFiles`, `ExportSteps`, `ExportLines` and Export's four members of `TreeInMemory`. `ConfirmingTheWarningSpecs` proves that the command refuses; a new architecture rule with a planted breach, that nobody else can create `ExportConfirmed`; `PrintingAnExportSpecs` gets the event, so its text shows no content.
 
 **Open for the owner, step 14 only.** Without Export, 13 scenarios of other features fail, and two securing test classes (import round trip, privacy of the log). In 12 it is one among several (9 item menu, 2 waiting import, 1 Back in the log); one exports the tutorial. Each group may get its own answer.
 
