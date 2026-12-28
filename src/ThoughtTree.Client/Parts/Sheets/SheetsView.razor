@@ -1,0 +1,9 @@
+@inherits SmartComponent
+
+@foreach (var sheet in this.Sheets.FromBottomToTop)
+{
+    <SheetFrame @key="sheet" TestId="@TestIds.Of(sheet)" OnClose="() => this.Close(sheet)">
+        <Heading><SectionOutlet SectionName="@SheetFrame.HeadingSection" /></Heading>
+        <ChildContent><Place Name="PlaceName.InTheSheet(sheet)" /></ChildContent>
+    </SheetFrame>
+}

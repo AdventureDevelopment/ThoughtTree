@@ -2,6 +2,7 @@ using LambdaTale;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Specs.Support;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Export;
 
@@ -204,5 +205,49 @@ public sealed class OpeningTheExportSheetSpecs
 
         "Then the short warning shows"
             .x(() => device.ExportSheet.ShouldNotBeNull().Warning.ShouldBe(ExportWarning.Brief));
+    }
+
+    [Scenario]
+    public void D_208_The_number_of_items_follows_an_import_that_ends_in_the_same_item()
+    {
+        var device = new Device();
+
+        "Given the export of 'Ideas' open while a file with 251 items is being added inside it"
+            .x(async () =>
+            {
+                await device.Write("Ideas").ChooseFileAsync("Ideas", "many.opml", OpmlText.Wide("Many", 250));
+                device.StartASlowImport().OpenExport("Ideas");
+            });
+
+        "When the import ends"
+            .x(async () => await device.FinishItAsync());
+
+        "Then the sheet counts 'Ideas' and what came in"
+            .x(() => device.ExportSheet.ShouldNotBeNull().Items.Value.ShouldBe(252));
+    }
+
+    [Scenario]
+    public void D_208_As_last_time_stays_as_the_sheet_opened_when_an_earlier_export_ends()
+    {
+        var device = new Device();
+        Task export = Task.CompletedTask;
+
+        "Given the export of 'Ideas' open again while its first file is still being saved"
+            .x(() =>
+            {
+                device.Write("Ideas").HoldTheNextSave();
+                export = device.ExportAsync("Ideas");
+                device.OpenExport("Ideas");
+            });
+
+        "When the save ends"
+            .x(async () =>
+            {
+                device.FinishTheHeldSave();
+                await export;
+            });
+
+        "Then the sheet still names no format of the last time and still asks to confirm the full warning"
+            .x(() => (device.ExportSheet?.LastFormat, device.ExportSheet?.Warning).ShouldBe((null, ExportWarning.FullUnread)));
     }
 }

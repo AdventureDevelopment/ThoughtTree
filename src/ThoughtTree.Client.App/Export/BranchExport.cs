@@ -6,18 +6,15 @@ namespace ThoughtTree.Client.App.Export;
 
 internal static class BranchExport
 {
-    public static ExportSheet SheetFor(ItemId item, TreeInMemory tree)
-    {
-        FormatChoice? lastFormat = tree.LatestExportOf(item) is { } last ? FormatChoices.Of(last.Format) : null;
-        var warning = tree.HasExported() ? ExportWarning.Brief : ExportWarning.FullUnread;
-        return new(TitleOf(item, tree.Tree).WithoutMarkers(), new ItemCount(Branch(item, tree.Tree).Count), lastFormat, warning);
-    }
+    public static TitleText SubjectOf(ItemId item, Tree tree) => TitleOf(item, tree).WithoutMarkers();
 
-    public static PreparedExport Prepare(ItemId item, ExportSheet sheet, TreeInMemory tree)
+    public static ItemCount Count(ItemId item, Tree tree) => new(Branch(item, tree).Count);
+
+    public static PreparedExport Prepare(ExportChoice choice, TreeInMemory tree)
     {
-        var branch = Branch(item, tree.Tree);
-        var file = new ReadableFile(ReadableFileName.Of(TitleOf(item, tree.Tree), sheet.Format), sheet.Format.Written(branch));
-        return new(item, new ItemCount(branch.Count), sheet.Format, tree.Seen(), file);
+        var branch = Branch(choice.Item, tree.Tree);
+        var file = new ReadableFile(ReadableFileName.Of(TitleOf(choice.Item, tree.Tree), choice.Format), choice.Format.Written(branch));
+        return new(choice.Item, new ItemCount(branch.Count), choice.Format, tree.Seen(), file);
     }
 
     public static ScreenMessage Finish(PreparedExport prepared, SaveOutcome outcome, TreeInMemory tree) => outcome switch

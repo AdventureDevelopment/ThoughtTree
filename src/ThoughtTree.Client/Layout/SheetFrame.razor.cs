@@ -7,13 +7,17 @@ namespace ThoughtTree.Client.Layout;
 
 public sealed partial class SheetFrame
 {
+    public const string HeadingSection = "sheet-heading";
+
     private const string TitleId = "sheet-title";
 
     private ElementReference sheet;
 
     [Parameter]
-    [EditorRequired]
     public string Title { get; set; } = "";
+
+    [Parameter]
+    public RenderFragment? Heading { get; set; }
 
     [Parameter]
     [EditorRequired]

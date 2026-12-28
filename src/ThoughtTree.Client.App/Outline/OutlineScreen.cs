@@ -29,7 +29,6 @@ public sealed class OutlineScreen : IDragTarget, ICoveredScreen
         this.navigator = new Navigator(this.tree, log);
         this.context = new ScreenContext(this.tree, this.navigator, this.focus, log, appStore, sheet);
         this.ImportSteps = new ImportSteps(this.context, time, this.DrawAgain);
-        this.ExportSteps = new ExportSteps(this.context);
     }
 
     public event Action? ChangedByItself;
@@ -37,8 +36,6 @@ public sealed class OutlineScreen : IDragTarget, ICoveredScreen
     public MoreMenu More => this.state.More;
 
     public ItemMenu ItemMenu => this.state.ItemMenu;
-
-    public ExportSheet? ExportSheet => this.state.ExportSheet;
 
     public ImportSheet? ImportSheet => this.state.ArrivedFile?.Sheet;
 
@@ -73,8 +70,6 @@ public sealed class OutlineScreen : IDragTarget, ICoveredScreen
     internal FeatureLog Log { get; }
 
     internal ImportSteps ImportSteps { get; }
-
-    internal ExportSteps ExportSteps { get; }
 
     private ItemId? Root => this.context.Root;
 
@@ -122,7 +117,14 @@ public sealed class OutlineScreen : IDragTarget, ICoveredScreen
 
     public void CloseItemMenu() => this.Act(MenuLines.CloseItemMenu, () => this.state.CloseItemMenu());
 
-    public void OpenExport() => this.Act(ExportLines.Open, () => this.state.End(this.context).OpenExport(this.context));
+    public void StartExport()
+    {
+        if (this.state.Selected is { } item)
+        {
+            this.context.Give(new OpenExport(item));
+            this.context.EndWhatIsBeneath();
+        }
+    }
 
     public void CloseSheet() => this.Act(OutlineLines.CloseSheet, () => this.state.CloseSheet(this.context));
 
@@ -256,7 +258,7 @@ public sealed class OutlineScreen : IDragTarget, ICoveredScreen
         this.DrawAgain();
     }
 
-    internal void Show(ExportSheet sheet) => this.ActQuietly(() => this.state.Show(sheet));
+    internal void Show(ScreenMessage message) => this.context.Show(message);
 
     internal void Show(AppLogSheet sheet)
     {

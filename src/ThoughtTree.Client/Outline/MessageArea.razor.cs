@@ -3,7 +3,6 @@ using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
-using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Parts.Message;
@@ -55,12 +54,4 @@ public sealed partial class MessageArea : IScreenMessageVisitor<string>
             ReportKept.InTheBranch => this.ImportWords[ImportTexts.WithReport, words.Value],
         };
     }
-
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-        this.SubscribeToAction<IAppEvent>(this.DrawAgain);
-    }
-
-    private void DrawAgain(IAppEvent happened) => this.StateHasChanged();
 }

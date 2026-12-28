@@ -46,6 +46,8 @@ internal sealed class ScreenContext
         this.Log.Tell(MessageLines.Of(message));
     }
 
+    public void Give(IUserCommand command) => this.appStore.Dispatch(command);
+
     public void TellThatTheUserActed() => this.appStore.Dispatch(new UserActed());
 
     public void Enter(ScreenState next)
@@ -53,6 +55,8 @@ internal sealed class ScreenContext
         this.kept = next.Kept;
         this.LetTheWaitingFileIn();
     }
+
+    public void EndWhatIsBeneath() => this.Enter(this.kept.End(this));
 
     public void CloseSheet()
     {

@@ -46,7 +46,7 @@ public partial class Program
         builder.Services.AddTransient<ILoggedScreen, LogOnScreen>();
         builder.Services.AddTransient<AppLogControls>();
         builder.Services.AddSingleton<TreeInMemory>();
-        builder.Services.AddAppStore([]);
+        builder.Services.AddAppStore(Features.All);
         builder.Services.AddSingleton<OutlineScreen>();
         builder.Services.AddSingleton<BrowserPage>();
         builder.Services.AddSingleton<IBrowserPage>(services => services.GetRequiredService<BrowserPage>());
@@ -59,7 +59,6 @@ public partial class Program
         builder.Services.AddSingleton<IPageVisibility, PageVisibilityEvents>();
         builder.Services.AddSingleton<PageKeyboard>();
         builder.Services.AddSingleton<IReadableFiles, ReadableFiles>();
-        builder.Services.AddTransient<BranchFiles>();
         builder.Services.AddSingleton<IChosenFiles, ChosenFiles>();
         builder.Services.AddSingleton<ITextDecoding, TextDecoding>();
         builder.Services.AddSingleton<IImportTexts, ReportWords>();

@@ -11,6 +11,8 @@ namespace ThoughtTree.Architecture.Rules.Dependencies
     {
         private const string KnownBreaches = "eng/known-breaches.txt";
 
+        private const string DumbComponents = "Layout";
+
         private const string Planted = "Planted.";
 
         [Fact]
@@ -31,13 +33,13 @@ namespace ThoughtTree.Architecture.Rules.Dependencies
 
         [Fact]
         public void A_feature_that_knows_another_or_a_part_is_found() =>
-            BreachesIn(new ArchLoader().LoadAssemblies(typeof(FeatureRules).Assembly).Build(), Planted).ShouldBe(["Garden -> Kitchen", "Garden -> Parts.Fence", "Parts.Fence -> Garden"], ignoreOrder: true);
+            BreachesIn(new ArchLoader().LoadAssemblies(typeof(FeatureRules).Assembly).Build(), Planted).ShouldBe(["Garden -> Kitchen", "Garden -> Parts.Fence", "Parts.Fence -> Garden", "Layout -> Kitchen"], ignoreOrder: true);
 
         private static HashSet<string> Source() => BreachesIn(SourceArchitecture.Instance, "");
 
         private static HashSet<string> BreachesIn(ArchUnitNET.Domain.Architecture architecture, string prefix) =>
             [.. architecture.Types.SelectMany(type => TargetsOf(type).Select(target => (From: OwnerOf(type.FullName, prefix), To: OwnerOf(target, prefix))))
-                .Where(use => use is { From: not null, To: not null } && use.From != use.To)
+                .Where(use => use is { From: not null, To: not null } && use.From != use.To && use.To != DumbComponents)
                 .Select(use => $"{use.From} -> {use.To}")];
 
         private static IEnumerable<string> TargetsOf(IType type) => type.Dependencies
@@ -60,6 +62,8 @@ namespace Planted.ThoughtTree.Client.App.Garden
         public Parts.Fence.Gate? Gate { get; init; }
 
         public General.Form? Form { get; init; }
+
+        public Layout.Frame? Frame { get; init; }
     }
 }
 
@@ -76,6 +80,14 @@ namespace Planted.ThoughtTree.Client.App.Parts.Fence
     public sealed class Gate
     {
         public Garden.Bed? Bed { get; init; }
+    }
+}
+
+namespace Planted.ThoughtTree.Client.App.Layout
+{
+    public sealed class Frame
+    {
+        public Kitchen.Table? Table { get; init; }
     }
 }
 

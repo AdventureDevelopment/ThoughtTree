@@ -34,7 +34,7 @@ public sealed partial class ItemMenuPopover : IItemMenuEntryVisitor<Task>
 
     public Task VisitOpenLink(LinkTarget target) => this.Close();
 
-    public Task VisitExport() => this.Act(this.Screen.OpenExport);
+    public Task VisitExport() => this.Act(this.Screen.StartExport);
 
     public Task VisitImport() => this.OpenPickerDuringTheTap();
 

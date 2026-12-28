@@ -25,12 +25,15 @@ public sealed class TutorialOnTheDevice
 
     private static readonly TitleText Inbox = new("Inbox");
 
+    private readonly WrittenFile files = new();
+    private readonly SpecApp app;
     private readonly OutlineScreen screen;
 
     private TutorialOnTheDevice(TreeStart start)
     {
         var clock = new SpecClock();
-        this.screen = new SpecApp(clock, start, SpecLog.NotKept(clock)).Screen;
+        this.app = new SpecApp(clock, start, SpecLog.NotKept(clock), this.files);
+        this.screen = this.app.Screen;
     }
 
     public static IReadOnlyList<string> Languages { get; } =
@@ -59,13 +62,11 @@ public sealed class TutorialOnTheDevice
     public async Task<string> ExportAsync()
     {
         this.screen.SelectFirst();
-        this.screen.OpenExport();
-        var files = new WrittenFile();
-        var export = new BranchFiles(this.screen, files);
-        export.Choose(FormatChoice.Markdown);
-        export.Tick();
-        await export.ExportAsync();
-        return files.Content;
+        this.screen.StartExport();
+        this.app.Give(new ChooseFormat(FormatChoice.Markdown));
+        this.app.Give(new ConfirmWarning());
+        await this.app.Get<BranchFiles>().ExportAsync();
+        return this.files.Content;
     }
 
     public string Tree()

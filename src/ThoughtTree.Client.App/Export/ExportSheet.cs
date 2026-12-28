@@ -4,13 +4,13 @@ namespace ThoughtTree.Client.App.Export;
 
 public sealed record ExportSheet
 {
-    internal ExportSheet(TitleText subject, ItemCount items, FormatChoice? lastFormat, ExportWarning warning)
+    internal ExportSheet(TitleText subject, ItemCount items, ExportChoice choice)
     {
         this.Subject = subject;
         this.Items = items;
-        this.LastFormat = lastFormat;
-        this.Format = lastFormat ?? FormatChoice.Markdown;
-        this.Warning = warning;
+        this.LastFormat = choice.LastFormat;
+        this.Format = choice.Format;
+        this.Warning = choice.Warning;
     }
 
     public TitleText Subject { get; }
@@ -19,32 +19,9 @@ public sealed record ExportSheet
 
     public FormatChoice? LastFormat { get; }
 
-    public FormatChoice Format { get; private init; }
+    public FormatChoice Format { get; }
 
-    public ExportWarning Warning { get; private init; }
-
-    public ExportSheet Choose(FormatChoice format) => this with { Format = format };
-
-    public ExportSheet Tick() => this with
-    {
-        Warning = this.Warning switch
-        {
-            ExportWarning.FullUnread => ExportWarning.FullRead,
-            ExportWarning.FullRead => ExportWarning.FullUnread,
-            ExportWarning.Brief => ExportWarning.Brief,
-            ExportWarning.BriefExplained => ExportWarning.BriefExplained,
-        },
-    };
-
-    public ExportSheet Explain() => this with
-    {
-        Warning = this.Warning switch
-        {
-            ExportWarning.Brief or ExportWarning.BriefExplained => ExportWarning.BriefExplained,
-            ExportWarning.FullUnread => ExportWarning.FullUnread,
-            ExportWarning.FullRead => ExportWarning.FullRead,
-        },
-    };
+    public ExportWarning Warning { get; }
 
     public bool MayExport() => this.Warning switch
     {

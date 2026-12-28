@@ -1,40 +1,45 @@
-using ThoughtTree.Client.App.Diagnostics;
+using Fluxor;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Export;
 
 public sealed class BranchFiles
 {
+    private readonly IState<ChosenExport> chosen;
+    private readonly ExportDisplay display;
+    private readonly TreeInMemory tree;
     private readonly OutlineScreen screen;
+    private readonly IDispatcher appStore;
     private readonly IReadableFiles files;
 
-    public BranchFiles(OutlineScreen screen, IReadableFiles files)
+    internal BranchFiles(IState<ChosenExport> chosen, ExportDisplay display, TreeInMemory tree, OutlineScreen screen, IDispatcher appStore, IReadableFiles files)
     {
+        this.chosen = chosen;
+        this.display = display;
+        this.tree = tree;
         this.screen = screen;
+        this.appStore = appStore;
         this.files = files;
     }
-
-    public void Choose(FormatChoice format) => this.Change(ExportLines.ChooseFormat, sheet => sheet.Choose(format));
-
-    public void Tick() => this.Change(ExportLines.ConfirmWarning, sheet => sheet.Tick());
-
-    public void Explain() => this.Change(ExportLines.ExplainWarning, sheet => sheet.Explain());
 
     public async Task ExportAsync()
     {
         this.screen.Log.Did(ExportLines.Save);
-        if (this.screen.ExportSteps.Confirm() is { } prepared)
+        if (this.Confirm() is { } prepared)
         {
-            this.screen.ExportSteps.Finish(prepared, await this.files.SaveAsync(prepared.File));
+            this.screen.Show(BranchExport.Finish(prepared, await this.files.SaveAsync(prepared.File), this.tree));
         }
     }
 
-    private void Change(LogLine action, Func<ExportSheet, ExportSheet> change)
+    private PreparedExport? Confirm()
     {
-        this.screen.Log.Did(action);
-        if (this.screen.ExportSheet is { } sheet)
+        if (this.chosen.Value.Choice is not { } choice || this.display.Sheet?.MayExport() is not true)
         {
-            this.screen.Show(change(sheet));
+            return null;
         }
+
+        var prepared = BranchExport.Prepare(choice, this.tree);
+        this.appStore.Dispatch(new ExportSheetDone());
+        return prepared;
     }
 }

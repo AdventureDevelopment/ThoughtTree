@@ -1,6 +1,9 @@
 using System.Reflection;
 using Fluxor;
+using Fluxor.Blazor.Web.Components;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Localization;
+using ThoughtTree.Architecture.Rules.Support;
 using static ThoughtTree.Architecture.Rules.Support.SourceArchitecture;
 using static ThoughtTree.Architecture.Rules.Support.SourceProjects;
 
@@ -10,6 +13,8 @@ namespace ThoughtTree.Architecture.Rules.Dependencies;
 [Trait("ADR", "ADR-041")]
 public sealed class AppStoreRules
 {
+    private const string FetchingComponents = "eng/fetching-components.txt";
+
     private const BindingFlags Declared = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
     [Fact]
@@ -29,6 +34,28 @@ public sealed class AppStoreRules
         components.ShouldNotBeEmpty();
         components.SelectMany(KeysToTheStoreIn).ShouldBeEmpty("a component gives commands and reads a display; with the store it could put back an earlier state");
     }
+
+    [Fact]
+    public void A_component_without_the_smart_marker_fetches_only_its_texts()
+    {
+        var listed = Repository.ListedLines(FetchingComponents).ToHashSet(StringComparer.Ordinal);
+
+        ComponentsIn(Load(ClientProject)).Where(FetchesUnmarked).Select(component => component.Name).Where(component => !listed.Contains(component))
+            .ShouldBeEmpty($"derive a component that needs the app store from {nameof(FluxorComponent)} and hand every other one its values; {FetchingComponents} only gets shorter");
+    }
+
+    [Fact]
+    public void Every_listed_component_still_fetches()
+    {
+        var fetching = ComponentsIn(Load(ClientProject)).Where(FetchesUnmarked).Select(component => component.Name).ToHashSet(StringComparer.Ordinal);
+
+        Repository.ListedLines(FetchingComponents).Where(component => !fetching.Contains(component)).ShouldBeEmpty($"remove settled components from {FetchingComponents}");
+    }
+
+    [Fact]
+    public void Unmarked_components_that_fetch_are_found() =>
+        ComponentsIn(typeof(AppStoreRules).Assembly).Where(FetchesUnmarked).Select(component => component.Name)
+            .ShouldBe([nameof(StoreHolder), nameof(FeatureHolder), nameof(DispatcherHolder)], ignoreOrder: true);
 
     [Fact]
     public void Slices_with_a_way_out_are_found() =>
@@ -53,6 +80,9 @@ public sealed class AppStoreRules
 
     private static IEnumerable<string> KeysToTheStoreIn(Type component) =>
         component.GetProperties(Declared).Where(property => property.IsDefined(typeof(InjectAttribute)) && IsAKeyToTheStore(property.PropertyType)).Select(_ => component.Name);
+
+    private static bool FetchesUnmarked(Type component) =>
+        !component.IsAssignableTo(typeof(FluxorComponent)) && component.GetProperties(Declared).Any(property => property.IsDefined(typeof(InjectAttribute)) && !property.PropertyType.IsAssignableTo(typeof(IStringLocalizer)));
 
     private static bool IsAKeyToTheStore(Type type) => type.IsAssignableTo(typeof(IStore)) || type.IsAssignableTo(typeof(IFeature));
 
@@ -99,5 +129,17 @@ public sealed class AppStoreRules
     {
         [Inject]
         private IDispatcher Dispatcher { get; set; } = default!;
+    }
+
+    private sealed class MarkedHolder : FluxorComponent
+    {
+        [Inject]
+        private IDispatcher Dispatcher { get; set; } = default!;
+    }
+
+    private sealed class TextReader : ComponentBase
+    {
+        [Inject]
+        private IStringLocalizer<Nothing> Texts { get; set; } = default!;
     }
 }

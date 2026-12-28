@@ -1,5 +1,6 @@
 using System.Reflection;
 using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.General;
 
 namespace ThoughtTree.Client;
 
@@ -137,6 +138,8 @@ public static class TestIds
 
     public static IEnumerable<string> All() =>
         typeof(TestIds).GetFields(BindingFlags.Public | BindingFlags.Static).Select(testId => (string)testId.GetRawConstantValue()!).Concat(Enum.GetValues<FormattingCommand>().Select(NoteTool));
+
+    public static string Of(SheetName sheet) => sheet.Text + "-sheet";
 
     public static string NoteTool(FormattingCommand command) => "note-tool-" + command.ToString().ToLowerInvariant();
 }

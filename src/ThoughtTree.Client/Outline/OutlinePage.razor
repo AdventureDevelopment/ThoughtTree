@@ -69,15 +69,6 @@
             break;
     }
 
-    @switch (this.Screen.ExportSheet)
-    {
-        case { } sheet:
-            <ExportSheetView Sheet="sheet" OnChooseFormat="this.Files.Choose" OnTick="this.Files.Tick" OnExplain="this.Files.Explain" OnClose="this.Screen.CloseSheet" OnExport="this.Files.ExportAsync" />
-            break;
-        case null:
-            break;
-    }
-
     @switch (this.Screen.ImportSheet)
     {
         case { } sheet:
@@ -101,6 +92,7 @@
         <CaptureButton OnCapture="this.Screen.StartCapture" />
     }
 
+    <Place Name="PlaceName.OverThePage" />
     <MessageArea />
     <AppLogRun PageIsReady="this.ready.Task" />
 </div>
