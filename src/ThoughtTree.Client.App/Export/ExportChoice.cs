@@ -4,6 +4,8 @@ namespace ThoughtTree.Client.App.Export;
 
 internal sealed record ExportChoice(ItemId Item, FormatChoice? LastFormat, ExportWarning Warning)
 {
+    public ExportWarning Warning { get; private init; } = Warning;
+
     public FormatChoice Format { get; private init; } = LastFormat ?? FormatChoice.Markdown;
 
     public ExportChoice With(FormatChoice format) => this with { Format = format };
