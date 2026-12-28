@@ -533,7 +533,7 @@ class HookCommands(Repository):
                               capture_output=True, text=True, check=False)
 
     def test_an_edit_hook_covers_every_tool_and_folder_and_blocks_when_it_fails(self):
-        self.assertEqual({f"{tool}(/{folder}/**)" for tool in ("Edit", "Write", "NotebookEdit") for folder in ("src", "tests")}, {hook["if"] for hook in self.edit_hooks})
+        self.assertEqual({f"{tool}(/**/{folder}/**)" for tool in ("Edit", "Write", "NotebookEdit") for folder in ("src", "tests")}, {hook["if"] for hook in self.edit_hooks})
         self.assertEqual({"block"}, {hook["onFailure"] for hook in self.edit_hooks})
 
     def test_the_edit_commands_refuse_a_planted_breach(self):
@@ -550,6 +550,53 @@ class HookCommands(Repository):
             with self.subTest(cwd):
                 self.assertEqual(HOOK_STOPS, self.run_hook(self.edit_hooks[0], edited, cwd).returncode)
                 self.assertEqual(HOOK_STOPS, self.run_hook(self.done_hook, {"stop_hook_active": False}, cwd).returncode)
+
+    def second_worktree(self, *changed):
+        worktree = self.repository / ".trees/second"
+        self.git("worktree", "add", "-q", str(worktree), "-b", "second", "origin/main")
+        for path in changed:
+            (worktree / path).write_text("changed", encoding="utf-8")
+        return worktree
+
+    def done_in(self, folder):
+        return self.run_hook(self.done_hook, {"stop_hook_active": False, "cwd": str(folder)}).returncode
+
+    def edit_of(self, file):
+        return self.run_hook(self.edit_hooks[0], {"tool_input": {"file_path": str(file)}}).returncode
+
+    def test_done_refuses_a_breach_in_the_worktree_of_the_session(self):
+        worktree = self.second_worktree(OWN, SHARED)
+        for folder in (worktree, worktree / "src/App"):
+            with self.subTest(folder):
+                self.assertEqual(HOOK_STOPS, self.done_in(folder))
+        self.assertEqual(PASSES, self.done_in(self.repository / "src/App"))
+
+    def test_done_in_a_clean_worktree_ignores_a_breach_in_the_project(self):
+        self.write(OWN, "changed")
+        self.write(SHARED, "changed")
+        worktree = self.second_worktree()
+        self.assertEqual(PASSES, self.done_in(worktree / "src/App"))
+        self.assertEqual(HOOK_STOPS, self.done_in(self.repository / "src/App"))
+
+    def test_done_outside_the_repository_judges_the_project(self):
+        self.write(OWN, "changed")
+        self.write(SHARED, "changed")
+        elsewhere = self.folder / "elsewhere"
+        self.git("clone", "-q", str(self.remote), str(elsewhere), cwd=self.folder)
+        for folder in (self.folder, elsewhere):
+            with self.subTest(folder):
+                self.assertEqual(HOOK_STOPS, self.done_in(folder))
+
+    def test_an_edit_is_judged_in_the_worktree_of_its_file(self):
+        worktree = self.second_worktree(OWN)
+        self.assertEqual(HOOK_STOPS, self.edit_of(worktree / "src/App/New/Deep.cs"))
+        self.assertEqual(PASSES, self.edit_of(self.repository / SHARED))
+
+    def test_an_edit_in_another_repository_goes_through(self):
+        self.write(OWN, "changed")
+        elsewhere = self.folder / "elsewhere"
+        self.git("clone", "-q", str(self.remote), str(elsewhere), cwd=self.folder)
+        self.assertEqual(PASSES, self.edit_of(elsewhere / SHARED))
 
     def test_the_done_command_refuses_a_planted_breach_once(self):
         self.write(OWN, "changed")

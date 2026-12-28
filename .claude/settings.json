@@ -6,42 +6,42 @@
         "hooks": [
           {
             "type": "command",
-            "if": "Edit(/src/**)",
+            "if": "Edit(/**/src/**)",
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 -I eng/feature-changes/feature_changes.py edit",
             "timeout": 90,
             "onFailure": "block"
           },
           {
             "type": "command",
-            "if": "Edit(/tests/**)",
+            "if": "Edit(/**/tests/**)",
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 -I eng/feature-changes/feature_changes.py edit",
             "timeout": 90,
             "onFailure": "block"
           },
           {
             "type": "command",
-            "if": "Write(/src/**)",
+            "if": "Write(/**/src/**)",
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 -I eng/feature-changes/feature_changes.py edit",
             "timeout": 90,
             "onFailure": "block"
           },
           {
             "type": "command",
-            "if": "Write(/tests/**)",
+            "if": "Write(/**/tests/**)",
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 -I eng/feature-changes/feature_changes.py edit",
             "timeout": 90,
             "onFailure": "block"
           },
           {
             "type": "command",
-            "if": "NotebookEdit(/src/**)",
+            "if": "NotebookEdit(/**/src/**)",
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 -I eng/feature-changes/feature_changes.py edit",
             "timeout": 90,
             "onFailure": "block"
           },
           {
             "type": "command",
-            "if": "NotebookEdit(/tests/**)",
+            "if": "NotebookEdit(/**/tests/**)",
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 -I eng/feature-changes/feature_changes.py edit",
             "timeout": 90,
             "onFailure": "block"

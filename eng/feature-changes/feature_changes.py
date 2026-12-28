@@ -264,9 +264,23 @@ def refusal(stop):
             "If that is impossible, report it; there is no switch. If you changed nothing, just report.")
 
 
+def worktree_of(folder):
+    folder = pathlib.Path(folder)
+    while not folder.is_dir():
+        folder = folder.parent
+    repository = ("rev-parse", "--path-format=absolute", "--git-common-dir")
+    if git("-C", str(folder), *repository) != git(*repository):
+        return None
+    return (git("-C", str(folder), "rev-parse", "--show-toplevel") or "").strip() or None
+
+
 def before_an_edit(given):
-    file = given.get("tool_input", {}).get("file_path") or given.get("tool_input", {}).get("notebook_path") or ""
-    path = os.path.relpath(os.path.realpath(file), os.path.realpath("."))
+    file = os.path.realpath(given.get("tool_input", {}).get("file_path") or given.get("tool_input", {}).get("notebook_path") or "")
+    worktree = worktree_of(os.path.dirname(file))
+    if worktree is None:
+        return PASSES
+    os.chdir(worktree)
+    path = os.path.relpath(file, os.path.realpath("."))
     if not is_code(path):
         return PASSES
     if path not in changed_since(merge_base()):
@@ -275,6 +289,7 @@ def before_an_edit(given):
 
 
 def before_done(given):
+    os.chdir(worktree_of(given.get("cwd") or ".") or ".")
     try:
         judge_against_fresh_main()
     except Stop as stop:
