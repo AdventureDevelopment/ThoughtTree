@@ -52,7 +52,7 @@ There, script and lists come from `main`; `branch.sh` comes from the pull reques
 
 Tried 2026-12-28 in a throwaway copy: a new session, a subagent, an edit after `cd src/…` and a session in a second worktree are refused. Each hook judges the worktree of the file or the session. **Open:** edits to a worktree outside the project folder, and "done" for a worktree the session is not in; the branch check stops both. The edit hook runs only for `src/` and `tests/` and blocks when it fails, but never its own repair.
 
-"Done" is refused once per turn, so a stuck agent can report; then the user sees that the breach remains.
+"Done" is refused once per turn, so a stuck agent can report; then the user sees the breach.
 
 In short: *"Stopped: this change touches the feature Export and also `TestIds.cs`. A feature changes only its own folder and, in `Features.cs`, its one line `new Export.ExportFeature(),`, without a using. Take one out …"*
 
