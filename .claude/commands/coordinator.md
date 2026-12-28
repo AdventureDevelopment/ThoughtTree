@@ -137,6 +137,7 @@ change nothing before I answer (owner, 2026-12-08).
 - Then tell me in a few short lines what was done, what the review found and what is next, and ask before starting the
   next item.
 - Short lists, no wide tables (I read on a phone).
+- Shared code a feature needs merges in a pull request of its own before the feature's opens (AGENTS.md section 4).
 - Open no other pull request unless I ask.
 - While a feature's pull request waits for my review, open no other pull request into `main`, except a draft
   marked "do not merge"; hold any other until the

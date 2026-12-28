@@ -24,7 +24,7 @@ Ordinary mistakes on the way are fixed. If one of these cannot be made to work r
 | --- | --- |
 | After B | Go on with C, D and E? And should Tab stay inside the other three sheets too? |
 | Before `main` | May the parts go in, one by one? With them: the architecture rules rewritten from your draft, the rule on folders (ADR-054), and the rules for agents on how a feature gets into the log (`AGENTS.md`) |
-| Before the check | What it stops (ADR-097), and which shared files a feature may still change, such as the tutorial |
+| Before the check | Decided (owner, 2026-12-28): no exceptions; the tutorial gets its own pull request ([note](../design/2026-12-28-export-with-fluxor-check.md)) |
 | Before E | 13 tests of other features mention Export. Move, keep or rewrite them? |
 | At the end | Is Export the pattern for the next feature? |
 

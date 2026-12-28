@@ -20,6 +20,8 @@
 # The check that a feature stays in its folder, and the list it reads (owner decision 2026-12-28)
 /eng/feature-changes/                       @ProductOwnerRole
 /eng/branch-check.sh                        @ProductOwnerRole
+/tests/secure/ThoughtTree.Architecture.Rules/Harness/FeatureChangeRules.cs     @ProductOwnerRole
+/tests/secure/ThoughtTree.Architecture.Rules/Harness/feature_changes_tests.py  @ProductOwnerRole
 /src/ThoughtTree.Client/Features.cs         @ProductOwnerRole
 
 # Documentation, including all ADRs and the invariant catalogue

@@ -8,7 +8,7 @@ Sources: owner, 2026-12-28 ("B", no exceptions), 2026-12-27 (stopped three times
 
 - A folder name stands at `src/<project>/<name>/` or `tests/<intent>/<project>/<name>/` and counts in every project; `tests/data/` is shared. `eng/feature-changes/folders.txt` names the shared folders and the old features. **Any other folder is a feature from its first file**, listed or not. Files outside folders are shared.
 - The script reads both lists as on `main`. It refuses an added old feature, and calling a folder shared that is a feature on `main`, old or not. A new shared folder is named first, in its own pull request.
-- **The line** in `Features.cs`: `new Export.ExportFeature(),`, one entry per line, added or removed alone. Parts are not features.
+- **The line** in `Features.cs`: `new Export.ExportFeature(),`, added or removed alone; the rest of the file, `using` included, stays as on `main`, as does the list's path.
 - **Not looked at:** everything else, such as `docs/` and `eng/`.
 
 | Change | Answer |
@@ -35,8 +35,10 @@ Merge base with `origin/main` against the working tree, new files included.
 1. Deleting or renaming the script or a list is refused.
 2. Paths outside `src/` and `tests/`, and `Features.cs` alone, pass before a list is read, so a broken one can be repaired.
 3. Making a readable list unreadable is refused.
-4. No merge base: `git fetch --unshallow origin +main:refs/remotes/origin/main`; in a full clone without `--unshallow`.
-5. Still none, or a list missing or unreadable on `main`: it stops and says why.
+4. No merge base: it fetches `main`, in a shallow clone with `--unshallow`.
+5. Before each refusal it fetches `origin/main` and judges again, so `main`'s own changes never count. Offline, the refusal names the command.
+6. An uncommitted merge counts as committed.
+7. Still no merge base, or a list missing or unreadable on `main`: it stops and says why.
 
 ## Three places, one script
 
@@ -46,31 +48,28 @@ Merge base with `origin/main` against the working tree, new files included.
 | Before "done" | the whole change, also what the shell wrote |
 | Branch check | the same; the step goes into `checks.yml` (whole history) and `eng/branch-check.sh` |
 
-There, script and lists come from `main`; `branch.sh`, which calls the script, comes from the pull request, guarded by CODEOWNERS only. If `main`'s script cannot run, only changes outside `src/` and `tests/` pass, such as its repair.
+There, script and lists come from `main`; `branch.sh`, which calls the script, comes from the pull request, guarded by CODEOWNERS only, as are the check's tests. If `main`'s script cannot run, only changes outside `src/` and `tests/` pass, such as its repair.
 
-Tried 2026-12-28 with the real files in a throwaway copy: a new session and a subagent are refused; about 0.06 seconds per edit. The edit hook runs only for `src/` and `tests/` and blocks when it fails, so a broken script never blocks its own repair.
+Tried 2026-12-28 in a throwaway copy: a new session, a subagent and an edit after `cd src/…` are refused; about 0.06 seconds per edit. **An edit in a second git worktree is not**; the branch check stops it. The edit hook runs only for `src/` and `tests/` and blocks when it fails, so a broken script never blocks its own repair.
 
 "Done" is refused once per turn, or a stuck agent could never report. The second time the user sees: "The breach remains; the branch check will be red."
 
-In short: *"Stopped: this change touches the feature Export and also `TestIds.cs`. A feature changes only its own folder and its line in `Features.cs`. Take one out. Shared code comes first, in its own pull request. If that is impossible, report it; there is no switch. If you changed nothing, just report."*
+In short: *"Stopped: this change touches the feature Export and also `TestIds.cs`. A feature changes only its own folder and, in `Features.cs`, its one line `new Export.ExportFeature(),`, without a using. Take one out …"*
 
 ## Tests
 
 `FeatureChangeRules` runs `feature_changes_tests.py`, as `MeasureScriptRules` does; each builds a git repository and uses the script's own path selection:
 
-- planted breaches: rows 3 to 5; an added old feature; one moving in twice; the line alone; a feature named as shared; a list deleted, renamed, made unreadable or missing on `main`; no merge base; stacked branch; uncommitted, new and staged files;
-- harmless changes: rows 1, 2, 6, 7; docs with a broken list; its repair; single-branch clone of depth 1;
+- planted breaches: rows 3 to 5; an added old feature; one moving in twice; the line alone; a feature named as shared; a list deleted, renamed, made unreadable or missing on `main`; no merge base; stacked branch; code, `using` or another form in the list; another list path; uncommitted, new and staged files;
+- harmless changes: rows 1, 2, 6, 7; docs with a broken list; its repair; single-branch clones; `main` merged, committed or not;
 - both hooks with real input, "done" twice, a missing and a broken script.
 
-All architecture tests stay.
-
-`Features.cs` has one entry per line; `SpecApp` finds features by reflection. E moves `DeviceExport.cs`, `PhoneExport.cs`, `ExportInTheItemMenu.cs` into Export folders.
+`SpecApp` finds features by reflection. E moves `DeviceExport.cs`, `PhoneExport.cs`, `ExportInTheItemMenu.cs` into Export folders.
 
 ## Rules and files
 
 - **ADR:** the draft (line 28) wants one that states this and amends ADR-097 at sign 10: `Proposed`, for the owner, before `main`. The check goes there last, after E.
-- **`AGENTS.md` 4:** "When a feature changes what the user can do: its pull request puts the entry 'Tutorial: <feature>', naming that pull request, at the top of `docs/plan/next-work.md`, or says why none. Only the tutorial's pull request (D-197, every language, wording accepted by the owner first) removes it."
-- **`AGENTS.md` 4b:** "name what needs it in the current change; shared code may name the feature that comes next".
+- **`AGENTS.md` 4 and 4b:** the tutorial's entry in the queue, marked `waiting: <the feature's branch>`; shared code may name the feature that comes next.
 - **Template:** a line "Tutorial: entry, or why none".
 - **CODEOWNERS:** `/eng/feature-changes/`, `/eng/branch-check.sh`, `Features.cs`.
 - **`eng/reusable-setup.txt`:** both scripts and `.claude/settings.json`.
