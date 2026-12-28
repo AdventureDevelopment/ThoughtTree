@@ -23,16 +23,15 @@ Capture -> Outline
 Export -> Formatting
 Export -> Outline
 Focus -> Diagnostics
-Focus -> Export
 Focus -> Formatting
 Focus -> Import
 Focus -> Outline
 Formatting -> Diagnostics
 Formatting -> Focus
 Formatting -> Outline
+Formats -> Formatting
 Import -> Capture
 Import -> Diagnostics
-Import -> Export
 Import -> Focus
 Import -> Formatting
 Import -> Outline

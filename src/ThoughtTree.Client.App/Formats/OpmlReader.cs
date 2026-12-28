@@ -1,6 +1,6 @@
 using System.Xml;
 
-namespace ThoughtTree.Client.App.Export.Formats;
+namespace ThoughtTree.Client.App.Formats;
 
 internal sealed class OpmlReader : DocumentReading
 {

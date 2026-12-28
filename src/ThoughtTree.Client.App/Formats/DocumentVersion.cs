@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace ThoughtTree.Client.App.Export.Formats;
+namespace ThoughtTree.Client.App.Formats;
 
 internal static class DocumentVersion
 {

@@ -10,9 +10,7 @@ namespace ThoughtTree.Architecture.Rules.Dependencies
     {
         private const string KnownBreaches = "eng/known-breaches.txt";
 
-        private const string DumbComponents = "Layout";
-
-        private const string SmallCore = "General";
+        private static readonly string[] ForAnyone = ["General", "Layout", "Formats", "Files"];
 
         private const string Planted = "Planted.";
 
@@ -34,13 +32,13 @@ namespace ThoughtTree.Architecture.Rules.Dependencies
 
         [Fact]
         public void A_feature_that_knows_another_or_a_part_is_found() =>
-            BreachesIn(SourceArchitecture.ArchitectureOf(typeof(FeatureRules).Assembly), Planted).ShouldBe(["Garden -> Kitchen", "Garden -> Parts.Fence", "Parts.Fence -> Garden", "Layout -> Kitchen", "General -> Kitchen"], ignoreOrder: true);
+            BreachesIn(SourceArchitecture.ArchitectureOf(typeof(FeatureRules).Assembly), Planted).ShouldBe(["Garden -> Kitchen", "Garden -> Parts.Fence", "Parts.Fence -> Garden", "Layout -> Kitchen", "General -> Kitchen", "Formats -> Kitchen"], ignoreOrder: true);
 
         private static HashSet<string> Source() => BreachesIn(SourceArchitecture.Instance, "");
 
         private static HashSet<string> BreachesIn(ArchUnitNET.Domain.Architecture architecture, string prefix) =>
             [.. architecture.Types.SelectMany(type => TargetsOf(type).Select(target => (From: OwnerOf(type.FullName, prefix), To: OwnerOf(target, prefix))))
-                .Where(use => use is { From: not null, To: not null } && use.From != use.To && use.To is not (DumbComponents or SmallCore))
+                .Where(use => use is { From: not null, To: not null } && use.From != use.To && !ForAnyone.Contains(use.To))
                 .Select(use => $"{use.From} -> {use.To}")];
 
         private static IEnumerable<string> TargetsOf(IType type) => type.Dependencies
@@ -58,6 +56,8 @@ namespace Planted.ThoughtTree.Client.App.Garden
 {
     public sealed class Bed
     {
+        public Formats.Recipe? Recipe { get; init; }
+
         public Kitchen.Table? Table { get; init; }
 
         public Parts.Fence.Gate? Gate { get; init; }
@@ -95,6 +95,14 @@ namespace Planted.ThoughtTree.Client.App.Layout
 namespace Planted.ThoughtTree.Client.App.General
 {
     public sealed class Form
+    {
+        public Kitchen.Table? Table { get; init; }
+    }
+}
+
+namespace Planted.ThoughtTree.Client.App.Formats
+{
+    public sealed class Recipe
     {
         public Kitchen.Table? Table { get; init; }
     }

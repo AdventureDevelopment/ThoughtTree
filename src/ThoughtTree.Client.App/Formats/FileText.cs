@@ -2,7 +2,7 @@ using System.Buffers;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace ThoughtTree.Client.App.Export.Formats;
+namespace ThoughtTree.Client.App.Formats;
 
 internal static partial class FileText
 {

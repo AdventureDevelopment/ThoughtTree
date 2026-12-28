@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using ThoughtTree.Client.App.Formatting;
 
-namespace ThoughtTree.Client.App.Export.Formats;
+namespace ThoughtTree.Client.App.Formats;
 
 internal static partial class MarkdownEscapes
 {

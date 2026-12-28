@@ -2,6 +2,6 @@
 # that code. A line that ends with a dot is a namespace, any other line one type. TypeDependencyRules in
 # tests/secure/ThoughtTree.Architecture.Rules fails on any other type, so such code cannot use a use case directly.
 
-ThoughtTree.Client.App.Export.Formats.
+ThoughtTree.Client.App.Formats.
 ThoughtTree.Client.App.Formatting.
 ThoughtTree.Client.App.General.ItemCount

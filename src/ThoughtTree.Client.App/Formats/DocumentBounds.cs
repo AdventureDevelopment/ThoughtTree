@@ -1,4 +1,4 @@
-namespace ThoughtTree.Client.App.Export.Formats;
+namespace ThoughtTree.Client.App.Formats;
 
 public static class DocumentBounds
 {

@@ -1,6 +1,6 @@
 using ThoughtTree.Client.App.Formatting;
 
-namespace ThoughtTree.Client.App.Export.Formats;
+namespace ThoughtTree.Client.App.Formats;
 
 internal abstract record ReadDocument
 {

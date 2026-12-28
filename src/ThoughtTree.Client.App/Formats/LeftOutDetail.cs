@@ -1,7 +1,7 @@
 using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Outline;
 
-namespace ThoughtTree.Client.App.Export.Formats;
+namespace ThoughtTree.Client.App.Formats;
 
 public sealed record LeftOutDetail(DetailKind Kind, ItemCount Items)
 {

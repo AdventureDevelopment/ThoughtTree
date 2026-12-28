@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace ThoughtTree.Client.App.Export.Formats;
+namespace ThoughtTree.Client.App.Formats;
 
 internal sealed partial record MarkdownProperties(string? Version, int LineCount, IReadOnlyList<LeftOutDetail> Others)
 {
