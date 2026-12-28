@@ -126,7 +126,7 @@ Each step goes into `main` alone: specs first, scenarios unchanged, all rules ru
 | 7 | Tree store, `ItemCount`, `TitleText` in the small core; its events reach the app store with tree and origin; a general way to read and write (below) | 8 | an event arrives without its tree |
 | 8 | The menu asks the commands (number of items, availability); the spot that says which items | after 11 and 12: the next feature's entry | the menu must know who offers |
 | 9 | Skill: `Export/Formats` moves out, also used by Import, Focus, tutorial; the port that saves a file becomes general | at once | it needs Export |
-| 10 | The check and the two hooks, one script | 11 | a planted breach passes |
+| 10 | The check and the two hooks, one script | after 13: the next feature | a planted breach passes |
 | 11 | Export's sheet | the user | closing loses the keyboard |
 | 12 | Saving | the user | a log line changes place, cause or part |
 | 13 | Export's texts, icon, test ids in its folder | the user | deleting folder and line breaks more than named below |
@@ -137,11 +137,7 @@ Nothing in the app needs 4 to 6 before 11; until then only specs use them: the p
 
 **7, reading and writing.** The tree store gives a command the event log to read, which the draft allows (line 359), the id of this device, and one general way to write: the store gives a stamp, the function handed in returns the event. Client.App builds no Domain event itself (`EventConstructionRules`); it comes from `OutlineCommands`, for Export from `OutlineCommands.Export`. `Projector` makes its list of events readable inside Domain only, in the agreed order; today it is private. With these, Export's folder answers itself what its four members of `TreeInMemory` answer today: last format, exported from this device, what was seen, writing the event. In Domain the three questions leave `Projector` for the folder of the stored event, as extension methods, so the protected specs stay as they are.
 
-**10, the check.** Proposal for the draft's open point: whoever touches a listed feature's folder changes no other existing file; whoever touches none changes the core and says why. It covers `src/` and `tests/`, except the list of features and its counterpart for the specs. It does not cover `docs/` and the lists in `eng/`, such as `approved-primitives.txt` and `approved-log-words.txt`: ordinary features add to them, and the owner reviews them.
-
-- `app.css` is covered: a new style comes first, on its own, as a change of the core. A feature then uses what is there.
-- In the specs' `Support` folders, a feature's own helper (`DeviceExport.cs`, `PhoneExport.cs`) belongs to the feature; shared helpers are covered like the core.
-- Old files under `src/` that still name Export stand in a list that only gets shorter, and may only lose lines. Shared spec helpers on it, such as `TutorialOnTheDevice.cs`, may be rewritten in steps 11 and 12, since they call what goes; after step 12 none is left on it.
+**10, the check.** Its rule, places and price: [design note](../design/2026-12-28-export-with-fluxor-check.md) (owner, 2026-12-28: no exceptions). It goes into `main` last, after 13.
 
 **11** takes out the state `Exporting`, Export's members in `OutlineScreen`, `ScreenState`, `Browsing`, `OutlinePage`, and its menu entry. New behaviour, spec red first: the number that follows (D-208) and Tab inside the sheet (D-209).
 
@@ -158,7 +154,6 @@ Nothing in the app needs 4 to 6 before 11; until then only specs use them: the p
 - `ItemExported` in Domain, its log line, reference model and properties: stored events stay readable without the feature.
 - The tutorial's lines: one text with accepted wording (D-197).
 - `export` in `eng/log-areas.txt`: the owner's list.
-- One line for the specs of Client.App, which cannot see `Features.cs`.
 
 Export's lines go from `eng/untrusted-readers.txt` (9), `eng/logged-commands.txt` (12), `TestIds`, `OutlineTexts` and the icons (13); the files stay. After 9 the browser adapter names no feature.
 
@@ -169,7 +164,7 @@ On the branch the draft counts where today's architecture rules differ (owner, 2
 - **Step 1:** the draft and D-206 reach `main`. ADR-103 and ADR-104 are rewritten from the draft and accepted; today ADR-103 lets rows offer places and knows an "interaction". ADR-103 settles lines 360 and 361. MIT is approved (ADR-050).
 - **Step 3:** ADR-054 gets folders for core and parts.
 - **Step 4:** `AGENTS.md` 4b: a feature names its command and hands `FeatureLog` nothing.
-- **Step 10:** ADR-097, and one conflict: `AGENTS.md` makes a feature change the tutorial, an existing file under `src/`.
+- **Step 10:** a `Proposed` ADR that states the rule and amends ADR-097 at sign 10; the tutorial's lines get a pull request of their own (`AGENTS.md`).
 
 ## 6. The owner's principles
 
