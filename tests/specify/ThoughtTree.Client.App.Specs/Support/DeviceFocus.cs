@@ -1,5 +1,4 @@
 using ThoughtTree.Client.App.Capture;
-using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
@@ -121,7 +120,7 @@ public sealed partial class Device
 
         public (string Name, string? Link) VisitOpenLink(LinkTarget target) => ("Open link", target.Href(key => key.Value));
 
-        public (string Name, string? Link) VisitOffered(IUserCommand command) => (command.Name == ExportParts.Open ? "Export" : command.Name.Text, null);
+        public (string Name, string? Link) VisitOffered(IUserCommand command) => (command.Name == Export ? "Export" : command.Name.Text, null);
 
         public (string Name, string? Link) VisitImport() => ("Import", null);
     }

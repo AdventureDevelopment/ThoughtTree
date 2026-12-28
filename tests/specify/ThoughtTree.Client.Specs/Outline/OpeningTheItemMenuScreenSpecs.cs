@@ -163,36 +163,6 @@ public sealed class OpeningTheItemMenuScreenSpecs(BrowserFixture browser)
             .x(async () => await phone.Focus.ShouldFocusItemMenuEntryAsync(OutlineTexts.Focus));
     }
 
-    [Scenario]
-    public void D_202_The_arrow_keys_reach_Export_and_Enter_opens_its_sheet()
-    {
-        Phone phone = default!;
-
-        "Given the app open on a phone with 'Ideas' selected, whose note links to a web page, and its item menu open"
-            .x(async () =>
-            {
-                phone = await OpenWithALinkInTheNoteOfIdeasAsync(browser);
-                await phone.PressAsync("Shift+F10");
-            })
-            .Teardown(async () => await phone.CloseAsync());
-
-        "When the user presses Arrow Down twice"
-            .x(async () =>
-            {
-                await phone.PressAsync("ArrowDown");
-                await phone.PressAsync("ArrowDown");
-            });
-
-        "Then Export has the keyboard"
-            .x(async () => await phone.Focus.ShouldFocusItemMenuEntryAsync(OutlineTexts.Export));
-
-        "When the user presses Enter"
-            .x(async () => await phone.PressAsync("Enter"));
-
-        "Then the export sheet has the keyboard"
-            .x(async () => await new PhoneExport(phone).ShouldShowTheSheetWithTheKeyboardAsync());
-    }
-
     private static async Task<Phone> OpenWithALinkInTheNoteOfIdeasAsync(BrowserFixture browser)
     {
         var phone = await Phone.OpenAsync(browser);

@@ -4,6 +4,8 @@ namespace ThoughtTree.Client.Export;
 
 public sealed class ExportTexts
 {
+    public const string MenuEntry = nameof(MenuEntry);
+
     public const string ExportOne = nameof(ExportOne);
 
     public const string ExportMany = nameof(ExportMany);

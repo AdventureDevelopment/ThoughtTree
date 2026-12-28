@@ -1,4 +1,5 @@
 using LambdaTale;
+using ThoughtTree.Client.General;
 using ThoughtTree.Client.Outline;
 
 namespace ThoughtTree.Client.Specs.Outline;
@@ -12,7 +13,7 @@ public sealed class ShowingOfferedCommandsSpecs
     [Scenario]
     public void An_offered_command_shows_with_the_look_its_feature_brought()
     {
-        var look = new ItemMenuEntryLook(BarIconShape.Export, OutlineTexts.Export, null, TestIds.OpenExport);
+        var look = new ItemMenuEntryLook(BarIconShape.Of("M4 4h16"), FeatureText.Of<OutlineTexts>(OutlineTexts.Done), null, "open-archive");
         OfferedLooks looks = default!;
         ItemMenuEntryLook? shown = null;
 

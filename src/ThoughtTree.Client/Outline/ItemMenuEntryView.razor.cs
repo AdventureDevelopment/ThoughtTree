@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Components;
-using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Focus;
 
@@ -26,9 +25,6 @@ public sealed partial class ItemMenuEntryView
 
     [Inject]
     private KeyboardFocus Keyboard { get; set; } = default!;
-
-    [Inject]
-    private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
 
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;

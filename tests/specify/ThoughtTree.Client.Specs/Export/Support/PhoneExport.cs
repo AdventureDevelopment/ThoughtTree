@@ -15,13 +15,13 @@ public sealed class PhoneExport
     {
         this.phone = phone;
         this.core = phone.Core;
-        this.sheet = new PhoneSheet(phone, TestIds.ExportSheet);
+        this.sheet = new PhoneSheet(phone, ExportTestIds.Sheet);
     }
 
     public async Task OpenExportOfAsync(string title)
     {
         await this.sheet.OpenTheItemMenuOfAsync(title);
-        await this.phone.Focus.ChooseInItemMenuAsync(OutlineTexts.Export);
+        await this.core.TapThenWaitForNextFrameAsync(this.MenuEntry());
         await this.ShouldShowTheSheetWithTheKeyboardAsync();
     }
 
@@ -67,6 +67,8 @@ public sealed class PhoneExport
 
     public Task ShouldHaveTheKeyboardOnCloseAsync() => this.sheet.ShouldHaveTheKeyboardOnCloseAsync();
 
+    public async Task ShouldHaveTheKeyboardInTheMenuAsync() => await Assertions.Expect(this.MenuEntry()).ToBeFocusedAsync();
+
     public async Task ShouldHaveTheKeyboardOnExportAsync() => await Assertions.Expect(this.Button(ExportTexts.ExportUnencrypted)).ToBeFocusedAsync();
 
     public Task ShouldShowTheSheetWithTheKeyboardAsync() => this.sheet.ShouldHaveTheKeyboardAsync();
@@ -89,7 +91,7 @@ public sealed class PhoneExport
 
     public async Task ShouldShowTheFullWarningAsync() => await Assertions.Expect(this.FullWarning()).ToBeVisibleAsync();
 
-    public async Task ShouldKeepThePageBehindOutOfReachAsync() => (await this.core.Page.EvaluateAsync<string[]>(OutlinePageScripts.ControlsThatTakeTheKeyboardOutside, TestIds.ExportSheet)).ShouldBeEmpty();
+    public async Task ShouldKeepThePageBehindOutOfReachAsync() => (await this.core.Page.EvaluateAsync<string[]>(OutlinePageScripts.ControlsThatTakeTheKeyboardOutside, ExportTestIds.Sheet)).ShouldBeEmpty();
 
     public Task ShouldShowNoSheetAsync() => this.sheet.ShouldBeGoneAsync();
 
@@ -104,6 +106,8 @@ public sealed class PhoneExport
         await Assertions.Expect(this.sheet.Content.GetByRole(AriaRole.Radio).Last).ToBeCheckedAsync();
         await Assertions.Expect(this.sheet.Content.GetByTestId(TestIds.SheetOption).Last).ToContainTextAsync(Texts.OfExport(this.core.Language, ExportTexts.AsLastTime));
     }
+
+    private ILocator MenuEntry() => this.phone.Focus.ItemMenuEntryNamed(Texts.OfExport(this.core.Language, ExportTexts.MenuEntry));
 
     private ILocator FullWarning() => this.sheet.Content.GetByText(Texts.OfExport(this.core.Language, ExportTexts.FullWarning));
 

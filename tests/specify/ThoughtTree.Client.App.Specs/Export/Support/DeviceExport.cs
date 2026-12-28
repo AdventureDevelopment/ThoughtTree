@@ -1,14 +1,11 @@
 using Fluxor;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Export;
-using ThoughtTree.Client.App.Parts.Sheets;
-using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Support;
 
 public sealed partial class Device
 {
-    private readonly FakeReadableFiles files = new();
     private readonly List<string> printedEvents = [];
 
     public ExportSheet? ExportSheet => this.app.Get<ExportDisplay>().Sheet;
@@ -22,14 +19,6 @@ public sealed partial class Device
     public Device PrintWhatHappens() =>
         this.Do(() => this.app.Get<IDispatcher>().ActionDispatched += (_, dispatched) => this.printedEvents.Add($"{dispatched.Action}"));
 
-    public Device OpenExport(string title)
-    {
-        this.SelectItem(title).OpenItemMenu();
-        return this.Do(() => ExportInTheItemMenu.Choose(this.screen));
-    }
-
-    public Device OpenExportOfTheSelection() => this.Do(() => ExportInTheItemMenu.Choose(this.screen));
-
     public Device LinkInTheNoteOf(string title, string linked)
     {
         var target = this.NodeTitled(linked).Key;
@@ -41,18 +30,6 @@ public sealed partial class Device
     public Device TickTheWarning() => this.Do(() => this.app.Give(new ConfirmWarning()));
 
     public Device AskWhatThisMeans() => this.Do(() => this.app.Give(new ExplainWarning()));
-
-    public Device CloseTheSheet() => this.Do(() =>
-    {
-        if (this.ExportSheet is null)
-        {
-            this.screen.CloseSheet();
-        }
-        else
-        {
-            this.app.Give(new CloseSheet(ExportParts.Sheet));
-        }
-    });
 
     public Device GoForwardToTheExportSheet() => this.ArriveAt(HistoryEntry.PageSheet);
 

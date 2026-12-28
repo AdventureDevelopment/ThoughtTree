@@ -5,7 +5,6 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using ThoughtTree.Client.App.Capture;
-using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Outline;
@@ -15,7 +14,7 @@ using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
 
-public sealed class TutorialOnTheDevice
+public sealed partial class TutorialOnTheDevice
 {
     private const string NoteMarker = "> ";
 
@@ -58,16 +57,6 @@ public sealed class TutorialOnTheDevice
     }
 
     public static string TextIn(string language) => Texts.GetString(TutorialTexts.Document, CultureInfo.GetCultureInfo(language))!;
-
-    public Task<string> ExportAsync()
-    {
-        this.screen.SelectFirst();
-        ExportInTheItemMenu.Choose(this.screen);
-        this.app.Give(new ChooseFormat(FormatChoice.Markdown));
-        this.app.Give(new ConfirmWarning());
-        this.app.Give(new SaveExport());
-        return Task.FromResult(this.files.Content);
-    }
 
     public string Tree()
     {
