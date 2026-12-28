@@ -164,7 +164,7 @@ TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-arch
 | --- | --- | --- |
 | 312, 315 to 317, 320 | A new core beside the app, in a project of its own, built without seeing the old code | Something else: replaced by the owner's word of 2026-12-28 to rebuild inside the running app |
 | 314 | Agents copy what they see | §4: old code of Export goes in the step that replaces it |
-| 318 | The first slice is looked at closely before anything is built on it | After step 8, before Import |
+| 318 | The first slice is looked at closely before anything is built on it | §5: after step 8, before Import |
 | 319 | Nothing new in the old part; the list of the old only gets shorter | Step 1, known breaches |
 | 322 to 327 | Writing and importing events first | Something else: the owner starts with Export (2026-12-28) |
 | 328 | Shared parts are built only as far as needed; both ways stand side by side; how they meet is settled in the note | §2 |
