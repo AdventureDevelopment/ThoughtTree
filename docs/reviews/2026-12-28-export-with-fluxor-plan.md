@@ -24,7 +24,7 @@ TL;DR: Export becomes the first feature built as the owner's [draft](https://git
 
 A listener is enough. The file travels in the events: two saves cannot mix.
 
-**Nobody gets around the warning** (ADR-019, ADR-041). The listener saves only on `ExportConfirmed`. That event has a private constructor; its one way in takes the chosen export and gives nothing while the warning is not confirmed. Event and state are internal to Client.App, so no component in Client can create either. The compiler enforces both.
+**Nobody gets around the warning** (ADR-019, ADR-041). The listener saves only on `ExportConfirmed`. That event has a private constructor; its one way in takes the chosen export and gives nothing while the warning is not confirmed. Event and state are internal to Client.App, so no component in Client can create or name either. The compiler enforces both. `ExportSheetView` needs neither: it reads the public, read-only `ExportDisplay` and draws again after every event, which it hears by the general form of an event. Fluxor's `IStore` and `IFeature` could put back an earlier state, so no component may inject them, a smart one included (architecture rule, from step 1).
 
 **The file's content stays out of the log** (D-205 (4), ADR-051): the log's listener reads only names from forms, and `FeatureLog` takes only lines of fixed words. `LogWordRules` and `AppLogPrivacyProperties`, which runs an export, guard that.
 
@@ -62,7 +62,7 @@ The log is a listener that knows only the general events and the form of a comma
 
 ## 4. The spike and the steps
 
-**First a spike, thrown away:** Export's sheet through Overlays, with Fluxor in the real app, published. The owner decides whether to build it, then whether step 1 starts. It must show in the browser: ✕, Escape and Back close the sheet, and the keyboard is on the item again; an import arriving meanwhile waits, then opens; the log lines are the same; the app starts under its security policy. **It ends this plan if** one of these needs a copy of "a sheet is open" in the old screen, or a change in old commands one by one.
+**First a spike, thrown away:** Export's sheet through Overlays, with Fluxor in the real app, published. The owner decides whether to build it, then whether step 1 starts. It must show in the browser: ✕, Escape and Back close the sheet, and the keyboard is on the item again; an import arriving meanwhile waits, then opens; the log lines are the same; the app starts under its security policy; Fluxor handles the internal event and the sheet draws again without naming the state. **It ends this plan if** one of these needs a copy of "a sheet is open" in the old screen, or a change in old commands one by one.
 
 Each step goes in alone: design note, specs first, scenarios unchanged, all rules running. The owner sees a difference only in step 12.
 
@@ -83,7 +83,7 @@ Each step goes in alone: design note, specs first, scenarios unchanged, all rule
 | 13 | Saving | the user | a log line changes place, cause or part |
 | 14 | Export's texts, icon, test ids in its folder | the user | deleting folder and line breaks more than named below |
 
-Nothing in the app needs 5 to 9 before 12; until then only specs use them: the price of "the core first". The draft's architecture tests, with planted breaches: slices only calculate (2); nobody knows a feature, unmarked components fetch nothing (4, with the list of known breaches); the app starts without Export (14).
+Nothing in the app needs 5 to 9 before 12; until then only specs use them: the price of "the core first". The draft's architecture tests, with planted breaches: no component injects `IStore` or `IFeature` (1); slices only calculate (2); nobody knows a feature, unmarked components fetch nothing (4, with the list of known breaches); the app starts without Export (14).
 
 **11, the check.** Proposal for the draft's open point: whoever touches a listed feature's folder changes no other existing file except the list; whoever touches none changes the core and says why. Old files that still name Export stand in a list that only gets shorter, and may only lose lines.
 
