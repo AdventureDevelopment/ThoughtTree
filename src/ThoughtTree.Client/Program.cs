@@ -6,9 +6,9 @@ using ThoughtTree.Client;
 using ThoughtTree.Client.Adapters;
 using ThoughtTree.Client.App;
 using ThoughtTree.Client.App.Diagnostics;
-using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Files;
 using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Import;
@@ -26,47 +26,51 @@ public partial class Program
     {
         builder.RootComponents.Add<Root>("#app");
         builder.RootComponents.Add<HeadOutlet>("head::after");
+        AddServices(builder.Services, builder.HostEnvironment.BaseAddress, Features.All);
+    }
 
-        builder.Services.AddLocalization();
-        builder.Services.AddSingleton(TimeProvider.System);
-        builder.Services.AddSingleton<IIdGenerator, RandomIds>();
-        builder.Services.AddSingleton(services => new TreeStart(
-            TutorialTexts.Tree(services.GetRequiredService<IStringLocalizer<TutorialTexts>>()),
-            OutlineTexts.InboxTitle(services.GetRequiredService<IStringLocalizer<OutlineTexts>>())));
-        builder.Services.AddSingleton(AppBuilds.Of(typeof(Program).Assembly, builder.HostEnvironment.BaseAddress));
-        builder.Services.AddSingleton<ILogStore, LogStore>();
-        builder.Services.AddSingleton<PageReports>();
-        builder.Services.AddSingleton<IPageReports>(services => services.GetRequiredService<PageReports>());
-        builder.Services.AddSingleton<IInputCause>(services => services.GetRequiredService<PageReports>());
-        builder.Services.AddSingleton<IPagePictures>(services => services.GetRequiredService<PageReports>());
-        builder.Services.AddSingleton<IClipboard, BrowserClipboard>();
-        builder.Services.AddSingleton<ILoggerProvider>(services => new ErrorLog(services.GetRequiredService<PageLog>));
-        builder.Services.AddSingleton<AppLog>();
-        builder.Services.AddSingleton<PictureLog>();
-        builder.Services.AddSingleton<ActionLog>();
-        builder.Services.AddSingleton<FeatureLog>();
-        builder.Services.AddSingleton<PageLog>();
-        builder.Services.AddTransient<ILoggedScreen, LogOnScreen>();
-        builder.Services.AddTransient<AppLogControls>();
-        builder.Services.AddSingleton<TreeInMemory>();
-        builder.Services.AddAppStore(Features.All);
-        builder.Services.AddSingleton<OutlineScreen>();
-        builder.Services.AddSingleton<OfferedLooks>();
-        builder.Services.AddSingleton<BrowserPage>();
-        builder.Services.AddSingleton<IBrowserPage>(services => services.GetRequiredService<BrowserPage>());
-        builder.Services.AddSingleton<IBrowserHistory>(services => services.GetRequiredService<BrowserPage>());
-        builder.Services.AddSingleton<IDragGestures, DragGestures>();
-        builder.Services.AddSingleton<NoteEditor>();
-        builder.Services.AddSingleton<INoteEditor>(services => services.GetRequiredService<NoteEditor>());
-        builder.Services.AddSingleton<INoteEditorView>(services => services.GetRequiredService<NoteEditor>());
-        builder.Services.AddSingleton<NoteFormatting>();
-        builder.Services.AddSingleton<IPageVisibility, PageVisibilityEvents>();
-        builder.Services.AddSingleton<PageKeyboard>();
-        builder.Services.AddSingleton<IReadableFiles, ReadableFiles>();
-        builder.Services.AddSingleton<IChosenFiles, ChosenFiles>();
-        builder.Services.AddSingleton<ITextDecoding, TextDecoding>();
-        builder.Services.AddSingleton<IImportTexts, ReportWords>();
-        builder.Services.AddTransient<FileImport>();
-        builder.Services.AddTransient<KeyboardFocus>();
+    public static void AddServices(IServiceCollection services, string baseAddress, IReadOnlyList<IAppPart> parts)
+    {
+        services.AddLocalization();
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IIdGenerator, RandomIds>();
+        services.AddSingleton(provider => new TreeStart(
+            TutorialTexts.Tree(provider.GetRequiredService<IStringLocalizer<TutorialTexts>>()),
+            OutlineTexts.InboxTitle(provider.GetRequiredService<IStringLocalizer<OutlineTexts>>())));
+        services.AddSingleton(AppBuilds.Of(typeof(Program).Assembly, baseAddress));
+        services.AddSingleton<ILogStore, LogStore>();
+        services.AddSingleton<PageReports>();
+        services.AddSingleton<IPageReports>(provider => provider.GetRequiredService<PageReports>());
+        services.AddSingleton<IInputCause>(provider => provider.GetRequiredService<PageReports>());
+        services.AddSingleton<IPagePictures>(provider => provider.GetRequiredService<PageReports>());
+        services.AddSingleton<IClipboard, BrowserClipboard>();
+        services.AddSingleton<ILoggerProvider>(provider => new ErrorLog(provider.GetRequiredService<PageLog>));
+        services.AddSingleton<AppLog>();
+        services.AddSingleton<PictureLog>();
+        services.AddSingleton<ActionLog>();
+        services.AddSingleton<FeatureLog>();
+        services.AddSingleton<PageLog>();
+        services.AddTransient<ILoggedScreen, LogOnScreen>();
+        services.AddTransient<AppLogControls>();
+        services.AddSingleton<TreeInMemory>();
+        services.AddAppStore(parts);
+        services.AddSingleton<OutlineScreen>();
+        services.AddSingleton<OfferedLooks>();
+        services.AddSingleton<BrowserPage>();
+        services.AddSingleton<IBrowserPage>(provider => provider.GetRequiredService<BrowserPage>());
+        services.AddSingleton<IBrowserHistory>(provider => provider.GetRequiredService<BrowserPage>());
+        services.AddSingleton<IDragGestures, DragGestures>();
+        services.AddSingleton<NoteEditor>();
+        services.AddSingleton<INoteEditor>(provider => provider.GetRequiredService<NoteEditor>());
+        services.AddSingleton<INoteEditorView>(provider => provider.GetRequiredService<NoteEditor>());
+        services.AddSingleton<NoteFormatting>();
+        services.AddSingleton<IPageVisibility, PageVisibilityEvents>();
+        services.AddSingleton<PageKeyboard>();
+        services.AddSingleton<IReadableFiles, ReadableFiles>();
+        services.AddSingleton<IChosenFiles, ChosenFiles>();
+        services.AddSingleton<ITextDecoding, TextDecoding>();
+        services.AddSingleton<IImportTexts, ReportWords>();
+        services.AddTransient<FileImport>();
+        services.AddTransient<KeyboardFocus>();
     }
 }
