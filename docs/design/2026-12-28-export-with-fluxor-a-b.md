@@ -2,7 +2,7 @@
 
 - Sources: [plan](../reviews/2026-12-28-export-with-fluxor-plan.md); D-80, 128, 131, 180, 203 to 209, all current; ADR-019, 041, 051, 053, 054. Measured on `main` 8957ed5.
 - Behaviour: as today, except D-208 and D-209 (owner, 2026-12-28), both in B.
-- New events, stored formats: none.
+- Stored events, formats: none.
 
 ## New classes, one responsibility each
 
@@ -101,11 +101,11 @@ By reading, no other fails.
 - `OutlineScreen`: 327 → 310 lines, 75 → 72 public: 1 goes; 3, 7 stay.
 - `ScreenState`: 64 → 61 public: 3. `Browsing`: 28 → 27: 3, 7.
 - `ScreenContext`, `OutlinePage`, `TreeInMemory`: 7.
-- 10 fires: old members leave.
+- 10: old members leave.
 
 ## Tensions
 
 - "No abstraction that nothing needs" against open/closed: History, places, forms have one user. The draft wins.
 - `Covered` keeps Liskov: every old command works on it as on `Exporting`.
 
-Alternative: `Exporting` stays, only its content moves. Not chosen: "a sheet is open" would have two owners.
+Alternative: `Exporting` stays, its content moves. Rejected: "a sheet is open" would have two owners.
