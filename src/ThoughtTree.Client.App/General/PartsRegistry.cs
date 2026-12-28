@@ -18,6 +18,15 @@ public sealed class PartsRegistry
         return this;
     }
 
+    public PartsRegistry Brings<TService>(TService service)
+        where TService : class
+    {
+        this.Services.AddSingleton(service);
+        return this;
+    }
+
+    internal PartsRegistry Offers(IItemCommand command) => this.Brings(command);
+
     internal PartsRegistry Hears(params Type[] types)
     {
         this.slicesAndListeners.AddRange(types);
