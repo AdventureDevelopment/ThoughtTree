@@ -1,7 +1,6 @@
 using Fluxor;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Diagnostics;
-using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
@@ -19,7 +18,7 @@ public sealed class OutlineScreen : IDragTarget, ICoveredScreen
     private readonly ShownNodes shownOutline = new();
     private readonly ShownNodes shownBranch = new();
 
-    public OutlineScreen(TreeInMemory tree, TimeProvider time, TreeStart start, FeatureLog log, IDispatcher appStore, ISheetOverThePage sheet)
+    public OutlineScreen(TreeInMemory tree, TimeProvider time, TreeStart start, FeatureLog log, IDispatcher appStore, ISheetOverThePage sheet, IItemCommands commands)
     {
         this.Log = log;
         this.tree = tree;
@@ -28,7 +27,7 @@ public sealed class OutlineScreen : IDragTarget, ICoveredScreen
         this.tree.Written += written => appStore.Dispatch(new TreeWritten(this.tree.Tree, written));
         this.focus = new FocusTrail(this.tree);
         this.navigator = new Navigator(this.tree, log);
-        this.context = new ScreenContext(this.tree, this.navigator, this.focus, log, appStore, sheet);
+        this.context = new ScreenContext(this.tree, this.navigator, this.focus, log, appStore, sheet, commands);
         this.ImportSteps = new ImportSteps(this.context, time, this.DrawAgain);
     }
 
@@ -120,13 +119,10 @@ public sealed class OutlineScreen : IDragTarget, ICoveredScreen
 
     public void CloseItemMenu() => this.Act(MenuLines.CloseItemMenu, () => this.state.CloseItemMenu());
 
-    public void StartExport()
+    public void Give(IUserCommand command)
     {
-        if (this.state.Selected is { } item)
-        {
-            this.context.Give(new OpenExport(item));
-            this.context.EndWhatIsBeneath();
-        }
+        this.context.Give(command);
+        this.context.EndWhatIsBeneath();
     }
 
     public void CloseSheet() => this.Act(OutlineLines.CloseSheet, () => this.state.CloseSheet(this.context));

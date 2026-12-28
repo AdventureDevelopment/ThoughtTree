@@ -15,7 +15,7 @@ internal sealed class ScreenContext
     private KeptState kept = Browsing.With(null);
     private ArrivedFile? waitingFile;
 
-    public ScreenContext(TreeInMemory tree, Navigator navigator, FocusTrail focus, FeatureLog log, IDispatcher appStore, ISheetOverThePage sheet)
+    public ScreenContext(TreeInMemory tree, Navigator navigator, FocusTrail focus, FeatureLog log, IDispatcher appStore, ISheetOverThePage sheet, IItemCommands commands)
     {
         this.Tree = tree;
         this.Navigator = navigator;
@@ -23,6 +23,7 @@ internal sealed class ScreenContext
         this.Log = log;
         this.appStore = appStore;
         this.sheet = sheet;
+        this.Commands = commands;
     }
 
     public TreeInMemory Tree { get; }
@@ -32,6 +33,8 @@ internal sealed class ScreenContext
     public FocusTrail Focus { get; }
 
     public FeatureLog Log { get; }
+
+    public IItemCommands Commands { get; }
 
     public ScreenState State => this.sheet.IsOpen() ? new Covered(this.kept, this.sheet) : this.kept;
 

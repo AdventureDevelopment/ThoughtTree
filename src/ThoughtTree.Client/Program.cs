@@ -16,7 +16,9 @@ using ThoughtTree.Client.Outline;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 Program.AddServices(builder);
-await builder.Build().RunAsync().ConfigureAwait(false);
+var app = builder.Build();
+_ = app.Services.GetRequiredService<OfferedLooks>();
+await app.RunAsync().ConfigureAwait(false);
 
 public partial class Program
 {
@@ -49,6 +51,7 @@ public partial class Program
         builder.Services.AddSingleton<TreeInMemory>();
         builder.Services.AddAppStore(Features.All);
         builder.Services.AddSingleton<OutlineScreen>();
+        builder.Services.AddSingleton<OfferedLooks>();
         builder.Services.AddSingleton<BrowserPage>();
         builder.Services.AddSingleton<IBrowserPage>(services => services.GetRequiredService<BrowserPage>());
         builder.Services.AddSingleton<IBrowserHistory>(services => services.GetRequiredService<BrowserPage>());

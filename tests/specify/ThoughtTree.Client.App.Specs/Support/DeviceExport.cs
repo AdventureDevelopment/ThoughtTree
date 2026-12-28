@@ -2,6 +2,7 @@ using Fluxor;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Parts.Sheets;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Support;
 
@@ -24,10 +25,10 @@ public sealed partial class Device
     public Device OpenExport(string title)
     {
         this.SelectItem(title).OpenItemMenu();
-        return this.Do(this.screen.StartExport);
+        return this.Do(() => ExportInTheItemMenu.Choose(this.screen));
     }
 
-    public Device OpenExportOfTheSelection() => this.Do(this.screen.StartExport);
+    public Device OpenExportOfTheSelection() => this.Do(() => ExportInTheItemMenu.Choose(this.screen));
 
     public Device LinkInTheNoteOf(string title, string linked)
     {

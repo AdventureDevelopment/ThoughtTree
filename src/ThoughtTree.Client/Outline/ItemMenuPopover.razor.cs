@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
 
@@ -34,7 +35,7 @@ public sealed partial class ItemMenuPopover : IItemMenuEntryVisitor<Task>
 
     public Task VisitOpenLink(LinkTarget target) => this.Close();
 
-    public Task VisitExport() => this.Act(this.Screen.StartExport);
+    public Task VisitOffered(IUserCommand command) => this.Act(() => this.Screen.Give(command));
 
     public Task VisitImport() => this.OpenPickerDuringTheTap();
 

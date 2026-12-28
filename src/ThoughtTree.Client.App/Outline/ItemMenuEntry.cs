@@ -1,4 +1,5 @@
 using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.General;
 
 namespace ThoughtTree.Client.App.Outline;
 
@@ -10,11 +11,11 @@ public abstract record ItemMenuEntry
 
     public static ItemMenuEntry Focus { get; } = new FocusEntry();
 
-    public static ItemMenuEntry Export { get; } = new ExportEntry();
-
     public static ItemMenuEntry Import { get; } = new ImportEntry();
 
     public abstract TResult Accept<TResult>(IItemMenuEntryVisitor<TResult> visitor);
+
+    internal static ItemMenuEntry Offered(IUserCommand command) => new OfferedEntry(command);
 
     internal static ItemMenuEntry OpenLink(LinkTarget target) => new OpenLinkEntry(target);
 
@@ -28,9 +29,9 @@ public abstract record ItemMenuEntry
         public override TResult Accept<TResult>(IItemMenuEntryVisitor<TResult> visitor) => visitor.VisitOpenLink(this.Target);
     }
 
-    private sealed record ExportEntry : ItemMenuEntry
+    private sealed record OfferedEntry(IUserCommand Command) : ItemMenuEntry
     {
-        public override TResult Accept<TResult>(IItemMenuEntryVisitor<TResult> visitor) => visitor.VisitExport();
+        public override TResult Accept<TResult>(IItemMenuEntryVisitor<TResult> visitor) => visitor.VisitOffered(this.Command);
     }
 
     private sealed record ImportEntry : ItemMenuEntry

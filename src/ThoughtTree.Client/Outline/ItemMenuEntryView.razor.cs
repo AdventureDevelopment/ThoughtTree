@@ -22,6 +22,9 @@ public sealed partial class ItemMenuEntryView
     public EventCallback OnChoose { get; set; }
 
     [Inject]
+    private OfferedLooks Offered { get; set; } = default!;
+
+    [Inject]
     private KeyboardFocus Keyboard { get; set; } = default!;
 
     [Inject]
@@ -30,7 +33,7 @@ public sealed partial class ItemMenuEntryView
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
 
-    private ItemMenuEntryLook Look => ItemMenuEntryLook.Of(this.Entry);
+    private ItemMenuEntryLook Look => ItemMenuEntryLook.Of(this.Entry, this.Offered);
 
     private LinkAnchor? Anchor => this.Look.Link is { } link ? LinkAnchor.To(link, this.Navigation) : null;
 

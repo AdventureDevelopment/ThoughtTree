@@ -62,7 +62,7 @@ public sealed class TutorialOnTheDevice
     public Task<string> ExportAsync()
     {
         this.screen.SelectFirst();
-        this.screen.StartExport();
+        ExportInTheItemMenu.Choose(this.screen);
         this.app.Give(new ChooseFormat(FormatChoice.Markdown));
         this.app.Give(new ConfirmWarning());
         this.app.Give(new SaveExport());
