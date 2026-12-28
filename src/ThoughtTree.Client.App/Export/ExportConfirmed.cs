@@ -25,8 +25,8 @@ internal sealed record ExportConfirmed : ISheetDone
 
     public WrittenBranch Written { get; }
 
-    public static ExportConfirmed? From(ChosenExport chosen, TreeInMemory tree) =>
-        chosen.Choice is { } choice && choice.Warning.AllowsTheExport() ? new(choice, tree.Seen(), BranchExport.Write(choice, tree.Tree)) : null;
+    public static ExportConfirmed? From(ChosenExport chosen, ITreeReading tree) =>
+        chosen.Choice is { } choice && choice.Warning.AllowsTheExport() ? new(choice, tree.Projector.Seen(), BranchExport.Write(choice, tree.Projector.Tree)) : null;
 
     public override string ToString() => $"Confirmed export of {this.Written.Items.Value} items as {this.Format}";
 }

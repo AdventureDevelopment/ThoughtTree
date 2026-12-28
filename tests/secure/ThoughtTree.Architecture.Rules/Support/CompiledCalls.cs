@@ -18,6 +18,8 @@ internal static partial class CompiledCalls
 
     public static string ConstructorOf(string type) => $@"[ .]{Regex.Escape(type)}::\.ctor\(";
 
+    public static string MethodOf(string type, string method) => $@"[ .]{Regex.Escape(type)}::{Regex.Escape(method)}\(";
+
     private static string OutermostNameOf(IType type) => InnerType().Replace(type.FullName, "").Split('.')[^1];
 
     [GeneratedRegex(@"[+/].*$")]

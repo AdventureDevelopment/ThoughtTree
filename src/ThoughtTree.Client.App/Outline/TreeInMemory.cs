@@ -1,11 +1,11 @@
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Domain.Clock;
-using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-public sealed class TreeInMemory
+public sealed class TreeInMemory : ITreeReading, ITreeWriting
 {
     private readonly TimeProvider time;
     private readonly IIdGenerator ids;
@@ -24,6 +24,10 @@ public sealed class TreeInMemory
     internal Tree Tree => this.projector.Tree;
 
     internal EventClock? LatestClock => this.projector.HighestClock;
+
+    Projector ITreeReading.Projector => this.projector;
+
+    DeviceId ITreeReading.Device => this.device;
 
     internal ItemId NewItemId() => new(this.NextId());
 
@@ -76,15 +80,6 @@ public sealed class TreeInMemory
         }
     }
 
-    internal ExportPoint Seen() => this.projector.Seen();
-
-    internal ItemExported? LatestExportOf(ItemId item) => this.projector.LatestExportOf(item);
-
-    internal bool HasExported() => this.projector.HasExportFrom(this.device);
-
-    internal void Export(ItemId item, ExportFormat format, ExportPoint seen) =>
-        this.Write(this.NewAction(), stamp => OutlineCommands.Export(stamp, item, format, seen));
-
     internal PreparedBranch Prepare(Place place)
     {
         var action = this.NewAction();
@@ -107,10 +102,18 @@ public sealed class TreeInMemory
         return AddOutcome.Added;
     }
 
+    void ITreeWriting.Write(Func<Stamp, TreeEvent> command) => this.Write(this.NewAction(), command);
+
     private TEvent Write<TEvent>(ActionId action, Func<Stamp, TEvent> command)
         where TEvent : TreeEvent
     {
-        var treeEvent = command(this.StampAfter(this.projector.HighestClock, action));
+        var stamp = this.StampAfter(this.projector.HighestClock, action);
+        var treeEvent = command(stamp);
+        if (treeEvent.EventId != stamp.EventId || treeEvent.Clock != stamp.Clock)
+        {
+            throw new ArgumentException("The event does not carry the stamp it was given.", nameof(command));
+        }
+
         this.projector = this.projector.Add(treeEvent);
         this.Written?.Invoke(WrittenEvents.One(treeEvent));
         return treeEvent;

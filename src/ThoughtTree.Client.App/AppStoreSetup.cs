@@ -23,6 +23,8 @@ public static class AppStoreSetup
 
         return services
             .AddSingleton<ListenerErrors>()
+            .AddSingleton<ITreeReading>(provider => provider.GetRequiredService<TreeInMemory>())
+            .AddSingleton<ITreeWriting>(provider => provider.GetRequiredService<TreeInMemory>())
             .AddFluxor(options => options.WithLifetime(StoreLifetime.Singleton).ScanTypes(registry.SlicesAndListeners[0], [.. registry.SlicesAndListeners.Skip(1)]));
     }
 }

@@ -1,4 +1,5 @@
 using Fluxor;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Domain.Outline;
 
@@ -7,10 +8,10 @@ namespace ThoughtTree.Client.App.Export;
 public sealed class ExportDisplay
 {
     private readonly IState<ChosenExport> chosen;
-    private readonly TreeInMemory tree;
+    private readonly ITreeReading tree;
     private CountedBranch? cache;
 
-    internal ExportDisplay(IState<ChosenExport> chosen, TreeInMemory tree)
+    internal ExportDisplay(IState<ChosenExport> chosen, ITreeReading tree)
     {
         this.chosen = chosen;
         this.tree = tree;
@@ -22,9 +23,9 @@ public sealed class ExportDisplay
 
     private CountedBranch Count(ItemId item)
     {
-        if (this.cache is not { } counted || !counted.IsOf(item, this.tree.Tree))
+        if (this.cache is not { } counted || !counted.IsOf(item, this.tree.Projector.Tree))
         {
-            counted = CountedBranch.Of(item, this.tree.Tree);
+            counted = CountedBranch.Of(item, this.tree.Projector.Tree);
             this.cache = counted;
         }
 

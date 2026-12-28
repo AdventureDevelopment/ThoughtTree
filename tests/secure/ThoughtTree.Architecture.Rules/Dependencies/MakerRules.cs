@@ -13,7 +13,7 @@ public sealed class MakerRules
     private const string Separator = " :: ";
 
     [Fact]
-    public void A_listed_type_is_made_only_by_its_maker()
+    public void What_is_listed_is_made_only_by_its_maker()
     {
         var listed = Repository.ListedLines(OnlyMakers).Select(line => line.Split(Separator)).ToList();
 
@@ -27,8 +27,15 @@ public sealed class MakerRules
             .Where(maker => maker != nameof(Yes))
             .ShouldBe([nameof(MakerByName), nameof(MakerInAnArgument), nameof(MakerInAChoice), nameof(MakerAfterAWait), nameof(MakerInAnInnerFunction)], ignoreOrder: true);
 
-    private static IEnumerable<string> MakersOf(string type) =>
-        All.SelectMany(project => CompiledCalls.CallersOf(CompiledCalls.ConstructorOf(type), SourceArchitecture.Instance, Load(project))).Where(maker => maker != type).Order(StringComparer.Ordinal);
+    [Fact]
+    public void Every_caller_of_a_listed_method_is_found() =>
+        CompiledCalls.CallersOf(CallOf($"{nameof(MakerByName)}.{nameof(MakerByName.Make)}"), ArchitectureOf(typeof(MakerRules).Assembly), typeof(MakerRules).Assembly)
+            .ShouldBe([nameof(CallerOfAMaker)]);
+
+    private static IEnumerable<string> MakersOf(string made) =>
+        All.SelectMany(project => CompiledCalls.CallersOf(CallOf(made), SourceArchitecture.Instance, Load(project))).Where(maker => maker != made).Order(StringComparer.Ordinal);
+
+    private static string CallOf(string made) => made.Split('.') is [var type, var method] ? CompiledCalls.MethodOf(type, method) : CompiledCalls.ConstructorOf(made);
 }
 
 internal sealed record Yes(string Said);
@@ -36,6 +43,11 @@ internal sealed record Yes(string Said);
 internal static class MakerByName
 {
     public static Yes Make() => new Yes("");
+}
+
+internal static class CallerOfAMaker
+{
+    public static Func<Yes> Later() => () => MakerByName.Make();
 }
 
 internal static class MakerInAnArgument

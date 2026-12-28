@@ -7,9 +7,9 @@ namespace ThoughtTree.Client.App.Export;
 internal sealed class ConfirmingAnExport : Listener<SaveExport>
 {
     private readonly IState<ChosenExport> chosen;
-    private readonly TreeInMemory tree;
+    private readonly ITreeReading tree;
 
-    public ConfirmingAnExport(IState<ChosenExport> chosen, TreeInMemory tree, ListenerErrors errors)
+    public ConfirmingAnExport(IState<ChosenExport> chosen, ITreeReading tree, ListenerErrors errors)
         : base(errors)
     {
         this.chosen = chosen;

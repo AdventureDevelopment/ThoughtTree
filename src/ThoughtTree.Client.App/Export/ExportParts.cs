@@ -13,5 +13,5 @@ public sealed class ExportParts : IAppPart
         .Hears(typeof(ChosenExportSlice), typeof(OpeningAnExport), typeof(ChoosingAFormat), typeof(ConfirmingTheWarning), typeof(ExplainingTheWarning))
         .Hears(typeof(ConfirmingAnExport), typeof(SavingAFile), typeof(KeepingARecord), typeof(RecordingAnExport))
         .Services
-        .AddSingleton(services => new ExportDisplay(services.GetRequiredService<IState<ChosenExport>>(), services.GetRequiredService<TreeInMemory>()));
+        .AddSingleton(services => new ExportDisplay(services.GetRequiredService<IState<ChosenExport>>(), services.GetRequiredService<ITreeReading>()));
 }
