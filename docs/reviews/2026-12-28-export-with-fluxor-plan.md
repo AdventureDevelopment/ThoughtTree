@@ -107,7 +107,7 @@ The log is a listener that knows only general events and one form: "a command of
 | D | rest of 7, 8, 9, 10 | menu and check |
 | E | 13, the message's words of 3 | the folder can be taken off |
 
-Every piece is a series of small finished commits, green on their own, so most can go over as they are. What that costs: 8 and 10 go into `main` before 11, B's bridges to the old menu are replaced in D, and each step has its own run and review. The bridges are named in the design note of A and B.
+Every piece is a series of small finished commits, green on their own, so most can go over as they are. The real order into `main` differs from the numbers (design review of D): 11 and 12 come before the rest of 7 and before 8, because the menu offers 11's `OpenExport` and the forms to read and write the tree serve 12's handlers. So 11 goes in with the bridge `StartExport`, and 8 takes it out. Each step has its own run and review. The bridges are named in the design note of A and B.
 
 **Before A** the existing Export, log and waiting-import specs run ten times on `main`'s code, so that a spec that is unsteady already is not blamed on Fluxor. After B and after C they run ten times again, in the application layer and in the browser, with the architecture rules.
 
@@ -124,18 +124,18 @@ Each step goes into `main` alone: specs first, scenarios unchanged, all rules ru
 | 5 | `Covered` and its listener | 11 | a waiting import is lost |
 | 6 | History and the command Back | 11 | Back leaves a sheet open |
 | 7 | Tree store, `ItemCount`, `TitleText` in the small core; its events reach the app store with tree and origin; a general way to read and write (below) | 8 | an event arrives without its tree |
-| 8 | The menu asks the commands (number of items, availability); the spot that says which items | 11 | the menu must know who offers |
+| 8 | The menu asks the commands (number of items, availability); the spot that says which items | after 11 and 12: the next feature's entry | the menu must know who offers |
 | 9 | Skill: `Export/Formats` moves out, also used by Import, Focus, tutorial; the port that saves a file becomes general | at once | it needs Export |
 | 10 | The check and the two hooks, one script | 11 | a planted breach passes |
 | 11 | Export's sheet | the user | closing loses the keyboard |
 | 12 | Saving | the user | a log line changes place, cause or part |
 | 13 | Export's texts, icon, test ids in its folder | the user | deleting folder and line breaks more than named below |
 
-Nothing in the app needs 4 to 6 and 8 before 11; until then only specs use them: the price of "the core first". The draft's architecture tests, with planted breaches: no component injects `IStore` or `IFeature` (1); slices only calculate (1); nobody knows a feature, unmarked components fetch nothing (3, with the list of known breaches); the app starts without Export (13).
+Nothing in the app needs 4 to 6 before 11; until then only specs use them: the price of "the core first". The draft's architecture tests, with planted breaches: no component injects `IStore` or `IFeature` (1); slices only calculate (1); nobody knows a feature, unmarked components fetch nothing (3, with the list of known breaches); the app starts without Export (13).
 
 **4, no silent command.** Before the log hears commands, a new architecture rule with a planted breach: every command a component can send fills the form "a command of the user" or stands in a list of quiet ones with a reason, as `eng/logged-commands.txt` does for old code. So step 12 can remove `BranchFiles` without losing the guard of `LogLineRules`.
 
-**7, reading and writing.** The tree store gives a command the event log to read, which the draft allows (line 359), the id of this device, and one general way to write: the store gives a stamp, the function handed in returns the event. Client.App builds no Domain event itself (`EventConstructionRules`); it comes from `OutlineCommands`, for Export from `OutlineCommands.Export`. `Projector` has to make its list of events readable, in the agreed order; today it is private. With these, Export's folder answers itself what its four members of `TreeInMemory` answer today: last format, exported from this device, what was seen, writing the event. In Domain the three questions leave `Projector` for the folder of the stored event, as extension methods, so the protected specs stay as they are.
+**7, reading and writing.** The tree store gives a command the event log to read, which the draft allows (line 359), the id of this device, and one general way to write: the store gives a stamp, the function handed in returns the event. Client.App builds no Domain event itself (`EventConstructionRules`); it comes from `OutlineCommands`, for Export from `OutlineCommands.Export`. `Projector` makes its list of events readable inside Domain only, in the agreed order; today it is private. With these, Export's folder answers itself what its four members of `TreeInMemory` answer today: last format, exported from this device, what was seen, writing the event. In Domain the three questions leave `Projector` for the folder of the stored event, as extension methods, so the protected specs stay as they are.
 
 **10, the check.** Proposal for the draft's open point: whoever touches a listed feature's folder changes no other existing file; whoever touches none changes the core and says why. It covers `src/` and `tests/`, except the list of features and its counterpart for the specs. It does not cover `docs/` and the lists in `eng/`, such as `approved-primitives.txt` and `approved-log-words.txt`: ordinary features add to them, and the owner reviews them.
 
