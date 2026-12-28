@@ -58,6 +58,8 @@ internal static class OutlinePageScripts
 
     public static string LabelInItsBar { get; } = Call(nameof(LabelInItsBar));
 
+    public static string ControlsThatTakeTheKeyboardOutside { get; } = Call(nameof(ControlsThatTakeTheKeyboardOutside));
+
     public static string HoldsFocus { get; } = Call(nameof(HoldsFocus));
 
     public static string NoteText { get; } = Call(nameof(NoteText));

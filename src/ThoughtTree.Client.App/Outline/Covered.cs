@@ -16,6 +16,8 @@ internal sealed record Covered(KeptState Beneath, ISheetOverThePage Sheet) : Scr
 
     public override Writing Writing => Writing.Nothing;
 
+    public override PageReach PageReach => PageReach.BehindASheet;
+
     public override HistoryEntry ShownEntry => HistoryEntry.PageSheet;
 
     public override Browsing End(ScreenContext context)

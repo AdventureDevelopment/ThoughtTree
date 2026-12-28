@@ -18,6 +18,10 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
 
     private const string FocusUnlessInside = "focusUnlessInside";
 
+    private const string FocusFirstInside = "focusFirstInside";
+
+    private const string FocusLastInside = "focusLastInside";
+
     private const string MoveFocusOnto = "moveFocusOnto";
 
     private const string ScrollOffsetOf = "scrollOffsetOf";
@@ -83,6 +87,10 @@ public sealed class BrowserPage : IBrowserPage, IBrowserHistory
     public Task FocusWithoutRingAsync(ElementReference element) => this.module.CallAsync(FocusWithoutRing, element);
 
     public Task FocusUnlessInsideAsync(ElementReference element) => this.module.CallAsync(FocusUnlessInside, element);
+
+    public Task FocusFirstInsideAsync(ElementReference element) => this.module.CallAsync(FocusFirstInside, element);
+
+    public Task FocusLastInsideAsync(ElementReference element) => this.module.CallAsync(FocusLastInside, element);
 
     public Task MoveFocusOntoAsync(ElementReference onto, IReadOnlyList<ElementReference> from) => this.module.CallAsync(MoveFocusOnto, onto, from);
 

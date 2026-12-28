@@ -3,94 +3,96 @@
 <PageTitle>ThoughtTree</PageTitle>
 
 <div class="screen" data-testid="@TestIds.Screen" data-keyboard="@this.KeyboardMark">
-    @switch (this.Screen.Focus)
-    {
-        case { } focused:
-            <FocusPage View="focused" OnAction="Run" OnFocusSelected="this.FocusSelected" OnBack="this.GoBack" />
-            break;
-        case null:
-            <header class="top-bar">
-                <h1 class="tree-name" data-testid="@TestIds.TreeName" dir="auto">@this.Screen.TreeName.Text</h1>
-            </header>
-            <ImportProgressBand Run="this.Screen.Import" />
-            <ul class="outline" role="tree" data-testid="@TestIds.Outline" aria-label="@this.Texts[OutlineTexts.Outline]" @ref="this.outline" @ondragreport="this.OnDragReport">
-                @foreach (var node in this.Screen.Nodes)
-                {
-                    <OutlineLine @key="node.Key" Node="node" Level="1" OnAction="Run" OnFocusSelected="this.FocusSelected" />
-                }
-            </ul>
-            break;
-    }
+    <div class="page-behind" inert="@this.IsOutOfReach">
+        @switch (this.Screen.Focus)
+        {
+            case { } focused:
+                <FocusPage View="focused" OnAction="Run" OnFocusSelected="this.FocusSelected" OnBack="this.GoBack" />
+                break;
+            case null:
+                <header class="top-bar">
+                    <h1 class="tree-name" data-testid="@TestIds.TreeName" dir="auto">@this.Screen.TreeName.Text</h1>
+                </header>
+                <ImportProgressBand Run="this.Screen.Import" />
+                <ul class="outline" role="tree" data-testid="@TestIds.Outline" aria-label="@this.Texts[OutlineTexts.Outline]" @ref="this.outline" @ondragreport="this.OnDragReport">
+                    @foreach (var node in this.Screen.Nodes)
+                    {
+                        <OutlineLine @key="node.Key" Node="node" Level="1" OnAction="Run" OnFocusSelected="this.FocusSelected" />
+                    }
+                </ul>
+                break;
+        }
 
-    @switch (this.Screen.Mode)
-    {
-        case ScreenMode.Browsing:
-        case ScreenMode.Dragging:
-            <div class="bar-area">
-                <nav class="bottom-bar" data-testid="@TestIds.BottomBar">
-                    <button type="button" class="bar-action more-button" data-testid="@TestIds.More" aria-haspopup="menu" aria-expanded="@this.AriaMoreExpanded"
-                            @ref="this.moreButton" @onclick="this.Screen.OpenMore">
-                        <BarIcon Shape="BarIconShape.More" />
-                        <span class="bar-label">@this.Texts[OutlineTexts.More]</span>
-                    </button>
-                    <ReservedSlot For="ReservedFor.Undo" />
-                    <ReservedSlot For="ReservedFor.Search" />
-                    <FocusKeepingButton class="bar-action add-here" data-testid="@TestIds.AddHere" OnClick="this.Screen.AddHere">
-                        <BarIcon Shape="BarIconShape.Plus" />
-                        <span class="bar-label" data-testid="@TestIds.BarLabel">@this.Texts[OutlineTexts.AddHere]</span>
-                    </FocusKeepingButton>
-                </nav>
-                @if (this.IsMoreOpen)
-                {
-                    <div class="menu-backdrop" data-testid="@TestIds.MenuBackdrop" @onclick="this.Screen.CloseMore"></div>
-                    <div class="more-menu" role="menu" data-testid="@TestIds.MoreMenu" aria-label="@this.Texts[OutlineTexts.More]" @onkeydown="this.OnMenuKey">
-                        @foreach (var entry in MoreEntries.All)
-                        {
-                            <MoreMenuEntry @key="entry" Entry="entry" OnChoose="() => this.Choose(entry)" />
-                        }
-                    </div>
-                }
-            </div>
-            break;
-        case ScreenMode.Editing:
-            <EditingToolbar Place="ToolbarPlace.Outline" OnAction="Run" />
-            break;
-        case ScreenMode.Writing:
-        case ScreenMode.Capturing:
-            break;
-    }
+        @switch (this.Screen.Mode)
+        {
+            case ScreenMode.Browsing:
+            case ScreenMode.Dragging:
+                <div class="bar-area">
+                    <nav class="bottom-bar" data-testid="@TestIds.BottomBar">
+                        <button type="button" class="bar-action more-button" data-testid="@TestIds.More" aria-haspopup="menu" aria-expanded="@this.AriaMoreExpanded"
+                                @ref="this.moreButton" @onclick="this.Screen.OpenMore">
+                            <BarIcon Shape="BarIconShape.More" />
+                            <span class="bar-label">@this.Texts[OutlineTexts.More]</span>
+                        </button>
+                        <ReservedSlot For="ReservedFor.Undo" />
+                        <ReservedSlot For="ReservedFor.Search" />
+                        <FocusKeepingButton class="bar-action add-here" data-testid="@TestIds.AddHere" OnClick="this.Screen.AddHere">
+                            <BarIcon Shape="BarIconShape.Plus" />
+                            <span class="bar-label" data-testid="@TestIds.BarLabel">@this.Texts[OutlineTexts.AddHere]</span>
+                        </FocusKeepingButton>
+                    </nav>
+                    @if (this.IsMoreOpen)
+                    {
+                        <div class="menu-backdrop" data-testid="@TestIds.MenuBackdrop" @onclick="this.Screen.CloseMore"></div>
+                        <div class="more-menu" role="menu" data-testid="@TestIds.MoreMenu" aria-label="@this.Texts[OutlineTexts.More]" @onkeydown="this.OnMenuKey">
+                            @foreach (var entry in MoreEntries.All)
+                            {
+                                <MoreMenuEntry @key="entry" Entry="entry" OnChoose="() => this.Choose(entry)" />
+                            }
+                        </div>
+                    }
+                </div>
+                break;
+            case ScreenMode.Editing:
+                <EditingToolbar Place="ToolbarPlace.Outline" OnAction="Run" />
+                break;
+            case ScreenMode.Writing:
+            case ScreenMode.Capturing:
+                break;
+        }
 
-    @switch (this.Screen.Capture)
-    {
-        case { } capture:
-            <CaptureSheet View="capture" OnAction="Run" />
-            break;
-        case null:
-            break;
-    }
+        @switch (this.Screen.Capture)
+        {
+            case { } capture:
+                <CaptureSheet View="capture" OnAction="Run" />
+                break;
+            case null:
+                break;
+        }
 
-    @switch (this.Screen.ImportSheet)
-    {
-        case { } sheet:
-            <ImportSheetView Sheet="sheet" OnChooseHeadings="this.FileImport.Choose" OnShowEncodings="this.FileImport.ShowEncodings" OnReadAgain="this.FileImport.ReadAgainAsync" OnClose="this.Screen.CloseSheet" OnImport="this.FileImport.ImportAsync" OnChooseAnother="this.FileImport.ChooseAsync" />
-            break;
-        case null:
-            break;
-    }
+        @switch (this.Screen.ImportSheet)
+        {
+            case { } sheet:
+                <ImportSheetView Sheet="sheet" OnChooseHeadings="this.FileImport.Choose" OnShowEncodings="this.FileImport.ShowEncodings" OnReadAgain="this.FileImport.ReadAgainAsync" OnClose="this.Screen.CloseSheet" OnImport="this.FileImport.ImportAsync" OnChooseAnother="this.FileImport.ChooseAsync" />
+                break;
+            case null:
+                break;
+        }
 
-    @switch (this.Screen.AppLogSheet)
-    {
-        case { } sheet:
-            <AppLogSheetView Sheet="sheet" OnClose="this.Screen.CloseSheet" />
-            break;
-        case null:
-            break;
-    }
+        @switch (this.Screen.AppLogSheet)
+        {
+            case { } sheet:
+                <AppLogSheetView Sheet="sheet" OnClose="this.Screen.CloseSheet" />
+                break;
+            case null:
+                break;
+        }
 
-    @if (this.ShowsCaptureButton)
-    {
-        <CaptureButton OnCapture="this.Screen.StartCapture" />
-    }
+        @if (this.ShowsCaptureButton)
+        {
+            <CaptureButton OnCapture="this.Screen.StartCapture" />
+        }
+    </div>
 
     <Place Name="PlaceName.OverThePage" />
     <MessageArea />

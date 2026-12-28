@@ -38,6 +38,10 @@ public sealed class KeyboardFocus
         }
     }
 
+    public Task GoRoundToTheFirstInsideAsync(ElementReference element) => this.browser.FocusFirstInsideAsync(element);
+
+    public Task GoRoundToTheLastInsideAsync(ElementReference element) => this.browser.FocusLastInsideAsync(element);
+
     public void Release() => this.holder = null;
 
     public async Task LeaveOntoAsync(ElementReference onto, params ElementReference[] from)

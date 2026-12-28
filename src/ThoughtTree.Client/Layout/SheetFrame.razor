@@ -1,4 +1,8 @@
 <div class="sheet-backdrop" data-testid="@TestIds.Backdrop" @onclick="this.OnClose"></div>
+@if (this.KeepsTheKeyboard)
+{
+    <div tabindex="0" aria-hidden="true" @onfocus="this.GoRoundToTheLast"></div>
+}
 <div class="page-sheet" role="dialog" aria-modal="true" aria-labelledby="@TitleId" tabindex="-1" data-testid="@TestId" @ref="this.sheet" @onkeydown="this.OnKey" @onkeydown:stopPropagation>
     <header class="sheet-header">
         <h2 id="@TitleId" class="sheet-title" dir="auto">@this.Title@this.Heading</h2>
@@ -8,3 +12,7 @@
     </header>
     @this.ChildContent
 </div>
+@if (this.KeepsTheKeyboard)
+{
+    <div tabindex="0" aria-hidden="true" @onfocus="this.GoRoundToTheFirst"></div>
+}

@@ -59,6 +59,8 @@ public sealed class OutlineScreen : IDragTarget, ICoveredScreen
 
     public ScreenMode Mode => this.state.Mode;
 
+    public PageReach PageReach => this.state.PageReach;
+
     public IReadOnlyList<OutlineNode> Nodes => this.shownOutline.Show(this.NodesNow().Under(null, ShownNotes.FirstLine));
 
     public NodeKey? KeyboardNode => this.state.KeyboardNode;

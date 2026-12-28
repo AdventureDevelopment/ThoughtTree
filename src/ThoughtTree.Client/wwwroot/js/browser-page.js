@@ -20,6 +20,18 @@ export function focusUnlessInside(element) {
     }
 }
 
+function controlsInside(element) {
+    return [...element.querySelectorAll('a[href], button, input, select, textarea')].filter(control => !control.disabled);
+}
+
+export function focusFirstInside(element) {
+    controlsInside(element).at(0)?.focus();
+}
+
+export function focusLastInside(element) {
+    controlsInside(element).at(-1)?.focus();
+}
+
 export function moveFocusOnto(onto, left) {
     if (left.some(element => element.contains(document.activeElement))) {
         focusWithoutRing(onto);

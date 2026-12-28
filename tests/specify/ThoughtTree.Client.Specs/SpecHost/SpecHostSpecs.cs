@@ -83,6 +83,28 @@ public sealed class SpecHostSpecs(BrowserFixture browser)
     }
 
     [Scenario]
+    public void Resetting_takes_the_open_sheet_of_the_run_before_away()
+    {
+        Phone phone = default!;
+        PhoneExport export = default!;
+
+        "Given the export of 'Reading list' open on a phone"
+            .x(async () =>
+            {
+                phone = await Phone.OpenWithTreeAsync(browser, Reading);
+                export = new PhoneExport(phone);
+                await export.OpenExportOfAsync(Reading);
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the spec resets the app"
+            .x(async () => await phone.ResetAsync());
+
+        "Then no sheet is open"
+            .x(async () => await export.ShouldShowNoSheetAsync());
+    }
+
+    [Scenario]
     public void Every_run_starts_at_the_same_time()
     {
         Phone phone = default!;

@@ -66,6 +66,10 @@ button {
     height: 100dvh;
 }
 
+.page-behind {
+    display: contents;
+}
+
 .top-bar {
     padding-inline: var(--space);
     border-block-end: var(--divider-width) solid var(--divider);

@@ -59,6 +59,16 @@ public sealed class PhoneExport
         (await File.ReadAllTextAsync(await saved.PathAsync())).ShouldBe(text);
     }
 
+    public async Task MoveTheKeyboardToExportAsync()
+    {
+        await this.Button(ExportTexts.ExportUnencrypted).FocusAsync();
+        await this.ShouldHaveTheKeyboardOnExportAsync();
+    }
+
+    public Task ShouldHaveTheKeyboardOnCloseAsync() => this.sheet.ShouldHaveTheKeyboardOnCloseAsync();
+
+    public async Task ShouldHaveTheKeyboardOnExportAsync() => await Assertions.Expect(this.Button(ExportTexts.ExportUnencrypted)).ToBeFocusedAsync();
+
     public Task ShouldShowTheSheetWithTheKeyboardAsync() => this.sheet.ShouldHaveTheKeyboardAsync();
 
     public async Task ShouldNameTheItemAndItsCountAsync(string title, int items) =>
@@ -78,6 +88,8 @@ public sealed class PhoneExport
     }
 
     public async Task ShouldShowTheFullWarningAsync() => await Assertions.Expect(this.FullWarning()).ToBeVisibleAsync();
+
+    public async Task ShouldKeepThePageBehindOutOfReachAsync() => (await this.core.Page.EvaluateAsync<string[]>(OutlinePageScripts.ControlsThatTakeTheKeyboardOutside, TestIds.ExportSheet)).ShouldBeEmpty();
 
     public Task ShouldShowNoSheetAsync() => this.sheet.ShouldBeGoneAsync();
 

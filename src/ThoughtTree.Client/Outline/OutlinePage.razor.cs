@@ -61,6 +61,12 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     private string AriaMoreExpanded => this.IsMoreOpen ? Aria.True : Aria.False;
 
+    private bool IsOutOfReach => this.Screen.PageReach switch
+    {
+        PageReach.BehindASheet => true,
+        PageReach.InReach => false,
+    };
+
     private bool ShowsCaptureButton => this.Screen.Mode is not (ScreenMode.Capturing or ScreenMode.Dragging);
 
     public async ValueTask DisposeAsync()

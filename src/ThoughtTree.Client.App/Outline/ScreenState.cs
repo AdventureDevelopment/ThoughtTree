@@ -22,6 +22,8 @@ internal abstract record ScreenState
 
     public abstract Writing Writing { get; }
 
+    public virtual PageReach PageReach => PageReach.InReach;
+
     public virtual EditedLine? Line => null;
 
     public virtual CaptureSession? Capture => null;
