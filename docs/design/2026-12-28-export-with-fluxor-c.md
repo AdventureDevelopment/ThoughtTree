@@ -81,7 +81,7 @@ Export → Diagnostics, older, goes: 34 → 33.
 
 ## How the specs see the end
 
-`Device.ExportAsync` gives `SaveExport` without a synchronisation context, through the existing `OneAfterTheOther`, and hands out the task of the save this call started; if it started none, a finished one. `FinishTheHeldSave` does the same: the listener goes on in place, so when the call returns, record, message and lines are there. No delay, no polling. The same call throws an error after the wait.
+`Device.ExportAsync` gives `SaveExport` without a synchronisation context, through `InPlace.Run` (was `OneAfterTheOther`), and hands out the task of the save this call started; if it started none, a finished one. `FinishTheHeldSave` does the same: the listener goes on in place, so when the call returns, record, message and lines are there. No delay, no polling. The same call throws an error after the wait.
 
 `FakeReadableFiles`: each save takes its own hold. `TutorialOnTheDevice` gives the command.
 
