@@ -1,5 +1,6 @@
 using Fluxor;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.JSInterop;
 using ThoughtTree.Client.App;
@@ -35,6 +36,13 @@ public sealed class ComposedApp : IAsyncDisposable
     public async Task StartAsync() => await this.services.GetRequiredService<IStore>().InitializeAsync();
 
     public void Give(object happened) => this.services.GetRequiredService<IDispatcher>().Dispatch(happened);
+
+    public async Task<string> DrawAsync<TComponent>(Dictionary<string, object?> parameters)
+        where TComponent : IComponent
+    {
+        await using var renderer = new HtmlRenderer(this.services, this.services.GetRequiredService<ILoggerFactory>());
+        return await renderer.Dispatcher.InvokeAsync(async () => (await renderer.RenderComponentAsync<TComponent>(ParameterView.FromDictionary(parameters))).ToHtmlString());
+    }
 
     public async ValueTask DisposeAsync() => await this.services.DisposeAsync();
 

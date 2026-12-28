@@ -12,11 +12,15 @@ public static class OfferedInTheItemMenu
             screen.OpenItemMenu();
         }
 
-        foreach (var command in screen.ItemMenu.Entries.Select(entry => entry.Accept(new OfferedCommand())).OfType<IUserCommand>().Where(command => command.Name == offered))
+        if (screen.ItemMenu.IsOpen())
         {
-            screen.Give(command);
+            screen.Give(TheOneOffered(screen, offered));
         }
     }
+
+    private static IUserCommand TheOneOffered(OutlineScreen screen, CommandName offered) =>
+        screen.ItemMenu.Entries.Select(entry => entry.Accept(new OfferedCommand())).OfType<IUserCommand>().SingleOrDefault(command => command.Name == offered)
+        ?? throw new InvalidOperationException($"The item menu does not offer '{offered}'.");
 
     private sealed class OfferedCommand : IItemMenuEntryVisitor<IUserCommand?>
     {

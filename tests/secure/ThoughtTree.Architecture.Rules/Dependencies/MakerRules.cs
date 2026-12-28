@@ -1,3 +1,4 @@
+using System.Reflection;
 using ThoughtTree.Architecture.Rules.Support;
 using static ThoughtTree.Architecture.Rules.Support.SourceArchitecture;
 using static ThoughtTree.Architecture.Rules.Support.SourceProjects;
@@ -17,8 +18,7 @@ public sealed class MakerRules
     {
         var listed = Repository.ListedLines(OnlyMakers).Select(line => line.Split(Separator)).ToList();
 
-        listed.ShouldNotBeEmpty();
-        listed.Select(entry => $"{entry[0]} by {string.Join(", ", MakersOf(entry[0]))}").ShouldBe(listed.Select(entry => $"{entry[0]} by {entry[1]}"), $"{OnlyMakers} names the one type that may make it");
+        WrongIn(listed, SourceArchitecture.Instance, All.Select(Load).ToList()).ShouldBeEmpty($"{OnlyMakers} names the one type that may make it");
     }
 
     [Fact]
@@ -28,12 +28,21 @@ public sealed class MakerRules
             .ShouldBe([nameof(MakerByName), nameof(MakerInAnArgument), nameof(MakerInAChoice), nameof(MakerAfterAWait), nameof(MakerInAnInnerFunction)], ignoreOrder: true);
 
     [Fact]
+    public void A_listed_type_with_another_maker_is_found() =>
+        WrongIn([[nameof(Yes), nameof(MakerByName)], [$"{nameof(MakerByName)}.{nameof(MakerByName.Make)}", nameof(CallerOfAMaker)]], ArchitectureOf(typeof(MakerRules).Assembly), [typeof(MakerRules).Assembly])
+            .Single().ShouldStartWith($"{nameof(Yes)} is made by {nameof(MakerAfterAWait)}, ");
+
+    [Fact]
     public void Every_caller_of_a_listed_method_is_found() =>
         CompiledCalls.CallersOf(CallOf($"{nameof(MakerByName)}.{nameof(MakerByName.Make)}"), ArchitectureOf(typeof(MakerRules).Assembly), typeof(MakerRules).Assembly)
             .ShouldBe([nameof(CallerOfAMaker)]);
 
-    private static IEnumerable<string> MakersOf(string made) =>
-        All.SelectMany(project => CompiledCalls.CallersOf(CallOf(made), SourceArchitecture.Instance, Load(project))).Where(maker => maker != made).Order(StringComparer.Ordinal);
+    private static IEnumerable<string> WrongIn(IEnumerable<string[]> listed, ArchUnitNET.Domain.Architecture architecture, IReadOnlyList<Assembly> assemblies) =>
+        listed.Select(entry => (Made: entry[0], Maker: entry[1], Makers: string.Join(", ", MakersOf(entry[0], architecture, assemblies)))).Where(entry => entry.Makers != entry.Maker)
+            .Select(entry => $"{entry.Made} is made by {entry.Makers}, not by {entry.Maker} alone");
+
+    private static IEnumerable<string> MakersOf(string made, ArchUnitNET.Domain.Architecture architecture, IReadOnlyList<Assembly> assemblies) =>
+        assemblies.SelectMany(assembly => CompiledCalls.CallersOf(CallOf(made), architecture, assembly)).Where(maker => maker != made).Order(StringComparer.Ordinal);
 
     private static string CallOf(string made) => made.Split('.') is [var type, var method] ? CompiledCalls.MethodOf(type, method) : CompiledCalls.ConstructorOf(made);
 }

@@ -1,6 +1,5 @@
 using LambdaTale;
-using ThoughtTree.Client.General;
-using ThoughtTree.Client.Outline;
+using Microsoft.AspNetCore.Components;
 using ThoughtTree.Client.Specs.Support;
 using ThoughtTree.Testing.General;
 
@@ -12,8 +11,6 @@ namespace ThoughtTree.Client.Specs.General;
 public sealed class StartingWithoutAFeatureSpecs
 {
     private const string MarkOfAFeature = "Feature";
-
-    private static readonly OfferedLook LookOfThePlantedSheet = new(PlantedSheet.Open, new(BarIconShape.Empty, FeatureText.Of<OutlineTexts>(OutlineTexts.Done), null, "open-planted"));
 
     public static TheoryData<string> FeaturesOfTheApp => [.. Features.All.Select(part => part.GetType().Name).Where(name => name.EndsWith(MarkOfAFeature, StringComparison.Ordinal))];
 
@@ -71,16 +68,42 @@ public sealed class StartingWithoutAFeatureSpecs
         StartOfTheApp start = default!;
 
         "When the app starts with a feature that offers to open a sheet and brings nothing to draw it"
-            .x(async () => start = await StartOfTheApp.WithAsync([.. Features.All, new PlantedSheet(), new PlantedLook()]));
+            .x(async () => start = await StartOfTheApp.WithAsync([.. Features.All, new PlantedSheet(), new PlantedLook(PlantedSheet.Sheet.Text)]));
 
         "Then the sheet is found"
             .x(() => start.Problems.ShouldBe(["nothing draws the sheet 'planted'"]));
     }
 
+    [Scenario]
+    public void A_sheet_that_needs_something_nobody_registers_is_found()
+    {
+        StartOfTheApp whole = default!;
+        StartOfTheApp broken = default!;
+
+        "Given a feature whose sheet is drawn"
+            .x(async () => whole = await StartOfTheApp.WithAsync([.. Features.All, new PlantedSheet(), new PlantedLook(PlantedSheet.Sheet.Text), new PlantedDrawing<Drawn>()]));
+
+        "When the app starts with a sheet that needs something nobody registers"
+            .x(async () => broken = await StartOfTheApp.WithAsync([.. Features.All, new PlantedSheet(), new PlantedLook(PlantedSheet.Sheet.Text), new PlantedDrawing<DrawnWithSomethingMissing>()]));
+
+        "Then what is missing is found, and only then"
+            .x(() => (whole.Problems.Count, broken.Problems.Single().Contains(nameof(SomethingNobodyRegisters), StringComparison.Ordinal)).ShouldBe((0, true)));
+    }
+
     private static Task<StartOfTheApp> OfferedByAsync(string feature) => StartOfTheApp.WithAsync([.. Features.All.Where(part => part.GetType().Name == feature)]);
 
-    private sealed class PlantedLook : IAppPart
+    private sealed class PlantedDrawing<TComponent> : IAppPart
     {
-        public void Register(PartsRegistry parts) => parts.Brings(LookOfThePlantedSheet);
+        public void Register(PartsRegistry parts) => parts.Fills(PlaceName.InTheSheet(PlantedSheet.Sheet), typeof(TComponent));
+    }
+
+    private sealed class SomethingNobodyRegisters;
+
+    private sealed class Drawn : ComponentBase;
+
+    private sealed class DrawnWithSomethingMissing : ComponentBase
+    {
+        [Inject]
+        private SomethingNobodyRegisters Missing { get; set; } = default!;
     }
 }

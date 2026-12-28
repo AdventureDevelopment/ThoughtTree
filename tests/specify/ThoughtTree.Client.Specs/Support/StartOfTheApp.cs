@@ -1,6 +1,6 @@
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Parts.Sheets;
-using ThoughtTree.Client.Outline;
+using ThoughtTree.Client.General;
 using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
@@ -18,17 +18,28 @@ public sealed record StartOfTheApp(IReadOnlyList<string> Problems, IReadOnlyList
 
         await app.StartAsync();
         var commands = app.Services.GetRequiredService<IItemCommands>().Names;
-        return new([.. commands.SelectMany(command => SheetsWithoutADrawing(app, command))], [.. commands.Select(command => command.Text)]);
+        var problems = new List<string>();
+        foreach (var command in commands)
+        {
+            problems.AddRange(await ProblemsWithTheSheetOfAsync(app, command));
+        }
+
+        return new(problems, [.. commands.Select(command => command.Text)]);
     }
 
-    private static List<string> SheetsWithoutADrawing(ComposedApp app, CommandName command)
+    private static async Task<IReadOnlyList<string>> ProblemsWithTheSheetOfAsync(ComposedApp app, CommandName command)
     {
         var screen = app.Services.GetRequiredService<OutlineScreen>();
         screen.SelectFirst();
         OfferedInTheItemMenu.Choose(screen, command);
-        var drawn = app.Services.GetServices<Filling>().Select(filling => filling.Place).ToHashSet();
         var sheets = app.Services.GetRequiredService<SheetsDisplay>().FromBottomToTop.ToList();
+        var drawn = app.Services.GetServices<Filling>().Select(filling => filling.Place).ToHashSet();
+        var error = await Record.ExceptionAsync(() => app.DrawAsync<Place>(new() { [nameof(Place.Name)] = PlaceName.OverThePage }));
         sheets.ForEach(sheet => app.Give(new CloseSheet(sheet)));
-        return [.. sheets.Where(sheet => !drawn.Contains(PlaceName.InTheSheet(sheet))).Select(sheet => $"nothing draws the sheet '{sheet}'")];
+        return
+        [
+            .. sheets.Where(sheet => !drawn.Contains(PlaceName.InTheSheet(sheet))).Select(sheet => $"nothing draws the sheet '{sheet}'"),
+            .. error is null ? Array.Empty<string>() : [error.Message],
+        ];
     }
 }
