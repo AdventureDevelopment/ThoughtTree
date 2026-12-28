@@ -6,7 +6,7 @@
 ## New classes, one responsibility each
 
 **A, Client.App**
-- `ShownMessage` (state): which message shows; its slice: how it takes events. `WorkEnded`, `UserActed`: events. `MessageDisplay`: hands it out.
+- `ShownMessage` (state): which message shows; its slice: how it changes. `WorkEnded`, `UserActed`: events. `MessageDisplay`: hands it out.
 - `AppStoreSetup`: registers named parts with Fluxor, `StoreLifetime.Singleton`.
 
 **B, Client.App**
