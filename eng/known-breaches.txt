@@ -11,9 +11,6 @@ Outline -> Parts.Message
 Outline -> Parts.Sheets
 Parts.Logging -> Diagnostics
 
-# The message in the form of a work that ended (ScreenMessage), until each feature brings its own words
-General -> Outline
-
 # Older than the rule
 Capture -> Diagnostics
 Capture -> Focus
@@ -37,7 +34,6 @@ Import -> Outline
 Layout -> Outline
 Outline -> Capture
 Outline -> Diagnostics
-Outline -> Export
 Outline -> Focus
 Outline -> Formatting
 Outline -> Import

@@ -8,5 +8,5 @@ public sealed class MessageWordings
 
     public MessageWordings(IEnumerable<MessageWording> wordings) => this.wordings = wordings.ToDictionary(wording => wording.Message);
 
-    public FeatureText? Find(ScreenMessage message) => this.wordings.GetValueOrDefault(message.GetType())?.Of(message);
+    public FeatureText Of(ScreenMessage message) => this.wordings[message.GetType()].Of(message);
 }

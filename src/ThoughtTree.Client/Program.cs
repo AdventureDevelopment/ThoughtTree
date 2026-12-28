@@ -58,6 +58,11 @@ public partial class Program
         services.AddSingleton<OutlineScreen>();
         services.AddSingleton<OfferedLooks>();
         services.AddSingleton<MessageWordings>();
+        foreach (var wording in OlderWordings.All)
+        {
+            services.AddSingleton(wording);
+        }
+
         services.AddSingleton<BrowserPage>();
         services.AddSingleton<IBrowserPage>(provider => provider.GetRequiredService<BrowserPage>());
         services.AddSingleton<IBrowserHistory>(provider => provider.GetRequiredService<BrowserPage>());
