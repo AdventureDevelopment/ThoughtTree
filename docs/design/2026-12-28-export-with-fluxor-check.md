@@ -25,7 +25,7 @@ Sources: owner, 2026-12-28, 2026-12-27; [plan](../reviews/2026-12-28-export-with
 
 ## The price
 
-- **No exceptions for shared code either** (owner, 2026-12-28). A feature that needs more gets its own small interface; a changed or renamed form goes new beside old, one pull request per feature, old away.
+- **No exceptions for shared code either** (owner, 2026-12-28). A changed or renamed form goes new beside old, one pull request per feature, old away.
 - The base is always `main`. A feature branch stacked on its unmerged shared pull request is stopped until that merges; one continued after its squash merge, until rebased.
 
 ## What it compares
@@ -54,7 +54,7 @@ Tried 2026-12-28 in a throwaway copy: a new session, a subagent, an edit after `
 
 "Done" is refused once per turn, so a stuck agent can report; then the user sees the breach.
 
-In short: *"Stopped: this change touches the feature Export and also `TestIds.cs`. A feature changes only its own folder and, in `Features.cs`, its one line `new Export.ExportFeature(),`, without a using. Take one out …"*
+In short: *"Stopped: this change touches the feature Export and also `TestIds.cs`. A feature changes only its own folder and, in `Features.cs`, its one line `new Export.ExportFeature(),`, without a using. Does only this feature need the change? Then give it its own small interface instead of changing the shared code …"*
 
 ## Tests
 
@@ -64,7 +64,7 @@ In short: *"Stopped: this change touches the feature Export and also `TestIds.cs
 - harmless changes: rows 1, 2, 6, 7; docs with a broken list; its repair; single-branch clones; `main` merged, committed or not;
 - both hooks with real input, in a second worktree, "done" twice, a missing and a broken script.
 
-`SpecApp` finds features by reflection. E moves `DeviceExport.cs`, `PhoneExport.cs`, `ExportInTheItemMenu.cs` into Export folders.
+E moves `DeviceExport.cs`, `PhoneExport.cs`, `ExportInTheItemMenu.cs` into Export folders.
 
 ## Rules and files
 
