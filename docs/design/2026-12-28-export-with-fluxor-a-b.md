@@ -1,111 +1,102 @@
 # Design note: Export with Fluxor, pieces A and B
 
-- Sources: [plan](../reviews/2026-12-28-export-with-fluxor-plan.md); D-80, 128, 131, 180, 203 to 209, all current; ADR-019, 041, 051, 053, 054. Measured on `main` 8957ed5.
-- Behaviour: as today, except D-208 and D-209 (owner, 2026-12-28), both in B.
-- Stored events, formats: none.
+- Sources: [plan](../reviews/2026-12-28-export-with-fluxor-plan.md); D-80, 128, 131, 180, 203 to 209, current; ADR-019, 041, 051, 053, 054. Measured on `main` 8957ed5.
+- Behaviour: as today, except D-208 and D-209 (owner, 2026-12-28), both in B. Stored events, formats: none.
 
 ## New classes, one responsibility each
 
 **A, Client.App**
-- `ShownMessage` (state): which message shows. `ShownMessageSlice`: how it takes events.
-- `WorkEnded`, `UserActed`: the two events.
-- `MessageDisplay`: hands the message to the component.
+- `ShownMessage` (state): which message shows; its slice: how it takes events. `WorkEnded`, `UserActed`: events. `MessageDisplay`: hands it out.
 - `AppStoreSetup`: registers named parts with Fluxor, `StoreLifetime.Singleton`.
 
 **B, Client.App**
-- Forms: `ISheetWanted`, `ISheetDone`, `IUserAction`, `IUserCommand` (with `CommandName`), `IOpenThings`.
+- Forms: `ISheetWanted`, `ISheetDone` (with `SheetName`), `IUserAction`, `IUserCommand` (with `CommandName`), `IOpenThings`.
 - `Listener<TEvent>`: catches a listener's error where it happens; `ListenerErrors` keeps it.
-- `OpenSheets` (state) with slice: which sheets lie over the page; `CloseSheet`; `SheetsDisplay`.
-- `BackOrder` (state) with slice: the order for Back; `Back`; `HistoryListener` compares after each event.
-- `UserCommandLog`: hands a command's name to `FeatureLog`.
-- `ChosenExport` (state) with slice; `OpenExport`, `ChooseFormat`, `ConfirmWarning`, `ExplainWarning`, one handler and one event each; `ExportDisplay`: works out the sheet, with its cache.
+- `OpenSheets` (state) with slice; `CloseSheet`; `SheetsDisplay`.
+- `BackOrder` (state) with slice, for sheets only until more is rebuilt; `Back`; `HistoryListener` compares after each event.
+- `UserCommandLog`, outside `Diagnostics`: hands a command's name to `FeatureLog`.
+- `ChosenExport` (state) with slice; `OpenExport`, `ChooseFormat`, `ConfirmWarning`, `ExplainWarning`: one handler, one event each; `ExportSheetDone`: how `BranchFiles` says so; `ExportDisplay`: works out the sheet, with its cache.
 - `Covered`: the old screen's answers while a sheet lies over it. `ScreenListener`: tells the screen that it is gone.
 
-**B, Client**
-- `Features`: the list. `ExportFeature`: names Export's parts. `Place`: draws what registered. `SheetsView`: the open sheets in `SheetFrame`.
+**B, Client:** `Features`: the list. `ExportFeature`: names Export's parts. `Place`: draws what registered. `SheetsView`: the open sheets in `SheetFrame`.
 
 ## Classes that change
 
 | Class | Change | Why no addition |
 | --- | --- | --- |
-| `ScreenContext` | message leaves; `State` asks for a covering sheet | it owns both today |
-| `OutlineScreen` | Export's four members leave; the tree store is handed in; one method starts the export | commands need the store |
+| `ScreenContext` | message leaves; a covering sheet answers | it owns both |
+| `OutlineScreen` | Export's four members leave; gets the tree store; `StartExport` | commands need the store |
 | `ScreenState`, `Browsing` | Export's members leave | removal |
-| `BranchFiles`, `ExportSteps` | only saving stays | removal; goes in C |
-| `MessageArea` | becomes smart | same markup |
-| `ExportSheetView` | reads `ExportDisplay`, gives commands | takes over from `OutlinePage` |
-| `SheetFrame` | title may be markup; opt-in: Tab stays inside | three old sheets keep both as they are |
+| its 8 cases | derive from `KeptState` | see "Covered" |
+| `BranchFiles`, `ExportSteps` | only saving stays | goes in C |
+| `MessageArea`, `ExportSheetView` | smart | same markup |
+| `SheetFrame` | opt-in: title as markup, Tab stays inside | three old sheets unchanged |
+| `KeyboardFocus`, `IBrowserPage` | method: go round inside | adds |
 | `OutlinePage`, `Root`, `Program` | places, start | wiring |
-| `KeyboardFocus`, `IBrowserPage` | one method: go round inside | adds |
-| `TreeInMemory`, `OutlineLines`, `ItemMenuPopover` | one line each | |
+| `TreeInMemory`, `OutlineLines`, `ItemMenuPopover` | a line each | |
 
-`Exporting` goes. Helpers: `Device`, `DeviceExport`, `DeviceCapture`, `TutorialOnTheDevice`, `PhoneExport`.
+`Exporting` goes. Helpers: `Device`, `DeviceExport`, `DeviceCapture`, `TutorialOnTheDevice`, `PhoneExport`, spec host.
+
+## Decisions
+
+- **Who builds:** `TreeInMemory` becomes public with only its constructor public. `Program` registers it, `Device` calls it, the spec host makes it anew in each run.
+- **Spec host:** `SpecRun` makes every service of `AppStoreSetup` anew in each run, by its registration, not by a list. Proof: a scenario leaves a message and an open sheet, the next on the same page sees neither.
+- **`Covered` cannot be stored:** the context's field has the type `KeptState`; the cases derive from it, `Covered` from `ScreenState` only. Every state names what is kept, `Covered` the one beneath. The compiler refuses the rest. Spec: leave the app with the sheet open, return, close.
+- **"As last time"** is fixed when the sheet opens, kept in `ChosenExport` (coordinator, D-208), with a scenario.
+- **`page.close-sheet`:** `OutlineLines` takes it from `CloseSheet`'s `CommandName`.
 
 ## Tab stays inside (D-209)
 
-Known solutions, combined: the browser's `inert` on the page behind, so no key or tap reaches it; and two focus guards around the sheet (as in Angular CDK), since `inert` alone lets Tab go on to the browser's bar. A guard calls `KeyboardFocus`, which asks `IBrowserPage` for the first or last control inside: a thin script (ADR-042), one focus helper. Not `<dialog>`: Tab leaves it for that bar too. The message stays outside `inert` (D-80).
+The browser's `inert` on the page behind, so no key or tap reaches it, and two focus guards around the sheet (as in Angular CDK), since `inert` alone lets Tab go on to the browser's bar. A guard calls `KeyboardFocus`, which asks `IBrowserPage` for the first or last control: a thin script (ADR-042), one focus helper.
 
-The other three sheets would need the frame's switch, `inert` and a decision.
+A new `<div class="page-behind">` in `OutlinePage` holds everything but sheet place and message (D-80); `display: contents` in `app.css` keeps the layout. The drawing that takes `inert` away also focuses the line: both come from `Covered`.
 
-So no user reaches an old command behind the sheet: `LeavingTheExportSheetSpecs` and the listener's exception go. `End` stays, since every screen state answers it. The menu closes on the screen's own state, or it would close the new sheet.
+The menu closes on the kept state.
 
 ## Who sees what
 
-- Handlers see `IDispatcher`, their own state and the tree store; components a display and `IDispatcher`.
-- `ScreenContext` sees `ISheetOverThePage` (is one open, close it, go back), not Overlays or History.
-- Screen and app store need each other. Turned: the store's side knows only `ICoveredScreen` (sheet gone, draw again), which the screen implements.
-- Overlays, History, log: forms only.
+- Handlers: `IDispatcher`, own state, tree store. Components: a display, `IDispatcher`.
+- `ScreenContext` sees `ISheetOverThePage` (open, close, go back), not Overlays or History.
+- Screen and app store need each other. Turned: the store knows only `ICoveredScreen` (sheet gone, draw again); the screen implements it.
 
 ## Quality goals
 
 | Goal | Shown by |
 | --- | --- |
-| Reliability: no waiting import lost | `ChoosingAFileSpecs`, new scenario: a file waiting behind the menu still waits behind the export |
+| Reliability: waiting import | `ChoosingAFileSpecs`; new: a file behind the menu still waits behind the export |
 | Security: warning (U3), log | `ConfirmingTheWarningSpecs`; `AppLogPrivacyProperties` |
 | Usability: keyboard (U2), Back | `ClosingTheExportSheetSpecs`, `…ScreenSpecs`, `KeepingTheKeyboardInTheExportSheetScreenSpecs`; screen reader: nobody has tried |
-| Portability | CI has Chromium only; Firefox by hand |
-| Maintainability | the new rules; licences by hand, both MIT |
-| Performance (PF2, PF5) | tap and download measured, `main` against B |
+| Portability | Chromium in CI; Firefox by hand |
+| Maintainability | the new rules; licences by hand, MIT |
+| Performance (PF2, PF5) | tap, download: `main` against B |
 
-FIRST: application specs without browser or waiting; own store per `Device`; ten runs; written first.
+FIRST: no browser or waiting in application specs; own store per `Device`; ten runs; written first.
 
-## Specs and rules
+New spec classes: `KeepingTheKeyboard…` (command: Tab), `ShowingAListenersErrorSpecs`, `StartingAgainScreenSpecs` (display).
 
-- New spec classes: `KeepingTheKeyboardInTheExportSheetScreenSpecs` (command: Tab, Shift+Tab, real keys, D-209); `ShowingAListenersErrorSpecs` (display). D-208 goes into `OpeningTheExportSheetSpecs`.
-- New architecture rules, each with a planted breach: `FeatureRules` (no feature or part knows another; existing breaches listed in `eng/known-breaches.txt`), `AppStoreRules` (slices only calculate; unmarked components fetch only texts, existing ones listed; no `IStore`, `IFeature`), `CommandRules` (a component's command is a user command or listed quiet).
+New rules, each with a planted breach: `FeatureRules` (no feature or part knows another; old breaches in `eng/known-breaches.txt`), `AppStoreRules` (slices only calculate; unmarked components fetch only texts; no `IStore`, `IFeature`), `CommandRules` (a component's command is a user command or listed quiet).
 
 ## Where the draft overrules, on this branch only
 
-| Rule | Place | Stays in force by |
-| --- | --- | --- |
-| ADR-054, folders by feature | `General`, `Parts` | features keep theirs |
-| ADR-053, no ceremony | command, handler, event | draft's flow only |
-| ADR-034, 039 | Fluxor itself uses `UtcNow`, `Task.Run` | our code does not; bans unchanged |
-| `AGENTS.md` 4b, `Did` before await | Export's commands | `CommandRules` |
+| Rule | Place |
+| --- | --- |
+| ADR-054, folders by feature | `General`, `Parts` |
+| ADR-053, no ceremony | command, handler, event |
+| ADR-034, 039 | Fluxor itself uses `UtcNow`, `Task.Run`; our bans stay |
+| `AGENTS.md` 4b, `Did` | Export's commands; `CommandRules` guards |
 
-Rules that would fail:
-- `LogLineRules`, literal names: `UserCommandLog` makes a line from a `CommandName`. One listed file; the rule then also checks `CommandName.Of`.
-- `LogLineRules`, silent commands: `OutlineScreen.StartExport`, one quiet entry: the log hears the command.
-
-By reading, no other fails.
+`LogLineRules` would fail twice: `UserCommandLog` makes a line from a `CommandName` (one listed file; the rule also checks `CommandName.Of`); `StartExport` (one quiet entry).
 
 ## Bridges
 
-1. The menu's Export entry calls `StartExport` (until D).
-2. `BranchFiles` saves, tells `ISheetDone`, logs `export.save` (C).
+1. The menu's entry calls `StartExport` (until D).
+2. `BranchFiles` saves and logs `export.save` (C).
 3. Messages keep their visitor (E), `show-message` its old line (C).
 4. The store's four export members (C).
+5. `End` on `Covered` closes the sheet; the listener would then lose a waiting import. No user path leads there; C to E must not open one.
 
 ## Warning signs, before → planned
 
-- `OutlineScreen`: 327 → 310 lines, 75 → 72 public: 1 goes; 3, 7 stay.
-- `ScreenState`: 64 → 61 public: 3. `Browsing`: 28 → 27: 3, 7.
-- `ScreenContext`, `OutlinePage`, `TreeInMemory`: 7.
-- 10: old members leave.
+`OutlineScreen` 327 → 310 lines, 75 → 72 public: 1 goes; 3, 7 stay. `ScreenState` 64 → 62 public: 3. `Browsing` 28 → 27: 3, 7. `ScreenContext`, `OutlinePage`, `TreeInMemory`: 7. 10: old members leave.
 
-## Tensions
-
-- "No abstraction that nothing needs" against open/closed: History, places, forms have one user. The draft wins.
-- `Covered` keeps Liskov: every old command works on it as on `Exporting`.
-
-Alternative: `Exporting` stays, its content moves. Rejected: "a sheet is open" would have two owners.
+Tension: "no abstraction that nothing needs" against open/closed. History, places, forms have one user; the draft wins.
