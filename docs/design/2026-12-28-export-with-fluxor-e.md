@@ -49,7 +49,7 @@ In the tests the event is named by `HistoryGen.cs`, `OutlineProperties.cs`, `Ref
 
 **Export's own tests** go with the folder. **Not these, which test the shared `Formats`:** the spec classes `ReadingDamagedFiles`, `ReadingMarkdownFromElsewhere`, `ReadingOpmlFromElsewhere`, `ReadingOwnFiles`, `RecognisingAFile`, `WritingMarkdown`, `WritingOpml`; `UntrustedFileProperties`, `RoundTripProperties`, `PrintingRules`, `DeepDocumentBudgets`. They are kept and run.
 
-**Three architecture tests should fail:** `known-breaches.txt` and `only-makers.txt` demand that each entry exists, and a folder "Export" left anywhere is in no list. They are not loosened: taking a feature off means folder, line and list entries.
+**Four architecture tests should fail:** `known-breaches.txt`, `only-makers.txt` and the new list of names demand that each entry exists, and a folder "Export" left anywhere is in no list. They are not loosened: taking a feature off means folder, line and list entries.
 
 ## Helpers and scenarios
 
