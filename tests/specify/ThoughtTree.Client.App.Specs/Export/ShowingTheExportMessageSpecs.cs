@@ -111,4 +111,46 @@ public sealed class ShowingTheExportMessageSpecs
                 device.ExportSheet.ShouldNotBeNull().Subject.Text.ShouldBe("Reading");
             });
     }
+
+    [Scenario]
+    public void D_207_The_message_goes_away_when_the_next_export_opens()
+    {
+        var device = new Device();
+
+        "Given the message about 'Ideas' showing over the open item menu of 'Reading'"
+            .x(async () =>
+            {
+                device.Write("Ideas", "Reading").HoldTheNextSave();
+                var export = device.ExportAsync("Ideas");
+                device.SelectItem("Reading").OpenItemMenu().FinishTheHeldSave();
+                await export;
+            });
+
+        "When the user opens the export of 'Reading'"
+            .x(() => device.OpenExportOfTheSelection());
+
+        "Then no message shows"
+            .x(() => device.Message.ShouldBeNull());
+    }
+
+    [Scenario]
+    public void D_207_The_message_goes_away_when_a_format_is_chosen()
+    {
+        var device = new Device();
+
+        "Given the message about 'Ideas' showing over the open export of 'Reading'"
+            .x(async () =>
+            {
+                device.Write("Ideas", "Reading").HoldTheNextSave();
+                var export = device.ExportAsync("Ideas");
+                device.OpenExport("Reading").FinishTheHeldSave();
+                await export;
+            });
+
+        "When the user chooses OPML"
+            .x(() => device.ChooseFormat(FormatChoice.Opml));
+
+        "Then no message shows"
+            .x(() => device.Message.ShouldBeNull());
+    }
 }
