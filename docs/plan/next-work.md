@@ -224,6 +224,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   From `docs/reviews/2026-12-09-tutorial-tree-font-and-note-line.md` (card H of the feature-list review): 53-U5,
   53-S2, and the two checks of its "Overlap with earlier reviews" (`CloneRules` for `.razor.cs` and `app.css`,
   `SpecHelperRules` for When steps that join two verbs).
+- **Export specs that pass with the sheet closed** · `decision` · blocks: nothing (found adding the missing Export specs,
+  2026-12-28; ADR-035, ADR-099): 15 assertions of the form `device.ExportSheet?.X.ShouldBe(…)` in `OpeningTheExportSheetSpecs`
+  and `ConfirmingTheWarningSpecs` check nothing when no sheet is open. With `ShouldNotBeNull()` before the member they would;
+  that changes existing assertions, and a check in `SpecHelperRules` could keep the form out.
 - **Rest of the UI specification harness** · `task` (found in slice 1, 2026-12-05; `docs/architecture.md` section 8): the axe
   scan after every step (Deque.AxeCore.Playwright, MPL-2.0, allowed in tests by ADR-050), the keyboard-only rerun,
   WebKit and Firefox in the push gate, the component rules in `Client.Rules`; the screenshots for pull requests are on the preview (ADR-094);
