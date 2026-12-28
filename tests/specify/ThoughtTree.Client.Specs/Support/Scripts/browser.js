@@ -52,6 +52,10 @@ function refuseTheStorage() {
     IDBDatabase.prototype.transaction = () => { throw refusal('QuotaExceededError'); };
 }
 
+function refuseToSaveFiles() {
+    URL.createObjectURL = () => { throw refusal('SecurityError'); };
+}
+
 function isSelectedWhole(field) {
     return field.selectionStart === 0 && field.selectionEnd === field.value.length;
 }

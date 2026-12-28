@@ -186,4 +186,50 @@ public sealed class ExportingScreenSpecs(BrowserFixture browser)
         await phone.WriteAsync("Ideas", "  Draft");
         return (phone, new PhoneExport(phone));
     }
+
+    [Scenario]
+    public void D_180_The_format_of_the_last_export_is_chosen_and_marked_as_last_time()
+    {
+        Phone phone = default!;
+        PhoneExport export = default!;
+
+        "Given the app open on a phone with 'Ideas' exported once as OPML"
+            .x(async () =>
+            {
+                (phone, export) = await OpenWithIdeasAsync(browser);
+                await export.OpenExportOfAsync("Ideas");
+                await export.ChooseOpmlAsync();
+                await export.TickTheWarningAsync();
+                await export.ExportAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user opens the export of 'Ideas' again"
+            .x(async () => await export.OpenExportOfAsync("Ideas"));
+
+        "Then OPML is chosen and says that it was the last one"
+            .x(async () => await export.ShouldOfferOpmlAsLastTimeAsync());
+    }
+
+    [Scenario]
+    public void D_128_Where_the_browser_refuses_the_file_a_message_says_so()
+    {
+        Phone phone = default!;
+        PhoneExport export = default!;
+
+        "Given the export of 'Ideas' open on a phone, with the warning ticked"
+            .x(async () =>
+            {
+                (phone, export) = await OpenWithIdeasAsync(browser);
+                await export.OpenExportOfAsync("Ideas");
+                await export.TickTheWarningAsync();
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the user taps Export unencrypted in a browser that refuses the file"
+            .x(async () => await export.ExportInABrowserThatRefusesAsync());
+
+        "Then a message says that the file was not saved"
+            .x(async () => await export.ShouldSayThatTheFileWasNotSavedAsync());
+    }
 }
