@@ -13,11 +13,13 @@ public sealed class ComposedApp : IAsyncDisposable
     private const string Address = "https://app.example/";
 
     private readonly ServiceProvider services;
+    private readonly IReadOnlyList<Type> composed;
 
     public ComposedApp(params IReadOnlyList<IAppPart> parts)
     {
         var composed = new ServiceCollection().AddLogging();
         Program.AddServices(composed, Address, parts);
+        this.composed = [.. composed.Select(service => service.ServiceType).Where(type => !type.IsGenericTypeDefinition).Distinct()];
         this.services = composed
             .AddSingleton<IJSRuntime, NoBrowser>()
             .AddSingleton<NavigationManager, StayingWhereItIs>()
@@ -27,6 +29,8 @@ public sealed class ComposedApp : IAsyncDisposable
     }
 
     public IServiceProvider Services => this.services;
+
+    public IReadOnlyList<string> Missing() => [.. this.composed.Select(type => Record.Exception(() => this.services.GetServices(type).ToList())).OfType<Exception>().Select(error => error.Message)];
 
     public async Task StartAsync() => await this.services.GetRequiredService<IStore>().InitializeAsync();
 
