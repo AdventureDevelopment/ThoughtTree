@@ -17,6 +17,11 @@
 /eng/approved-log-words.txt                 @ProductOwnerRole
 /eng/log-areas.txt                          @ProductOwnerRole
 
+# The check that a feature stays in its folder, and the list it reads (owner decision 2026-12-28)
+/eng/feature-changes/                       @ProductOwnerRole
+/eng/branch-check.sh                        @ProductOwnerRole
+/src/ThoughtTree.Client/Features.cs         @ProductOwnerRole
+
 # Documentation, including all ADRs and the invariant catalogue
 /docs/                                       @ProductOwnerRole
 
