@@ -149,7 +149,11 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   (`spikes/note-table/`).
 - **Sort mode: tick several items, then move, tag or archive them together** · `task` (renamed by the owner, 2026-12-20; owner, 2026-12-20: delayed, nice to have; owner, 2026-12-13: step 2 of
   "Dragging", whose normal mode was built with `docs/design/2026-12-13-dragging.md`; D-88): the sort mode of D-88, with its band, checkboxes, grips and action bar;
-  a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree".
+  a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree". Open for
+  the sketch (owner, 2026-12-28, after trying the architecture spike of #98 on the phone): the owner expected the circle
+  for ticking on the right, D-88 puts it at the start of the row and the grip on the hand side. The sketch shows three
+  ways: circle at the start and grip on the hand side (D-88); both on the hand side; circle on the hand side and no
+  grip, a row is held to drag it. D-88 stays as it is until the owner has decided on the sketch.
 - **Emoji picker in titles and notes** · `task` (owner, 2026-12-14: typed emojis are enough for now): after the Markdown
   steps.
 - **Buttons for a selected line** · `decision` · blocks: "The rest of the outline screen" (owner, 2026-12-06): outdent, indent, move up and move down also
