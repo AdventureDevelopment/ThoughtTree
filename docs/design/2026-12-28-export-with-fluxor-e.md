@@ -28,10 +28,10 @@
 | --- | --- |
 | `Domain/Export`, `Projection.cs`, `OutlineCommands.cs` | the stored event stays readable without the feature |
 | `TreeLines.cs` | the log line of that event |
-| `TutorialTexts` | accepted wording (D-197) |
+| `TutorialTexts` | accepted wording (D-197). **Without Export the tutorial, in English and German, still teaches "⋯ › Export…", an entry the menu no longer has** |
 | `Features.cs` | the one line |
 
-A new source-text rule guards this: the namespace of a listed feature is named outside its folders only in `Features.cs`; exceptions stand in a list with reasons. `FeatureRules` cannot do it: it skips root types, adapters and Domain.
+A new source-text rule guards this: the namespace of a listed feature is named outside its folders only in `Features.cs`; exceptions stand in a list with reasons. `FeatureRules` skips root types, adapters and Domain.
 
 In the tests the event is named by `HistoryGen.cs`, `OutlineProperties.cs`, `ReferenceModel.cs`; `BranchGen.cs` only carries the namespace. All stay.
 
@@ -43,21 +43,22 @@ In the tests the event is named by `HistoryGen.cs`, `OutlineProperties.cs`, `Ref
 
 1. all three folders and the line: Domain will not build while the event lives in that folder;
 2. Domain's folder kept;
-3. first the 4 files of `Domain/Export` to `Domain/Outline`, namespace kept, then as 1. The design review tried this: `src` and the reference model build.
+3. first the 4 files of `Domain/Export` to `Domain/Outline`, namespace kept, then as 1.
 
-2 and 3 are published and used in the browser (outline, menu, import, Focus), and all tests run. Tests that cannot build are named by file, then left out in the copy only; every failure by name and reason.
+2 and 3 are published and used in the browser (outline, menu, import, Focus), and all tests run. Tests that cannot build are left out in the copy only.
 
 **Export's own tests** go with the folder. **Not these, which test the shared `Formats`:** the spec classes `ReadingDamagedFiles`, `ReadingMarkdownFromElsewhere`, `ReadingOpmlFromElsewhere`, `ReadingOwnFiles`, `RecognisingAFile`, `WritingMarkdown`, `WritingOpml`; `UntrustedFileProperties`, `RoundTripProperties`, `PrintingRules`, `DeepDocumentBudgets`. They are kept and run. So are the Domain's two on the stored event.
 
-**Result (2026-12-28, 2a27e14):** 1 does not build, 5 errors as before. 2 and 3 build and work in the browser without an error. One scenario and two securing classes cannot build, 12 scenarios and four architecture tests fail; the other tests pass.
+**Result (2026-12-28):** 1 does not build, 5 errors as before. 2 and 3 build and work in the browser without an error. One scenario and two securing classes cannot build, 13 scenarios and four architecture tests fail; the other tests pass.
 
-**The four architecture tests:** `known-breaches.txt`, `only-makers.txt` and the new list of names demand that each entry exists, and a folder "Export" left anywhere is in no list. They are not loosened: taking a feature off means folder, line and list entries.
+**The four architecture tests:** `known-breaches.txt`, `only-makers.txt` and the new list of names demand that each entry exists: green once Export's entries go. `FeatureChangeRules` finds the folders "Export" kept under `tests/`: green once the tests of `Formats` and of the stored event live elsewhere. So taking Export off means folders, line, list entries and that move.
 
 ## Helpers and scenarios
 
 - Helpers that need Export's types move into its spec folders. What others' scenarios call stays in `Support` and knows only the word `export.open`.
-- **The 13 scenarios stay, unchanged.** Without Export eleven fail (nine menu, one waiting import, one log), one passes, the tutorial's cannot build; nor can two securing classes (import round trip, privacy of the log).
-- New on this branch, not on `main`: `ShowingOfferedCommandsSpecs` gets a planted look; two waiting imports, the arrow keys and two of the spec host go into Export's spec folders.
+- **The 13 scenarios stay, unchanged.** Without Export twelve fail (nine menu, two waiting import, one log); the tutorial's cannot build, nor can two securing classes (import round trip, privacy of the log).
+- The 13th to fail is new on this branch: `D_202_In_Focus_the_item_menu_of_an_item_offers_the_same_entries`.
+- Also new, not on `main`: `ShowingOfferedCommandsSpecs` gets a planted look; two waiting imports, the arrow keys and two of the spec host go into Export's spec folders.
 
 ## Numbers, now → planned
 
