@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -19,11 +20,13 @@ public sealed class TestIdListRules
     public void A_feature_hands_over_only_constant_test_ids()
     {
         var code = Repository.Files("src", "*.cs").Select(File.ReadAllText).ToList();
-        var bringing = Load(ClientProject).GetTypes().Where(type => !type.IsInterface && type.GetInterfaces().Any(form => form.Name == Form)).Select(type => type.Name).ToList();
 
-        bringing.ShouldNotBeEmpty();
-        bringing.Where(type => !HasOnlyConstants(type, code)).ShouldBeEmpty("list each test id as a constant or a literal, because the app log writes it down (ADR-051)");
+        BringingIn(Load(ClientProject)).Where(type => !HasOnlyConstants(type, code)).ShouldBeEmpty("list each test id as a constant or a literal, because the app log writes it down (ADR-051)");
     }
+
+    [Fact]
+    public void Every_type_that_hands_over_test_ids_is_found() =>
+        BringingIn(typeof(TestIdListRules).Assembly).ShouldBe([nameof(PlantedByName), nameof(PlantedThroughAnotherForm)], ignoreOrder: true);
 
     [Theory]
     [InlineData("=> Ids.All;", "[Bed, \"path\"]", true)]
@@ -39,6 +42,9 @@ public sealed class TestIdListRules
     [InlineData("=> Unknown.All;", "[]", false)]
     public void An_open_text_among_the_test_ids_is_found(string testIds, string all, bool isConstant) =>
         HasOnlyConstants("Garden", [$"class Garden : IHaveTestIds {{ public IReadOnlyList<string> TestIds {testIds} }}", $"static class Ids {{ public const string Bed = \"bed\"; public static string Open = \"open\"; public static IReadOnlyList<string> All {{ get; }} = {all}; }}"]).ShouldBe(isConstant);
+
+    private static IEnumerable<string> BringingIn(Assembly assembly) =>
+        assembly.GetTypes().Where(type => !type.IsInterface && type.GetInterfaces().Any(form => form.Name == Form)).Select(type => type.Name);
 
     private static bool HasOnlyConstants(string bringing, IReadOnlyList<string> code)
     {
@@ -68,4 +74,12 @@ public sealed class TestIdListRules
     private static ExpressionSyntax? ValueOf(string owner, string property, ILookup<string, TypeDeclarationSyntax> types) =>
         types[owner].SelectMany(type => type.Members.OfType<PropertyDeclarationSyntax>()).Where(member => member.Identifier.ValueText == property)
             .Select(member => member.ExpressionBody?.Expression ?? member.Initializer?.Value).SingleOrDefault();
+
+    private interface IHaveTestIds;
+
+    private interface IAnotherForm : IHaveTestIds;
+
+    private sealed class PlantedByName : IHaveTestIds;
+
+    private sealed class PlantedThroughAnotherForm : IAnotherForm;
 }
