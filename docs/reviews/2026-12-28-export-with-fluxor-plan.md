@@ -6,26 +6,27 @@
 
 **One export.** You choose Export in the menu. The menu hands over the thought. Export says "a sheet is wanted", and the part that looks after sheets shows it. You choose the format and confirm the warning. Export makes the file and gives it to the browser. Only when that worked does it note the export in the tree and say "done"; the message and the log hear that by themselves.
 
-**First a trial, thrown away afterwards.** The new way has to live beside the old one for a while, and nobody has tried that in the real app. The trial builds one whole export and has to prove:
+**Built for real, riskiest part first** (your yes of 2026-12-28 covers A and B). The new way has to live beside the old one for a while, and nobody has tried that in the real app. So it is built on a branch of its own, in five pieces, and nothing reaches `main` before it is proven and you say yes.
 
-- Close, Escape and Back work, and the keyboard returns to the thought.
-- An import that arrives meanwhile waits and is not lost.
-- Without a confirmed warning no file is saved.
-- Message and log stay as they are, and all existing tests pass every time.
+- **A:** the new library, with messages as its first use.
+- **B:** the export sheet with Back, the keyboard and a waiting import. Saving stays old. **Then the work stops and you hear the result.**
+- **C:** saving and the log.
+- **D:** menu, file formats, the check that blocks.
+- **E:** Export complete in its own folder.
 
-Ordinary mistakes on the way are fixed. If one of these cannot be made to work reliably, this plan ends: the trial's code is thrown away, the app and its tests stay as they are, and you get what was found and decide anew. The trial covers no phone and not the faster build planned for release 1.
+After B we know whether old and new can live side by side: Close, Escape and Back work, the keyboard returns to the thought, an arriving import waits and is not lost. Only after C do we know that no file is saved without a confirmed warning, that message and log stay as they are, and that all existing tests pass every time.
+
+Ordinary mistakes on the way are fixed. If one of these cannot be made to work reliably, the plan ends: `main` is untouched, and you get what was found and decide anew. You try B in a preview; the faster build planned for release 1 is not part of it.
 
 **What you decide, and when**
 
 | When | Decision |
 | --- | --- |
-| Now | May the trial be built? |
-| After the trial | May the 13 steps start? With it: the two architecture rules, rewritten from your draft |
-| Before step 3 | The rule on folders (ADR-054) gets places for the shared parts |
-| Before step 4 | The rules for agents (`AGENTS.md`): how a feature gets into the log |
-| Before step 10 | The check that stops a feature from changing other files (ADR-097), and which shared files it may still change, such as the tutorial |
-| Before step 11 | One small new behaviour: if an import ends in a thought while its export sheet is open, the number in the title follows. Today it stays old, although the file is right |
-| Before step 13 | 13 tests of other features mention Export. Move, keep or rewrite them? |
+| During B | One small new behaviour: if an import ends in a thought while its export sheet is open, the number in the title follows. Today it stays old, although the file is right |
+| After B | Go on with C, D and E? |
+| Before `main` | May the parts go in, one by one? With them: the architecture rules rewritten from your draft, the rule on folders (ADR-054), and the rules for agents on how a feature gets into the log (`AGENTS.md`) |
+| Before the check | What it stops (ADR-097), and which shared files a feature may still change, such as the tutorial |
+| Before E | 13 tests of other features mention Export. Move, keep or rewrite them? |
 | At the end | Is Export the pattern for the next feature? |
 
 ---
@@ -95,22 +96,32 @@ A listener is enough. The file travels in the events: two saves cannot mix.
 
 The log is a listener that knows only general events and one form: "a command of the user, called ___", with a name such as `export.open`. It hands the name to today's `FeatureLog`, which adds cause and part. So a refused `SaveExport` is logged as today. Back and `RecordExport` are commands that do not fill this form; the log never hears them and needs no exception. That keeps the lines after Back and after saving as `LoggingActionsSpecs` and `LoggingAnExportSpecs` fix them. Until the old log goes, `item.export` still comes from the tree store, `page.arrive` from the screen.
 
-## 4. The spike and the steps
+## 4. The pieces and the steps
 
-**Before the spike** the same specs run ten times on `main`, so that a spec that is unsteady already is not blamed on Fluxor.
+**Pieces** are the order of the work on the branch, riskiest first. **Steps** are the parts in which it goes into `main` afterwards.
 
-**The spike** builds the whole export in the real app, published: sheet, Overlays, History, `Covered`, saving, message, log, the internal events, `StoreLifetime.Singleton`. It runs, ten times over: all Export, log and waiting-import specs unchanged, in the application layer and in the browser, and the architecture rules. In the browser it also shows that the app starts under its security policy and that the sheet draws again without naming the state.
+| Piece | Steps | Known afterwards |
+| --- | --- | --- |
+| A | 1 | Fluxor starts under the security policy; a message lives in it |
+| B, then stop | 3 without the message's words, 4, 5, 6, 11; of 7 only that the tree store leaves the screen; the log's listener for the user's commands | the sheet, Back, keyboard, waiting import, the old screen beside it; the sheet draws again without naming the state |
+| C | 2, 12 | saving, refusal, the message at the end, the log's order; whether the specs stay steady |
+| D | rest of 7, 8, 9, 10 | menu and check |
+| E | 13, the message's words of 3 | the folder can be taken off |
+
+Every piece is a series of small finished commits, green on their own, so most can go over as they are. What that costs: 8 and 10 go into `main` before 11, B's bridges to the old menu are replaced in D, and each step has its own run and review. The bridges are named in the design note of A and B.
+
+**Before A** the existing Export, log and waiting-import specs run ten times on `main`'s code, so that a spec that is unsteady already is not blamed on Fluxor. After B and after C they run ten times again, in the application layer and in the browser, with the architecture rules.
 
 **It ends this plan if** a spec cannot be made to pass reliably without a copy of old state, such as "a sheet is open" in the old screen, without changing old commands one by one, or without changing the spec. An ordinary mistake on the way is fixed.
 
-Each step goes in alone: design note, specs first, scenarios unchanged, all rules running. The owner sees a difference only in step 11.
+Each step goes into `main` alone: specs first, scenarios unchanged, all rules running. The owner sees a difference only in step 11.
 
 | Step | Goes in | Needed by | Fails if |
 | --- | --- | --- | --- |
-| 1 | Fluxor, with Message for all six kinds as its first state (it does not start without one); the listeners' base class | at once | a message misses the user's next action |
+| 1 | Fluxor, with Message for all six kinds as its first state (it does not start without one) and the component that draws it | at once | a message misses the user's next action |
 | 2 | The log's listener writes `show-message` | at once | a line changes its place |
-| 3 | The list `Features.cs` and places; the message's component and words register | at once | whoever offers a place must know who fills it |
-| 4 | Overlays, dialog frame, the command that closes; the log hears the user's commands | 5, 6, 11 | the frame must know what it shows |
+| 3 | The list `Features.cs` and places; the message's words register | at once | whoever offers a place must know who fills it |
+| 4 | Overlays, dialog frame, the command that closes; the log hears the user's commands; the listeners' base class | 5, 6, 11 | the frame must know what it shows |
 | 5 | `Covered` and its listener | 11 | a waiting import is lost |
 | 6 | History and the command Back | 11 | Back leaves a sheet open |
 | 7 | Tree store, `ItemCount`, `TitleText` in the small core; its events reach the app store with tree and origin; a general way to read and write (below) | 8 | an event arrives without its tree |
@@ -152,7 +163,9 @@ Nothing in the app needs 4 to 6 and 8 before 11; until then only specs use them:
 
 Export's lines go from `eng/untrusted-readers.txt` (9), `eng/logged-commands.txt` (12), `TestIds`, `OutlineTexts` and the icons (13); the files stay. After 9 the browser adapter names no feature.
 
-## 5. Decided or rewritten before
+## 5. Decided or rewritten before `main`
+
+On the branch the draft counts where today's architecture rules differ (owner, 2026-12-28); the design note names each place. Before a step reaches `main`:
 
 - **Step 1:** the draft and D-206 reach `main`. ADR-103 and ADR-104 are rewritten from the draft and accepted; today ADR-103 lets rows offer places and knows an "interaction". ADR-103 settles lines 360 and 361. MIT is approved (ADR-050).
 - **Step 3:** ADR-054 gets folders for core and parts.
@@ -169,6 +182,6 @@ The list, the form of a command, menu, places, dialog frame, Overlays, History, 
 
 ## 8. What nobody has tried yet
 
-What the spike has to show; AOT, with which `main` does not start (queue); Export's component giving the frame its title, through Blazor's sections; a phone; a screen reader.
+What A, B and C have to show; AOT, with which `main` does not start (queue); Export's component giving the frame its title, through Blazor's sections; a phone; a screen reader.
 
-Measured from step 1: download (PF5); tap to picture; per step time, questions, red checks, files changed outside the folder.
+Measured from A: download (PF5); tap to picture; per step time, questions, red checks, files changed outside the folder.

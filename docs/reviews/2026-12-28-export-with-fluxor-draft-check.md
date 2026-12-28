@@ -2,7 +2,7 @@
 
 TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-architecture-draft.md`, state f0d74cf on `claude/docs-2026-12-25b`), in its order, and where [the plan](2026-12-28-export-with-fluxor-plan.md) carries it out. "Something else" means that the statement is about another part or feature. One point waits for the owner: line 13, only about scenarios of other features.
 
-"§" is a section of the plan, "step" a step of its section 4.
+"§" is a section of the plan, "step" and "piece" those of its section 4.
 
 ## The goal
 
@@ -164,7 +164,7 @@ TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-arch
 | --- | --- | --- |
 | 312, 315 to 317, 320 | A new core beside the app, in a project of its own, built without seeing the old code | Something else: replaced by the owner's word of 2026-12-28 to rebuild inside the running app |
 | 314 | Agents copy what they see | §4: old code of Export goes in the step that replaces it |
-| 318 | The first slice is looked at closely before anything is built on it | §7: after step 13, before Import |
+| 318 | The first slice is looked at closely before anything is built on it | §4: the stop after B; §7: after step 13, before Import |
 | 319 | Nothing new in the old part; the list of the old only gets shorter | Step 3, known breaches |
 | 322 to 327 | Writing and importing events first | Something else: the owner starts with Export (2026-12-28) |
 | 328 | Shared parts are built only as far as needed; both ways stand side by side; how they meet is settled in the note | §2 |
@@ -180,7 +180,7 @@ TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-arch
 | 343, 344 | Ticking, the pile of pages | Something else |
 | 348 | Tell after the event, report only what the user did | §2: components draw after the event |
 | 349 | "End the writing, then do it" cannot be said in one go | §2: old code ends the writing before the menu opens, as today |
-| 350 | Not tried: phone, on-screen keyboard, Back button | The spike for Back in the browser; §8 for a phone |
+| 350 | Not tried: phone, on-screen keyboard, Back button | Piece B for Back in the browser and in the preview; §8 |
 | 354 | The split row | Something else: the outline |
 | 355 | The download with Fluxor, only to know | §5 step 1; §8, last line |
 | 361 | When a component may use several states | §2 "Two sources"; settled with ADR-103 before step 1 |
