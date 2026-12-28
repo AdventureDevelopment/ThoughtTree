@@ -23,6 +23,7 @@ LIST = "src/App/Features.cs"
 OWN = "src/App/Garden/Bed.cs"
 OWN_SPEC = "tests/specify/App.Specs/Garden/BedSpecs.cs"
 SHARED = "src/App/General/Form.cs"
+HINT = "Does only this feature need the change? Then give it its own small interface instead of changing the shared code."
 PASSES, BRANCH_STOPS, HOOK_STOPS, DONE_STOPS = 0, 4, 2, 3
 
 FOLDERS_ON_MAIN = f"""# folders
@@ -296,6 +297,37 @@ class PlantedBreaches(Repository):
         self.write(SHARED, "changed")
         shutil.rmtree(self.remote)
         self.assert_stops("git fetch origin +main:refs/remotes/origin/main")
+
+
+class TheHintOnSharedCode(Repository):
+    def test_a_feature_with_shared_code_carries_it_in_all_three_places(self):
+        self.write(OWN, "changed")
+        edited = {"tool_input": {"file_path": str(self.repository / SHARED)}}
+        self.assertIn(HINT, self.run_check("edit", edited)[1])
+        for shared in (SHARED, "src/App/Program.cs"):
+            with self.subTest(shared):
+                self.write(shared, "changed")
+                self.assert_stops(HINT)
+                self.assertIn(HINT, self.run_check("done")[1])
+                self.git("checkout", "-q", "--", shared)
+
+    def test_other_refusals_do_not_carry_it(self):
+        cases = {
+            "two features": {OWN: "changed", "src/App/Pond/Fish.cs": "changed"},
+            "an old feature": {OWN: "changed", "src/App/Kitchen/Table.cs": "changed"},
+            "the feature list": {OWN: "changed", LIST: with_line("Attic")},
+            "the folder list": {FOLDERS: FOLDERS_ON_MAIN + "old Attic\n"},
+        }
+        for case, files in cases.items():
+            with self.subTest(case):
+                for path, text in files.items():
+                    self.write(path, text)
+                self.assertNotIn(HINT, self.assert_stops())
+                self.git("checkout", "-q", "--", ".")
+
+    def test_a_missing_main_does_not_carry_it(self):
+        self.git("remote", "remove", "origin")
+        self.assertNotIn(HINT, self.assert_stops())
 
 
 class HarmlessChanges(Repository):

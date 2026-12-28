@@ -8,7 +8,7 @@ public sealed class FeatureChangeRules
     [Fact]
     public async Task The_tests_of_feature_changes_py_hold()
     {
-        const int TestsOn20261228 = 73;
+        const int TestsOn20261228 = 76;
         await PythonTests.ShouldPass("tests/secure/ThoughtTree.Architecture.Rules/Harness/feature_changes_tests.py", TestsOn20261228, "tests of feature_changes.py were removed").ConfigureAwait(true);
     }
 

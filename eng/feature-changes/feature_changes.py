@@ -23,6 +23,7 @@ FOLDERS = f"{FOLDER}/folders.txt"
 REMOTE_MAIN = "origin/main"
 REFSPEC = "+main:refs/remotes/origin/main"
 FETCH_SECONDS = 60
+HINT = " Does only this feature need the change? Then give it its own small interface instead of changing the shared code."
 PASSES = 0
 STOPS = {"branch": 4, "edit": 2, "done": 3}
 
@@ -215,9 +216,10 @@ def check_the_paths(paths, before, now):
     own_list = before.folders.feature_list
     outside = sorted(path for path in paths if is_code(path) and folder_of(path) != feature and not (path == own_list and is_the_one_line(feature, before, now)))
     if outside:
+        hint = HINT if any(path != own_list and folder_of(path) not in before.folders.old for path in outside) else ""
         shown = ", ".join(outside[:5]) + (f" and {len(outside) - 5} more" if len(outside) > 5 else "")
         raise Stop(f"this change touches the feature {feature} and also {shown}. "
-                   f"A feature changes only its own folder and, in {own_list}, its one line 'new {feature}.{feature}Feature(),', without a using.")
+                   f"A feature changes only its own folder and, in {own_list}, its one line 'new {feature}.{feature}Feature(),', without a using.{hint}")
 
 
 def judge(base, paths):
