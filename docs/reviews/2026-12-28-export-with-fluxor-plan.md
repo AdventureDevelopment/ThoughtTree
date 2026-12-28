@@ -1,16 +1,44 @@
 # Export with Fluxor: the plan
 
-TL;DR: Export becomes the first feature built as the owner's [draft](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/docs-2026-12-25b/docs/reviews/2026-12-26-client-architecture-draft.md) describes: a spike first, then fourteen small steps, with Fluxor from the first. The owner replaced the draft's new core beside the app by rebuilding inside it, starting with Export (2026-12-28). One visible difference (step 12), one open question (step 14). Line by line: [draft check](2026-12-28-export-with-fluxor-draft-check.md).
+## For the owner
+
+**What changes.** For you, almost nothing: Export looks and works as today. Inside, it becomes the first feature built like your [draft](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/docs-2026-12-25b/docs/reviews/2026-12-26-client-architecture-draft.md): in a folder of its own, one line in the list of features, and no other feature knows it. The next feature, Import, then comes beside it instead of being woven in.
+
+**One export.** You choose Export in the menu. The menu hands over the thought. Export says "a sheet is wanted", and the part that looks after sheets shows it. You choose the format and confirm the warning. Export makes the file and gives it to the browser. Only when that worked does it note the export in the tree and say "done"; the message and the log hear that by themselves.
+
+**First a trial, thrown away afterwards.** The new way has to live beside the old one for a while, and nobody has tried that in the real app. The trial builds one whole export and has to prove:
+
+- Close, Escape and Back work, and the keyboard returns to the thought.
+- An import that arrives meanwhile waits and is not lost.
+- Without a confirmed warning no file is saved.
+- Message and log stay as they are, and all existing tests pass every time.
+
+If one of these fails, this plan ends.
+
+**What you decide, and when**
+
+| When | Decision |
+| --- | --- |
+| Now | May the trial be built? |
+| After the trial | May the 13 steps start? With it: the two architecture rules, rewritten from your draft |
+| Before step 10 | Which shared files a feature may still change, such as the tutorial |
+| Before step 11 | One small new behaviour: if an import ends in a thought while its export sheet is open, the number in the title follows. Today it stays old, although the file is right |
+| Before step 13 | 13 tests of other features mention Export. Move, keep or rewrite them? |
+| At the end | Is Export the pattern for the next feature? |
+
+---
+
+The rest is for the workers. Every statement of the draft and where it is carried out: [draft check](2026-12-28-export-with-fluxor-draft-check.md).
 
 ## 1. One export: command → events → states → display → components
 
-**Open.** The menu asks the commands and hands `OpenExport` the item it is about. The command (one item, always available) reads from the tree the last format and whether this device has exported before. Its event `ExportOpened` also fills the form "a sheet is wanted, called export".
+**Open.** The menu asks the commands and hands `OpenExport` the item it is about. The command (one item, always available) reads from the tree the last format and whether this device has exported before. Its event `ExportOpened` also fills the form "a sheet is wanted, called export", which says whether a tap beside it closes it: for Export yes, as today; for Import no (D-204 (2)).
 
 - **Chosen export** (Export's state) keeps what the user chooses: item, format, how far the warning is confirmed.
 - **Overlays** puts "export" on top; **History** notices it for Back.
 - **Message** goes away: the event is the user's own action.
-- **Display** works out title, number and "as last time" from the tree and the chosen export.
-- **Components:** Overlays' smart component fills the page's place "over the page" with the dumb dialog frame, which takes the keyboard and reports ✕ and Escape. The frame offers a place; Export's one smart component, `ExportSheetView`, fills it.
+- **Display** works out title, number and "as last time" from the tree and the chosen export. It keeps them in a cache and works them out again only for another item or after another stored event: each one gives a new immutable `Projector`, so comparing the reference is enough (draft, lines 268 and 308). Drawing after an event that does not concern it costs no counting.
+- **Components:** Overlays' smart component fills the page's place "over the page" with the dumb dialog frame, which takes the keyboard and reports ✕, Escape and a tap beside it. The frame offers a place; Export's one smart component, `ExportSheetView`, fills it.
 
 **Choose.** `ChooseFormat`, `ConfirmWarning`, `ExplainWarning` put out `FormatChosen`, `WarningConfirmed`, `WarningExplained`.
 
@@ -20,11 +48,11 @@ TL;DR: Export becomes the first feature built as the owner's [draft](https://git
 - On `FileSaved` it starts the command `RecordExport`: first the tree event `ItemExported`, then the app event `Exported` with number and file name.
 - `Exported` and `FileNotSaved` fill the general form "work ended, called ___". **Message** takes it; the wording is display, from words Export registered.
 
-**Close.** ✕, Escape and a tap beside the sheet are Overlays' command. Back is History's: "back, for the top one"; Overlays hears it and closes. The chosen export is forgotten, the keyboard returns to the item.
+**Close.** ✕, Escape and, where allowed, a tap beside the sheet are Overlays' command. Back is History's: "back, for the top one"; Overlays hears it and closes. The chosen export is forgotten, the keyboard returns to the item.
 
 A listener is enough. The file travels in the events: two saves cannot mix.
 
-**Nobody gets around the warning** (ADR-019, ADR-041). The listener saves only on `ExportConfirmed`. That event has a private constructor; its one way in takes the chosen export and gives nothing while the warning is not confirmed. Event and state are internal to Client.App, so no component in Client can create or name either. The compiler enforces both. `ExportSheetView` needs neither: it reads the public, read-only `ExportDisplay` and draws again after every event, which it hears by the general form of an event. Fluxor's `IStore` and `IFeature` could put back an earlier state, so no component may inject them, a smart one included (architecture rule, from step 1).
+**Nobody gets around the warning** (ADR-019, ADR-041). The listener saves only on `ExportConfirmed`. That event has a private constructor; its one way in takes the chosen export and gives nothing while the warning is not confirmed. Event and state are internal to Client.App, so no component in Client can create or name either. The compiler enforces both. `FileSaved` can come only from an `ExportConfirmed`, and `RecordExport` only from a `FileSaved`, in the same way; otherwise a device could count as having exported and show the short warning next time. `ExportSheetView` needs neither: it reads the public, read-only `ExportDisplay` and draws again after every event, which it hears by the general form of an event. Fluxor's `IStore` and `IFeature` could put back an earlier state, so no component may inject them, a smart one included (architecture rule, from step 1).
 
 **The file's content stays out of the log** (D-205 (4), ADR-051): the log's listener reads only names from forms, and `FeatureLog` takes only lines of fixed words. `LogWordRules` and `AppLogPrivacyProperties`, which runs an export, guard that.
 
@@ -32,10 +60,10 @@ A listener is enough. The file travels in the events: two saves cannot mix.
 
 | What | Owner | From step |
 | --- | --- | --- |
-| Export sheet open | Overlays | 12 |
+| Export sheet open | Overlays | 11 |
 | Menus, other sheets, Focus, selected item | `ScreenState`, each until rebuilt | – |
-| What Back does | History while an overlay is open, otherwise the screen, until rebuilt | 12 |
-| Message, all kinds | Message | 2 |
+| What Back does | History while an overlay is open, otherwise the screen, until rebuilt | 11 |
+| Message, all kinds | Message | 1 |
 | Tree | `TreeInMemory`, our tree store | – |
 
 **`Covered`: the old screen asks and keeps no copy.** While Export's sheet is open, the old screen must behave as if a sheet of its own were open: leave the keyboard there, let an import wait. `Covered` is that answer, worked out from Overlays, never stored. It disappears when Overlays own every menu and sheet.
@@ -53,43 +81,53 @@ A listener is enough. The file travels in the events: two saves cannot mix.
 - The menu gives the command first and closes second. Otherwise `ScreenContext.Enter` lets a waiting import in under the export sheet.
 - When `End` closes the sheet, the listener stays quiet, or the waiting import is lost.
 - Fluxor 6.11.0 handles a dispatch at once and queues what comes meanwhile: the log knows the tap, `Arrive` sees the sheet closed.
-- A listener's error is lost unless somebody subscribes: Fluxor's `StoreInitializer`, in the specs `Device`.
 - Fluxor searches the whole assembly. Each feature names its parts, so one taken off hears nothing.
+- Fluxor's services are scoped by default, `OutlineScreen` is a singleton: `StoreLifetime.Singleton`.
+
+**How specs wait and see errors.** Today `ExportAsync` returns a task that ends with the save; Fluxor's dispatch returns nothing.
+
+- `Device` runs the save, and the end of a held save, through its existing `OneAfterTheOther`: without a synchronisation context the listener goes on in place. When the call returns, the outcome, the message and all log lines are there. No delay, no other thread. For the specs that await the export, `Device` hands out a task that ends with "work ended", or at once if the command was refused.
+- Fluxor reports a listener's error later, on another thread. So our listeners share one small base class over Fluxor's `Effect<TEvent>` that catches the error where it happens and keeps it. `Device` throws it before its action returns; the app hands it to Blazor, which logs it as today.
 
 ## 3. How the old log hears Export
 
-The log is a listener that knows only the general events and the form of a command, which carries a name such as `export.open`. It hands the name to today's `FeatureLog`, which adds cause and part. So a refused `SaveExport` is logged as today. Until the old log goes, `item.export` still comes from the tree store, `page.arrive` from the screen.
+The log is a listener that knows only general events and one form: "a command of the user, called ___", with a name such as `export.open`. It hands the name to today's `FeatureLog`, which adds cause and part. So a refused `SaveExport` is logged as today. Back and `RecordExport` are commands that do not fill this form; the log never hears them and needs no exception. That keeps the lines after Back and after saving as `LoggingActionsSpecs` and `LoggingAnExportSpecs` fix them. Until the old log goes, `item.export` still comes from the tree store, `page.arrive` from the screen.
 
 ## 4. The spike and the steps
 
-**First a spike, thrown away:** Export's sheet through Overlays, with Fluxor in the real app, published. The owner decides whether to build it, then whether step 1 starts. It must show in the browser: ✕, Escape and Back close the sheet, and the keyboard is on the item again; an import arriving meanwhile waits, then opens; the log lines are the same; the app starts under its security policy; Fluxor handles the internal event and the sheet draws again without naming the state. **It ends this plan if** one of these needs a copy of "a sheet is open" in the old screen, or a change in old commands one by one.
+**The spike** builds the whole export in the real app, published: sheet, Overlays, History, `Covered`, saving, message, log, the internal events, `StoreLifetime.Singleton`. It runs, ten times over: all Export, log and waiting-import specs unchanged, in the application layer and in the browser, and the architecture rules. In the browser it also shows that the app starts under its security policy and that the sheet draws again without naming the state.
 
-Each step goes in alone: design note, specs first, scenarios unchanged, all rules running. The owner sees a difference only in step 12.
+**It ends this plan if** a spec fails, or fails only sometimes; or if one of these needs a copy of "a sheet is open" in the old screen, or a change in old commands one by one.
+
+Each step goes in alone: design note, specs first, scenarios unchanged, all rules running. The owner sees a difference only in step 11.
 
 | Step | Goes in | Needed by | Fails if |
 | --- | --- | --- | --- |
-| 1 | Fluxor starts, empty | 2 | the published app does not start |
-| 2 | Message, all six kinds | at once | a message misses the user's next action |
-| 3 | The log's listener writes `show-message` | at once | a line changes its place |
-| 4 | The list `Features.cs` and places; the message's component and words register | at once | whoever offers a place must know who fills it |
-| 5 | Overlays, dialog frame, the command that closes; the log hears command names | 6, 7, 12 | the frame must know what it shows |
-| 6 | `Covered` and its listener | 12 | a waiting import is lost |
-| 7 | History and the command Back | 12 | Back leaves a sheet open |
-| 8 | Tree store, `ItemCount`, `TitleText` in the small core; its events reach the app store with tree and origin | 9 | an event arrives without its tree |
-| 9 | The menu asks the commands (number of items, availability); the spot that says which items | 12 | the menu must know who offers |
-| 10 | Skill: `Export/Formats` moves out, also used by Import, Focus, tutorial; the port that saves a file becomes general | at once | it needs Export |
-| 11 | The check and the two hooks, one script | 12 | a planted breach passes |
-| 12 | Export's sheet | the user | closing loses the keyboard |
-| 13 | Saving | the user | a log line changes place, cause or part |
-| 14 | Export's texts, icon, test ids in its folder | the user | deleting folder and line breaks more than named below |
+| 1 | Fluxor, with Message for all six kinds as its first state (it does not start without one); the listeners' base class | at once | a message misses the user's next action |
+| 2 | The log's listener writes `show-message` | at once | a line changes its place |
+| 3 | The list `Features.cs` and places; the message's component and words register | at once | whoever offers a place must know who fills it |
+| 4 | Overlays, dialog frame, the command that closes; the log hears the user's commands | 5, 6, 11 | the frame must know what it shows |
+| 5 | `Covered` and its listener | 11 | a waiting import is lost |
+| 6 | History and the command Back | 11 | Back leaves a sheet open |
+| 7 | Tree store, `ItemCount`, `TitleText` in the small core; its events reach the app store with tree and origin; a general way to read and write (below) | 8 | an event arrives without its tree |
+| 8 | The menu asks the commands (number of items, availability); the spot that says which items | 11 | the menu must know who offers |
+| 9 | Skill: `Export/Formats` moves out, also used by Import, Focus, tutorial; the port that saves a file becomes general | at once | it needs Export |
+| 10 | The check and the two hooks, one script | 11 | a planted breach passes |
+| 11 | Export's sheet | the user | closing loses the keyboard |
+| 12 | Saving | the user | a log line changes place, cause or part |
+| 13 | Export's texts, icon, test ids in its folder | the user | deleting folder and line breaks more than named below |
 
-Nothing in the app needs 5 to 9 before 12; until then only specs use them: the price of "the core first". The draft's architecture tests, with planted breaches: no component injects `IStore` or `IFeature` (1); slices only calculate (2); nobody knows a feature, unmarked components fetch nothing (4, with the list of known breaches); the app starts without Export (14).
+Nothing in the app needs 4 to 6 and 8 before 11; until then only specs use them: the price of "the core first". The draft's architecture tests, with planted breaches: no component injects `IStore` or `IFeature` (1); slices only calculate (1); nobody knows a feature, unmarked components fetch nothing (3, with the list of known breaches); the app starts without Export (13).
 
-**11, the check.** Proposal for the draft's open point: whoever touches a listed feature's folder changes no other existing file except the list; whoever touches none changes the core and says why. Old files that still name Export stand in a list that only gets shorter, and may only lose lines.
+**7, reading and writing.** The tree store gives a command the event log to read, which the draft allows (line 359), the id of this device, and one general way to write: an event made from a stamp. With these, Export's folder answers itself what its four members of `TreeInMemory` answer today: last format, exported from this device, what was seen, writing the event. In Domain the three questions leave `Projector` for the folder of the stored event, as extension methods, so the protected specs stay as they are.
 
-**12** takes out the state `Exporting`, Export's members in `OutlineScreen`, `ScreenState`, `Browsing`, `OutlinePage`, and its menu entry. New spec, red first: **the number in the title follows when an import ends in the same branch.** The one visible difference; today the old number stays. **13** takes out `BranchFiles`, `ExportSteps`, `ExportLines` and Export's four members of `TreeInMemory`. `ConfirmingTheWarningSpecs` proves that the command refuses; a new architecture rule with a planted breach, that nobody else can create `ExportConfirmed`; `PrintingAnExportSpecs` gets the event, so its text shows no content.
+**10, the check.** Proposal for the draft's open point: whoever touches a listed feature's folder changes no other existing file; whoever touches none changes the core and says why. It covers `src/` and `tests/`, except the list of features and its counterpart for the specs. It does not cover `docs/` and the lists in `eng/`, such as `approved-primitives.txt` and `approved-log-words.txt`: ordinary features add to them, and the owner reviews them. Old files that still name Export stand in a list that only gets shorter, and may only lose lines.
 
-**Open for the owner, step 14 only.** Without Export, 13 scenarios of other features fail, and two securing test classes (import round trip, privacy of the log). In 12 it is one among several (9 item menu, 2 waiting import, 1 Back in the log); one exports the tutorial. Each group may get its own answer.
+**11** takes out the state `Exporting`, Export's members in `OutlineScreen`, `ScreenState`, `Browsing`, `OutlinePage`, and its menu entry. The number in the title that follows is new behaviour: a new D-row beside D-180, marked as waiting for the owner's yes, then its spec, red first.
+
+**12** takes out `BranchFiles`, `ExportSteps`, `ExportLines` and the four members of `TreeInMemory`. `ConfirmingTheWarningSpecs` proves that the command refuses; a new architecture rule with a planted breach, that `ExportConfirmed`, `FileSaved` and `RecordExport` are made only in Export's own chain; `PrintingAnExportSpecs` gets the event, so its text shows no content.
+
+**Open for the owner, step 13 only.** Without Export, 13 scenarios of other features fail, and two securing test classes (import round trip, privacy of the log). In 12 it is one among several (9 item menu, 2 waiting import, 1 Back in the log); one exports the tutorial. Each group may get its own answer.
 
 - (a) They move unchanged to Export's specs. The rest passes; menu order and movement are secured only while Export exists; the move shows as changed files.
 - (b) They stay. The rest passes except these.
@@ -100,16 +138,16 @@ Nothing in the app needs 5 to 9 before 12; until then only specs use them: the p
 - `ItemExported` in Domain, its log line, reference model and properties: stored events stay readable without the feature.
 - The tutorial's lines: one text with accepted wording (D-197).
 - `export` in `eng/log-areas.txt`: the owner's list.
-- `Device`: Client.App's specs cannot see `Features.cs`.
+- One line for the specs of Client.App, which cannot see `Features.cs`.
 
-Gone: `eng/untrusted-readers.txt` (10), `eng/logged-commands.txt` (13), `TestIds`, `OutlineTexts` and the icon (14). After 10 the browser adapter names no feature.
+Export's lines go from `eng/untrusted-readers.txt` (9), `eng/logged-commands.txt` (12), `TestIds`, `OutlineTexts` and the icons (13); the files stay. After 9 the browser adapter names no feature.
 
 ## 5. Decided or rewritten before
 
-- **Step 1:** the draft and D-206 reach `main`. ADR-104 is rewritten from the draft and accepted. MIT is approved (ADR-050).
-- **Step 2:** ADR-103 is rewritten and accepted; today it lets rows offer places and knows an "interaction". It settles lines 360 and 361. ADR-054 gets folders for core and parts.
-- **Step 5:** `AGENTS.md` 4b: a feature names its command and hands `FeatureLog` nothing.
-- **Step 11:** ADR-097, and one conflict: `AGENTS.md` makes a feature change the tutorial and `next-work.md`, both existing files.
+- **Step 1:** the draft and D-206 reach `main`. ADR-103 and ADR-104 are rewritten from the draft and accepted; today ADR-103 lets rows offer places and knows an "interaction". ADR-103 settles lines 360 and 361. MIT is approved (ADR-050).
+- **Step 3:** ADR-054 gets folders for core and parts.
+- **Step 4:** `AGENTS.md` 4b: a feature names its command and hands `FeatureLog` nothing.
+- **Step 10:** ADR-097, and one conflict: `AGENTS.md` makes a feature change the tutorial, an existing file under `src/`.
 
 ## 6. The owner's principles
 
