@@ -5,7 +5,7 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-internal sealed class TreeInMemory
+public sealed class TreeInMemory
 {
     private readonly TimeProvider time;
     private readonly IIdGenerator ids;
@@ -19,18 +19,18 @@ internal sealed class TreeInMemory
         this.device = new DeviceId(this.NextId());
     }
 
-    public event Action<WrittenEvents>? Written;
+    internal event Action<WrittenEvents>? Written;
 
-    public Tree Tree => this.projector.Tree;
+    internal Tree Tree => this.projector.Tree;
 
-    public EventClock? LatestClock => this.projector.HighestClock;
+    internal EventClock? LatestClock => this.projector.HighestClock;
 
-    public ItemId NewItemId() => new(this.NextId());
+    internal ItemId NewItemId() => new(this.NextId());
 
-    public void Create(ItemId item, Place place, Title title, Note note) =>
+    internal void Create(ItemId item, Place place, Title title, Note note) =>
         this.Write(this.NewAction(), stamp => OutlineCommands.Create(stamp, item, place, title, note));
 
-    public void CreateInbox(Title title)
+    internal void CreateInbox(Title title)
     {
         var inbox = this.NewItemId();
         var action = this.NewAction();
@@ -38,7 +38,7 @@ internal sealed class TreeInMemory
         this.Write(action, stamp => OutlineCommands.MarkInbox(stamp, inbox));
     }
 
-    public void CreateAll(Tutorial tutorial)
+    internal void CreateAll(Tutorial tutorial)
     {
         var places = new PlacesByDepth(new Place(null, null));
         foreach (var tutorialItem in tutorial.Items)
@@ -48,13 +48,13 @@ internal sealed class TreeInMemory
         }
     }
 
-    public void Rename(ItemId item, Title title) =>
+    internal void Rename(ItemId item, Title title) =>
         this.Write(this.NewAction(), stamp => OutlineCommands.Rename(stamp, item, title));
 
-    public void ChangeNote(ItemId item, Note note) =>
+    internal void ChangeNote(ItemId item, Note note) =>
         this.Write(this.NewAction(), stamp => OutlineCommands.ChangeNote(stamp, item, note));
 
-    public void ChangeNoteAndCreate(ItemId item, Note note, IReadOnlyList<PlacedItem> created)
+    internal void ChangeNoteAndCreate(ItemId item, Note note, IReadOnlyList<PlacedItem> created)
     {
         var action = this.NewAction();
         this.Write(action, stamp => OutlineCommands.ChangeNote(stamp, item, note));
@@ -64,10 +64,10 @@ internal sealed class TreeInMemory
         }
     }
 
-    public ItemMoved Move(ItemId item, Place place) =>
+    internal ItemMoved Move(ItemId item, Place place) =>
         this.Write(this.NewAction(), stamp => OutlineCommands.Move(stamp, item, place));
 
-    public void MoveBack(IEnumerable<MadeMove> moves)
+    internal void MoveBack(IEnumerable<MadeMove> moves)
     {
         var action = this.NewAction();
         foreach (var made in moves.Reverse())
@@ -76,22 +76,22 @@ internal sealed class TreeInMemory
         }
     }
 
-    public ExportPoint Seen() => this.projector.Seen();
+    internal ExportPoint Seen() => this.projector.Seen();
 
-    public ItemExported? LatestExportOf(ItemId item) => this.projector.LatestExportOf(item);
+    internal ItemExported? LatestExportOf(ItemId item) => this.projector.LatestExportOf(item);
 
-    public bool HasExported() => this.projector.HasExportFrom(this.device);
+    internal bool HasExported() => this.projector.HasExportFrom(this.device);
 
-    public void Export(ItemId item, ExportFormat format, ExportPoint seen) =>
+    internal void Export(ItemId item, ExportFormat format, ExportPoint seen) =>
         this.Write(this.NewAction(), stamp => OutlineCommands.Export(stamp, item, format, seen));
 
-    public PreparedBranch Prepare(Place place)
+    internal PreparedBranch Prepare(Place place)
     {
         var action = this.NewAction();
         return new PreparedBranch(this.projector, place, this.NewItemId, highest => this.StampAfter(highest, action));
     }
 
-    public AddOutcome Adopt(PreparedBranch branch)
+    internal AddOutcome Adopt(PreparedBranch branch)
     {
         if (!ReferenceEquals(branch.MadeFrom, this.projector))
         {

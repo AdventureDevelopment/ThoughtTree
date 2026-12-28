@@ -18,10 +18,10 @@ public sealed class OutlineScreen : IDragTarget
     private readonly ShownNodes shownOutline = new();
     private readonly ShownNodes shownBranch = new();
 
-    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, FeatureLog log, IDispatcher appStore)
+    public OutlineScreen(TreeInMemory tree, TimeProvider time, TreeStart start, FeatureLog log, IDispatcher appStore)
     {
         this.Log = log;
-        this.tree = new TreeInMemory(time, ids);
+        this.tree = tree;
         this.tree.CreateInbox(start.Inbox.ToTitle());
         this.tree.CreateAll(start.Tutorial);
         this.tree.Written += written => log.TellCounted(TreeLines.Of(written.Kind), written.Times.ForTheLog());

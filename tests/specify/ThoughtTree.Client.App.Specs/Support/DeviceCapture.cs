@@ -11,7 +11,7 @@ public sealed partial class Device
 
     public string? CaptureSheetInbox => this.screen.Capture?.Inbox.Text;
 
-    public ScreenMessage? Message => this.appStore.Get<MessageDisplay>().Message;
+    public ScreenMessage? Message => this.app.Get<MessageDisplay>().Message;
 
     public Mark CapturedMarkOf(string title) => AllNodes(this.CaptureLines()).Single(node => node.Title.Text == title).Mark;
 
