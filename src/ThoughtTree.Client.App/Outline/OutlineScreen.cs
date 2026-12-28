@@ -24,7 +24,7 @@ public sealed class OutlineScreen : IDragTarget, ICoveredScreen
         this.tree = tree;
         this.tree.CreateInbox(start.Inbox.ToTitle());
         this.tree.CreateAll(start.Tutorial);
-        this.tree.Written += written => log.TellCounted(TreeLines.Of(written.Kind), written.Times.ForTheLog());
+        this.tree.Written += written => appStore.Dispatch(new TreeWritten(this.tree.Tree, written));
         this.focus = new FocusTrail(this.tree);
         this.navigator = new Navigator(this.tree, log);
         this.context = new ScreenContext(this.tree, this.navigator, this.focus, log, appStore, sheet);
