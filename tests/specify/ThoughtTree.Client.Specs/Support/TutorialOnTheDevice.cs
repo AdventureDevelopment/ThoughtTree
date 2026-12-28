@@ -59,14 +59,14 @@ public sealed class TutorialOnTheDevice
 
     public static string TextIn(string language) => Texts.GetString(TutorialTexts.Document, CultureInfo.GetCultureInfo(language))!;
 
-    public async Task<string> ExportAsync()
+    public Task<string> ExportAsync()
     {
         this.screen.SelectFirst();
         this.screen.StartExport();
         this.app.Give(new ChooseFormat(FormatChoice.Markdown));
         this.app.Give(new ConfirmWarning());
-        await this.app.Get<BranchFiles>().ExportAsync();
-        return this.files.Content;
+        this.app.Give(new SaveExport());
+        return Task.FromResult(this.files.Content);
     }
 
     public string Tree()

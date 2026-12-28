@@ -11,13 +11,7 @@ public sealed class ExportParts : IAppPart
 
     public void Register(PartsRegistry parts) => parts
         .Hears(typeof(ChosenExportSlice), typeof(OpeningAnExport), typeof(ChoosingAFormat), typeof(ConfirmingTheWarning), typeof(ExplainingTheWarning))
+        .Hears(typeof(ConfirmingAnExport), typeof(SavingAFile), typeof(KeepingARecord), typeof(RecordingAnExport))
         .Services
-        .AddSingleton(services => new ExportDisplay(services.GetRequiredService<IState<ChosenExport>>(), services.GetRequiredService<TreeInMemory>()))
-        .AddSingleton(services => new BranchFiles(
-            services.GetRequiredService<IState<ChosenExport>>(),
-            services.GetRequiredService<ExportDisplay>(),
-            services.GetRequiredService<TreeInMemory>(),
-            services.GetRequiredService<OutlineScreen>(),
-            services.GetRequiredService<IDispatcher>(),
-            services.GetRequiredService<IReadableFiles>()));
+        .AddSingleton(services => new ExportDisplay(services.GetRequiredService<IState<ChosenExport>>(), services.GetRequiredService<TreeInMemory>()));
 }

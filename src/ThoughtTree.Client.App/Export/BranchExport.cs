@@ -10,23 +10,11 @@ internal static class BranchExport
 
     public static ItemCount Count(ItemId item, Tree tree) => new(Branch(item, tree).Count);
 
-    public static PreparedExport Prepare(ExportChoice choice, TreeInMemory tree)
+    public static WrittenBranch Write(ExportChoice choice, Tree tree)
     {
-        var branch = Branch(choice.Item, tree.Tree);
-        var file = new ReadableFile(ReadableFileName.Of(TitleOf(choice.Item, tree.Tree), choice.Format), choice.Format.Written(branch));
-        return new(choice.Item, new ItemCount(branch.Count), choice.Format, tree.Seen(), file);
-    }
-
-    public static ScreenMessage Finish(PreparedExport prepared, SaveOutcome outcome, TreeInMemory tree) => outcome switch
-    {
-        SaveOutcome.Saved => Record(prepared, tree),
-        SaveOutcome.Failed => new NotSavedMessage(),
-    };
-
-    private static ExportMessage Record(PreparedExport prepared, TreeInMemory tree)
-    {
-        tree.Export(prepared.Item, prepared.Format.ToFormat(), prepared.Seen);
-        return new(prepared.Items, prepared.File.Name);
+        var branch = Branch(choice.Item, tree);
+        var name = ReadableFileName.Of(TitleOf(choice.Item, tree), choice.Format);
+        return new(new ItemCount(branch.Count), new ReadableFile(name, choice.Format.Written(branch)));
     }
 
     private static TitleText TitleOf(ItemId item, Tree tree) => TitleText.From(new ItemLinks(tree).AsText(tree.Get(item).Title));

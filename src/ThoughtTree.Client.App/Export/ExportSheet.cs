@@ -23,11 +23,7 @@ public sealed record ExportSheet
 
     public ExportWarning Warning { get; }
 
-    public bool MayExport() => this.Warning switch
-    {
-        ExportWarning.FullUnread => false,
-        ExportWarning.FullRead or ExportWarning.Brief or ExportWarning.BriefExplained => true,
-    };
+    public bool MayExport() => this.Warning.AllowsTheExport();
 
     public override string ToString() => $"Export of {this.Items.Value} items as {this.Format}, {this.Warning}";
 }

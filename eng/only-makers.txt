@@ -2,5 +2,7 @@
 # MakerRules in tests/secure/ThoughtTree.Architecture.Rules reads the constructor calls in the compiled code of src/ and
 # fails on any other maker, and on a listed maker that no longer makes it. Format: type name " :: " name of its maker.
 ExportChoice :: OpeningAnExport
+FileSaved :: SavingAFile
 ReadableFile :: BranchExport
+RecordExport :: KeepingARecord
 WarningConfirmed :: ConfirmingTheWarning

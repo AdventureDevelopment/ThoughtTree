@@ -8,6 +8,7 @@ internal sealed class FakeReadableFiles : IReadableFiles
     private readonly List<ReadableFile> saved = [];
     private TaskCompletionSource? next;
     private TaskCompletionSource? held;
+    private Task started = Task.CompletedTask;
     private SaveOutcome outcome = SaveOutcome.Saved;
 
     public IReadOnlyList<string> Names => this.saved.Select(file => file.Name.Text).ToList();
@@ -20,7 +21,21 @@ internal sealed class FakeReadableFiles : IReadableFiles
 
     public void FinishTheHeld() => this.held?.SetResult();
 
-    public async Task<SaveOutcome> SaveAsync(ReadableFile file)
+    public Task TakeTheStartedSave()
+    {
+        var save = this.started;
+        this.started = Task.CompletedTask;
+        return save;
+    }
+
+    public Task<SaveOutcome> SaveAsync(ReadableFile file)
+    {
+        var save = this.KeepAsync(file);
+        this.started = save;
+        return save;
+    }
+
+    private async Task<SaveOutcome> KeepAsync(ReadableFile file)
     {
         if (this.next is { } hold)
         {

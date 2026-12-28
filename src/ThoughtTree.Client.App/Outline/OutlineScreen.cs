@@ -69,9 +69,9 @@ public sealed class OutlineScreen : IDragTarget, ICoveredScreen
 
     public NodeKey? TabStop => this.KeyboardNode ?? (this.tree.Tree.ChildrenOf(this.Root) is [var first, ..] ? NodeKey.Of(first) : null);
 
-    internal FeatureLog Log { get; }
-
     internal ImportSteps ImportSteps { get; }
+
+    private FeatureLog Log { get; }
 
     private ItemId? Root => this.context.Root;
 
@@ -259,8 +259,6 @@ public sealed class OutlineScreen : IDragTarget, ICoveredScreen
         this.context.Show(new LogCopiedMessage());
         this.DrawAgain();
     }
-
-    internal void Show(ScreenMessage message) => this.context.Show(message);
 
     internal void Show(AppLogSheet sheet)
     {

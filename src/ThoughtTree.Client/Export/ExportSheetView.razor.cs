@@ -11,9 +11,6 @@ public sealed partial class ExportSheetView
     private ExportDisplay Display { get; set; } = default!;
 
     [Inject]
-    private BranchFiles Files { get; set; } = default!;
-
-    [Inject]
     private IDispatcher AppStore { get; set; } = default!;
 
     [Inject]
@@ -56,6 +53,8 @@ public sealed partial class ExportSheetView
     private void Choose(FormatChoice format) => this.AppStore.Dispatch(new ChooseFormat(format));
 
     private void Tick() => this.AppStore.Dispatch(new ConfirmWarning());
+
+    private void Save() => this.AppStore.Dispatch(new SaveExport());
 
     private void Explain() => this.AppStore.Dispatch(new ExplainWarning());
 }

@@ -1,3 +1,4 @@
+using Fluxor;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Parts.Sheets;
@@ -7,12 +8,18 @@ namespace ThoughtTree.Client.App.Specs.Support;
 public sealed partial class Device
 {
     private readonly FakeReadableFiles files = new();
+    private readonly List<string> printedEvents = [];
 
     public ExportSheet? ExportSheet => this.app.Get<ExportDisplay>().Sheet;
 
     public IReadOnlyList<string> SavedFiles => this.files.Names;
 
     public string SavedText => this.files.Contents.Single();
+
+    public IReadOnlyList<string> PrintedEvents => this.printedEvents;
+
+    public Device PrintWhatHappens() =>
+        this.Do(() => this.app.Get<IDispatcher>().ActionDispatched += (_, dispatched) => this.printedEvents.Add($"{dispatched.Action}"));
 
     public Device OpenExport(string title)
     {
@@ -48,7 +55,11 @@ public sealed partial class Device
 
     public Device GoForwardToTheExportSheet() => this.ArriveAt(HistoryEntry.PageSheet);
 
-    public async Task ExportAsync() => await this.app.Get<BranchFiles>().ExportAsync();
+    public Task ExportAsync()
+    {
+        this.Do(() => InPlace.Run(() => this.app.Give(new SaveExport())));
+        return this.files.TakeTheStartedSave();
+    }
 
     public async Task ExportAsync(string title)
     {
@@ -65,5 +76,5 @@ public sealed partial class Device
 
     public Device HoldTheNextSave() => this.Do(this.files.HoldTheNext);
 
-    public Device FinishTheHeldSave() => this.Do(this.files.FinishTheHeld);
+    public Device FinishTheHeldSave() => this.Do(() => InPlace.Run(this.files.FinishTheHeld));
 }

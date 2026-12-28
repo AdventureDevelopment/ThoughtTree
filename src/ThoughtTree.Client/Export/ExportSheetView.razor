@@ -34,5 +34,5 @@
             <span>@this.Texts[ExportTexts.Understood]</span>
         </label>
     }
-    <button type="button" class="sheet-button default-answer" data-testid="@TestIds.SheetAnswer" aria-disabled="@this.AriaDisabled" @onclick="this.Files.ExportAsync">@this.Texts[ExportTexts.ExportUnencrypted]</button>
+    <button type="button" class="sheet-button default-answer" data-testid="@TestIds.SheetAnswer" aria-disabled="@this.AriaDisabled" @onclick="this.Save">@this.Texts[ExportTexts.ExportUnencrypted]</button>
 }

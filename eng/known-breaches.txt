@@ -16,7 +16,6 @@ Capture -> Diagnostics
 Capture -> Focus
 Capture -> Formatting
 Capture -> Outline
-Export -> Diagnostics
 Export -> Formatting
 Export -> Outline
 Focus -> Diagnostics
