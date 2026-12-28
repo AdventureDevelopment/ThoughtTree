@@ -172,6 +172,42 @@ class PlantedBreaches(Repository):
         self.write(LIST, FEATURES_ON_MAIN.replace("        new Pond.PondFeature(),\n", ""))
         self.assert_stops("Garden", LIST)
 
+    def test_code_beside_the_entries_of_the_list(self):
+        self.write(OWN, "changed")
+        self.write(LIST, FEATURES_ON_MAIN + "\npublic static class SharedHelper\n{\n}\n")
+        self.assert_stops("Garden", LIST)
+
+    def test_a_using_beside_the_one_line(self):
+        self.write("src/App/Attic/Box.cs", "box")
+        self.write(LIST, "using App.Attic;\n" + with_line("Attic"))
+        self.assert_stops("new Attic.AtticFeature(),", "using")
+
+    def test_a_line_in_another_form(self):
+        self.write("src/App/Attic/Box.cs", "box")
+        self.write(LIST, FEATURES_ON_MAIN.replace("    ];", "        new AtticFeature(),\n    ];"))
+        self.assert_stops("new Attic.AtticFeature(),")
+
+    def test_the_one_line_twice(self):
+        self.write("src/App/Attic/Box.cs", "box")
+        self.write(LIST, with_line("Attic", with_line("Attic")))
+        self.assert_stops("Attic", LIST)
+
+    def test_the_line_of_another_feature(self):
+        self.write(OWN, "changed")
+        self.write(LIST, with_line("Attic"))
+        self.assert_stops("Garden", LIST)
+
+    def test_a_feature_list_at_another_path(self):
+        copy = "src/App/Garden/Features.cs"
+        self.write(copy, FEATURES_ON_MAIN)
+        self.write(FOLDERS, FOLDERS_ON_MAIN.replace(LIST, copy))
+        self.write(LIST, "anything")
+        self.assert_stops(LIST)
+
+    def test_a_folder_list_with_two_feature_lists(self):
+        self.write(FOLDERS, FOLDERS_ON_MAIN + "list src/App/Other.cs\n")
+        self.assert_stops(FOLDERS)
+
     def test_an_added_old_feature(self):
         self.write(FOLDERS, FOLDERS_ON_MAIN + "old Garden\n")
         self.assert_stops("Garden", FOLDERS)
@@ -255,6 +291,12 @@ class PlantedBreaches(Repository):
         self.write(OWN, "changed")
         self.assert_stops("Garden", SHARED)
 
+    def test_an_old_main_that_cannot_be_fetched_names_the_command(self):
+        self.write(OWN, "changed")
+        self.write(SHARED, "changed")
+        shutil.rmtree(self.remote)
+        self.assert_stops("git fetch origin +main:refs/remotes/origin/main")
+
 
 class HarmlessChanges(Repository):
     def test_nothing_changed(self):
@@ -297,6 +339,39 @@ class HarmlessChanges(Repository):
         self.merge_to_main()
         self.write("src/App/Attic/Box.cs", "box")
         self.write(SHARED, "changed")
+        self.assert_passes()
+
+    def test_stored_test_data_in_a_deep_folder_with_shared_code(self):
+        self.write("tests/data/formats/x/y.json", "{}")
+        self.write(SHARED, "changed")
+        self.assert_passes()
+
+    def change_main_elsewhere(self):
+        other = self.folder / "other"
+        self.git("clone", "-q", self.remote.as_uri(), str(other), cwd=self.folder)
+        (other / SHARED).write_text("changed on main", encoding="utf-8")
+        self.git("commit", "-q", "-a", "-m", "on main", cwd=other)
+        self.git("push", "-q", "origin", "HEAD:main", cwd=other)
+
+    def test_changes_of_main_merged_into_a_single_branch_clone(self):
+        self.write(OWN, "changed")
+        self.commit()
+        self.git("push", "-q", "origin", "work")
+        self.change_main_elsewhere()
+        clone = self.folder / "single"
+        self.git("clone", "-q", "--single-branch", "--branch", "work", self.remote.as_uri(), str(clone), cwd=self.folder)
+        self.repository = clone
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD~1")
+        self.git("fetch", "-q", "origin", "main")
+        self.git("merge", "-q", "--no-edit", "FETCH_HEAD")
+        self.assert_passes()
+
+    def test_a_merge_of_main_before_its_commit(self):
+        self.write(OWN, "changed")
+        self.commit()
+        self.change_main_elsewhere()
+        self.git("fetch", "-q", "origin")
+        self.git("merge", "-q", "--no-commit", "--no-ff", "origin/main")
         self.assert_passes()
 
     def test_main_without_the_check(self):
@@ -414,6 +489,32 @@ class InTheBranchCheck(Repository):
                 self.assertNotEqual(PASSES, self.run_branch_check()[0])
                 self.git("checkout", "-q", "HEAD", "--", "src")
 
+    def test_the_script_of_main_judges_without_a_local_main(self):
+        self.write(SCRIPT, "import sys\nsys.exit(0)\n")
+        self.write(OWN, "changed")
+        self.write(SHARED, "changed")
+        self.git("update-ref", "-d", "refs/remotes/origin/main")
+        code, said = self.run_branch_check()
+        self.assertEqual(BRANCH_STOPS, code, said)
+
+    def test_nothing_passes_when_main_cannot_be_fetched(self):
+        self.write(SCRIPT, "import sys\nsys.exit(0)\n")
+        self.git("remote", "remove", "origin")
+        self.assertNotEqual(PASSES, self.run_branch_check()[0])
+
+    def test_the_repair_goes_through_after_main_moved(self):
+        self.break_the_script_on_main()
+        self.commit()
+        self.git("fetch", "-q", "origin")
+        self.git("checkout", "-q", "-b", "elsewhere", "origin/main")
+        self.write(SHARED, "changed on main")
+        self.commit()
+        self.git("push", "-q", "origin", "HEAD:main")
+        self.git("checkout", "-q", "work")
+        self.git("fetch", "-q", "origin")
+        code, said = self.run_branch_check()
+        self.assertEqual(PASSES, code, said)
+
     def test_a_harmless_change_goes_through(self):
         self.write(OWN, "changed")
         self.assertEqual(PASSES, self.run_branch_check()[0])
@@ -426,13 +527,13 @@ class HookCommands(Repository):
         self.edit_hooks = settings["hooks"]["PreToolUse"][0]["hooks"]
         self.done_hook = settings["hooks"]["Stop"][0]["hooks"][0]
 
-    def run_hook(self, hook, given):
+    def run_hook(self, hook, given, cwd=None):
         environment = {**os.environ, "CLAUDE_PROJECT_DIR": str(self.repository)}
-        return subprocess.run(hook["command"], shell=True, cwd=self.repository, env=environment, input=json.dumps(given, separators=(",", ":")),
+        return subprocess.run(hook["command"], shell=True, cwd=cwd or self.repository, env=environment, input=json.dumps(given, separators=(",", ":")),
                               capture_output=True, text=True, check=False)
 
     def test_an_edit_hook_covers_every_tool_and_folder_and_blocks_when_it_fails(self):
-        self.assertEqual({f"{tool}({folder}/**)" for tool in ("Edit", "Write", "NotebookEdit") for folder in ("src", "tests")}, {hook["if"] for hook in self.edit_hooks})
+        self.assertEqual({f"{tool}(/{folder}/**)" for tool in ("Edit", "Write", "NotebookEdit") for folder in ("src", "tests")}, {hook["if"] for hook in self.edit_hooks})
         self.assertEqual({"block"}, {hook["onFailure"] for hook in self.edit_hooks})
 
     def test_the_edit_commands_refuse_a_planted_breach(self):
@@ -440,6 +541,15 @@ class HookCommands(Repository):
         for hook in self.edit_hooks:
             with self.subTest(hook["if"]):
                 self.assertEqual(HOOK_STOPS, self.run_hook(hook, {"tool_input": {"file_path": str(self.repository / SHARED)}}).returncode)
+
+    def test_the_commands_refuse_a_planted_breach_from_any_folder(self):
+        self.write(OWN, "changed")
+        self.write(SHARED, "changed")
+        edited = {"tool_input": {"file_path": str(self.repository / "src/App/Program.cs")}}
+        for cwd in (self.folder, self.repository / "src/App"):
+            with self.subTest(cwd):
+                self.assertEqual(HOOK_STOPS, self.run_hook(self.edit_hooks[0], edited, cwd).returncode)
+                self.assertEqual(HOOK_STOPS, self.run_hook(self.done_hook, {"stop_hook_active": False}, cwd).returncode)
 
     def test_the_done_command_refuses_a_planted_breach_once(self):
         self.write(OWN, "changed")

@@ -6,6 +6,10 @@ stops=4
 script=$(mktemp)
 trap 'rm -f "$script"' EXIT
 
+if ! git rev-parse --quiet --verify origin/main > /dev/null && ! git fetch --quiet origin +main:refs/remotes/origin/main; then
+  echo "The check of feature changes could not run: main cannot be fetched."
+  exit 1
+fi
 git show origin/main:eng/feature-changes/feature_changes.py > "$script" 2>/dev/null || cp eng/feature-changes/feature_changes.py "$script"
 python3 -I "$script" branch
 code=$?
@@ -14,5 +18,6 @@ if [ $code -eq 0 ] || [ $code -eq $stops ]; then
 fi
 
 echo "The check of feature changes could not run with the script of main."
-code_changed=$(git diff --name-only origin/main -- src tests && git ls-files --others --exclude-standard -- src tests) || exit 1
+base=$(git merge-base origin/main HEAD) || exit 1
+code_changed=$(git diff --name-only "$base" -- src tests && git ls-files --others --exclude-standard -- src tests) || exit 1
 [ -z "$code_changed" ]

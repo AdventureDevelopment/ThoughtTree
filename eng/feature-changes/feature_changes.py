@@ -45,6 +45,7 @@ class Folders:
 class State:
     folders: Folders
     entries: tuple
+    list_text: str
 
     @property
     def listed(self):
@@ -52,7 +53,10 @@ class State:
 
 
 def git(*arguments, seconds=None):
-    done = subprocess.run(["git", *arguments], capture_output=True, text=True, check=False, timeout=seconds)
+    try:
+        done = subprocess.run(["git", *arguments], capture_output=True, text=True, check=False, timeout=seconds)
+    except subprocess.TimeoutExpired:
+        return None
     return done.stdout if done.returncode == 0 else None
 
 
@@ -104,15 +108,25 @@ def text_now(path):
 
 def state_from(read):
     folders = folders_in(read(FOLDERS))
-    return State(folders, entries_in(folders.feature_list, read(folders.feature_list)))
+    list_text = read(folders.feature_list)
+    return State(folders, entries_in(folders.feature_list, list_text), list_text)
+
+
+def fetch_main(*options):
+    return git("fetch", "--quiet", *options, "origin", REFSPEC, seconds=FETCH_SECONDS) is not None
+
+
+def common_commit():
+    merging = ["MERGE_HEAD"] if git("rev-parse", "--quiet", "--verify", "MERGE_HEAD") else []
+    return git("merge-base", REMOTE_MAIN, "HEAD", *merging)
 
 
 def merge_base():
-    found = git("merge-base", REMOTE_MAIN, "HEAD")
+    found = common_commit()
     if found is None:
         shallow = (git("rev-parse", "--is-shallow-repository") or "").strip() == "true"
-        git("fetch", "--quiet", *(["--unshallow"] if shallow else []), "origin", REFSPEC, seconds=FETCH_SECONDS)
-        found = git("merge-base", REMOTE_MAIN, "HEAD")
+        fetch_main(*(["--unshallow"] if shallow else []))
+        found = common_commit()
     if found is None:
         raise Stop(f"nobody can tell what changed: there is no common commit with {REMOTE_MAIN}, also after a fetch.")
     return found.strip()
@@ -139,9 +153,8 @@ def folder_of(path):
     return None
 
 
-def features_among(paths, state):
-    folders = state.folders
-    return {folder for folder in map(folder_of, filter(is_code, paths)) if folder} - folders.shared - (folders.old - state.listed)
+def features_among(paths, folders):
+    return {folder for folder in map(folder_of, filter(is_code, paths)) if folder} - folders.shared - folders.old
 
 
 def check_the_check_itself(base, before):
@@ -152,10 +165,12 @@ def check_the_check_itself(base, before):
 
 
 def check_the_lists(base, before, now):
+    if now.folders.feature_list != before.folders.feature_list:
+        raise Stop(f"{FOLDERS} may not name another feature list than {before.folders.feature_list}.")
     added = now.folders.old - before.folders.old
     if added:
         raise Stop(f"{FOLDERS} gets no new old features, and this change adds {named(added)}.")
-    on_main = features_among((git("ls-tree", "-r", "-z", "--name-only", base) or "").split("\0"), before) | before.folders.old
+    on_main = features_among((git("ls-tree", "-r", "-z", "--name-only", base) or "").split("\0"), before.folders) | before.folders.old
     renamed = (now.folders.shared - before.folders.shared) & on_main
     if renamed:
         raise Stop(f"{FOLDERS} may not call {named(renamed)} shared: on main it is a feature.")
@@ -169,22 +184,27 @@ def named(names):
 
 
 def moving_in(before, now):
-    moving = ((now.listed - before.listed) & before.folders.old) - now.folders.old
+    moving = (now.listed - before.listed) & before.folders.old
     if len(moving) > 1:
         raise Stop(f"{named(moving)} move in together. Each old feature moves in with a pull request of its own.")
     return moving
 
 
 def is_the_one_line(feature, before, now):
-    longer, shorter = sorted((before.entries, now.entries), key=len, reverse=True)
+    shorter, longer = sorted((before.list_text.split("\n"), now.list_text.split("\n")), key=len)
     if longer == shorter:
         return True
-    return tuple(entry for entry in longer if feature_of(entry) != feature) == shorter and len(longer) == len(shorter) + 1
+    return [line for line in longer if not is_line_of(feature, line)] == shorter and len(longer) == len(shorter) + 1
+
+
+def is_line_of(feature, line):
+    match = ENTRY.match(line)
+    return match is not None and feature_of(match["type"]) == feature
 
 
 def check_the_paths(paths, before, now):
     moving = moving_in(before, now)
-    features = features_among(paths, before) - moving
+    features = features_among(paths, before.folders) - moving
     if moving and features:
         raise Stop(f"{named(moving)} moves in, and this change also touches the feature {named(features)}.")
     if moving or not features:
@@ -196,7 +216,8 @@ def check_the_paths(paths, before, now):
     outside = sorted(path for path in paths if is_code(path) and folder_of(path) != feature and not (path == own_list and is_the_one_line(feature, before, now)))
     if outside:
         shown = ", ".join(outside[:5]) + (f" and {len(outside) - 5} more" if len(outside) > 5 else "")
-        raise Stop(f"this change touches the feature {feature} and also {shown}. A feature changes only its own folder and its line in {own_list}.")
+        raise Stop(f"this change touches the feature {feature} and also {shown}. "
+                   f"A feature changes only its own folder and, in {own_list}, its one line 'new {feature}.{feature}Feature(),', without a using.")
 
 
 def judge(base, paths):
@@ -218,6 +239,19 @@ def judge(base, paths):
     return "Feature changes: passed."
 
 
+def judge_against_fresh_main(edited=frozenset()):
+    base = merge_base()
+    try:
+        return judge(base, changed_since(base) | edited)
+    except Stop as stop:
+        if not fetch_main():
+            raise Stop(f"{stop} {REMOTE_MAIN} may be old: if the files came with main, run 'git fetch origin {REFSPEC}'.") from None
+        fresh = merge_base()
+        if fresh == base:
+            raise
+    return judge(fresh, changed_since(fresh) | edited)
+
+
 def repaired_list():
     try:
         return folders_in(text_now(FOLDERS)).feature_list
@@ -235,17 +269,14 @@ def before_an_edit(given):
     path = os.path.relpath(os.path.realpath(file), os.path.realpath("."))
     if not is_code(path):
         return PASSES
-    base = merge_base()
-    changed = changed_since(base)
-    if path not in changed:
-        judge(base, changed | {path})
+    if path not in changed_since(merge_base()):
+        judge_against_fresh_main({path})
     return PASSES
 
 
 def before_done(given):
     try:
-        base = merge_base()
-        judge(base, changed_since(base))
+        judge_against_fresh_main()
     except Stop as stop:
         if not given.get("stop_hook_active"):
             raise
@@ -254,8 +285,7 @@ def before_done(given):
 
 
 def in_the_branch_check():
-    base = merge_base()
-    print(judge(base, changed_since(base)))
+    print(judge_against_fresh_main())
     return PASSES
 
 
