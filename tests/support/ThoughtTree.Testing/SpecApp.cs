@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ThoughtTree.Client.App;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
+using ThoughtTree.Client.App.Files;
 using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Outline;
 

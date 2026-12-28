@@ -1,6 +1,5 @@
 using ThoughtTree.Client.App.Formats;
 using ThoughtTree.Client.App.General;
-using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Import;
 

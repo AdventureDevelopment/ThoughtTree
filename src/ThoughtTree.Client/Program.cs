@@ -7,6 +7,7 @@ using ThoughtTree.Client.Adapters;
 using ThoughtTree.Client.App;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
+using ThoughtTree.Client.App.Files;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;

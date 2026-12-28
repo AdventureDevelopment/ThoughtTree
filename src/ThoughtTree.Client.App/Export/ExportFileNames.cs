@@ -1,12 +1,13 @@
 using System.Globalization;
 using System.Text;
+using ThoughtTree.Client.App.Files;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Export;
 
-public readonly record struct ReadableFileName
+public static class ExportFileNames
 {
     private const string Mark = "-UNENCRYPTED";
 
@@ -18,26 +19,15 @@ public readonly record struct ReadableFileName
 
     private const string RefusedByFileSystems = "/\\:*?\"<>|";
 
-    private readonly string? text;
-
-    public ReadableFileName(string text)
+    extension(ReadableFileName)
     {
-        ArgumentNullException.ThrowIfNull(text);
-        this.text = text;
+        public static ReadableFileName Of(TitleText title, FormatChoice format)
+        {
+            var ending = Mark + format.Ending();
+            var name = Shortened(SafePartOf(title.WithoutMarkers().Text), LongestInBytes - Encoding.UTF8.GetByteCount(ending));
+            return new ReadableFileName((name.Length > 0 ? name : NameWithoutTitle) + ending);
+        }
     }
-
-    public static ReadableFileName Empty { get; } = new("");
-
-    public string Text => this.text ?? "";
-
-    public static ReadableFileName Of(TitleText title, FormatChoice format)
-    {
-        var ending = Mark + format.Ending();
-        var name = Shortened(SafePartOf(title.WithoutMarkers().Text), LongestInBytes - Encoding.UTF8.GetByteCount(ending));
-        return new((name.Length > 0 ? name : NameWithoutTitle) + ending);
-    }
-
-    public override string ToString() => $"File name of {this.Text.Length} characters";
 
     private static string SafePartOf(string title)
     {

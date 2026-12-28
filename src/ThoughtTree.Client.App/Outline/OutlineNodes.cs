@@ -1,4 +1,3 @@
-using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.General;
 using ThoughtTree.Domain.Outline;
 

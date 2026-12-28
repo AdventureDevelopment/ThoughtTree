@@ -16,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Using Include="ThoughtTree.Client.App.Files" />
     <Using Include="ThoughtTree.Client.App.General" />
   </ItemGroup>
 

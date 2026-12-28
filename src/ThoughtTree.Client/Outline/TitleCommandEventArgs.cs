@@ -1,7 +1,6 @@
 using System.Text.Json.Serialization;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.General;
-using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.Outline;
 
