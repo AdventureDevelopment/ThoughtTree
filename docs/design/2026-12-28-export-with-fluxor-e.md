@@ -47,14 +47,16 @@ In the tests the event is named by `HistoryGen.cs`, `OutlineProperties.cs`, `Ref
 
 2 and 3 are published and used in the browser (outline, menu, import, Focus), and all tests run. Tests that cannot build are named by file, then left out in the copy only; every failure by name and reason.
 
-**Export's own tests** go with the folder. **Not these, which test the shared `Formats`:** the spec classes `ReadingDamagedFiles`, `ReadingMarkdownFromElsewhere`, `ReadingOpmlFromElsewhere`, `ReadingOwnFiles`, `RecognisingAFile`, `WritingMarkdown`, `WritingOpml`; `UntrustedFileProperties`, `RoundTripProperties`, `PrintingRules`, `DeepDocumentBudgets`. They are kept and run.
+**Export's own tests** go with the folder. **Not these, which test the shared `Formats`:** the spec classes `ReadingDamagedFiles`, `ReadingMarkdownFromElsewhere`, `ReadingOpmlFromElsewhere`, `ReadingOwnFiles`, `RecognisingAFile`, `WritingMarkdown`, `WritingOpml`; `UntrustedFileProperties`, `RoundTripProperties`, `PrintingRules`, `DeepDocumentBudgets`. They are kept and run. So are the Domain's two on the stored event.
 
-**Four architecture tests should fail:** `known-breaches.txt`, `only-makers.txt` and the new list of names demand that each entry exists, and a folder "Export" left anywhere is in no list. They are not loosened: taking a feature off means folder, line and list entries.
+**Result (2026-12-28, 2a27e14):** 1 does not build, 5 errors as before. 2 and 3 build and work in the browser without an error. One scenario and two securing classes cannot build, 12 scenarios and four architecture tests fail; the other tests pass.
+
+**The four architecture tests:** `known-breaches.txt`, `only-makers.txt` and the new list of names demand that each entry exists, and a folder "Export" left anywhere is in no list. They are not loosened: taking a feature off means folder, line and list entries.
 
 ## Helpers and scenarios
 
 - Helpers that need Export's types move into its spec folders. What others' scenarios call stays in `Support` and knows only the word `export.open`.
-- **The 13 scenarios stay, unchanged.** Expected: twelve build and fail; the tutorial's cannot build, nor can two securing classes (import round trip, privacy of the log).
+- **The 13 scenarios stay, unchanged.** Without Export eleven fail (nine menu, one waiting import, one log), one passes, the tutorial's cannot build; nor can two securing classes (import round trip, privacy of the log).
 - New on this branch, not on `main`: `ShowingOfferedCommandsSpecs` gets a planted look; two waiting imports, the arrow keys and two of the spec host go into Export's spec folders.
 
 ## Numbers, now → planned
