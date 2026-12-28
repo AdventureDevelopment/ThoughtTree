@@ -5,10 +5,10 @@
 
 # Where the old screen meets the app store, until it is rebuilt
 Outline -> Parts.History
-Outline -> Parts.Log
+Outline -> Parts.CommandLog
 Outline -> Parts.Message
 Outline -> Parts.Sheets
-Parts.Log -> Diagnostics
+Parts.CommandLog -> Diagnostics
 Parts.Message -> Outline
 
 # Older than the rule

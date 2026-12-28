@@ -1,4 +1,4 @@
 # Files that make a line of the app log from the name of a command instead of a literal (ADR-051, D-205). LogLineRules in
 # tests/secure/ThoughtTree.Architecture.Rules checks every CommandName.Of as it checks LogLine.Of: a literal area.action,
 # no name twice. It fails on a line made from anything else in any other file, and on a listed file that no longer does so.
-src/ThoughtTree.Client.App/Parts/Log/CommandLines.cs
+src/ThoughtTree.Client.App/Parts/CommandLog/CommandLines.cs
