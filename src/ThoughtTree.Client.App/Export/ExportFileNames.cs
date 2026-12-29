@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
 using ThoughtTree.Client.App.Files;
-using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Markdown;
 using ThoughtTree.Client.App.Outline;

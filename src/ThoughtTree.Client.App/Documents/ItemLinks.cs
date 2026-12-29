@@ -1,5 +1,4 @@
 using System.Text;
-using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Markdown;
 using ThoughtTree.Domain.Outline;
 

@@ -2,7 +2,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Markdown;
-using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.Adapters;
 

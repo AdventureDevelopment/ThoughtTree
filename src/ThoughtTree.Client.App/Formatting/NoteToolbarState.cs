@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Markdown;
-using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Formatting;
 

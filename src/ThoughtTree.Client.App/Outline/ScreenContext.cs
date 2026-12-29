@@ -1,7 +1,6 @@
 using Fluxor;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Focus;
-using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Markdown;

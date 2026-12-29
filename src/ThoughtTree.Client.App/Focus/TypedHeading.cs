@@ -1,7 +1,5 @@
 using ThoughtTree.Client.App.Formats;
-using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Markdown;
-using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Focus;
 

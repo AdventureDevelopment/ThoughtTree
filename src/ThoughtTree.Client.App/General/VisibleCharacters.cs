@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace ThoughtTree.Client.App.Outline;
+namespace ThoughtTree.Client.App.General;
 
 internal static class VisibleCharacters
 {

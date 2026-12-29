@@ -1,5 +1,4 @@
 using ThoughtTree.Client.App.Markdown;
-using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Import;
 

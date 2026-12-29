@@ -1,4 +1,3 @@
-using ThoughtTree.Client.App.Formatting;
 
 namespace ThoughtTree.Client.App.Markdown;
 

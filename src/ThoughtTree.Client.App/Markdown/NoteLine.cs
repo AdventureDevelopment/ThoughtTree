@@ -1,6 +1,5 @@
 using System.Text.RegularExpressions;
 using ThoughtTree.Client.App.General;
-using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Markdown;
 
