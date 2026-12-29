@@ -1,6 +1,6 @@
 # Proposal: what the red scenarios say about our structure
 
-Tried on 2026-12-29 in throwaway copies and on `claude/spike-scenarios`; nothing is built. [Reviewed](../reviews/2026-12-29-what-the-red-tests-say-review.md): holds with changes, carried in below. **The accepted scenarios and rules stay word for word.** The measure is the draft's line 13: delete a feature's folder and its line, and everything else still builds and passes.
+Tried on 2026-12-29 on `claude/spike-scenarios`; nothing is built. [Reviewed](../reviews/2026-12-29-what-the-red-tests-say-review.md): holds with changes, carried in below. **The accepted scenarios and rules stay word for word**, except ten menu scenarios, by the owner's word of 2026-12-29 ([the list](2026-12-29-ten-menu-scenarios.md)). The measure is the draft's line 13: delete a feature's folder and its line, and everything else still builds and passes, but for the one test below.
 
 ## The two trials today
 
@@ -11,50 +11,48 @@ Tried on 2026-12-29 in throwaway copies and on `claude/spike-scenarios`; nothing
 
 | Red | What is wrong | Principle | Change |
 | --- | --- | --- | --- |
-| Ten menu scenarios (nine accepted, D_202 in Focus is ours) | Our `SpecApp` fetches every feature by reflection, so each spec depends on all of them | Dependency inversion: whoever puts the app together hands the features in | A spec names its features; `Device` holds one sheet called "export", no others |
+| Ten menu scenarios (nine accepted, D_202 in Focus is ours) | Each wrote out the whole menu, and our `SpecApp` fetches every feature by reflection | Dependency inversion: whoever puts the app together hands the features in | They check what their title says and run without a feature; one test carries that everything is there |
 | Waiting import (two rows), the log's line after Back | The same. The code needs *a sheet*, never Export: `Covered` and Back know only the general form | Liskov: any sheet may stand there | With Export gone, a stand-in with the same command and sheet name takes its place |
 | `FeatureRules`: Tags -> Outline | `OfferedLook` and `BarIconShape` are forms for every feature, but stand in Outline's folder. An offered look also carried a link only Outline uses | Interface segregation | They move to `General`, without the named icons; the look loses the link |
 | `ReachingTheExportByKeyboard` (ours, new) | Its step asks for the third entry, not for Export | – | It presses Arrow Down until Export has the keyboard |
 
 ## The stand-in is an exception
 
-The accepted words force its name ("[Focus], Export, Import"). While Export exists, its spec folder puts the real one in; the stand-in plays only without it.
+It is left for three places that need any sheet: the two scenarios of the waiting import, in their row "has the export sheet open", and the log's line after Back. While Export exists, its spec folder puts the real one in. A sheet with a neutral name would do, since the code never asks for Export; only the row's name, one Given and the log line looked for ("app.export.open") would change.
 
-- **It hides:** that Export is offered. For the three sheet scenarios that does not matter: the code needs any sheet. For the ten menu scenarios it turns a correct red green, because without Export the real menu shows no Export. **Whether these ten may go red is with the owner.**
-- **It hides:** what features do to each other. Afterwards a new feature runs only in its own specs and in the browser. One fault nobody found then: a listener that gives a command of the user writes a false log line. A new rule forbids it; no listener does it today.
-- **It shows:** the menu does not stand alone yet. Focus, Open link and Import are fixed in `ItemMenu`; these scenarios need them, and that ends only when the three are rebuilt.
+- **It hides** what features do to each other. Afterwards a new feature runs only in its own specs and in the browser. One fault nobody found then: a listener that gives a command of the user writes a false log line. A new rule forbids it; no listener does it today.
+- **The menu does not stand alone yet.** Focus, Open link and Import are fixed in `ItemMenu`. "No second import is offered" is about Import and goes with it when Import becomes a command of its feature.
 
-## The real app: one place for the order
+## The one test
 
-New, beside the accepted ones: **"The item menu shows its entries in the decided order"** (D-59, D-167). It compares the real app's menu with D-167's list, entries not built yet included, "…" left out, and also commands that are not available at the moment.
+**"The item menu shows every entry that is built, in the decided order"** (D-59, D-167): the real app with all features. It names a missing entry, one D-167 does not know, and a wrong order. A second one checks the order of commands not available at the moment.
 
 | Tried | Result |
 | --- | --- |
-| Tags before Export, as D-167 says | green, nothing else to change |
+| Export taken off | red: "Export is missing" |
+| Tags before Export, as D-167 says | green |
 | Tags after Export | red; Tags moves its own line |
 | "Labels", which D-167 does not know | red; the owner decides first |
 | "Archive", which D-167 puts after Import | red; **Archive cannot repair it** |
 
-The last one is a real fault in the code: `ItemMenu` puts Import behind everything offered (open/closed). Import has to become an offered entry before Archive comes. D-167 is provisional; if it changes, this list changes with it.
+The last one is a real fault in the code: `ItemMenu` puts Import behind everything offered (open/closed). Import has to become an offered entry before Archive comes.
+
+How a new feature's entry gets into this test: [in the list](2026-12-29-ten-menu-scenarios.md).
 
 ## Proof
 
-With these changes, no accepted scenario file touched:
+With these changes:
 
 | Trial | Result |
 | --- | --- |
 | "Tags" comes | every test green |
-| Export goes | red: four architecture rules ([second note](2026-12-29-what-the-architecture-rules-say.md)); three exceptions below cannot build; the rest green |
+| Export goes | red: the one test and two architecture rules ([second note](2026-12-29-what-the-architecture-rules-say.md)); three exceptions below cannot build; the rest green |
 
-15 planted faults (menu order, highlight, wrap, missing or doubled entries, waiting, log line, lost blank line): the scenarios find all 15, with Export and without, the last one by the new tutorial scenario.
-
-`ReplayBudgets`, which measures time, failed once beside other load.
+15 planted faults (menu order, highlight, wrap, missing or doubled entries, waiting, log line, lost blank line): with Export the scenarios find all 15; without it 12, because the other three need an entry of a feature, and none is left.
 
 ## Exceptions, each for the owner
 
-The texts themselves are about Export.
-
-1. **`D_69_The_tutorial_s_text_is_the_document_the_app_writes…`:** "When the user exports it as Markdown". No stand-in can make that file. Either it moves word for word into Export's folder, or it stays and goes red with Export. If it moves, a new scenario keeps the tutorial's own promise: its tree, written as a document, is its text (tried).
+1. **`D_69_The_tutorial_s_text_is_the_document_the_app_writes…`:** "When the user exports it as Markdown". Either it moves word for word into Export's folder, or it stays and goes red with Export. If it moves, a new scenario keeps the tutorial's own promise (tried).
 2. **`ImportRoundTripProperties`:** export, import, export again. It needs both features.
 3. **`AppLogPrivacyProperties`:** one run through many features; it expects the export's message in the log. A new feature is not in it either, so each needs a privacy run of its own.
 
@@ -70,4 +68,4 @@ The menu tested alone with planted entries, Open link and Import at their own fe
 
 ## Where it would go
 
-On this branch, then into `main` with step 8 (menu), before the next feature. No accepted scenario changes its words. Those that move are listed in the pull request (ADR-099), with `LogLineRules` and `LogWordRules`, which this branch made wider.
+On this branch, then into `main` with step 8 (menu), before the next feature. The nine accepted menu scenarios and those that move are listed in the pull request (ADR-099), with `LogLineRules` and `LogWordRules`, which this branch made wider.

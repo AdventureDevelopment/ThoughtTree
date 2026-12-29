@@ -42,6 +42,6 @@ ADR-078 says it "records a fact, not a change". So the Domain gets a kind for su
 
 ## What is left
 
-After the changes tried here, Export taken off leaves red: `FeatureNameRules` (`TreeLines`) and `FeatureChangeRules`: eleven test classes to move, which the owner decides, and `Domain/Export`, which stays (owner, 2026-12-29); the rule needs a word for a folder that only keeps stored events.
+After the changes tried here, Export taken off leaves red, besides the one test of the item menu: `FeatureNameRules` (`TreeLines`) and `FeatureChangeRules`: eleven test classes to move, which the owner decides, and `Domain/Export`, which stays (owner, 2026-12-29); the rule needs a word for a folder that only keeps stored events.
 
 Line 24 of the [note on the check](2026-12-28-export-with-fluxor-check.md) puts new stored events into `Domain/Outline`. That contradicts the owner's decision; for events that only record, the feature's own folder replaces it. For events that change what one sees of an item it is open who works them out, and that is not needed for Export.
