@@ -27,7 +27,10 @@ def project(events):
         elif kind == "item.note-changed":
             thoughts[entry["item"]]["note"] = entry["note"]
         elif kind == "item.moved":
-            thoughts[entry["item"]]["parent"] = entry["parent"]
+            moved = thoughts.pop(entry["item"])
+            thoughts[entry["item"]] = {**moved, "parent": entry["parent"]}
+        elif kind == "item.lifecycle-changed":
+            thoughts[entry["item"]]["lifecycle"] = entry["to"]
         elif kind == "item.tagged":
             assert entry["item"] in thoughts, entry
             tags.setdefault(entry["item"], {})[entry["tag"]] = entry.get("why", "")
@@ -53,7 +56,7 @@ def write(thoughts, tags, links):
         note += [f"{kind} → {thoughts[target]['title']}" for source, kind, target in links if source == item]
         blocks.extend(note)
         for child, other in thoughts.items():
-            if other["parent"] == item:
+            if other["parent"] == item and other.get("lifecycle") != "archived":
                 add(child, level + 1)
 
     for item, thought in thoughts.items():

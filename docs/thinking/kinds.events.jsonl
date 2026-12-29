@@ -149,3 +149,38 @@
 {"at": "2026-12-29", "action": 23, "by": "Claude", "event": "item.created", "item": "every-rule", "parent": "open-every", "title": "Suggested: only if I couldn't see it, if it didn't work, or if Undo is worth offering", "note": "The feature decides, this is its guideline. A result without a wording has to say so on purpose, so that a test can tell it from a forgotten text."}
 {"at": "2026-12-29", "action": 24, "by": "Claude", "event": "item.title-changed", "item": "every-rule", "title": "Suggested: only if I couldn't see it, if it didn't work, if it may surprise me, or if Undo is worth offering"}
 {"at": "2026-12-29", "action": 24, "by": "both", "event": "item.created", "item": "every-surprise", "parent": "open-every", "title": "The fourth case: the app did something I might not have expected", "note": "I type `Title ## text`, and the text leaves the title. I can see it under the title, but the message explains it: \"Moved to the note\" (D-78). Or my finger slips while dragging (D-89)."}
+{"at": "2026-12-29", "action": 25, "by": "Claude", "event": "item.title-changed", "item": "messages", "title": "What the app tells me"}
+{"at": "2026-12-29", "action": 25, "by": "Claude", "event": "item.note-changed", "item": "messages", "note": "Either an action has happened, or something is so. An action is a result for the one who did it, and news for everyone else. What is so is a notice."}
+{"at": "2026-12-29", "action": 25, "by": "both", "event": "item.created", "item": "happened", "parent": "messages", "title": "An action has happened: a result or news", "note": "Anna's action has triggered the event too. It is the same action and the same stored events on every device. Only who looks at it differs."}
+{"at": "2026-12-29", "action": 25, "by": "Claude", "event": "item.moved", "item": "result", "parent": "happened"}
+{"at": "2026-12-29", "action": 25, "by": "Claude", "event": "item.title-changed", "item": "result", "title": "For the one who did it, on this device: a result"}
+{"at": "2026-12-29", "action": 25, "by": "Claude", "event": "item.note-changed", "item": "result", "note": "\"3 thoughts exported\", or \"the file couldn't be saved\". It goes at my next action. The feature reports it only where the action was done; it doesn't travel to other devices."}
+{"at": "2026-12-29", "action": 25, "by": "Claude", "event": "item.moved", "item": "one-each", "parent": "result"}
+{"at": "2026-12-29", "action": 25, "by": "Claude", "event": "item.moved", "item": "nothing", "parent": "result"}
+{"at": "2026-12-29", "action": 25, "by": "Claude", "event": "item.moved", "item": "open-every", "parent": "result"}
+{"at": "2026-12-29", "action": 25, "by": "Claude", "event": "item.title-changed", "item": "open-every", "title": "Which results get a wording? Still open"}
+{"at": "2026-12-29", "action": 25, "by": "Claude", "event": "item.created", "item": "news", "parent": "happened", "title": "For everyone else: news", "note": "\"Anna archived 'Slow travel' and 4 items inside.\" Each device makes it from the stored events that arrive. Suggested: my own tablet counts too, since what matters is whether it happened here."}
+{"at": "2026-12-29", "action": 25, "by": "me", "event": "item.created", "item": "news-who", "parent": "news", "title": "Who is responsible for making news from tree events?"}
+{"at": "2026-12-29", "action": 25, "by": "Claude", "event": "item.created", "item": "news-part", "parent": "news-who", "title": "A part of its own, News", "note": "It groups what arrived by action and shows it. It knows no feature."}
+{"at": "2026-12-29", "action": 25, "by": "Claude", "event": "item.created", "item": "news-arrived", "parent": "news-who", "title": "Did it come from elsewhere? The part that receives knows", "note": "By file first, through the server later."}
+{"at": "2026-12-29", "action": 25, "by": "Claude", "event": "item.created", "item": "news-worth", "parent": "news-who", "title": "What does it mean, and is it worth telling? The feature knows", "note": "It brings the wording for its own events, or says on purpose that there is none."}
+{"at": "2026-12-29", "action": 25, "by": "Claude", "event": "item.created", "item": "news-later", "parent": "news", "title": "Not needed before sync or sharing", "note": "For the exchange by file the one line is enough: \"7 new or changed items from Phone\" (D-21)."}
+{"at": "2026-12-29", "action": 25, "by": "Claude", "event": "item.created", "item": "news-place", "parent": "news", "title": "Where does it show, and when does it go? Still open", "note": "\"Changed recently\" in the search is a quiet place that is already decided (D-98, D-103)."}
+{"at": "2026-12-29", "action": 26, "by": "Claude", "event": "item.moved", "item": "notice", "parent": "messages"}
+{"at": "2026-12-29", "action": 26, "by": "Claude", "event": "item.title-changed", "item": "notice", "title": "Something is so: a notice"}
+{"at": "2026-12-29", "action": 26, "by": "Claude", "event": "item.note-changed", "item": "notice", "note": "The app has noticed it, no action is behind it. \"Storage almost full.\" Something like an alert, but calm. It goes when the cause is gone, or when I dismiss it."}
+{"at": "2026-12-29", "action": 26, "by": "Claude", "event": "item.moved", "item": "button", "parent": "messages"}
+{"at": "2026-12-29", "action": 26, "by": "Claude", "event": "item.moved", "item": "message-id", "parent": "messages"}
+{"at": "2026-12-29", "action": 26, "by": "Claude", "event": "item.moved", "item": "wording", "parent": "message-id"}
+{"at": "2026-12-29", "action": 26, "by": "Claude", "event": "item.moved", "item": "area", "parent": "message-id"}
+{"at": "2026-12-29", "action": 26, "by": "Claude", "event": "item.moved", "item": "open-two", "parent": "messages"}
+{"at": "2026-12-29", "action": 26, "by": "Claude", "event": "item.title-changed", "item": "open-two", "title": "What if two results arrive close together, and one offers Undo? Still open"}
+{"at": "2026-12-29", "action": 26, "by": "Claude", "event": "item.moved", "item": "beside", "parent": "messages"}
+{"at": "2026-12-29", "action": 26, "by": "Claude", "event": "item.title-changed", "item": "beside", "title": "What doesn't belong here"}
+{"at": "2026-12-29", "action": 26, "by": "Claude", "event": "item.moved", "item": "messages-now", "parent": "messages"}
+{"at": "2026-12-29", "action": 26, "by": "Claude", "event": "item.title-changed", "item": "messages-now", "title": "Built so far: captured, moved, imported, exported, file not saved, log copied"}
+{"at": "2026-12-29", "action": 26, "by": "Claude", "event": "item.note-changed", "item": "messages-now", "note": "Each is a message type of its own, and \"work has ended\" brings it along. With the ID these types can go."}
+{"at": "2026-12-29", "action": 27, "by": "Claude", "event": "item.lifecycle-changed", "item": "three", "to": "archived"}
+{"at": "2026-12-29", "action": 27, "by": "Claude", "event": "item.lifecycle-changed", "item": "needs", "to": "archived"}
+{"at": "2026-12-29", "action": 27, "by": "Claude", "event": "item.lifecycle-changed", "item": "open-results", "to": "archived"}
+{"at": "2026-12-29", "action": 27, "by": "Claude", "event": "item.lifecycle-changed", "item": "open-message", "to": "archived"}

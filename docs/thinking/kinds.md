@@ -242,81 +242,27 @@ From the architecture draft, called "rehydrate" there.
 
 **planned**
 
-## Messages: what I read at the bottom
+## What the app tells me
 
-Not an event but what comes along with one: "work has ended" brings it. Each lives with its feature; the part that shows them knows none of them.
+Either an action has happened, or something is so. An action is a result for the one who did it, and news for everyone else. What is so is a notice.
 
-### Captured, moved, imported, exported, file not saved, log copied
+### An action has happened: a result or news
 
-**exists**
+Anna's action has triggered the event too. It is the same action and the same stored events on every device. Only who looks at it differs.
 
-### Still open: is a message a kind of its own?
+#### For the one who did it, on this device: a result
 
-An event says what happened, a message what I read about it. In the code "work has ended" brings its message along, and both hold the same: how many thoughts, which file. Simpler: only the event exists, and next to it the feature says which text belongs to it. No text, nothing shows. Then "message" is only the place at the bottom that shows it. Only thought about, not tried.
-
-#### The concept is not clear enough
-
-#### One word for three things
-
-Suggested, not decided. The word "message" itself could go.
-
-##### The result: what came of something I did
-
-"3 thoughts exported", or "the file couldn't be saved". An event, it belongs to the feature.
-
-##### The wording: how I am told
-
-In my language, perhaps with a button. It belongs to the feature's display.
-
-##### The message area: the place on the screen
-
-Shows the wording of the latest result and clears it at my next action. It knows no feature.
-
-#### What is no result
-
-##### A notice: something is so
-
-Something like an alert, but calm. "Storage almost full" depends on a state, not on what I did. It goes when the cause is gone, or when I dismiss it.
-
-###### I can dismiss it
-
-###### It comes back only when something changes, or when I try the same thing again and it still doesn't work
-
-For example adding a new thought without enough space. The reminder to export comes back after its interval (D-126).
-
-###### It has to remember two things
-
-Whether the cause is there, and whether I dismissed it.
-
-###### Is "Later" at "A new version is ready" the same as dismissing?
-
-Today it keeps the notice (D-181).
-
-##### A question to me
-
-"Add as a further tree?" is a sheet.
-
-##### A log line
-
-For finding faults, not for me while I work.
-
-#### What the messages decided so far need
+"3 thoughts exported", or "the file couldn't be saved". It goes at my next action. The feature reports it only where the action was done; it doesn't travel to other devices.
 
 ##### One action, one result, not one per stored event
 
 Archiving three thoughts writes three events and shows one line. Capturing tells me only when the sheet closes (D-203).
 
-##### Some have a button
-
-Such as "Open the report" after an import (D-180), or Undo after archiving (D-99).
-
 ##### "Nothing happened" is a result too
 
 "You're at the start" (D-131).
 
-#### Still open about results
-
-##### Does every result get a wording, or only those I can't see for myself?
+##### Which results get a wording? Still open
 
 ###### Suggested: only if I couldn't see it, if it didn't work, if it may surprise me, or if Undo is worth offering
 
@@ -326,81 +272,145 @@ The feature decides, this is its guideline. A result without a wording has to sa
 
 I type `Title ## text`, and the text leaves the title. I can see it under the title, but the message explains it: "Moved to the note" (D-78). Or my finger slips while dragging (D-89).
 
-##### Is it always about something I did myself?
+#### For everyone else: news
 
-If I archive on the tablet, should the phone say so?
+"Anna archived 'Slow travel' and 4 items inside." Each device makes it from the stored events that arrive. Suggested: my own tablet counts too, since what matters is whether it happened here.
 
-##### What if two arrive close together, and one offers Undo?
+##### Who is responsible for making news from tree events?
 
-I archive something, and a slow export finishes in that moment. Today the new message replaces the old one, and the Undo button is gone.
+###### A part of its own, News
 
-#### Give each message an ID, the normal way to say it in the user's language
+It groups what arrived by action and shows it. It knows no feature.
 
-How does that fit here?
+###### Did it come from elsewhere? The part that receives knows
 
-##### The ID sits between the result and the wording
+By file first, through the server later.
 
-The feature reports `export.done` with its values: 3 thoughts, "Ideas.md". Each language has a text for the ID. The message area looks it up and puts the values in.
+###### What does it mean, and is it worth telling? The feature knows
 
-##### Today three things say which message it is
+It brings the wording for its own events, or says on purpose that there is none.
 
-A type in the code, a name for the log and a key for the text. One ID would be enough.
+##### Not needed before sync or sharing
 
-##### The display needs only the ID and the values
+For the exchange by file the one line is enough: "7 new or changed items from Phone" (D-21).
 
-Not the feature's own event. So the separate message types can go.
+##### Where does it show, and when does it go? Still open
 
-##### The log writes the ID without the values
+"Changed recently" in the search is a quiet place that is already decided (D-98, D-103).
 
-File names and titles don't belong in there.
+### Something is so: a notice
 
-##### The ID names what happened, not the text
+The app has noticed it, no action is behind it. "Storage almost full." Something like an alert, but calm. It goes when the cause is gone, or when I dismiss it.
 
-The wording can change, the ID stays.
+#### I can dismiss it
 
-##### "1 thought" or "3 thoughts" is the wording's choice
+#### It comes back only when something changes, or when I try the same thing again and it still doesn't work
 
-##### A notice has an ID too
+For example adding a new thought without enough space. The reminder to export comes back after its interval (D-126).
 
-`storage.almost-full`. The app remembers by it which one I dismissed.
+#### It has to remember two things
 
-##### A missing text or a wrong value shows only while the app runs
+Whether the cause is there, and whether I dismissed it.
 
-A test has to check that every ID has its English text and that the values fit. If a translation is missing all the same, the English default helps out. For German a rule already finds every missing text. Not tried.
+#### Is "Later" at "A new version is ready" the same as dismissing?
 
-##### Each message has a default text in English, shown when no translation is found
+Today it keeps the notice (D-181).
 
-#### If a message needs a button, it is a command added to it by the feature
+### If a message needs a button, it is a command added to it by the feature
 
-##### The same commands as in the menu
+#### The same commands as in the menu
 
 A command brings its name and knows whether it is possible right now. Tapping it is an action of mine: the log writes it, the message goes.
 
-##### It has to know which thought the result is about
+#### It has to know which thought the result is about
 
 In the menu that is the selected thought. Here it is the one of the result, even if I selected another one since.
 
-##### A notice can have one too
+#### A notice can have one too
 
 "Storage almost full" with "What can I do?"
 
-##### Whether to offer Undo is the feature's knowledge too
+#### Whether to offer Undo is the feature's knowledge too
 
-###### Can it be undone? The undo part knows
+##### Can it be undone? The undo part knows
 
 If it can't be undone any more, the button doesn't show.
 
-###### Is it worth offering? The feature knows
+##### Is it worth offering? The feature knows
 
 Archive takes everything inside along. For a changed title a button would be noise.
 
-###### The feature only says "offer undo with this"
+##### The feature only says "offer undo with this"
 
 A general form. How undoing works and who does it, it need not know. The button undoes exactly this action, even if something else happened since.
 
-###### The app's own Undo stays as it is
+##### The app's own Undo stays as it is
 
 It works with or without a message.
+
+### Give each message an ID, the normal way to say it in the user's language
+
+How does that fit here?
+
+#### The ID sits between the result and the wording
+
+The feature reports `export.done` with its values: 3 thoughts, "Ideas.md". Each language has a text for the ID. The message area looks it up and puts the values in.
+
+#### Today three things say which message it is
+
+A type in the code, a name for the log and a key for the text. One ID would be enough.
+
+#### The display needs only the ID and the values
+
+Not the feature's own event. So the separate message types can go.
+
+#### The log writes the ID without the values
+
+File names and titles don't belong in there.
+
+#### The ID names what happened, not the text
+
+The wording can change, the ID stays.
+
+#### "1 thought" or "3 thoughts" is the wording's choice
+
+#### A notice has an ID too
+
+`storage.almost-full`. The app remembers by it which one I dismissed.
+
+#### A missing text or a wrong value shows only while the app runs
+
+A test has to check that every ID has its English text and that the values fit. If a translation is missing all the same, the English default helps out. For German a rule already finds every missing text. Not tried.
+
+#### Each message has a default text in English, shown when no translation is found
+
+#### The wording: how I am told
+
+In my language, perhaps with a button. It belongs to the feature's display.
+
+#### The message area: the place on the screen
+
+Shows the wording of the latest result and clears it at my next action. It knows no feature.
+
+### What if two results arrive close together, and one offers Undo? Still open
+
+I archive something, and a slow export finishes in that moment. Today the new message replaces the old one, and the Undo button is gone.
+
+### What doesn't belong here
+
+#### A question to me
+
+"Add as a further tree?" is a sheet.
+
+#### A log line
+
+For finding faults, not for me while I work.
+
+### Built so far: captured, moved, imported, exported, file not saved, log copied
+
+Each is a message type of its own, and "work has ended" brings it along. With the ID these types can go.
+
+**exists**
 
 ## Commands: what I want
 
