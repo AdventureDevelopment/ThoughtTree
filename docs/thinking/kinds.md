@@ -326,6 +326,40 @@ If I archive on the tablet, should the phone say so?
 
 I archive something, and a slow export finishes in that moment. Today the new message replaces the old one, and the Undo button is gone.
 
+#### Give each message an ID, the normal way to say it in the user's language
+
+How does that fit here?
+
+##### The ID sits between the result and the wording
+
+The feature reports `export.done` with its values: 3 thoughts, "Ideas.md". Each language has a text for the ID. The message area looks it up and puts the values in.
+
+##### Today three things say which message it is
+
+A type in the code, a name for the log and a key for the text. One ID would be enough.
+
+##### The display needs only the ID and the values
+
+Not the feature's own event. So the separate message types can go.
+
+##### The log writes the ID without the values
+
+File names and titles don't belong in there.
+
+##### The ID names what happened, not the text
+
+The wording can change, the ID stays.
+
+##### "1 thought" or "3 thoughts" is the wording's choice
+
+##### A notice has an ID too
+
+`storage.almost-full`. The app remembers by it which one I dismissed.
+
+##### A missing text or a wrong value shows only while the app runs
+
+A test has to check that every ID has its text in every language and that the values fit. Not tried.
+
 ## Commands: what I want
 
 "Archive this!" is a wish and can be refused. "Was archived" is a fact. So a command is not an event, it leads to some.
