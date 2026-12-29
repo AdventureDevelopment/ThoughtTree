@@ -6,8 +6,8 @@ Second part of [the proposal on the scenarios](2026-12-29-scenarios-that-name-a-
 
 | Rule and list | Finding | Principle | Change |
 | --- | --- | --- | --- |
-| `FeatureRules`, `known-breaches.txt`: Export -> Outline, Export -> Formatting | General things stand in older features' folders | Interface segregation | They move to where all may use them (below) |
-| `MakerRules`, `only-makers.txt`: six entries, all Export's | A feature's own rule stands in a list for all | Single responsibility, open/closed | Each feature names its makers in its own folder; the shared list keeps only shared types. Tried |
+| `FeatureRules`, `known-breaches.txt`: Export -> Outline, Export -> Formatting | General things stand in older features' folders | Interface segregation | They move to where all may use them (below). Tried: both entries go |
+| `MakerRules`, `only-makers.txt`: six entries, all Export's | A feature's own rule stands in a list for all | Single responsibility, open/closed | Each feature names its makers in its own folder; the shared list keeps only shared types. Tried; a second feature that names itself maker of the same type is found |
 | `FeatureChangeRules`: a folder "Export" is left | Eleven test classes for `Formats` lie in Export's folders since `Formats` moved out. And `Domain/Export` stays | Single responsibility | The eleven move, word for word, to folders called `Formats`. `Domain/Export`: open |
 | `FeatureNameRules`, `feature-names.txt`: `Projection`, `OutlineCommands`, `TreeLines` | **A feature with a stored event of its own cannot be added, only woven in** | Open/closed, dependency inversion | For an event that only records, two of the three go (tried). `TreeLines` stays |
 
@@ -16,13 +16,13 @@ Second part of [the proposal on the scenarios](2026-12-29-scenarios-that-name-a-
 | Taken | Also used by | Belongs |
 | --- | --- | --- |
 | `OfferedLook`, `BarIconShape` (type and `Of`) | every offered entry | `General`. Tried |
-| Turning a branch into a document, with `NoteLines` and the Markdown reader | copying needs it next (ADR-069) | a skill of its own, `Documents`. Tried |
-| `VisibleCharacters`, for the file name | Import, Outline | a general helper for text |
-| A title without its marks | Capture, Outline | a skill for titles |
+| Turning a branch into a document | copying needs it next (ADR-069) | a skill of its own, `Documents`. Tried |
+| The Markdown reader, with `NoteText`, `NoteLines` and titles without marks | Formats, Documents, Capture, Focus, Import, Outline | a skill of its own, `Markdown`; Formatting keeps the editing. Tried |
+| `VisibleCharacters`, for the file name | Import, Outline | `General`. Tried |
 
-Not in `Formats`, as the review proposed: `Formats` reads untrusted files, and the accepted `TypeDependencyRules` forbids it to know the tree (ADR-052). With `Documents`, Formatting need not be split for Export.
+`Documents` is not in `Formats`, as the review proposed: `Formats` reads untrusted files, and the accepted `TypeDependencyRules` forbids it to know the tree (ADR-052). With `Markdown` out of Formatting, the entries of Capture, Formats and Import to Formatting go as well, and what reads untrusted files can no longer reach the editing code. No scenario changed.
 
-**`ReadableFile` is shared, and only Export may make one**, since the warning comes first (ADR-019). It stays in the shared list as "guarded"; whoever saves a file names its maker in its folder, for the owner to see. Without any maker it stays guarded.
+**`ReadableFile` is shared, and only Export may make one**, since the warning comes first (ADR-019). It stays in the shared list as "guarded"; whoever saves a file names its maker in its folder, for the owner to see. Without any maker it stays guarded. The first feature to name itself is not found by a test: `makers.txt` needs the owner's review (`CODEOWNERS`, proposed).
 
 ## The invented feature and the lists
 
@@ -42,6 +42,6 @@ ADR-078 says it "records a fact, not a change". So the Domain gets a kind for su
 
 ## What is left
 
-After the changes tried here, Export taken off leaves red: `FeatureRules` (two helpers for titles and file names, above), `FeatureNameRules` (`TreeLines`) and `FeatureChangeRules`: eleven test classes to move, which the owner decides, and `Domain/Export`, which stays (owner, 2026-12-29); the rule needs a word for a folder that only keeps stored events.
+After the changes tried here, Export taken off leaves red: `FeatureNameRules` (`TreeLines`) and `FeatureChangeRules`: eleven test classes to move, which the owner decides, and `Domain/Export`, which stays (owner, 2026-12-29); the rule needs a word for a folder that only keeps stored events.
 
 Line 24 of the [note on the check](2026-12-28-export-with-fluxor-check.md) puts new stored events into `Domain/Outline`. That contradicts the owner's decision; for events that only record, the feature's own folder replaces it. For events that change what one sees of an item it is open who works them out, and that is not needed for Export.
