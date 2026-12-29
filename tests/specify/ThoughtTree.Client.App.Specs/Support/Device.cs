@@ -29,7 +29,12 @@ public sealed partial class Device
     {
     }
 
-    private Device(Tutorial tutorial, AppPlace place, FakeLogStore logStore, FakePageReports page, params IReadOnlyList<IAppPart> features)
+    private Device(Tutorial tutorial, AppPlace place, FakeLogStore logStore, FakePageReports page)
+        : this(tutorial, place, logStore, page, [ExportOrItsStandIn()])
+    {
+    }
+
+    private Device(Tutorial tutorial, AppPlace place, FakeLogStore logStore, FakePageReports page, IReadOnlyList<IAppPart> features)
     {
         var build = new AppBuild(place, LogWord.Of("7f3k2m9"), LogWord.Of("aot"));
         this.page = page;
@@ -39,7 +44,7 @@ public sealed partial class Device
         var actions = new ActionLog(this.log, pictures, page.Cause);
         var featureLog = new FeatureLog(this.log, actions, pictures);
         this.reports = new PageLog(this.log, this.clock);
-        this.app = new SpecApp(this.clock, new TreeStart(tutorial, InboxTitle), featureLog, this.files, [ExportOrItsStandIn(), .. features]);
+        this.app = new SpecApp(this.clock, new TreeStart(tutorial, InboxTitle), featureLog, this.files, [.. features]);
         this.screen = this.app.Screen;
         this.controls = new AppLogControls(this.log, actions, pictures, this.reports, this.page, this.page.Cause, build, new LogOnScreen(this.screen));
         this.editor = new FakeNoteEditor(this.screen);
@@ -52,7 +57,9 @@ public sealed partial class Device
 
     public string OutlineWithInbox => OutlineText.Of(Lines(this.screen.Nodes, 0));
 
-    public static Device With(params IReadOnlyList<IAppPart> features) => new(IndentedTree.Parse(""), AppPlace.Unknown, new FakeLogStore(), new FakePageReports(), features);
+    public static Device With(params IReadOnlyList<IAppPart> features) => WithNothingBut([ExportOrItsStandIn(), .. features]);
+
+    public static Device WithoutFeatures() => WithNothingBut([]);
 
     public static Device FirstStart(params string[] tutorialLines) => new(IndentedTree.Parse(string.Join('\n', tutorialLines)));
 
@@ -172,6 +179,8 @@ public sealed partial class Device
     public Device MoveDown() => this.Do(this.screen.MoveDown);
 
     private string? TitleOf(NodeKey? node) => AllNodes(this.screen.Nodes).SingleOrDefault(candidate => candidate.Key == node)?.Title.Text;
+
+    private static Device WithNothingBut(IReadOnlyList<IAppPart> features) => new(IndentedTree.Parse(""), AppPlace.Unknown, new FakeLogStore(), new FakePageReports(), features);
 
     private Device Do(Action action)
     {

@@ -12,7 +12,7 @@ public sealed class OpeningTheItemMenuSpecs
     [Scenario]
     public void D_167_The_item_menu_opens_on_the_selected_item()
     {
-        var device = new Device();
+        var device = Device.WithoutFeatures();
 
         "Given 'Ideas' selected"
             .x(() => device.Write("Ideas").SelectItem("Ideas"));
@@ -21,7 +21,7 @@ public sealed class OpeningTheItemMenuSpecs
             .x(() => device.OpenItemMenu());
 
         "Then the item menu is open"
-            .x(() => device.ItemMenu.ShouldBe("[Focus], Export, Import"));
+            .x(() => device.ItemMenuIsOpenOn.ShouldBe("Ideas"));
     }
 
     [Scenario]
@@ -42,7 +42,7 @@ public sealed class OpeningTheItemMenuSpecs
     [Scenario]
     public void D_202_Opening_the_item_menu_while_editing_a_title_saves_it_and_opens_the_menu_on_its_item()
     {
-        var device = new Device();
+        var device = Device.WithoutFeatures();
 
         "Given 'Ideas' and 'Reading', with 'Ideas' being edited to 'Ideas and plans'"
             .x(() => device.Write("Ideas", "Reading").Edit("Ideas").Type("Ideas and plans"));
@@ -54,15 +54,14 @@ public sealed class OpeningTheItemMenuSpecs
             .x(() =>
             {
                 device.Outline.ShouldBe("- Ideas and plans\n- Reading");
-                device.Selected.ShouldBe("Ideas and plans");
-                device.ItemMenu.ShouldBe("[Focus], Export, Import");
+                device.ItemMenuIsOpenOn.ShouldBe("Ideas and plans");
             });
     }
 
     [Scenario]
     public void D_202_Opening_the_item_menu_while_writing_a_new_title_saves_the_new_item_and_opens_the_menu_on_it()
     {
-        var device = new Device();
+        var device = Device.WithoutFeatures();
 
         "Given 'Ideas' selected, and a new line added after it with 'Travel' typed"
             .x(() => device.Write("Ideas").SelectItem("Ideas").AddHere().Type("Travel"));
@@ -74,8 +73,7 @@ public sealed class OpeningTheItemMenuSpecs
             .x(() =>
             {
                 device.Outline.ShouldBe("- Ideas\n- Travel");
-                device.Selected.ShouldBe("Travel");
-                device.ItemMenu.ShouldBe("[Focus], Export, Import");
+                device.ItemMenuIsOpenOn.ShouldBe("Travel");
             });
     }
 
@@ -101,7 +99,7 @@ public sealed class OpeningTheItemMenuSpecs
     [Scenario]
     public void D_70_The_item_menu_offers_Open_link_after_Focus_when_the_note_holds_a_link()
     {
-        var device = new Device();
+        var device = Device.WithoutFeatures();
 
         "Given 'Ideas' selected, with the note 'Slides: [the talk](https://example.org/talk)'"
             .x(() => device.Write("Ideas").Focus("Ideas").TypeInNote("Slides: [the talk](https://example.org/talk)").GoBack().SelectItem("Ideas"));
@@ -109,8 +107,8 @@ public sealed class OpeningTheItemMenuSpecs
         "When the user opens the item menu"
             .x(() => device.OpenItemMenu());
 
-        "Then the item menu offers Focus, highlighted, Open link after it, then Export and Import"
-            .x(() => device.ItemMenu.ShouldBe("[Focus], Open link, Export, Import"));
+        "Then the item menu offers Open link right after Focus"
+            .x(() => device.MenuEntries.Take(2).ShouldBe(["Focus", "Open link"]));
     }
 
     [Scenario]
@@ -132,7 +130,7 @@ public sealed class OpeningTheItemMenuSpecs
     [Scenario]
     public void D_70_A_note_with_a_link_only_in_a_picture_offers_no_Open_link()
     {
-        var device = new Device();
+        var device = Device.WithoutFeatures();
 
         "Given 'Ideas' selected, with the note 'Look: ![a chart](https://example.org/chart.png)'"
             .x(() => device.Write("Ideas").Focus("Ideas").TypeInNote("Look: ![a chart](https://example.org/chart.png)").GoBack().SelectItem("Ideas"));
@@ -140,42 +138,49 @@ public sealed class OpeningTheItemMenuSpecs
         "When the user opens the item menu"
             .x(() => device.OpenItemMenu());
 
-        "Then the item menu offers Focus, Export and Import, and no Open link"
-            .x(() => device.ItemMenu.ShouldBe("[Focus], Export, Import"));
+        "Then the item menu offers no Open link"
+            .x(() => device.MenuEntries.ShouldNotContain("Open link"));
     }
 
     [Scenario]
     public void D_204_No_second_import_is_offered_while_one_is_being_added()
     {
-        var device = new Device();
-        var offered = "";
+        var device = Device.WithoutFeatures();
+        IReadOnlyList<string> before = [];
+        IReadOnlyList<string> offered = [];
 
         "Given a file being added to 'Ideas' on a slow device"
             .x(async () =>
             {
-                await device.Write("Ideas").ChooseFileAsync("Ideas", "many.opml", OpmlText.Wide("Many", 250));
+                before = device.Write("Ideas").SelectItem("Ideas").OpenItemMenu().MenuEntries;
+                await device.CloseItemMenu().ChooseFileAsync("Ideas", "many.opml", OpmlText.Wide("Many", 250));
                 device.StartASlowImport();
             });
 
         "When the user opens the item menu"
-            .x(() => offered = device.OpenItemMenu().ItemMenu);
+            .x(() => offered = device.OpenItemMenu().MenuEntries);
 
         "Then Import is not in it"
-            .x(() => offered.ShouldBe("[Focus], Export"));
+            .x(() => before.Except(offered).ShouldBe(["Import"]));
     }
 
     [Scenario]
     public void D_202_In_Focus_the_item_menu_of_an_item_offers_the_same_entries()
     {
-        var device = new Device();
+        var device = Device.WithoutFeatures();
+        IReadOnlyList<string> inTheOutline = [];
 
         "Given Focus on 'Ideas' with 'Draft' inside it and 'Draft' selected"
-            .x(() => device.Write("Ideas", "  Draft").Focus("Ideas").SelectItem("Draft"));
+            .x(() =>
+            {
+                inTheOutline = device.Write("Ideas", "  Draft").SelectItem("Draft").OpenItemMenu().MenuEntries;
+                device.CloseItemMenu().Focus("Ideas").SelectItem("Draft");
+            });
 
         "When the user opens the item menu"
             .x(() => device.OpenItemMenu());
 
-        "Then the item menu offers Focus, highlighted, Export and Import"
-            .x(() => device.ItemMenu.ShouldBe("[Focus], Export, Import"));
+        "Then the item menu offers the same entries as in the outline"
+            .x(() => device.MenuEntries.ShouldBe(inTheOutline));
     }
 }

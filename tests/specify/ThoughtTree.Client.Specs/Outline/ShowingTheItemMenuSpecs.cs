@@ -23,16 +23,34 @@ public sealed class ShowingTheItemMenuSpecs
         "Archive",
     ];
 
+    private static readonly IReadOnlyList<string> Built = ["Focus", "Open link", "Export", "Import"];
+
     [Scenario]
-    public void D_59_D_167_The_item_menu_shows_its_entries_in_the_decided_order()
+    public void D_59_D_167_The_item_menu_shows_every_entry_that_is_built_in_the_decided_order()
     {
         IReadOnlyList<string> shown = [];
 
         "When the user opens the item menu of an item whose note holds a link"
             .x(async () => shown = await EntriesOfTheItemMenuAsync());
 
-        "Then each entry is a decided one, in the decided order"
-            .x(() => shown.ShouldBe(InTheDecidedOrder(shown)));
+        "Then no entry is missing, and each is a decided one in the decided order"
+            .x(() => WrongIn(shown).ShouldBeEmpty());
+    }
+
+    [Scenario]
+    [InlineData("Focus, Open link, Import", "Export is missing")]
+    [InlineData("Focus, Open link, Export, Labels, Import", "Labels is not decided")]
+    [InlineData("Focus, Open link, Import, Export", "the order is Focus, Open link, Import, Export")]
+    [InlineData("Focus, Open link, Export, Import, Import", "the order is Focus, Open link, Export, Import, Import")]
+    public void What_is_wrong_in_an_item_menu_is_named(string entries, string wrong)
+    {
+        IReadOnlyList<string> shown = [];
+
+        $"When the item menu shows '{entries}'"
+            .x(() => shown = entries.Split(", "));
+
+        "Then it says what is wrong"
+            .x(() => WrongIn(shown).ShouldBe([wrong]));
     }
 
     [Scenario]
@@ -52,26 +70,19 @@ public sealed class ShowingTheItemMenuSpecs
     {
         IReadOnlyList<string> shown = [];
 
-        "When a feature adds a command after Export that nobody decided and that is not available now"
+        "When a feature adds a command that nobody decided and that is not available now"
             .x(async () => shown = await EntriesWithEveryRegisteredOneAsync(PlantedSheet.NotAvailable, new PlantedLook("open-planted")));
 
         "Then the menu is not the decided one"
             .x(() => shown.ShouldNotBe(InTheDecidedOrder(shown)));
     }
 
-    [Scenario]
-    [InlineData("Focus, Export, Tags, Import")]
-    [InlineData("Focus, Import, Archive now")]
-    [InlineData("Focus, Import, Import")]
-    public void An_item_menu_in_another_order_or_with_an_entry_nobody_decided_is_found(string entries)
+    private static IReadOnlyList<string> WrongIn(IReadOnlyList<string> shown)
     {
-        IReadOnlyList<string> shown = [];
-
-        $"When the item menu shows '{entries}'"
-            .x(() => shown = entries.Split(", "));
-
-        "Then it is not the decided one"
-            .x(() => shown.ShouldNotBe(InTheDecidedOrder(shown)));
+        var missing = Built.Except(shown).Select(entry => $"{entry} is missing");
+        var undecided = shown.Except(DecidedOrder).Select(entry => $"{entry} is not decided");
+        var decided = shown.Where(DecidedOrder.Contains).ToList();
+        return [.. missing, .. undecided, .. decided.SequenceEqual(InTheDecidedOrder(decided)) ? [] : new[] { $"the order is {string.Join(", ", decided)}" }];
     }
 
     private static IEnumerable<string> InTheDecidedOrder(IReadOnlyList<string> shown) => DecidedOrder.Where(shown.Contains);

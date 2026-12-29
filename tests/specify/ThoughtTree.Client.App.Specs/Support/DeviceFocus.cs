@@ -15,6 +15,14 @@ public sealed partial class Device
         ? string.Join(", ", this.screen.ItemMenu.Entries.Select(entry => entry == this.screen.ItemMenu.Highlighted ? $"[{NameOf(entry)}]" : NameOf(entry)))
         : "closed";
 
+    public string ItemMenuIsOpenOn => this.screen.ItemMenu.IsOpen() ? this.Selected ?? "nothing" : "nothing, it is closed";
+
+    public IReadOnlyList<string> MenuEntries => this.screen.ItemMenu.IsOpen()
+        ? [.. this.screen.ItemMenu.Entries.Select(NameOf)]
+        : throw new InvalidOperationException("The item menu is closed.");
+
+    public string? HighlightedInMenu => this.screen.ItemMenu.Highlighted is { } entry ? NameOf(entry) : null;
+
     public string? LinkToOpen => this.screen.ItemMenu.Entries.Select(entry => entry.Accept(new EntryReading()).Link).OfType<string>().FirstOrDefault();
 
     public string? FocusTitle => this.screen.Focus?.Title.Text;
@@ -42,6 +50,8 @@ public sealed partial class Device
     public Device CloseItemMenu() => this.Do(this.screen.CloseItemMenu);
 
     public Device NextInMenu() => this.Do(this.screen.HighlightNextEntry);
+
+    public Device HighlightTheLastInMenu() => this.MenuEntries.Skip(1).Aggregate(this, (device, _) => device.NextInMenu());
 
     public Device PreviousInMenu() => this.Do(this.screen.HighlightPreviousEntry);
 
@@ -120,7 +130,7 @@ public sealed partial class Device
 
         public (string Name, string? Link) VisitOpenLink(LinkTarget target) => ("Open link", target.Href(key => key.Value));
 
-        public (string Name, string? Link) VisitOffered(IUserCommand command) => (command.Name == Export ? "Export" : command.Name.Text, null);
+        public (string Name, string? Link) VisitOffered(IUserCommand command) => (command.Name.Text, null);
 
         public (string Name, string? Link) VisitImport() => ("Import", null);
     }
