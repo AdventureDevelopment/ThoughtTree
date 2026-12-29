@@ -1,91 +1,85 @@
 # Design note: message ids
 
-- Sources: owner, 2026-12-29: "Let's change to the ids for messages"; "Leave the older messages, they are outside of our touched code". Note [E](2026-12-28-export-with-fluxor-e.md), whose `MessageWording` this replaces; ADR-032, 041, 051, 063, 089. Measured on 506b55c.
-- **The adapter is a suggestion the owner has not confirmed.** Tried in a throwaway copy, nothing is built.
-- UX decisions, current, none changes: D-87, 128, 180, 204, 205, 207.
-- Behaviour: every message reads as today, in both languages.
+- Sources: owner, 2026-12-29: "Let's change to the ids for messages"; "Leave the older messages, they are outside of our touched code". Note [E](2026-12-28-export-with-fluxor-e.md); ADR-032, 041, 051, 063, 089. Measured on 56f4038.
+- Design review, 2026-12-29: "design changes", carried in. The reviewer tried the form in a throwaway copy: the 1,652 specs of the application layer and both wording classes are green. Nothing is built.
+- UX decisions, current, none changes: D-87, 89, 128, 180, 203, 204, 205, 207.
+- Behaviour: every message reads as today, in both languages, and the log writes the same words.
 
 ## The idea
 
-Today a message's type picks its wording, `MessageName` is its word in the log, and a third name is the key of the text. One id replaces them.
+Today a message's type picks its wording, `MessageName` is its word in the log, and a third name is the key of the text. For Export's two messages one id replaces them.
 
 - A message is an **id** and its **values**: `exported`, with 3 and the file's name.
 - The id names what happened. The log writes it, never a value.
 - The text stands in the feature's own texts under the id: `message.exported.one`, `message.exported.many`, `message.not-saved`.
-- The message area, its state and the log know an id and values. They know no feature, no event, no type of message.
 
 **The known solution is .NET's own:** `IStringLocalizer` and resource files. The file without a language is English and is the default when a translation is missing. What .NET lacks is choosing between "1 thought" and "3 thoughts"; that stays in `CountedTexts`.
 
-## The four older messages: an adapter
+**The ids keep today's words**, not `export.saved`: accepted specs read `kind=exported` and `kind=imported` in the log, and the older messages' words stand in files that stay untouched.
 
-Capture, move, import and the copied log stay as they are. **None of their files changes**, neither code nor texts.
+## The form
 
-- They go on giving their `ScreenMessage` to `ScreenContext.Show`. There one line changes: it hands on the translated message.
-- `Outline/OlderMessages` translates: one line per message, saying its values. When a feature is rebuilt, its line goes.
-- `OlderWordings`, which exists, says which old key belongs to which id.
+- `ScreenMessage` stays the base, with its id in `Name`. State, area, log, `ScreenContext` and `WorkEnded` go on holding it and **do not change**.
+- `ResultMessage : ScreenMessage` is new and abstract. It adds the values. Export's two messages derive from it.
+- `MessageWordings` looks up a `ResultMessage` by its id. For the four older ones it asks `OlderWordings` by type, as today. A line there goes when its feature is rebuilt.
+- Capture, move, import and the copied log: none of their files changes. "With an import report" stays in its sentence until Import is rebuilt.
 
-**Dependencies:** the translator lies in `Outline`, because all four pass there. `Outline` knows Capture and Import already, so **`known-breaches.txt` gains no entry** (`FeatureRules` run, green). Nothing in `General` or `Parts` knows the translator.
-
-**What remains only for the older ones:** `ScreenMessage`, and `WorkEnded`, which carries the translated message. Both go with the last of the four. A rule lets only these four derive from `ScreenMessage`, so no new one takes the old way.
-
-**`MessageName` becomes the id as it is.** Renaming it `MessageId` would change four of the older files, so the name waits until they are rebuilt. In return the id stands in one place, and `LogWordRules` and its list stay untouched.
-
-## "With an import report" meanwhile
-
-The import message knows only that there is a report. The translator gives such a message the id `imported-with-report`; its text is today's, glued together as today.
-
-- The log then writes `kind=imported-with-report` instead of `imported`: a fact, no content (ADR-051). No accepted spec covers this case.
-- It is for the meantime. With the [button](2026-12-29-button-in-a-message.md) Import has one id again, as the owner decided.
-
-## What the accepted specs say
-
-Six classes compare what shows with a typed message, such as `new CaptureMessage(…)`; three read the import's values. They ask what happened and with which values, and that is right.
-
-- So the translated message keeps the original inside. The spec helper `Device.Message` hands that out; state and area cannot see it. **No scenario changes:** all 1,652 of the application layer are green in the trial.
-- `ExportMessage` and `NotSavedMessage` stay as types for the same reason. They also keep values safe: `new ExportMessage(items, file)` does not compile with a wrong or missing value.
+**The price:** until the last of the four is rebuilt, the lookup has two ways, and the area knows the shared base type. In return nothing is translated, and nothing is there only for tests.
 
 ## Types
 
 | Type | Purpose, and why it is needed |
 | --- | --- |
-| `ResultMessage` (new, `General`) | id and values; what state, area and log know |
-| `MessageValue` (new, `General`) | a count or words; the lookup must see what is counted, and printing shows no words (ADR-089) |
-| `MessageWords` (new) | the words in it; `PrimitiveRules` refused a bare `string` |
-| `MessageText` (new, Client) | "the text of this id is in `ExportTexts`", one line per message |
-| `OlderMessage`, `OlderMessages` (new, `Outline`) | the adapter |
-| `MessageWording` | goes |
-| `MessageWordings` | looks up by id instead of type |
-| `ExportedKeyOf` and three keys | go; the ids are the keys |
+| `ResultMessage` (new, `General`) | id and values. Only a feature's own type can be made, never a bare one with an unknown id: it is abstract with a closed constructor |
+| `MessageValue` (new, `General`) | a count or words: the lookup must see what is counted, and printing shows no words (ADR-089) |
+| `MessageWords` (new, `General`) | the words in it; `PrimitiveRules` refuses a bare `string` |
+| `MessageTexts` (new, Client) | "the texts of this id are in `ExportTexts`", one line per message; makes the key from the id |
+| `MessageWordings` | gains the lookup by id |
+| `MessageWording` | stays for the four older ones |
+| `ExportedKeyOf` and three constants | go |
 
-**SOLID:** a new message adds its type, its text and one line in its feature, and changes nothing else (open/closed). The adapter turns the dependency around: the old side knows the new form, never the reverse.
+`ExportMessage` and `NotSavedMessage` stay as types: accepted specs compare them, and `new ExportMessage(items, file)` does not compile with a wrong value.
+
+**SOLID:** a new message adds its type, its texts and one line in its own feature, and changes nothing else (open/closed).
+
+## The text keys
+
+The key is made from the id, so no constant names it. `ResourceTextRules` sees only literals and does not notice. Instead the new spec covers both directions: every id has its texts, and every key that starts with `message.` belongs to an id.
 
 ## What finds a mistake
 
 | Mistake | Found by |
 | --- | --- |
-| Wrong type or number of values | the compiler |
-| An id without an English text, or with two | a new spec over all messages, the older four included |
-| A text that asks for more or fewer values than its message has | the same spec, in every language |
-| An older message without a translation | the same spec |
+| A value of the wrong type | the compiler |
+| No text for an id, two features with the same id, a left-over key | the new spec |
+| A text that asks for more or fewer values than the message has | the new spec, in every language |
+| Two values swapped, wrong words | the example sentences |
+| A message without an example | the new spec |
+| A new message that takes the older way | the new spec |
 | A missing German text | `Every_resource_file_has_a_language_file…`, unchanged |
-| Values swapped in a sentence | `WordingMessagesSpecs`, `WordingTheExportMessageSpecs` |
 
-It replaces our own `BringingWordsSpecs`. Planted breaches: a missing text, one too many, a value too many, one too few, a missing translation.
+**The new spec** finds every message type by reflection. The examples are the rows of the wording classes, each with its English and German sentence; `WordingTheExportMessageSpecs` lies in Export's folder, so a feature brings its own. A type without a row fails, which closes the gap that a new message could swap its values unseen.
+
+It names the four older types; the list only gets shorter. Planted breaches: no text, a left-over key, a value too many, one too few, no example, a fifth older message. It replaces our own `BringingWordsSpecs`.
+
+## Specs and helpers
+
+- No accepted scenario changes.
+- `PhoneExport` (lines 99 and 102) names two keys that go; it asks `MessageTexts` for the key.
+- `MessageOnThePage`, `EndedWork` and `Device.Message` stay: they take a `ScreenMessage`.
+- Both wording classes keep their rows word for word and hand them to the new spec.
 
 ## Steps, each green
 
-1. The new types and the lookup by id stand beside the old way; the new spec with its planted breaches.
-2. State, area and log take ids. Export gives them itself, the older four through the adapter.
-3. The old way and its types go.
-
-**Stop here:** finished without the button.
+1. The new types and the lookup by id stand beside the old way, with the new spec and its planted breaches.
+2. Export's two messages take it; their old keys, constants and wordings go.
 
 It starts from the export branch; the spike changes no message file, only lines of `ExportFeature`.
 
 ## Rest of the template
 
 - State, events, stored formats: none.
-- Guarding specs: the two wording classes, `LoggingMessagesSpecs`, and the nine classes above.
-- Warning signs: `ScreenContext` has sign 7 already (one line changes); the others none.
-- Alternative: change all six. Not chosen (owner).
-- **For the owner:** the adapter, and the log's word `imported-with-report`.
+- Guarding specs: both wording classes, `LoggingMessagesSpecs`, `LoggingAnExportSpecs`, `ShowingTheExportMessageSpecs`.
+- Warning signs: none.
+- Alternatives: an adapter that translates the four older messages. Not chosen: a second list for the same four, a member only for tests and a new log word. Changing all six: not chosen (owner).
+- For the owner: nothing open.

@@ -2,7 +2,7 @@
 
 - Sources: owner, 2026-12-29 ("yes, put the button in the plan as last step"); after [message ids](2026-12-29-message-ids.md), which stands without it. ADR-033, 041, 051, 064. Measured on d0974fc.
 - UX decisions: D-180 (6) asks for the button; D-204 (7) names the message; D-70 and D-74 say how a link to a thought opens; D-128 (messages at the top), current. **D-204 (7) gets a sentence** once the owner decides.
-- **Open for the owner:** does it wait until Import is rebuilt? Today's import message does not say which report; Import itself has to change for it. The steps fit both answers.
+- **Decided (owner, 2026-12-29): the button waits until Import is rebuilt.** Nothing of it is built before, no sketch either. This note is the starting point for that rebuild; its proposals stay proposals.
 - Behaviour: after an import that left something out, the message offers "Open the report". Undo is not part of this.
 
 ## How it works
@@ -12,7 +12,7 @@
 - **Tapping is a user action:** the message goes, and the log writes `user.import.open-report`.
 - The command is not registered for the item menu, or it would show there for every thought.
 
-## Proposals, each for the owner
+## Proposals, not decided
 
 **1. What "open" does: like a link to the report.** It opens in Focus, to be read, at its start; Back returns to where the user was. That is what `item:` links do already (D-70, D-74). The item menu's Focus would open it ready to write, with the keyboard up (D-202), wrong for reading. The sketches do not decide it: `import-export.html` shows the button only, `export-import-first-step.html` the report in Focus. Showing it in the outline would expand the copy that D-204 (3) keeps collapsed.
 
@@ -43,13 +43,13 @@
 
 ## Accepted scenarios
 
-- **None on `main` reads "with an import report".** The words stand in one row of `WordingMessagesSpecs`, which only the export branch has: both texts lose their end. The id `imported-with-report` goes too.
+- **None on `main` reads "with an import report".** The words stand in one row of `WordingMessagesSpecs`, which only the export branch has: both texts lose their end. Until then the sentence stays.
 - `D_204_The_message_says_that_a_report_was_kept` reads "1, InTheBranch", a scenario in `ImportingSpecs` "NoReport". Both stay word for word if `ReportKept` keeps these names when printed, without the id.
 - The new sketch replaces frame 13a of the accepted one, which shows the old words.
 
-## Import is still an old feature: is it harder?
+## What makes it harder
 
-- **Import now:** the message is made before the branch is in the tree, so the report's id has to come out of the branch. Small, but in old files. **When Import is rebuilt**, it makes its message itself and knows its report anyway.
+- **Import:** today the message is made before the branch is in the tree and does not say which report. Rebuilt, Import makes its message itself and knows its report.
 - **Focus** is no part of its own yet. Only the outline page can open a page, because the browser's address must change with it. So the page has to listen for `IPageWanted`. This is the real work; Focus's rebuild will need it too.
 
 ## Steps, each green
@@ -57,7 +57,7 @@
 1. Sketch. **Stop here:** the owner decides on points 1, 3 and 4.
 2. A message may carry a command; the area draws it. Proved with a planted command.
 3. A page can be asked for (`IPageWanted`), proved the same way. **Stop here:** nothing visible has changed, and no other message is touched.
-4. Import adds its command, now or with its rebuild; D-204 (7), the tutorial check and screenshots follow.
+4. Import adds its command; D-204 (7), the tutorial check and screenshots follow.
 
 ## Rest of the template
 
