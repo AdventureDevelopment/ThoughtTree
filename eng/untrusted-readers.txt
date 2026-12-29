@@ -3,5 +3,5 @@
 # tests/secure/ThoughtTree.Architecture.Rules fails on any other type, so such code cannot use a use case directly.
 
 ThoughtTree.Client.App.Formats.
-ThoughtTree.Client.App.Formatting.
+ThoughtTree.Client.App.Markdown.
 ThoughtTree.Client.App.General.ItemCount

@@ -1,5 +1,6 @@
 # Shared types that only listed makers may make, because whoever has one has passed a check, such as a confirmed warning
 # (ADR-019, ADR-041). A feature names its makers, also of its own types, in makers.txt in its folder. MakerRules in
-# tests/secure/ThoughtTree.Architecture.Rules fails on any other maker, and on a listed one that no longer makes it.
+# tests/secure/ThoughtTree.Architecture.Rules fails on any other maker, on a listed one that no longer makes it, and when
+# two features name themselves makers of the same type.
 
 ReadableFile

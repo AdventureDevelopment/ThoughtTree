@@ -1,3 +1,5 @@
+using ThoughtTree.Client.App.Markdown;
+
 namespace ThoughtTree.Client.App.Formatting;
 
 internal static class ListIndent

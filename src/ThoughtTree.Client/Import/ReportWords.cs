@@ -2,6 +2,7 @@ using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Formats;
 using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
+using ThoughtTree.Client.App.Markdown;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.Import;

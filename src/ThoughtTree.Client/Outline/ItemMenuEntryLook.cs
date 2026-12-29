@@ -1,5 +1,6 @@
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.General;
+using ThoughtTree.Client.App.Markdown;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.General;
 

@@ -1,4 +1,6 @@
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.General;
+using ThoughtTree.Client.App.Markdown;
 
 namespace ThoughtTree.Client.App.Formatting;
 

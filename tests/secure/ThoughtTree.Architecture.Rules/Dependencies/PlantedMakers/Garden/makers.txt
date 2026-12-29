@@ -1,0 +1,2 @@
+# A planted feature that names itself a maker of what another feature makes (MakerRules)
+Yes :: MakerInAChoice

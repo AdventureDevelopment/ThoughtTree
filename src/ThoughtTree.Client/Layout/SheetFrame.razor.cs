@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
+using ThoughtTree.Client.App.Markdown;
 using ThoughtTree.Client.Outline;
 
 namespace ThoughtTree.Client.Layout;

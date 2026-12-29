@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Focus;

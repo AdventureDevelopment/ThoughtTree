@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.Markdown;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.Adapters;

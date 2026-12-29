@@ -12,6 +12,7 @@
   <ItemGroup>
     <Using Include="ThoughtTree.Client.App.Files" />
     <Using Include="ThoughtTree.Client.App.General" />
+    <Using Include="ThoughtTree.Client.App.Markdown" />
   </ItemGroup>
 
 </Project>

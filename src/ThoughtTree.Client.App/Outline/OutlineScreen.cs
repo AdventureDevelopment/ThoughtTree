@@ -4,6 +4,7 @@ using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
+using ThoughtTree.Client.App.Markdown;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Outline;
 

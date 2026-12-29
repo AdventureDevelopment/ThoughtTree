@@ -1,0 +1,2 @@
+# A planted feature that names one maker of a type that others make too (MakerRules)
+Yes :: MakerByName

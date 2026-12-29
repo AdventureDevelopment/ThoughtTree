@@ -1,3 +1,5 @@
+using ThoughtTree.Client.App.Markdown;
+
 namespace ThoughtTree.Client.App.Formatting;
 
 internal sealed record LineEdit(int At, int Removed, string Inserted)

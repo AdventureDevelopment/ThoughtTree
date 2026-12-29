@@ -18,6 +18,7 @@ shared General
 shared Generators
 shared Harness
 shared Layout
+shared Markdown
 shared Parts
 shared Properties
 shared SpecHost

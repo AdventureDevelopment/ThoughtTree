@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using ThoughtTree.Client.App.General;
+using ThoughtTree.Client.App.Markdown;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Formatting;
@@ -45,7 +47,7 @@ public abstract record NoteToolbarState
         private readonly IReadOnlySet<FormattingCommand> active;
 
         public InNote(NoteText note, TextRange selection, SecondRow row)
-            : this(selection, row, MarkdownReader.FormatsAt(note.Text, selection))
+            : this(selection, row, ActiveFormats.At(note.Text, selection))
         {
         }
 
