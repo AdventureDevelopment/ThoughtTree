@@ -358,7 +358,9 @@ The wording can change, the ID stays.
 
 ##### A missing text or a wrong value shows only while the app runs
 
-A test has to check that every ID has its text in every language and that the values fit. Not tried.
+A test has to check that every ID has its English text and that the values fit. If a translation is missing all the same, the English default helps out. For German a rule already finds every missing text. Not tried.
+
+##### Each message has a default text in English, shown when no translation is found
 
 ## Commands: what I want
 
