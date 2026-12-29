@@ -8,7 +8,7 @@ namespace ThoughtTree.Client.Specs.Outline;
 
 [Trait("Intent", "Specify")]
 [Trait("ADR", "ADR-063")]
-public sealed class WordingMessagesSpecs
+public sealed class WordingMessagesSpecs : IBringMessageExamples
 {
     private static readonly TitleText Ideas = new("Ideas");
 
@@ -24,6 +24,8 @@ public sealed class WordingMessagesSpecs
     };
 
     public static TheoryData<string> Kinds => [.. Messages.Keys];
+
+    public IReadOnlyList<ScreenMessage> Examples => [.. Messages.Values.Select(row => row.Message)];
 
     [Scenario]
     [MemberData(nameof(Kinds))]

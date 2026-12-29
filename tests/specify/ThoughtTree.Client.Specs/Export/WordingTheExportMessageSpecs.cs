@@ -7,7 +7,7 @@ namespace ThoughtTree.Client.Specs.Export;
 
 [Trait("Intent", "Specify")]
 [Trait("ADR", "ADR-063")]
-public sealed class WordingTheExportMessageSpecs
+public sealed class WordingTheExportMessageSpecs : IBringMessageExamples
 {
     private static readonly ReadableFileName File = new("Ideas-UNENCRYPTED.md");
 
@@ -19,6 +19,8 @@ public sealed class WordingTheExportMessageSpecs
     };
 
     public static TheoryData<string> Kinds => [.. Messages.Keys];
+
+    public IReadOnlyList<ScreenMessage> Examples => [.. Messages.Values.Select(row => row.Message)];
 
     [Scenario]
     [MemberData(nameof(Kinds))]
