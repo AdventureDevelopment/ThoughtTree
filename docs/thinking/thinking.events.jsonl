@@ -585,3 +585,5 @@
 {"at": "2026-12-29T16:41:00+01:00", "action": 155, "by": "Claude", "event": "item.created", "item": "place", "parent": "right-away", "title": "A topic is a place in the tree, not something that has to be finished"}
 {"at": "2026-12-29T16:41:00+01:00", "action": 155, "by": "Claude", "event": "item.created", "item": "remind", "parent": "ensure", "title": "A script reminds Claude when nothing was written", "note": "It only checks whether there was a message from me, and a new event or a \"nothing to record\"."}
 {"at": "2026-12-29T16:41:00+01:00", "action": 155, "by": "Claude", "event": "item.tagged", "item": "remind", "tag": "postponed", "why": "First it has to be shown that such scripts run in a new cloud session"}
+{"at": "2026-12-29T16:46:00+01:00", "action": 156, "by": "me", "event": "item.created", "item": "only-events", "parent": "events", "title": "Only the events go into the repository, not the tree", "note": "The tree is just a projection of the events."}
+{"at": "2026-12-29T16:46:00+01:00", "action": 156, "by": "me", "event": "item.tagged", "item": "only-events", "tag": "holds"}
