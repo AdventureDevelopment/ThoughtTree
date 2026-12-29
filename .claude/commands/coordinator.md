@@ -101,6 +101,9 @@ change nothing before I answer (owner, 2026-12-08).
 - Put each decision to me in the first line of a message ("How you write to me"), never with AskUserQuestion (owner,
   2026-12-27); options and their risks follow below it, after the points that always go under the marker. "Card" in
   this and other rules means this. One at a time; send my answer back.
+- When a worker or a trial reports a red spec or architecture rule, find out first what it says about our code (AGENTS.md
+  section 4). Tell me what it showed and what was tried in the code. If the test itself turns out to be wrong or
+  outdated, say so openly, one test at a time, with the reason (owner, 2026-12-29).
 - Bring me only decisions that matter: those with no easy way back (stored data and formats, a dependency, privacy,
   what users lose), any change to an ADR, whatever ADR-035 leaves to a human (the reference model, the invariant
   catalogue, snapshots, gate tests), and those that shape everything after them. What can easily be changed later,
@@ -172,6 +175,9 @@ change nothing before I answer (owner, 2026-12-08).
 
 ## At the end
 
+- When a message of mine holds a thought, a question or a decision about ThoughtTree, add it to the event store before you
+  answer (`docs/thinking/README.md`); do not wait for the end of a topic, nobody can see it. The last line of your answer
+  says what went in. Ask me before you push the store: once a day, and before each handover (owner, 2026-12-29).
 - At the end of each coordinator session, list in the handover (and on the page of the topic, if there is one) what was
   learned in it (what went wrong, what a review missed, what worked) and ask me which of it becomes a rule (AGENTS.md or
   an ADR), a check (architecture rule, analyzer or `.editorconfig` setting) or an entry in docs/plan/next-work.md; a

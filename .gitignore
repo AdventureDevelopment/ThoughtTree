@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Worked out from the events by docs/thinking/tree.py
+docs/thinking/thinking.md

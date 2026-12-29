@@ -1,0 +1,587 @@
+{"at": "2026-12-26T16:05:00+01:00", "action": 1, "by": "both", "event": "item.created", "item": "circle", "parent": null, "title": "Who draws the circle?", "note": "While I tick several thoughts, each one shows a circle. Whose job is that?"}
+{"at": "2026-12-26T16:05:00+01:00", "action": 2, "by": "Claude", "event": "item.created", "item": "places", "parent": "circle", "title": "Every row offers places, and features fill them"}
+{"at": "2026-12-26T16:05:00+01:00", "action": 2, "by": "Claude", "event": "item.tagged", "item": "places", "tag": "discarded", "why": "Opening 10,000 thoughts took 9.2 seconds instead of 2.3"}
+{"at": "2026-12-26T16:30:00+01:00", "action": 3, "by": "Claude", "event": "item.created", "item": "itself", "parent": "circle", "title": "The outline draws the circle itself"}
+{"at": "2026-12-26T16:32:00+01:00", "action": 4, "by": "me", "event": "item.tagged", "item": "itself", "tag": "discarded", "why": "I'm not sure the outline draws the circle. Maybe it triggers the decoration."}
+{"at": "2026-12-26T16:32:00+01:00", "action": 4, "by": "me", "event": "item.created", "item": "asks", "parent": "circle", "title": "The outline asks around what each thought looks like"}
+{"at": "2026-12-26T16:32:00+01:00", "action": 4, "by": "me", "event": "relation.added", "from": "itself", "type": "replaced by", "to": "asks"}
+{"at": "2026-12-27T05:31:00+01:00", "action": 5, "by": "me", "event": "item.tagged", "item": "asks", "tag": "bothers me"}
+{"at": "2026-12-27T05:33:00+01:00", "action": 6, "by": "Claude", "event": "item.created", "item": "copied", "parent": "asks", "title": "Claude had copied it wrongly from VS Code", "note": "There, the file tree doesn't ask at all. A part in between does the work."}
+{"at": "2026-12-27T05:33:00+01:00", "action": 6, "by": "Claude", "event": "item.created", "item": "deco", "parent": "circle", "title": "Decorations tells each thought what it looks like", "note": "Features sign up with it, and the outline doesn't know it."}
+{"at": "2026-12-27T05:36:00+01:00", "action": 7, "by": "me", "event": "item.created", "item": "principle", "parent": "asks", "title": "Tell, don't ask"}
+{"at": "2026-12-27T05:36:00+01:00", "action": 7, "by": "me", "event": "item.untagged", "item": "asks", "tag": "bothers me"}
+{"at": "2026-12-27T05:36:00+01:00", "action": 7, "by": "me", "event": "item.tagged", "item": "asks", "tag": "discarded", "why": "I think I stumbled about because of the principle Tell, don't ask"}
+{"at": "2026-12-27T05:36:00+01:00", "action": 7, "by": "me", "event": "relation.added", "from": "asks", "type": "replaced by", "to": "deco"}
+{"at": "2026-12-27T05:36:00+01:00", "action": 7, "by": "me", "event": "relation.added", "from": "deco", "type": "because of", "to": "principle"}
+{"at": "2026-12-27T06:11:00+01:00", "action": 8, "by": "Claude", "event": "item.tagged", "item": "deco", "tag": "holds", "why": "Measured with 10,000 thoughts: a tick takes less than half a millisecond"}
+{"at": "2026-12-27T06:12:00+01:00", "action": 9, "by": "me", "event": "item.created", "item": "ticking", "parent": "circle", "title": "Ticking is a feature of its own and brings the circle"}
+{"at": "2026-12-27T06:12:00+01:00", "action": 9, "by": "me", "event": "item.tagged", "item": "ticking", "tag": "holds", "why": "I have the feeling it's its own think, apart from outline"}
+{"at": "2026-12-27T07:20:00+01:00", "action": 10, "by": "me", "event": "item.title-changed", "item": "principle", "title": "Don't decide for someone else what it could decide itself", "why": "\"Never decide with someone else's data\" sounds too strict"}
+{"at": "2026-12-27T07:43:00+01:00", "action": 11, "by": "me", "event": "item.created", "item": "why", "parent": null, "title": "How do I keep the why?", "note": "Discarded thoughts are part of the outcome, but only with the reason."}
+{"at": "2026-12-27T07:43:00+01:00", "action": 11, "by": "me", "event": "item.created", "item": "tagnote", "parent": "why", "title": "The why is a note on the tag of this thought"}
+{"at": "2026-12-27T07:52:00+01:00", "action": 12, "by": "me", "event": "item.created", "item": "afresh", "parent": "tagnote", "title": "Tagged again, it starts afresh"}
+{"at": "2026-12-27T07:52:00+01:00", "action": 12, "by": "me", "event": "item.tagged", "item": "afresh", "tag": "holds", "why": "The old why stays in the history"}
+{"at": "2026-12-27T09:50:00+01:00", "action": 13, "by": "me", "event": "item.created", "item": "sorting", "parent": "ticking", "title": "\"Sorting is on\" is all the others get to know", "note": "Each decides for itself what that means."}
+{"at": "2026-12-27T10:06:00+01:00", "action": 14, "by": "me", "event": "item.created", "item": "source", "parent": "why", "title": "Where does a thought come from?", "note": "Reminds me of my wish to interact with Zotero for source management."}
+{"at": "2026-12-27T10:06:00+01:00", "action": 14, "by": "me", "event": "item.created", "item": "change", "parent": "why", "title": "Why did something change?", "note": "New. Rewording has a reason too."}
+{"at": "2026-12-27T10:09:00+01:00", "action": 15, "by": "me", "event": "item.created", "item": "commit", "parent": "why", "title": "A why on a change, like a commit message"}
+{"at": "2026-12-27T10:09:00+01:00", "action": 15, "by": "me", "event": "relation.added", "from": "tagnote", "type": "replaced by", "to": "commit"}
+{"at": "2026-12-27T10:09:00+01:00", "action": 15, "by": "me", "event": "relation.added", "from": "change", "type": "replaced by", "to": "commit"}
+{"at": "2026-12-27T10:11:00+01:00", "action": 16, "by": "me", "event": "item.tagged", "item": "commit", "tag": "holds"}
+{"at": "2026-12-27T10:12:00+01:00", "action": 17, "by": "Claude", "event": "item.created", "item": "edit", "parent": "commit", "title": "What happens when I change a why that three thoughts share?"}
+{"at": "2026-12-27T10:12:00+01:00", "action": 17, "by": "Claude", "event": "item.created", "item": "one", "parent": "edit", "title": "Only this one changes"}
+{"at": "2026-12-27T10:12:00+01:00", "action": 17, "by": "Claude", "event": "item.created", "item": "all", "parent": "edit", "title": "All three change"}
+{"at": "2026-12-27T10:12:00+01:00", "action": 17, "by": "Claude", "event": "item.created", "item": "ask", "parent": "edit", "title": "The app asks"}
+{"at": "2026-12-27T10:13:00+01:00", "action": 18, "by": "me", "event": "item.created", "item": "newcommit", "parent": "edit", "title": "It's a new commit with a new why. The history stays"}
+{"at": "2026-12-27T10:13:00+01:00", "action": 18, "by": "me", "event": "item.tagged", "item": "newcommit", "tag": "holds"}
+{"at": "2026-12-27T10:13:00+01:00", "action": 18, "by": "me", "event": "item.tagged", "item": "one", "tag": "discarded", "why": "A why is never edited"}
+{"at": "2026-12-27T10:13:00+01:00", "action": 18, "by": "me", "event": "item.tagged", "item": "all", "tag": "discarded", "why": "A why is never edited"}
+{"at": "2026-12-27T10:13:00+01:00", "action": 18, "by": "me", "event": "item.tagged", "item": "ask", "tag": "discarded", "why": "A why is never edited"}
+{"at": "2026-12-27T09:55:00+01:00", "action": 19, "by": "me", "event": "item.created", "item": "dogfood", "parent": null, "title": "Thinking about ThoughtTree within ThoughtTree", "note": "Eat my own dog food."}
+{"at": "2026-12-27T09:58:00+01:00", "action": 20, "by": "me", "event": "item.created", "item": "capture", "parent": "dogfood", "title": "How can Claude use ThoughtTree to capture our conversations?"}
+{"at": "2026-12-27T09:59:00+01:00", "action": 21, "by": "Claude", "event": "item.created", "item": "claude-writes", "parent": "capture", "title": "Claude writes my tree"}
+{"at": "2026-12-27T09:59:00+01:00", "action": 21, "by": "Claude", "event": "item.tagged", "item": "claude-writes", "tag": "discarded", "why": "Then it isn't my thinking any more. Building the structure is the thinking"}
+{"at": "2026-12-27T09:59:00+01:00", "action": 21, "by": "Claude", "event": "item.created", "item": "raw", "parent": "capture", "title": "Claude hands over raw material, I place it", "note": "Claude writes down the question, the answers and what was discarded. Where it belongs and what stays is up to me."}
+{"at": "2026-12-27T09:59:00+01:00", "action": 21, "by": "Claude", "event": "item.created", "item": "context", "parent": "capture", "title": "I give Claude a branch as context before it suggests anything"}
+{"at": "2026-12-27T10:16:00+01:00", "action": 22, "by": "me", "event": "item.created", "item": "events", "parent": "capture", "title": "The events are the file, the tree is worked out from them", "note": "New thoughts are added at the end. The path stays, not only the result."}
+{"at": "2026-12-27T10:20:00+01:00", "action": 23, "by": "me", "event": "item.tagged", "item": "events", "tag": "holds", "why": "That's what I hoped for the first time I came up with that idea! It wasn't clear enough for me to formulate"}
+{"at": "2026-12-27T10:22:00+01:00", "action": 24, "by": "Claude", "event": "item.created", "item": "where", "parent": "capture", "title": "Where does this file live?"}
+{"at": "2026-12-27T10:22:00+01:00", "action": 24, "by": "Claude", "event": "item.created", "item": "private", "parent": "where", "title": "In a private repository"}
+{"at": "2026-12-27T10:22:00+01:00", "action": 24, "by": "Claude", "event": "item.created", "item": "public", "parent": "where", "title": "In the public repository of ThoughtTree"}
+{"at": "2026-12-27T10:22:00+01:00", "action": 25, "by": "me", "event": "item.tagged", "item": "public", "tag": "holds", "why": "It belongs to ThoughtTree and demonstrates eat your own dog food"}
+{"at": "2026-12-27T10:22:00+01:00", "action": 25, "by": "me", "event": "item.tagged", "item": "private", "tag": "discarded", "why": "It belongs to ThoughtTree and demonstrates eat your own dog food"}
+{"at": "2026-12-27T10:22:00+01:00", "action": 25, "by": "me", "event": "item.created", "item": "only", "parent": "public", "title": "Anything that doesn't belong to ThoughtTree stays out"}
+{"at": "2026-12-25", "action": 26, "by": "me", "event": "item.created", "item": "tidying", "parent": null, "title": "Why does every feature need so much tidying up afterwards?"}
+{"at": "2026-12-25", "action": 26, "by": "me", "event": "item.created", "item": "concerns", "parent": "tidying", "title": "Cross-cutting concerns are an aspect of their own", "note": "Logging, for example, runs through all features and belongs to none of them."}
+{"at": "2026-12-25T22:41:00+01:00", "action": 27, "by": "both", "event": "item.created", "item": "rules", "parent": "tidying", "title": "The architecture tests check the layers, not the features among each other", "note": "So features could come to know each other in a circle, and no test noticed."}
+{"at": "2026-12-25T22:41:00+01:00", "action": 27, "by": "both", "event": "item.tagged", "item": "rules", "tag": "holds"}
+{"at": "2026-12-25T23:30:00+01:00", "action": 28, "by": "me", "event": "item.created", "item": "scratch", "parent": "tidying", "title": "Start again from scratch, with the rules found so far?"}
+{"at": "2026-12-26", "action": 29, "by": "Claude", "event": "item.created", "item": "shared", "parent": "tidying", "title": "A shared layer under the features"}
+{"at": "2026-12-26T00:22:00+01:00", "action": 30, "by": "me", "event": "item.tagged", "item": "shared", "tag": "discarded", "why": "It's layered architecture, like put everything in shared and all is well"}
+{"at": "2026-12-26T06:54:00+01:00", "action": 31, "by": "me", "event": "item.created", "item": "known", "parent": "tidying", "title": "There are known solutions to these problems", "note": "Redux for the state, smart and dumb components."}
+{"at": "2026-12-26T06:54:00+01:00", "action": 31, "by": "me", "event": "item.tagged", "item": "known", "tag": "holds"}
+{"at": "2026-12-26T06:54:00+01:00", "action": 31, "by": "me", "event": "item.tagged", "item": "concerns", "tag": "holds"}
+{"at": "2026-12-26T06:54:00+01:00", "action": 31, "by": "me", "event": "relation.added", "from": "concerns", "type": "led to", "to": "deco"}
+{"at": "2026-12-27T10:29:00+01:00", "action": 32, "by": "me", "event": "item.tagged", "item": "scratch", "tag": "postponed"}
+{"at": "2026-12-27T10:32:00+01:00", "action": 33, "by": "me", "event": "item.tagged", "item": "scratch", "tag": "postponed", "why": "We try the new architecture first. If nothing of the old approach is worth keeping, it can still be thrown away and built anew, with the new insights and rules"}
+{"at": "2026-12-27T10:36:00+01:00", "action": 34, "by": "both", "event": "item.created", "item": "first", "parent": "scratch", "title": "Move one feature first, then decide"}
+{"at": "2026-12-27T10:36:00+01:00", "action": 34, "by": "both", "event": "item.tagged", "item": "first", "tag": "holds"}
+{"at": "2026-12-27T10:36:00+01:00", "action": 34, "by": "Claude", "event": "item.created", "item": "first-export", "parent": "first", "title": "Export as the first one"}
+{"at": "2026-12-27T10:36:00+01:00", "action": 35, "by": "me", "event": "item.created", "item": "first-import", "parent": "first", "title": "Import as the first one"}
+{"at": "2026-12-27T10:36:00+01:00", "action": 35, "by": "me", "event": "item.tagged", "item": "first-import", "tag": "holds", "why": "It has to be a real feature, and it touches more"}
+{"at": "2026-12-27T10:36:00+01:00", "action": 35, "by": "me", "event": "item.tagged", "item": "first-export", "tag": "discarded", "why": "Import touches more"}
+{"at": "2026-12-27T10:40:00+01:00", "action": 36, "by": "me", "event": "item.created", "item": "anew-clean", "parent": "scratch", "title": "It comes clean from the start", "note": "No special rules for old code would be needed."}
+{"at": "2026-12-27T10:40:00+01:00", "action": 36, "by": "me", "event": "item.untagged", "item": "scratch", "tag": "postponed"}
+{"at": "2026-12-27T10:40:00+01:00", "action": 36, "by": "me", "event": "item.tagged", "item": "scratch", "tag": "open", "why": "Thinking more about it, starting anew becomes more compelling"}
+{"at": "2026-12-27T10:40:00+01:00", "action": 37, "by": "Claude", "event": "item.created", "item": "anew-client", "parent": "scratch", "title": "Only the client is built anew", "note": "The Domain, the scenarios, the decisions and the look come along."}
+{"at": "2026-12-27T10:40:00+01:00", "action": 37, "by": "Claude", "event": "item.created", "item": "anew-copy", "parent": "scratch", "title": "Agents copy what they find", "note": "In a clean app they copy clean code."}
+{"at": "2026-12-27T10:44:00+01:00", "action": 38, "by": "me", "event": "item.created", "item": "angles", "parent": "scratch", "title": "Did we consider all angles?"}
+{"at": "2026-12-27T10:44:00+01:00", "action": 39, "by": "Claude", "event": "item.created", "item": "angle-cause", "parent": "angles", "title": "Does it cure the cause?", "note": "The tangle came from missing rules, not from old code."}
+{"at": "2026-12-27T10:44:00+01:00", "action": 39, "by": "Claude", "event": "item.created", "item": "angle-food", "parent": "angles", "title": "Does it push back the day I can think in ThoughtTree?"}
+{"at": "2026-12-27T10:44:00+01:00", "action": 39, "by": "Claude", "event": "item.created", "item": "angle-size", "parent": "angles", "title": "Where does the size come from?", "note": "The fast version of the app is over its limit, and nobody knows why yet."}
+{"at": "2026-12-27T10:44:00+01:00", "action": 39, "by": "Claude", "event": "item.created", "item": "angle-blazor", "parent": "angles", "title": "Is Blazor still the right foundation?", "note": "If we start anew, this is the cheapest moment to ask."}
+{"at": "2026-12-27T10:44:00+01:00", "action": 39, "by": "Claude", "event": "item.created", "item": "angle-phone", "parent": "angles", "title": "Does the new architecture hold on a real phone?"}
+{"at": "2026-12-27T10:44:00+01:00", "action": 39, "by": "Claude", "event": "item.created", "item": "angle-lost", "parent": "angles", "title": "What gets lost that no scenario covers?"}
+{"at": "2026-12-27T10:47:00+01:00", "action": 40, "by": "both", "event": "item.created", "item": "against", "parent": "angles", "title": "An independent reader makes the case against it"}
+{"at": "2026-12-27T10:47:00+01:00", "action": 40, "by": "both", "event": "item.created", "item": "try-phone", "parent": "angles", "title": "The spike on my phone"}
+{"at": "2026-12-27T10:47:00+01:00", "action": 40, "by": "both", "event": "relation.added", "from": "angle-phone", "type": "tried in", "to": "try-phone"}
+{"at": "2026-12-27T11:14:00+01:00", "action": 41, "by": "me", "event": "item.created", "item": "import-events", "parent": "first-import", "title": "Import the events first, readable files later"}
+{"at": "2026-12-27T11:14:00+01:00", "action": 41, "by": "me", "event": "item.tagged", "item": "import-events", "tag": "holds", "why": "It keeps the history"}
+{"at": "2026-12-27T11:22:00+01:00", "action": 42, "by": "me", "event": "item.created", "item": "claude-device", "parent": "source", "title": "Claude's events come from Claude, as a device of its own"}
+{"at": "2026-12-27T11:22:00+01:00", "action": 42, "by": "me", "event": "item.tagged", "item": "claude-device", "tag": "holds", "why": "For now"}
+{"at": "2026-12-27T11:22:00+01:00", "action": 42, "by": "me", "event": "item.created", "item": "two-writers", "parent": "claude-device", "title": "Maybe we have to differentiate further, since I write in the conversation too"}
+{"at": "2026-12-27T11:22:00+01:00", "action": 43, "by": "Claude", "event": "item.created", "item": "wrote-thought", "parent": "two-writers", "title": "Who wrote it down is not the same as whose thought it is"}
+{"at": "2026-12-27T11:29:00+01:00", "action": 44, "by": "me", "event": "item.created", "item": "coworker", "parent": null, "title": "AI as a co-worker?"}
+{"at": "2026-12-27T11:29:00+01:00", "action": 44, "by": "me", "event": "item.created", "item": "users", "parent": "coworker", "title": "We have a concept for that: several users in one tree"}
+{"at": "2026-12-27T11:29:00+01:00", "action": 44, "by": "me", "event": "relation.added", "from": "two-writers", "type": "answered by", "to": "users"}
+{"at": "2026-12-27T11:29:00+01:00", "action": 45, "by": "Claude", "event": "item.created", "item": "conv-device", "parent": "users", "title": "The conversation is a device of mine, Claude has its own", "note": "So each event says whose thought it is, without an extra field."}
+{"at": "2026-12-27T11:29:00+01:00", "action": 45, "by": "Claude", "event": "item.created", "item": "in-my-name", "parent": "users", "title": "Claude writes down what I said, in my name", "note": "When importing, I would have to say: yes, I said that."}
+{"at": "2026-12-27T11:29:00+01:00", "action": 45, "by": "Claude", "event": "item.created", "item": "contribute", "parent": "users", "title": "Someone who contributes but cannot read along", "note": "A colleague who sends a file with their thoughts would be the same."}
+{"at": "2026-12-27T11:29:00+01:00", "action": 45, "by": "Claude", "event": "item.created", "item": "source-differs", "parent": "users", "title": "A book is something else", "note": "It does not write along. It is a source to link to."}
+{"at": "2026-12-27T11:52:00+01:00", "action": 46, "by": "me", "event": "item.created", "item": "usecase", "parent": "coworker", "title": "It is a use case for my idea of several users"}
+{"at": "2026-12-27T11:52:00+01:00", "action": 46, "by": "me", "event": "item.created", "item": "too-strict", "parent": "coworker", "title": "Was I too strict to exclude AI as harshly as I did?"}
+{"at": "2026-12-27T11:52:00+01:00", "action": 47, "by": "Claude", "event": "item.created", "item": "function", "parent": "too-strict", "title": "AI as a function of the app stays out", "note": "It sees everything, works unasked, and its text looks like mine. Building the structure is the thinking."}
+{"at": "2026-12-27T11:52:00+01:00", "action": 47, "by": "Claude", "event": "item.created", "item": "worker", "parent": "too-strict", "title": "AI as a co-worker is something different", "note": "It sees only what I hand over, contributes when I ask, has its name on every thought, and I decide what becomes of it."}
+{"at": "2026-12-27T11:52:00+01:00", "action": 47, "by": "Claude", "event": "item.created", "item": "no-loosening", "parent": "too-strict", "title": "Perhaps the rule needs no loosening", "note": "The app takes in thoughts from another user, whoever that is. It has no AI in it."}
+{"at": "2026-12-27T11:52:00+01:00", "action": 47, "by": "Claude", "event": "item.created", "item": "convenience", "parent": "too-strict", "title": "The danger is convenience", "note": "With a button \"Send to Claude\", the co-worker would become a function after all."}
+{"at": "2026-12-27T11:52:00+01:00", "action": 47, "by": "Claude", "event": "item.created", "item": "line", "parent": "coworker", "title": "What should a co-worker never be allowed to do in my tree?"}
+{"at": "2026-12-27T11:52:00+01:00", "action": 47, "by": "Claude", "event": "item.tagged", "item": "line", "tag": "open"}
+{"at": "2026-12-27T11:59:00+01:00", "action": 48, "by": "me", "event": "item.created", "item": "ui-for-ai", "parent": "coworker", "title": "ThoughtTree as another UI for AI"}
+{"at": "2026-12-27T11:59:00+01:00", "action": 48, "by": "me", "event": "item.created", "item": "mcp", "parent": "coworker", "title": "An MCP for ThoughtTree", "note": "A way for Claude to read and add without carrying files."}
+{"at": "2026-12-27T11:59:00+01:00", "action": 48, "by": "me", "event": "item.created", "item": "our-tree", "parent": "coworker", "title": "A tree that we share", "note": "That's how co-workers come in."}
+{"at": "2026-12-27T11:59:00+01:00", "action": 49, "by": "Claude", "event": "item.created", "item": "tree-not-chat", "parent": "ui-for-ai", "title": "A tree instead of a chat", "note": "I answer at the thought itself: discard one, ask further about another, leave a third until tomorrow. Nothing scrolls away."}
+{"at": "2026-12-27T11:59:00+01:00", "action": 49, "by": "Claude", "event": "item.created", "item": "different-product", "parent": "ui-for-ai", "title": "It is a different product from a place for my own thinking", "note": "AI can be one of those I think with, not the purpose."}
+{"at": "2026-12-27T11:59:00+01:00", "action": 49, "by": "Claude", "event": "item.created", "item": "mcp-key", "parent": "mcp", "title": "It would have to run on one of my devices, and with the key it sees everything", "note": "The server only has the encrypted tree."}
+{"at": "2026-12-27T11:59:00+01:00", "action": 49, "by": "Claude", "event": "relation.added", "from": "mcp-key", "type": "answered by", "to": "our-tree"}
+{"at": "2026-12-27T11:59:00+01:00", "action": 49, "by": "Claude", "event": "item.created", "item": "own-key", "parent": "our-tree", "title": "Each tree has its own key, so my other trees stay closed", "note": "What is worth keeping, I take over into my own tree."}
+{"at": "2026-12-27T11:59:00+01:00", "action": 49, "by": "Claude", "event": "item.created", "item": "file-first", "parent": "mcp", "title": "The file with our conversations is the simplest version of it", "note": "If it proves itself, we know what more is needed."}
+{"at": "2026-12-27T14:44:00+01:00", "action": 50, "by": "me", "event": "item.created", "item": "deciding", "parent": null, "title": "Which decisions need me?"}
+{"at": "2026-12-27T14:44:00+01:00", "action": 50, "by": "me", "event": "item.created", "item": "important", "parent": "deciding", "title": "Only those that are important", "note": "Not just some behaviour that can easily be changed later."}
+{"at": "2026-12-27T14:44:00+01:00", "action": 50, "by": "me", "event": "item.tagged", "item": "important", "tag": "holds"}
+{"at": "2026-12-27T14:44:00+01:00", "action": 51, "by": "Claude", "event": "item.created", "item": "noback", "parent": "deciding", "title": "We only weigh for long where there's no way back"}
+{"at": "2026-12-27T14:44:00+01:00", "action": 51, "by": "Claude", "event": "relation.added", "from": "important", "type": "because of", "to": "noback"}
+{"at": "2026-12-28T14:06:00+01:00", "action": 52, "by": "me", "event": "item.created", "item": "export-inside", "parent": "first", "title": "Export first, inside the running app, with Fluxor as the base", "note": "Keep the newly found specs. Throw away the plan. Use the words and concepts from the architecture draft."}
+{"at": "2026-12-28T14:06:00+01:00", "action": 52, "by": "me", "event": "item.tagged", "item": "export-inside", "tag": "holds"}
+{"at": "2026-12-28T14:06:00+01:00", "action": 52, "by": "both", "event": "item.untagged", "item": "first-export", "tag": "discarded"}
+{"at": "2026-12-28T14:06:00+01:00", "action": 52, "by": "both", "event": "item.untagged", "item": "first-import", "tag": "holds"}
+{"at": "2026-12-28T14:06:00+01:00", "action": 52, "by": "both", "event": "item.tagged", "item": "first-import", "tag": "postponed"}
+{"at": "2026-12-29T07:06:00+01:00", "action": 53, "by": "both", "event": "item.created", "item": "event-home", "parent": null, "title": "Where does the stored event of a feature live?"}
+{"at": "2026-12-29T07:07:00+01:00", "action": 54, "by": "me", "event": "item.created", "item": "event-own", "parent": "event-home", "title": "In the feature's folder, in the core too", "note": "Leave it in Export's folder."}
+{"at": "2026-12-29T07:07:00+01:00", "action": 54, "by": "both", "event": "item.tagged", "item": "event-own", "tag": "holds", "why": "Our rule says folders by feature, with the same names in every project (ADR-054)"}
+{"at": "2026-12-29T07:07:00+01:00", "action": 54, "by": "Claude", "event": "item.created", "item": "event-shared", "parent": "event-home", "title": "With the events of the outline"}
+{"at": "2026-12-29T07:07:00+01:00", "action": 54, "by": "both", "event": "item.tagged", "item": "event-shared", "tag": "discarded", "why": "It goes against that rule, and the outline would have to know Export"}
+{"at": "2026-12-29T07:07:00+01:00", "action": 54, "by": "Claude", "event": "item.created", "item": "event-stays", "parent": "event-home", "title": "It stays when the feature goes", "note": "Stored events last and are synced. Without the feature nobody understands this one any more, and two of our tests say so."}
+{"at": "2026-12-29T07:07:00+01:00", "action": 54, "by": "Claude", "event": "item.tagged", "item": "event-stays", "tag": "open"}
+{"at": "2026-12-29T07:31:00+01:00", "action": 55, "by": "both", "event": "item.created", "item": "red", "parent": null, "title": "What does a red test tell me?"}
+{"at": "2026-12-29T07:31:00+01:00", "action": 55, "by": "me", "event": "item.created", "item": "red-code", "parent": "red", "title": "Something about our code", "note": "Our tests work great. Solving the problems they bring up by changing the tests is the wrong way."}
+{"at": "2026-12-29T07:31:00+01:00", "action": 55, "by": "me", "event": "item.tagged", "item": "red-code", "tag": "holds"}
+{"at": "2026-12-29T07:31:00+01:00", "action": 55, "by": "Claude", "event": "item.created", "item": "red-rewrite", "parent": "red-code", "title": "Rewrite the tests or move them"}
+{"at": "2026-12-29T07:31:00+01:00", "action": 55, "by": "both", "event": "item.tagged", "item": "red-rewrite", "tag": "discarded", "why": "It takes the test for the fault and never looks at the code"}
+{"at": "2026-12-29T07:38:00+01:00", "action": 56, "by": "Claude", "event": "item.created", "item": "red-ban", "parent": "red-code", "title": "Never even ask whether a test may change"}
+{"at": "2026-12-29T07:38:00+01:00", "action": 56, "by": "both", "event": "item.tagged", "item": "red-ban", "tag": "discarded", "why": "It forbids a question instead of saying what comes first. Sometimes a test really is wrong"}
+{"at": "2026-12-29T07:38:00+01:00", "action": 56, "by": "both", "event": "item.created", "item": "red-order", "parent": "red-code", "title": "First the code. If it was the test after all, say so openly, one at a time"}
+{"at": "2026-12-29T07:38:00+01:00", "action": 56, "by": "me", "event": "item.tagged", "item": "red-order", "tag": "holds"}
+{"at": "2026-12-29T07:54:00+01:00", "action": 57, "by": "both", "event": "item.created", "item": "half", "parent": null, "title": "I switch to another app with a half-typed mark. Does it become a tag?"}
+{"at": "2026-12-29T07:54:00+01:00", "action": 57, "by": "me", "event": "item.created", "item": "half-text", "parent": "half", "title": "It stays as text", "note": "Switching to another app is not a decision to create a new tag."}
+{"at": "2026-12-29T07:54:00+01:00", "action": 57, "by": "me", "event": "item.tagged", "item": "half-text", "tag": "postponed", "why": "Until tags are built"}
+{"at": "2026-12-29T07:54:00+01:00", "action": 57, "by": "me", "event": "item.created", "item": "half-price", "parent": "half-text", "title": "If building and maintaining that is out of proportion, the tag is just an annoyance"}
+{"at": "2026-12-29T10:21:00+01:00", "action": 58, "by": "both", "event": "item.created", "item": "ten", "parent": "red", "title": "Ten menu scenarios turn red with every new entry", "note": "Each writes out the whole menu along the way. By their titles, none of them is about Export."}
+{"at": "2026-12-29T10:21:00+01:00", "action": 58, "by": "me", "event": "item.created", "item": "one-test", "parent": "ten", "title": "One test may fail, because it tests that everything is there that should be"}
+{"at": "2026-12-29T10:21:00+01:00", "action": 58, "by": "me", "event": "item.tagged", "item": "one-test", "tag": "holds"}
+{"at": "2026-12-29T10:21:00+01:00", "action": 58, "by": "Claude", "event": "item.created", "item": "ten-example", "parent": "ten", "title": "The ten get a fixed example menu"}
+{"at": "2026-12-29T10:21:00+01:00", "action": 58, "by": "Claude", "event": "item.created", "item": "ten-menu", "parent": "ten", "title": "Rebuild the menu first, so that it knows no entry itself"}
+{"at": "2026-12-29T10:21:00+01:00", "action": 58, "by": "Claude", "event": "item.tagged", "item": "ten-menu", "tag": "postponed", "why": "It comes with the rebuild of the menu anyway"}
+{"at": "2026-12-29T10:30:00+01:00", "action": 59, "by": "both", "event": "item.tagged", "item": "ten-example", "tag": "discarded", "why": "The words stay, but what they check changes out of sight. And every rebuilt entry needs another stand-in"}
+{"at": "2026-12-29T10:30:00+01:00", "action": 59, "by": "me", "event": "item.created", "item": "ten-title", "parent": "ten", "title": "The ten check only what their title says"}
+{"at": "2026-12-29T10:30:00+01:00", "action": 59, "by": "both", "event": "item.tagged", "item": "ten-title", "tag": "holds", "why": "One behaviour per scenario. When more entries come, nobody has to touch them again"}
+{"at": "2026-12-29T10:30:00+01:00", "action": 59, "by": "documents", "event": "item.created", "item": "ten-price", "parent": "ten-title", "title": "Some faults nobody finds then", "note": "For example an entry that is missing only when I open the menu out of a title."}
+{"at": "2026-12-29T13:28:00+01:00", "action": 60, "by": "Claude", "event": "item.created", "item": "second-list", "parent": "one-test", "title": "A list in the test says what must be there, with an exception for new features"}
+{"at": "2026-12-29T13:28:00+01:00", "action": 60, "by": "both", "event": "item.tagged", "item": "second-list", "tag": "discarded", "why": "This seems like a workaround. The list of features already says what is in the app"}
+{"at": "2026-12-29T13:31:00+01:00", "action": 61, "by": "both", "event": "item.created", "item": "ask-features", "parent": "one-test", "title": "It asks the features what they offer"}
+{"at": "2026-12-29T13:31:00+01:00", "action": 61, "by": "me", "event": "item.tagged", "item": "ask-features", "tag": "holds"}
+{"at": "2026-12-29T13:31:00+01:00", "action": 61, "by": "documents", "event": "item.created", "item": "own-menu", "parent": "one-test", "title": "Each feature needs a scenario that opens it from the menu", "note": "The one test does not miss what nobody offers."}
+{"at": "2026-12-29T15:04:00+01:00", "action": 62, "by": "both", "event": "item.created", "item": "ids-old", "parent": null, "title": "How do messages get IDs without touching the old features?"}
+{"at": "2026-12-29T15:13:00+01:00", "action": 63, "by": "me", "event": "item.created", "item": "leave-older", "parent": "ids-old", "title": "Leave the older messages, they are outside of the code we touch"}
+{"at": "2026-12-29T15:13:00+01:00", "action": 63, "by": "me", "event": "item.tagged", "item": "leave-older", "tag": "holds"}
+{"at": "2026-12-29T15:13:00+01:00", "action": 63, "by": "Claude", "event": "item.created", "item": "all-six", "parent": "leave-older", "title": "Change all six messages at once"}
+{"at": "2026-12-29T15:13:00+01:00", "action": 63, "by": "both", "event": "item.tagged", "item": "all-six", "tag": "discarded", "why": "Capture, move, import and the copied log are rebuilt later"}
+{"at": "2026-12-29T15:13:00+01:00", "action": 63, "by": "Claude", "event": "item.created", "item": "translator", "parent": "leave-older", "title": "A translator from the older messages to the new way"}
+{"at": "2026-12-29T15:34:00+01:00", "action": 64, "by": "Claude", "event": "item.created", "item": "ids-words", "parent": "ids-old", "title": "The IDs keep today's words"}
+{"at": "2026-12-29T15:34:00+01:00", "action": 64, "by": "Claude", "event": "item.tagged", "item": "ids-words", "tag": "holds"}
+{"at": "2026-12-29T15:34:00+01:00", "action": 64, "by": "Claude", "event": "item.created", "item": "ids-dotted", "parent": "ids-words", "title": "`export.saved`, like the names of the commands"}
+{"at": "2026-12-29T15:34:00+01:00", "action": 64, "by": "Claude", "event": "item.tagged", "item": "ids-dotted", "tag": "discarded", "why": "Accepted tests read today's words in the log, and the older messages could not follow"}
+{"at": "2026-12-29T15:36:00+01:00", "action": 65, "by": "Claude", "event": "item.tagged", "item": "translator", "tag": "discarded", "why": "A second list of the same four, and a part of the app that would exist only for the tests"}
+{"at": "2026-12-29T15:36:00+01:00", "action": 65, "by": "Claude", "event": "item.created", "item": "two-ways", "parent": "leave-older", "title": "Two ways to find a text, until the last older message is rebuilt", "note": "The price for leaving them alone."}
+{"at": "2026-12-29T15:42:00+01:00", "action": 66, "by": "me", "event": "item.created", "item": "report-waits", "parent": "ids-old", "title": "\"Open the report\" waits until Import is rebuilt"}
+{"at": "2026-12-29T15:42:00+01:00", "action": 66, "by": "both", "event": "item.tagged", "item": "report-waits", "tag": "postponed", "why": "The message does not say which report. Import itself would have to change for it"}
+{"at": "2026-12-29T16:22:00+01:00", "action": 67, "by": "me", "event": "item.tagged", "item": "two-ways", "tag": "holds"}
+{"at": "2026-11-11T09:05:36+01:00", "action": 68, "by": "documents", "event": "item.created", "item": "deletion", "parent": null, "title": "What happens when I delete something?"}
+{"at": "2026-11-11T09:05:36+01:00", "action": 68, "by": "documents", "event": "item.created", "item": "thought", "parent": "deletion", "title": "What happens to a thought I delete?"}
+{"at": "2026-11-11T09:05:36+01:00", "action": 68, "by": "documents", "event": "item.created", "item": "marked", "parent": "thought", "title": "It only gets a mark and is kept", "note": "The mark was called a tombstone. Source: ADR-005"}
+{"at": "2026-11-11T09:05:36+01:00", "action": 68, "by": "documents", "event": "item.tagged", "item": "marked", "tag": "holds", "why": "Devices can merge without surprises, and restore and undo stay possible"}
+{"at": "2026-11-11T09:05:36+01:00", "action": 69, "by": "documents", "event": "item.created", "item": "log", "parent": "deletion", "title": "Why is the log never changed?"}
+{"at": "2026-11-11T09:05:36+01:00", "action": 69, "by": "documents", "event": "item.created", "item": "immutable", "parent": "log", "title": "Every change is a new event that stays", "note": "The tree is worked out from the events. Source: ADR-002"}
+{"at": "2026-11-11T09:05:36+01:00", "action": 69, "by": "documents", "event": "item.tagged", "item": "immutable", "tag": "holds", "why": "Works offline, and small changes merge easily"}
+{"at": "2026-11-11T09:05:36+01:00", "action": 69, "by": "documents", "event": "relation.added", "from": "marked", "type": "because of", "to": "immutable"}
+{"at": "2026-11-11T09:05:36+01:00", "action": 70, "by": "documents", "event": "item.created", "item": "deletion-shared", "parent": "deletion", "title": "What if others have the tree too?"}
+{"at": "2026-11-11T09:05:36+01:00", "action": 70, "by": "documents", "event": "item.created", "item": "deletion-noback", "parent": "deletion-shared", "title": "A shared tree can't be taken back", "note": "Source: ADR-012"}
+{"at": "2026-11-11T09:05:36+01:00", "action": 70, "by": "documents", "event": "item.tagged", "item": "deletion-noback", "tag": "holds", "why": "Whoever received the tree's key keeps access. A key for each person would be a much larger design"}
+{"at": "2026-11-11T16:10:38+01:00", "action": 71, "by": "documents", "event": "item.created", "item": "grows", "parent": "log", "title": "May old events be tidied away one day?", "note": "Devices that were offline must still be able to merge."}
+{"at": "2026-11-11T16:10:38+01:00", "action": 71, "by": "documents", "event": "item.tagged", "item": "grows", "tag": "open"}
+{"at": "2026-11-11T17:46:53+01:00", "action": 72, "by": "documents", "event": "item.created", "item": "conflict", "parent": "marked", "title": "If another device changed it meanwhile, I have to choose", "note": "Keep it deleted, or restore it with the changes."}
+{"at": "2026-11-11T17:46:53+01:00", "action": 72, "by": "documents", "event": "item.tagged", "item": "conflict", "tag": "holds"}
+{"at": "2026-11-12T08:25:48+01:00", "action": 73, "by": "documents", "event": "item.created", "item": "gone", "parent": "deletion", "title": "May something really go for good?"}
+{"at": "2026-11-12T08:25:48+01:00", "action": 73, "by": "documents", "event": "item.created", "item": "pictures", "parent": "gone", "title": "When may the pictures of a deleted thought go?"}
+{"at": "2026-11-12T08:25:48+01:00", "action": 73, "by": "documents", "event": "item.tagged", "item": "pictures", "tag": "open"}
+{"at": "2026-11-12T16:05:16+01:00", "action": 74, "by": "documents", "event": "item.created", "item": "leaving", "parent": "deletion-shared", "title": "What happens when someone leaves the tree?"}
+{"at": "2026-11-12T16:05:16+01:00", "action": 74, "by": "documents", "event": "item.created", "item": "newtree", "parent": "leaving", "title": "The others start a new tree and take the content along", "note": "Source: bet card of ADR-012"}
+{"at": "2026-11-12T16:05:16+01:00", "action": 74, "by": "documents", "event": "relation.added", "from": "deletion-noback", "type": "led to", "to": "leaving"}
+{"at": "2026-11-12T17:22:50+01:00", "action": 75, "by": "documents", "event": "item.note-changed", "item": "leaving", "note": "Neither a person nor a device can be removed from a tree yet."}
+{"at": "2026-11-12T17:22:50+01:00", "action": 75, "by": "documents", "event": "item.tagged", "item": "leaving", "tag": "postponed"}
+{"at": "2026-11-12T17:22:50+01:00", "action": 75, "by": "documents", "event": "item.created", "item": "server", "parent": "deletion-shared", "title": "When does the server delete what it holds?", "note": "For example after a tree is deleted or moves to another server. Source: \"Account deletion and retention\""}
+{"at": "2026-11-12T17:22:50+01:00", "action": 75, "by": "documents", "event": "item.tagged", "item": "server", "tag": "open"}
+{"at": "2026-11-13", "action": 76, "by": "me", "event": "item.created", "item": "revert", "parent": "log", "title": "Undo is a revert, like in git", "note": "It writes a new change that brings back the old state. Source: D-25, ADR-059"}
+{"at": "2026-11-13", "action": 76, "by": "me", "event": "item.tagged", "item": "revert", "tag": "holds", "why": "Every change is a commit that is never erased"}
+{"at": "2026-11-13", "action": 76, "by": "me", "event": "relation.added", "from": "revert", "type": "because of", "to": "immutable"}
+{"at": "2026-11-13", "action": 77, "by": "me", "event": "item.created", "item": "own", "parent": "revert", "title": "Quick undo takes back only my own steps on this device"}
+{"at": "2026-11-13", "action": 77, "by": "me", "event": "item.tagged", "item": "own", "tag": "holds", "why": "With sync, someone else's change can arrive between my slip and the undo"}
+{"at": "2026-11-13T07:12:57+01:00", "action": 78, "by": "documents", "event": "item.created", "item": "undolist", "parent": "revert", "title": "The app keeps a list of my steps to undo"}
+{"at": "2026-11-13", "action": 79, "by": "me", "event": "item.created", "item": "fromlog", "parent": "revert", "title": "The log itself says what I can undo", "note": "Source: D-27"}
+{"at": "2026-11-13", "action": 79, "by": "me", "event": "item.tagged", "item": "fromlog", "tag": "holds", "why": "So undo survives closing the app"}
+{"at": "2026-11-13", "action": 79, "by": "me", "event": "item.tagged", "item": "undolist", "tag": "discarded", "why": "Undo has to survive closing the app"}
+{"at": "2026-11-13", "action": 79, "by": "me", "event": "relation.added", "from": "undolist", "type": "replaced by", "to": "fromlog"}
+{"at": "2026-11-13", "action": 80, "by": "me", "event": "item.created", "item": "stops", "parent": "revert", "title": "If someone changed it since, undo stops", "note": "It names the later change and offers the history. Source: D-28"}
+{"at": "2026-11-13", "action": 80, "by": "me", "event": "item.tagged", "item": "stops", "tag": "holds", "why": "Undo must not overwrite someone else's change"}
+{"at": "2026-11-13", "action": 81, "by": "me", "event": "item.created", "item": "noask", "parent": "marked", "title": "Deleting asks nothing, one Undo brings it all back", "note": "Also with everything inside. Source: D-99"}
+{"at": "2026-11-13", "action": 81, "by": "me", "event": "item.tagged", "item": "noask", "tag": "holds"}
+{"at": "2026-11-14", "action": 82, "by": "me", "event": "item.created", "item": "device", "parent": "deletion", "title": "How do I get things off this device?"}
+{"at": "2026-11-14", "action": 82, "by": "me", "event": "item.created", "item": "removetree", "parent": "device", "title": "Remove a tree from this device", "note": "Source: D-119"}
+{"at": "2026-11-14", "action": 82, "by": "me", "event": "item.tagged", "item": "removetree", "tag": "holds"}
+{"at": "2026-11-14", "action": 82, "by": "me", "event": "item.created", "item": "tutorial", "parent": "removetree", "title": "Only the tutorial can be deleted"}
+{"at": "2026-11-14", "action": 82, "by": "me", "event": "item.tagged", "item": "tutorial", "tag": "holds"}
+{"at": "2026-11-19", "action": 83, "by": "me", "event": "item.created", "item": "deletion-all", "parent": "device", "title": "Remove everything from this device", "note": "It names every tree that goes, offers a copy first, and then starts like the first time. Source: D-189"}
+{"at": "2026-11-19", "action": 83, "by": "me", "event": "item.tagged", "item": "deletion-all", "tag": "holds"}
+{"at": "2026-11-19", "action": 83, "by": "documents", "event": "item.created", "item": "browser", "parent": "device", "title": "No such button, I clear the website data in the browser"}
+{"at": "2026-11-19", "action": 83, "by": "me", "event": "item.tagged", "item": "browser", "tag": "discarded"}
+{"at": "2026-11-19", "action": 83, "by": "documents", "event": "item.created", "item": "testonly", "parent": "device", "title": "Such a button only in test versions"}
+{"at": "2026-11-19", "action": 83, "by": "me", "event": "item.tagged", "item": "testonly", "tag": "discarded"}
+{"at": "2026-11-19", "action": 83, "by": "me", "event": "relation.added", "from": "browser", "type": "replaced by", "to": "deletion-all"}
+{"at": "2026-11-19", "action": 83, "by": "me", "event": "relation.added", "from": "testonly", "type": "replaced by", "to": "deletion-all"}
+{"at": "2026-11-19", "action": 83, "by": "me", "event": "item.created", "item": "deletion-asks", "parent": "deletion-all", "title": "It is the only action that asks first"}
+{"at": "2026-11-19", "action": 83, "by": "me", "event": "item.tagged", "item": "deletion-asks", "tag": "holds", "why": "It can't be undone"}
+{"at": "2026-11-19", "action": 84, "by": "me", "event": "item.title-changed", "item": "deletion-asks", "title": "It asks first, like the few others that can't be undone", "why": "A review found more actions that ask first (D-194)"}
+{"at": "2026-11-26T18:38:59+01:00", "action": 85, "by": "me", "event": "item.created", "item": "archive", "parent": "thought", "title": "Archived could be one more state of a thought"}
+{"at": "2026-11-26T18:38:59+01:00", "action": 85, "by": "me", "event": "item.tagged", "item": "archive", "tag": "open", "why": "It needs events and a decision of its own first"}
+{"at": "2026-11-27", "action": 86, "by": "me", "event": "item.title-changed", "item": "archive", "title": "Thoughts are archived, nothing is deleted"}
+{"at": "2026-11-27", "action": 86, "by": "me", "event": "item.note-changed", "item": "archive", "note": "Out of sight, but restorable. Source: ADR-091"}
+{"at": "2026-11-27", "action": 86, "by": "me", "event": "item.untagged", "item": "archive", "tag": "open"}
+{"at": "2026-11-27", "action": 86, "by": "me", "event": "item.tagged", "item": "archive", "tag": "holds", "why": "The events are kept for good anyway"}
+{"at": "2026-11-27", "action": 86, "by": "me", "event": "item.untagged", "item": "marked", "tag": "holds"}
+{"at": "2026-11-27", "action": 86, "by": "me", "event": "item.tagged", "item": "marked", "tag": "discarded", "why": "There is no deleted state any more, only live and archived"}
+{"at": "2026-11-27", "action": 86, "by": "me", "event": "relation.added", "from": "marked", "type": "replaced by", "to": "archive"}
+{"at": "2026-11-27", "action": 86, "by": "me", "event": "item.moved", "item": "noask", "parent": "archive"}
+{"at": "2026-11-27", "action": 87, "by": "me", "event": "item.created", "item": "erase", "parent": "gone", "title": "A second action erases the text for good", "note": "Only the structure of the tree stays. Source: ADR-091"}
+{"at": "2026-11-27", "action": 87, "by": "me", "event": "item.tagged", "item": "erase", "tag": "open"}
+{"at": "2026-11-27", "action": 87, "by": "me", "event": "item.created", "item": "limits", "parent": "erase", "title": "It can't reach devices that stay offline or files exported earlier", "note": "The app says so."}
+{"at": "2026-11-27", "action": 88, "by": "documents", "event": "item.created", "item": "how", "parent": "gone", "title": "How can text go when the log never changes?"}
+{"at": "2026-11-27", "action": 88, "by": "me", "event": "relation.added", "from": "immutable", "type": "led to", "to": "how"}
+{"at": "2026-11-27", "action": 88, "by": "me", "event": "item.created", "item": "apart", "parent": "how", "title": "The text lives beside the events, not in them", "note": "The events keep ids, times and structure. The pattern is called forgettable payloads."}
+{"at": "2026-11-27", "action": 88, "by": "me", "event": "item.tagged", "item": "apart", "tag": "open"}
+{"at": "2026-11-27", "action": 88, "by": "me", "event": "relation.added", "from": "how", "type": "answered by", "to": "apart"}
+{"at": "2026-11-27", "action": 88, "by": "me", "event": "item.created", "item": "cost", "parent": "apart", "title": "Does the app stay fast enough?", "note": "Rule set before measuring: up to about 10 to 20 % slower on the phone is fine."}
+{"at": "2026-11-27", "action": 88, "by": "me", "event": "item.tagged", "item": "cost", "tag": "open"}
+{"at": "2026-11-27", "action": 89, "by": "me", "event": "item.created", "item": "words", "parent": "erase", "title": "The final one is called erase, the everyday one archive", "note": "\"Delete\" is used for neither."}
+{"at": "2026-11-27", "action": 89, "by": "me", "event": "item.tagged", "item": "words", "tag": "holds", "why": "After the \"right to erasure\" in the GDPR"}
+{"at": "2026-11-27T20:54:08+01:00", "action": 90, "by": "documents", "event": "item.created", "item": "key", "parent": "how", "title": "Encrypt the text and throw away the key", "note": "The pattern is called crypto-shredding."}
+{"at": "2026-11-27T20:54:08+01:00", "action": 90, "by": "documents", "event": "item.tagged", "item": "key", "tag": "discarded"}
+{"at": "2026-11-27T20:54:08+01:00", "action": 90, "by": "documents", "event": "relation.added", "from": "key", "type": "replaced by", "to": "apart"}
+{"at": "2026-11-27", "action": 91, "by": "me", "event": "item.created", "item": "names", "parent": "deletion-shared", "title": "Names of people and devices can be erased too", "note": "The ids stay. Source: ADR-091"}
+{"at": "2026-11-27", "action": 91, "by": "me", "event": "item.tagged", "item": "names", "tag": "holds"}
+{"at": "2026-11-28", "action": 92, "by": "me", "event": "item.created", "item": "signed", "parent": "deletion-shared", "title": "Every device signs what it writes", "note": "The decision record is still to come. Source: \"Identity and signed events\""}
+{"at": "2026-11-28", "action": 92, "by": "me", "event": "item.tagged", "item": "signed", "tag": "holds", "why": "So no changed app can write in someone else's name"}
+{"at": "2026-11-28", "action": 92, "by": "documents", "event": "item.created", "item": "signpart", "parent": "signed", "title": "The signature covers only the structure, the text has its own"}
+{"at": "2026-11-28", "action": 92, "by": "documents", "event": "item.tagged", "item": "signpart", "tag": "holds", "why": "Otherwise erasing a text would break the signature"}
+{"at": "2026-11-28", "action": 92, "by": "documents", "event": "relation.added", "from": "signpart", "type": "because of", "to": "erase"}
+{"at": "2026-11-28", "action": 92, "by": "me", "event": "item.created", "item": "who", "parent": "deletion-shared", "title": "Who may erase what others wrote?"}
+{"at": "2026-11-28", "action": 92, "by": "me", "event": "item.tagged", "item": "who", "tag": "postponed", "why": "It depends on who someone is, and that needs a decision of its own"}
+{"at": "2026-11-28", "action": 93, "by": "me", "event": "item.created", "item": "mute", "parent": "leaving", "title": "I mute someone on my device only", "note": "Then we see different trees."}
+{"at": "2026-11-28", "action": 93, "by": "me", "event": "item.tagged", "item": "mute", "tag": "open"}
+{"at": "2026-11-28", "action": 93, "by": "me", "event": "item.created", "item": "block", "parent": "leaving", "title": "The whole tree ignores someone from now on", "note": "Two people could block each other."}
+{"at": "2026-11-28", "action": 93, "by": "me", "event": "item.tagged", "item": "block", "tag": "open"}
+{"at": "2026-11-28", "action": 93, "by": "me", "event": "item.tagged", "item": "newtree", "tag": "open", "why": "The only way for now to keep new thoughts from someone"}
+{"at": "2026-11-28", "action": 94, "by": "me", "event": "item.created", "item": "allornothing", "parent": "erase", "title": "All or nothing: the whole branch, older versions too"}
+{"at": "2026-11-28", "action": 94, "by": "me", "event": "item.tagged", "item": "allornothing", "tag": "holds"}
+{"at": "2026-11-28", "action": 95, "by": "me", "event": "item.created", "item": "onlyarchived", "parent": "erase", "title": "Only what is archived can be erased"}
+{"at": "2026-11-28", "action": 95, "by": "me", "event": "item.tagged", "item": "onlyarchived", "tag": "holds", "why": "So the everyday action and the final one stay apart"}
+{"at": "2026-11-28", "action": 95, "by": "me", "event": "relation.added", "from": "onlyarchived", "type": "because of", "to": "archive"}
+{"at": "2026-11-28", "action": 96, "by": "me", "event": "item.created", "item": "noreturn", "parent": "erase", "title": "What is erased never comes back", "note": "Text that arrives later is turned away and listed, without its words."}
+{"at": "2026-11-28", "action": 96, "by": "me", "event": "item.tagged", "item": "noreturn", "tag": "holds"}
+{"at": "2026-11-28", "action": 97, "by": "me", "event": "item.created", "item": "noundo", "parent": "revert", "title": "Only erasing can't be undone"}
+{"at": "2026-11-28", "action": 97, "by": "me", "event": "item.tagged", "item": "noundo", "tag": "holds"}
+{"at": "2026-11-28", "action": 97, "by": "me", "event": "relation.added", "from": "noundo", "type": "because of", "to": "noreturn"}
+{"at": "2026-11-28", "action": 98, "by": "me", "event": "item.created", "item": "branch", "parent": "archive", "title": "The whole branch goes with it and comes back with it", "note": "What I had archived earlier stays archived."}
+{"at": "2026-11-28", "action": 98, "by": "me", "event": "item.tagged", "item": "branch", "tag": "holds"}
+{"at": "2026-11-28", "action": 99, "by": "me", "event": "item.created", "item": "silent", "parent": "archive", "title": "Changes from other devices go in quietly, it stays archived", "note": "I see them when I restore it."}
+{"at": "2026-11-28", "action": 99, "by": "me", "event": "item.tagged", "item": "silent", "tag": "holds", "why": "One rule for thoughts and trees"}
+{"at": "2026-11-28", "action": 99, "by": "me", "event": "item.tagged", "item": "conflict", "tag": "discarded", "why": "Archiving no longer makes a conflict"}
+{"at": "2026-11-28", "action": 99, "by": "me", "event": "item.untagged", "item": "conflict", "tag": "holds"}
+{"at": "2026-11-28", "action": 99, "by": "me", "event": "relation.added", "from": "conflict", "type": "replaced by", "to": "silent"}
+{"at": "2026-11-28", "action": 100, "by": "me", "event": "item.created", "item": "onechild", "parent": "archive", "title": "To keep one thought of it: restore, move, archive again"}
+{"at": "2026-11-28", "action": 100, "by": "me", "event": "item.tagged", "item": "onechild", "tag": "holds"}
+{"at": "2026-11-28", "action": 101, "by": "documents", "event": "item.created", "item": "tree", "parent": "deletion", "title": "And a whole tree?"}
+{"at": "2026-11-28", "action": 101, "by": "me", "event": "item.created", "item": "treearch", "parent": "tree", "title": "A tree can be archived too, on all its devices", "note": "Archived trees get a page of their own. Source: ADR-091"}
+{"at": "2026-11-28", "action": 101, "by": "me", "event": "item.tagged", "item": "treearch", "tag": "holds"}
+{"at": "2026-11-28", "action": 101, "by": "me", "event": "item.created", "item": "readonly", "parent": "tree", "title": "An archived tree can still be read"}
+{"at": "2026-11-28", "action": 102, "by": "me", "event": "item.created", "item": "treeonly", "parent": "tree", "title": "An archived tree offers only restore and erase"}
+{"at": "2026-11-28", "action": 102, "by": "me", "event": "item.tagged", "item": "treeonly", "tag": "holds"}
+{"at": "2026-11-28", "action": 102, "by": "me", "event": "item.tagged", "item": "readonly", "tag": "discarded", "why": "An archived tree is not opened. To read it, I restore it first"}
+{"at": "2026-11-28", "action": 102, "by": "me", "event": "relation.added", "from": "readonly", "type": "replaced by", "to": "treeonly"}
+{"at": "2026-11-28", "action": 103, "by": "me", "event": "item.note-changed", "item": "removetree", "note": "It stays on my other devices, archived or not. Source: D-119, ADR-091"}
+{"at": "2026-11-28", "action": 104, "by": "documents", "event": "item.untagged", "item": "names", "tag": "holds"}
+{"at": "2026-11-28", "action": 104, "by": "documents", "event": "item.tagged", "item": "names", "tag": "postponed", "why": "How a name is erased waits for the decision on who someone is"}
+{"at": "2026-11-28", "action": 104, "by": "documents", "event": "relation.added", "from": "names", "type": "because of", "to": "who"}
+{"at": "2026-11-28", "action": 105, "by": "me", "event": "item.untagged", "item": "tutorial", "tag": "holds"}
+{"at": "2026-11-28", "action": 105, "by": "me", "event": "item.tagged", "item": "tutorial", "tag": "discarded", "why": "It is only removed from this device, and the app says so"}
+{"at": "2026-11-28", "action": 105, "by": "me", "event": "relation.added", "from": "tutorial", "type": "replaced by", "to": "removetree"}
+{"at": "2026-11-29", "action": 106, "by": "me", "event": "item.created", "item": "measured", "parent": "cost", "title": "On the phone the tree opens about 2 % slower", "note": "100,000 events. On the tablet it was 11 %. Source: spike 2 report"}
+{"at": "2026-11-29", "action": 106, "by": "me", "event": "item.untagged", "item": "cost", "tag": "open"}
+{"at": "2026-11-29", "action": 106, "by": "me", "event": "relation.added", "from": "cost", "type": "answered by", "to": "measured"}
+{"at": "2026-11-29", "action": 106, "by": "me", "event": "item.untagged", "item": "apart", "tag": "open"}
+{"at": "2026-11-29", "action": 106, "by": "me", "event": "item.tagged", "item": "apart", "tag": "holds", "why": "The measurement stayed within the rule"}
+{"at": "2026-11-29", "action": 106, "by": "me", "event": "relation.added", "from": "apart", "type": "because of", "to": "measured"}
+{"at": "2026-11-29", "action": 106, "by": "documents", "event": "item.created", "item": "together", "parent": "apart", "title": "Stored together with the events"}
+{"at": "2026-11-29", "action": 106, "by": "me", "event": "item.created", "item": "blocks", "parent": "apart", "title": "Stored in blocks of its own"}
+{"at": "2026-11-29", "action": 106, "by": "me", "event": "item.tagged", "item": "blocks", "tag": "holds", "why": "Erasing then leaves the events' blocks alone"}
+{"at": "2026-11-29", "action": 106, "by": "me", "event": "item.tagged", "item": "together", "tag": "discarded", "why": "Erasing takes about twice as long on the phone"}
+{"at": "2026-11-29", "action": 106, "by": "me", "event": "relation.added", "from": "together", "type": "replaced by", "to": "blocks"}
+{"at": "2026-11-29", "action": 106, "by": "me", "event": "item.created", "item": "safari", "parent": "cost", "title": "And in Safari?"}
+{"at": "2026-11-29", "action": 106, "by": "me", "event": "item.tagged", "item": "safari", "tag": "open", "why": "To be measured before release 1 fixes how things are stored"}
+{"at": "2026-11-29", "action": 107, "by": "me", "event": "item.untagged", "item": "erase", "tag": "open"}
+{"at": "2026-11-29", "action": 107, "by": "me", "event": "item.tagged", "item": "erase", "tag": "holds", "why": "The right to have text gone, without changing a stored event"}
+{"at": "2026-11-29", "action": 107, "by": "me", "event": "item.tagged", "item": "limits", "tag": "holds"}
+{"at": "2026-11-29", "action": 108, "by": "me", "event": "item.title-changed", "item": "noask", "title": "Archiving asks nothing, one Undo brings it all back", "why": "\"Delete\" is no longer used"}
+{"at": "2026-11-29", "action": 108, "by": "me", "event": "item.created", "item": "icon", "parent": "archive", "title": "Its icon is a file cabinet, not a bin", "note": "Source: D-195"}
+{"at": "2026-11-29", "action": 108, "by": "me", "event": "item.tagged", "item": "icon", "tag": "holds", "why": "A bin reads as deleting, and archiving loses nothing"}
+{"at": "2026-12-13T09:20:00+01:00", "action": 109, "by": "documents", "event": "item.created", "item": "built", "parent": "archive", "title": "The log can archive, but there is no button for it yet"}
+{"at": "2026-12-13T09:20:00+01:00", "action": 109, "by": "documents", "event": "item.tagged", "item": "built", "tag": "open", "why": "The sketches and Undo come first"}
+{"at": "2026-12-22", "action": 110, "by": "me", "event": "item.created", "item": "next", "parent": "device", "title": "Whoever uses this browser next can open my trees", "note": "Only removing everything leaves nothing behind."}
+{"at": "2026-12-22", "action": 110, "by": "me", "event": "item.tagged", "item": "next", "tag": "open"}
+{"at": "2026-12-27", "action": 111, "by": "me", "event": "item.created", "item": "stay", "parent": "archive", "title": "Thoughts are there to stay"}
+{"at": "2026-12-27", "action": 111, "by": "me", "event": "item.tagged", "item": "stay", "tag": "holds", "why": "They are part of the outcome: I can look it up again if I've forgotten about it"}
+{"at": "2026-12-27", "action": 111, "by": "me", "event": "item.created", "item": "whyarch", "parent": "archive", "title": "Archiving can carry a why, like a commit message", "note": "The why can be left empty."}
+{"at": "2026-12-27", "action": 111, "by": "me", "event": "item.tagged", "item": "whyarch", "tag": "open", "why": "The decision record is still to come"}
+{"at": "2026-12-27T12:20:00+01:00", "action": 112, "by": "me", "event": "item.title-changed", "item": "deletion", "title": "Deletion? User Data? Git repo?", "why": "My original question"}
+{"at": "2026-12-27T13:50:00+01:00", "action": 113, "by": "me", "event": "item.created", "item": "rights", "parent": "gone", "title": "Deleting user data has to be for real", "note": "In the documents since 27 November, but only as the reason for a name. Source: GDPR, Art. 17, \"right to erasure\""}
+{"at": "2026-12-27T13:50:00+01:00", "action": 113, "by": "me", "event": "item.tagged", "item": "rights", "tag": "holds", "why": "The rights people in the EU have over their data"}
+{"at": "2026-12-27T13:50:00+01:00", "action": 113, "by": "me", "event": "relation.added", "from": "rights", "type": "led to", "to": "erase"}
+{"at": "2026-12-27T13:59:00+01:00", "action": 114, "by": "me", "event": "relation.added", "from": "rights", "type": "led to", "to": "apart"}
+{"at": "2026-12-27T13:59:00+01:00", "action": 114, "by": "me", "event": "item.tagged", "item": "key", "tag": "discarded", "why": "Then the data is only locked, not gone"}
+{"at": "2026-12-27T13:59:00+01:00", "action": 114, "by": "me", "event": "item.created", "item": "keystill", "parent": "key", "title": "The data is still there"}
+{"at": "2026-12-27T13:59:00+01:00", "action": 114, "by": "me", "event": "item.created", "item": "keycost", "parent": "key", "title": "It takes up space, and time when reading and transmitting"}
+{"at": "2026-12-27T13:59:00+01:00", "action": 114, "by": "me", "event": "item.created", "item": "keybreak", "parent": "key", "title": "Encryption can be reversed, given enough resources and time"}
+{"at": "2026-12-27T14:01:00+01:00", "action": 115, "by": "me", "event": "item.tagged", "item": "noask", "tag": "holds", "why": "One Undo brings it all back, so there is nothing to ask"}
+{"at": "2026-12-27T14:02:00+01:00", "action": 116, "by": "Claude", "event": "item.created", "item": "askrule", "parent": "gone", "title": "We only ask where there's no way back"}
+{"at": "2026-12-27T14:02:00+01:00", "action": 117, "by": "me", "event": "item.tagged", "item": "askrule", "tag": "holds"}
+{"at": "2026-12-27T14:02:00+01:00", "action": 117, "by": "me", "event": "relation.added", "from": "noask", "type": "because of", "to": "askrule"}
+{"at": "2026-12-27T14:02:00+01:00", "action": 117, "by": "me", "event": "relation.added", "from": "deletion-asks", "type": "because of", "to": "askrule"}
+{"at": "2026-12-27T14:08:00+01:00", "action": 118, "by": "Claude", "event": "item.created", "item": "wholereal", "parent": "allornothing", "title": "For real means everything", "note": "If the text survives in an older version, it is not erased."}
+{"at": "2026-12-27T14:08:00+01:00", "action": 118, "by": "Claude", "event": "item.created", "item": "wholesafe", "parent": "allornothing", "title": "Nobody can make a mistake", "note": "With levels, I would have to understand what each one leaves behind."}
+{"at": "2026-12-27T14:08:00+01:00", "action": 118, "by": "Claude", "event": "item.created", "item": "wholesimple", "parent": "allornothing", "title": "One action, one rule"}
+{"at": "2026-12-27T14:08:00+01:00", "action": 119, "by": "me", "event": "item.tagged", "item": "wholereal", "tag": "holds"}
+{"at": "2026-12-27T14:08:00+01:00", "action": 119, "by": "me", "event": "item.tagged", "item": "wholesafe", "tag": "holds"}
+{"at": "2026-12-27T14:08:00+01:00", "action": 119, "by": "me", "event": "item.tagged", "item": "wholesimple", "tag": "holds"}
+{"at": "2026-12-27T14:08:00+01:00", "action": 119, "by": "me", "event": "relation.added", "from": "allornothing", "type": "because of", "to": "rights"}
+{"at": "2026-12-27T14:10:00+01:00", "action": 120, "by": "me", "event": "item.tagged", "item": "onechild", "tag": "holds", "why": "It happens rarely, and there is a way, just a longer one"}
+{"at": "2026-12-27T14:10:00+01:00", "action": 120, "by": "me", "event": "item.created", "item": "easychange", "parent": "onechild", "title": "If it becomes a need, we can change it easily", "note": "That was the turning point."}
+{"at": "2026-12-29", "action": 121, "by": "me", "event": "item.created", "item": "kinds", "parent": null, "title": "Which kinds of events and messages do we have?", "note": "And which do we plan, where do they live, where are they used?"}
+{"at": "2026-12-29", "action": 122, "by": "Claude", "event": "item.created", "item": "tree-events", "parent": "kinds", "title": "Tree events: what happened to my thoughts", "note": "Stored for good, later synced. The tree is worked out from them. They live in the core. The log writes a line for each; history, undo and sync will use them too. Names and data: docs/architecture.md, \"Event types\"."}
+{"at": "2026-12-29", "action": 122, "by": "Claude", "event": "item.created", "item": "structure", "parent": "tree-events", "title": "They say which thoughts there are and where", "note": "The basic events. Source: ADR-016"}
+{"at": "2026-12-29", "action": 122, "by": "documents", "event": "item.created", "item": "created", "parent": "structure", "title": "A thought was created", "note": "`item.created`"}
+{"at": "2026-12-29", "action": 122, "by": "documents", "event": "item.tagged", "item": "created", "tag": "exists"}
+{"at": "2026-12-29", "action": 122, "by": "documents", "event": "item.created", "item": "titled", "parent": "structure", "title": "A title was changed", "note": "`item.title-changed`"}
+{"at": "2026-12-29", "action": 122, "by": "documents", "event": "item.tagged", "item": "titled", "tag": "exists"}
+{"at": "2026-12-29", "action": 122, "by": "documents", "event": "item.created", "item": "noted", "parent": "structure", "title": "A note was changed", "note": "`item.note-changed`"}
+{"at": "2026-12-29", "action": 122, "by": "documents", "event": "item.tagged", "item": "noted", "tag": "exists"}
+{"at": "2026-12-29", "action": 122, "by": "documents", "event": "item.created", "item": "moved", "parent": "structure", "title": "A thought was moved", "note": "`item.moved`"}
+{"at": "2026-12-29", "action": 122, "by": "documents", "event": "item.tagged", "item": "moved", "tag": "exists"}
+{"at": "2026-12-29", "action": 122, "by": "documents", "event": "item.created", "item": "lifecycle", "parent": "structure", "title": "A thought was archived or restored", "note": "`item.lifecycle-changed`"}
+{"at": "2026-12-29", "action": 122, "by": "documents", "event": "item.tagged", "item": "lifecycle", "tag": "exists"}
+{"at": "2026-12-29", "action": 122, "by": "documents", "event": "item.created", "item": "tree-lifecycle", "parent": "structure", "title": "A tree was archived or restored", "note": "`tree.lifecycle-changed`"}
+{"at": "2026-12-29", "action": 122, "by": "documents", "event": "item.tagged", "item": "tree-lifecycle", "tag": "exists"}
+{"at": "2026-12-29", "action": 123, "by": "Claude", "event": "item.created", "item": "marks", "parent": "tree-events", "title": "They give a thought a special role"}
+{"at": "2026-12-29", "action": 123, "by": "documents", "event": "item.created", "item": "inbox", "parent": "marks", "title": "This is the inbox", "note": "`tree.inbox-set`"}
+{"at": "2026-12-29", "action": 123, "by": "documents", "event": "item.tagged", "item": "inbox", "tag": "exists"}
+{"at": "2026-12-29", "action": 123, "by": "documents", "event": "item.created", "item": "tags-branch", "parent": "marks", "title": "This is the branch with the tags", "note": "`tree.tags-set`"}
+{"at": "2026-12-29", "action": 123, "by": "documents", "event": "item.tagged", "item": "tags-branch", "tag": "planned"}
+{"at": "2026-12-29", "action": 123, "by": "documents", "event": "item.created", "item": "types-branch", "parent": "marks", "title": "This is the branch with the relation types", "note": "`tree.relation-types-set`"}
+{"at": "2026-12-29", "action": 123, "by": "documents", "event": "item.tagged", "item": "types-branch", "tag": "planned"}
+{"at": "2026-12-29", "action": 123, "by": "documents", "event": "item.created", "item": "default-type", "parent": "marks", "title": "This is the type a new relation gets", "note": "`tree.default-relation-type-set`"}
+{"at": "2026-12-29", "action": 123, "by": "documents", "event": "item.tagged", "item": "default-type", "tag": "planned"}
+{"at": "2026-12-29", "action": 123, "by": "documents", "event": "item.created", "item": "template", "parent": "marks", "title": "This is a template, or no longer", "note": "`item.template-set`, `item.template-removed`"}
+{"at": "2026-12-29", "action": 123, "by": "documents", "event": "item.tagged", "item": "template", "tag": "planned"}
+{"at": "2026-12-29", "action": 124, "by": "Claude", "event": "item.created", "item": "looks", "parent": "tree-events", "title": "They add something to a thought that I see"}
+{"at": "2026-12-29", "action": 124, "by": "documents", "event": "item.created", "item": "tagged", "parent": "looks", "title": "A tag was put on or taken off", "note": "`item.tagged`, `item.untagged`"}
+{"at": "2026-12-29", "action": 124, "by": "documents", "event": "item.tagged", "item": "tagged", "tag": "planned"}
+{"at": "2026-12-29", "action": 124, "by": "documents", "event": "item.created", "item": "tags-joined", "parent": "looks", "title": "Two tags became one", "note": "`tag.joined`"}
+{"at": "2026-12-29", "action": 124, "by": "documents", "event": "item.tagged", "item": "tags-joined", "tag": "planned"}
+{"at": "2026-12-29", "action": 124, "by": "documents", "event": "item.created", "item": "related", "parent": "looks", "title": "A relation was added, removed or restored", "note": "`relation.added`, `relation.removed`, `relation.restored`"}
+{"at": "2026-12-29", "action": 124, "by": "documents", "event": "item.tagged", "item": "related", "tag": "planned"}
+{"at": "2026-12-29", "action": 124, "by": "documents", "event": "item.created", "item": "relation-changed", "parent": "looks", "title": "A relation got another type or a note", "note": "`relation.type-changed`, `relation.note-changed`"}
+{"at": "2026-12-29", "action": 124, "by": "documents", "event": "item.tagged", "item": "relation-changed", "tag": "planned"}
+{"at": "2026-12-29", "action": 124, "by": "documents", "event": "item.created", "item": "type-set", "parent": "looks", "title": "A relation type was described", "note": "`relation-type.set`: its reverse name, and whether it reads the same both ways"}
+{"at": "2026-12-29", "action": 124, "by": "documents", "event": "item.tagged", "item": "type-set", "tag": "planned"}
+{"at": "2026-12-29", "action": 124, "by": "documents", "event": "item.created", "item": "theme", "parent": "looks", "title": "A theme was chosen", "note": "`theme.set`, for a thought or the whole tree"}
+{"at": "2026-12-29", "action": 124, "by": "documents", "event": "item.tagged", "item": "theme", "tag": "planned"}
+{"at": "2026-12-29", "action": 124, "by": "documents", "event": "item.created", "item": "view", "parent": "looks", "title": "A view was saved or removed", "note": "`view.set`, `view.removed`"}
+{"at": "2026-12-29", "action": 124, "by": "documents", "event": "item.tagged", "item": "view", "tag": "planned"}
+{"at": "2026-12-29", "action": 125, "by": "Claude", "event": "item.created", "item": "facts", "parent": "tree-events", "title": "They only record that something happened", "note": "The tree looks the same afterwards. Source: ADR-078"}
+{"at": "2026-12-29", "action": 125, "by": "documents", "event": "item.created", "item": "exported", "parent": "facts", "title": "A thought was exported", "note": "`item.exported`. Export uses it for \"as last time\". The only one that lives in a feature's folder."}
+{"at": "2026-12-29", "action": 125, "by": "documents", "event": "item.tagged", "item": "exported", "tag": "exists"}
+{"at": "2026-12-29", "action": 125, "by": "documents", "event": "item.created", "item": "tree-exported", "parent": "facts", "title": "The whole tree was exported", "note": "`tree.exported`"}
+{"at": "2026-12-29", "action": 125, "by": "documents", "event": "item.tagged", "item": "tree-exported", "tag": "planned"}
+{"at": "2026-12-29", "action": 126, "by": "Claude", "event": "item.created", "item": "erasing", "parent": "tree-events", "title": "They take content away for good", "note": "Source: ADR-091"}
+{"at": "2026-12-29", "action": 126, "by": "documents", "event": "item.created", "item": "erased", "parent": "erasing", "title": "What I wrote was erased", "note": "`item.content-erased`, `tree.content-erased`"}
+{"at": "2026-12-29", "action": 126, "by": "documents", "event": "item.tagged", "item": "erased", "tag": "planned"}
+{"at": "2026-12-29", "action": 127, "by": "Claude", "event": "item.created", "item": "around", "parent": "tree-events", "title": "They are about the tree itself, its devices and people"}
+{"at": "2026-12-29", "action": 127, "by": "documents", "event": "item.created", "item": "joined", "parent": "around", "title": "A device joined", "note": "`device.joined`"}
+{"at": "2026-12-29", "action": 127, "by": "documents", "event": "item.tagged", "item": "joined", "tag": "planned"}
+{"at": "2026-12-29", "action": 127, "by": "documents", "event": "item.created", "item": "renamed", "parent": "around", "title": "A device or a person got another name", "note": "`device.label-changed`, `user.name-changed`"}
+{"at": "2026-12-29", "action": 127, "by": "documents", "event": "item.tagged", "item": "renamed", "tag": "planned"}
+{"at": "2026-12-29", "action": 127, "by": "documents", "event": "item.created", "item": "switched", "parent": "around", "title": "A feature of the tree was switched on or off", "note": "`tree.feature-changed`"}
+{"at": "2026-12-29", "action": 127, "by": "documents", "event": "item.tagged", "item": "switched", "tag": "planned"}
+{"at": "2026-12-29", "action": 127, "by": "documents", "event": "item.created", "item": "kinds-server", "parent": "around", "title": "The tree got another server", "note": "`tree.server-changed`"}
+{"at": "2026-12-29", "action": 127, "by": "documents", "event": "item.tagged", "item": "kinds-server", "tag": "planned"}
+{"at": "2026-12-29", "action": 128, "by": "Claude", "event": "item.created", "item": "app-events", "parent": "kinds", "title": "App events: what just happened on the screen", "note": "Short-lived, only on this device, never stored. So far mainly Export works this way. Listeners know only the form, not who sent it."}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.created", "item": "acted", "parent": "app-events", "title": "The user did something", "note": "For example a format was chosen. The message at the bottom goes away."}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.tagged", "item": "acted", "tag": "exists"}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.created", "item": "wanted", "parent": "app-events", "title": "A sheet is wanted", "note": "The sheets open it by its name, without knowing whose it is."}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.tagged", "item": "wanted", "tag": "exists"}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.created", "item": "done", "parent": "app-events", "title": "A sheet is done", "note": "Confirmed or closed."}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.tagged", "item": "done", "tag": "exists"}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.created", "item": "ended", "parent": "app-events", "title": "Work has ended", "note": "Brings a message along: saved, or not saved."}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.tagged", "item": "ended", "tag": "exists"}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.created", "item": "written", "parent": "app-events", "title": "A tree event was written", "note": "The bridge between both kinds: it brings the tree it led to."}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.tagged", "item": "written", "tag": "exists"}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.created", "item": "back", "parent": "app-events", "title": "Back is meant for the topmost thing", "note": "Whoever is on top closes itself."}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.tagged", "item": "back", "tag": "exists"}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.created", "item": "kinds-sorting", "parent": "app-events", "title": "Sorting is on", "note": "From the architecture draft."}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.tagged", "item": "kinds-sorting", "tag": "planned"}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.created", "item": "picked", "parent": "app-events", "title": "These thoughts are picked", "note": "From the architecture draft."}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.tagged", "item": "picked", "tag": "planned"}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.created", "item": "dropped", "parent": "app-events", "title": "A thought was dropped here", "note": "From the architecture draft."}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.tagged", "item": "dropped", "tag": "planned"}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.created", "item": "again", "parent": "app-events", "title": "The app is back, with what was saved", "note": "From the architecture draft, called \"rehydrate\" there."}
+{"at": "2026-12-29", "action": 128, "by": "documents", "event": "item.tagged", "item": "again", "tag": "planned"}
+{"at": "2026-12-29", "action": 129, "by": "Claude", "event": "item.created", "item": "messages", "parent": "kinds", "title": "Messages: what I read at the bottom", "note": "Not an event but what comes along with one: \"work has ended\" brings it. Each lives with its feature; the part that shows them knows none of them."}
+{"at": "2026-12-29", "action": 129, "by": "documents", "event": "item.created", "item": "messages-now", "parent": "messages", "title": "Captured, moved, imported, exported, file not saved, log copied"}
+{"at": "2026-12-29", "action": 129, "by": "documents", "event": "item.tagged", "item": "messages-now", "tag": "exists"}
+{"at": "2026-12-29", "action": 130, "by": "Claude", "event": "item.created", "item": "commands", "parent": "kinds", "title": "Commands: what I want", "note": "\"Archive this!\" is a wish and can be refused. \"Was archived\" is a fact. So a command is not an event, it leads to some."}
+{"at": "2026-12-29", "action": 130, "by": "Claude", "event": "item.created", "item": "lines", "parent": "kinds", "title": "Log lines: only written along the way", "note": "For finding faults. Nothing listens to them."}
+{"at": "2026-12-29", "action": 131, "by": "both", "event": "item.created", "item": "meaning", "parent": null, "title": "Who works out what a tag means?", "note": "I tag \"Book X\" with \"Reading\" on the phone. On the tablet I archive \"Book X\" and put \"Reading\" under \"Hobby\". Who works out which thoughts still show the tag, and that \"Hobby\" finds the book?"}
+{"at": "2026-12-29", "action": 131, "by": "Claude", "event": "item.created", "item": "core-all", "parent": "meaning", "title": "The core does it all", "note": "All in one place. But every new feature changes the core, and none can be taken off cleanly."}
+{"at": "2026-12-29", "action": 131, "by": "Claude", "event": "item.created", "item": "feature-own", "parent": "meaning", "title": "The core works out the structure, each feature its own events", "note": "The core hands over the events in the agreed order, and the tree. Tags works out its part from them. Suggested, not decided and not tried."}
+{"at": "2026-12-29", "action": 131, "by": "Claude", "event": "item.created", "item": "attached", "parent": "meaning", "title": "The core knows a general \"something is attached to a thought\"", "note": "A tag, a relation between two thoughts and a view are very different. We would guess the form too early."}
+{"at": "2026-12-29", "action": 132, "by": "Claude", "event": "item.created", "item": "costs", "parent": "feature-own", "title": "What does it cost?"}
+{"at": "2026-12-29", "action": 132, "by": "Claude", "event": "item.created", "item": "cost-undo", "parent": "costs", "title": "The core has to ask the feature how an event is undone"}
+{"at": "2026-12-29", "action": 132, "by": "both", "event": "item.tagged", "item": "cost-undo", "tag": "discarded", "why": "Undoing writes an ordinary new event, and somebody has to know which one either way"}
+{"at": "2026-12-29", "action": 132, "by": "Claude", "event": "item.created", "item": "cost-erase", "parent": "costs", "title": "The core has to ask the feature what there is to erase"}
+{"at": "2026-12-29", "action": 132, "by": "both", "event": "item.tagged", "item": "cost-erase", "tag": "discarded", "why": "What I wrote is kept apart from the event, always in the same form"}
+{"at": "2026-12-29", "action": 132, "by": "Claude", "event": "item.created", "item": "cost-export", "parent": "costs", "title": "Export has to know Tags to write them along"}
+{"at": "2026-12-29", "action": 132, "by": "both", "event": "item.tagged", "item": "cost-export", "tag": "discarded", "why": "Export needs that either way; with a form it need not know Tags"}
+{"at": "2026-12-29", "action": 132, "by": "Claude", "event": "item.created", "item": "cost-off", "parent": "costs", "title": "If a feature is taken off, its events stay"}
+{"at": "2026-12-29", "action": 132, "by": "both", "event": "item.tagged", "item": "cost-off", "tag": "discarded", "why": "Older apps already have to keep and skip events they don't know"}
+{"at": "2026-12-29", "action": 133, "by": "me", "event": "item.created", "item": "challenge", "parent": "costs", "title": "I challenge these costs. Think again"}
+{"at": "2026-12-29", "action": 133, "by": "Claude", "event": "item.created", "item": "cost-once", "parent": "costs", "title": "The core changes once, so that features can sign up"}
+{"at": "2026-12-29", "action": 133, "by": "Claude", "event": "item.created", "item": "cost-keep", "parent": "costs", "title": "Each feature has to keep its result", "note": "Searching all events for every row would probably be too slow. Not measured."}
+{"at": "2026-12-29", "action": 133, "by": "Claude", "event": "item.created", "item": "cost-forgotten", "parent": "costs", "title": "A forgotten sign-up would go unnoticed", "note": "A test has to find it."}
+{"at": "2026-12-29", "action": 134, "by": "Claude", "event": "item.created", "item": "open-kinds", "parent": "meaning", "title": "Still open"}
+{"at": "2026-12-29", "action": 134, "by": "Claude", "event": "item.created", "item": "open-few", "parent": "open-kinds", "title": "Is \"only records something\" a kind of its own, with just two events in it?"}
+{"at": "2026-12-29", "action": 134, "by": "Claude", "event": "item.created", "item": "open-roles", "parent": "open-kinds", "title": "Is a special role part of the structure, or does it belong to its feature?", "note": "The inbox is in the core. Would the branch with the tags belong to Tags?"}
+{"at": "2026-12-29", "action": 134, "by": "Claude", "event": "item.created", "item": "open-import", "parent": "open-kinds", "title": "Who knows what an export had seen?", "note": "An import that updates from files asks for it. It shouldn't have to know Export for that."}
+{"at": "2026-12-29", "action": 135, "by": "both", "event": "item.created", "item": "open-message", "parent": "messages", "title": "Still open: is a message a kind of its own?", "note": "An event says what happened, a message what I read about it. In the code \"work has ended\" brings its message along, and both hold the same: how many thoughts, which file. Simpler: only the event exists, and next to it the feature says which text belongs to it. No text, nothing shows. Then \"message\" is only the place at the bottom that shows it. Only thought about, not tried."}
+{"at": "2026-12-29", "action": 136, "by": "me", "event": "item.created", "item": "unclear", "parent": "open-message", "title": "The concept is not clear enough"}
+{"at": "2026-12-29", "action": 137, "by": "Claude", "event": "item.created", "item": "three", "parent": "open-message", "title": "One word for three things", "note": "Suggested, not decided. The word \"message\" itself could go."}
+{"at": "2026-12-29", "action": 137, "by": "Claude", "event": "item.created", "item": "result", "parent": "three", "title": "The result: what came of something I did", "note": "\"3 thoughts exported\", or \"the file couldn't be saved\". An event, it belongs to the feature."}
+{"at": "2026-12-29", "action": 137, "by": "Claude", "event": "item.created", "item": "wording", "parent": "three", "title": "The wording: how I am told", "note": "In my language, perhaps with a button. It belongs to the feature's display."}
+{"at": "2026-12-29", "action": 137, "by": "Claude", "event": "item.created", "item": "area", "parent": "three", "title": "The message area: the place on the screen", "note": "Shows the wording of the latest result and clears it at my next action. It knows no feature."}
+{"at": "2026-12-29", "action": 138, "by": "Claude", "event": "item.created", "item": "beside", "parent": "open-message", "title": "What is no result"}
+{"at": "2026-12-29", "action": 138, "by": "both", "event": "item.created", "item": "notice", "parent": "beside", "title": "A notice: something is so", "note": "Something like an alert, but calm. \"Storage almost full\" depends on a state, not on what I did. It goes when the cause is gone, or when I dismiss it."}
+{"at": "2026-12-29", "action": 138, "by": "me", "event": "item.created", "item": "dismiss", "parent": "notice", "title": "I can dismiss it"}
+{"at": "2026-12-29", "action": 138, "by": "me", "event": "item.created", "item": "notice-back", "parent": "notice", "title": "It comes back only when something changes, or when I try the same thing again and it still doesn't work", "note": "For example adding a new thought without enough space. The reminder to export comes back after its interval (D-126)."}
+{"at": "2026-12-29", "action": 138, "by": "Claude", "event": "item.created", "item": "two-facts", "parent": "notice", "title": "It has to remember two things", "note": "Whether the cause is there, and whether I dismissed it."}
+{"at": "2026-12-29", "action": 138, "by": "Claude", "event": "item.created", "item": "later", "parent": "notice", "title": "Is \"Later\" at \"A new version is ready\" the same as dismissing?", "note": "Today it keeps the notice (D-181)."}
+{"at": "2026-12-29", "action": 138, "by": "Claude", "event": "item.created", "item": "question", "parent": "beside", "title": "A question to me", "note": "\"Add as a further tree?\" is a sheet."}
+{"at": "2026-12-29", "action": 138, "by": "Claude", "event": "item.created", "item": "log-no", "parent": "beside", "title": "A log line", "note": "For finding faults, not for me while I work."}
+{"at": "2026-12-29", "action": 139, "by": "Claude", "event": "item.created", "item": "needs", "parent": "open-message", "title": "What the messages decided so far need"}
+{"at": "2026-12-29", "action": 139, "by": "Claude", "event": "item.created", "item": "one-each", "parent": "needs", "title": "One action, one result, not one per stored event", "note": "Archiving three thoughts writes three events and shows one line. Capturing tells me only when the sheet closes (D-203)."}
+{"at": "2026-12-29", "action": 139, "by": "Claude", "event": "item.created", "item": "buttons", "parent": "needs", "title": "Some have a button", "note": "Undo could come from the message area, for everything that can be undone. \"Open the report\" belongs to Import alone (D-180)."}
+{"at": "2026-12-29", "action": 139, "by": "Claude", "event": "item.created", "item": "nothing", "parent": "needs", "title": "\"Nothing happened\" is a result too", "note": "\"You're at the start\" (D-131)."}
+{"at": "2026-12-29", "action": 140, "by": "Claude", "event": "item.created", "item": "open-results", "parent": "open-message", "title": "Still open about results"}
+{"at": "2026-12-29", "action": 140, "by": "Claude", "event": "item.created", "item": "open-every", "parent": "open-results", "title": "Does every result get a wording, or only those I can't see for myself?"}
+{"at": "2026-12-29", "action": 140, "by": "Claude", "event": "item.created", "item": "open-mine", "parent": "open-results", "title": "Is it always about something I did myself?", "note": "If I archive on the tablet, should the phone say so?"}
+{"at": "2026-12-29", "action": 140, "by": "Claude", "event": "item.created", "item": "open-two", "parent": "open-results", "title": "What if two arrive close together, and one offers Undo?", "note": "I archive something, and a slow export finishes in that moment. Today the new message replaces the old one, and the Undo button is gone."}
+{"at": "2026-12-29", "action": 141, "by": "me", "event": "item.created", "item": "message-id", "parent": "open-message", "title": "Give each message an ID, the normal way to say it in the user's language", "note": "How does that fit here?"}
+{"at": "2026-12-29", "action": 141, "by": "Claude", "event": "item.created", "item": "id-between", "parent": "message-id", "title": "The ID sits between the result and the wording", "note": "The feature reports `export.done` with its values: 3 thoughts, \"Ideas.md\". Each language has a text for the ID. The message area looks it up and puts the values in."}
+{"at": "2026-12-29", "action": 141, "by": "Claude", "event": "item.created", "item": "id-today", "parent": "message-id", "title": "Today three things say which message it is", "note": "A type in the code, a name for the log and a key for the text. One ID would be enough."}
+{"at": "2026-12-29", "action": 141, "by": "Claude", "event": "item.created", "item": "id-display", "parent": "message-id", "title": "The display needs only the ID and the values", "note": "Not the feature's own event. So the separate message types can go."}
+{"at": "2026-12-29", "action": 141, "by": "Claude", "event": "item.created", "item": "id-log", "parent": "message-id", "title": "The log writes the ID without the values", "note": "File names and titles don't belong in there."}
+{"at": "2026-12-29", "action": 141, "by": "Claude", "event": "item.created", "item": "id-name", "parent": "message-id", "title": "The ID names what happened, not the text", "note": "The wording can change, the ID stays."}
+{"at": "2026-12-29", "action": 141, "by": "Claude", "event": "item.created", "item": "id-count", "parent": "message-id", "title": "\"1 thought\" or \"3 thoughts\" is the wording's choice"}
+{"at": "2026-12-29", "action": 141, "by": "Claude", "event": "item.created", "item": "id-notice", "parent": "message-id", "title": "A notice has an ID too", "note": "`storage.almost-full`. The app remembers by it which one I dismissed."}
+{"at": "2026-12-29", "action": 141, "by": "Claude", "event": "item.created", "item": "id-price", "parent": "message-id", "title": "A missing text or a wrong value shows only while the app runs", "note": "A test has to check that every ID has its text in every language and that the values fit. Not tried."}
+{"at": "2026-12-29", "action": 142, "by": "me", "event": "item.created", "item": "id-default", "parent": "message-id", "title": "Each message has a default text in English, shown when no translation is found"}
+{"at": "2026-12-29", "action": 142, "by": "Claude", "event": "item.note-changed", "item": "id-price", "note": "A test has to check that every ID has its English text and that the values fit. If a translation is missing all the same, the English default helps out. For German a rule already finds every missing text. Not tried."}
+{"at": "2026-12-29", "action": 143, "by": "me", "event": "item.created", "item": "button", "parent": "open-message", "title": "If a message needs a button, it is a command added to it by the feature"}
+{"at": "2026-12-29", "action": 143, "by": "Claude", "event": "item.created", "item": "button-same", "parent": "button", "title": "The same commands as in the menu", "note": "A command brings its name and knows whether it is possible right now. Tapping it is an action of mine: the log writes it, the message goes."}
+{"at": "2026-12-29", "action": 143, "by": "Claude", "event": "item.created", "item": "button-about", "parent": "button", "title": "It has to know which thought the result is about", "note": "In the menu that is the selected thought. Here it is the one of the result, even if I selected another one since."}
+{"at": "2026-12-29", "action": 143, "by": "Claude", "event": "item.created", "item": "button-notice", "parent": "button", "title": "A notice can have one too", "note": "\"Storage almost full\" with \"What can I do?\""}
+{"at": "2026-12-29", "action": 143, "by": "me", "event": "item.created", "item": "undo-knows", "parent": "button", "title": "Whether to offer Undo is the feature's knowledge too"}
+{"at": "2026-12-29", "action": 143, "by": "Claude", "event": "item.created", "item": "undo-can", "parent": "undo-knows", "title": "Can it be undone? The undo part knows", "note": "If it can't be undone any more, the button doesn't show."}
+{"at": "2026-12-29", "action": 143, "by": "Claude", "event": "item.created", "item": "undo-worth", "parent": "undo-knows", "title": "Is it worth offering? The feature knows", "note": "Archive takes everything inside along. For a changed title a button would be noise."}
+{"at": "2026-12-29", "action": 143, "by": "Claude", "event": "item.created", "item": "undo-form", "parent": "undo-knows", "title": "The feature only says \"offer undo with this\"", "note": "A general form. How undoing works and who does it, it need not know. The button undoes exactly this action, even if something else happened since."}
+{"at": "2026-12-29", "action": 143, "by": "Claude", "event": "item.created", "item": "undo-always", "parent": "undo-knows", "title": "The app's own Undo stays as it is", "note": "It works with or without a message."}
+{"at": "2026-12-29", "action": 143, "by": "both", "event": "item.note-changed", "item": "buttons", "note": "Such as \"Open the report\" after an import (D-180), or Undo after archiving (D-99)."}
+{"at": "2026-12-29", "action": 143, "by": "Claude", "event": "item.created", "item": "every-rule", "parent": "open-every", "title": "Suggested: only if I couldn't see it, if it didn't work, or if Undo is worth offering", "note": "The feature decides, this is its guideline. A result without a wording has to say so on purpose, so that a test can tell it from a forgotten text."}
+{"at": "2026-12-29", "action": 144, "by": "Claude", "event": "item.title-changed", "item": "every-rule", "title": "Suggested: only if I couldn't see it, if it didn't work, if it may surprise me, or if Undo is worth offering"}
+{"at": "2026-12-29", "action": 144, "by": "both", "event": "item.created", "item": "every-surprise", "parent": "open-every", "title": "The fourth case: the app did something I might not have expected", "note": "I type `Title ## text`, and the text leaves the title. I can see it under the title, but the message explains it: \"Moved to the note\" (D-78). Or my finger slips while dragging (D-89)."}
+{"at": "2026-12-29", "action": 145, "by": "Claude", "event": "item.title-changed", "item": "messages", "title": "What the app tells me"}
+{"at": "2026-12-29", "action": 145, "by": "Claude", "event": "item.note-changed", "item": "messages", "note": "Either an action has happened, or something is so. An action is a result for the one who did it, and news for everyone else. What is so is a notice."}
+{"at": "2026-12-29", "action": 145, "by": "both", "event": "item.created", "item": "happened", "parent": "messages", "title": "An action has happened: a result or news", "note": "Anna's action has triggered the event too. It is the same action and the same stored events on every device. Only who looks at it differs."}
+{"at": "2026-12-29", "action": 145, "by": "Claude", "event": "item.moved", "item": "result", "parent": "happened"}
+{"at": "2026-12-29", "action": 145, "by": "Claude", "event": "item.title-changed", "item": "result", "title": "For the one who did it, on this device: a result"}
+{"at": "2026-12-29", "action": 145, "by": "Claude", "event": "item.note-changed", "item": "result", "note": "\"3 thoughts exported\", or \"the file couldn't be saved\". It goes at my next action. The feature reports it only where the action was done; it doesn't travel to other devices."}
+{"at": "2026-12-29", "action": 145, "by": "Claude", "event": "item.moved", "item": "one-each", "parent": "result"}
+{"at": "2026-12-29", "action": 145, "by": "Claude", "event": "item.moved", "item": "nothing", "parent": "result"}
+{"at": "2026-12-29", "action": 145, "by": "Claude", "event": "item.moved", "item": "open-every", "parent": "result"}
+{"at": "2026-12-29", "action": 145, "by": "Claude", "event": "item.title-changed", "item": "open-every", "title": "Which results get a wording? Still open"}
+{"at": "2026-12-29", "action": 145, "by": "Claude", "event": "item.created", "item": "news", "parent": "happened", "title": "For everyone else: news", "note": "\"Anna archived 'Slow travel' and 4 items inside.\" Each device makes it from the stored events that arrive. Suggested: my own tablet counts too, since what matters is whether it happened here."}
+{"at": "2026-12-29", "action": 145, "by": "me", "event": "item.created", "item": "news-who", "parent": "news", "title": "Who is responsible for making news from tree events?"}
+{"at": "2026-12-29", "action": 145, "by": "Claude", "event": "item.created", "item": "news-part", "parent": "news-who", "title": "A part of its own, News", "note": "It groups what arrived by action and shows it. It knows no feature."}
+{"at": "2026-12-29", "action": 145, "by": "Claude", "event": "item.created", "item": "news-arrived", "parent": "news-who", "title": "Did it come from elsewhere? The part that receives knows", "note": "By file first, through the server later."}
+{"at": "2026-12-29", "action": 145, "by": "Claude", "event": "item.created", "item": "news-worth", "parent": "news-who", "title": "What does it mean, and is it worth telling? The feature knows", "note": "It brings the wording for its own events, or says on purpose that there is none."}
+{"at": "2026-12-29", "action": 145, "by": "Claude", "event": "item.created", "item": "news-later", "parent": "news", "title": "Not needed before sync or sharing", "note": "For the exchange by file the one line is enough: \"7 new or changed items from Phone\" (D-21)."}
+{"at": "2026-12-29", "action": 145, "by": "Claude", "event": "item.created", "item": "news-place", "parent": "news", "title": "Where does it show, and when does it go? Still open", "note": "\"Changed recently\" in the search is a quiet place that is already decided (D-98, D-103)."}
+{"at": "2026-12-29", "action": 146, "by": "Claude", "event": "item.moved", "item": "notice", "parent": "messages"}
+{"at": "2026-12-29", "action": 146, "by": "Claude", "event": "item.title-changed", "item": "notice", "title": "Something is so: a notice"}
+{"at": "2026-12-29", "action": 146, "by": "Claude", "event": "item.note-changed", "item": "notice", "note": "The app has noticed it, no action is behind it. \"Storage almost full.\" Something like an alert, but calm. It goes when the cause is gone, or when I dismiss it."}
+{"at": "2026-12-29", "action": 146, "by": "Claude", "event": "item.moved", "item": "button", "parent": "messages"}
+{"at": "2026-12-29", "action": 146, "by": "Claude", "event": "item.moved", "item": "message-id", "parent": "messages"}
+{"at": "2026-12-29", "action": 146, "by": "Claude", "event": "item.moved", "item": "wording", "parent": "message-id"}
+{"at": "2026-12-29", "action": 146, "by": "Claude", "event": "item.moved", "item": "area", "parent": "message-id"}
+{"at": "2026-12-29", "action": 146, "by": "Claude", "event": "item.moved", "item": "open-two", "parent": "messages"}
+{"at": "2026-12-29", "action": 146, "by": "Claude", "event": "item.title-changed", "item": "open-two", "title": "What if two results arrive close together, and one offers Undo? Still open"}
+{"at": "2026-12-29", "action": 146, "by": "Claude", "event": "item.moved", "item": "beside", "parent": "messages"}
+{"at": "2026-12-29", "action": 146, "by": "Claude", "event": "item.title-changed", "item": "beside", "title": "What doesn't belong here"}
+{"at": "2026-12-29", "action": 146, "by": "Claude", "event": "item.moved", "item": "messages-now", "parent": "messages"}
+{"at": "2026-12-29", "action": 146, "by": "Claude", "event": "item.title-changed", "item": "messages-now", "title": "Built so far: captured, moved, imported, exported, file not saved, log copied"}
+{"at": "2026-12-29", "action": 146, "by": "Claude", "event": "item.note-changed", "item": "messages-now", "note": "Each is a message type of its own, and \"work has ended\" brings it along. With the ID these types can go."}
+{"at": "2026-12-29", "action": 147, "by": "Claude", "event": "item.lifecycle-changed", "item": "three", "to": "archived"}
+{"at": "2026-12-29", "action": 147, "by": "Claude", "event": "item.lifecycle-changed", "item": "needs", "to": "archived"}
+{"at": "2026-12-29", "action": 147, "by": "Claude", "event": "item.lifecycle-changed", "item": "open-results", "to": "archived"}
+{"at": "2026-12-29", "action": 147, "by": "Claude", "event": "item.lifecycle-changed", "item": "open-message", "to": "archived"}
+{"at": "2026-12-29", "action": 148, "by": "both", "event": "item.title-changed", "item": "messages-now", "title": "What exists in the new code?"}
+{"at": "2026-12-29", "action": 148, "by": "Claude", "event": "item.note-changed", "item": "messages-now", "note": "On the Export branch (#100), read on 2026-12-29. Not yet in `main`."}
+{"at": "2026-12-29", "action": 148, "by": "Claude", "event": "item.untagged", "item": "messages-now", "tag": "exists"}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.created", "item": "now-there", "parent": "messages-now", "title": "There"}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.created", "item": "now-result", "parent": "now-there", "title": "The result", "note": "\"Work has ended\" is a form of its own. Export uses it for \"exported\" and \"file not saved\"."}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.created", "item": "now-area", "parent": "now-there", "title": "The message area", "note": "Shows the latest one, clears it at the next action and knows no feature."}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.created", "item": "now-wording", "parent": "now-there", "title": "The wording comes from the feature", "note": "Export brings its texts in English and German. If a German one is missing, the English one shows."}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.created", "item": "now-log", "parent": "now-there", "title": "The log hears it too", "note": "Export doesn't know about that."}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.created", "item": "now-half", "parent": "messages-now", "title": "Half there"}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.created", "item": "now-id", "parent": "now-half", "title": "The ID", "note": "Three things still say which message it is: a type, a name for the log and a key for the text. Export's result brings its message along."}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.created", "item": "now-command", "parent": "now-half", "title": "Commands", "note": "They exist for the menu, not yet for a button in a message."}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.created", "item": "now-older", "parent": "now-half", "title": "The older messages", "note": "Captured, moved, imported and log copied use the new message area. But they say \"show this message\" instead of reporting a result, and their texts are together in one shared file."}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.created", "item": "now-not", "parent": "messages-now", "title": "Not there"}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.created", "item": "now-notice", "parent": "now-not", "title": "Notices", "note": "No \"Storage almost full\", no reminder to export, no dismissing."}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.created", "item": "now-news", "parent": "now-not", "title": "News", "note": "Nothing receives changes from elsewhere yet."}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.created", "item": "now-undo", "parent": "now-not", "title": "Undo in the app", "note": "Only typing in a note can be undone."}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.tagged", "item": "result", "tag": "exists"}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.tagged", "item": "news", "tag": "planned"}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.tagged", "item": "notice", "tag": "planned"}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.tagged", "item": "button", "tag": "planned"}
+{"at": "2026-12-29", "action": 148, "by": "documents", "event": "item.tagged", "item": "message-id", "tag": "planned"}
+{"at": "2026-12-29", "action": 149, "by": "both", "event": "item.title-changed", "item": "open-two", "title": "What if two results arrive close together, and one offers Undo?"}
+{"at": "2026-12-29", "action": 149, "by": "me", "event": "item.created", "item": "two-later", "parent": "open-two", "title": "When more messages arrive, we show more than one", "note": "Later. For now the newest one is enough."}
+{"at": "2026-12-29", "action": 149, "by": "Claude", "event": "item.created", "item": "two-undo", "parent": "two-later", "title": "Then the first one keeps its Undo beside the second"}
+{"at": "2026-12-29T16:35:00+01:00", "action": 150, "by": "documents", "event": "why.added", "of": 52, "items": ["first-export", "first-import"], "why": "The plan of a new core beside the running app was thrown away, and with it the order of the features. Export is rebuilt first now, Import after it"}
+{"at": "2026-12-29T16:35:00+01:00", "action": 150, "by": "Claude", "event": "why.added", "of": 142, "items": ["id-price"], "why": "A missing English text shows as the bare key, a missing German one as English. Our check already finds the German one"}
+{"at": "2026-12-29T16:35:00+01:00", "action": 150, "by": "Claude", "event": "why.added", "of": 143, "items": ["buttons"], "why": "A button in a message is a command, so the thought names two that are already decided"}
+{"at": "2026-12-29T16:35:00+01:00", "action": 150, "by": "Claude", "event": "why.added", "of": 144, "items": ["every-rule"], "why": "Archiving takes everything inside along. That may surprise me although I see it happen"}
+{"at": "2026-12-29T16:35:00+01:00", "action": 150, "by": "Claude", "event": "why.added", "of": 145, "items": ["messages", "result", "one-each", "nothing", "open-every"], "why": "The thoughts had grown in the order we talked. They are sorted by what belongs together now: who acted decides whether it is a result or news"}
+{"at": "2026-12-29T16:35:00+01:00", "action": 150, "by": "Claude", "event": "why.added", "of": 146, "items": ["notice", "button", "message-id", "open-two", "beside", "messages-now"], "why": "The question whether a message is a kind of its own is answered: an action has happened, or something is so. So its thoughts move up and stand beside each other"}
+{"at": "2026-12-29T16:35:00+01:00", "action": 150, "by": "Claude", "event": "why.added", "of": 146, "items": ["wording", "area"], "why": "What I read and where I read it belong to the ID, which leads to both"}
+{"at": "2026-12-29T16:35:00+01:00", "action": 150, "by": "Claude", "event": "why.added", "of": 147, "items": ["three", "needs", "open-results", "open-message"], "why": "The new order answers them, so they only repeat it"}
+{"at": "2026-12-29T16:35:00+01:00", "action": 150, "by": "Claude", "event": "why.added", "of": 148, "items": ["messages-now"], "why": "It shows what is built and what is missing, not only the list of messages"}
+{"at": "2026-12-29T16:35:00+01:00", "action": 150, "by": "me", "event": "why.added", "of": 149, "items": ["open-two"], "why": "Later more than one message is shown, for now the newest one is enough"}
+{"at": "2026-12-29T16:31:00+01:00", "action": 151, "by": "me", "event": "item.created", "item": "one-store", "parent": "events", "title": "All our thinking in one event store"}
+{"at": "2026-12-29T16:31:00+01:00", "action": 151, "by": "me", "event": "item.tagged", "item": "one-store", "tag": "holds"}
+{"at": "2026-12-29T16:33:00+01:00", "action": 152, "by": "me", "event": "item.created", "item": "like-git", "parent": "events", "title": "With the changes in it, like a git repo", "note": "A why that is missing gets a change event of its own."}
+{"at": "2026-12-29T16:33:00+01:00", "action": 152, "by": "me", "event": "item.tagged", "item": "like-git", "tag": "holds"}
+{"at": "2026-12-29T16:39:00+01:00", "action": 153, "by": "me", "event": "item.created", "item": "ensure", "parent": "capture", "title": "How do we ensure that discussions like today get into the store?"}
+{"at": "2026-12-29T16:40:00+01:00", "action": 154, "by": "Claude", "event": "item.created", "item": "after-topic", "parent": "ensure", "title": "After each topic that is finished"}
+{"at": "2026-12-29T16:40:00+01:00", "action": 154, "by": "me", "event": "item.tagged", "item": "after-topic", "tag": "discarded", "why": "Claude doesn't know when a topic is done"}
+{"at": "2026-12-29T16:41:00+01:00", "action": 155, "by": "Claude", "event": "item.created", "item": "right-away", "parent": "ensure", "title": "Write each thought down right away, sort it later", "note": "Before the answer. Everything starts as open, and a decision is a later event with its why."}
+{"at": "2026-12-29T16:41:00+01:00", "action": 155, "by": "me", "event": "item.tagged", "item": "right-away", "tag": "holds"}
+{"at": "2026-12-29T16:41:00+01:00", "action": 155, "by": "Claude", "event": "item.created", "item": "place", "parent": "right-away", "title": "A topic is a place in the tree, not something that has to be finished"}
+{"at": "2026-12-29T16:41:00+01:00", "action": 155, "by": "Claude", "event": "item.created", "item": "remind", "parent": "ensure", "title": "A script reminds Claude when nothing was written", "note": "It only checks whether there was a message from me, and a new event or a \"nothing to record\"."}
+{"at": "2026-12-29T16:41:00+01:00", "action": 155, "by": "Claude", "event": "item.tagged", "item": "remind", "tag": "postponed", "why": "First it has to be shown that such scripts run in a new cloud session"}

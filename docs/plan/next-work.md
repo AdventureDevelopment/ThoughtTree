@@ -21,7 +21,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **How a large outline is drawn, and the bounds of an import** · `decision` · blocks: nothing (owner, 2026-12-22; D-204, D-180): level by level, in portions from top to bottom, or only the rows near the screen; the import was measured on the owner's phone with the app log (D-205): `docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, with what it means for each option in "What this means for the open options"; a simpler row is left out (owner, 2026-12-25). It applies to every large tree, not only to imports. Every import arrives fully collapsed (owner, 2026-12-23; D-204), which removes most of the drawing at import; what remains are "Expand all" and a thought with thousands directly inside. Earlier results, one of them on a real device without times: `docs/spikes/2026-12-22-large-outline-drawing.md`, tables 1, 5 and 6. The bounds are provisional until then: 20 MB and 50,000 thoughts (`DocumentBounds`), 100 levels (`Depth.Deepest`); once the owner has set them, the export respects them too, and what it says over a bound needs a frame (owner, 2026-12-22). The files for the phone: `eng/phone-measurement/import_files.py`. How many levels the outline takes is decided here too; note (owner, 2026-12-22): rather allow many more than the provisional 100 and work with the way they are drawn (only the rows near the screen, rows not nested in each other, loading on demand). To find out first: where the crash of table 4 comes from (nested components, nested elements or our own recursion) and what a phone can take. A sketch comes before anything is built. Still to measure on the phone: "Expand all" of a large outline and scrolling through it (goal 6, PF1, PF2; owner, 2026-12-22), files of 20 MB, and 100 levels. How deep levels look is "How deeply nested thoughts are shown".
+- **How a large outline is drawn, and the bounds of an import** · `decision` · blocks: nothing (owner, 2026-12-22; D-204, D-180): level by level, in portions from top to bottom, or only the rows near the screen; the import was measured on the owner's phone with the app log (D-205): `docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, with what it means for each option in "What this means for the open options"; a simpler row is left out (owner, 2026-12-25). It applies to every large tree, not only to imports. Every import arrives fully collapsed (owner, 2026-12-23; D-204), which removes most of the drawing at import; what remains are "Expand all" and a thought with thousands directly inside. Earlier results, one of them on a real device without times: `docs/spikes/2026-12-22-large-outline-drawing.md`, tables 1, 5 and 6. The bounds are provisional until then: 20 MB and 50,000 thoughts (`DocumentBounds`), 100 levels (`Depth.Deepest`); once the owner has set them, the export respects them too, and what it says over a bound needs a frame (owner, 2026-12-22). The files for the phone: `eng/phone-measurement/import_files.py`. How many levels the outline takes is decided here too; note (owner, 2026-12-22): rather allow many more than the provisional 100 and work with the way they are drawn (only the rows near the screen, rows not nested in each other, loading on demand). To find out first: where the crash of table 4 comes from (nested components, nested elements or our own recursion) and what a phone can take. A sketch comes before anything is built. Measured on the phone with the architecture spike, which draws every row (2026-12-28): with 3,000 thoughts, opening and coming back from the map take over a second in Chrome and Firefox; `docs/spikes/2026-12-27-pile.md` on the branch `claude/spike-pile`, section 6. Still to measure on the phone: "Expand all" of a large outline and scrolling through it (goal 6, PF1, PF2; owner, 2026-12-22), files of 20 MB, and 100 levels. How deep levels look is "How deeply nested thoughts are shown".
 - **How deeply nested thoughts are shown** · `decision` · blocks: nothing (owner, 2026-12-23, a screenshot from the phone of `deep-150-levels.opml` in the preview of #92; D-198, ADR-064): each level moves in by one fixed step (`--indent-step`) without a limit, so on the phone titles wrap to one or two letters a line from about level 14, the page scrolls sideways and the dividers end halfway. That breaks D-198 (dividers across the full width) and `docs/architecture.md` section 8 (usable at 320 pixels width without horizontal scrolling). It comes from the outline, not from the import; Focus on a deep thought helps meanwhile. Options for the sketch, none chosen: smaller steps from a certain level on; a left edge that moves along, with the levels above as a path; a view that moves sideways or into a branch at depth (owner's note, 2026-12-22); sideways scrolling with a minimum title width, which breaks the rule of section 8. The sketch considers deep lists in notes too, which get too narrow on a phone after about 13 levels and stay as they are for the time being (owner, 2026-12-22; frame 15f of `docs/ux/sketches/export-import-first-step.html`). How the rows are drawn, how many levels are allowed, and the owner's direction on that, are in "How a large outline is drawn, and the bounds of an import".
 - **A delayed tap closes a sheet that has just opened** · `task` (owner, 2026-12-25; found in the app
   log of an import of 49,000 thoughts on the owner's phone): at the end of reading a large file the screen stands
@@ -54,6 +54,19 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   preview shows it on the phone. A preview that starts the app then shows a break, so whether a separate regular check
   is still needed is settled in the work. The specs stay on the quicker build at first. Measure how much longer a
   preview takes. Compare the compressed download with PF5; the runtime file grows several times over.
+- **The keyboard import spec fails now and then** · `task` (found by the worker of #97, 2026-12-25; ADR-035): `ImportingScreenSpecs`,
+  D-204 "The import works with the keyboard alone", waits in vain for the file picker, only in full runs, on `main`
+  (609e0d1) too; the cause is unknown. A focus into the menu that comes late, or a picker script that loads some seconds
+  late, gives the same picture when delayed on purpose; something left on the shared page is not ruled out. Find the
+  cause, and whether a fast typist can meet it in the app, before changing the spec.
+- **Dragging is ready when the outline is** · `task` (found by the worker of #97, 2026-12-25; on `main` too, seen only with
+  `drag-gestures.js` delayed in Chromium): (1) when the outline is replaced while that script is still loading,
+  `DragGestures` disposes a reference still in use and rendering crashes (`ObjectDisposedException`); (2) a hold before
+  the script has loaded is ignored.
+- **Holding a row while a title is being edited lifts it** · `task` (owner, 2026-12-25, seen in the app log of the
+  owner's phone in the preview of #97; D-88): the hold is refused while a title is being edited, also with the keyboard
+  hidden, and letting go counts as a tap that ends the editing and selects the held row. Wanted: the hold ends the
+  editing and lifts the row, so it can be dragged at once. The inbox stays put.
 - **When steps say one thing** · `task` (owner, 2026-12-25; card R2 of `docs/reviews/2026-12-25-app-log.md`): the specs on `main` get the wording of the three sentences on When steps in AGENTS.md section 4a, in three pull requests one after the other: first the 47 scenarios where only texts change; then the 35 where code moves; then the 41 where the titled step comes first (the Then step looks at the result, some checks change; the nine single cases are split into pairs or scenarios). Source: the list `docs/reviews/2026-12-25-when-steps.md` on the branch `claude/when-steps-list` (c27a7e2), to be compared with `main` first; "and is done" is dropped (owner, 2026-12-25).
 - **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
@@ -84,6 +97,19 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   device (D-12); whichever of the two comes first builds them. Waits on no decision: neither "Keyboard path for moving
   a line" nor "Buttons for a selected line" changes Move to…. Move to… is also the accessible alternative to dragging,
   which was built without it (D-6, ADR-033; `docs/design/2026-12-13-dragging.md`). Before "Use ThoughtTree for ThoughtTree".
+- **Say in ADR-091 why erasing exists** · `decision` · blocks: nothing (owner, 2026-12-27; found while reading
+  "Deletion? User Data? Git repo?" (`docs/thinking/README.md`) in the app): the right to erasure in the EU (GDPR Art. 17) is the reason that erasing user
+  data has to be real. ADR-091 names it only in half a sentence of its `why`, and "Archive, content and erasure" in
+  `docs/architecture.md` section 9 only as the source of the word "erase", so it reads as a side effect that can be weighed.
+  The owner decides the wording, and whether it becomes a rule of its own.
+- **Archiving a thought whose file is missing doesn't ask any more** · `decision` · blocks: nothing (owner, 2026-12-27):
+  the app only asks where there is no way back (owner, 2026-12-27; D-160 rule 5, D-99), and archiving has one: Undo. The
+  question in ADR-078, D-180 and D-194 comes from when such a thought was deleted; ADR-091 replaced only the word. If the
+  owner decides for it: amend ADR-078, D-180 and D-194; "Archive 1 thought whose file is missing…" then acts at once,
+  with a message and Undo. Where code exists by then, the next clean-code review carries it out (owner, 2026-12-27).
+- **What a node is, in ADR-063 too** · `decision` · blocks: nothing (owner, 2026-12-27; found again by the reader of the docs pull
+  request, 2026-12-29): the glossary says "how an item appears where it is shown", one item can have several nodes;
+  ADR-063 still says "how an item appears in the tree, its line and place". The owner amends ADR-063, or the glossary goes back.
 - **Archive sketches** · `task` (owner, 2026-11-28; ADR-091, "Archive, content and erasure" in `docs/architecture.md`
   section 9; found by the independent review, 2026-11-28 and 2026-11-29; F12 of the feature-list review): the archived
   trees page (More › Trees › Archived trees…, with restoring a tree, and where a tree is archived: the tree's ⋯ in
@@ -125,7 +151,11 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   (`spikes/note-table/`).
 - **Sort mode: tick several items, then move, tag or archive them together** · `task` (renamed by the owner, 2026-12-20; owner, 2026-12-20: delayed, nice to have; owner, 2026-12-13: step 2 of
   "Dragging", whose normal mode was built with `docs/design/2026-12-13-dragging.md`; D-88): the sort mode of D-88, with its band, checkboxes, grips and action bar;
-  a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree".
+  a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree". Open for
+  the sketch (owner, 2026-12-28, after trying the architecture spike of #98 on the phone): the owner expected the circle
+  for ticking on the right, D-88 puts it at the start of the row and the grip on the hand side. The sketch shows three
+  ways: circle at the start and grip on the hand side (D-88); both on the hand side; circle on the hand side and no
+  grip, a row is held to drag it. D-88 stays as it is until the owner has decided on the sketch.
 - **Emoji picker in titles and notes** · `task` (owner, 2026-12-14: typed emojis are enough for now): after the Markdown
   steps.
 - **Buttons for a selected line** · `decision` · blocks: "The rest of the outline screen" (owner, 2026-12-06): outdent, indent, move up and move down also
@@ -269,7 +299,12 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   ← and → swap for expanding, collapsing and moving to parent or child (ADR-033).
 - **Themes** · `waiting: the owner's answer to "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; release 1 core without an entry until then, C6 and card C of `docs/reviews/2026-12-12-ux-concept-trace.md`; decision 3; ADR-060; D-34 to D-36, D-65, D-92).
 - **Tags** · `waiting: the owner's answer to "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-082; D-14, D-15, D-90, D-177, D-178;
-  open questions 2 and 5 of `docs/ux-concept.md`).
+  open questions 2 and 5 of `docs/ux-concept.md`). First the ADR of the row "A why on a change" in
+  `docs/architecture.md` section 9 (owner, 2026-12-27). Its design note weighs one case of D-94 (owner, 2026-12-29;
+  `docs/spikes/2026-12-27-pile.md` on `claude/spike-pile`, section 6, step 2): back from another app, editing ends by itself
+  where the browser does not reopen the keyboard, and in the spike the half-typed mark became a tag (cause not confirmed). The goal is that `@@wri` then stays as text, since switching to another
+  app is no decision to create a tag. If building and maintaining that is out of proportion, the tag that appears is
+  accepted as an annoyance. The outcome goes into D-94.
 - **Relations and links** · `waiting: the owner's answer to "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-024, ADR-077, ADR-083,
   ADR-084; D-13, D-114, D-121, D-154, D-175, D-176, D-190, D-191).
 - **The connection map** · `waiting: "Relations and links"` (owner, 2026-12-12; card C of the same review; decision 3; D-168 to D-174).
@@ -277,6 +312,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Line-level merge of note conflicts** · `waiting: "Exchange and pairing"` (owner, 2026-12-22; comparison with MLO Web's announcement of 2026-12-19): then a `decision` that blocks nothing: whether edits to different lines of one note on two devices merge automatically instead of showing a conflict (ADR-009, ADR-018).
 - **Conflicts** · `waiting: "Exchange and pairing"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-018; D-22, D-23, D-127, D-165): which of the two flows
   stands, or both, is decided when conflicts are built (card H of the same review, owner, 2026-12-12).
+- **Focus and an open line take in changes from outside** · `waiting: "Exchange and pairing"` (found by a reader of the client, 2026-12-27, with a trial page in headless Chromium): when events come from outside the outline, Focus goes on showing the old title and note, and leaving it writes them back, which undoes the change without a word; a selected item that was archived leaves no row to reach by keyboard, and the text of an open line goes into the archived item. Nothing comes from outside before the exchange.
 - **Exchange and pairing** · `waiting: "Slice 3: encrypt local data"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-007; D-19 to D-21, D-182, D-187,
   D-193).
 - **Several trees** · `waiting: "Slice 2: keep the tree on the device (local store)"` (owner, 2026-12-12; card C of the same review; decision 3; D-116, D-117, D-119,
@@ -295,6 +331,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Trace the UX concept before release 1** · `waiting: the last of the release 1 feature entries above` (owner, 2026-12-12; card D of
   `docs/reviews/2026-12-12-ux-concept-trace.md`): a full trace as in "Trace the UX concept at the checkpoint", before
   release 1 fixes the stored formats.
+
+- **A hook that checks how the coordinator writes to the owner** · `waiting: draft #100 (Export with Fluxor)` (owner, 2026-12-27; `.claude/commands/coordinator.md`, "How you write to me"): a hook at the end of a turn refuses a message of the coordinator that has no marker in its first line. The same hook reminds the coordinator of the event store (owner, 2026-12-29; `docs/thinking/README.md`): after a message of the owner there is a new event, or the answer says that there is nothing to record. To try once the hooks that come with it are shown to run in a newly created cloud session.
 
 ## Device queue
 
