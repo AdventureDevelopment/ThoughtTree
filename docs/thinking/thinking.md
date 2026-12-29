@@ -307,3 +307,119 @@ Not just some behaviour that can easily be changed later.
 because of → We only weigh for long where there's no way back
 
 ## We only weigh for long where there's no way back
+
+# Where does the stored event of a feature live?
+
+## In the feature's folder, in the core too
+
+Leave it in Export's folder.
+
+**holds**: Our rule says folders by feature, with the same names in every project (ADR-054)
+
+## With the events of the outline
+
+**discarded**: It goes against that rule, and the outline would have to know Export
+
+## It stays when the feature goes
+
+Stored events last and are synced. Without the feature nobody understands this one any more, and two of our tests say so.
+
+**open**
+
+# What does a red test tell me?
+
+## Something about our code
+
+Our tests work great. Solving the problems they bring up by changing the tests is the wrong way.
+
+**holds**
+
+### Rewrite the tests or move them
+
+**discarded**: It takes the test for the fault and never looks at the code
+
+### Never even ask whether a test may change
+
+**discarded**: It forbids a question instead of saying what comes first. Sometimes a test really is wrong
+
+### First the code. If it was the test after all, say so openly, one at a time
+
+**holds**
+
+## Ten menu scenarios turn red with every new entry
+
+Each writes out the whole menu along the way. By their titles, none of them is about Export.
+
+### One test may fail, because it tests that everything is there that should be
+
+**holds**
+
+#### A list in the test says what must be there, with an exception for new features
+
+**discarded**: This seems like a workaround. The list of features already says what is in the app
+
+#### It asks the features what they offer
+
+**holds**
+
+#### Each feature needs a scenario that opens it from the menu
+
+The one test does not miss what nobody offers.
+
+### The ten get a fixed example menu
+
+**discarded**: The words stay, but what they check changes out of sight. And every rebuilt entry needs another stand-in
+
+### Rebuild the menu first, so that it knows no entry itself
+
+**postponed**: It comes with the rebuild of the menu anyway
+
+### The ten check only what their title says
+
+**holds**: One behaviour per scenario. When more entries come, nobody has to touch them again
+
+#### Some faults nobody finds then
+
+For example an entry that is missing only when I open the menu out of a title.
+
+# I switch to another app with a half-typed mark. Does it become a tag?
+
+## It stays as text
+
+Switching to another app is not a decision to create a new tag.
+
+**postponed**: Until tags are built
+
+### If building and maintaining that is out of proportion, the tag is just an annoyance
+
+# How do messages get IDs without touching the old features?
+
+## Leave the older messages, they are outside of the code we touch
+
+**holds**
+
+### Change all six messages at once
+
+**discarded**: Capture, move, import and the copied log are rebuilt later
+
+### A translator from the older messages to the new way
+
+**discarded**: A second list of the same four, and a part of the app that would exist only for the tests
+
+### Two ways to find a text, until the last older message is rebuilt
+
+The price for leaving them alone.
+
+**holds**
+
+## The IDs keep today's words
+
+**holds**
+
+### `export.saved`, like the names of the commands
+
+**discarded**: Accepted tests read today's words in the log, and the older messages could not follow
+
+## "Open the report" waits until Import is rebuilt
+
+**postponed**: The message does not say which report. Import itself would have to change for it
