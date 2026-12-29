@@ -19,10 +19,7 @@ public sealed class ExportFeature : IAppPart, IHaveTestIds
         parts
             .Fills(PlaceName.InTheSheet(ExportParts.Sheet), typeof(ExportSheetView))
             .Brings(new OfferedLook(ExportParts.Open, MenuEntry))
-            .Brings(MessageWording.For<ExportMessage>(TextOf))
-            .Brings(MessageWording.For<NotSavedMessage>(_ => FeatureText.Of<ExportTexts>(ExportTexts.NotSaved)));
+            .Brings(MessageTexts.In<ExportTexts>(ExportMessage.Id))
+            .Brings(MessageTexts.In<ExportTexts>(NotSavedMessage.Id));
     }
-
-    private static FeatureText TextOf(ExportMessage message) =>
-        FeatureText.Of<ExportTexts>(ExportTexts.ExportedKeyOf(message.Exported), message.Exported.Value, message.File.Text);
 }

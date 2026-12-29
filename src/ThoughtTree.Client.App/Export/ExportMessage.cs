@@ -3,7 +3,11 @@ using ThoughtTree.Client.App.General;
 
 namespace ThoughtTree.Client.App.Export;
 
-public sealed record ExportMessage(ItemCount Exported, ReadableFileName File) : ScreenMessage
+public sealed record ExportMessage(ItemCount Exported, ReadableFileName File) : ResultMessage
 {
-    public override MessageName Name => MessageName.Of("exported");
+    public static MessageName Id { get; } = MessageName.Of("exported");
+
+    public override MessageName Name => Id;
+
+    public override IReadOnlyList<MessageValue> Values => [MessageValue.Of(this.Exported), MessageValue.Of(new MessageWords(this.File.Text))];
 }

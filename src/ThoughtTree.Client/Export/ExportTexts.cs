@@ -34,13 +34,5 @@ public sealed class ExportTexts
 
     public const string ExportUnencrypted = nameof(ExportUnencrypted);
 
-    public const string ExportedOne = nameof(ExportedOne);
-
-    public const string ExportedMany = nameof(ExportedMany);
-
-    public const string NotSaved = nameof(NotSaved);
-
     public static string TitleKeyOf(ItemCount items) => items.OneOrMany(ExportOne, ExportMany);
-
-    public static string ExportedKeyOf(ItemCount items) => items.OneOrMany(ExportedOne, ExportedMany);
 }

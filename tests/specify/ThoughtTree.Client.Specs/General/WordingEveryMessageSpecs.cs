@@ -1,6 +1,5 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Capture;
-using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.General;
@@ -24,7 +23,7 @@ public sealed class WordingEveryMessageSpecs
     private static readonly string KeyOfMany = MessageTexts.KeyOf(PlantedMessage.Id, new(2));
 
     private static readonly IReadOnlyList<Type> OlderKinds =
-        [typeof(CaptureMessage), typeof(MoveMessage), typeof(LogCopiedMessage), typeof(ImportMessage), typeof(ExportMessage), typeof(NotSavedMessage)];
+        [typeof(CaptureMessage), typeof(MoveMessage), typeof(LogCopiedMessage), typeof(ImportMessage)];
 
     private static readonly Dictionary<string, (Func<WordedMessages, WordedMessages> Plant, string Found)> Breaches = new()
     {

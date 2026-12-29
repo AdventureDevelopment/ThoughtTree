@@ -1,5 +1,7 @@
 using Microsoft.Playwright;
+using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.Export;
+using ThoughtTree.Client.General;
 using ThoughtTree.Client.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
@@ -96,10 +98,10 @@ public sealed class PhoneExport
     public Task ShouldShowNoSheetAsync() => this.sheet.ShouldBeGoneAsync();
 
     public async Task ShouldAnnounceTheFileAsync(string name, int items) =>
-        await this.phone.Messages.ShouldAnnounceAsync(Texts.OfExport(this.core.Language, ExportTexts.ExportedKeyOf(new(items)), items, name));
+        await this.phone.Messages.ShouldAnnounceAsync(Texts.OfExport(this.core.Language, MessageTexts.KeyOf(ExportMessage.Id, new(items)), items, name));
 
     public async Task ShouldSayThatTheFileWasNotSavedAsync() =>
-        await this.phone.Messages.ShouldAnnounceAsync(Texts.OfExport(this.core.Language, ExportTexts.NotSaved));
+        await this.phone.Messages.ShouldAnnounceAsync(Texts.OfExport(this.core.Language, MessageTexts.KeyOf(NotSavedMessage.Id)));
 
     public async Task ShouldOfferOpmlAsLastTimeAsync()
     {
