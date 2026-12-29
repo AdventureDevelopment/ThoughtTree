@@ -110,10 +110,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **What a node is, in ADR-063 too** · `decision` · blocks: nothing (owner, 2026-12-27; found again by the reader of the docs pull
   request, 2026-12-29): the glossary says "how an item appears where it is shown", one item can have several nodes;
   ADR-063 still says "how an item appears in the tree, its line and place". The owner amends ADR-063, or the glossary goes back.
-- **When a shortcut in a title counts if the keyboard doesn't come back** · `decision` · blocks: nothing (found by the reader of
-  the docs pull request, 2026-12-29; D-94, `docs/spikes/2026-12-27-pile.md` on `claude/spike-pile`, section 6, step 2): the shortcuts wait until the
-  user has finished the title; back in the app, editing ends by itself where the browser does not reopen the keyboard. D-94
-  does not say whether `@@wri` then becomes a tag or stays as typed.
 - **Archive sketches** · `task` (owner, 2026-11-28; ADR-091, "Archive, content and erasure" in `docs/architecture.md`
   section 9; found by the independent review, 2026-11-28 and 2026-11-29; F12 of the feature-list review): the archived
   trees page (More › Trees › Archived trees…, with restoring a tree, and where a tree is archived: the tree's ⋯ in
@@ -299,6 +295,12 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Tags** · `waiting: the owner's answer to "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-082; D-14, D-15, D-90, D-177, D-178;
   open questions 2 and 5 of `docs/ux-concept.md`). First the ADR of the row "A why on a change" in
   `docs/architecture.md` section 9 (owner, 2026-12-27).
+- **A shortcut in a title when the keyboard doesn't come back** · `waiting: "Tags"` (owner, 2026-12-29; D-94,
+  `docs/spikes/2026-12-27-pile.md` on `claude/spike-pile`, section 6, step 2): back in the app, editing ends by itself
+  where the browser does not reopen the keyboard. The goal is that `@@wri` then stays as text, since switching to
+  another app is no decision to create a tag. It depends on the effort: the design note of "Tags" says what building and
+  maintaining it costs; if that is out of proportion, the tag that appears is accepted as an annoyance. The outcome goes
+  into D-94.
 - **Relations and links** · `waiting: the owner's answer to "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-024, ADR-077, ADR-083,
   ADR-084; D-13, D-114, D-121, D-154, D-175, D-176, D-190, D-191).
 - **The connection map** · `waiting: "Relations and links"` (owner, 2026-12-12; card C of the same review; decision 3; D-168 to D-174).
