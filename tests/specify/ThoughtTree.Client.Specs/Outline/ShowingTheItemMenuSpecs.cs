@@ -2,6 +2,7 @@ using System.Globalization;
 using LambdaTale;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.General;
 using ThoughtTree.Client.Outline;
 using ThoughtTree.Client.Specs.Support;
 using ThoughtTree.Testing.General;
@@ -35,12 +36,24 @@ public sealed class ShowingTheItemMenuSpecs
     }
 
     [Scenario]
+    public void D_59_D_167_Every_registered_command_has_its_place_in_the_decided_order_also_while_the_menu_does_not_offer_it()
+    {
+        IReadOnlyList<string> entries = [];
+
+        "When every command the features registered is put where the item menu would show it"
+            .x(async () => entries = await EntriesWithEveryRegisteredOneAsync());
+
+        "Then each is a decided one, in the decided order"
+            .x(() => entries.ShouldBe(InTheDecidedOrder(entries)));
+    }
+
+    [Scenario]
     public void A_registered_command_out_of_order_is_found_although_the_menu_does_not_offer_it_now()
     {
         IReadOnlyList<string> shown = [];
 
         "When a feature adds a command after Export that nobody decided and that is not available now"
-            .x(async () => shown = await EntriesOfTheItemMenuAsync(PlantedSheet.NotAvailable, new PlantedLook("open-planted")));
+            .x(async () => shown = await EntriesWithEveryRegisteredOneAsync(PlantedSheet.NotAvailable, new PlantedLook("open-planted")));
 
         "Then the menu is not the decided one"
             .x(() => shown.ShouldNotBe(InTheDecidedOrder(shown)));
@@ -63,7 +76,12 @@ public sealed class ShowingTheItemMenuSpecs
 
     private static IEnumerable<string> InTheDecidedOrder(IReadOnlyList<string> shown) => DecidedOrder.Where(shown.Contains);
 
-    private static async Task<IReadOnlyList<string>> EntriesOfTheItemMenuAsync(params IReadOnlyList<IAppPart> planted)
+    private static Task<IReadOnlyList<string>> EntriesOfTheItemMenuAsync() => WordsOfAsync((screen, look, _) => screen.ItemMenu.Entries.Select(look));
+
+    private static Task<IReadOnlyList<string>> EntriesWithEveryRegisteredOneAsync(params IReadOnlyList<IAppPart> planted) =>
+        WordsOfAsync((screen, look, registered) => OfferedInTheItemMenu.WithEveryRegisteredOne(screen, look, registered), planted);
+
+    private static async Task<IReadOnlyList<string>> WordsOfAsync(Func<OutlineScreen, Func<ItemMenuEntry, FeatureText>, IReadOnlyList<FeatureText>, IEnumerable<FeatureText>> entries, params IReadOnlyList<IAppPart> planted)
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
         await using var app = new ComposedApp("Ideas\n> See [the talk](https://example.org/talk)", [.. Features.All, .. planted]);
@@ -74,6 +92,6 @@ public sealed class ShowingTheItemMenuSpecs
         var looks = app.Services.GetRequiredService<OfferedLooks>();
         var texts = app.Services.GetRequiredService<IStringLocalizerFactory>();
         var registered = app.Services.GetRequiredService<IItemCommands>().Names.Select(name => looks.Of(name).Text);
-        return [.. OfferedInTheItemMenu.WithEveryRegisteredOne(screen, entry => ItemMenuEntryLook.Of(entry, looks).Text, [.. registered]).Select(text => texts.Create(text.Texts)[text.Key].Value.TrimEnd('…'))];
+        return [.. entries(screen, entry => ItemMenuEntryLook.Of(entry, looks).Text, [.. registered]).Select(text => texts.Create(text.Texts)[text.Key].Value.TrimEnd('…'))];
     }
 }
