@@ -1,6 +1,5 @@
 # Files under src/ that name a listed feature although they stand outside its folders. FeatureNameRules in
 # tests/secure/ThoughtTree.Architecture.Rules fails on any other, and on one listed here that is settled. Format: "file ->
-# feature". All three belong to the stored event ItemExported, which stays readable without the feature (ADR-002):
-# Projection reads it, OutlineCommands makes it, TreeLines names its log line.
+# feature". It names the log line of the stored event ItemExported, which stays readable without the feature (ADR-002).
 
 src/ThoughtTree.Client.App/Outline/TreeLines.cs -> Export
