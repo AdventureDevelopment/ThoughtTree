@@ -4,9 +4,15 @@ namespace ThoughtTree.Client.General;
 
 public sealed class MessageWordings
 {
-    private readonly Dictionary<Type, MessageWording> wordings;
+    private readonly Dictionary<MessageName, MessageTexts> texts;
+    private readonly Dictionary<Type, MessageWording> olderWordings;
 
-    public MessageWordings(IEnumerable<MessageWording> wordings) => this.wordings = wordings.ToDictionary(wording => wording.Message);
+    public MessageWordings(IEnumerable<MessageTexts> texts, IEnumerable<MessageWording> olderWordings)
+    {
+        this.texts = texts.ToDictionary(text => text.Id);
+        this.olderWordings = olderWordings.ToDictionary(wording => wording.Message);
+    }
 
-    public FeatureText Of(ScreenMessage message) => this.wordings[message.GetType()].Of(message);
+    public FeatureText Of(ScreenMessage message) =>
+        this.olderWordings.TryGetValue(message.GetType(), out var wording) ? wording.Of(message) : this.texts[message.Name].Of((ResultMessage)message);
 }
