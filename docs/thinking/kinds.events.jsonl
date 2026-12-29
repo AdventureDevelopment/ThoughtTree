@@ -184,3 +184,24 @@
 {"at": "2026-12-29", "action": 27, "by": "Claude", "event": "item.lifecycle-changed", "item": "needs", "to": "archived"}
 {"at": "2026-12-29", "action": 27, "by": "Claude", "event": "item.lifecycle-changed", "item": "open-results", "to": "archived"}
 {"at": "2026-12-29", "action": 27, "by": "Claude", "event": "item.lifecycle-changed", "item": "open-message", "to": "archived"}
+{"at": "2026-12-29", "action": 28, "by": "both", "event": "item.title-changed", "item": "messages-now", "title": "What exists in the new code?"}
+{"at": "2026-12-29", "action": 28, "by": "Claude", "event": "item.note-changed", "item": "messages-now", "note": "On the Export branch (#100), read on 2026-12-29. Not yet in `main`."}
+{"at": "2026-12-29", "action": 28, "by": "Claude", "event": "item.untagged", "item": "messages-now", "tag": "exists"}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.created", "item": "now-there", "parent": "messages-now", "title": "There"}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.created", "item": "now-result", "parent": "now-there", "title": "The result", "note": "\"Work has ended\" is a form of its own. Export uses it for \"exported\" and \"file not saved\"."}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.created", "item": "now-area", "parent": "now-there", "title": "The message area", "note": "Shows the latest one, clears it at the next action and knows no feature."}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.created", "item": "now-wording", "parent": "now-there", "title": "The wording comes from the feature", "note": "Export brings its texts in English and German. If a German one is missing, the English one shows."}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.created", "item": "now-log", "parent": "now-there", "title": "The log hears it too", "note": "Export doesn't know about that."}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.created", "item": "now-half", "parent": "messages-now", "title": "Half there"}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.created", "item": "now-id", "parent": "now-half", "title": "The ID", "note": "Three things still say which message it is: a type, a name for the log and a key for the text. Export's result brings its message along."}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.created", "item": "now-command", "parent": "now-half", "title": "Commands", "note": "They exist for the menu, not yet for a button in a message."}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.created", "item": "now-older", "parent": "now-half", "title": "The older messages", "note": "Captured, moved, imported and log copied use the new message area. But they say \"show this message\" instead of reporting a result, and their texts are together in one shared file."}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.created", "item": "now-not", "parent": "messages-now", "title": "Not there"}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.created", "item": "now-notice", "parent": "now-not", "title": "Notices", "note": "No \"Storage almost full\", no reminder to export, no dismissing."}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.created", "item": "now-news", "parent": "now-not", "title": "News", "note": "Nothing receives changes from elsewhere yet."}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.created", "item": "now-undo", "parent": "now-not", "title": "Undo in the app", "note": "Only typing in a note can be undone."}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.tagged", "item": "result", "tag": "exists"}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.tagged", "item": "news", "tag": "planned"}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.tagged", "item": "notice", "tag": "planned"}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.tagged", "item": "button", "tag": "planned"}
+{"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.tagged", "item": "message-id", "tag": "planned"}

@@ -254,6 +254,8 @@ Anna's action has triggered the event too. It is the same action and the same st
 
 "3 thoughts exported", or "the file couldn't be saved". It goes at my next action. The feature reports it only where the action was done; it doesn't travel to other devices.
 
+**exists**
+
 ##### One action, one result, not one per stored event
 
 Archiving three thoughts writes three events and shows one line. Capturing tells me only when the sheet closes (D-203).
@@ -275,6 +277,8 @@ I type `Title ## text`, and the text leaves the title. I can see it under the ti
 #### For everyone else: news
 
 "Anna archived 'Slow travel' and 4 items inside." Each device makes it from the stored events that arrive. Suggested: my own tablet counts too, since what matters is whether it happened here.
+
+**planned**
 
 ##### Who is responsible for making news from tree events?
 
@@ -302,6 +306,8 @@ For the exchange by file the one line is enough: "7 new or changed items from Ph
 
 The app has noticed it, no action is behind it. "Storage almost full." Something like an alert, but calm. It goes when the cause is gone, or when I dismiss it.
 
+**planned**
+
 #### I can dismiss it
 
 #### It comes back only when something changes, or when I try the same thing again and it still doesn't work
@@ -317,6 +323,8 @@ Whether the cause is there, and whether I dismissed it.
 Today it keeps the notice (D-181).
 
 ### If a message needs a button, it is a command added to it by the feature
+
+**planned**
 
 #### The same commands as in the menu
 
@@ -351,6 +359,8 @@ It works with or without a message.
 ### Give each message an ID, the normal way to say it in the user's language
 
 How does that fit here?
+
+**planned**
 
 #### The ID sits between the result and the wording
 
@@ -406,11 +416,55 @@ I archive something, and a slow export finishes in that moment. Today the new me
 
 For finding faults, not for me while I work.
 
-### Built so far: captured, moved, imported, exported, file not saved, log copied
+### What exists in the new code?
 
-Each is a message type of its own, and "work has ended" brings it along. With the ID these types can go.
+On the Export branch (#100), read on 2026-12-29. Not yet in `main`.
 
-**exists**
+#### There
+
+##### The result
+
+"Work has ended" is a form of its own. Export uses it for "exported" and "file not saved".
+
+##### The message area
+
+Shows the latest one, clears it at the next action and knows no feature.
+
+##### The wording comes from the feature
+
+Export brings its texts in English and German. If a German one is missing, the English one shows.
+
+##### The log hears it too
+
+Export doesn't know about that.
+
+#### Half there
+
+##### The ID
+
+Three things still say which message it is: a type, a name for the log and a key for the text. Export's result brings its message along.
+
+##### Commands
+
+They exist for the menu, not yet for a button in a message.
+
+##### The older messages
+
+Captured, moved, imported and log copied use the new message area. But they say "show this message" instead of reporting a result, and their texts are together in one shared file.
+
+#### Not there
+
+##### Notices
+
+No "Storage almost full", no reminder to export, no dismissing.
+
+##### News
+
+Nothing receives changes from elsewhere yet.
+
+##### Undo in the app
+
+Only typing in a note can be undone.
 
 ## Commands: what I want
 
