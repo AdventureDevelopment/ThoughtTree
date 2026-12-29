@@ -23,34 +23,48 @@ public sealed class ShowingTheItemMenuSpecs
         "Archive",
     ];
 
-    private static readonly IReadOnlyList<string> Built = ["Focus", "Open link", "Export", "Import"];
+    private static readonly IReadOnlyList<string> OfTheOutline = ["Focus", "Open link", "Import"];
 
     [Scenario]
-    public void D_59_D_167_The_item_menu_shows_every_entry_that_is_built_in_the_decided_order()
+    public void D_59_D_167_The_item_menu_shows_everything_the_features_offer_in_the_decided_order()
     {
-        IReadOnlyList<string> shown = [];
+        ItemMenuWords menu = default!;
 
         "When the user opens the item menu of an item whose note holds a link"
-            .x(async () => shown = await EntriesOfTheItemMenuAsync());
+            .x(async () => menu = await ItemMenuWithAsync());
 
-        "Then no entry is missing, and each is a decided one in the decided order"
-            .x(() => WrongIn(shown).ShouldBeEmpty());
+        "Then all the features offer is there beside the outline's own entries, each a decided one in the decided order"
+            .x(() => WrongIn(menu).ShouldBeEmpty());
     }
 
     [Scenario]
-    [InlineData("Focus, Open link, Import", "Export is missing")]
-    [InlineData("Focus, Open link, Export, Labels, Import", "Labels is not decided")]
-    [InlineData("Focus, Open link, Import, Export", "the order is Focus, Open link, Import, Export")]
-    [InlineData("Focus, Open link, Export, Import, Import", "the order is Focus, Open link, Export, Import, Import")]
-    public void What_is_wrong_in_an_item_menu_is_named(string entries, string wrong)
+    public void What_a_feature_does_not_offer_for_an_item_is_not_missing_in_its_item_menu()
     {
-        IReadOnlyList<string> shown = [];
+        ItemMenuWords menu = default!;
 
-        $"When the item menu shows '{entries}'"
-            .x(() => shown = entries.Split(", "));
+        "When the user opens the item menu of an item for which a feature's command is not available"
+            .x(async () => menu = await ItemMenuWithAsync(PlantedSheet.NotAvailable, new PlantedLook("open-planted")));
+
+        "Then nothing is missing"
+            .x(() => WrongIn(menu).ShouldBeEmpty());
+    }
+
+    [Scenario]
+    [InlineData("Export", "Focus, Open link, Import", "Export is missing")]
+    [InlineData("Export", "Focus, Open link, Export", "Import is missing")]
+    [InlineData("", "Focus, Open link, Export, Import", "nobody offers Export")]
+    [InlineData("Labels, Export", "Focus, Open link, Labels, Export, Import", "Labels is not decided")]
+    [InlineData("Export", "Focus, Open link, Import, Export", "the order is Focus, Open link, Import, Export")]
+    [InlineData("Export", "Focus, Open link, Export, Export, Import", "the order is Focus, Open link, Export, Export, Import")]
+    public void What_is_wrong_in_an_item_menu_is_named(string offered, string shown, string wrong)
+    {
+        ItemMenuWords menu = default!;
+
+        $"When the features offer '{offered}' and the item menu shows '{shown}'"
+            .x(() => menu = new(shown.Split(", "), offered.Split(", ", StringSplitOptions.RemoveEmptyEntries), []));
 
         "Then it says what is wrong"
-            .x(() => WrongIn(shown).ShouldBe([wrong]));
+            .x(() => WrongIn(menu).ShouldBe([wrong]));
     }
 
     [Scenario]
@@ -59,7 +73,7 @@ public sealed class ShowingTheItemMenuSpecs
         IReadOnlyList<string> entries = [];
 
         "When every command the features registered is put where the item menu would show it"
-            .x(async () => entries = await EntriesWithEveryRegisteredOneAsync());
+            .x(async () => entries = (await ItemMenuWithAsync()).WithEveryRegisteredOne);
 
         "Then each is a decided one, in the decided order"
             .x(() => entries.ShouldBe(InTheDecidedOrder(entries)));
@@ -71,38 +85,44 @@ public sealed class ShowingTheItemMenuSpecs
         IReadOnlyList<string> shown = [];
 
         "When a feature adds a command that nobody decided and that is not available now"
-            .x(async () => shown = await EntriesWithEveryRegisteredOneAsync(PlantedSheet.NotAvailable, new PlantedLook("open-planted")));
+            .x(async () => shown = (await ItemMenuWithAsync(PlantedSheet.NotAvailable, new PlantedLook("open-planted"))).WithEveryRegisteredOne);
 
         "Then the menu is not the decided one"
             .x(() => shown.ShouldNotBe(InTheDecidedOrder(shown)));
     }
 
-    private static IReadOnlyList<string> WrongIn(IReadOnlyList<string> shown)
+    private static IReadOnlyList<string> WrongIn(ItemMenuWords menu)
     {
-        var missing = Built.Except(shown).Select(entry => $"{entry} is missing");
-        var undecided = shown.Except(DecidedOrder).Select(entry => $"{entry} is not decided");
-        var decided = shown.Where(DecidedOrder.Contains).ToList();
-        return [.. missing, .. undecided, .. decided.SequenceEqual(InTheDecidedOrder(decided)) ? [] : new[] { $"the order is {string.Join(", ", decided)}" }];
+        IReadOnlyList<string> expected = [.. OfTheOutline, .. menu.Offered];
+        var missing = expected.Except(menu.Shown).Select(entry => $"{entry} is missing");
+        var offeredByNobody = menu.Shown.Except(expected).Select(entry => $"nobody offers {entry}");
+        var undecided = menu.Shown.Except(DecidedOrder).Select(entry => $"{entry} is not decided");
+        var decided = menu.Shown.Where(DecidedOrder.Contains).ToList();
+        return [.. missing, .. offeredByNobody, .. undecided, .. decided.SequenceEqual(InTheDecidedOrder(decided)) ? [] : new[] { $"the order is {string.Join(", ", decided)}" }];
     }
 
     private static IEnumerable<string> InTheDecidedOrder(IReadOnlyList<string> shown) => DecidedOrder.Where(shown.Contains);
 
-    private static Task<IReadOnlyList<string>> EntriesOfTheItemMenuAsync() => WordsOfAsync((screen, look, _) => screen.ItemMenu.Entries.Select(look));
-
-    private static Task<IReadOnlyList<string>> EntriesWithEveryRegisteredOneAsync(params IReadOnlyList<IAppPart> planted) =>
-        WordsOfAsync((screen, look, registered) => OfferedInTheItemMenu.WithEveryRegisteredOne(screen, look, registered), planted);
-
-    private static async Task<IReadOnlyList<string>> WordsOfAsync(Func<OutlineScreen, Func<ItemMenuEntry, FeatureText>, IReadOnlyList<FeatureText>, IEnumerable<FeatureText>> entries, params IReadOnlyList<IAppPart> planted)
+    private static async Task<ItemMenuWords> ItemMenuWithAsync(params IReadOnlyList<IAppPart> planted)
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
         await using var app = new ComposedApp("Ideas\n> See [the talk](https://example.org/talk)", [.. Features.All, .. planted]);
         await app.StartAsync();
         var screen = app.Services.GetRequiredService<OutlineScreen>();
         screen.SelectFirst();
+        var offered = OfferedInTheItemMenu.ByTheFeatures(app.Services, screen);
         screen.OpenItemMenu();
         var looks = app.Services.GetRequiredService<OfferedLooks>();
         var texts = app.Services.GetRequiredService<IStringLocalizerFactory>();
-        var registered = app.Services.GetRequiredService<IItemCommands>().Names.Select(name => looks.Of(name).Text);
-        return [.. entries(screen, entry => ItemMenuEntryLook.Of(entry, looks).Text, [.. registered]).Select(text => texts.Create(text.Texts)[text.Key].Value.TrimEnd('…'))];
+        string WordOf(FeatureText text) => texts.Create(text.Texts)[text.Key].Value.TrimEnd('…');
+        string WordOfEntry(ItemMenuEntry entry) => WordOf(ItemMenuEntryLook.Of(entry, looks).Text);
+        string WordOfCommand(CommandName name) => WordOf(looks.Of(name).Text);
+        var registered = app.Services.GetRequiredService<IItemCommands>().Names.Select(WordOfCommand);
+        return new(
+            [.. screen.ItemMenu.Entries.Select(WordOfEntry)],
+            [.. offered.Select(WordOfCommand)],
+            [.. OfferedInTheItemMenu.WithEveryRegisteredOne(screen, WordOfEntry, [.. registered])]);
     }
+
+    private sealed record ItemMenuWords(IReadOnlyList<string> Shown, IReadOnlyList<string> Offered, IReadOnlyList<string> WithEveryRegisteredOne);
 }

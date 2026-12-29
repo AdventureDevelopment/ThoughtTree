@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
 
@@ -24,6 +25,13 @@ public static class OfferedInTheItemMenu
         var offered = OfferedIn(screen).Select(command => command.Name).ToList();
         screen.CloseItemMenu();
         return offered;
+    }
+
+    public static IReadOnlyList<CommandName> ByTheFeatures(IServiceProvider app, OutlineScreen screen)
+    {
+        var selected = screen.KeyboardNode ?? throw new InvalidOperationException("No item is selected.");
+        var item = ItemsInQuestion.Selected(selected.ToItem());
+        return [.. app.GetServices<IItemCommand>().Where(command => command.IsAvailableFor(item)).Select(command => command.Name)];
     }
 
     public static IEnumerable<TShown> WithEveryRegisteredOne<TShown>(OutlineScreen screen, Func<ItemMenuEntry, TShown> show, IReadOnlyList<TShown> registered)
