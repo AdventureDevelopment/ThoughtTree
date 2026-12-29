@@ -82,4 +82,4 @@ In the tests the event is named by `HistoryGen.cs`, `OutlineProperties.cs`, `Ref
 - **Where the stored event lives:** decided (owner, 2026-12-29): (a), it stays in `Domain/Export`, as ADR-054 says. Not chosen: (b) files to `Domain/Outline`, namespace kept; (c) namespace too.
 - **Tests of `Formats`:** stay under Export, or move unchanged to `Formats`.
 - **`MessageLines.cs` in `eng/approved-log-words.txt`:** it may turn a message's name into a log word.
-- **The 13 scenarios:** move, keep or rewrite.
+- **The 13 scenarios:** unchanged; exceptions: [proposal](2026-12-29-scenarios-that-name-a-feature.md).

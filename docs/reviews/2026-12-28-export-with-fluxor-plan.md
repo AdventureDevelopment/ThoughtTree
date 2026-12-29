@@ -25,7 +25,7 @@ Ordinary mistakes on the way are fixed. If one of these cannot be made to work r
 | After B | Go on with C, D and E? And should Tab stay inside the other three sheets too? |
 | Before `main` | May the parts go in, one by one? With them: the architecture rules rewritten from your draft, the rule on folders (ADR-054), and the rules for agents on how a feature gets into the log (`AGENTS.md`) |
 | Before the check | Decided (owner, 2026-12-28): no exceptions; the tutorial gets its own pull request ([note](../design/2026-12-28-export-with-fluxor-check.md)) |
-| Before E | 13 tests of other features mention Export. Move, keep or rewrite them? |
+| After E | 13 tests of other features mention Export. They stay word for word (2026-12-29); what they say about our structure and the few exceptions: [proposal](../design/2026-12-29-scenarios-that-name-a-feature.md) |
 | At the end | Is Export the pattern for the next feature? |
 
 ---
@@ -143,11 +143,7 @@ Nothing in the app needs 4 to 6 before 11; until then only specs use them: the p
 
 **12** takes out `BranchFiles` and `ExportLines`. The four members of `TreeInMemory` go with step 7's reading and writing (piece D), so the store is opened once. `ConfirmingTheWarningSpecs` proves that the command refuses; a new architecture rule with a planted breach, that the links of Export's chain are made only by their one maker, and that no component keeps an event and sends it again; `PrintingAnExportSpecs` gets the event, so its text shows no content.
 
-**Open for the owner, step 13 only.** Without Export, 13 scenarios of other features fail, and two securing test classes (import round trip, privacy of the log). In 12 it is one among several (9 item menu, 2 waiting import, 1 Back in the log); one exports the tutorial. Each group may get its own answer.
-
-- (a) They move unchanged to Export's specs. The rest passes; menu order and movement are secured only while Export exists; the move shows as changed files.
-- (b) They stay. The rest passes except these.
-- (c) New texts without Export. The rest passes; accepted specs change.
+**The 13 scenarios of other features that name Export** (9 item menu, 2 waiting import, 1 Back in the log, 1 exporting the tutorial) and two securing test classes fail without Export. They stay word for word (2026-12-29): a red test is a finding about our structure. What each says, and the exceptions for the owner: [proposal](../design/2026-12-29-scenarios-that-name-a-feature.md).
 
 **Outside Export's folder afterwards, and why:**
 

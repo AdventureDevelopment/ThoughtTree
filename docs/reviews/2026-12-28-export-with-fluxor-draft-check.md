@@ -10,7 +10,7 @@ TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-arch
 | --- | --- | --- |
 | 11 | A feature is new files in its folder and one line in the list | §4: from step 11 Export has its folder and line; complete in step 13 |
 | 12 | A change of the core comes first, on its own, and says why | Steps 1 to 10 come before the feature |
-| 13 | Delete folder and line, the rest builds and passes its specs | Step 13. The code follows; 13 scenarios and two securing test classes are the open question there |
+| 13 | Delete folder and line, the rest builds and passes its specs | Step 13. The code follows; 13 scenarios and two securing test classes name Export: [proposal](../design/2026-12-29-scenarios-that-name-a-feature.md) |
 | 14 | It needs a check, not a sentence | Step 10 |
 | 28 | The check blocks; it stands beside the warning signs of ADR-097 | Step 10; the ADR is the owner's |
 | 29 | To settle: how a pull request says that it changes the core | Step 10, a proposal |
