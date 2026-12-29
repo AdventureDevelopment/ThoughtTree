@@ -5,6 +5,7 @@ Disposable; never merged. It shows what `docs/design/2026-12-29-scenarios-that-n
 - `trial.sh invented <new folder>`: an invented feature "Tags" comes (`invented-feature/`). Expected: every test green.
 - `trial.sh without-export <new folder>`: Export goes, no list is touched. Expected red: `FeatureNameRules`, `FeatureChangeRules`; three classes or scenarios are left out because they cannot build.
 - `python3 -I ten.py <new folder>/work`: a fault for each of the ten, and three changes D-167 allows. Expected: each fault found; the ten stay green, except "No second import" once Import leaves the menu: it goes with Import, as does "What a feature offers stands before Import", which is also red once an entry comes after Import.
+- `python3 -I offered.py <new folder>/work`: faults between what a feature offers and what the menu shows. Expected: each found; the output names the classes.
 - `python3 -I faults.py <new folder>/work`: 15 planted faults. Expected: all found, with Export and without.
 
 `ReplayBudgets` measures time and may fail beside other load.
