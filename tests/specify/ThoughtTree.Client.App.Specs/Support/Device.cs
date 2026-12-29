@@ -14,6 +14,7 @@ public sealed partial class Device
 
     private readonly OutlineScreen screen;
     private readonly SpecClock clock = new();
+    private readonly SpecApp app;
     private readonly FakeNoteEditor editor;
     private readonly NoteFormatting formatting;
     private readonly PageKeyboard keyboard;
@@ -38,7 +39,8 @@ public sealed partial class Device
         var actions = new ActionLog(this.log, pictures, page.Cause);
         var features = new FeatureLog(this.log, actions, pictures);
         this.reports = new PageLog(this.log, this.clock);
-        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle), features);
+        this.app = new SpecApp(this.clock, new TreeStart(tutorial, InboxTitle), features, this.files);
+        this.screen = this.app.Screen;
         this.controls = new AppLogControls(this.log, actions, pictures, this.reports, this.page, this.page.Cause, build, new LogOnScreen(this.screen));
         this.editor = new FakeNoteEditor(this.screen);
         this.formatting = new NoteFormatting(this.editor, features);
@@ -172,6 +174,7 @@ public sealed partial class Device
     private Device Do(Action action)
     {
         action();
+        this.app.ThrowWhatAListenerThrew();
         return this;
     }
 

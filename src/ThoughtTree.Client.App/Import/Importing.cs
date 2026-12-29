@@ -5,7 +5,7 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Import;
 
-internal sealed record Importing(ItemId? Selection, ArrivedFile Arrived) : ScreenState
+internal sealed record Importing(ItemId? Selection, ArrivedFile Arrived) : KeptState
 {
     public override ScreenMode Mode => ScreenMode.Browsing;
 

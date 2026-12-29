@@ -58,6 +58,8 @@ internal static class OutlinePageScripts
 
     public static string LabelInItsBar { get; } = Call(nameof(LabelInItsBar));
 
+    public static string ControlsThatTakeTheKeyboardOutside { get; } = Call(nameof(ControlsThatTakeTheKeyboardOutside));
+
     public static string HoldsFocus { get; } = Call(nameof(HoldsFocus));
 
     public static string NoteText { get; } = Call(nameof(NoteText));
@@ -115,6 +117,8 @@ internal static class OutlinePageScripts
     public static string AppLogIsStored { get; } = Call(nameof(AppLogIsStored));
 
     public static string RefuseTheStorage { get; } = Call(nameof(RefuseTheStorage));
+
+    public static string RefuseToSaveFiles { get; } = Call(nameof(RefuseToSaveFiles));
 
     public static string IsSelectedWhole { get; } = Call(nameof(IsSelectedWhole));
 

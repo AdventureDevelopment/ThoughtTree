@@ -1,5 +1,7 @@
 using System.Reflection;
 using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.General;
+using ThoughtTree.Client.General;
 
 namespace ThoughtTree.Client;
 
@@ -83,8 +85,6 @@ public static class TestIds
 
     public const string CaptureToolbar = "capture-toolbar";
 
-    public const string ExportSheet = "export-sheet";
-
     public const string ImportSheet = "import-sheet";
 
     public const string ImportBand = "import-band";
@@ -108,8 +108,6 @@ public static class TestIds
     public const string MenuBackdrop = "menu-backdrop";
 
     public const string OpenAppLog = "open-app-log";
-
-    public const string OpenExport = "open-export";
 
     public const string OpenFocus = "open-focus";
 
@@ -136,7 +134,10 @@ public static class TestIds
     public const string ToolOutdent = "tool-outdent";
 
     public static IEnumerable<string> All() =>
-        typeof(TestIds).GetFields(BindingFlags.Public | BindingFlags.Static).Select(testId => (string)testId.GetRawConstantValue()!).Concat(Enum.GetValues<FormattingCommand>().Select(NoteTool));
+        typeof(TestIds).GetFields(BindingFlags.Public | BindingFlags.Static).Select(testId => (string)testId.GetRawConstantValue()!).Concat(Enum.GetValues<FormattingCommand>().Select(NoteTool))
+            .Concat(Features.All.OfType<IHaveTestIds>().SelectMany(feature => feature.TestIds));
+
+    public static string Of(SheetName sheet) => sheet.Text + "-sheet";
 
     public static string NoteTool(FormattingCommand command) => "note-tool-" + command.ToString().ToLowerInvariant();
 }

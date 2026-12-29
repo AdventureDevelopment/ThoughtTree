@@ -21,4 +21,9 @@
 
   <Import Project="..\..\support\ThoughtTree.Client.SpecHost\HostedApp.targets" />
 
+  <ItemGroup>
+    <Using Include="ThoughtTree.Client.App.Files" />
+    <Using Include="ThoughtTree.Client.App.General" />
+  </ItemGroup>
+
 </Project>

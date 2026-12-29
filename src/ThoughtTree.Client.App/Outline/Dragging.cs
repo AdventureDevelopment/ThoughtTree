@@ -1,9 +1,11 @@
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-internal sealed record Dragging(ItemId Item, Landing? Landing, ItemId? SelectionBefore) : ScreenState
+internal sealed record Dragging(ItemId Item, Landing? Landing, ItemId? SelectionBefore) : KeptState
 {
     public override ScreenMode Mode => ScreenMode.Dragging;
 
@@ -46,5 +48,5 @@ internal sealed record Dragging(ItemId Item, Landing? Landing, ItemId? Selection
 
     public override NodeState StateOf(ItemId item) => item == this.Item ? NodeState.Lifted : this.Landing?.StateOf(item) ?? NodeState.Plain;
 
-    private static TitleText TargetOf(Place place, Tree tree) => place.Parent is { } parent ? TitleText.PlainFrom(tree.Get(parent).Title) : TitleText.From(tree.Name);
+    private static TitleText TargetOf(Place place, Tree tree) => place.Parent is { } parent ? PlainTitles.Of(tree.Get(parent).Title) : TitleText.From(tree.Name);
 }

@@ -1,0 +1,24 @@
+# Components of ThoughtTree.Client that fetch something other than their texts without being marked as smart by Fluxor's base
+# class. AppStoreRules in tests/secure/ThoughtTree.Architecture.Rules fails on any other one, and on a listed one that no
+# longer does so, so the list only gets shorter. One class name per line.
+# Source: docs/reviews/2026-12-26-client-architecture-draft.md, "Architecture tests".
+
+# A place looks up what fills it, and the error report hands a listener's error to Blazor; both for good
+ListenerErrorReport
+Place
+
+# Older than the rule
+AppLogRun
+AppLogSheetView
+CaptureSheet
+EditingToolbar
+FocusPage
+ImportProgressBand
+ItemMenuEntryView
+ItemMenuPopover
+LinkPiece
+MoreMenuEntry
+OutlineLine
+OutlinePage
+SheetFrame
+TitleField

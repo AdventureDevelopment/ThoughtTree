@@ -1,4 +1,5 @@
 using ThoughtTree.Client.App.Diagnostics;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;

@@ -1,3 +1,4 @@
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Formatting;
@@ -11,8 +12,6 @@ internal static class MarkdownReader
     public static LinkTarget? FirstLink(NoteText note) => FirstLinkFinder.In(Blocks(note));
 
     public static IReadOnlyList<InlineText> TitleParts(TitleText title) => InlineReader.ReadTitle(title.Text);
-
-    public static TitleText WithoutMarkers(TitleText title) => new(InlinePlainText.Of(TitleParts(title)));
 
     public static IReadOnlyList<NoteBlock> RowLine(NoteText note)
     {

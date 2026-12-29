@@ -1,8 +1,12 @@
-using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.App.General;
 
 namespace ThoughtTree.Client.App.Export;
 
-public sealed record NotSavedMessage : ScreenMessage
+public sealed record NotSavedMessage : ResultMessage
 {
-    public override TResult Accept<TResult>(IScreenMessageVisitor<TResult> visitor) => visitor.Visit(this);
+    public static MessageName Id { get; } = MessageName.Of("not-saved");
+
+    public override MessageName Name => Id;
+
+    public override IReadOnlyList<MessageValue> Values => [];
 }

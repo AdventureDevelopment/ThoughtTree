@@ -1,0 +1,32 @@
+# Folder names that are not a feature. Any other folder src/<project>/<name>/ or tests/<intent>/<project>/<name>/ is a feature
+# from its first file: a change that touches it touches nothing else in src/ and tests/, except its line in the feature list.
+# feature_changes.py reads this file as it is on main. A new shared folder is named here first, in a pull request of its own.
+# An old feature leaves this file in the pull request that gives it its line in the list; none is ever added.
+# Format: "list", "shared" or "old", a space, the path or name. Source: docs/design/2026-12-28-export-with-fluxor-check.md.
+list src/ThoughtTree.Client/Features.cs
+
+shared Adapters
+shared BannedApis
+shared Clock
+shared Dependencies
+shared Deployment
+shared Endpoints
+shared Files
+shared Formats
+shared General
+shared Generators
+shared Harness
+shared Layout
+shared Parts
+shared Properties
+shared SpecHost
+shared Stores
+shared Support
+shared wwwroot
+
+old Capture
+old Diagnostics
+old Focus
+old Formatting
+old Import
+old Outline

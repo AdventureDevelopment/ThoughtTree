@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Resources;
 using System.Text;
+using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Diagnostics;
-using ThoughtTree.Client.Export;
 using ThoughtTree.Client.Import;
 using ThoughtTree.Client.Layout;
 using ThoughtTree.Client.Outline;
@@ -11,13 +11,12 @@ using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
 
-public static class Texts
+public static partial class Texts
 {
     private const string LineBreak = "\n";
 
     private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en");
     private static readonly ResourceManager Outline = new(typeof(OutlineTexts));
-    private static readonly ResourceManager Export = new(typeof(ExportTexts));
     private static readonly ResourceManager Import = new(typeof(ImportTexts));
     private static readonly ResourceManager AppLog = new(typeof(AppLogTexts));
     private static readonly ResourceManager Sheet = new(typeof(SheetTexts));
@@ -26,9 +25,6 @@ public static class Texts
 
     public static string In(CultureInfo language, string key) =>
         Outline.GetString(key, language) ?? throw new KeyNotFoundException(key);
-
-    public static string OfExport(CultureInfo language, string key, params object[] values) =>
-        string.Format(language, Export.GetString(key, language) ?? throw new KeyNotFoundException(key), values);
 
     public static string OfSheet(CultureInfo language, string key) => Sheet.GetString(key, language) ?? throw new KeyNotFoundException(key);
 

@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using ThoughtTree.Domain.Clock;
-using ThoughtTree.Domain.Export;
 
 namespace ThoughtTree.Domain.Outline;
 
@@ -22,11 +21,11 @@ public sealed record Projector
 
     internal int CheckpointCount => this.Checkpoints.Count;
 
+    internal ImmutableList<TreeEvent> AppliedInAgreedOrder { get; private init; } = [];
+
     private int CheckpointInterval { get; init; }
 
     private ImmutableHashSet<EventId> Ids { get; init; } = [];
-
-    private ImmutableList<TreeEvent> AppliedInAgreedOrder { get; init; } = [];
 
     private ImmutableList<Checkpoint> Checkpoints { get; init; }
 
@@ -70,12 +69,6 @@ public sealed record Projector
 
         return this.Rebuilt(withEvents, earliestNew);
     }
-
-    public ExportPoint Seen() => ExportPoint.After(this.AppliedInAgreedOrder);
-
-    public ItemExported? LatestExportOf(ItemId item) => this.AppliedInAgreedOrder.OfType<ItemExported>().LastOrDefault(exported => exported.ItemId == item);
-
-    public bool HasExportFrom(DeviceId device) => this.AppliedInAgreedOrder.OfType<ItemExported>().Any(exported => exported.DeviceId == device);
 
     internal static Projector WithCheckpointInterval(int eventsPerCheckpoint) => new(eventsPerCheckpoint);
 

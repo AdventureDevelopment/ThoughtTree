@@ -81,12 +81,18 @@ public sealed class BrowserFixture : IAsyncLifetime
 
     private const string DesktopBrowser = "Desktop Chrome";
 
+    private static void KeepListeningForFileChoosers(object? page, IFileChooser chooser)
+    {
+    }
+
     private async Task<IPage> NewPageAsync(PageSetup setup)
     {
         var options = new BrowserNewContextOptions(this.DeviceOptions(setup.Device)) { Locale = setup.Locale, ColorScheme = setup.ColorScheme };
         var context = await this.browser!.NewContextAsync(options);
         await context.AddInitScriptAsync(setup.InitScript);
-        return await context.NewPageAsync();
+        var page = await context.NewPageAsync();
+        page.FileChooser += KeepListeningForFileChoosers;
+        return page;
     }
 
     private BrowserNewContextOptions DeviceOptions(string device)

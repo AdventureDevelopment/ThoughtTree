@@ -1,9 +1,11 @@
-using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.App.General;
 
 namespace ThoughtTree.Client.Export;
 
 public sealed class ExportTexts
 {
+    public const string MenuEntry = nameof(MenuEntry);
+
     public const string ExportOne = nameof(ExportOne);
 
     public const string ExportMany = nameof(ExportMany);
@@ -32,13 +34,5 @@ public sealed class ExportTexts
 
     public const string ExportUnencrypted = nameof(ExportUnencrypted);
 
-    public const string ExportedOne = nameof(ExportedOne);
-
-    public const string ExportedMany = nameof(ExportedMany);
-
-    public const string NotSaved = nameof(NotSaved);
-
     public static string TitleKeyOf(ItemCount items) => items.OneOrMany(ExportOne, ExportMany);
-
-    public static string ExportedKeyOf(ItemCount items) => items.OneOrMany(ExportedOne, ExportedMany);
 }

@@ -1,5 +1,8 @@
+using Fluxor;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Domain.Outline;
 
@@ -7,14 +10,20 @@ namespace ThoughtTree.Client.App.Outline;
 
 internal sealed class ScreenContext
 {
+    private readonly IDispatcher appStore;
+    private readonly ISheetOverThePage sheet;
+    private KeptState kept = Browsing.With(null);
     private ArrivedFile? waitingFile;
 
-    public ScreenContext(TreeInMemory tree, Navigator navigator, FocusTrail focus, FeatureLog log)
+    public ScreenContext(TreeInMemory tree, Navigator navigator, FocusTrail focus, FeatureLog log, IDispatcher appStore, ISheetOverThePage sheet, IItemCommands commands)
     {
         this.Tree = tree;
         this.Navigator = navigator;
         this.Focus = focus;
         this.Log = log;
+        this.appStore = appStore;
+        this.sheet = sheet;
+        this.Commands = commands;
     }
 
     public TreeInMemory Tree { get; }
@@ -25,9 +34,9 @@ internal sealed class ScreenContext
 
     public FeatureLog Log { get; }
 
-    public ScreenState State { get; private set; } = Browsing.With(null);
+    public IItemCommands Commands { get; }
 
-    public ScreenMessage? Message { get; private set; }
+    public ScreenState State => this.sheet.IsOpen() ? new Covered(this.kept, this.sheet) : this.kept;
 
     public ImportRun? Import { get; private set; }
 
@@ -35,28 +44,27 @@ internal sealed class ScreenContext
 
     public bool IsOnFocusPage() => this.Root is not null;
 
-    public void Show(ScreenMessage? message)
-    {
-        this.Message = message;
-        if (message is not null)
-        {
-            this.Log.Tell(MessageLines.Of(message));
-        }
-    }
+    public void Show(ScreenMessage message) => this.appStore.Dispatch(new WorkEnded(message));
+
+    public void Give(IUserCommand command) => this.appStore.Dispatch(command);
+
+    public void TellThatTheUserActed() => this.appStore.Dispatch(new UserActed());
 
     public void Enter(ScreenState next)
     {
-        this.State = next;
+        this.kept = next.Kept;
         this.LetTheWaitingFileIn();
     }
 
+    public void EndWhatIsBeneath() => this.Enter(this.kept.End(this));
+
     public void CloseSheet()
     {
-        this.Show(null);
+        this.TellThatTheUserActed();
         this.Enter(this.State.CloseSheet(this));
     }
 
-    public TitleText PlainTitleOf(ItemId item) => TitleText.PlainFrom(this.Tree.Tree.Get(item).Title);
+    public TitleText PlainTitleOf(ItemId item) => PlainTitles.Of(this.Tree.Tree.Get(item).Title);
 
     public bool IsAddingItems() => this.Import?.AddsItems() ?? false;
 
@@ -97,12 +105,12 @@ internal sealed class ScreenContext
         this.waitingFile = null;
     }
 
-    private void LetTheWaitingFileIn()
+    public void LetTheWaitingFileIn()
     {
         if (this.waitingFile is { } file && this.State.TakesASheet())
         {
             this.EndImport();
-            this.State = this.State.Open(file);
+            this.kept = this.State.Open(file).Kept;
         }
     }
 }

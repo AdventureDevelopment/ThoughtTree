@@ -23,6 +23,8 @@ public static class SpecHostProgram
         builder.Services.Replace(ServiceDescriptor.Transient<IIdGenerator>(services => services.GetRequiredService<SpecRun>().Ids));
         builder.Services.Replace(ServiceDescriptor.Transient(services => services.GetRequiredService<SpecRun>().Build));
         builder.Services.Replace(ServiceDescriptor.Transient(services => services.GetRequiredService<SpecRun>().Start));
+        builder.Services.MakeTheAppStoreAnewInEachRun();
+        MakeAnewInEachRun<TreeInMemory>(builder.Services);
         MakeAnewInEachRun<OutlineScreen>(builder.Services);
         MakeAnewInEachRun<NoteFormatting>(builder.Services);
         MakeAnewInEachRun<AppLog>(builder.Services);

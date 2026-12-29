@@ -44,7 +44,15 @@ internal sealed record CapturingLine : LineState
 
     protected override Browsing Finish(ScreenContext context)
     {
-        context.Show(this.Session.Close(context.Tree.Tree));
+        if (this.Session.Close(context.Tree.Tree) is { } message)
+        {
+            context.Show(message);
+        }
+        else
+        {
+            context.TellThatTheUserActed();
+        }
+
         return this.BrowsingAfter();
     }
 

@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Capture;
-using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
@@ -25,9 +24,6 @@ public sealed partial class OutlinePage : IAsyncDisposable
 
     [Inject]
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
-
-    [Inject]
-    private BranchFiles Files { get; set; } = default!;
 
     [Inject]
     private FileImport FileImport { get; set; } = default!;
@@ -64,6 +60,12 @@ public sealed partial class OutlinePage : IAsyncDisposable
     };
 
     private string AriaMoreExpanded => this.IsMoreOpen ? Aria.True : Aria.False;
+
+    private bool IsOutOfReach => this.Screen.PageReach switch
+    {
+        PageReach.BehindASheet => true,
+        PageReach.InReach => false,
+    };
 
     private bool ShowsCaptureButton => this.Screen.Mode is not (ScreenMode.Capturing or ScreenMode.Dragging);
 

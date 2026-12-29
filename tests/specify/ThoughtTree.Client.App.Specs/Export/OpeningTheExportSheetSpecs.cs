@@ -2,6 +2,7 @@ using LambdaTale;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Specs.Support;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Export;
 
@@ -135,5 +136,140 @@ public sealed class OpeningTheExportSheetSpecs
                 device.ExportSheet?.Warning.ShouldBe(ExportWarning.FullUnread);
                 device.ExportSheet?.LastFormat.ShouldBeNull();
             });
+    }
+
+    [Scenario]
+    public void D_180_After_one_export_the_export_of_any_other_item_shows_the_short_warning()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' exported, and 'Reading' never exported"
+            .x(async () => await device.Write("Ideas", "Reading").ExportAsync("Ideas"));
+
+        "When the user opens the export of 'Reading'"
+            .x(() => device.OpenExport("Reading"));
+
+        "Then the short warning shows"
+            .x(() => device.ExportSheet.ShouldNotBeNull().Warning.ShouldBe(ExportWarning.Brief));
+    }
+
+    [Scenario]
+    public void D_180_A_warning_that_was_only_ticked_waits_to_be_read_again()
+    {
+        var device = new Device();
+
+        "Given the first export of 'Ideas' closed after its warning was ticked"
+            .x(() => device.Write("Ideas").OpenExport("Ideas").TickTheWarning().CloseTheSheet());
+
+        "When the user opens the export of 'Ideas' again"
+            .x(() => device.OpenExport("Ideas"));
+
+        "Then the full warning waits to be read"
+            .x(() => device.ExportSheet.ShouldNotBeNull().Warning.ShouldBe(ExportWarning.FullUnread));
+    }
+
+    [Scenario]
+    [Trait("ADR", "ADR-078")]
+    public void D_180_A_format_that_was_only_chosen_is_not_the_last_one()
+    {
+        var device = new Device();
+
+        "Given the export of 'Ideas' closed after OPML was chosen"
+            .x(() => device.Write("Ideas").OpenExport("Ideas").ChooseFormat(FormatChoice.Opml).CloseTheSheet());
+
+        "When the user opens the export of 'Ideas' again"
+            .x(() => device.OpenExport("Ideas"));
+
+        "Then Markdown is chosen, without a last time"
+            .x(() =>
+            {
+                device.ExportSheet.ShouldNotBeNull().Format.ShouldBe(FormatChoice.Markdown);
+                device.ExportSheet.ShouldNotBeNull().LastFormat.ShouldBeNull();
+            });
+    }
+
+    [Scenario]
+    public void D_180_An_explained_warning_is_one_line_again_in_the_next_export()
+    {
+        var device = new Device();
+
+        "Given a later export of 'Ideas' closed after its warning was explained"
+            .x(async () =>
+            {
+                await device.Write("Ideas").ExportAsync("Ideas");
+                device.OpenExport("Ideas").AskWhatThisMeans().CloseTheSheet();
+            });
+
+        "When the user opens the export of 'Ideas' again"
+            .x(() => device.OpenExport("Ideas"));
+
+        "Then the short warning shows"
+            .x(() => device.ExportSheet.ShouldNotBeNull().Warning.ShouldBe(ExportWarning.Brief));
+    }
+
+    [Scenario]
+    public void D_208_The_number_of_items_follows_an_import_that_ends_in_the_same_item()
+    {
+        var device = new Device();
+
+        "Given the export of 'Ideas' open while a file with 251 items is being added inside it"
+            .x(async () =>
+            {
+                await device.Write("Ideas").ChooseFileAsync("Ideas", "many.opml", OpmlText.Wide("Many", 250));
+                device.StartASlowImport().OpenExport("Ideas");
+            });
+
+        "When the import ends"
+            .x(async () => await device.FinishItAsync());
+
+        "Then the sheet counts 'Ideas' and what came in"
+            .x(() => device.ExportSheet.ShouldNotBeNull().Items.Value.ShouldBe(252));
+    }
+
+    [Scenario]
+    public void D_208_As_last_time_stays_as_the_sheet_opened_when_an_earlier_export_ends()
+    {
+        var device = new Device();
+        Task export = Task.CompletedTask;
+
+        "Given the export of 'Ideas' open again while its first file is still being saved"
+            .x(() =>
+            {
+                device.Write("Ideas").HoldTheNextSave();
+                export = device.ExportAsync("Ideas");
+                device.OpenExport("Ideas");
+            });
+
+        "When the save ends"
+            .x(async () =>
+            {
+                device.FinishTheHeldSave();
+                await export;
+            });
+
+        "Then the sheet still names no format of the last time and still asks to confirm the full warning"
+            .x(() => (device.ExportSheet?.LastFormat, device.ExportSheet?.Warning).ShouldBe((null, ExportWarning.FullUnread)));
+    }
+
+    [Scenario]
+    public void D_180_As_last_time_is_the_items_own_format_after_two_saves_that_ended_in_the_other_order()
+    {
+        var device = new Device();
+
+        "Given 'Reading' exported as OPML while the file of 'Ideas' was still being saved as Markdown"
+            .x(async () =>
+            {
+                device.Write("Ideas", "Reading").HoldTheNextSave();
+                var first = device.ExportAsync("Ideas");
+                await device.OpenExport("Reading").ChooseFormat(FormatChoice.Opml).TickTheWarning().ExportAsync();
+                device.FinishTheHeldSave();
+                await first;
+            });
+
+        "When the user opens the export of 'Ideas'"
+            .x(() => device.OpenExport("Ideas"));
+
+        "Then Markdown is marked as last time"
+            .x(() => device.ExportSheet.ShouldNotBeNull().LastFormat.ShouldBe(FormatChoice.Markdown));
     }
 }

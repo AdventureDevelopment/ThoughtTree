@@ -3,6 +3,17 @@ function holdsFocus(element) {
     return element === document.activeElement;
 }
 
+function controlsThatTakeTheKeyboardOutside(sheetId) {
+    const before = document.activeElement;
+    const outside = [...document.querySelectorAll('button, a, input, [tabindex]')].filter(element => !element.closest(`[data-testid="${sheetId}"]`) && element.dataset.testid);
+    const taking = outside.filter(element => {
+        element.focus();
+        return element === document.activeElement;
+    });
+    before.focus();
+    return taking.map(element => element.dataset.testid);
+}
+
 function showsFocusRing(element) {
     return element.matches(':focus-visible');
 }
@@ -50,6 +61,10 @@ function refuseTheClipboard() {
 
 function refuseTheStorage() {
     IDBDatabase.prototype.transaction = () => { throw refusal('QuotaExceededError'); };
+}
+
+function refuseToSaveFiles() {
+    URL.createObjectURL = () => { throw refusal('SecurityError'); };
 }
 
 function isSelectedWhole(field) {

@@ -1,6 +1,6 @@
 using System.Globalization;
-using ThoughtTree.Client.App.Export.Formats;
-using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.App.Formats;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Import;

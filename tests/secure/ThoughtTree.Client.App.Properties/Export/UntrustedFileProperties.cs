@@ -1,6 +1,6 @@
 using System.Text;
 using CsCheck;
-using ThoughtTree.Client.App.Export.Formats;
+using ThoughtTree.Client.App.Formats;
 using ThoughtTree.Domain.Properties.Support;
 
 namespace ThoughtTree.Client.App.Properties.Export;

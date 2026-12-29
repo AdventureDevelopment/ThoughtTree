@@ -9,7 +9,7 @@ namespace ThoughtTree.Architecture.Rules.Harness;
 [Trait("ADR", "ADR-051")]
 public sealed class LogWordRules
 {
-    private const string Word = "LogWord";
+    private static readonly string[] Words = ["LogWord", "MessageName"];
 
     private const string ApprovedList = "eng/approved-log-words.txt";
 
@@ -34,6 +34,15 @@ public sealed class LogWordRules
     [InlineData("class A { object B(string title) => LogWord.Of(title); }", 1)]
     [InlineData("class A { object B(Thing thing) => LogWord.Exactly(thing.Name); }", 1)]
     [InlineData("class A { object B(string title) => LogWord.Of($\"{title}\"); }", 1)]
+    [InlineData("class A { object B = MessageName.Of(\"one\"); }", 0)]
+    [InlineData("class A { object B(string title) => MessageName.Of(title); }", 1)]
+    [InlineData("class A { object B(string title) => General.MessageName.Of(title); }", 1)]
+    [InlineData("class A { object B(string title) => global::Shop.Diagnostics.LogWord.Of(title); }", 1)]
+    [InlineData("class A { object B = Diagnostics.LogWord.Of(\"one\"); }", 0)]
+    [InlineData("class A { Func<string, MessageName> make = MessageName.Of; }", 1)]
+    [InlineData("class A { object B(string[] titles) => titles.Select(Diagnostics.LogWord.Exactly); }", 1)]
+    [InlineData("using static Shop.General.MessageName; class A { object B(string title) => Of(title); }", 1)]
+    [InlineData("using Name = Shop.General.MessageName; class A { object B(string title) => Name.Of(title); }", 1)]
     public void Open_words_are_found(string code, int expected) => OpenWordsIn("A.cs", code).Count().ShouldBe(expected);
 
     private static IEnumerable<string> OpenWordsIn(string file, string code)
@@ -41,11 +50,18 @@ public sealed class LogWordRules
         var root = CSharpSyntaxTree.ParseText(code).GetRoot();
         var constants = root.DescendantNodes().OfType<FieldDeclarationSyntax>().Where(field => field.Modifiers.Any(SyntaxKind.ConstKeyword))
             .SelectMany(field => field.Declaration.Variables).Select(variable => variable.Identifier.ValueText).ToHashSet();
-        return root.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(call => call.Expression is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: Word } } member && Factories.Contains(member.Name.Identifier.ValueText))
-            .Where(call => !IsFixed(call.ArgumentList.Arguments.Single().Expression, constants))
-            .Select(call => $"{file}: {call}");
+        var open = root.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+            .Where(member => Words.Contains(LastNameOf(member.Expression)) && Factories.Contains(member.Name.Identifier.ValueText))
+            .Where(member => !IsCalledWithAFixedText(member, constants));
+        var hidden = root.DescendantNodes().OfType<UsingDirectiveSyntax>()
+            .Where(directive => (directive.Alias is not null || directive.StaticKeyword.IsKind(SyntaxKind.StaticKeyword)) && Words.Contains(LastNameOf(directive.NamespaceOrType)));
+        return open.Concat<SyntaxNode>(hidden).Select(found => $"{file}: {found.Parent}");
     }
+
+    private static string LastNameOf(SyntaxNode name) => name.DescendantNodesAndSelf().OfType<SimpleNameSyntax>().LastOrDefault()?.Identifier.ValueText ?? "";
+
+    private static bool IsCalledWithAFixedText(MemberAccessExpressionSyntax member, HashSet<string> constants) =>
+        member.Parent is InvocationExpressionSyntax call && call.Expression == member && IsFixed(call.ArgumentList.Arguments.Single().Expression, constants);
 
     private static bool IsFixed(ExpressionSyntax argument, HashSet<string> constants) => argument switch
     {

@@ -1,0 +1,25 @@
+using Fluxor;
+using ThoughtTree.Client.App.General;
+
+namespace ThoughtTree.Client.App.Export;
+
+internal sealed class ConfirmingAnExport : Listener<SaveExport>
+{
+    private readonly IState<ChosenExport> chosen;
+    private readonly ITreeReading tree;
+
+    public ConfirmingAnExport(IState<ChosenExport> chosen, ITreeReading tree, ListenerErrors errors)
+        : base(errors)
+    {
+        this.chosen = chosen;
+        this.tree = tree;
+    }
+
+    protected override void Hear(SaveExport heard, IDispatcher appStore)
+    {
+        if (ExportConfirmed.From(this.chosen.Value, this.tree) is { } confirmed)
+        {
+            appStore.Dispatch(confirmed);
+        }
+    }
+}

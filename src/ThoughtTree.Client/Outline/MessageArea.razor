@@ -1,6 +1,8 @@
+@inherits SmartComponent
+
 <div class="message-area" role="status">
     @if (this.ShowsMessage)
     {
-        <p class="message" data-testid="@TestIds.Message" dir="auto">@this.MessageText</p>
+        <p class="message" data-testid="@TestIds.Message" dir="auto"><FeatureTextView Text="this.MessageText" /></p>
     }
 </div>

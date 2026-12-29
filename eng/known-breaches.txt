@@ -1,0 +1,39 @@
+# Folders of ThoughtTree.Client and ThoughtTree.Client.App that know each other although no feature may know another and no
+# feature and no part may know each other. Anyone may use the small core in General, the dumb components in Layout and the
+# skills in Formats and Files; these may use nobody. FeatureRules in tests/secure/ThoughtTree.Architecture.Rules fails on any
+# other pair, and on a pair listed here that is settled, so the list only gets shorter. Format: "who knows -> whom".
+# Source: docs/reviews/2026-12-26-client-architecture-draft.md, "Architecture tests"; docs/design/2026-12-28-export-with-fluxor-a-b.md.
+
+# Where the old screen meets the app store, until it is rebuilt
+Outline -> Parts.History
+Outline -> Parts.Logging
+Outline -> Parts.Message
+Outline -> Parts.Sheets
+Parts.Logging -> Diagnostics
+
+# Older than the rule
+Capture -> Diagnostics
+Capture -> Focus
+Capture -> Formatting
+Capture -> Outline
+Export -> Formatting
+Export -> Outline
+Focus -> Diagnostics
+Focus -> Formatting
+Focus -> Import
+Focus -> Outline
+Formatting -> Diagnostics
+Formatting -> Focus
+Formatting -> Outline
+Formats -> Formatting
+Import -> Capture
+Import -> Diagnostics
+Import -> Focus
+Import -> Formatting
+Import -> Outline
+Layout -> Outline
+Outline -> Capture
+Outline -> Diagnostics
+Outline -> Focus
+Outline -> Formatting
+Outline -> Import

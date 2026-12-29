@@ -1,20 +1,26 @@
 using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.General;
 
 namespace ThoughtTree.Client.Outline;
 
-public sealed record ItemMenuEntryLook(BarIconShape Icon, string TextKey, LinkTarget? Link, string TestId)
+public sealed record ItemMenuEntryLook(BarIconShape Icon, FeatureText Text, LinkTarget? Link, string TestId)
 {
-    public static ItemMenuEntryLook Of(ItemMenuEntry entry) => entry.Accept(new Looks());
+    public static ItemMenuEntryLook Of(ItemMenuEntry entry, OfferedLooks offered) => entry.Accept(new Looks(offered));
 
     private sealed class Looks : IItemMenuEntryVisitor<ItemMenuEntryLook>
     {
-        public ItemMenuEntryLook VisitFocus() => new(BarIconShape.Focus, OutlineTexts.Focus, null, TestIds.OpenFocus);
+        private readonly OfferedLooks offered;
 
-        public ItemMenuEntryLook VisitOpenLink(LinkTarget target) => new(BarIconShape.OpenLink, OutlineTexts.OpenLink, target, TestIds.OpenLink);
+        public Looks(OfferedLooks offered) => this.offered = offered;
 
-        public ItemMenuEntryLook VisitExport() => new(BarIconShape.Export, OutlineTexts.Export, null, TestIds.OpenExport);
+        public ItemMenuEntryLook VisitFocus() => new(BarIconShape.Focus, FeatureText.Of<OutlineTexts>(OutlineTexts.Focus), null, TestIds.OpenFocus);
 
-        public ItemMenuEntryLook VisitImport() => new(BarIconShape.Import, OutlineTexts.Import, null, TestIds.OpenImport);
+        public ItemMenuEntryLook VisitOpenLink(LinkTarget target) => new(BarIconShape.OpenLink, FeatureText.Of<OutlineTexts>(OutlineTexts.OpenLink), target, TestIds.OpenLink);
+
+        public ItemMenuEntryLook VisitOffered(IUserCommand command) => this.offered.Of(command.Name);
+
+        public ItemMenuEntryLook VisitImport() => new(BarIconShape.Import, FeatureText.Of<OutlineTexts>(OutlineTexts.Import), null, TestIds.OpenImport);
     }
 }

@@ -1,4 +1,5 @@
 using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.General;
 
 namespace ThoughtTree.Client.App.Outline;
 
@@ -8,7 +9,7 @@ public interface IItemMenuEntryVisitor<out TResult>
 
     public TResult VisitOpenLink(LinkTarget target);
 
-    public TResult VisitExport();
+    public TResult VisitOffered(IUserCommand command);
 
     public TResult VisitImport();
 }

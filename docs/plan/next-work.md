@@ -11,10 +11,10 @@ Two queues (owner, 2026-12-12; cards A, G and I of `docs/reviews/2026-12-12-feat
   - `task`: work for one worker session; "next" is the first `task` item.
   - `decision`: the owner decides, no worker starts; the coordinator puts it to the owner as a card. It names the
     items it blocks as "blocks: <item titles>", or "blocks: nothing" (owner, 2026-12-12). A worker that stops for an owner decision keeps its item and marks it `decision`.
-  - `waiting: <trigger>`: skipped until the feature named as its trigger is merged; then it becomes `task` or `decision`.
+  - `waiting: <trigger>`: skipped until the feature or branch named as its trigger is merged; then it becomes `task` or `decision`.
 - The device queue holds the checks that need a real device, most of them an iPhone or iPad; it is worked on only when the owner says that device is at hand.
 
-One pull request per item from `main`. The three preview slots of the
+One pull request per item from `main`; shared code a feature needs comes before it, in its own (AGENTS.md section 4). The three preview slots of the
 Free plan limit the work in progress: read-only jobs (no push) run at any time; a job that will open a pull request
 with a preview starts only if a slot is free by the time it pushes; merging frees a slot, starting does not (owner,
 2026-12-06).
@@ -254,6 +254,12 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   From `docs/reviews/2026-12-09-tutorial-tree-font-and-note-line.md` (card H of the feature-list review): 53-U5,
   53-S2, and the two checks of its "Overlap with earlier reviews" (`CloneRules` for `.razor.cs` and `app.css`,
   `SpecHelperRules` for When steps that join two verbs).
+- **Rebuild Import in the new architecture** · `waiting: draft #100 (Export with Fluxor)` (owner, 2026-12-29: "yes, the button waits until Import is
+  rebuilt"). With it comes the button "Open the report" in the message after an import; starting point: `docs/design/2026-12-29-button-in-a-message.md`.
+- **Names of log lines the rule does not see** · `task` (found with the independent reading of "Export with Fluxor",
+  piece E, 2026-12-29; ADR-051): `LogLineRules` misses an open text in `LogLine.Of` and `CommandName.Of` behind a
+  namespace (`General.CommandName.Of(title)`) and as a method group (`titles.Select(LogLine.Of)`); tried with three
+  planted calls, none found. `LogWordRules` shows the way: the last name of the type, method groups, aliases.
 - **Rest of the UI specification harness** · `task` (found in slice 1, 2026-12-05; `docs/architecture.md` section 8): the axe
   scan after every step (Deque.AxeCore.Playwright, MPL-2.0, allowed in tests by ADR-050), the keyboard-only rerun,
   WebKit and Firefox in the push gate, the component rules in `Client.Rules`; the screenshots for pull requests are on the preview (ADR-094);
@@ -277,7 +283,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Check the More popover outdoors** · `decision` · blocks: nothing (owner, 2026-12-06): look at the More popover (P5, D-201) in bright daylight
   on the owner's phone; if its edge is too weak, fall back to variant P2, a soft shadow in addition to the border (D-201, "Not chosen").
 - **The rest of the tutorial** · `waiting: each lesson's feature` (found with the tutorial as first data, 2026-12-05; D-143, D-197, ADR-074): lessons 2
-  and 5 to 9 come with their features, in the outline of D-197 under the top-level item "Tutorial" (D-199); the
+  and 5 to 9 each come in a pull request of their own after their feature, in the outline of D-197 under the top-level item "Tutorial" (D-199); the
   Welcome's line that thoughts stay on the device and are protected (D-134) with slices 2 and 3, the link to "My
   thoughts" in lesson 10 (D-145) with a second tree; the owner's wording of lessons 1, 3 and 10 (then 9) in pull request #29.
 - **The inbox's theme "Inbox"** · `waiting: themes` (owner, 2026-12-08, found with "Build capture: 📥 and the inbox"; ADR-066, D-68,

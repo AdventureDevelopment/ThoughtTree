@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Components;
-using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Focus;
 
@@ -22,15 +21,15 @@ public sealed partial class ItemMenuEntryView
     public EventCallback OnChoose { get; set; }
 
     [Inject]
-    private KeyboardFocus Keyboard { get; set; } = default!;
+    private OfferedLooks Offered { get; set; } = default!;
 
     [Inject]
-    private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
+    private KeyboardFocus Keyboard { get; set; } = default!;
 
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
 
-    private ItemMenuEntryLook Look => ItemMenuEntryLook.Of(this.Entry);
+    private ItemMenuEntryLook Look => ItemMenuEntryLook.Of(this.Entry, this.Offered);
 
     private LinkAnchor? Anchor => this.Look.Link is { } link ? LinkAnchor.To(link, this.Navigation) : null;
 

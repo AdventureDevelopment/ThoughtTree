@@ -1,3 +1,5 @@
+using ThoughtTree.Client.App.General;
+
 namespace ThoughtTree.Client.App.Outline;
 
 internal readonly record struct TypedTitle(TitleText Text, TitleEntry Entry)

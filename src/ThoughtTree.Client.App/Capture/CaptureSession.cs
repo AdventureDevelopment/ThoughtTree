@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Domain.Outline;
 
@@ -15,5 +17,5 @@ internal sealed record CaptureSession(ItemId Inbox, ItemId? ReturnTo)
     public CaptureSession WithCaptured(ItemId item) => this with { Captured = this.Captured.Add(item) };
 
     public CaptureMessage? Close(Tree tree) =>
-        this.Captured.IsEmpty ? null : new CaptureMessage(new ItemCount(this.Captured.Count), TitleText.PlainFrom(tree.Get(this.Inbox).Title));
+        this.Captured.IsEmpty ? null : new CaptureMessage(new ItemCount(this.Captured.Count), PlainTitles.Of(tree.Get(this.Inbox).Title));
 }

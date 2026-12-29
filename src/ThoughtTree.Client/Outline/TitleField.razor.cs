@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
-using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.App.General;
 
 namespace ThoughtTree.Client.Outline;
 

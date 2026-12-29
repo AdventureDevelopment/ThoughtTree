@@ -1,0 +1,64 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Edit(/**/src/**)",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 -I eng/feature-changes/feature_changes.py edit",
+            "timeout": 90,
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "if": "Edit(/**/tests/**)",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 -I eng/feature-changes/feature_changes.py edit",
+            "timeout": 90,
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "if": "Write(/**/src/**)",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 -I eng/feature-changes/feature_changes.py edit",
+            "timeout": 90,
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "if": "Write(/**/tests/**)",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 -I eng/feature-changes/feature_changes.py edit",
+            "timeout": 90,
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "if": "NotebookEdit(/**/src/**)",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 -I eng/feature-changes/feature_changes.py edit",
+            "timeout": 90,
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "if": "NotebookEdit(/**/tests/**)",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && python3 -I eng/feature-changes/feature_changes.py edit",
+            "timeout": 90,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "given=$(cat); cd \"$CLAUDE_PROJECT_DIR\" && printf '%s' \"$given\" | python3 -I eng/feature-changes/feature_changes.py done; code=$?; if [ $code -eq 0 ]; then exit 0; elif [ $code -eq 3 ]; then exit 2; fi; case \"$given\" in *'\"stop_hook_active\":true'*) echo '{\"systemMessage\":\"The check of feature changes could not run; the branch check decides.\"}'; exit 0;; esac; echo \"The check of feature changes could not run. Repair eng/feature-changes, or report it.\" >&2; exit 2",
+            "timeout": 90
+          }
+        ]
+      }
+    ]
+  }
+}

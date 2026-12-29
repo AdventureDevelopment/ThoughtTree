@@ -71,5 +71,5 @@ internal sealed class ItemLinks
         return written.ToString();
     }
 
-    private string PlainTitleOf(ItemId item) => this.tree.Find(item) is { } linked ? TitleText.PlainFrom(linked.Title).Text : "";
+    private string PlainTitleOf(ItemId item) => this.tree.Find(item) is { } linked ? PlainTitles.Of(linked.Title).Text : "";
 }

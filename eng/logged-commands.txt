@@ -14,7 +14,7 @@ quiet OutlineScreen.LeaveWriting  # follows from another action
 quiet OutlineScreen.ScrollRestored  # follows from another action
 quiet OutlineScreen.LeavePage  # the page reports it
 quiet OutlineScreen.ReturnToPage  # the page reports it
-src/ThoughtTree.Client.App/Export/BranchFiles.cs
+quiet OutlineScreen.Give  # the command names itself, and the log hears it
 src/ThoughtTree.Client.App/Import/FileImport.cs
 src/ThoughtTree.Client.App/Formatting/NoteFormatting.cs
 quiet NoteFormatting.Report  # the editor's own reports

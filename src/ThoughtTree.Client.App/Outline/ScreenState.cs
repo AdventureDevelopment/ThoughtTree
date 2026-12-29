@@ -1,7 +1,7 @@
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Diagnostics;
-using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Domain.Outline;
 
@@ -13,6 +13,8 @@ internal abstract record ScreenState
     {
     }
 
+    public abstract KeptState Kept { get; }
+
     public abstract ScreenMode Mode { get; }
 
     public abstract KeyboardTarget KeyboardTarget { get; }
@@ -20,6 +22,8 @@ internal abstract record ScreenState
     public abstract ItemId? Selected { get; }
 
     public abstract Writing Writing { get; }
+
+    public virtual PageReach PageReach => PageReach.InReach;
 
     public virtual EditedLine? Line => null;
 
@@ -30,8 +34,6 @@ internal abstract record ScreenState
     public virtual MoreEntry? HighlightedMoreEntry => null;
 
     public virtual ItemMenu ItemMenu => ItemMenu.Closed;
-
-    public virtual ExportSheet? ExportSheet => null;
 
     public virtual AppLogSheet? AppLogSheet => null;
 
@@ -77,8 +79,6 @@ internal abstract record ScreenState
 
     public virtual ScreenState CloseItemMenu() => this;
 
-    public virtual ScreenState Show(ExportSheet sheet) => this;
-
     public virtual ScreenState Show(ImportSheet sheet) => this;
 
     public virtual ScreenState Show(AppLogSheet sheet) => this;
@@ -88,8 +88,6 @@ internal abstract record ScreenState
     public virtual ScreenState Open(ArrivedFile file) => this;
 
     public virtual ScreenState CloseSheet(ScreenContext context) => this;
-
-    public virtual PreparedExport? ConfirmExport(ScreenContext context) => null;
 
     public virtual ScreenState Type(TitleText draft, ScreenContext context) => this;
 

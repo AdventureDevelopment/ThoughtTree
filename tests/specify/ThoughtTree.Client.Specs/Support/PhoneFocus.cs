@@ -19,6 +19,8 @@ public sealed class PhoneFocus
 
     public async Task TapItemMenuAsync() => await this.core.TapThenWaitForNextFrameAsync(this.core.Page.GetByTestId(TestIds.ItemMenuButton));
 
+    public ILocator ItemMenuEntryNamed(string name) => this.core.Page.GetByTestId(TestIds.ItemMenu).GetByRole(AriaRole.Menuitem, new() { Name = name, Exact = true });
+
     public async Task ChooseInItemMenuAsync(string textKey) => await this.core.TapThenWaitForNextFrameAsync(this.ItemMenuEntry(textKey));
 
     public async Task ChooseFocusInItemMenuAsync()
@@ -148,8 +150,7 @@ public sealed class PhoneFocus
         column.Branch.BorderWidths.ShouldAllBe(width => width == 0);
     }
 
-    private ILocator ItemMenuEntry(string textKey) =>
-        this.core.Page.GetByTestId(TestIds.ItemMenu).GetByRole(AriaRole.Menuitem, new() { Name = Texts.In(this.core.Language, textKey), Exact = true });
+    private ILocator ItemMenuEntry(string textKey) => this.ItemMenuEntryNamed(Texts.In(this.core.Language, textKey));
 
     private async Task<FocusColumn> FocusColumnAsync() =>
         await this.core.Page.EvaluateAsync<FocusColumn>(

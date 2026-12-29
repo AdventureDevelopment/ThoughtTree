@@ -1,14 +1,15 @@
+using Fluxor;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Diagnostics;
-using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
-public sealed class OutlineScreen : IDragTarget
+public sealed class OutlineScreen : IDragTarget, ICoveredScreen
 {
     private readonly TreeInMemory tree;
     private readonly Navigator navigator;
@@ -17,18 +18,17 @@ public sealed class OutlineScreen : IDragTarget
     private readonly ShownNodes shownOutline = new();
     private readonly ShownNodes shownBranch = new();
 
-    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, FeatureLog log)
+    public OutlineScreen(TreeInMemory tree, TimeProvider time, TreeStart start, FeatureLog log, IDispatcher appStore, ISheetOverThePage sheet, IItemCommands commands)
     {
         this.Log = log;
-        this.tree = new TreeInMemory(time, ids);
+        this.tree = tree;
         this.tree.CreateInbox(start.Inbox.ToTitle());
         this.tree.CreateAll(start.Tutorial);
-        this.tree.Written += written => log.TellCounted(TreeLines.Of(written.Kind), written.Times.ForTheLog());
+        this.tree.Written += written => appStore.Dispatch(new TreeWritten(this.tree.Tree, written));
         this.focus = new FocusTrail(this.tree);
         this.navigator = new Navigator(this.tree, log);
-        this.context = new ScreenContext(this.tree, this.navigator, this.focus, log);
+        this.context = new ScreenContext(this.tree, this.navigator, this.focus, log, appStore, sheet, commands);
         this.ImportSteps = new ImportSteps(this.context, time, this.DrawAgain);
-        this.ExportSteps = new ExportSteps(this.context);
     }
 
     public event Action? ChangedByItself;
@@ -36,8 +36,6 @@ public sealed class OutlineScreen : IDragTarget
     public MoreMenu More => this.state.More;
 
     public ItemMenu ItemMenu => this.state.ItemMenu;
-
-    public ExportSheet? ExportSheet => this.state.ExportSheet;
 
     public ImportSheet? ImportSheet => this.state.ArrivedFile?.Sheet;
 
@@ -59,9 +57,9 @@ public sealed class OutlineScreen : IDragTarget
 
     public CaptureView? Capture => this.state.Capture is { } session ? new CaptureView(this.context.PlainTitleOf(session.Inbox), this.TreeName, this.NodesNow().CapturedUnder(session.Inbox)) : null;
 
-    public ScreenMessage? Message => this.context.Message;
-
     public ScreenMode Mode => this.state.Mode;
+
+    public PageReach PageReach => this.state.PageReach;
 
     public IReadOnlyList<OutlineNode> Nodes => this.shownOutline.Show(this.NodesNow().Under(null, ShownNotes.FirstLine));
 
@@ -71,11 +69,9 @@ public sealed class OutlineScreen : IDragTarget
 
     public NodeKey? TabStop => this.KeyboardNode ?? (this.tree.Tree.ChildrenOf(this.Root) is [var first, ..] ? NodeKey.Of(first) : null);
 
-    internal FeatureLog Log { get; }
-
     internal ImportSteps ImportSteps { get; }
 
-    internal ExportSteps ExportSteps { get; }
+    private FeatureLog Log { get; }
 
     private ItemId? Root => this.context.Root;
 
@@ -123,7 +119,11 @@ public sealed class OutlineScreen : IDragTarget
 
     public void CloseItemMenu() => this.Act(MenuLines.CloseItemMenu, () => this.state.CloseItemMenu());
 
-    public void OpenExport() => this.Act(ExportLines.Open, () => this.state.End(this.context).OpenExport(this.context));
+    public void Give(IUserCommand command)
+    {
+        this.context.Give(command);
+        this.context.EndWhatIsBeneath();
+    }
 
     public void CloseSheet() => this.Act(OutlineLines.CloseSheet, () => this.state.CloseSheet(this.context));
 
@@ -257,8 +257,6 @@ public sealed class OutlineScreen : IDragTarget
         this.DrawAgain();
     }
 
-    internal void Show(ExportSheet sheet) => this.ActQuietly(() => this.state.Show(sheet));
-
     internal void Show(AppLogSheet sheet)
     {
         this.ActQuietly(() => this.state.Show(sheet));
@@ -268,6 +266,12 @@ public sealed class OutlineScreen : IDragTarget
     internal TreeShape Shape() => TreeShape.Of(this.tree.Tree);
 
     internal ItemCount ShownRows() => this.focus.Current is null ? this.shownOutline.Rows : this.shownBranch.Rows;
+
+    void ICoveredScreen.TheSheetIsGone()
+    {
+        this.context.LetTheWaitingFileIn();
+        this.DrawAgain();
+    }
 
     private void DrawAgain() => this.ChangedByItself?.Invoke();
 
@@ -325,7 +329,7 @@ public sealed class OutlineScreen : IDragTarget
 
     private void ActQuietly(Func<ScreenState> command)
     {
-        this.context.Show(null);
+        this.context.TellThatTheUserActed();
         this.context.Enter(command());
     }
 

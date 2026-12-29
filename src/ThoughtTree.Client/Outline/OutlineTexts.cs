@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Localization;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.Outline;
@@ -42,8 +43,6 @@ public sealed class OutlineTexts
     public const string Focus = nameof(Focus);
 
     public const string OpenLink = nameof(OpenLink);
-
-    public const string Export = nameof(Export);
 
     public const string Import = nameof(Import);
 

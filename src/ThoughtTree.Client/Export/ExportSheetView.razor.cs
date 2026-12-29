@@ -1,3 +1,4 @@
+using Fluxor;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Export;
@@ -6,32 +7,18 @@ namespace ThoughtTree.Client.Export;
 
 public sealed partial class ExportSheetView
 {
-    [Parameter]
-    [EditorRequired]
-    public ExportSheet Sheet { get; set; } = default!;
+    [Inject]
+    private ExportDisplay Display { get; set; } = default!;
 
-    [Parameter]
-    [EditorRequired]
-    public EventCallback<FormatChoice> OnChooseFormat { get; set; }
-
-    [Parameter]
-    [EditorRequired]
-    public EventCallback OnTick { get; set; }
-
-    [Parameter]
-    [EditorRequired]
-    public EventCallback OnExplain { get; set; }
-
-    [Parameter]
-    [EditorRequired]
-    public EventCallback OnClose { get; set; }
-
-    [Parameter]
-    [EditorRequired]
-    public EventCallback OnExport { get; set; }
+    [Inject]
+    private IDispatcher AppStore { get; set; } = default!;
 
     [Inject]
     private IStringLocalizer<ExportTexts> Texts { get; set; } = default!;
+
+    private bool IsOpen => this.Display.Sheet is not null;
+
+    private ExportSheet Sheet => this.Display.Sheet!;
 
     private string Title => this.Texts[ExportTexts.TitleKeyOf(this.Sheet.Items), this.Sheet.Subject.Text, this.Sheet.Items.Value];
 
@@ -63,6 +50,11 @@ public sealed partial class ExportSheetView
 
     private bool IsChosen(FormatChoice format) => format == this.Sheet.Format;
 
-    private Task Choose(FormatChoice format) => this.OnChooseFormat.InvokeAsync(format);
+    private void Choose(FormatChoice format) => this.AppStore.Dispatch(new ChooseFormat(format));
 
+    private void Tick() => this.AppStore.Dispatch(new ConfirmWarning());
+
+    private void Save() => this.AppStore.Dispatch(new SaveExport());
+
+    private void Explain() => this.AppStore.Dispatch(new ExplainWarning());
 }

@@ -5,7 +5,6 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using ThoughtTree.Client.App.Capture;
-using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Outline;
@@ -15,7 +14,7 @@ using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
 
-public sealed class TutorialOnTheDevice
+public sealed partial class TutorialOnTheDevice
 {
     private const string NoteMarker = "> ";
 
@@ -25,12 +24,15 @@ public sealed class TutorialOnTheDevice
 
     private static readonly TitleText Inbox = new("Inbox");
 
+    private readonly WrittenFile files = new();
+    private readonly SpecApp app;
     private readonly OutlineScreen screen;
 
     private TutorialOnTheDevice(TreeStart start)
     {
         var clock = new SpecClock();
-        this.screen = new OutlineScreen(clock, new CountingIds(), start, SpecLog.NotKept(clock));
+        this.app = new SpecApp(clock, start, SpecLog.NotKept(clock), this.files);
+        this.screen = this.app.Screen;
     }
 
     public static IReadOnlyList<string> Languages { get; } =
@@ -55,18 +57,6 @@ public sealed class TutorialOnTheDevice
     }
 
     public static string TextIn(string language) => Texts.GetString(TutorialTexts.Document, CultureInfo.GetCultureInfo(language))!;
-
-    public async Task<string> ExportAsync()
-    {
-        this.screen.SelectFirst();
-        this.screen.OpenExport();
-        var files = new WrittenFile();
-        var export = new BranchFiles(this.screen, files);
-        export.Choose(FormatChoice.Markdown);
-        export.Tick();
-        await export.ExportAsync();
-        return files.Content;
-    }
 
     public string Tree()
     {

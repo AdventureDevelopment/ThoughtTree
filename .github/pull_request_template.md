@@ -2,6 +2,8 @@
 
 <!-- A one-line TL;DR first, then a short paragraph: the intent and why. Do not list the changes; the diff and the commit messages show them (the specs on `main` that changed go in their own section below). Link ADR ids (e.g. ADR-064) or the issue. -->
 
+Tutorial (a feature that changes what the user can do): <!-- the entry "Tutorial: ..." in docs/plan/next-work.md, or why none is needed -->
+
 Files that need the owner's review (from `.github/CODEOWNERS`): <!-- the changed files it lists, or "none" -->
 
 ## Specs on main that changed

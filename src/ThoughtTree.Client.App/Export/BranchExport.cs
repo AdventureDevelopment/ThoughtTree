@@ -1,35 +1,22 @@
-using ThoughtTree.Client.App.Export.Formats;
-using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.App.Files;
+using ThoughtTree.Client.App.Formats;
+using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.General;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Export;
 
 internal static class BranchExport
 {
-    public static ExportSheet SheetFor(ItemId item, TreeInMemory tree)
-    {
-        FormatChoice? lastFormat = tree.LatestExportOf(item) is { } last ? FormatChoices.Of(last.Format) : null;
-        var warning = tree.HasExported() ? ExportWarning.Brief : ExportWarning.FullUnread;
-        return new(TitleOf(item, tree.Tree).WithoutMarkers(), new ItemCount(Branch(item, tree.Tree).Count), lastFormat, warning);
-    }
+    public static TitleText SubjectOf(ItemId item, Tree tree) => TitleOf(item, tree).WithoutMarkers();
 
-    public static PreparedExport Prepare(ItemId item, ExportSheet sheet, TreeInMemory tree)
-    {
-        var branch = Branch(item, tree.Tree);
-        var file = new ReadableFile(ReadableFileName.Of(TitleOf(item, tree.Tree), sheet.Format), sheet.Format.Written(branch));
-        return new(item, new ItemCount(branch.Count), sheet.Format, tree.Seen(), file);
-    }
+    public static ItemCount Count(ItemId item, Tree tree) => new(Branch(item, tree).Count);
 
-    public static ScreenMessage Finish(PreparedExport prepared, SaveOutcome outcome, TreeInMemory tree) => outcome switch
+    public static WrittenBranch Write(ExportChoice choice, Tree tree)
     {
-        SaveOutcome.Saved => Record(prepared, tree),
-        SaveOutcome.Failed => new NotSavedMessage(),
-    };
-
-    private static ExportMessage Record(PreparedExport prepared, TreeInMemory tree)
-    {
-        tree.Export(prepared.Item, prepared.Format.ToFormat(), prepared.Seen);
-        return new(prepared.Items, prepared.File.Name);
+        var branch = Branch(choice.Item, tree);
+        var name = ReadableFileName.Of(TitleOf(choice.Item, tree), choice.Format);
+        return new(new ItemCount(branch.Count), new ReadableFile(name, choice.Format.Written(branch)));
     }
 
     private static TitleText TitleOf(ItemId item, Tree tree) => TitleText.From(new ItemLinks(tree).AsText(tree.Get(item).Title));

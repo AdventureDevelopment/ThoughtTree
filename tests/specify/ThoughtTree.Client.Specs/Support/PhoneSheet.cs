@@ -30,5 +30,7 @@ internal sealed class PhoneSheet
 
     public async Task ShouldHaveTheKeyboardAsync() => await Assertions.Expect(this.Content).ToBeFocusedAsync();
 
+    public async Task ShouldHaveTheKeyboardOnCloseAsync() => await Assertions.Expect(this.Button(Texts.OfSheet(this.phone.Core.Language, SheetTexts.Close))).ToBeFocusedAsync();
+
     public async Task ShouldBeGoneAsync() => await Assertions.Expect(this.Content).ToHaveCountAsync(0);
 }

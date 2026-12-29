@@ -710,7 +710,7 @@ Kinds of tests and loops: tests are not a numbered stack; they are grouped by ro
 | Loop | Time | Contains |
 | --- | --- | --- |
 | Inner loop (the agent while working) | Seconds to minutes | Compiler; specifications, properties and component rules of the area being changed; the UI specification classes of that area in Chromium. The whole set runs in the branch check, which is green for the newest pushed commit before an agent says "done" (owner, 2026-12-27) |
-| Branch check | Within a few minutes; runs in CI on every push to a branch (owner decision 2026-11-15, saves CI minutes) | Build with warnings as errors, analyzers, banned APIs and architecture tests, all specifications and securing tests that need no browser (including regression seeds and format data), UI specifications in headless Chromium, licence check, every `verify` line that needs no browser, container, Azure account or network |
+| Branch check | Within a few minutes; runs in CI on every push to a branch (owner decision 2026-11-15, saves CI minutes) | The check that a feature changes only its own folder (`eng/feature-changes/branch.sh`), build with warnings as errors, analyzers, banned APIs and architecture tests, all specifications and securing tests that need no browser (including regression seeds and format data), UI specifications in headless Chromium, licence check, every `verify` line that needs no browser, container, Azure account or network |
 | Push gate (runs on pull requests only; required for merge) | Within the time budget (for example 10 minutes) | Everything in the branch check, plus: all specifications and all securing tests (including size budget and complexity checks), regression seeds, mutation testing of changed Domain code, UI specifications in all three browsers, end-to-end smoke set in Chromium, self-hosted container test (CI with Docker; from the first server release, decision 5) |
 | Nightly | Hours | Long simulations, full end-to-end in three browsers, mutation testing of the whole Domain |
 | After deployment | Minutes | Deployment smoke tests |
@@ -1127,7 +1127,7 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | M1 | An agent changes Domain code | Gate result within 10 minutes; a failure names the broken invariant and the seed | Harness principles |
 | M2 | An agent weakens a test, stored test data or a baseline | Blocked; needs human approval | ADR-035 |
 | M3 | An agent adds a package with an incompatible licence | Push gate fails | ADR-050 |
-| M4 | An agent adds a feature | New files in the feature's own folder; of the existing files only the list of features changes (owner, 2026-12-27) | A check that blocks (owner, 2026-12-27); to be built with the new client architecture (`docs/reviews/2026-12-26-client-architecture-draft.md`) |
+| M4 | An agent adds a feature | New files in the feature's own folder; of the existing files only the list of features changes (owner, 2026-12-27) | A check that blocks (owner, 2026-12-27); `eng/feature-changes`, in the branch check and in two hooks |
 
 **Performance** (design targets, not tested as absolute numbers)
 

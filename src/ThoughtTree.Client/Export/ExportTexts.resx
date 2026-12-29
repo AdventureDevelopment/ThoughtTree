@@ -4,6 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="MenuEntry" xml:space="preserve"><value>Export…</value></data>
   <data name="ExportOne" xml:space="preserve"><value>Export ‘{0}’ · {1} thought</value></data>
   <data name="ExportMany" xml:space="preserve"><value>Export ‘{0}’ · {1} thoughts</value></data>
   <data name="Format" xml:space="preserve"><value>Format</value></data>
@@ -18,7 +19,7 @@
   <data name="BriefWarning" xml:space="preserve"><value>🔓 Not encrypted: anyone with the file can read it</value></data>
   <data name="WhatThisMeans" xml:space="preserve"><value>What this means</value></data>
   <data name="ExportUnencrypted" xml:space="preserve"><value>Export unencrypted</value></data>
-  <data name="ExportedOne" xml:space="preserve"><value>Exported {0} thought as {1}</value></data>
-  <data name="ExportedMany" xml:space="preserve"><value>Exported {0} thoughts as {1}</value></data>
-  <data name="NotSaved" xml:space="preserve"><value>Couldn't save the file</value></data>
+  <data name="message.exported.one" xml:space="preserve"><value>Exported {0} thought as {1}</value></data>
+  <data name="message.exported.many" xml:space="preserve"><value>Exported {0} thoughts as {1}</value></data>
+  <data name="message.not-saved" xml:space="preserve"><value>Couldn't save the file</value></data>
 </root>

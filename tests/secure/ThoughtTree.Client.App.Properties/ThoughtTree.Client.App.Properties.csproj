@@ -7,11 +7,17 @@
   <ItemGroup>
     <Compile Include="..\ThoughtTree.Domain.Properties\Support\Deterministic.cs" Link="Support\Deterministic.cs" />
     <Compile Include="..\..\specify\ThoughtTree.Client.App.Specs\Support\*.cs" LinkBase="Support" />
+    <Compile Include="..\..\specify\ThoughtTree.Client.App.Specs\Export\Support\*.cs" LinkBase="Support" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\ThoughtTree.Client.App\ThoughtTree.Client.App.csproj" />
     <ProjectReference Include="..\..\support\ThoughtTree.Testing\ThoughtTree.Testing.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="ThoughtTree.Client.App.Files" />
+    <Using Include="ThoughtTree.Client.App.General" />
   </ItemGroup>
 
 </Project>

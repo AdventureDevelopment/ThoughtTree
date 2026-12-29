@@ -17,6 +17,9 @@
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.1" />
     <!-- MIT (ADR-050): texts from resource files in English and German (ADR-032). -->
     <PackageVersion Include="Microsoft.Extensions.Localization" Version="11.0.1" />
+    <!-- MIT (ADR-050): the store of the app state (owner decision 2026-12-26, ADR-104); Fluxor.Blazor.Web only for components. -->
+    <PackageVersion Include="Fluxor" Version="6.11.0" />
+    <PackageVersion Include="Fluxor.Blazor.Web" Version="6.11.0" />
   </ItemGroup>
 
   <ItemGroup Label="Tests (ADR-075: xUnit v2 and LambdaTale 2.9.x; changing these is a human decision)">
@@ -35,5 +38,7 @@
     <PackageVersion Include="Microsoft.Playwright" Version="1.63.0" />
     <!-- MIT (ADR-050): the specs' clock, whose timers follow the time a spec sets (ADR-034). -->
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
+    <!-- MIT (ADR-050): the specs build the app store as the app does, without a browser. -->
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
   </ItemGroup>
 </Project>
