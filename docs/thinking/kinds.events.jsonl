@@ -205,3 +205,6 @@
 {"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.tagged", "item": "notice", "tag": "planned"}
 {"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.tagged", "item": "button", "tag": "planned"}
 {"at": "2026-12-29", "action": 28, "by": "documents", "event": "item.tagged", "item": "message-id", "tag": "planned"}
+{"at": "2026-12-29", "action": 29, "by": "both", "event": "item.title-changed", "item": "open-two", "title": "What if two results arrive close together, and one offers Undo?"}
+{"at": "2026-12-29", "action": 29, "by": "me", "event": "item.created", "item": "two-later", "parent": "open-two", "title": "When more messages arrive, we show more than one", "note": "Later. For now the newest one is enough."}
+{"at": "2026-12-29", "action": 29, "by": "Claude", "event": "item.created", "item": "two-undo", "parent": "two-later", "title": "Then the first one keeps its Undo beside the second"}

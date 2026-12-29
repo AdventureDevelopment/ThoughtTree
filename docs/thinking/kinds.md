@@ -402,9 +402,15 @@ In my language, perhaps with a button. It belongs to the feature's display.
 
 Shows the wording of the latest result and clears it at my next action. It knows no feature.
 
-### What if two results arrive close together, and one offers Undo? Still open
+### What if two results arrive close together, and one offers Undo?
 
 I archive something, and a slow export finishes in that moment. Today the new message replaces the old one, and the Undo button is gone.
+
+#### When more messages arrive, we show more than one
+
+Later. For now the newest one is enough.
+
+##### Then the first one keeps its Undo beside the second
 
 ### What doesn't belong here
 
