@@ -9,7 +9,7 @@ Second part of [the proposal on the scenarios](2026-12-29-scenarios-that-name-a-
 | `FeatureRules`, `known-breaches.txt`: Export -> Outline, Export -> Formatting | General things stand in older features' folders | Interface segregation | They move to where all may use them (below). Tried: both entries go |
 | `MakerRules`, `only-makers.txt`: six entries, all Export's | A feature's own rule stands in a list for all | Single responsibility, open/closed | Each feature names its makers in its own folder; the shared list keeps only shared types. Tried; a second feature that names itself maker of the same type is found |
 | `FeatureChangeRules`: a folder "Export" is left | Eleven test classes for `Formats` lie in Export's folders since `Formats` moved out. And `Domain/Export` stays | Single responsibility | The eleven move, word for word, to folders called `Formats` (coordinator, 2026-12-29). Tried. `Domain/Export`: open |
-| `FeatureNameRules`, `feature-names.txt`: `Projection`, `OutlineCommands`, `TreeLines` | **A feature with a stored event of its own cannot be added, only woven in** | Open/closed, dependency inversion | For an event that only records, two of the three go (tried). `TreeLines` stays |
+| `FeatureNameRules`, `feature-names.txt`: `Projection`, `OutlineCommands`, `TreeLines` | **A feature with a stored event of its own cannot be added, only woven in** | Open/closed, dependency inversion | For an event that only records, all three go. Tried |
 
 ## What Export takes from Outline and Formatting
 
@@ -37,11 +37,17 @@ It needed no entry in any list under `eng/` (tried). A real feature will meet so
 ADR-078 says it "records a fact, not a change". So the Domain gets a kind for such events, `RecordedFact`; `Projection` passes over the kind and names no event of a feature, and `Export(...)` stands in `Domain/Export`. Event sourcing knows this: a projection handles the kinds it knows. Tried: no test touched, all green.
 
 - **A forgotten or unknown event is still reported** (ADR-016, INV-10): only events of that kind are passed over.
-- **`TreeLines` stays.** It looks up each event type in a fixed list; one that is missing throws. An accepted rule (`TreeEventWordRules`) asks this very class for a line for every event in the Domain. The smallest change: features register the line of their event, and `TreeLines` asks them; that rule would then need the app put together. Not tried.
+- **Each feature brings the log line of its event** (tried): through `EventInTheLog` in `General`; `TreeLines` keeps the outline's seven. The accepted `TreeEventWordRules` asked the fixed table and so held the dependency itself. Now it asks the app put together with `Features.All`, as strict as before: one line in it changes, and its project refers to `ThoughtTree.Client`. **The owner has to agree.**
+- **A finding, for the next independent look:** the event's line is named by a `CommandName`, though an event is no command. Right would be a type `EventName`. It needs an entry in `eng/approved-log-line-sources.txt`, which lists every file that makes a log line from a name instead of a literal, and `LogLineRules` would have to check its names too.
 - **The export point leaves Export with ADR-078's update:** an import that updates a tree asks what the export had seen, so Import would know Export. What a device has seen at a moment is no matter of Export; it would belong beside the clocks. It matters only when that import is built.
 
 ## What is left
 
-After the changes tried here, Export taken off leaves red: `FeatureNameRules` (`TreeLines`) and `FeatureChangeRules`, for `Domain/Export` and its tests, which stay (owner, 2026-12-29); the rule needs a word for a folder that only keeps stored events.
+After the changes tried here, two rules are red when Export is taken off:
+
+- `FeatureChangeRules`: the folder `Domain/Export` and its tests are left, and no feature of that name is.
+- `TreeEventWordRules`: nobody brings the line of `ItemExported`.
+
+Both have one cause: the stored event stays (owner, 2026-12-29) and outlives its feature. It is open whether each feature brings its own stored events.
 
 Line 24 of the [note on the check](2026-12-28-export-with-fluxor-check.md) puts new stored events into `Domain/Outline`. That contradicts the owner's decision; for events that only record, the feature's own folder replaces it. For events that change what one sees of an item it is open who works them out, and that is not needed for Export.

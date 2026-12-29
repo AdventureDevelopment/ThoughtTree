@@ -224,6 +224,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   From `docs/reviews/2026-12-09-tutorial-tree-font-and-note-line.md` (card H of the feature-list review): 53-U5,
   53-S2, and the two checks of its "Overlap with earlier reviews" (`CloneRules` for `.razor.cs` and `app.css`,
   `SpecHelperRules` for When steps that join two verbs).
+- **Rebuild Import in the new architecture** · `waiting: draft #100 (Export with Fluxor)` (owner, 2026-12-29: "yes, the button waits until Import is
+  rebuilt"). With it comes the button "Open the report" in the message after an import; starting point: `docs/design/2026-12-29-button-in-a-message.md`.
 - **Names of log lines the rule does not see** · `task` (found with the independent reading of "Export with Fluxor",
   piece E, 2026-12-29; ADR-051): `LogLineRules` misses an open text in `LogLine.Of` and `CommandName.Of` behind a
   namespace (`General.CommandName.Of(title)`) and as a method group (`titles.Select(LogLine.Of)`); tried with three
