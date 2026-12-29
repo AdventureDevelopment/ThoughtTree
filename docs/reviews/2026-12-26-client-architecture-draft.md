@@ -352,7 +352,11 @@ What replaced it, and holds so far:
 
 Where this draft and what is built differ, as of 2026-12-29:
 
-- **"Delete its folder and its line, and everything else still builds" does not hold to the letter.** The stored event of an export stays in Export's folder in the Domain (ADR-054; owner, 2026-12-29), and stored events are read for good. Without the folders in the client and with that one kept, the app builds and runs; the tutorial then still teaches Export, and four architecture rules want their lists and some tests tidied first (`docs/design/2026-12-28-export-with-fluxor-e.md` on that branch).
+- **"Delete its folder and its line, and everything else still builds" does not hold to the letter.** The stored event of an export stays in Export's folder in the Domain (ADR-054; owner, 2026-12-29), and stored events are read for good. Without the folders in the client and with that one kept, the app builds and runs; the tutorial then still teaches Export. Four architecture rules turn red (`docs/design/2026-12-28-export-with-fluxor-e.md` on that branch), and each says that Export is not yet a feature that stands alone:
+  - `FeatureRules`: Export still knows Outline and Formatting.
+  - `FeatureNameRules`: `Projection`, `OutlineCommands` and `TreeLines` still name Export, because of the stored event.
+  - `MakerRules`: what only Export's own types may make stands in a list for all features, so a feature is more than its folder and its line.
+  - `FeatureChangeRules`: tests of the shared formats still lie in Export's folders.
 - **"... and passes its specs" is not reached yet.** Scenarios of other features still need Export, and an invented next feature turned the menu's scenarios and one architecture rule red: the forms for a menu entry lie in the outline's folder. What that says about our structure is being worked out.
 - **The pile of pages was tried** ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-pile/docs/spikes/2026-12-27-pile.md)): it fits, and its first part lists what bent or broke, on a real phone too. The points under "Open", and what the text above calls not tried, are older than that report. A mark while switching to another app is weighed with "Tags" (`docs/plan/next-work.md`).
 
