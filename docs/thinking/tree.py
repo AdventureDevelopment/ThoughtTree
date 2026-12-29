@@ -12,6 +12,10 @@ def read_events():
     return [json.loads(line) for line in lines]
 
 
+def changed_in(events, action):
+    return {entry["item"] for entry in events if entry["action"] == action and "item" in entry}
+
+
 def project(events):
     thoughts, tags, links = {}, {}, []
     for entry in events:
@@ -37,6 +41,8 @@ def project(events):
         elif kind == "relation.added":
             assert entry["from"] in thoughts and entry["to"] in thoughts, entry
             links.append((entry["from"], entry["type"], entry["to"]))
+        elif kind == "why.added":
+            assert set(entry["items"]) <= changed_in(events, entry["of"]), entry
         else:
             raise ValueError(f"unknown event {kind}")
     return thoughts, tags, links

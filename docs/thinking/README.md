@@ -8,6 +8,7 @@ Our conversations about ThoughtTree, kept the way ThoughtTree would keep them (o
 - **After each topic that is finished with the owner,** the coordinator adds its events: the question, the answers that were weighed, what was discarded and why. The owner's words are quoted where possible.
 - `by` says whose thought it was: `me` is the owner, `both` came up in the conversation, `documents` was taken from the docs and their history. What was suggested by an agent says so there. Placing and tags are a suggestion; the owner places the thoughts in the app.
 - Event names follow the ADRs, except what is not decided or built yet: `why` (row "A why on a change" in `docs/architecture.md` section 9) and `by`. Ids are short words, and device and clock are left out.
+- **Every change says why** (owner, 2026-12-29), like a commit message. A why that comes later is an event of its own, `why.added`: `of` is the action it explains, `items` the thoughts in it. The tree shows only the latest state; the changes and their whys are in the store.
 
 ## What stays out
 
