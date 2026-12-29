@@ -1,8 +1,8 @@
 # The ten menu scenarios: before and after
 
-For the owner to look at. Tried on `claude/spike-scenarios`, not built. It follows the owner's word of 2026-12-29: the ten check only what their title says, and one test carries that everything is there. Belongs to [the proposal on the scenarios](2026-12-29-scenarios-that-name-a-feature.md).
+For the owner to look at. Tried on `claude/spike-scenarios`, not built. The owner's word of 2026-12-29: the ten check only what their title says, one test carries that everything is there. Belongs to [the proposal](2026-12-29-scenarios-that-name-a-feature.md).
 
-**The same for all ten:** the title and the When step stay. Until now, each compared the whole menu, for example "[Focus], Export, Import" (the brackets mark the highlighted entry). So each new entry turned all ten red. Now they run without any feature.
+**The same for all ten:** the title and the When step stay. Until now, each compared the whole menu, for example "[Focus], Export, Import" (brackets: highlighted). So each new entry turned all ten red. Now they need no feature. Numbers 7, 9 and 10 run with a planted entry of a neutral name, so they notice when what a feature offers is missing or in the wrong place.
 
 **What nobody would find afterwards** (planted, and all app and browser scenarios run):
 
@@ -10,7 +10,7 @@ For the owner to look at. Tried on `claude/spike-scenarios`, not built. It follo
 - entries missing only when the note has a picture (8)
 - in Focus, the menu opening with another entry than Focus highlighted (10)
 
-The code has no special case for any of the three today; somebody would have to add one. Each scenario still finds a planted fault its own title is about.
+The code has no special case for any of the three today. Each scenario still finds a planted fault its own title is about.
 
 ## Moving in the menu
 
@@ -60,12 +60,16 @@ The code has no special case for any of the three today; somebody would have to 
 **9. No second import is offered while one is being added** (D-204)
 - Then, unchanged: "Import is not in it"
 - Check before: the menu is Focus and Export. After: compared with the menu before the import, exactly Import is gone.
-- No longer notices: Export missing while a file is being added. One of Export's own scenarios does.
+- No longer notices: an additional entry, and which one is highlighted.
 
 **10. In Focus the item menu of an item offers the same entries** (D-202)
 - Then before: "the item menu offers Focus, highlighted, Export and Import". After: "the item menu offers the same entries as in the outline".
 - Check before: the whole menu. After: the menu in Focus equals the one in the outline.
-- No longer notices: which entry is highlighted, and that a feature's entry is missing in Focus. For Export, its own scenarios find the second.
+- No longer notices: which entry is highlighted.
+
+## New beside them
+
+**What a feature offers stands before Import in the item menu** (D-59, D-167), with the planted entry. Until now only Export's place proved this. It goes when Import becomes a command of its feature; the one test then checks the order.
 
 ## The one test
 

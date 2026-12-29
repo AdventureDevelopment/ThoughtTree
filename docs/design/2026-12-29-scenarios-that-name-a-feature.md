@@ -11,7 +11,7 @@ Tried on 2026-12-29 on `claude/spike-scenarios`; nothing is built. [Reviewed](..
 
 | Red | What is wrong | Principle | Change |
 | --- | --- | --- | --- |
-| Ten menu scenarios (nine accepted, D_202 in Focus is ours) | Each wrote out the whole menu, and our `SpecApp` fetches every feature by reflection | Dependency inversion: whoever puts the app together hands the features in | They check what their title says and run without a feature; one test carries that everything is there |
+| Ten menu scenarios (nine accepted, D_202 in Focus is ours) | Each wrote out the whole menu, and our `SpecApp` fetches every feature by reflection | Dependency inversion: whoever puts the app together hands the features in | They check what their title says and need no feature; one test carries that everything is there |
 | Waiting import (two rows), the log's line after Back | The same. The code needs *a sheet*, never Export: `Covered` and Back know only the general form | Liskov: any sheet may stand there | With Export gone, a stand-in with the same command and sheet name takes its place |
 | `FeatureRules`: Tags -> Outline | `OfferedLook` and `BarIconShape` are forms for every feature, but stand in Outline's folder. An offered look also carried a link only Outline uses | Interface segregation | They move to `General`, without the named icons; the look loses the link |
 | `ReachingTheExportByKeyboard` (ours, new) | Its step asks for the third entry, not for Export | – | It presses Arrow Down until Export has the keyboard |
@@ -48,7 +48,7 @@ With these changes:
 | "Tags" comes | every test green |
 | Export goes | red: the one test and two architecture rules ([second note](2026-12-29-what-the-architecture-rules-say.md)); three exceptions below cannot build; the rest green |
 
-15 planted faults (menu order, highlight, wrap, missing or doubled entries, waiting, log line, lost blank line): with Export the scenarios find all 15; without it 12, because the other three need an entry of a feature, and none is left.
+15 planted faults (menu order, highlight, wrap, missing or doubled entries, waiting, log line, lost blank line): the scenarios find all 15, with Export and without.
 
 ## Exceptions, each for the owner
 
