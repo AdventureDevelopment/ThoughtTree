@@ -1,0 +1,317 @@
+---
+thoughttree-document: 1
+---
+
+# Which kinds of events and messages do we have?
+
+And which do we plan, where do they live, where are they used?
+
+## Tree events: what happened to my thoughts
+
+Stored for good, later synced. The tree is worked out from them. They live in the core. The log writes a line for each; history, undo and sync will use them too. Names and data: docs/architecture.md, "Event types".
+
+### They say which thoughts there are and where
+
+The basic events. Source: ADR-016
+
+#### A thought was created
+
+`item.created`
+
+**exists**
+
+#### A title was changed
+
+`item.title-changed`
+
+**exists**
+
+#### A note was changed
+
+`item.note-changed`
+
+**exists**
+
+#### A thought was moved
+
+`item.moved`
+
+**exists**
+
+#### A thought was archived or restored
+
+`item.lifecycle-changed`
+
+**exists**
+
+#### A tree was archived or restored
+
+`tree.lifecycle-changed`
+
+**exists**
+
+### They give a thought a special role
+
+#### This is the inbox
+
+`tree.inbox-set`
+
+**exists**
+
+#### This is the branch with the tags
+
+`tree.tags-set`
+
+**planned**
+
+#### This is the branch with the relation types
+
+`tree.relation-types-set`
+
+**planned**
+
+#### This is the type a new relation gets
+
+`tree.default-relation-type-set`
+
+**planned**
+
+#### This is a template, or no longer
+
+`item.template-set`, `item.template-removed`
+
+**planned**
+
+### They add something to a thought that I see
+
+#### A tag was put on or taken off
+
+`item.tagged`, `item.untagged`
+
+**planned**
+
+#### Two tags became one
+
+`tag.joined`
+
+**planned**
+
+#### A relation was added, removed or restored
+
+`relation.added`, `relation.removed`, `relation.restored`
+
+**planned**
+
+#### A relation got another type or a note
+
+`relation.type-changed`, `relation.note-changed`
+
+**planned**
+
+#### A relation type was described
+
+`relation-type.set`: its reverse name, and whether it reads the same both ways
+
+**planned**
+
+#### A theme was chosen
+
+`theme.set`, for a thought or the whole tree
+
+**planned**
+
+#### A view was saved or removed
+
+`view.set`, `view.removed`
+
+**planned**
+
+### They only record that something happened
+
+The tree looks the same afterwards. Source: ADR-078
+
+#### A thought was exported
+
+`item.exported`. Export uses it for "as last time". The only one that lives in a feature's folder.
+
+**exists**
+
+#### The whole tree was exported
+
+`tree.exported`
+
+**planned**
+
+### They take content away for good
+
+Source: ADR-091
+
+#### What I wrote was erased
+
+`item.content-erased`, `tree.content-erased`
+
+**planned**
+
+### They are about the tree itself, its devices and people
+
+#### A device joined
+
+`device.joined`
+
+**planned**
+
+#### A device or a person got another name
+
+`device.label-changed`, `user.name-changed`
+
+**planned**
+
+#### A feature of the tree was switched on or off
+
+`tree.feature-changed`
+
+**planned**
+
+#### The tree got another server
+
+`tree.server-changed`
+
+**planned**
+
+## App events: what just happened on the screen
+
+Short-lived, only on this device, never stored. So far mainly Export works this way. Listeners know only the form, not who sent it.
+
+### The user did something
+
+For example a format was chosen. The message at the bottom goes away.
+
+**exists**
+
+### A sheet is wanted
+
+The sheets open it by its name, without knowing whose it is.
+
+**exists**
+
+### A sheet is done
+
+Confirmed or closed.
+
+**exists**
+
+### Work has ended
+
+Brings a message along: saved, or not saved.
+
+**exists**
+
+### A tree event was written
+
+The bridge between both kinds: it brings the tree it led to.
+
+**exists**
+
+### Back is meant for the topmost thing
+
+Whoever is on top closes itself.
+
+**exists**
+
+### Sorting is on
+
+From the architecture draft.
+
+**planned**
+
+### These thoughts are picked
+
+From the architecture draft.
+
+**planned**
+
+### A thought was dropped here
+
+From the architecture draft.
+
+**planned**
+
+### The app is back, with what was saved
+
+From the architecture draft, called "rehydrate" there.
+
+**planned**
+
+## Messages: what I read at the bottom
+
+Not an event but what comes along with one: "work has ended" brings it. Each lives with its feature; the part that shows them knows none of them.
+
+### Captured, moved, imported, exported, file not saved, log copied
+
+**exists**
+
+## Commands: what I want
+
+"Archive this!" is a wish and can be refused. "Was archived" is a fact. So a command is not an event, it leads to some.
+
+## Log lines: only written along the way
+
+For finding faults. Nothing listens to them.
+
+# Who works out what a tag means?
+
+I tag "Book X" with "Reading" on the phone. On the tablet I archive "Book X" and put "Reading" under "Hobby". Who works out which thoughts still show the tag, and that "Hobby" finds the book?
+
+## The core does it all
+
+All in one place. But every new feature changes the core, and none can be taken off cleanly.
+
+## The core works out the structure, each feature its own events
+
+The core hands over the events in the agreed order, and the tree. Tags works out its part from them. Suggested, not decided and not tried.
+
+### What does it cost?
+
+#### The core has to ask the feature how an event is undone
+
+**discarded**: Undoing writes an ordinary new event, and somebody has to know which one either way
+
+#### The core has to ask the feature what there is to erase
+
+**discarded**: What I wrote is kept apart from the event, always in the same form
+
+#### Export has to know Tags to write them along
+
+**discarded**: Export needs that either way; with a form it need not know Tags
+
+#### If a feature is taken off, its events stay
+
+**discarded**: Older apps already have to keep and skip events they don't know
+
+#### I challenge these costs. Think again
+
+#### The core changes once, so that features can sign up
+
+#### Each feature has to keep its result
+
+Searching all events for every row would probably be too slow. Not measured.
+
+#### A forgotten sign-up would go unnoticed
+
+A test has to find it.
+
+## The core knows a general "something is attached to a thought"
+
+A tag, a relation between two thoughts and a view are very different. We would guess the form too early.
+
+## Still open
+
+### Is "only records something" a kind of its own, with just two events in it?
+
+### Is a special role part of the structure, or does it belong to its feature?
+
+The inbox is in the core. Would the branch with the tags belong to Tags?
+
+### Who knows what an export had seen?
+
+An import that updates from files asks for it. It shouldn't have to know Export for that.
