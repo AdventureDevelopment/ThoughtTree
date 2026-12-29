@@ -573,3 +573,15 @@
 {"at": "2026-12-29T16:35:00+01:00", "action": 150, "by": "Claude", "event": "why.added", "of": 147, "items": ["three", "needs", "open-results", "open-message"], "why": "The new order answers them, so they only repeat it"}
 {"at": "2026-12-29T16:35:00+01:00", "action": 150, "by": "Claude", "event": "why.added", "of": 148, "items": ["messages-now"], "why": "It shows what is built and what is missing, not only the list of messages"}
 {"at": "2026-12-29T16:35:00+01:00", "action": 150, "by": "me", "event": "why.added", "of": 149, "items": ["open-two"], "why": "Later more than one message is shown, for now the newest one is enough"}
+{"at": "2026-12-29T16:31:00+01:00", "action": 151, "by": "me", "event": "item.created", "item": "one-store", "parent": "events", "title": "All our thinking in one event store"}
+{"at": "2026-12-29T16:31:00+01:00", "action": 151, "by": "me", "event": "item.tagged", "item": "one-store", "tag": "holds"}
+{"at": "2026-12-29T16:33:00+01:00", "action": 152, "by": "me", "event": "item.created", "item": "like-git", "parent": "events", "title": "With the changes in it, like a git repo", "note": "A why that is missing gets a change event of its own."}
+{"at": "2026-12-29T16:33:00+01:00", "action": 152, "by": "me", "event": "item.tagged", "item": "like-git", "tag": "holds"}
+{"at": "2026-12-29T16:39:00+01:00", "action": 153, "by": "me", "event": "item.created", "item": "ensure", "parent": "capture", "title": "How do we ensure that discussions like today get into the store?"}
+{"at": "2026-12-29T16:40:00+01:00", "action": 154, "by": "Claude", "event": "item.created", "item": "after-topic", "parent": "ensure", "title": "After each topic that is finished"}
+{"at": "2026-12-29T16:40:00+01:00", "action": 154, "by": "me", "event": "item.tagged", "item": "after-topic", "tag": "discarded", "why": "Claude doesn't know when a topic is done"}
+{"at": "2026-12-29T16:41:00+01:00", "action": 155, "by": "Claude", "event": "item.created", "item": "right-away", "parent": "ensure", "title": "Write each thought down right away, sort it later", "note": "Before the answer. Everything starts as open, and a decision is a later event with its why."}
+{"at": "2026-12-29T16:41:00+01:00", "action": 155, "by": "me", "event": "item.tagged", "item": "right-away", "tag": "holds"}
+{"at": "2026-12-29T16:41:00+01:00", "action": 155, "by": "Claude", "event": "item.created", "item": "place", "parent": "right-away", "title": "A topic is a place in the tree, not something that has to be finished"}
+{"at": "2026-12-29T16:41:00+01:00", "action": 155, "by": "Claude", "event": "item.created", "item": "remind", "parent": "ensure", "title": "A script reminds Claude when nothing was written", "note": "It only checks whether there was a message from me, and a new event or a \"nothing to record\"."}
+{"at": "2026-12-29T16:41:00+01:00", "action": 155, "by": "Claude", "event": "item.tagged", "item": "remind", "tag": "postponed", "why": "First it has to be shown that such scripts run in a new cloud session"}

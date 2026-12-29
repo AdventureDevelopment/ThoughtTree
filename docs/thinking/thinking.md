@@ -120,6 +120,16 @@ New thoughts are added at the end. The path stays, not only the result.
 
 **holds**: That's what I hoped for the first time I came up with that idea! It wasn't clear enough for me to formulate
 
+#### All our thinking in one event store
+
+**holds**
+
+#### With the changes in it, like a git repo
+
+A why that is missing gets a change event of its own.
+
+**holds**
+
 ### Where does this file live?
 
 #### In a private repository
@@ -131,6 +141,26 @@ New thoughts are added at the end. The path stays, not only the result.
 **holds**: It belongs to ThoughtTree and demonstrates eat your own dog food
 
 ##### Anything that doesn't belong to ThoughtTree stays out
+
+### How do we ensure that discussions like today get into the store?
+
+#### After each topic that is finished
+
+**discarded**: Claude doesn't know when a topic is done
+
+#### Write each thought down right away, sort it later
+
+Before the answer. Everything starts as open, and a decision is a later event with its why.
+
+**holds**
+
+##### A topic is a place in the tree, not something that has to be finished
+
+#### A script reminds Claude when nothing was written
+
+It only checks whether there was a message from me, and a new event or a "nothing to record".
+
+**postponed**: First it has to be shown that such scripts run in a new cloud session
 
 # Why does every feature need so much tidying up afterwards?
 
