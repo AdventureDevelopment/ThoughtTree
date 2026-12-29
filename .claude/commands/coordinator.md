@@ -101,6 +101,8 @@ change nothing before I answer (owner, 2026-12-08).
 - Put each decision to me in the first line of a message ("How you write to me"), never with AskUserQuestion (owner,
   2026-12-27); options and their risks follow below it, after the points that always go under the marker. "Card" in
   this and other rules means this. One at a time; send my answer back.
+- When a worker or a trial reports a red spec or architecture rule, ask what it says about our code before you bring me anything
+  (AGENTS.md section 4); never open with a question whether the test may be rewritten or moved (owner, 2026-12-29).
 - Bring me only decisions that matter: those with no easy way back (stored data and formats, a dependency, privacy,
   what users lose), any change to an ADR, whatever ADR-035 leaves to a human (the reference model, the invariant
   catalogue, snapshots, gate tests), and those that shape everything after them. What can easily be changed later,
