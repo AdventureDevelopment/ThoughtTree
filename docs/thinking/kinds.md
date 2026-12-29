@@ -318,9 +318,13 @@ Such as "Open the report" after an import (D-180), or Undo after archiving (D-99
 
 ##### Does every result get a wording, or only those I can't see for myself?
 
-###### Suggested: only if I couldn't see it, if it didn't work, or if Undo is worth offering
+###### Suggested: only if I couldn't see it, if it didn't work, if it may surprise me, or if Undo is worth offering
 
 The feature decides, this is its guideline. A result without a wording has to say so on purpose, so that a test can tell it from a forgotten text.
+
+###### The fourth case: the app did something I might not have expected
+
+I type `Title ## text`, and the text leaves the title. I can see it under the title, but the message explains it: "Moved to the note" (D-78). Or my finger slips while dragging (D-89).
 
 ##### Is it always about something I did myself?
 
