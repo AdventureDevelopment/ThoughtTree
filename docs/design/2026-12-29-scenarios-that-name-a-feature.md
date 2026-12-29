@@ -1,6 +1,6 @@
 # Proposal: what the red scenarios say about our structure
 
-Tried on 2026-12-29 on `claude/spike-scenarios`; nothing is built. [Reviewed](../reviews/2026-12-29-what-the-red-tests-say-review.md): holds with changes, carried in below. **The accepted scenarios and rules stay word for word**, except ten menu scenarios, by the owner's word of 2026-12-29 ([the list](2026-12-29-ten-menu-scenarios.md)). The measure is the draft's line 13: delete a feature's folder and its line, and everything else still builds and passes, but for the one test below.
+Tried on 2026-12-29 on `claude/spike-scenarios`; nothing is built. [Reviewed](../reviews/2026-12-29-what-the-red-tests-say-review.md): holds with changes, carried in below. **The accepted scenarios and rules stay word for word**, except ten menu scenarios, by the owner's word of 2026-12-29 ([the list](2026-12-29-ten-menu-scenarios.md)). The measure is the draft's line 13: delete a feature's folder and its line, and everything else still builds and passes.
 
 ## The two trials today
 
@@ -11,7 +11,7 @@ Tried on 2026-12-29 on `claude/spike-scenarios`; nothing is built. [Reviewed](..
 
 | Red | What is wrong | Principle | Change |
 | --- | --- | --- | --- |
-| Ten menu scenarios (nine accepted, D_202 in Focus is ours) | Each wrote out the whole menu, and our `SpecApp` fetches every feature by reflection | Dependency inversion: whoever puts the app together hands the features in | They check what their title says and need no feature; one test carries that everything is there |
+| Ten menu scenarios (nine accepted, D_202 in Focus is ours) | Each wrote out the whole menu, and our `SpecApp` fetches every feature by reflection | Dependency inversion: whoever puts the app together hands the features in | They check what their title says and need no feature; one test carries that everything offered is there |
 | Waiting import (two rows), the log's line after Back | The same. The code needs *a sheet*, never Export: `Covered` and Back know only the general form | Liskov: any sheet may stand there | With Export gone, a stand-in with the same command and sheet name takes its place |
 | `FeatureRules`: Tags -> Outline | `OfferedLook` and `BarIconShape` are forms for every feature, but stand in Outline's folder. An offered look also carried a link only Outline uses | Interface segregation | They move to `General`, without the named icons; the look loses the link |
 | `ReachingTheExportByKeyboard` (ours, new) | Its step asks for the third entry, not for Export | – | It presses Arrow Down until Export has the keyboard |
@@ -25,11 +25,11 @@ It is left for three places that need any sheet: the two scenarios of the waitin
 
 ## The one test
 
-**"The item menu shows every entry that is built, in the decided order"** (D-59, D-167): the real app with all features. It names a missing entry, one D-167 does not know, and a wrong order. A second one checks the order of commands not available at the moment.
+**"The item menu shows everything the features offer, in the decided order"** (D-59, D-167): the real app with all features. It asks the features, not the menu, and names a missing entry, one D-167 does not know, and a wrong order. A second one checks the order of commands not available at the moment.
 
 | Tried | Result |
 | --- | --- |
-| Export taken off | red: "Export is missing" |
+| Export taken off | green |
 | Tags before Export, as D-167 says | green |
 | Tags after Export | red; Tags moves its own line |
 | "Labels", which D-167 does not know | red; the owner decides first |
@@ -37,7 +37,7 @@ It is left for three places that need any sheet: the two scenarios of the waitin
 
 The last one is a real fault in the code: `ItemMenu` puts Import behind everything offered (open/closed). Import has to become an offered entry before Archive comes.
 
-How a new feature's entry gets into this test: [in the list](2026-12-29-ten-menu-scenarios.md).
+A new feature needs no line in it; what it does not find: [in the list](2026-12-29-ten-menu-scenarios.md).
 
 ## Proof
 
@@ -46,7 +46,7 @@ With these changes:
 | Trial | Result |
 | --- | --- |
 | "Tags" comes | every test green |
-| Export goes | red: the one test and two architecture rules ([second note](2026-12-29-what-the-architecture-rules-say.md)); three exceptions below cannot build; the rest green |
+| Export goes | red: two architecture rules ([second note](2026-12-29-what-the-architecture-rules-say.md)); three exceptions below cannot build; the rest green |
 
 15 planted faults (menu order, highlight, wrap, missing or doubled entries, waiting, log line, lost blank line): the scenarios find all 15, with Export and without.
 

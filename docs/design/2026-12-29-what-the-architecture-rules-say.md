@@ -8,7 +8,7 @@ Second part of [the proposal on the scenarios](2026-12-29-scenarios-that-name-a-
 | --- | --- | --- | --- |
 | `FeatureRules`, `known-breaches.txt`: Export -> Outline, Export -> Formatting | General things stand in older features' folders | Interface segregation | They move to where all may use them (below). Tried: both entries go |
 | `MakerRules`, `only-makers.txt`: six entries, all Export's | A feature's own rule stands in a list for all | Single responsibility, open/closed | Each feature names its makers in its own folder; the shared list keeps only shared types. Tried; a second feature that names itself maker of the same type is found |
-| `FeatureChangeRules`: a folder "Export" is left | Eleven test classes for `Formats` lie in Export's folders since `Formats` moved out. And `Domain/Export` stays | Single responsibility | The eleven move, word for word, to folders called `Formats`. `Domain/Export`: open |
+| `FeatureChangeRules`: a folder "Export" is left | Eleven test classes for `Formats` lie in Export's folders since `Formats` moved out. And `Domain/Export` stays | Single responsibility | The eleven move, word for word, to folders called `Formats` (coordinator, 2026-12-29). Tried. `Domain/Export`: open |
 | `FeatureNameRules`, `feature-names.txt`: `Projection`, `OutlineCommands`, `TreeLines` | **A feature with a stored event of its own cannot be added, only woven in** | Open/closed, dependency inversion | For an event that only records, two of the three go (tried). `TreeLines` stays |
 
 ## What Export takes from Outline and Formatting
@@ -42,6 +42,6 @@ ADR-078 says it "records a fact, not a change". So the Domain gets a kind for su
 
 ## What is left
 
-After the changes tried here, Export taken off leaves red, besides the one test of the item menu: `FeatureNameRules` (`TreeLines`) and `FeatureChangeRules`: eleven test classes to move, which the owner decides, and `Domain/Export`, which stays (owner, 2026-12-29); the rule needs a word for a folder that only keeps stored events.
+After the changes tried here, Export taken off leaves red: `FeatureNameRules` (`TreeLines`) and `FeatureChangeRules`, for `Domain/Export` and its tests, which stay (owner, 2026-12-29); the rule needs a word for a folder that only keeps stored events.
 
 Line 24 of the [note on the check](2026-12-28-export-with-fluxor-check.md) puts new stored events into `Domain/Outline`. That contradicts the owner's decision; for events that only record, the feature's own folder replaces it. For events that change what one sees of an item it is open who works them out, and that is not needed for Export.

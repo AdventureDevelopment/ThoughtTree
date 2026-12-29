@@ -1,8 +1,8 @@
 # The ten menu scenarios: before and after
 
-For the owner to look at. Tried on `claude/spike-scenarios`, not built. The owner's word of 2026-12-29: the ten check only what their title says, one test carries that everything is there. Belongs to [the proposal](2026-12-29-scenarios-that-name-a-feature.md).
+**The owner agrees with the ten changed scenarios (2026-12-29).** Tried on `claude/spike-scenarios`, not built; building them is not decided yet. Belongs to [the proposal](2026-12-29-scenarios-that-name-a-feature.md).
 
-**The same for all ten:** the title and the When step stay. Until now, each compared the whole menu, for example "[Focus], Export, Import" (brackets: highlighted). So each new entry turned all ten red. Now they need no feature. Numbers 7, 9 and 10 run with a planted entry of a neutral name, so they notice when what a feature offers is missing or in the wrong place.
+**The same for all ten:** the title and the When step stay; each checks only what its title says. Until now, each compared the whole menu, for example "[Focus], Export, Import" (brackets: highlighted). So each new entry turned all ten red. Now they need no feature. Numbers 7, 9 and 10 run with a planted entry of a neutral name, so they notice when what a feature offers is missing or in the wrong place.
 
 **What nobody would find afterwards** (planted, and all app and browser scenarios run):
 
@@ -73,13 +73,15 @@ The code has no special case for any of the three today. Each scenario still fin
 
 ## The one test
 
-**The item menu shows every entry that is built, in the decided order** (D-59, D-167)
-- The real app with all its features, on an item whose note holds a link.
-- Then: "no entry is missing, and each is a decided one in the decided order"
-- Built today: Focus, Open link, Export, Import. Without Export it says "Export is missing".
+**The item menu shows everything the features offer, in the decided order** (D-59, D-167)
+- **It asks the features** (owner, 2026-12-29), not the menu: each registered command says whether it is available for the item. Those that are must show, once. Only the outline's own are named: Focus, Open link, and Import until it is a feature.
+- It names what is wrong, for example "Export is missing".
+- A new feature needs no line in it. A feature taken off with its folder leaves it green.
 
-**How a new feature's entry gets in:** the test's list "built today" lies outside the feature's folder, and `eng/feature-changes` rightly stops a second line there. Three ways:
+**Who finds what** (planted):
 
-1. **Proposed:** a small pull request afterwards adds the name. Until then the entry's place is checked, its absence only by the feature's own specs.
-2. The check allows this one line, as it does in `Features.cs`. No gap, but a second place for every feature.
-3. The test reads the names from the features. No line, but then a feature taken off is never missed.
+- The menu drops an offered entry, shows it twice or in the wrong place: the one test.
+- Export's line is gone from `Features.cs`, its folder is there: `FeatureChangeRules` and Export's browser scenarios.
+- Export registers no menu entry: Export's own scenarios.
+
+The one test cannot find the last two. So each feature needs a scenario that opens it from the menu.
