@@ -13,8 +13,7 @@ if [ "$1" = invented ]; then
 else
   git rm -rq src/ThoughtTree.Client/Export src/ThoughtTree.Client.App/Export
   sed -i '/new Export.ExportFeature(),/d' src/ThoughtTree.Client/Features.cs
-  shared='ReadingDamagedFiles|ReadingMarkdownFromElsewhere|ReadingOpmlFromElsewhere|ReadingOwnFiles|RecognisingAFile|WritingMarkdown|WritingOpml|UntrustedFileProperties|RoundTripProperties|PrintingRules|DeepDocumentBudgets'
-  git ls-files tests | grep /Export/ | grep -vE "$shared|ThoughtTree.Domain.(Specs|Properties)" | xargs git rm -q
+  git ls-files tests | grep /Export/ | grep -vE "ThoughtTree.Domain.(Specs|Properties)" | xargs git rm -q
   # The three exceptions, which cannot build without Export
   git rm -q tests/secure/ThoughtTree.Client.App.Properties/{Import/ImportRoundTripProperties,Diagnostics/AppLogPrivacyProperties}.cs
   python3 -I "$here/leave_out_the_tutorial_export.py"

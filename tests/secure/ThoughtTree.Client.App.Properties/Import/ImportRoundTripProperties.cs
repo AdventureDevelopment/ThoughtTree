@@ -1,7 +1,7 @@
 using CsCheck;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Formats;
-using ThoughtTree.Client.App.Properties.Export;
+using ThoughtTree.Client.App.Properties.Support;
 using ThoughtTree.Client.App.Specs.Support;
 using ThoughtTree.Domain.Properties.Support;
 

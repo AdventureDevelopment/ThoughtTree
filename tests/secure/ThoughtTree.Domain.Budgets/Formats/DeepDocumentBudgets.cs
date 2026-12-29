@@ -1,6 +1,6 @@
 using ThoughtTree.Client.App.Formats;
 
-namespace ThoughtTree.Domain.Budgets.Export;
+namespace ThoughtTree.Domain.Budgets.Formats;
 
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-052")]

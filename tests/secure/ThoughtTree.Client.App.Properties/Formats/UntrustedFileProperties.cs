@@ -1,9 +1,10 @@
 using System.Text;
 using CsCheck;
 using ThoughtTree.Client.App.Formats;
+using ThoughtTree.Client.App.Properties.Support;
 using ThoughtTree.Domain.Properties.Support;
 
-namespace ThoughtTree.Client.App.Properties.Export;
+namespace ThoughtTree.Client.App.Properties.Formats;
 
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-052")]

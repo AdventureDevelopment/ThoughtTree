@@ -1,7 +1,7 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Formats;
 
-namespace ThoughtTree.Client.App.Specs.Export;
+namespace ThoughtTree.Client.App.Specs.Formats;
 
 [Trait("Intent", "Specify")]
 [Trait("ADR", "ADR-019")]

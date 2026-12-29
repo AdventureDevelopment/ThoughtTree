@@ -2,7 +2,7 @@ using ThoughtTree.Client.App.Formats;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
 
-namespace ThoughtTree.Client.App.Properties.Export;
+namespace ThoughtTree.Client.App.Properties.Formats;
 
 [Trait("Intent", "Secure")]
 [Trait("ADR", "ADR-089")]
