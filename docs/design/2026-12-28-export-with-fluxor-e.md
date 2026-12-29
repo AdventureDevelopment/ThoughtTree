@@ -51,7 +51,9 @@ In the tests the event is named by `HistoryGen.cs`, `OutlineProperties.cs`, `Ref
 
 **Result (2026-12-28):** 1 does not build, 5 errors as before. 2 and 3 build and work in the browser without an error. One scenario and two securing classes cannot build, 13 scenarios and four architecture tests fail; the other tests pass.
 
-**The four architecture tests:** `known-breaches.txt`, `only-makers.txt` and the new list of names demand that each entry exists: green once Export's entries go. `FeatureChangeRules` finds the folders "Export" kept under `tests/`: green once the tests of `Formats` and of the stored event live elsewhere. So taking Export off means folders, line, list entries and that move.
+**The four architecture tests:** `known-breaches.txt`, `only-makers.txt` and the new list of names demand that each entry exists: green once Export's entries go. `FeatureChangeRules` stays red while a folder "Export" is left, in Domain or under `tests/`; `folders.txt` may not name it either.
+
+**Taking Export off means** two folders (Client, Client.App), the line and the list entries. `Domain/Export` stays for existing data. Open: how the folder rule then lets it stay.
 
 ## Helpers and scenarios
 
@@ -77,7 +79,7 @@ In the tests the event is named by `HistoryGen.cs`, `OutlineProperties.cs`, `Ref
 
 ## Decisions for the owner, before `main`
 
-- **Where the stored event lives:** (a) `Domain/Export`: two folders to delete, one stays. (b) Files to `Domain/Outline`, namespace kept: all go; folder and namespace differ. (c) Namespace too: the reference model needs one line changed, with your approval.
+- **Where the stored event lives:** decided (owner, 2026-12-29): (a), it stays in `Domain/Export`, as ADR-054 says. Not chosen: (b) files to `Domain/Outline`, namespace kept; (c) namespace too.
 - **Tests of `Formats`:** stay under Export, or move unchanged to `Formats`.
 - **`MessageLines.cs` in `eng/approved-log-words.txt`:** it may turn a message's name into a log word.
 - **The 13 scenarios:** move, keep or rewrite.
