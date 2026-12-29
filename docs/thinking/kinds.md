@@ -250,6 +250,10 @@ Not an event but what comes along with one: "work has ended" brings it. Each liv
 
 **exists**
 
+### Still open: is a message a kind of its own?
+
+An event says what happened, a message what I read about it. In the code "work has ended" brings its message along, and both hold the same: how many thoughts, which file. Simpler: only the event exists, and next to it the feature says which text belongs to it. No text, nothing shows. Then "message" is only the place at the bottom that shows it. Only thought about, not tried.
+
 ## Commands: what I want
 
 "Archive this!" is a wish and can be refused. "Was archived" is a fact. So a command is not an event, it leads to some.
