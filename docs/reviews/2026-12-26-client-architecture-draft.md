@@ -309,7 +309,7 @@ Watch: every typed letter works out every row again; with 10,000 items that is t
 
 ## The way there
 
-*Replaced on 2026-12-28, see the status at the top; kept as the record.* A first slice, then the owner decides (owner, 2026-12-27): go on like this, rebuild the old code, or start anew. It is tried **as a new core beside the running app** (owner, 2026-12-27):
+*Replaced on 2026-12-28, see "What the way taught us" below; kept as the record.* A first slice, then the owner decides (owner, 2026-12-27): go on like this, rebuild the old code, or start anew. It is tried **as a new core beside the running app** (owner, 2026-12-27):
 
 - The owner's fear, which this answers: agents work by patterns and use existing solutions again, and here that would be the worst. So what they see is chosen.
 - The new core gets a project of its own that does not know the old client; the compiler enforces it. A new project needs a change of ADR-054.
@@ -329,6 +329,32 @@ Watch: every typed letter works out every row again; with 10,000 items that is t
 - **It is measured from the start** (owner, 2026-12-27), to see where it stumbles or takes too much time: the app on the phone (from a tap or a letter to what is drawn, reading and taking in a file), and the building (time per step, questions about the old code, red checks, files changed outside the feature's folder). The app only logs events, each with its time; it calculates nothing and is not intelligent about it (owner, 2026-12-27; D-205). How long something took is worked out afterwards, outside the app, from the log the owner copies.
 - What the decision looks at: whether the feature came without changes to existing files, whether anything of the old patterns came back, how large the wiring is, and what it cost.
 - Decisions, event model, formats and those specs that speak only of behaviour hold either way.
+
+## What the way taught us
+
+Written down on 2026-12-29 at the owner's request. It is about the plan above, tried on 2026-12-27 and 2026-12-28 (`claude/new-core-trial`), and about Export, built since on `claude/export-with-fluxor` (draft #100, not merged). The architecture itself was not what failed.
+
+Why the plan of a new core did not hold:
+
+- **It carried over the structure, not the behaviour.** The step "what the old code does reaches them as scenarios" stood in the plan and was given to nobody. So decisions and specs got lost, although they were what to build on (owner, 2026-12-28).
+- **Keeping the old code out of sight also hid what it had learned.** Agents copy what they see; the specs and the architecture rules guard against that better than a blindfold.
+- **Everyone checked against the plan, nobody against the decisions.** Tests, builder and reviewer were content, and the gap stayed invisible.
+- **Two features and a new core were too much at once,** and the owner saw the result too late.
+
+What replaced it, and holds so far:
+
+- **Specs and decisions stay, only the code behind them goes** (owner, 2026-12-28). The feature is rebuilt inside the running app, in small pieces, each with its specs green, and the owner tries it in a preview.
+- **Missing specs come first,** written against the old code; otherwise what no spec covers disappears unnoticed.
+- **The first feature has to do something.** The app log only listens; it is the easy result of the architecture, not its driver (owner, 2026-12-28). Export is small and changes no thoughts; Import, with the saga, comes later.
+- **Fluxor from the first piece** (owner, 2026-12-28). A plan without it drifted away from this draft.
+- **What several features use is never changed for one of them:** the new stands beside the old, in a pull request of its own, until the old is gone. The check knows no exception (owner, 2026-12-28).
+- **A red spec or architecture rule is a finding about our code** (owner, 2026-12-29; `AGENTS.md` section 4).
+
+Where this draft and what is built differ, as of 2026-12-29:
+
+- **"Delete its folder and its line, and everything else still builds" does not hold to the letter.** The stored event of an export stays in Export's folder in the Domain (ADR-054; owner, 2026-12-29), and stored events are read for good. Without the folders in the client and with that one kept, the app builds and runs.
+- **"... and passes its specs" is not reached yet.** Scenarios of other features still need Export, and an invented next feature turned the menu's scenarios and one architecture rule red: the forms for a menu entry lie in the outline's folder. What that says about our structure is being worked out.
+- **The pile of pages was tried** ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-pile/docs/spikes/2026-12-27-pile.md)): it fits, and its first part lists what bent or broke, on a real phone too. The points under "Open" are older than that report.
 
 ## Rejected
 
