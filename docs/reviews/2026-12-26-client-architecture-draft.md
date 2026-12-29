@@ -1,6 +1,6 @@
 # Client architecture: draft of the owner's picture
 
-Status: in progress, 2026-12-27. A record of the talk between the owner and the coordinator. Nothing here is decided except where it names a D-n, the glossary or an owner decision with its date; the rules are proposed as ADR-103 and ADR-104; it is no work order, and no code follows from it yet.
+Status: in progress, 2026-12-27. A record of the talk between the owner and the coordinator. Nothing here is decided except where it names a D-n, the glossary or an owner decision with its date; the rules become ADRs of their own once Export, the first feature built from it, has settled; it is no work order. Replaced since: the plan under "The way there" (owner, 2026-12-28: Export first, inside the running app, with Fluxor as the base; `claude/export-with-fluxor`).
 
 TL;DR: Features contribute commands, views, decorations and shortcuts in the text, and know no other feature. The tree is the structure; the outline and the maps are ways of showing it. Each state has one owner. What the screen shows is worked out from the state; it may be cached, but it is no state. The cross-cutting concerns run through all features without knowing one.
 
@@ -294,7 +294,7 @@ The code breaks the first rule, so the known breaches go into a list in `eng/`, 
 
 ## Library: Fluxor
 
-Owner decision, 2026-12-26: Fluxor (MIT) for the app store; a proven library weighs more than what our own store does better. The tree store stays our own. The [spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md) compared both; it recommended our own store. Proposed as ADR-104.
+Owner decision, 2026-12-26: Fluxor (MIT) for the app store; a proven library weighs more than what our own store does better. The tree store stays our own. The [spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md) compared both; it recommended our own store. Its ADR follows with the others.
 
 What we have to look after with Fluxor:
 
