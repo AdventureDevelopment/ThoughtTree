@@ -593,3 +593,4 @@
 {"at": "2026-12-29T20:46:00+01:00", "action": 159, "by": "me", "event": "item.created", "item": "against-draft", "parent": null, "title": "Has the new design been checked against the architecture draft?"}
 {"at": "2026-12-29T20:46:00+01:00", "action": 160, "by": "Claude", "event": "item.created", "item": "plan-only", "parent": "against-draft", "title": "Only the plan was, line by line, before anything was built", "note": "What was built since, the trial and the ten steps were not compared with the whole draft."}
 {"at": "2026-12-29T20:46:00+01:00", "action": 160, "by": "Claude", "event": "item.created", "item": "check-built", "parent": "against-draft", "title": "Compare what is built with the draft before the next step", "note": "The names of the folders belong to it. The split into two folders was suggested before this was done."}
+{"at": "2026-12-29T22:04:00+01:00", "action": 161, "by": "me", "event": "item.tagged", "item": "check-built", "tag": "holds"}
