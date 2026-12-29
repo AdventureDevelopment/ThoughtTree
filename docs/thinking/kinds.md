@@ -254,6 +254,78 @@ Not an event but what comes along with one: "work has ended" brings it. Each liv
 
 An event says what happened, a message what I read about it. In the code "work has ended" brings its message along, and both hold the same: how many thoughts, which file. Simpler: only the event exists, and next to it the feature says which text belongs to it. No text, nothing shows. Then "message" is only the place at the bottom that shows it. Only thought about, not tried.
 
+#### The concept is not clear enough
+
+#### One word for three things
+
+Suggested, not decided. The word "message" itself could go.
+
+##### The result: what came of something I did
+
+"3 thoughts exported", or "the file couldn't be saved". An event, it belongs to the feature.
+
+##### The wording: how I am told
+
+In my language, perhaps with a button. It belongs to the feature's display.
+
+##### The message area: the place on the screen
+
+Shows the wording of the latest result and clears it at my next action. It knows no feature.
+
+#### What is no result
+
+##### A notice: something is so
+
+Something like an alert, but calm. "Storage almost full" depends on a state, not on what I did. It goes when the cause is gone, or when I dismiss it.
+
+###### I can dismiss it
+
+###### It comes back only when something changes, or when I try the same thing again and it still doesn't work
+
+For example adding a new thought without enough space. The reminder to export comes back after its interval (D-126).
+
+###### It has to remember two things
+
+Whether the cause is there, and whether I dismissed it.
+
+###### Is "Later" at "A new version is ready" the same as dismissing?
+
+Today it keeps the notice (D-181).
+
+##### A question to me
+
+"Add as a further tree?" is a sheet.
+
+##### A log line
+
+For finding faults, not for me while I work.
+
+#### What the messages decided so far need
+
+##### One action, one result, not one per stored event
+
+Archiving three thoughts writes three events and shows one line. Capturing tells me only when the sheet closes (D-203).
+
+##### Some have a button
+
+Undo could come from the message area, for everything that can be undone. "Open the report" belongs to Import alone (D-180).
+
+##### "Nothing happened" is a result too
+
+"You're at the start" (D-131).
+
+#### Still open about results
+
+##### Does every result get a wording, or only those I can't see for myself?
+
+##### Is it always about something I did myself?
+
+If I archive on the tablet, should the phone say so?
+
+##### What if two arrive close together, and one offers Undo?
+
+I archive something, and a slow export finishes in that moment. Today the new message replaces the old one, and the Undo button is gone.
+
 ## Commands: what I want
 
 "Archive this!" is a wish and can be refused. "Was archived" is a fact. So a command is not an event, it leads to some.
