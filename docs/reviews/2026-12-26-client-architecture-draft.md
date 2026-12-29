@@ -1,6 +1,6 @@
 # Client architecture: draft of the owner's picture
 
-Status: in progress, 2026-12-27. A record of the talk between the owner and the coordinator. Nothing here is decided except where it names a D-n, the glossary or an owner decision with its date; the rules become ADRs of their own once Export, the first feature built from it, has settled; it is no work order. Replaced since: the plan under "The way there" (owner, 2026-12-28: Export first, inside the running app, with Fluxor as the base; `claude/export-with-fluxor`).
+Status: in progress, 2026-12-27. A record of the talk between the owner and the coordinator. Nothing here is decided except where it names a D-n, the glossary or an owner decision with its date; the rules become ADRs of their own once Export, the first feature built from it, has settled; it is no work order. Replaced since (owner, 2026-12-28): the plan under "The way there", by Export first, inside the running app, with Fluxor as the base (`claude/export-with-fluxor`, draft #100); with it, under "The goal", that the check holds only for a new core, and the open point how a pull request says that it changes the core: there is no exception, shared code comes first in a pull request of its own.
 
 TL;DR: Features contribute commands, views, decorations and shortcuts in the text, and know no other feature. The tree is the structure; the outline and the maps are ways of showing it. Each state has one owner. What the screen shows is worked out from the state; it may be cached, but it is no state. The cross-cutting concerns run through all features without knowing one.
 
@@ -303,13 +303,13 @@ What we have to look after with Fluxor:
 3. It does not start with full trimming (`TrimMode=full`); normal trimming with AOT works.
 4. Its words differ from ours: its "action" is our command or event, its "feature" is one state, its "effect" is our listener. The code uses its words only where Fluxor asks for them.
 
-Still ours: the architecture tests below, persist, and the words of this draft.
+Still ours: the architecture tests above, persist, and the words of this draft.
 
 Watch: every typed letter works out every row again; with 10,000 items that is the largest cost by far ([spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md), table 3). The display has to cache and work out only what changed (rule 4; Redux: memoized selectors).
 
 ## The way there
 
-A first slice, then the owner decides (owner, 2026-12-27): go on like this, rebuild the old code, or start anew. It is tried **as a new core beside the running app** (owner, 2026-12-27):
+*Replaced on 2026-12-28, see the status at the top; kept as the record.* A first slice, then the owner decides (owner, 2026-12-27): go on like this, rebuild the old code, or start anew. It is tried **as a new core beside the running app** (owner, 2026-12-27):
 
 - The owner's fear, which this answers: agents work by patterns and use existing solutions again, and here that would be the worst. So what they see is chosen.
 - The new core gets a project of its own that does not know the old client; the compiler enforces it. A new project needs a change of ADR-054.
@@ -351,7 +351,7 @@ Known, and to be kept in mind:
 
 To measure:
 
-- The split row on a phone with about 3,000 items, the size the owner's outline in MyLifeOrganized has. The split stays (owner, 2026-12-27); at 10,000 items it costs memory and time on opening (report of the frame, table 1).
+- The split row on a phone with about 3,000 items. The split stays (owner, 2026-12-27); at 10,000 items it costs memory and time on opening (report of the frame, table 1).
 - The download of the real app with Fluxor and AOT, only to know where it stands against the budget (PF5). It does not reopen the choice of Fluxor (owner, 2026-12-27): the growth is small ([spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md), table 2), and what it brings is worth it.
 
 To settle in the ADRs, without a spike:

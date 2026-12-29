@@ -106,8 +106,14 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   the app only asks where there is no way back (owner, 2026-12-27; D-160 rule 5, D-99), and archiving has one: Undo. The
   question in ADR-078, D-180 and D-194 comes from when such a thought was deleted; ADR-091 replaced only the word. If the
   owner decides for it: amend ADR-078, D-180 and D-194; "Archive 1 thought whose file is missing…" then acts at once,
-  with a message and Undo. Where code exists by then, the next clean-code review carries it out if the app of today stays
-  (owner, 2026-12-27); otherwise Import is built with it from its first spec.
+  with a message and Undo. Where code exists by then, the next clean-code review carries it out (owner, 2026-12-27).
+- **What a node is, in ADR-063 too** · `decision` · blocks: nothing (owner, 2026-12-27; found again by the reader of the docs pull
+  request, 2026-12-29): the glossary says "how an item appears where it is shown", one item can have several nodes;
+  ADR-063 still says "how an item appears in the tree, its line and place". The owner amends ADR-063, or the glossary goes back.
+- **When a shortcut in a title counts if the keyboard doesn't come back** · `decision` · blocks: nothing (found by the reader of
+  the docs pull request, 2026-12-29; D-94, `docs/spikes/2026-12-27-pile.md` on `claude/spike-pile`, section 6, step 2): the shortcuts wait until the
+  user has finished the title; back in the app, editing ends by itself where the browser does not reopen the keyboard. D-94
+  does not say whether `@@wri` then becomes a tag or stays as typed.
 - **Archive sketches** · `task` (owner, 2026-11-28; ADR-091, "Archive, content and erasure" in `docs/architecture.md`
   section 9; found by the independent review, 2026-11-28 and 2026-11-29; F12 of the feature-list review): the archived
   trees page (More › Trees › Archived trees…, with restoring a tree, and where a tree is archived: the tree's ⋯ in
@@ -300,7 +306,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Line-level merge of note conflicts** · `waiting: "Exchange and pairing"` (owner, 2026-12-22; comparison with MLO Web's announcement of 2026-12-19): then a `decision` that blocks nothing: whether edits to different lines of one note on two devices merge automatically instead of showing a conflict (ADR-009, ADR-018).
 - **Conflicts** · `waiting: "Exchange and pairing"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-018; D-22, D-23, D-127, D-165): which of the two flows
   stands, or both, is decided when conflicts are built (card H of the same review, owner, 2026-12-12).
-- **Focus and an open line take in changes from outside** · `waiting: "Exchange and pairing"` (found by a reader of the client, 2026-12-27, with a trial page in headless Chromium): when events come from outside the outline, Focus goes on showing the old title and note, and leaving it writes them back, which undoes the change without a word; a selected item that was archived leaves no row to reach by keyboard, and the text of an open line goes into the archived item. Nothing comes from outside before the exchange. If the client's new core is there by then, it applies to the new parts instead.
+- **Focus and an open line take in changes from outside** · `waiting: "Exchange and pairing"` (found by a reader of the client, 2026-12-27, with a trial page in headless Chromium): when events come from outside the outline, Focus goes on showing the old title and note, and leaving it writes them back, which undoes the change without a word; a selected item that was archived leaves no row to reach by keyboard, and the text of an open line goes into the archived item. Nothing comes from outside before the exchange.
 - **Exchange and pairing** · `waiting: "Slice 3: encrypt local data"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-007; D-19 to D-21, D-182, D-187,
   D-193).
 - **Several trees** · `waiting: "Slice 2: keep the tree on the device (local store)"` (owner, 2026-12-12; card C of the same review; decision 3; D-116, D-117, D-119,
@@ -320,7 +326,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/reviews/2026-12-12-ux-concept-trace.md`): a full trace as in "Trace the UX concept at the checkpoint", before
   release 1 fixes the stored formats.
 
-- **A hook that checks how the coordinator writes to the owner** · `waiting: "Export with Fluxor"` (owner, 2026-12-27; `.claude/commands/coordinator.md`, "How you write to me"): a hook at the end of a turn refuses a message of the coordinator that has no marker in its first line. To try once the hooks that come with it are shown to run in a newly created cloud session.
+- **A hook that checks how the coordinator writes to the owner** · `waiting: draft #100 (Export with Fluxor)` (owner, 2026-12-27; `.claude/commands/coordinator.md`, "How you write to me"): a hook at the end of a turn refuses a message of the coordinator that has no marker in its first line. To try once the hooks that come with it are shown to run in a newly created cloud session.
 
 ## Device queue
 

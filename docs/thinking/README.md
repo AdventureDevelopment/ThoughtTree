@@ -6,7 +6,7 @@ Our conversations about ThoughtTree, kept the way ThoughtTree would keep them (o
 - `thinking.md` is the tree worked out from it, for importing into the app. Never edit it by hand; run `python3 -I docs/thinking/tree.py`.
 - `deletion.events.jsonl` tells how deleting, archiving and erasing were decided, taken afterwards from the documents and their git history; `python3 -I docs/thinking/tree.py deletion.events.jsonl` writes its tree, `deletion.md`.
 - **After each topic that is finished with the owner,** the coordinator adds its events: the question, the answers that were weighed, what was discarded and why. The owner's words are quoted where possible.
-- What was suggested by an agent says so in `by`. Placing and tags are a suggestion; the owner places the thoughts in the app.
+- `by` says whose thought it was: `me` is the owner, `both` came up in the conversation, `documents` was taken from the docs and their history. What was suggested by an agent says so there. Placing and tags are a suggestion; the owner places the thoughts in the app.
 - Event names follow the ADRs, except what is not decided or built yet: `why` (row "A why on a change" in `docs/architecture.md` section 9) and `by`. Ids are short words, and device and clock are left out.
 
 ## What stays out

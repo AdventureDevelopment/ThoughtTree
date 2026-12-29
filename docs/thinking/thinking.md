@@ -158,15 +158,19 @@ So features could come to know each other in a circle, and no test noticed.
 
 #### Export as the first one
 
-**discarded**: Import touches more
-
 #### Import as the first one
 
-**holds**: It has to be a real feature, and it touches more
+**postponed**
 
 ##### Import the events first, readable files later
 
 **holds**: It keeps the history
+
+#### Export first, inside the running app, with Fluxor as the base
+
+Keep the newly found specs. Throw away the plan. Use the words and concepts from the architecture draft.
+
+**holds**
 
 ### It comes clean from the start
 
