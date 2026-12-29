@@ -55,4 +55,6 @@ public sealed partial class Device
     public Device HoldTheNextSave() => this.Do(this.files.HoldTheNext);
 
     public Device FinishTheHeldSave() => this.Do(() => InPlace.Run(this.files.FinishTheHeld));
+
+    static partial void TakeTheRealExport(ref IAppPart export) => export = new ExportParts();
 }

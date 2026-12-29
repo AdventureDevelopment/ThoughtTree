@@ -24,6 +24,8 @@ public sealed partial class TutorialOnTheDevice
 
     private static readonly TitleText Inbox = new("Inbox");
 
+    private static readonly List<IAppPart> FeaturesOfItsSpecs = [];
+
     private readonly WrittenFile files = new();
     private readonly SpecApp app;
     private readonly OutlineScreen screen;
@@ -31,7 +33,7 @@ public sealed partial class TutorialOnTheDevice
     private TutorialOnTheDevice(TreeStart start)
     {
         var clock = new SpecClock();
-        this.app = new SpecApp(clock, start, SpecLog.NotKept(clock), this.files);
+        this.app = new SpecApp(clock, start, SpecLog.NotKept(clock), this.files, [.. FeaturesOfItsSpecs]);
         this.screen = this.app.Screen;
     }
 

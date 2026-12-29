@@ -29,7 +29,7 @@ public sealed partial class Device
     {
     }
 
-    private Device(Tutorial tutorial, AppPlace place, FakeLogStore logStore, FakePageReports page)
+    private Device(Tutorial tutorial, AppPlace place, FakeLogStore logStore, FakePageReports page, params IReadOnlyList<IAppPart> features)
     {
         var build = new AppBuild(place, LogWord.Of("7f3k2m9"), LogWord.Of("aot"));
         this.page = page;
@@ -37,20 +37,22 @@ public sealed partial class Device
         this.log = new AppLog(this.clock, new CountingIds(), logStore, build);
         var pictures = new PictureLog(this.log, this.page);
         var actions = new ActionLog(this.log, pictures, page.Cause);
-        var features = new FeatureLog(this.log, actions, pictures);
+        var featureLog = new FeatureLog(this.log, actions, pictures);
         this.reports = new PageLog(this.log, this.clock);
-        this.app = new SpecApp(this.clock, new TreeStart(tutorial, InboxTitle), features, this.files);
+        this.app = new SpecApp(this.clock, new TreeStart(tutorial, InboxTitle), featureLog, this.files, [ExportOrItsStandIn(), .. features]);
         this.screen = this.app.Screen;
         this.controls = new AppLogControls(this.log, actions, pictures, this.reports, this.page, this.page.Cause, build, new LogOnScreen(this.screen));
         this.editor = new FakeNoteEditor(this.screen);
-        this.formatting = new NoteFormatting(this.editor, features);
+        this.formatting = new NoteFormatting(this.editor, featureLog);
         this.editor.ReportTo(this.formatting);
-        this.keyboard = new PageKeyboard(features);
+        this.keyboard = new PageKeyboard(featureLog);
     }
 
     public string Outline => OutlineText.Of(Lines(this.screen.Nodes.Where(node => node.Title != InboxTitle).ToList(), 0));
 
     public string OutlineWithInbox => OutlineText.Of(Lines(this.screen.Nodes, 0));
+
+    public static Device With(params IReadOnlyList<IAppPart> features) => new(IndentedTree.Parse(""), AppPlace.Unknown, new FakeLogStore(), new FakePageReports(), features);
 
     public static Device FirstStart(params string[] tutorialLines) => new(IndentedTree.Parse(string.Join('\n', tutorialLines)));
 

@@ -24,7 +24,7 @@ public sealed class SpecApp
             .AddSingleton(files)
             .AddSingleton<TreeInMemory>()
             .AddSingleton<OutlineScreen>()
-            .AddAppStore([.. FeaturesOfTheApp(), .. features])
+            .AddAppStore(features)
             .BuildServiceProvider();
         var started = this.Get<IStore>().InitializeAsync();
         if (!started.IsCompletedSuccessfully)
@@ -53,7 +53,4 @@ public sealed class SpecApp
 
     public TService Get<TService>()
         where TService : notnull => this.services.GetRequiredService<TService>();
-
-    private static IEnumerable<IAppPart> FeaturesOfTheApp() =>
-        typeof(IAppPart).Assembly.GetExportedTypes().Where(type => type.IsClass && type.IsAssignableTo(typeof(IAppPart))).Select(type => (IAppPart)Activator.CreateInstance(type)!);
 }

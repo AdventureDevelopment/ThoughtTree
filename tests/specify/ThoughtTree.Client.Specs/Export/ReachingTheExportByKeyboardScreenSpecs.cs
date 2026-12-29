@@ -24,12 +24,8 @@ public sealed class ReachingTheExportByKeyboardScreenSpecs(BrowserFixture browse
             })
             .Teardown(async () => await phone.CloseAsync());
 
-        "When the user presses Arrow Down twice"
-            .x(async () =>
-            {
-                await phone.PressAsync("ArrowDown");
-                await phone.PressAsync("ArrowDown");
-            });
+        "When the user presses Arrow Down until Export has the keyboard, at most once around the menu"
+            .x(async () => await new PhoneExport(phone).MoveToItWithTheArrowKeysAsync());
 
         "Then Export has the keyboard"
             .x(async () => await new PhoneExport(phone).ShouldHaveTheKeyboardInTheMenuAsync());

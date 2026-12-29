@@ -13,18 +13,18 @@ public sealed class ShowingOfferedCommandsSpecs
     [Scenario]
     public void An_offered_command_shows_with_the_look_its_feature_brought()
     {
-        var look = new ItemMenuEntryLook(BarIconShape.Of("M4 4h16"), FeatureText.Of<OutlineTexts>(OutlineTexts.Done), null, "open-archive");
+        var look = new OfferedLook(Archive, BarIconShape.Of("M4 4h16"), FeatureText.Of<OutlineTexts>(OutlineTexts.Done), "open-archive");
         OfferedLooks looks = default!;
         ItemMenuEntryLook? shown = null;
 
         "Given a feature that offers a command and brings its look"
-            .x(() => looks = new OfferedLooks(new Offering(Archive), [new OfferedLook(Archive, look)]));
+            .x(() => looks = new OfferedLooks(new Offering(Archive), [look]));
 
         "When the menu asks how the command looks"
             .x(() => shown = looks.Of(Archive));
 
         "Then it is the look the feature brought"
-            .x(() => shown.ShouldBe(look));
+            .x(() => shown.ShouldBe(new ItemMenuEntryLook(look.Icon, look.Text, null, look.TestId)));
     }
 
     [Scenario]

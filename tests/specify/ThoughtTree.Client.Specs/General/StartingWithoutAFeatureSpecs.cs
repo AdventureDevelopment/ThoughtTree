@@ -68,7 +68,7 @@ public sealed class StartingWithoutAFeatureSpecs
         StartOfTheApp start = default!;
 
         "When the app starts with a feature that offers to open a sheet and brings nothing to draw it"
-            .x(async () => start = await StartOfTheApp.WithAsync([.. Features.All, new PlantedSheet(), new PlantedLook(PlantedSheet.Sheet.Text)]));
+            .x(async () => start = await StartOfTheApp.WithAsync([.. Features.All, PlantedSheet.OfNobody, new PlantedLook(PlantedSheet.Sheet.Text)]));
 
         "Then the sheet is found"
             .x(() => start.Problems.ShouldBe(["nothing draws the sheet 'planted'"]));
@@ -81,10 +81,10 @@ public sealed class StartingWithoutAFeatureSpecs
         StartOfTheApp broken = default!;
 
         "Given a feature whose sheet is drawn"
-            .x(async () => whole = await StartOfTheApp.WithAsync([.. Features.All, new PlantedSheet(), new PlantedLook(PlantedSheet.Sheet.Text), new PlantedDrawing<Drawn>()]));
+            .x(async () => whole = await StartOfTheApp.WithAsync([.. Features.All, PlantedSheet.OfNobody, new PlantedLook(PlantedSheet.Sheet.Text), new PlantedDrawing<Drawn>()]));
 
         "When the app starts with a sheet that needs something nobody registers"
-            .x(async () => broken = await StartOfTheApp.WithAsync([.. Features.All, new PlantedSheet(), new PlantedLook(PlantedSheet.Sheet.Text), new PlantedDrawing<DrawnWithSomethingMissing>()]));
+            .x(async () => broken = await StartOfTheApp.WithAsync([.. Features.All, PlantedSheet.OfNobody, new PlantedLook(PlantedSheet.Sheet.Text), new PlantedDrawing<DrawnWithSomethingMissing>()]));
 
         "Then what is missing is found, and only then"
             .x(() => (whole.Problems.Count, broken.Problems.Single().Contains(nameof(SomethingNobodyRegisters), StringComparison.Ordinal)).ShouldBe((0, true)));

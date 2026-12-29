@@ -6,6 +6,7 @@ using Microsoft.JSInterop;
 using ThoughtTree.Client.App;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Testing;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
 
@@ -17,9 +18,19 @@ public sealed class ComposedApp : IAsyncDisposable
     private readonly IReadOnlyList<Type> composed;
 
     public ComposedApp(params IReadOnlyList<IAppPart> parts)
+        : this(null, parts)
+    {
+    }
+
+    public ComposedApp(string? tree, IReadOnlyList<IAppPart> parts)
     {
         var composed = new ServiceCollection().AddLogging();
         Program.AddServices(composed, Address, parts);
+        if (tree is not null)
+        {
+            composed.Replace(ServiceDescriptor.Singleton(new TreeStart(IndentedTree.Parse(tree), new TitleText("Inbox"))));
+        }
+
         this.composed = [.. composed.Select(service => service.ServiceType).Where(type => !type.IsGenericTypeDefinition).Distinct()];
         this.services = composed
             .AddSingleton<IJSRuntime, NoBrowser>()

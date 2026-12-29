@@ -1,5 +1,5 @@
 using LambdaTale;
-using ThoughtTree.Client.Outline;
+using ThoughtTree.Client.General;
 using ThoughtTree.Client.Specs.Support;
 
 namespace ThoughtTree.Client.Specs.General;
@@ -62,7 +62,7 @@ public sealed class BringingTestIdsSpecs
         return [.. app.Services.GetServices<OfferedLook>()];
     }
 
-    private static IEnumerable<string> UnknownToTheLog(IEnumerable<OfferedLook> looks) => looks.Select(offered => offered.Look.TestId).Except(TestIds.All());
+    private static IEnumerable<string> UnknownToTheLog(IEnumerable<OfferedLook> looks) => looks.Select(offered => offered.TestId).Except(TestIds.All());
 
     private static IEnumerable<string> UsedTwice(IEnumerable<string> testIds) => testIds.CountBy(testId => testId).Where(counted => counted.Value > 1).Select(counted => counted.Key);
 }

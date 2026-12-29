@@ -5,6 +5,8 @@ namespace ThoughtTree.Client.Specs.Support;
 
 public sealed partial class TutorialOnTheDevice
 {
+    static TutorialOnTheDevice() => FeaturesOfItsSpecs.Add(new ExportParts());
+
     public Task<string> ExportAsync()
     {
         this.screen.SelectFirst();

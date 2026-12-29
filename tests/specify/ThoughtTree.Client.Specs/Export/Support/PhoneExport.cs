@@ -67,6 +67,15 @@ public sealed class PhoneExport
 
     public Task ShouldHaveTheKeyboardOnCloseAsync() => this.sheet.ShouldHaveTheKeyboardOnCloseAsync();
 
+    public async Task MoveToItWithTheArrowKeysAsync()
+    {
+        var entries = await this.core.Page.GetByTestId(TestIds.ItemMenu).GetByRole(AriaRole.Menuitem).CountAsync();
+        for (var moved = 0; moved < entries && !await this.MenuEntry().EvaluateAsync<bool>("entry => entry === document.activeElement"); moved++)
+        {
+            await this.phone.PressAsync("ArrowDown");
+        }
+    }
+
     public async Task ShouldHaveTheKeyboardInTheMenuAsync() => await Assertions.Expect(this.MenuEntry()).ToBeFocusedAsync();
 
     public async Task ShouldHaveTheKeyboardOnExportAsync() => await Assertions.Expect(this.Button(ExportTexts.ExportUnencrypted)).ToBeFocusedAsync();

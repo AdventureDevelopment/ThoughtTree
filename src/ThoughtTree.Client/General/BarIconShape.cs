@@ -1,4 +1,4 @@
-namespace ThoughtTree.Client.Outline;
+namespace ThoughtTree.Client.General;
 
 public readonly record struct BarIconShape
 {
