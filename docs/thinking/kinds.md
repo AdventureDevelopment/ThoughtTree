@@ -308,7 +308,7 @@ Archiving three thoughts writes three events and shows one line. Capturing tells
 
 ##### Some have a button
 
-Undo could come from the message area, for everything that can be undone. "Open the report" belongs to Import alone (D-180).
+Such as "Open the report" after an import (D-180), or Undo after archiving (D-99).
 
 ##### "Nothing happened" is a result too
 
@@ -317,6 +317,10 @@ Undo could come from the message area, for everything that can be undone. "Open 
 #### Still open about results
 
 ##### Does every result get a wording, or only those I can't see for myself?
+
+###### Suggested: only if I couldn't see it, if it didn't work, or if Undo is worth offering
+
+The feature decides, this is its guideline. A result without a wording has to say so on purpose, so that a test can tell it from a forgotten text.
 
 ##### Is it always about something I did myself?
 
@@ -361,6 +365,38 @@ The wording can change, the ID stays.
 A test has to check that every ID has its English text and that the values fit. If a translation is missing all the same, the English default helps out. For German a rule already finds every missing text. Not tried.
 
 ##### Each message has a default text in English, shown when no translation is found
+
+#### If a message needs a button, it is a command added to it by the feature
+
+##### The same commands as in the menu
+
+A command brings its name and knows whether it is possible right now. Tapping it is an action of mine: the log writes it, the message goes.
+
+##### It has to know which thought the result is about
+
+In the menu that is the selected thought. Here it is the one of the result, even if I selected another one since.
+
+##### A notice can have one too
+
+"Storage almost full" with "What can I do?"
+
+##### Whether to offer Undo is the feature's knowledge too
+
+###### Can it be undone? The undo part knows
+
+If it can't be undone any more, the button doesn't show.
+
+###### Is it worth offering? The feature knows
+
+Archive takes everything inside along. For a changed title a button would be noise.
+
+###### The feature only says "offer undo with this"
+
+A general form. How undoing works and who does it, it need not know. The button undoes exactly this action, even if something else happened since.
+
+###### The app's own Undo stays as it is
+
+It works with or without a message.
 
 ## Commands: what I want
 
