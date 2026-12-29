@@ -4,6 +4,7 @@ using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Testing;
 using ThoughtTree.Testing.Diagnostics;
+using ThoughtTree.Testing.General;
 using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Support;
@@ -60,6 +61,8 @@ public sealed partial class Device
     public static Device With(params IReadOnlyList<IAppPart> features) => WithNothingBut([ExportOrItsStandIn(), .. features]);
 
     public static Device WithoutFeatures() => WithNothingBut([]);
+
+    public static Device WithAnOfferedEntry() => WithNothingBut([PlantedSheet.OfNobody]);
 
     public static Device FirstStart(params string[] tutorialLines) => new(IndentedTree.Parse(string.Join('\n', tutorialLines)));
 

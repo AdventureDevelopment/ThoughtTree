@@ -20,6 +20,7 @@ FAULTS = [
     ('8 picture: its address counts as a link', 'src/ThoughtTree.Client.App/Markdown/FirstLinkFinder.cs', 'Visit(InlineText.Picture picture) => null', 'Visit(InlineText.Picture picture) => LinkTarget.Parse("https://example.org/")'),
     ('9 import: offered again while one is added', O + 'ItemMenu.cs', 'ImportEntryState.HiddenWhileAdding => []', 'ImportEntryState.HiddenWhileAdding => [ItemMenuEntry.Import]'),
     ('10 Focus: Import is missing there', O + 'Browsing.cs', IMPORTED, 'context.IsAddingItems() || context.Root is not null ? ImportEntryState.HiddenWhileAdding : ImportEntryState.Offered'),
+    ('9b import: the offered entries are missing while one is added', O + 'Browsing.cs', 'context.Commands.AvailableFor(ItemsInQuestion.Selected(item))', '(context.IsAddingItems() ? [] : context.Commands.AvailableFor(ItemsInQuestion.Selected(item)))'),
     ('10b Focus: the offered entries are missing there', O + 'Browsing.cs', 'context.Commands.AvailableFor(ItemsInQuestion.Selected(item))', '(context.Root is null ? context.Commands.AvailableFor(ItemsInQuestion.Selected(item)) : [])'),
 ]
 PLANTED = 'WithNothingBut([new ThoughtTree.Testing.General.PlantedSheet(CommandName.Of("map.open"), SheetName.Of("map"))])'

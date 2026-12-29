@@ -99,7 +99,7 @@ public sealed class OpeningTheItemMenuSpecs
     [Scenario]
     public void D_70_The_item_menu_offers_Open_link_after_Focus_when_the_note_holds_a_link()
     {
-        var device = Device.WithoutFeatures();
+        var device = Device.WithAnOfferedEntry();
 
         "Given 'Ideas' selected, with the note 'Slides: [the talk](https://example.org/talk)'"
             .x(() => device.Write("Ideas").Focus("Ideas").TypeInNote("Slides: [the talk](https://example.org/talk)").GoBack().SelectItem("Ideas"));
@@ -145,7 +145,7 @@ public sealed class OpeningTheItemMenuSpecs
     [Scenario]
     public void D_204_No_second_import_is_offered_while_one_is_being_added()
     {
-        var device = Device.WithoutFeatures();
+        var device = Device.WithAnOfferedEntry();
         IReadOnlyList<string> before = [];
         IReadOnlyList<string> offered = [];
 
@@ -167,7 +167,7 @@ public sealed class OpeningTheItemMenuSpecs
     [Scenario]
     public void D_202_In_Focus_the_item_menu_of_an_item_offers_the_same_entries()
     {
-        var device = Device.WithoutFeatures();
+        var device = Device.WithAnOfferedEntry();
         IReadOnlyList<string> inTheOutline = [];
 
         "Given Focus on 'Ideas' with 'Draft' inside it and 'Draft' selected"

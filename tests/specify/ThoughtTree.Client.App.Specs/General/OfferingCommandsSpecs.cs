@@ -5,6 +5,7 @@ using ThoughtTree.Client.App.Specs.Support;
 using ThoughtTree.Domain.Outline;
 using ThoughtTree.Testing;
 using ThoughtTree.Testing.Diagnostics;
+using ThoughtTree.Testing.General;
 using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.General;
@@ -64,6 +65,21 @@ public sealed class OfferingCommandsSpecs
 
         "Then nothing is offered"
             .x(() => offered.ShouldBeEmpty());
+    }
+
+    [Scenario]
+    public void D_59_D_167_What_a_feature_offers_stands_before_Import_in_the_item_menu()
+    {
+        var device = Device.WithAnOfferedEntry();
+
+        "Given 'Ideas' selected, in an app with a feature that offers something"
+            .x(() => device.Write("Ideas").SelectItem("Ideas"));
+
+        "When the user opens the item menu"
+            .x(() => device.OpenItemMenu());
+
+        "Then what the feature offers stands before Import"
+            .x(() => device.MenuEntries.TakeLast(2).ShouldBe([PlantedSheet.Open.Text, "Import"]));
     }
 
     private static IItemCommands AppWith(params PlantedCommand[] commands)
