@@ -1,10 +1,5 @@
-# Types that only one type may make, because whoever has one has passed a check, such as a confirmed warning (ADR-041).
-# MakerRules in tests/secure/ThoughtTree.Architecture.Rules reads the constructor calls in the compiled code of src/ and
-# fails on any other maker, and on a listed maker that no longer makes it. Format: type name, or type and method name with a
-# dot, " :: " name of its maker.
-ExportChoice :: OpeningAnExport
-FileSaved :: SavingAFile
-OutlineCommands.Export :: RecordingAnExport
-ReadableFile :: BranchExport
-RecordExport :: KeepingARecord
-WarningConfirmed :: ConfirmingTheWarning
+# Shared types that only listed makers may make, because whoever has one has passed a check, such as a confirmed warning
+# (ADR-019, ADR-041). A feature names its makers, also of its own types, in makers.txt in its folder. MakerRules in
+# tests/secure/ThoughtTree.Architecture.Rules fails on any other maker, and on a listed one that no longer makes it.
+
+ReadableFile

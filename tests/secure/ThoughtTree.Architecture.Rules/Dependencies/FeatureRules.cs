@@ -10,7 +10,7 @@ namespace ThoughtTree.Architecture.Rules.Dependencies
     {
         private const string KnownBreaches = "eng/known-breaches.txt";
 
-        private static readonly string[] ForAnyone = ["General", "Layout", "Formats", "Files"];
+        private static readonly string[] ForAnyone = ["General", "Layout", "Formats", "Files", "Documents"];
 
         private const string Planted = "Planted.";
 

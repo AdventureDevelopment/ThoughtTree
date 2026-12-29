@@ -3,6 +3,4 @@
 # feature". All three belong to the stored event ItemExported, which stays readable without the feature (ADR-002):
 # Projection reads it, OutlineCommands makes it, TreeLines names its log line.
 
-src/ThoughtTree.Domain/Outline/Projection.cs -> Export
-src/ThoughtTree.Domain/Outline/OutlineCommands.cs -> Export
 src/ThoughtTree.Client.App/Outline/TreeLines.cs -> Export

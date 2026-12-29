@@ -11,14 +11,17 @@ public sealed class MakerRules
 {
     private const string OnlyMakers = "eng/only-makers.txt";
 
+    private const string MakersOfAFeature = "makers.txt";
+
     private const string Separator = " :: ";
 
     [Fact]
     public void What_is_listed_is_made_only_by_its_maker()
     {
-        var listed = Repository.ListedLines(OnlyMakers).Select(line => line.Split(Separator)).ToList();
+        var guarded = Repository.ListedLines(OnlyMakers).Select(type => new[] { type });
+        var named = Repository.Files("src", MakersOfAFeature).SelectMany(file => Repository.ListedLines(Repository.Relative(file))).Select(line => line.Split(Separator));
 
-        WrongIn(listed, SourceArchitecture.Instance, All.Select(Load).ToList()).ShouldBeEmpty($"{OnlyMakers} names the one type that may make it");
+        WrongIn(Gathered([.. guarded, .. named]), SourceArchitecture.Instance, All.Select(Load).ToList()).ShouldBeEmpty($"{OnlyMakers} names what is guarded for all; a feature names its makers in {MakersOfAFeature} in its folder");
     }
 
     [Fact]
@@ -26,6 +29,10 @@ public sealed class MakerRules
         CompiledCalls.CallersOf(CompiledCalls.ConstructorOf(nameof(Yes)), ArchitectureOf(typeof(MakerRules).Assembly), typeof(MakerRules).Assembly)
             .Where(maker => maker != nameof(Yes))
             .ShouldBe([nameof(MakerByName), nameof(MakerInAnArgument), nameof(MakerInAChoice), nameof(MakerAfterAWait), nameof(MakerInAnInnerFunction)], ignoreOrder: true);
+
+    [Fact]
+    public void Makers_of_several_features_are_gathered_and_a_guarded_type_nobody_may_make_stays_guarded() =>
+        Gathered([["File"], ["Yes"], ["File", "Pond"], ["File", "Garden"]]).Select(entry => string.Join(" by ", entry)).ShouldBe(["File by Garden, Pond", "Yes by "]);
 
     [Fact]
     public void A_listed_type_with_another_maker_is_found() =>
@@ -36,6 +43,9 @@ public sealed class MakerRules
     public void Every_caller_of_a_listed_method_is_found() =>
         CompiledCalls.CallersOf(CallOf($"{nameof(MakerByName)}.{nameof(MakerByName.Make)}"), ArchitectureOf(typeof(MakerRules).Assembly), typeof(MakerRules).Assembly)
             .ShouldBe([nameof(CallerOfAMaker)]);
+
+    private static IEnumerable<string[]> Gathered(IEnumerable<string[]> lines) =>
+        lines.GroupBy(line => line[0], line => line.ElementAtOrDefault(1)).Select(made => new[] { made.Key, string.Join(", ", made.OfType<string>().Order(StringComparer.Ordinal)) });
 
     private static IEnumerable<string> WrongIn(IEnumerable<string[]> listed, ArchUnitNET.Domain.Architecture architecture, IReadOnlyList<Assembly> assemblies) =>
         listed.Select(entry => (Made: entry[0], Maker: entry[1], Makers: string.Join(", ", MakersOf(entry[0], architecture, assemblies)))).Where(entry => entry.Makers != entry.Maker)

@@ -25,6 +25,7 @@ Focus -> Outline
 Formatting -> Diagnostics
 Formatting -> Focus
 Formatting -> Outline
+Documents -> Formatting
 Formats -> Formatting
 Import -> Capture
 Import -> Diagnostics

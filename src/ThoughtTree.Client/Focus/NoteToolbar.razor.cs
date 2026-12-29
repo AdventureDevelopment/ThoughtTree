@@ -1,7 +1,7 @@
-using ThoughtTree.Client.General;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.General;
 using ThoughtTree.Client.Outline;
 
 namespace ThoughtTree.Client.Focus;

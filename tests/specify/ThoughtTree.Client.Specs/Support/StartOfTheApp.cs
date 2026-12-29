@@ -19,7 +19,7 @@ public sealed record StartOfTheApp(IReadOnlyList<string> Problems, IReadOnlyList
         await app.StartAsync();
         var commands = app.Services.GetRequiredService<IItemCommands>().Names;
         var problems = new List<string>();
-        foreach (var command in commands)
+        foreach (var command in OfferedOnTheFirstItem(app))
         {
             problems.AddRange(await ProblemsWithTheSheetOfAsync(app, command));
         }
@@ -41,5 +41,12 @@ public sealed record StartOfTheApp(IReadOnlyList<string> Problems, IReadOnlyList
             .. sheets.Where(sheet => !drawn.Contains(PlaceName.InTheSheet(sheet))).Select(sheet => $"nothing draws the sheet '{sheet}'"),
             .. error is null ? Array.Empty<string>() : [error.Message],
         ];
+    }
+
+    private static IReadOnlyList<CommandName> OfferedOnTheFirstItem(ComposedApp app)
+    {
+        var screen = app.Services.GetRequiredService<OutlineScreen>();
+        screen.SelectFirst();
+        return OfferedInTheItemMenu.On(screen);
     }
 }

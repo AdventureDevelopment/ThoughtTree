@@ -1,9 +1,8 @@
 using System.Text;
 using ThoughtTree.Client.App.Formatting;
-using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Domain.Outline;
 
-namespace ThoughtTree.Client.App.Export;
+namespace ThoughtTree.Client.App.Documents;
 
 internal sealed class ItemLinks
 {
@@ -21,7 +20,7 @@ internal sealed class ItemLinks
         var written = new List<string>();
         var paragraph = new List<string>();
         var fence = MarkdownFence.None;
-        foreach (var line in NoteLines.Of(note.Text))
+        foreach (var line in note.Text.Split(MarkdownLines.Break))
         {
             var isCode = fence.IsOpen();
             fence = fence.After(line);
@@ -37,7 +36,7 @@ internal sealed class ItemLinks
         }
 
         this.EndParagraph(paragraph, written);
-        return new(string.Join(NoteLines.Break, written));
+        return new(string.Join(MarkdownLines.Break, written));
     }
 
     private static string AddressOf(FormatSpan link, string text)
@@ -51,7 +50,7 @@ internal sealed class ItemLinks
     {
         if (paragraph.Count > 0)
         {
-            written.Add(this.WithoutItemLinks(string.Join(NoteLines.Break, paragraph)));
+            written.Add(this.WithoutItemLinks(string.Join(MarkdownLines.Break, paragraph)));
             paragraph.Clear();
         }
     }
@@ -61,10 +60,10 @@ internal sealed class ItemLinks
         var written = new StringBuilder(text);
         foreach (var link in InlineReader.ParseWithSpans(text, 0).Spans.Where(span => span.IsLink()).OrderByDescending(span => span.From))
         {
-            if (LinkTarget.Parse(AddressOf(link, text))?.Item is { } item)
+            if (LinkTarget.Parse(AddressOf(link, text))?.LinkedItem is { } item)
             {
                 var linkText = text[(link.From + link.OpenLength)..(link.To - link.CloseLength)];
-                written.Remove(link.From, link.To - link.From).Insert(link.From, linkText.Length > 0 ? linkText : this.PlainTitleOf(item.ToItem()));
+                written.Remove(link.From, link.To - link.From).Insert(link.From, linkText.Length > 0 ? linkText : this.PlainTitleOf(item));
             }
         }
 

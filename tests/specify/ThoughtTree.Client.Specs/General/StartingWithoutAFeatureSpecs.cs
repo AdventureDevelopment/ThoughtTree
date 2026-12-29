@@ -90,6 +90,18 @@ public sealed class StartingWithoutAFeatureSpecs
             .x(() => (whole.Problems.Count, broken.Problems.Single().Contains(nameof(SomethingNobodyRegisters), StringComparison.Ordinal)).ShouldBe((0, true)));
     }
 
+    [Scenario]
+    public void A_feature_whose_command_is_not_available_now_does_not_stop_the_start()
+    {
+        StartOfTheApp start = default!;
+
+        "When the app starts with a feature whose command is not available for the first item"
+            .x(async () => start = await StartOfTheApp.WithAsync([.. Features.All, PlantedSheet.NotAvailable, new PlantedLook(PlantedSheet.Sheet.Text)]));
+
+        "Then nothing is missing"
+            .x(() => start.Problems.ShouldBeEmpty());
+    }
+
     private static Task<StartOfTheApp> OfferedByAsync(string feature) => StartOfTheApp.WithAsync([.. Features.All.Where(part => part.GetType().Name == feature)]);
 
     private sealed class PlantedDrawing<TComponent> : IAppPart

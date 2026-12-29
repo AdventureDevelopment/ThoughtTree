@@ -10,6 +10,7 @@ shared BannedApis
 shared Clock
 shared Dependencies
 shared Deployment
+shared Documents
 shared Endpoints
 shared Files
 shared Formats

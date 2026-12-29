@@ -1,4 +1,5 @@
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Formatting;
 
@@ -15,6 +16,8 @@ public abstract record LinkTarget
     public abstract LinkOpening Opening { get; }
 
     internal virtual NodeKey? Item => null;
+
+    internal ItemId? LinkedItem => this.Item?.ToItem();
 
     public abstract string Href(Func<NodeKey, string> focusAddress);
 

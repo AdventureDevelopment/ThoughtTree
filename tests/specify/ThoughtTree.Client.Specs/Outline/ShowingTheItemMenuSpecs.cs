@@ -4,6 +4,8 @@ using Microsoft.Extensions.Localization;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Outline;
 using ThoughtTree.Client.Specs.Support;
+using ThoughtTree.Testing.General;
+using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.Specs.Outline;
 
@@ -14,9 +16,9 @@ public sealed class ShowingTheItemMenuSpecs
     private static readonly IReadOnlyList<string> DecidedOrder =
     [
         "Focus", "Open link", "Map",
-        "Move to…", "Link to…", "Copy", "Paste below", "Sort",
+        "Move to", "Link to", "Copy", "Paste below", "Sort",
         "Tags", "Theme", "Views",
-        "History", "Export…", "Import…",
+        "History", "Export", "Import",
         "Archive",
     ];
 
@@ -33,9 +35,21 @@ public sealed class ShowingTheItemMenuSpecs
     }
 
     [Scenario]
-    [InlineData("Focus, Export…, Tags, Import…")]
-    [InlineData("Focus, Import…, Archive now")]
-    [InlineData("Focus, Import…, Import…")]
+    public void A_registered_command_out_of_order_is_found_although_the_menu_does_not_offer_it_now()
+    {
+        IReadOnlyList<string> shown = [];
+
+        "When a feature adds a command after Export that nobody decided and that is not available now"
+            .x(async () => shown = await EntriesOfTheItemMenuAsync(PlantedSheet.NotAvailable, new PlantedLook("open-planted")));
+
+        "Then the menu is not the decided one"
+            .x(() => shown.ShouldNotBe(InTheDecidedOrder(shown)));
+    }
+
+    [Scenario]
+    [InlineData("Focus, Export, Tags, Import")]
+    [InlineData("Focus, Import, Archive now")]
+    [InlineData("Focus, Import, Import")]
     public void An_item_menu_in_another_order_or_with_an_entry_nobody_decided_is_found(string entries)
     {
         IReadOnlyList<string> shown = [];
@@ -49,16 +63,17 @@ public sealed class ShowingTheItemMenuSpecs
 
     private static IEnumerable<string> InTheDecidedOrder(IReadOnlyList<string> shown) => DecidedOrder.Where(shown.Contains);
 
-    private static async Task<IReadOnlyList<string>> EntriesOfTheItemMenuAsync()
+    private static async Task<IReadOnlyList<string>> EntriesOfTheItemMenuAsync(params IReadOnlyList<IAppPart> planted)
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
-        await using var app = new ComposedApp("Ideas\n> See [the talk](https://example.org/talk)", Features.All);
+        await using var app = new ComposedApp("Ideas\n> See [the talk](https://example.org/talk)", [.. Features.All, .. planted]);
         await app.StartAsync();
         var screen = app.Services.GetRequiredService<OutlineScreen>();
         screen.SelectFirst();
         screen.OpenItemMenu();
         var looks = app.Services.GetRequiredService<OfferedLooks>();
         var texts = app.Services.GetRequiredService<IStringLocalizerFactory>();
-        return [.. screen.ItemMenu.Entries.Select(entry => ItemMenuEntryLook.Of(entry, looks).Text).Select(text => texts.Create(text.Texts)[text.Key].Value)];
+        var registered = app.Services.GetRequiredService<IItemCommands>().Names.Select(name => looks.Of(name).Text);
+        return [.. OfferedInTheItemMenu.WithEveryRegisteredOne(screen, entry => ItemMenuEntryLook.Of(entry, looks).Text, [.. registered]).Select(text => texts.Create(text.Texts)[text.Key].Value.TrimEnd('…'))];
     }
 }

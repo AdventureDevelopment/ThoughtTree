@@ -1,0 +1,7 @@
+# Who may make a guarded type in this feature (MakerRules). Format: type or type.method " :: " its maker.
+ExportChoice :: OpeningAnExport
+FileSaved :: SavingAFile
+ExportCommands.Export :: RecordingAnExport
+ReadableFile :: BranchExport
+RecordExport :: KeepingARecord
+WarningConfirmed :: ConfirmingTheWarning

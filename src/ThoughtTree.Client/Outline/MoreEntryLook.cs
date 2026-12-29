@@ -1,5 +1,5 @@
-using ThoughtTree.Client.General;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Client.General;
 
 namespace ThoughtTree.Client.Outline;
 

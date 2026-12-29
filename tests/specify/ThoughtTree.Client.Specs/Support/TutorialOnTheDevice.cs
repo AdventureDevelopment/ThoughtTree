@@ -60,6 +60,8 @@ public sealed partial class TutorialOnTheDevice
 
     public static string TextIn(string language) => Texts.GetString(TutorialTexts.Document, CultureInfo.GetCultureInfo(language))!;
 
+    public string AsADocument() => TreeAsDocument.OfTheFirstItem(this.app);
+
     public string Tree()
     {
         this.screen.Choose(MoreEntry.ExpandAll);

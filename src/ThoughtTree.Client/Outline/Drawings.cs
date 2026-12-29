@@ -1,4 +1,4 @@
-namespace ThoughtTree.Client.General;
+namespace ThoughtTree.Client.Outline;
 
 public static class Drawings
 {
