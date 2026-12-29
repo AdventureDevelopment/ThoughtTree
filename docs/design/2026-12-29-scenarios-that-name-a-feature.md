@@ -46,7 +46,7 @@ With these changes, no accepted scenario file touched:
 | "Tags" comes | every test green |
 | Export goes | red: four architecture rules ([second note](2026-12-29-what-the-architecture-rules-say.md)); three exceptions below cannot build; the rest green |
 
-15 planted faults (menu order, highlight, wrap, missing or doubled entries, waiting, log line, lost blank line): the scenarios find all 15 with Export, as before the change, and 14 without it. The 15th is exception 1.
+15 planted faults (menu order, highlight, wrap, missing or doubled entries, waiting, log line, lost blank line): the scenarios find all 15, with Export and without, the last one by the new tutorial scenario.
 
 `ReplayBudgets`, which measures time, failed once beside other load.
 
