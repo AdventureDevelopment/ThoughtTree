@@ -1,11 +1,9 @@
-"""Works out the tree for importing from an events file: thinking.events.jsonl, or the one named as argument."""
+"""Works out thinking.md, the tree for importing, from thinking.events.jsonl."""
 import json
-import sys
 from pathlib import Path
 
-EVENTS_ENDING = ".events.jsonl"
-EVENTS_FILE = Path(__file__).parent / (sys.argv[1] if len(sys.argv) > 1 else f"thinking{EVENTS_ENDING}")
-TREE_FILE = EVENTS_FILE.with_name(EVENTS_FILE.name.removesuffix(EVENTS_ENDING) + ".md")
+EVENTS_FILE = Path(__file__).parent / "thinking.events.jsonl"
+TREE_FILE = EVENTS_FILE.with_name("thinking.md")
 MOST_HEADING_LEVELS = 6
 
 

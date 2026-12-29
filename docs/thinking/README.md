@@ -4,8 +4,7 @@ Our conversations about ThoughtTree, kept the way ThoughtTree would keep them (o
 
 - `thinking.events.jsonl` is the source: one event per line, with time, action and who it came from. Lines are only added at the end, never changed or removed, also when they tell of an earlier day (`at` is when it was thought, a date alone where the time is not known); a mistake is corrected by a new event.
 - `thinking.md` is the tree worked out from it, for importing into the app. Never edit it by hand; run `python3 -I docs/thinking/tree.py`.
-- `deletion.events.jsonl` tells how deleting, archiving and erasing were decided, taken afterwards from the documents and their git history; `python3 -I docs/thinking/tree.py deletion.events.jsonl` writes its tree, `deletion.md`.
-- `kinds.events.jsonl` sorts the events and messages of ThoughtTree itself, those that exist and those planned, and asks who works out what a stored event of a feature means; its tree is `kinds.md`.
+- **One store for everything** (owner, 2026-12-29): each topic is a top-level thought of the same tree, no file of its own. How deleting, archiving and erasing were decided was taken afterwards from the documents and their git history.
 - **After each topic that is finished with the owner,** the coordinator adds its events: the question, the answers that were weighed, what was discarded and why. The owner's words are quoted where possible.
 - `by` says whose thought it was: `me` is the owner, `both` came up in the conversation, `documents` was taken from the docs and their history. What was suggested by an agent says so there. Placing and tags are a suggestion; the owner places the thoughts in the app.
 - Event names follow the ADRs, except what is not decided or built yet: `why` (row "A why on a change" in `docs/architecture.md` section 9) and `by`. Ids are short words, and device and clock are left out.

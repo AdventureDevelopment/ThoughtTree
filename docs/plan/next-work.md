@@ -98,7 +98,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   a line" nor "Buttons for a selected line" changes Move to…. Move to… is also the accessible alternative to dragging,
   which was built without it (D-6, ADR-033; `docs/design/2026-12-13-dragging.md`). Before "Use ThoughtTree for ThoughtTree".
 - **Say in ADR-091 why erasing exists** · `decision` · blocks: nothing (owner, 2026-12-27; found while reading
-  `docs/thinking/deletion.md` in the app): the right to erasure in the EU (GDPR Art. 17) is the reason that erasing user
+  "Deletion? User Data? Git repo?" (`docs/thinking/thinking.md`) in the app): the right to erasure in the EU (GDPR Art. 17) is the reason that erasing user
   data has to be real. ADR-091 names it only in half a sentence of its `why`, and "Archive, content and erasure" in
   `docs/architecture.md` section 9 only as the source of the word "erase", so it reads as a side effect that can be weighed.
   The owner decides the wording, and whether it becomes a rule of its own.
