@@ -296,7 +296,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   open questions 2 and 5 of `docs/ux-concept.md`). First the ADR of the row "A why on a change" in
   `docs/architecture.md` section 9 (owner, 2026-12-27). Its design note weighs one case of D-94 (owner, 2026-12-29;
   `docs/spikes/2026-12-27-pile.md` on `claude/spike-pile`, section 6, step 2): back from another app, editing ends by itself
-  where the browser does not reopen the keyboard. The goal is that `@@wri` then stays as text, since switching to another
+  where the browser does not reopen the keyboard, and in the spike the half-typed mark became a tag (cause not confirmed). The goal is that `@@wri` then stays as text, since switching to another
   app is no decision to create a tag. If building and maintaining that is out of proportion, the tag that appears is
   accepted as an annoyance. The outcome goes into D-94.
 - **Relations and links** · `waiting: the owner's answer to "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-024, ADR-077, ADR-083,

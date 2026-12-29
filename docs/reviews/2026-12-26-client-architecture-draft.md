@@ -332,13 +332,13 @@ Watch: every typed letter works out every row again; with 10,000 items that is t
 
 ## What the way taught us
 
-Written down on 2026-12-29 at the owner's request. It is about the plan above, tried on 2026-12-27 and 2026-12-28 (`claude/new-core-trial`), and about Export, built since on `claude/export-with-fluxor` (draft #100, not merged). The architecture itself was not what failed.
+Written down on 2026-12-29 at the owner's request. It is about the plan above, tried on 2026-12-27 and given up on 2026-12-28 (`claude/new-core-trial`), and about Export, built since on `claude/export-with-fluxor` (draft #100, not merged). The architecture itself was not what failed.
 
 Why the plan of a new core did not hold:
 
 - **It carried over the structure, not the behaviour.** The step "what the old code does reaches them as scenarios" stood in the plan and was given to nobody. So decisions and specs got lost, although they were what to build on (owner, 2026-12-28).
 - **Keeping the old code out of sight also hid what it had learned.** Agents copy what they see; the specs and the architecture rules guard against that better than a blindfold.
-- **Everyone checked against the plan, nobody against the decisions.** Tests, builder and reviewer were content, and the gap stayed invisible.
+- **Everyone checked against the plan, nobody against all the decisions that apply.** The plan named seven of them; the many others for the same screen came to light only when the trial was laid beside them.
 - **Two features and a new core were too much at once,** and the owner saw the result too late.
 
 What replaced it, and holds so far:
@@ -346,15 +346,15 @@ What replaced it, and holds so far:
 - **Specs and decisions stay, only the code behind them goes** (owner, 2026-12-28). The feature is rebuilt inside the running app, in small pieces, each with its specs green, and the owner tries it in a preview.
 - **Missing specs come first,** written against the old code; otherwise what no spec covers disappears unnoticed.
 - **The first feature has to do something.** The app log only listens; it is the easy result of the architecture, not its driver (owner, 2026-12-28). Export is small and changes no thoughts; Import, with the saga, comes later.
-- **Fluxor from the first piece** (owner, 2026-12-28). A plan without it drifted away from this draft.
-- **What several features use is never changed for one of them:** the new stands beside the old, in a pull request of its own, until the old is gone. The check knows no exception (owner, 2026-12-28).
+- **Fluxor from the first piece** (owner, 2026-12-28). The first plan for Export (`claude/export-on-its-own`) left it out and drifted away from this draft.
+- **What several features use is never changed for one of them:** the new stands beside the old, in a pull request of its own, until the old is gone. The check knows no exception (owner, 2026-12-28); it starts once it is on `main`, so it has not proved itself yet.
 - **A red spec or architecture rule is a finding about our code** (owner, 2026-12-29; `AGENTS.md` section 4).
 
 Where this draft and what is built differ, as of 2026-12-29:
 
-- **"Delete its folder and its line, and everything else still builds" does not hold to the letter.** The stored event of an export stays in Export's folder in the Domain (ADR-054; owner, 2026-12-29), and stored events are read for good. Without the folders in the client and with that one kept, the app builds and runs.
+- **"Delete its folder and its line, and everything else still builds" does not hold to the letter.** The stored event of an export stays in Export's folder in the Domain (ADR-054; owner, 2026-12-29), and stored events are read for good. Without the folders in the client and with that one kept, the app builds and runs; the tutorial then still teaches Export, and four architecture rules want their lists and some tests tidied first (`docs/design/2026-12-28-export-with-fluxor-e.md` on that branch).
 - **"... and passes its specs" is not reached yet.** Scenarios of other features still need Export, and an invented next feature turned the menu's scenarios and one architecture rule red: the forms for a menu entry lie in the outline's folder. What that says about our structure is being worked out.
-- **The pile of pages was tried** ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-pile/docs/spikes/2026-12-27-pile.md)): it fits, and its first part lists what bent or broke, on a real phone too. The points under "Open" are older than that report.
+- **The pile of pages was tried** ([report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-pile/docs/spikes/2026-12-27-pile.md)): it fits, and its first part lists what bent or broke, on a real phone too. The points under "Open", and what the text above calls not tried, are older than that report. A mark while switching to another app is weighed with "Tags" (`docs/plan/next-work.md`).
 
 ## Rejected
 
