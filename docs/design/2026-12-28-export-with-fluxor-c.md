@@ -1,7 +1,7 @@
 # Design note: Export with Fluxor, piece C (saving and the log)
 
 - Sources: [plan](../reviews/2026-12-28-export-with-fluxor-plan.md), steps 2 and 12; [A/B note](2026-12-28-export-with-fluxor-a-b.md); ADR-019, 041, 051, 053, 078. Measured on 06ec458.
-- UX decisions, current: D-80, 128, 131, 180, 203 to 205, 207 to 209. D-206 has no row here or on `main`, only on `claude/docs-2026-12-25b`.
+- UX decisions, current: D-80, 128, 131, 180, 203 to 209.
 - Behaviour, stored events, formats, texts: as today.
 
 ## One save

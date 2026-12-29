@@ -2,7 +2,7 @@
 
 ## For the owner
 
-**What changes.** Two small things you see: the number in the title of the export sheet follows when an import ends in that thought, and Tab stays inside the sheet. Otherwise Export looks and works as today. Inside, it becomes the first feature built like your [draft](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/docs-2026-12-25b/docs/reviews/2026-12-26-client-architecture-draft.md): in a folder of its own, one line in the list of features, and no other feature knows it. The next feature, Import, then comes beside it instead of being woven in.
+**What changes.** Two small things you see: the number in the title of the export sheet follows when an import ends in that thought, and Tab stays inside the sheet. Otherwise Export looks and works as today. Inside, it becomes the first feature built like your [draft](2026-12-26-client-architecture-draft.md): in a folder of its own, one line in the list of features, and no other feature knows it. The next feature, Import, then comes beside it instead of being woven in.
 
 **One export.** You choose Export in the menu. The menu hands over the thought. Export says "a sheet is wanted", and the part that looks after sheets shows it. You choose the format and confirm the warning. Export makes the file and gives it to the browser. Only when that worked does it note the export in the tree and say "done"; the message and the log hear that by themselves.
 
@@ -74,7 +74,7 @@ A listener is enough. The file travels in the events: two saves cannot mix.
 
 **Back** arrives through `OutlinePage.OnLocationChanged` → `OutlineScreen.Arrive` → `CloseSheet`. There `Covered` answers with the command Back. Nothing old opens over an overlay, so the two never compete.
 
-**Two sources.** The sheet reads one app state, the chosen export, so line 301 of the draft holds, and the tree, which a feature may read directly (line 188). Whether the tree counts as a second state is open (line 361); I rely on "allowed after the event". Were one new and the other old, the sheet would show an old number until the next event. That cannot last: drawing follows the event, after every state has taken it.
+**Two sources.** The sheet reads one app state, the chosen export, so line 301 of the draft holds, and the tree, which a feature may read directly (line 188). Whether the tree counts as a second state is open (line 391); I rely on "allowed after the event". Were one new and the other old, the sheet would show an old number until the next event. That cannot last: drawing follows the event, after every state has taken it.
 
 **Who tells whom.** A listener tells the screen that an overlay closed: a waiting import may come in, the page draws again.
 
@@ -135,7 +135,7 @@ Nothing in the app needs 4 to 6 before 11; until then only specs use them: the p
 
 **4, no silent command.** Before the log hears commands, a new architecture rule with a planted breach: every command a component can send fills the form "a command of the user" or stands in a list of quiet ones with a reason, as `eng/logged-commands.txt` does for old code. So step 12 can remove `BranchFiles` without losing the guard of `LogLineRules`.
 
-**7, reading and writing.** The tree store gives a command the event log to read, which the draft allows (line 359), the id of this device, and one general way to write: the store gives a stamp, the function handed in returns the event. Client.App builds no Domain event itself (`EventConstructionRules`); it comes from `OutlineCommands`, for Export from `OutlineCommands.Export`. `Projector` makes its list of events readable inside Domain only, in the agreed order; today it is private. With these, Export's folder answers itself what its four members of `TreeInMemory` answer today: last format, exported from this device, what was seen, writing the event. In Domain the three questions leave `Projector` for the folder of the stored event, as extension methods, so the protected specs stay as they are.
+**7, reading and writing.** The tree store gives a command the event log to read, which the draft allows (line 389), the id of this device, and one general way to write: the store gives a stamp, the function handed in returns the event. Client.App builds no Domain event itself (`EventConstructionRules`); it comes from `OutlineCommands`, for Export from `OutlineCommands.Export`. `Projector` makes its list of events readable inside Domain only, in the agreed order; today it is private. With these, Export's folder answers itself what its four members of `TreeInMemory` answer today: last format, exported from this device, what was seen, writing the event. In Domain the three questions leave `Projector` for the folder of the stored event, as extension methods, so the protected specs stay as they are.
 
 **10, the check.** Its rule, places and price: [design note](../design/2026-12-28-export-with-fluxor-check.md) (owner, 2026-12-28: no exceptions). It goes into `main` last, after 13.
 
@@ -157,7 +157,7 @@ Export's lines go from `eng/untrusted-readers.txt` (9), `eng/logged-commands.txt
 
 On the branch the draft counts where today's architecture rules differ (owner, 2026-12-28); the design note names each place. Before a step reaches `main`:
 
-- **Step 1:** the draft and D-206 reach `main`. ADR-103 and ADR-104 are rewritten from the draft and accepted; today ADR-103 lets rows offer places and knows an "interaction". ADR-103 settles lines 360 and 361. MIT is approved (ADR-050).
+- **Step 1:** the draft and D-206 are on `main` (#101). ADR-103 and ADR-104 are rewritten from the draft and accepted; today ADR-103 lets rows offer places and knows an "interaction". ADR-103 settles lines 390 and 391. MIT is approved (ADR-050).
 - **Step 3:** ADR-054 gets folders for core and parts.
 - **Step 4:** `AGENTS.md` 4b: a feature names its command and hands `FeatureLog` nothing.
 - **Step 10:** a `Proposed` ADR that states the rule and amends ADR-097 at sign 10; the tutorial's lines get a pull request of their own (`AGENTS.md`).

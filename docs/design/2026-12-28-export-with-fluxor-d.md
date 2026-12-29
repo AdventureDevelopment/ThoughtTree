@@ -1,7 +1,7 @@
 # Design note: Export with Fluxor, piece D (menu, file formats, tree store)
 
 - Sources: [plan](../reviews/2026-12-28-export-with-fluxor-plan.md), rest of step 7, 8, 9; notes [A/B](2026-12-28-export-with-fluxor-a-b.md), [C](2026-12-28-export-with-fluxor-c.md); ADR-019, 027, 041, 052, 054, 101. Measured on d4f09ba. Step 10, the check, is apart.
-- UX decisions, current: D-58, 59, 70, 167, 180, 202, 204, 205, 207 to 209. D-88 (several items) is not built. D-206 has no row here, only on `claude/docs-2026-12-25b`.
+- UX decisions, current: D-58, 59, 70, 167, 180, 202, 204 to 209. D-88 (several items) is not built.
 - Behaviour, stored events, formats, texts: as today.
 
 ## Domain and tree store

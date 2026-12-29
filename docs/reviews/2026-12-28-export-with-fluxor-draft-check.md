@@ -1,6 +1,6 @@
 # Export with Fluxor: the draft, line by line
 
-TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-architecture-draft.md`, state f0d74cf on `claude/docs-2026-12-25b`), in its order, and where [the plan](2026-12-28-export-with-fluxor-plan.md) carries it out. "Something else" means that the statement is about another part or feature. One point waits for the owner: line 13, only about scenarios of other features.
+TL;DR: each statement of the owner's draft (`docs/reviews/2026-12-26-client-architecture-draft.md`, state f0d74cf; on `main`, everything from line 332 on stands 30 lines lower), in its order, and where [the plan](2026-12-28-export-with-fluxor-plan.md) carries it out. "Something else" means that the statement is about another part or feature. One point waits for the owner: line 13, only about scenarios of other features.
 
 "§" is a section of the plan, "step" and "piece" those of its section 4.
 
