@@ -25,6 +25,18 @@ public sealed class TestIdListRules
     }
 
     [Fact]
+    public void The_form_the_rule_looks_for_exists() =>
+        Load(ClientProject).GetTypes().Where(type => type.IsInterface && type.Name == Form).ShouldHaveSingleItem($"name the renamed form in {nameof(TestIdListRules)}, or the rule finds nothing");
+
+    [Theory]
+    [InlineData("{ get; }", true)]
+    [InlineData("{ get; set; }", false)]
+    [InlineData("{ get; private set; }", false)]
+    [InlineData("{ get; init; }", false)]
+    public void A_list_that_can_be_replaced_is_found(string accessors, bool isConstant) =>
+        HasOnlyConstants("Garden", ["class Garden : IHaveTestIds { public IReadOnlyList<string> TestIds => Ids.All; }", $"static class Ids {{ public const string Bed = \"bed\"; public static IReadOnlyList<string> All {accessors} = [Bed]; }}"]).ShouldBe(isConstant);
+
+    [Fact]
     public void Every_type_that_hands_over_test_ids_is_found() =>
         BringingIn(typeof(TestIdListRules).Assembly).ShouldBe([nameof(PlantedByName), nameof(PlantedThroughAnotherForm)], ignoreOrder: true);
 
@@ -71,8 +83,11 @@ public sealed class TestIdListRules
         types[owner].Any() && types[owner].All(type => type.Members.OfType<FieldDeclarationSyntax>()
             .Any(field => field.Modifiers.Any(SyntaxKind.ConstKeyword) && field.Declaration.Variables.Any(variable => variable.Identifier.ValueText == name)));
 
+    private static bool CanBeReplaced(PropertyDeclarationSyntax property) =>
+        property.AccessorList?.Accessors.Any(accessor => !accessor.IsKind(SyntaxKind.GetAccessorDeclaration)) ?? false;
+
     private static ExpressionSyntax? ValueOf(string owner, string property, ILookup<string, TypeDeclarationSyntax> types) =>
-        types[owner].SelectMany(type => type.Members.OfType<PropertyDeclarationSyntax>()).Where(member => member.Identifier.ValueText == property)
+        types[owner].SelectMany(type => type.Members.OfType<PropertyDeclarationSyntax>()).Where(member => member.Identifier.ValueText == property && !CanBeReplaced(member))
             .Select(member => member.ExpressionBody?.Expression ?? member.Initializer?.Value).SingleOrDefault();
 
     private interface IHaveTestIds;

@@ -224,6 +224,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   From `docs/reviews/2026-12-09-tutorial-tree-font-and-note-line.md` (card H of the feature-list review): 53-U5,
   53-S2, and the two checks of its "Overlap with earlier reviews" (`CloneRules` for `.razor.cs` and `app.css`,
   `SpecHelperRules` for When steps that join two verbs).
+- **Names of log lines the rule does not see** · `task` (found with the independent reading of "Export with Fluxor",
+  piece E, 2026-12-29; ADR-051): `LogLineRules` misses an open text in `LogLine.Of` and `CommandName.Of` behind a
+  namespace (`General.CommandName.Of(title)`) and as a method group (`titles.Select(LogLine.Of)`); tried with three
+  planted calls, none found. `LogWordRules` shows the way: the last name of the type, method groups, aliases.
 - **Rest of the UI specification harness** · `task` (found in slice 1, 2026-12-05; `docs/architecture.md` section 8): the axe
   scan after every step (Deque.AxeCore.Playwright, MPL-2.0, allowed in tests by ADR-050), the keyboard-only rerun,
   WebKit and Firefox in the push gate, the component rules in `Client.Rules`; the screenshots for pull requests are on the preview (ADR-094);
