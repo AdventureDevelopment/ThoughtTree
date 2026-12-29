@@ -127,7 +127,7 @@
 {"at": "2026-12-28T14:06:00+01:00", "action": 52, "by": "both", "event": "item.tagged", "item": "first-import", "tag": "postponed"}
 {"at": "2026-12-29T07:06:00+01:00", "action": 53, "by": "both", "event": "item.created", "item": "event-home", "parent": null, "title": "Where does the stored event of a feature live?"}
 {"at": "2026-12-29T07:07:00+01:00", "action": 54, "by": "me", "event": "item.created", "item": "event-own", "parent": "event-home", "title": "In the feature's folder, in the core too", "note": "Leave it in Export's folder."}
-{"at": "2026-12-29T07:07:00+01:00", "action": 54, "by": "me", "event": "item.tagged", "item": "event-own", "tag": "holds", "why": "Our rule says folders by feature, with the same names in every project (ADR-054)"}
+{"at": "2026-12-29T07:07:00+01:00", "action": 54, "by": "both", "event": "item.tagged", "item": "event-own", "tag": "holds", "why": "Our rule says folders by feature, with the same names in every project (ADR-054)"}
 {"at": "2026-12-29T07:07:00+01:00", "action": 54, "by": "Claude", "event": "item.created", "item": "event-shared", "parent": "event-home", "title": "With the events of the outline"}
 {"at": "2026-12-29T07:07:00+01:00", "action": 54, "by": "both", "event": "item.tagged", "item": "event-shared", "tag": "discarded", "why": "It goes against that rule, and the outline would have to know Export"}
 {"at": "2026-12-29T07:07:00+01:00", "action": 54, "by": "Claude", "event": "item.created", "item": "event-stays", "parent": "event-home", "title": "It stays when the feature goes", "note": "Stored events last and are synced. Without the feature nobody understands this one any more, and two of our tests say so."}
@@ -136,7 +136,7 @@
 {"at": "2026-12-29T07:31:00+01:00", "action": 55, "by": "me", "event": "item.created", "item": "red-code", "parent": "red", "title": "Something about our code", "note": "Our tests work great. Solving the problems they bring up by changing the tests is the wrong way."}
 {"at": "2026-12-29T07:31:00+01:00", "action": 55, "by": "me", "event": "item.tagged", "item": "red-code", "tag": "holds"}
 {"at": "2026-12-29T07:31:00+01:00", "action": 55, "by": "Claude", "event": "item.created", "item": "red-rewrite", "parent": "red-code", "title": "Rewrite the tests or move them"}
-{"at": "2026-12-29T07:31:00+01:00", "action": 55, "by": "me", "event": "item.tagged", "item": "red-rewrite", "tag": "discarded", "why": "It takes the test for the fault and never looks at the code"}
+{"at": "2026-12-29T07:31:00+01:00", "action": 55, "by": "both", "event": "item.tagged", "item": "red-rewrite", "tag": "discarded", "why": "It takes the test for the fault and never looks at the code"}
 {"at": "2026-12-29T07:38:00+01:00", "action": 56, "by": "Claude", "event": "item.created", "item": "red-ban", "parent": "red-code", "title": "Never even ask whether a test may change"}
 {"at": "2026-12-29T07:38:00+01:00", "action": 56, "by": "both", "event": "item.tagged", "item": "red-ban", "tag": "discarded", "why": "It forbids a question instead of saying what comes first. Sometimes a test really is wrong"}
 {"at": "2026-12-29T07:38:00+01:00", "action": 56, "by": "both", "event": "item.created", "item": "red-order", "parent": "red-code", "title": "First the code. If it was the test after all, say so openly, one at a time"}
@@ -153,10 +153,10 @@
 {"at": "2026-12-29T10:21:00+01:00", "action": 58, "by": "Claude", "event": "item.tagged", "item": "ten-menu", "tag": "postponed", "why": "It comes with the rebuild of the menu anyway"}
 {"at": "2026-12-29T10:30:00+01:00", "action": 59, "by": "both", "event": "item.tagged", "item": "ten-example", "tag": "discarded", "why": "The words stay, but what they check changes out of sight. And every rebuilt entry needs another stand-in"}
 {"at": "2026-12-29T10:30:00+01:00", "action": 59, "by": "me", "event": "item.created", "item": "ten-title", "parent": "ten", "title": "The ten check only what their title says"}
-{"at": "2026-12-29T10:30:00+01:00", "action": 59, "by": "me", "event": "item.tagged", "item": "ten-title", "tag": "holds", "why": "One behaviour per scenario. When more entries come, nobody has to touch them again"}
+{"at": "2026-12-29T10:30:00+01:00", "action": 59, "by": "both", "event": "item.tagged", "item": "ten-title", "tag": "holds", "why": "One behaviour per scenario. When more entries come, nobody has to touch them again"}
 {"at": "2026-12-29T10:30:00+01:00", "action": 59, "by": "documents", "event": "item.created", "item": "ten-price", "parent": "ten-title", "title": "Some faults nobody finds then", "note": "For example an entry that is missing only when I open the menu out of a title."}
 {"at": "2026-12-29T13:28:00+01:00", "action": 60, "by": "Claude", "event": "item.created", "item": "second-list", "parent": "one-test", "title": "A list in the test says what must be there, with an exception for new features"}
-{"at": "2026-12-29T13:28:00+01:00", "action": 60, "by": "me", "event": "item.tagged", "item": "second-list", "tag": "discarded", "why": "This seems like a workaround. The list of features already says what is in the app"}
+{"at": "2026-12-29T13:28:00+01:00", "action": 60, "by": "both", "event": "item.tagged", "item": "second-list", "tag": "discarded", "why": "This seems like a workaround. The list of features already says what is in the app"}
 {"at": "2026-12-29T13:31:00+01:00", "action": 61, "by": "both", "event": "item.created", "item": "ask-features", "parent": "one-test", "title": "It asks the features what they offer"}
 {"at": "2026-12-29T13:31:00+01:00", "action": 61, "by": "me", "event": "item.tagged", "item": "ask-features", "tag": "holds"}
 {"at": "2026-12-29T13:31:00+01:00", "action": 61, "by": "documents", "event": "item.created", "item": "own-menu", "parent": "one-test", "title": "Each feature needs a scenario that opens it from the menu", "note": "The one test does not miss what nobody offers."}
@@ -164,7 +164,7 @@
 {"at": "2026-12-29T15:13:00+01:00", "action": 63, "by": "me", "event": "item.created", "item": "leave-older", "parent": "ids-old", "title": "Leave the older messages, they are outside of the code we touch"}
 {"at": "2026-12-29T15:13:00+01:00", "action": 63, "by": "me", "event": "item.tagged", "item": "leave-older", "tag": "holds"}
 {"at": "2026-12-29T15:13:00+01:00", "action": 63, "by": "Claude", "event": "item.created", "item": "all-six", "parent": "leave-older", "title": "Change all six messages at once"}
-{"at": "2026-12-29T15:13:00+01:00", "action": 63, "by": "me", "event": "item.tagged", "item": "all-six", "tag": "discarded", "why": "Capture, move, import and the copied log are rebuilt later"}
+{"at": "2026-12-29T15:13:00+01:00", "action": 63, "by": "both", "event": "item.tagged", "item": "all-six", "tag": "discarded", "why": "Capture, move, import and the copied log are rebuilt later"}
 {"at": "2026-12-29T15:13:00+01:00", "action": 63, "by": "Claude", "event": "item.created", "item": "translator", "parent": "leave-older", "title": "A translator from the older messages to the new way"}
 {"at": "2026-12-29T15:34:00+01:00", "action": 64, "by": "Claude", "event": "item.created", "item": "ids-words", "parent": "ids-old", "title": "The IDs keep today's words"}
 {"at": "2026-12-29T15:34:00+01:00", "action": 64, "by": "Claude", "event": "item.tagged", "item": "ids-words", "tag": "holds"}
@@ -173,7 +173,7 @@
 {"at": "2026-12-29T15:36:00+01:00", "action": 65, "by": "Claude", "event": "item.tagged", "item": "translator", "tag": "discarded", "why": "A second list of the same four, and a part of the app that would exist only for the tests"}
 {"at": "2026-12-29T15:36:00+01:00", "action": 65, "by": "Claude", "event": "item.created", "item": "two-ways", "parent": "leave-older", "title": "Two ways to find a text, until the last older message is rebuilt", "note": "The price for leaving them alone."}
 {"at": "2026-12-29T15:42:00+01:00", "action": 66, "by": "me", "event": "item.created", "item": "report-waits", "parent": "ids-old", "title": "\"Open the report\" waits until Import is rebuilt"}
-{"at": "2026-12-29T15:42:00+01:00", "action": 66, "by": "me", "event": "item.tagged", "item": "report-waits", "tag": "postponed", "why": "The message does not say which report. Import itself would have to change for it"}
+{"at": "2026-12-29T15:42:00+01:00", "action": 66, "by": "both", "event": "item.tagged", "item": "report-waits", "tag": "postponed", "why": "The message does not say which report. Import itself would have to change for it"}
 {"at": "2026-12-29T16:22:00+01:00", "action": 67, "by": "me", "event": "item.tagged", "item": "two-ways", "tag": "holds"}
 {"at": "2026-11-11T09:05:36+01:00", "action": 68, "by": "documents", "event": "item.created", "item": "deletion", "parent": null, "title": "What happens when I delete something?"}
 {"at": "2026-11-11T09:05:36+01:00", "action": 68, "by": "documents", "event": "item.created", "item": "thought", "parent": "deletion", "title": "What happens to a thought I delete?"}
