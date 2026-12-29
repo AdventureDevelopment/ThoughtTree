@@ -326,7 +326,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/reviews/2026-12-12-ux-concept-trace.md`): a full trace as in "Trace the UX concept at the checkpoint", before
   release 1 fixes the stored formats.
 
-- **A hook that checks how the coordinator writes to the owner** · `waiting: draft #100 (Export with Fluxor)` (owner, 2026-12-27; `.claude/commands/coordinator.md`, "How you write to me"): a hook at the end of a turn refuses a message of the coordinator that has no marker in its first line. To try once the hooks that come with it are shown to run in a newly created cloud session.
+- **A hook that checks how the coordinator writes to the owner** · `waiting: draft #100 (Export with Fluxor)` (owner, 2026-12-27; `.claude/commands/coordinator.md`, "How you write to me"): a hook at the end of a turn refuses a message of the coordinator that has no marker in its first line. The same hook reminds the coordinator of the event store (owner, 2026-12-29; `docs/thinking/README.md`): after a message of the owner there is a new event, or the answer says that there is nothing to record. To try once the hooks that come with it are shown to run in a newly created cloud session.
 
 ## Device queue
 

@@ -174,7 +174,9 @@ change nothing before I answer (owner, 2026-12-08).
 
 ## At the end
 
-- After each topic that is finished with me, add its events to the thinking file (`docs/thinking/README.md`).
+- When a message of mine holds a thought, a question or a decision about ThoughtTree, add it to the event store before you
+  answer (`docs/thinking/README.md`); do not wait for the end of a topic, nobody can see it. The last line of your answer
+  says what went in. Ask me before you push the store: once a day, and before each handover (owner, 2026-12-29).
 - At the end of each coordinator session, list in the handover (and on the page of the topic, if there is one) what was
   learned in it (what went wrong, what a review missed, what worked) and ask me which of it becomes a rule (AGENTS.md or
   an ADR), a check (architecture rule, analyzer or `.editorconfig` setting) or an entry in docs/plan/next-work.md; a
