@@ -168,4 +168,19 @@ public sealed class LoggingAnExportSpecs
         "Then the log has both after what the user did meanwhile"
             .x(() => device.LinesWithoutTime.TakeLast(4).ShouldBe(["app.export.save", "app.item.tap", "app.item.export", "app.page.show-message kind=exported"]));
     }
+
+    [Scenario]
+    public void D_205_A_save_asked_for_before_the_tick_is_logged_without_event_and_message()
+    {
+        Device device = default!;
+
+        "Given a preview with the first export of 'Ideas' open and its warning not ticked"
+            .x(async () => device = (await Device.InAPreviewAsync()).Write("Ideas").OpenExport("Ideas"));
+
+        "When the user taps Export unencrypted"
+            .x(() => device.TapOn("sheet-answer", phone => _ = phone.ExportAsync()));
+
+        "Then the log has the asking with its tap, and what is on screen"
+            .x(() => device.LinesWithoutTime.TakeLast(2).ShouldBe(["user.export.save by=tap on=sheet-answer", "app.page.draw rows=2"]));
+    }
 }

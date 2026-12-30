@@ -66,4 +66,19 @@ public sealed class ClosingTheExportSheetSpecs
                 device.CaptureSheet.ShouldBeNull();
             });
     }
+
+    [Scenario]
+    public void D_180_Closing_the_sheet_after_a_visit_to_another_app_returns_to_the_item()
+    {
+        var device = new Device();
+
+        "Given the export of 'Ideas' open after the user left the app and came back"
+            .x(() => device.Write("Ideas").OpenExport("Ideas").LeavePage().ReturnToPage(KeyboardReturn.Usable));
+
+        "When the user closes the sheet"
+            .x(() => device.CloseTheSheet());
+
+        "Then no sheet is open and the keyboard is on the line of 'Ideas'"
+            .x(() => (device.ExportSheet, device.Selected, device.KeyboardTarget).ShouldBe((null, "Ideas", KeyboardTarget.Line)));
+    }
 }

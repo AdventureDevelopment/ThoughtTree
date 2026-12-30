@@ -205,4 +205,26 @@ public sealed class OpeningTheExportSheetSpecs
         "Then the short warning shows"
             .x(() => device.ExportSheet.ShouldNotBeNull().Warning.ShouldBe(ExportWarning.Brief));
     }
+
+    [Scenario]
+    public void D_180_As_last_time_is_the_items_own_format_after_two_saves_that_ended_in_the_other_order()
+    {
+        var device = new Device();
+
+        "Given 'Reading' exported as OPML while the file of 'Ideas' was still being saved as Markdown"
+            .x(async () =>
+            {
+                device.Write("Ideas", "Reading").HoldTheNextSave();
+                var first = device.ExportAsync("Ideas");
+                await device.OpenExport("Reading").ChooseFormat(FormatChoice.Opml).TickTheWarning().ExportAsync();
+                device.FinishTheHeldSave();
+                await first;
+            });
+
+        "When the user opens the export of 'Ideas'"
+            .x(() => device.OpenExport("Ideas"));
+
+        "Then Markdown is marked as last time"
+            .x(() => device.ExportSheet.ShouldNotBeNull().LastFormat.ShouldBe(FormatChoice.Markdown));
+    }
 }

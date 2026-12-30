@@ -93,4 +93,19 @@ public sealed class ConfirmingTheWarningSpecs
         "Then the short warning is still explained"
             .x(() => device.ExportSheet.ShouldNotBeNull().Warning.ShouldBe(ExportWarning.BriefExplained));
     }
+
+    [Scenario]
+    public void D_180_Nothing_is_exported_after_the_tick_was_taken_back()
+    {
+        var device = new Device();
+
+        "Given the first export of 'Ideas' open with its warning ticked and unticked again"
+            .x(() => device.Write("Ideas").OpenExport("Ideas").TickTheWarning().TickTheWarning());
+
+        "When the user asks to export"
+            .x(async () => await device.ExportAsync());
+
+        "Then no file is saved"
+            .x(() => device.SavedFiles.ShouldBeEmpty());
+    }
 }

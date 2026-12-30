@@ -1,5 +1,6 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Export;
+using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Specs.Support;
 
 namespace ThoughtTree.Client.App.Specs.Export;
@@ -198,6 +199,35 @@ public sealed class ExportingSpecs
             {
                 device.ExportSheet.ShouldBeNull();
                 device.FocusTitle.ShouldBe("Ideas");
+            });
+    }
+
+    [Scenario]
+    public void D_207_Two_saves_that_end_in_the_other_order_each_keep_their_file()
+    {
+        var device = new Device();
+        Task first = Task.CompletedTask;
+
+        "Given the file of 'Ideas' still being saved, and 'Reading' exported as OPML meanwhile"
+            .x(async () =>
+            {
+                device.Write("Ideas", "Reading").HoldTheNextSave();
+                first = device.ExportAsync("Ideas");
+                await device.OpenExport("Reading").ChooseFormat(FormatChoice.Opml).TickTheWarning().ExportAsync();
+            });
+
+        "When the save of 'Ideas' ends"
+            .x(async () =>
+            {
+                device.FinishTheHeldSave();
+                await first;
+            });
+
+        "Then both files are saved, and the message names the one of 'Ideas'"
+            .x(() =>
+            {
+                device.SavedFiles.ShouldBe(["Reading-UNENCRYPTED.opml", "Ideas-UNENCRYPTED.md"]);
+                device.Message.ShouldBe(new ExportMessage(new ItemCount(1), new ReadableFileName("Ideas-UNENCRYPTED.md")));
             });
     }
 }
