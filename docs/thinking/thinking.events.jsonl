@@ -824,3 +824,5 @@
 {"at": "2026-12-30T11:27:00+01:00", "action": 281, "by": "me", "event": "item.created", "item": "first-t", "parent": "solid-in-agents", "title": "For us another definition of the T in FIRST is more important"}
 {"at": "2026-12-30T11:27:00+01:00", "action": 282, "by": "Claude", "event": "item.created", "item": "first-thorough", "parent": "first-t", "title": "T for thorough instead of timely"}
 {"at": "2026-12-30T11:29:00+01:00", "action": 283, "by": "me", "event": "item.tagged", "item": "first-thorough", "tag": "holds"}
+{"at": "2026-12-30T15:03:00+01:00", "action": 284, "by": "me", "event": "item.created", "item": "ready-made-first", "parent": "framework-ready-made", "title": "The search for something ready-made comes first", "note": "Before the queue is sorted and before a first slice."}
+{"at": "2026-12-30T15:03:00+01:00", "action": 284, "by": "me", "event": "item.tagged", "item": "ready-made-first", "tag": "holds"}
