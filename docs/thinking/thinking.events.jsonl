@@ -782,3 +782,5 @@
 {"at": "2026-12-30T09:30:00+01:00", "action": 257, "by": "me", "event": "item.created", "item": "arch-md-now", "parent": "small-slices", "title": "architecture.md is updated so that whoever writes code finds it", "note": "Especially the quality goals and their tests."}
 {"at": "2026-12-30T09:30:00+01:00", "action": 257, "by": "me", "event": "item.tagged", "item": "arch-md-now", "tag": "holds"}
 {"at": "2026-12-30T09:30:00+01:00", "action": 258, "by": "Claude", "event": "item.created", "item": "arch-md-missing", "parent": "arch-md-now", "title": "Many tests named for the quality goals don't exist yet", "note": "architecture.md says which."}
+{"at": "2026-12-30T09:34:00+01:00", "action": 259, "by": "me", "event": "item.created", "item": "words-adapted", "parent": "arch-md-now", "title": "Adapt the glossary, the readme and the agents file too"}
+{"at": "2026-12-30T09:34:00+01:00", "action": 259, "by": "me", "event": "item.tagged", "item": "words-adapted", "tag": "holds"}

@@ -1,6 +1,6 @@
 # ThoughtTree
 
-A hierarchical note-taking app for structuring thoughts as an outline tree. It runs in the browser as an installable Progressive Web App (PWA), built with Blazor WebAssembly and C#.
+A hierarchical note-taking app for structuring thoughts as a tree that you can look at in different ways, first of all as an outline. It runs in the browser as an installable Progressive Web App (PWA), built with Blazor WebAssembly and C#.
 
 > **Status: foundation stage.** The architecture, the decisions and the UX concept are written down, and the project skeleton with its test harness builds. There are no features yet and nothing to install or try.
 

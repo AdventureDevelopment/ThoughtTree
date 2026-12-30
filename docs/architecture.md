@@ -373,7 +373,7 @@ The responsibilities; how features, core and contracts divide them is said under
 **Domain model**
 
 - `Item`: Id (GUID), ParentId, Title, Note, CreatedAt, UpdatedAt, `Lifecycle { Live, Archived }`; an item is hidden when it or an ancestor is archived; its position among its siblings is not stored on the item but follows from replaying the events
-- `Tree`: one independent outline, the projection over one event log; it has its own key and its own account identity (account id and account secret)
+- `Tree`: the items and how they are nested, the projection over one event log, independent of every other tree; it has its own key and its own account identity (account id and account secret)
 - A device can hold several trees; they share nothing and are synced, searched and exported separately
 - Top level: an item without a parent is a top-level item; a tree can have one or several; there is no special root item, every item is created by `item.created`
 - Text: titles are a single line of Markdown limited to inline formatting (emphasis, links, inline code); notes are Markdown without headings (a heading is a thought: typing one in a note creates an item inside, ADR-072); a tree can switch this off with the tree feature "Headings become thoughts", and its notes then keep their headings (ADR-079); the reverse names of relation types and view names are plain text without Markdown; all text is Unicode and may contain emojis; search and sorting work on the text without Markdown markers
@@ -1207,7 +1207,13 @@ For M4 to M9:
 | Term | Meaning |
 | --- | --- |
 | Outliner | Editor whose primary structure is a hierarchy of items rather than pages |
-| Tree | One independent outline with its own key and event log; a device can hold several |
+| Tree | The items and how they are nested, independent of every other tree, with its own key and event log; a device can hold several |
+| Outline | One way of looking at the tree: its items as indented rows. A feature like the others (owner, 2026-12-30) |
+| Feature | A part of the client in a folder of its own that brings something the app offers, such as Export or the outline; it knows no other feature. Not a tree feature |
+| Framework | The part of the client that carries the features: it asks each what it brings and calls it (owner, 2026-12-30, section 5) |
+| Core | The part of the client that features use directly, above all the tree (section 5) |
+| Contract | What a feature and the framework know of each other instead of knowing each other: interfaces, messages and small values (owner, 2026-12-30, section 5). `ThoughtTree.Contracts` is something else: what client and server share |
+| Slice | Of the state: one state with the way it takes events. Of the work: a small step that is built and looked at before the next (owner, 2026-12-30) |
 | Item | The thing in the tree: a title, an optional note, tags, and optionally a theme and views (later pictures and files); what it is (thought, idea, project, topic, vision) is up to the user, and an item can grow |
 | Branch | An item together with everything below it |
 | Node | How an item appears where it is shown: a row in the outline, a point on a map; one item can have several nodes. A technical term for code and specifications, never shown in the app (owner, 2026-12-27) |

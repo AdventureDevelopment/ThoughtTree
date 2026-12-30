@@ -405,7 +405,6 @@ To try out:
 To settle, since the outline is a feature:
 
 - What shows the tree when the outline is taken off; ADR-062 falls back to the outline for a layout the app does not know.
-- The glossary calls a tree "one independent outline", and the first sentence of `docs/architecture.md` an "outline tree".
 - "History" is Back in this draft and the past of an item in D-85.
 
 Known, and to be kept in mind:
