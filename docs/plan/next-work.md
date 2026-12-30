@@ -23,7 +23,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **First slice: Export gets its stored events through a contract** · `task` (owner, 2026-12-30: in the new form, with
+- **Export's specs on `main`, before the first slice** · `task` (owner, 2026-12-30): the scenarios that describe what
+  Export does today, written on `claude/export-on-its-own` and carried on in draft #100, go to `main` with D-207 and
+  without a change of the app, so that they guard Export while it is rebuilt. Branch: `claude/export-specs-on-main`.
+- **First slice: Export gets its stored events through a contract** · `waiting: "Export's specs on main, before the first slice"` (owner, 2026-12-30: in the new form, with
   Export as its first feature; part of "The client framework, in small slices"; ADR-105, M8): one contract in
   `Framework.Contracts` by which a feature hears stored events; the list of features with Export as its only line; the
   core hands the events over in their agreed order, and again when that order changes, without knowing who listens;
