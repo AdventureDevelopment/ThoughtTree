@@ -48,7 +48,7 @@ Yes. Capture and Focus each bring their styles in their own folder, and the look
 | Policy violations and console errors | 0 | 0 | 0 |
 | Offline reload | works | works | works |
 | Offline after an update | new style | new style | new style |
-| UI specs, red of 1,040 | 0 | 1 | still running |
+| UI specs, red of 1,040 | 0 | 1 | 0 |
 | Architecture rules, red of 585 | 0 | 0 | 0 |
 | Literal colours outside the tokens (ADR-064) | 0 | 0 | 0 |
 | Lines with `::deep` | none | 49 | none |
