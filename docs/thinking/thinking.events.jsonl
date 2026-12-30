@@ -677,3 +677,4 @@
 {"at": "2026-12-30T04:58:00+01:00", "action": 210, "by": "Claude", "event": "item.created", "item": "contracts-name", "parent": "contracts", "title": "The name is taken: ThoughtTree.Contracts is what client and server share"}
 {"at": "2026-12-30T05:01:00+01:00", "action": 211, "by": "me", "event": "item.created", "item": "contracts-place", "parent": "contracts-name", "title": "The place where they are makes it clear enough what each means"}
 {"at": "2026-12-30T05:01:00+01:00", "action": 212, "by": "Claude", "event": "item.created", "item": "contracts-abstractions", "parent": "contracts-name", "title": "Abstractions, as .NET calls it", "note": "Says how it is built, not what it is for. Contracts is the better word."}
+{"at": "2026-12-30T05:03:00+01:00", "action": 213, "by": "me", "event": "item.created", "item": "contracts-pure", "parent": "contracts", "title": "A check keeps the contracts pure", "note": "In the queue."}
