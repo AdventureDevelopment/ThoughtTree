@@ -1149,7 +1149,7 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | M3 | An agent adds a package with an incompatible licence | Push gate fails | ADR-050 |
 | M4 | An agent adds a feature | New files in the feature's own folder; of the existing files only the list of features changes (owner, 2026-12-27) | A check that blocks (owner, 2026-12-27); to be built with the new client architecture (`docs/reviews/2026-12-26-client-architecture-draft.md`) |
 | M5 | A feature is taken out: its folder and its line in the list | Everything else builds, passes its specs, and the app starts (owner, 2026-12-26 and 2026-12-27) | A test that leaves out each feature in turn; to be built |
-| M6 | A feature, or a part of the framework, uses another feature | The branch check fails and names both (owner, 2026-12-26) | Architecture test; to be built. In place for the log: `The_log_knows_no_feature` |
+| M6 | A feature uses another feature, or the framework or the core uses a feature | The branch check fails and names both (owner, 2026-12-26) | Architecture test; to be built. In place for the log: `The_log_knows_no_feature` |
 | M7 | Someone puts working code or the name of a feature into `Framework.Contracts`, or a feature uses `Framework.Parts` | The branch check fails (owner, 2026-12-30) | Architecture test; to be built |
 | M8 | A feature brings a stored event of its own | The core stays unchanged and does not name the event (owner, 2026-12-30) | Architecture test; to be built |
 | M9 | A slice of the state does more than calculate, or a component without the smart marker fetches more than its texts | The branch check fails (owner, 2026-12-26) | Architecture tests; to be built |
