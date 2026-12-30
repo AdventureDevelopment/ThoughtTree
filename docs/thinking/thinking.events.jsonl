@@ -875,3 +875,5 @@
 {"at": "2026-12-30T21:01:00+01:00", "action": 317, "by": "me", "event": "item.tagged", "item": "specs-first", "tag": "holds"}
 {"at": "2026-12-30T22:59:00+01:00", "action": 318, "by": "me", "event": "item.created", "item": "known-patterns", "parent": "slice-new-form", "title": "There are several known patterns for how a feature gets its stored events. Do we evaluate those?"}
 {"at": "2026-12-30T22:59:00+01:00", "action": 319, "by": "Claude", "event": "item.created", "item": "patterns-first", "parent": "known-patterns", "title": "Compare them first, then write the plan on the chosen one", "note": "Each feature with a projection of its own, asking on demand, going back and replaying, results that do not depend on the order. A suggestion."}
+{"at": "2026-12-30T23:01:00+01:00", "action": 320, "by": "me", "event": "item.created", "item": "patterns-yes", "parent": "patterns-first", "title": "Yes, compare the patterns first"}
+{"at": "2026-12-30T23:01:00+01:00", "action": 320, "by": "me", "event": "item.tagged", "item": "patterns-yes", "tag": "holds"}
