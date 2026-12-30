@@ -855,3 +855,5 @@
 {"at": "2026-12-30T15:39:00+01:00", "action": 301, "by": "me", "event": "item.tagged", "item": "reviewer-on-main", "tag": "holds"}
 {"at": "2026-12-30T15:39:00+01:00", "action": 302, "by": "me", "event": "item.created", "item": "reviewer-ask", "parent": "docs-reviewer", "title": "Ask me before every such pull request whether I want it done", "note": "One that changes ADRs, architecture.md or the UX concept."}
 {"at": "2026-12-30T15:39:00+01:00", "action": 302, "by": "me", "event": "item.tagged", "item": "reviewer-ask", "tag": "holds"}
+{"at": "2026-12-30T15:49:00+01:00", "action": 303, "by": "me", "event": "item.created", "item": "three-words", "parent": "relations-structure", "title": "Hm. Tree, structure, core. What is it?"}
+{"at": "2026-12-30T15:49:00+01:00", "action": 304, "by": "Claude", "event": "item.created", "item": "three-words-try", "parent": "three-words", "title": "Structure is what hangs together, the tree is one part of it, the core is the place where it lies", "note": "The relations are the other part. Then the folder in Domain would be for the structure, not for the tree alone. A suggestion."}
