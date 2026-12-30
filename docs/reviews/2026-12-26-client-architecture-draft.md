@@ -92,7 +92,7 @@ Owner, 2026-12-26; tried in a second spike ([report](https://github.com/Adventur
 | Decoration | What does this item look like? | Decorations, for the nodes |
 | Shortcut in the text | What does this mark in a title mean? | The active line |
 
-Thought, 2026-12-30: with the outline as a feature, a fifth contribution is missing, a **way of showing**. It answers "how is the tree shown?" and is taken by the pane. A view says which items there are, a way of showing what they look like together.
+Thought, 2026-12-30: with the outline as a feature, a fifth contribution is missing, a **way of showing**. It answers "how is the tree shown?" and is taken by the pane. A view says which items there are, a way of showing what they look like together. ADR-062 already has a word for it: layout.
 
 **View.** Whoever shows items does not decide which ones; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the selected item and, for each view, what is collapsed. Where a new line stands belongs to the active line (below); the outline leaves the gap for it.
 
@@ -404,7 +404,7 @@ To try out:
 
 To settle, since the outline is a feature:
 
-- What shows the tree when the outline is taken off; ADR-062 falls back to the outline for a layout the app does not know.
+- What shows the tree when the outline is taken off: the default layout named in the list of features, proposed as ADR-106.
 - "History" is Back in this draft and the past of an item in D-85.
 
 Known, and to be kept in mind:

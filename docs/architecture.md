@@ -125,7 +125,7 @@ The target for all client code. As of 2026-12-30 the code is not built this way:
 - Each state has one owner and is named after what it remembers; what can be worked out is no state (owner, 2026-12-26 and 2026-12-27)
 - The way there is small slices: build one, step back, look at what was learned, then take the next (owner, 2026-12-30). Code outside the slice stays as it is
 
-ADR-053 and ADR-054 go on to hold. ADR-054 knows only folders named after features; it needs an amendment before a folder for the contracts or the framework is added.
+ADR-053 and ADR-054 go on to hold. ADR-105 (Proposed) gives the contracts, the core and the framework their folders, ADR-106 (Proposed) makes the outline one layout among others; until the owner accepts them, ADR-054 and ADR-062 hold unchanged.
 
 **Level 1 – System**
 
@@ -1007,6 +1007,8 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-100](adr/ADR-100-one-design-note-per-pull-request.md) | One design note per pull request; earlier notes are frozen (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-101](adr/ADR-101-one-document-exports.md) | Readable exports as one document (amends ADR-019, ADR-078, ADR-080) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
 | [ADR-102](adr/ADR-102-bold-lines-until-the-tree-feature.md) | "Keep as one note" makes bold lines until the tree feature exists (amends ADR-079) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
+| [ADR-105](adr/ADR-105-folders-of-the-client-framework.md) | Folders of the client framework (Proposed; amends ADR-054) | `src/ThoughtTree.Client*/**` |
+| [ADR-106](adr/ADR-106-the-outline-is-one-layout.md) | The outline is one layout among others (Proposed; amends ADR-062) | `src/ThoughtTree.Client*/**` |
 
 **Open decisions**
 
