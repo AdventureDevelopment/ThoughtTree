@@ -198,7 +198,7 @@ The word for it is **contract** (owner, 2026-12-30), in full **framework contrac
 
 The **small core** is what others may know directly. As the last spike suggests:
 
-- the tree with its store, and the form of a command;
+- the tree with its store (the contract of a command lies in `Framework.Contracts` since 2026-12-30, owner: a feature brings it, it does not use it);
 - the active line;
 - the views and the function that applies them;
 - which look wins a spot;
