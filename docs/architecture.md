@@ -125,7 +125,7 @@ The target for all client code. As of 2026-12-30 the code is not built this way:
 - Each state has one owner and is named after what it remembers; what can be worked out is no state (owner, 2026-12-26 and 2026-12-27)
 - The way there is small slices: build one, step back, look at what was learned, then take the next (owner, 2026-12-30). Code outside the slice stays as it is
 
-ADR-053 and ADR-054 go on to hold. ADR-105 (Proposed) gives the framework, with its contracts and parts, and the core their folders, ADR-106 (Proposed) makes the outline one layout among others; until the owner accepts them, ADR-054 and ADR-062 hold unchanged.
+ADR-053 and ADR-054 go on to hold. ADR-105 gives the framework, with its contracts and parts, and the core their folders; ADR-106 makes the outline one layout among others.
 
 **Level 1 – System**
 
@@ -141,7 +141,7 @@ ADR-053 and ADR-054 go on to hold. ADR-105 (Proposed) gives the framework, with 
 **Code organisation**
 
 - A new project only for a real boundary: deployment (browser, container), sharing (client and server), or reuse (simulation, later native app); everything inside a project is separated by namespace and checked by architecture tests
-- Inside each project, folders by feature, named after the glossary and the same in every project: `Outline`, `Relations`, `Conflicts`, `Trees`, `Sync`, `Sharing`, `Search`, `Export`, `Feedback`, `Settings`; cross-cutting parts (`Clock`, `Text`, `Versioning`, `Crypto`) in their own folders
+- Inside each project, folders by feature, named after the glossary and the same in every project: `Outline`, `Relations`, `Conflicts`, `Trees`, `Sync`, `Sharing`, `Search`, `Export`, `Feedback`, `Settings`; cross-cutting parts (`Clock`, `Text`, `Versioning`, `Crypto`) in their own folders; in the client also `Framework/Contracts`, `Framework/Parts` and `Core` (ADR-105)
 - Shared build settings in the repository root: `Directory.Build.props` (nullable, warnings as errors, analyzers, banned API files), `Directory.Packages.props` (all package versions, checked for licences), `global.json` (fixed SDK), `.editorconfig`
 - Tests are grouped by intent, visible in folders, project names (by kind: `Specs`, `Properties`, `Model`, `Compatibility`, `Simulation`, `Rules`, `Contract`, `Security`, `Budgets`, `EndToEnd`, `Smoke`) and a trait (`Intent = Specify | Secure | Confirm`), and the CI summary is grouped by intent:
 
@@ -1007,8 +1007,8 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-100](adr/ADR-100-one-design-note-per-pull-request.md) | One design note per pull request; earlier notes are frozen (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-101](adr/ADR-101-one-document-exports.md) | Readable exports as one document (amends ADR-019, ADR-078, ADR-080) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
 | [ADR-102](adr/ADR-102-bold-lines-until-the-tree-feature.md) | "Keep as one note" makes bold lines until the tree feature exists (amends ADR-079) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
-| [ADR-105](adr/ADR-105-folders-of-the-client-framework.md) | Folders of the client framework (Proposed; amends ADR-054) | `src/ThoughtTree.Client*/**` |
-| [ADR-106](adr/ADR-106-the-outline-is-one-layout.md) | The outline is one layout among others (Proposed; amends ADR-062) | `src/ThoughtTree.Client*/**` |
+| [ADR-105](adr/ADR-105-folders-of-the-client-framework.md) | Folders of the client framework (amends ADR-054) | `src/ThoughtTree.Client*/**` |
+| [ADR-106](adr/ADR-106-the-outline-is-one-layout.md) | The outline is one layout among others (amends ADR-062) | `src/ThoughtTree.Client*/**` |
 
 **Open decisions**
 

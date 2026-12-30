@@ -792,3 +792,6 @@
 {"at": "2026-12-30T09:40:00+01:00", "action": 263, "by": "Claude", "event": "item.created", "item": "contract-full", "parent": "contract-mixup", "title": "Say feature contract, and call the folder FeatureContracts", "note": "\"Contracts\" alone already means the project in many of our documents."}
 {"at": "2026-12-30T09:43:00+01:00", "action": 264, "by": "me", "event": "item.tagged", "item": "contract-full", "tag": "discarded", "why": "Not a good name"}
 {"at": "2026-12-30T09:43:00+01:00", "action": 264, "by": "me", "event": "item.created", "item": "framework-names", "parent": "contract-mixup", "title": "How about Framework.Contracts and Framework.Parts?"}
+{"at": "2026-12-30T09:45:00+01:00", "action": 265, "by": "me", "event": "item.tagged", "item": "adr-folders", "tag": "holds"}
+{"at": "2026-12-30T09:45:00+01:00", "action": 265, "by": "me", "event": "item.tagged", "item": "adr-layout", "tag": "holds"}
+{"at": "2026-12-30T09:45:00+01:00", "action": 265, "by": "me", "event": "item.tagged", "item": "framework-names", "tag": "holds"}

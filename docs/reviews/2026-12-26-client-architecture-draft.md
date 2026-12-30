@@ -404,7 +404,6 @@ To try out:
 
 To settle, since the outline is a feature:
 
-- What shows the tree when the outline is taken off: the default layout named in the list of features, proposed as ADR-106.
 - "History" is Back in this draft and the past of an item in D-85.
 
 Known, and to be kept in mind:
