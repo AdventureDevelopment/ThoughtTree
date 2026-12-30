@@ -1,0 +1,53 @@
+<Project>
+
+  <UsingTask TaskName="JoinStyles" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Shared Required="true" />
+      <Features ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <Output Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Linq" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var features = Features.Select(feature => feature.ItemSpec.Replace('\\', '/')).OrderBy(path => path, StringComparer.Ordinal);
+        var joined = string.Join("\n", new[] { Shared }.Concat(features).Select(File.ReadAllText));
+        if (!File.Exists(Output) || File.ReadAllText(Output) != joined)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Output));
+            File.WriteAllText(Output, joined);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="JoinFeatureStyles" BeforeTargets="ResolveProjectStaticWebAssets" DependsOnTargets="ResolveStaticWebAssetsConfiguration">
+    <PropertyGroup>
+      <SharedStyles>$(MSBuildProjectDirectory)/wwwroot/css/app.css</SharedStyles>
+      <JoinedStylesRoot>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)joined-styles/</JoinedStylesRoot>
+      <JoinedStyles>$(JoinedStylesRoot)css/app.css</JoinedStyles>
+    </PropertyGroup>
+    <ItemGroup>
+      <FeatureStyles Include="**/*.css" Exclude="wwwroot/**;bin/**;obj/**" />
+    </ItemGroup>
+    <JoinStyles Shared="$(SharedStyles)" Features="@(FeatureStyles)" Output="$(JoinedStyles)" />
+    <ItemGroup>
+      <Content Remove="wwwroot/css/app.css" />
+      <JoinedStylesFile Include="$(JoinedStyles)" RelativePath="css/app.css" />
+      <FileWrites Include="$(JoinedStyles)" />
+    </ItemGroup>
+    <DefineStaticWebAssets CandidateAssets="@(JoinedStylesFile)" SourceType="Computed" SourceId="$(PackageId)" ContentRoot="$(JoinedStylesRoot)"
+                           BasePath="$(StaticWebAssetBasePath)" AssetKind="All" AssetMode="All" AssetRole="Primary" AssetMergeSource="$(StaticWebAssetMergeTarget)"
+                           CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" FingerprintCandidates="false">
+      <Output TaskParameter="Assets" ItemName="JoinedStylesAsset" />
+    </DefineStaticWebAssets>
+    <DefineStaticWebAssetEndpoints CandidateAssets="@(JoinedStylesAsset)" ExistingEndpoints="@(StaticWebAssetEndpoint)" ContentTypeMappings="@(StaticWebAssetContentTypeMapping)">
+      <Output TaskParameter="Endpoints" ItemName="JoinedStylesEndpoint" />
+    </DefineStaticWebAssetEndpoints>
+    <ItemGroup>
+      <StaticWebAsset Include="@(JoinedStylesAsset)" />
+      <StaticWebAssetEndpoint Include="@(JoinedStylesEndpoint)" />
+    </ItemGroup>
+  </Target>
+
+</Project>
