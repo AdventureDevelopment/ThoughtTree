@@ -23,11 +23,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **Search for something ready-made for the client framework** · `task` (owner, 2026-12-30: first in the queue;
-  `docs/reviews/2026-12-26-client-architecture-draft.md`, "A framework"; `docs/architecture.md` section 5): whether a
-  library or a known pattern covers the part of the framework that Fluxor and Blazor don't. Read-only, reported to the
-  owner before the contracts of the framework are shaped, since the answer could change them. For each candidate: the
-  licence (ADR-050), running in the browser and offline, and the size of the download (PF5).
 - **Try whether `app.css` can be split by feature** · `task` (owner, 2026-12-30; M4 and M5 in `docs/architecture.md`
   section 10): all styles are in one file, so every feature with a look of its own changes a shared file. A throwaway
   trial: can each feature bring its styles in its own folder, with the same look, the tokens of ADR-064, the content
@@ -59,6 +54,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   each feature's folder (owner, 2026-12-30), the styles are "Try whether `app.css` can be split by feature", and the
   tutorial's lines and the adapter of a browser interface that only one feature needs, with its line in `Program`, are
   open.
+  No library covers what Fluxor and Blazor don't; the patterns to look at when a contract is shaped are in
+  `docs/reviews/2026-12-30-search-for-a-ready-made-framework.md`. Open for the owner when the first state is saved: our
+  own code or Fluxor.Persist (same report, last section).
 - **A check keeps the framework's contracts pure** · `waiting: the first slice that adds Framework.Contracts` (owner,
   2026-12-30; M7 in `docs/architecture.md` section 10, ADR-105): no name of a feature and no code that does something.
 - **How a large outline is drawn, and the bounds of an import** · `decision` · blocks: nothing (owner, 2026-12-22; D-204, D-180): level by level, in portions from top to bottom, or only the rows near the screen; the import was measured on the owner's phone with the app log (D-205): `docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, with what it means for each option in "What this means for the open options"; a simpler row is left out (owner, 2026-12-25). It applies to every large tree, not only to imports. Every import arrives fully collapsed (owner, 2026-12-23; D-204), which removes most of the drawing at import; what remains are "Expand all" and a thought with thousands directly inside. Earlier results, one of them on a real device without times: `docs/spikes/2026-12-22-large-outline-drawing.md`, tables 1, 5 and 6. The bounds are provisional until then: 20 MB and 50,000 thoughts (`DocumentBounds`), 100 levels (`Depth.Deepest`); once the owner has set them, the export respects them too, and what it says over a bound needs a frame (owner, 2026-12-22). The files for the phone: `eng/phone-measurement/import_files.py`. How many levels the outline takes is decided here too; note (owner, 2026-12-22): rather allow many more than the provisional 100 and work with the way they are drawn (only the rows near the screen, rows not nested in each other, loading on demand). To find out first: where the crash of table 4 comes from (nested components, nested elements or our own recursion) and what a phone can take. A sketch comes before anything is built. Measured on the phone with the architecture spike, which draws every row (2026-12-28): with 3,000 thoughts, opening and coming back from the map take over a second in Chrome and Firefox; `docs/spikes/2026-12-27-pile.md` on the branch `claude/spike-pile`, section 6. Still to measure on the phone: "Expand all" of a large outline and scrolling through it (goal 6, PF1, PF2; owner, 2026-12-22), files of 20 MB, and 100 levels. How deep levels look is "How deeply nested thoughts are shown".
