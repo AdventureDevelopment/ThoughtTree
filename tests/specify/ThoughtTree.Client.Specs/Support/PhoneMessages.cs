@@ -18,6 +18,8 @@ public sealed class PhoneMessages
         await Assertions.Expect(shown).ToBeVisibleAsync();
     }
 
+    public async Task ShouldShowNoMessageAsync() => await Assertions.Expect(this.core.Page.GetByTestId(TestIds.Message)).ToHaveCountAsync(0);
+
     public async Task ShouldShowTheMessageAtTheTopAsync()
     {
         var message = await PageCore.BoxOfAsync(this.core.Page.GetByTestId(TestIds.Message));
