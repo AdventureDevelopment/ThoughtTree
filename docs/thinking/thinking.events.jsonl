@@ -860,3 +860,5 @@
 {"at": "2026-12-30T15:54:00+01:00", "action": 305, "by": "me", "event": "item.created", "item": "names-unsure", "parent": "three-words", "title": "Not sure yet about the names"}
 {"at": "2026-12-30T16:01:00+01:00", "action": 306, "by": "me", "event": "item.created", "item": "slice-old", "parent": "slice-first", "title": "But this is still in the old architecture, right? What can we learn from it?"}
 {"at": "2026-12-30T16:01:00+01:00", "action": 307, "by": "Claude", "event": "item.created", "item": "slice-new-form", "parent": "slice-old", "title": "Little, if only the two methods move; more, if it is the first piece in the new form", "note": "One contract by which a feature gets stored events, the list of features with Export as its only line, and nothing else. A suggestion."}
+{"at": "2026-12-30T16:04:00+01:00", "action": 308, "by": "me", "event": "item.created", "item": "slice-new-yes", "parent": "slice-new-form", "title": "Yes, in the new form"}
+{"at": "2026-12-30T16:04:00+01:00", "action": 308, "by": "me", "event": "item.tagged", "item": "slice-new-yes", "tag": "holds"}

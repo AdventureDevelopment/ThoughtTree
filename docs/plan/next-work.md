@@ -33,10 +33,18 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   trial: can each feature bring its styles in its own folder, with the same look, the tokens of ADR-064, the content
   security policy, offline use and the download size (PF5) kept? `AGENTS.md` section 4b asks for one `app.css` and no
   CSS isolation; the owner decides on the result whether that changes.
-- **The tree gets a folder of its own in Domain** · `decision` · blocks: "The client framework, in small slices" (owner,
+- **First slice: Export gets its stored events through a contract** · `task` (owner, 2026-12-30: in the new form, with
+  Export as its first feature; part of "The client framework, in small slices"; ADR-105, M8): one contract in
+  `Framework.Contracts` by which a feature hears stored events; the list of features with Export as its only line; the
+  core hands the events over in their agreed order, and again when that order changes, without knowing who listens;
+  Export works out for itself the last format of a thought and whether this device has exported before (D-180), and
+  `LatestExportOf` and `HasExportFrom` leave the projector. No Fluxor, no sheet, no menu, nothing new on the screen. The
+  owner sees the plan, with the lines of the specs that would change, before anything is built. The reference model stays.
+- **The tree gets a folder of its own in Domain** · `decision` · blocks: nothing (owner,
   2026-12-30; M6 in `docs/architecture.md` section 10): the tree, its items, the projection and the basic events move out
   of `src/ThoughtTree.Domain/Outline`, since the tree belongs to the core and the outline is a feature. A pull request of
-  its own that only moves files and adapts namespaces, before the first slice. The owner still decides the folder's
+  its own that only moves files and adapts namespaces, after the first slice (owner, 2026-12-30), which may show what
+  the words should be. The owner still decides the folder's
   name and whether the relations lie in it too ("Tree, structure and core: the words" in `docs/architecture.md`
   section 9), and ADR-054 is amended first, since it allows no such folder; `Tree` would clash with the type of that name, and `Trees` is the feature that manages several trees. To settle
   in the work: what stays in `Outline`.
@@ -44,7 +52,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/architecture.md` section 5; ADR-105, ADR-106; `docs/reviews/2026-12-26-client-architecture-draft.md`): build a
   small slice, step back, look at what was learned, then the next. Done when an old feature is rebuilt on the framework
   with all its specs green. Building stops when more is built than this feature needs, or when a mistake repeats. The
-  owner decides the first slice; `docs/plan/handover-2026-12-30.md` holds a suggestion. A small
+  first slice is an entry of its own above; the owner decides each next one. A small
   slice finds out how a feature gets its stored events, instead of settling it on paper first (owner, 2026-12-30); an
   event the core does not name counts as unknown today, and changing that touches the reference model (ADR-035). The checks for M4 to M9 and the
   ADR for Fluxor come with the slices. For M4, what every feature changes today has to give way: the test ids go into
