@@ -814,3 +814,5 @@
 {"at": "2026-12-30T10:04:00+01:00", "event": "item.created", "action": 275, "by": "Claude", "item": "docs-reviewer-text", "parent": "docs-reviewer", "title": "The reviewer gets only the branch, and first asks whether the whole makes sense", "note": "It repeats its assignment at the top of the report, and I read the report as it was written."}
 {"at": "2026-12-30T10:24:00+01:00", "action": 276, "by": "me", "event": "item.created", "item": "reviewer-refuses", "parent": "docs-reviewer", "title": "With a wrong assignment the reviewer doesn't start", "note": "It says so to whoever started it, and tells them to notify me."}
 {"at": "2026-12-30T10:24:00+01:00", "action": 276, "by": "me", "event": "item.tagged", "item": "reviewer-refuses", "tag": "holds"}
+{"at": "2026-12-30T10:59:00+01:00", "action": 277, "by": "me", "event": "item.created", "item": "reviewer-reads-all", "parent": "docs-reviewer", "title": "The reviewer reads architecture.md and ux-concept.md completely"}
+{"at": "2026-12-30T10:59:00+01:00", "action": 277, "by": "me", "event": "item.tagged", "item": "reviewer-reads-all", "tag": "holds"}
