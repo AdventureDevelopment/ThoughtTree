@@ -23,11 +23,11 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **Try whether `app.css` can be split by feature** · `task` (owner, 2026-12-30; M4 and M5 in `docs/architecture.md`
-  section 10): all styles are in one file, so every feature with a look of its own changes a shared file. A throwaway
-  trial: can each feature bring its styles in its own folder, with the same look, the tokens of ADR-064, the content
-  security policy, offline use and the download size (PF5) kept? `AGENTS.md` section 4b asks for one `app.css` and no
-  CSS isolation; the owner decides on the result whether that changes.
+- **Try whether `app.css` can be split by feature** · `decision` · blocks: nothing (owner, 2026-12-30; M4 and M5 in
+  `docs/architecture.md` section 10): the trial says yes, in two ways, Blazor's CSS isolation or a plain `.css` file per
+  feature that the build joins into `app.css`: `docs/spikes/2026-12-30-app-css-by-feature.md`, "Consequences and risks";
+  the trial's code is on `claude/spike-css-by-feature`. The owner decides whether and how the styles are split;
+  `AGENTS.md` section 4b ("one `app.css`, no CSS isolation") changes with it.
 - **First slice: Export gets its stored events through a contract** · `task` (owner, 2026-12-30: in the new form, with
   Export as its first feature; part of "The client framework, in small slices"; ADR-105, M8): one contract in
   `Framework.Contracts` by which a feature hears stored events; the list of features with Export as its only line; the
