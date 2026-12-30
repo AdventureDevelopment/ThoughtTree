@@ -808,3 +808,5 @@
 {"at": "2026-12-30T09:57:00+01:00", "action": 271, "by": "me", "event": "item.tagged", "item": "core-one-meaning", "tag": "holds"}
 {"at": "2026-12-30T09:59:00+01:00", "action": 272, "by": "me", "event": "item.created", "item": "command-in-contracts", "parent": "command-home", "title": "The contract of a command goes into Framework.Contracts"}
 {"at": "2026-12-30T09:59:00+01:00", "action": 272, "by": "me", "event": "item.tagged", "item": "command-in-contracts", "tag": "holds"}
+{"at": "2026-12-30T10:03:00+01:00", "action": 273, "by": "me", "event": "item.created", "item": "log-rule-old", "parent": "adrs-adapt", "title": "Handing lines to the log is only for the features that are not rebuilt yet", "note": "In a feature built on the framework, the log listens."}
+{"at": "2026-12-30T10:03:00+01:00", "action": 273, "by": "me", "event": "item.tagged", "item": "log-rule-old", "tag": "holds"}

@@ -420,7 +420,7 @@ To measure:
 To settle in the ADRs, without a spike:
 
 - Undo is worked out from the event log (ADR-059), so a command may read the log as well as the tree.
-- The log listens; `AGENTS.md` section 4b still has each feature hand over its lines.
+- The log listens; the features that are not rebuilt yet still hand over their lines (`AGENTS.md` section 4b), and `LogLineRules` on `main` knows only that way until the first command is built the new way.
 - When a component may use several states: a row needs the tree and what is collapsed.
 - Node is how an item appears where it is shown (owner, 2026-12-27); ADR-063 says "in the tree".
 - Collapsed is kept per view; ADR-013 names it per tree only.
