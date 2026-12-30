@@ -812,3 +812,5 @@
 {"at": "2026-12-30T10:03:00+01:00", "action": 273, "by": "me", "event": "item.tagged", "item": "log-rule-old", "tag": "holds"}
 {"at": "2026-12-30T10:04:00+01:00", "event": "item.created", "action": 274, "by": "me", "item": "docs-reviewer", "parent": null, "title": "Let's try one fixed text for an independent reviewer for the docs"}
 {"at": "2026-12-30T10:04:00+01:00", "event": "item.created", "action": 275, "by": "Claude", "item": "docs-reviewer-text", "parent": "docs-reviewer", "title": "The reviewer gets only the branch, and first asks whether the whole makes sense", "note": "It repeats its assignment at the top of the report, and I read the report as it was written."}
+{"at": "2026-12-30T10:24:00+01:00", "action": 276, "by": "me", "event": "item.created", "item": "reviewer-refuses", "parent": "docs-reviewer", "title": "With a wrong assignment the reviewer doesn't start", "note": "It says so to whoever started it, and tells them to notify me."}
+{"at": "2026-12-30T10:24:00+01:00", "action": 276, "by": "me", "event": "item.tagged", "item": "reviewer-refuses", "tag": "holds"}
