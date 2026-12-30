@@ -664,3 +664,4 @@
 {"at": "2026-12-30T04:48:00+01:00", "action": 203, "by": "me", "event": "item.created", "item": "events-interest", "parent": "feature-own", "title": "Events are handled by their features and by others that have interest in them, like cross-cutting concerns"}
 {"at": "2026-12-30T04:48:00+01:00", "action": 203, "by": "me", "event": "item.tagged", "item": "events-interest", "tag": "holds"}
 {"at": "2026-12-30T04:48:00+01:00", "action": 204, "by": "Claude", "event": "item.created", "item": "events-general-form", "parent": "events-interest", "title": "How does the log or undo understand an event without knowing its feature?", "note": "The event could answer in a general form, for example its name for the log."}
+{"at": "2026-12-30T04:50:00+01:00", "action": 205, "by": "me", "event": "item.created", "item": "events-draft-soon", "parent": "events-interest", "title": "This is not in the architecture draft yet, so it has to be worked out quite soon"}
