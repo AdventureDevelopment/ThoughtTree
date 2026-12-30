@@ -62,7 +62,7 @@ Command → events → each state takes what concerns it → display is worked o
 | State | What is true at the moment; exactly one owner per state | see below |
 | Listener | Hears events, may have side effects (work outside the stores that takes time and can fail) and may start commands; the outcome comes back as an event | Log, persist, opening the file picker, copying |
 | Saga | A listener with several steps that waits in between | Import; later probably sync and pairing |
-| Skill (working title) | Has no state and knows no feature and no screen; others use it | Formatting, reading and writing Markdown files |
+| Skill (ADR-105, owner, 2026-12-30) | Works only with what it is handed: has no state, knows no feature, no framework and no screen, reaches no browser, storage or network; others use it directly | Formatting, reading and writing Markdown files |
 | Display (working title) | Worked out from the state; decides nothing and remembers nothing but a cache (rule 4) | Rows of the outline, "Focus is not offered" |
 | Smart component | Connects one feature to the store: takes its display, passes it down, turns taps and keys into commands | The export sheet, the outline of one pane |
 | Dumb component | Gets values, draws them and reports what was tapped; knows no store, no command and no feature | What a node looks like, a menu, the frame of a sheet, a button |

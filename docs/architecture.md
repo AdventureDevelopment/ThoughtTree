@@ -119,13 +119,14 @@ The target for all client code. As of 2026-12-30 the code is not built this way:
 - The app asks each feature what it brings and calls it; no feature knows another. Fluxor and Blazor are parts of the framework
 - A new feature is new files in its own folder and one line in the list of features (owner, 2026-12-27). If it needs more, the core lacks something: that change comes first, on its own
 - A feature uses the core directly, above all the tree. It reaches everything else (menus, sheets, message, log, Back) only through the framework's contracts (`Framework.Contracts`); the parts behind them (`Framework.Parts`) do not know the feature either
+- A skill, such as reading Markdown, works only with what it is handed and gives back a result; features, core and framework use it directly
 - The framework's contracts stay pure: no name of a feature, and no code that does something. They are not the project `ThoughtTree.Contracts`, which holds what client and server share
 - Stored events are handled by their features and by others that have an interest in them, like the cross-cutting concerns; the tree belongs to the core
 - The outline is a feature: one way of looking at the current state of the tree. A document (Focus), maps and maybe a history are others
 - Each state has one owner and is named after what it remembers; what can be worked out is no state (owner, 2026-12-26 and 2026-12-27)
 - The way there is small slices: build one, step back, look at what was learned, then take the next (owner, 2026-12-30). Code outside the slice stays as it is
 
-ADR-053 and ADR-054 go on to hold. ADR-105 gives the framework, with its contracts and parts, and the core their folders; ADR-106 makes the outline one layout among others.
+ADR-053 and ADR-054 go on to hold. ADR-105 gives the framework, with its contracts and parts, the core and each skill their folders; ADR-106 makes the outline one layout among others.
 
 **Level 1 – System**
 
@@ -1214,6 +1215,7 @@ For M4 to M9:
 | Feature | A part of the client in a folder of its own that brings something the app offers, such as Export or the outline; it knows no other feature. Not a tree feature |
 | Framework | The part of the client that carries the features: it asks each what it brings and calls it. `Framework.Contracts` is what features may know of it, `Framework.Parts` (menus, sheets, message, log, Back) is what they may not (owner, 2026-12-30, section 5) |
 | Core | The part of the client that features use directly, above all the tree (section 5) |
+| Skill | Code that works only with what it is handed and gives back a result, such as reading Markdown; it remembers nothing, shows nothing, reaches no browser, storage or network, and knows no feature (owner, 2026-12-30, ADR-105) |
 | Framework Contract | What a feature and the framework know of each other instead of knowing each other: interfaces, messages and small values, in `Framework.Contracts`, inside the client only (owner, 2026-12-30, section 5). Not a contract between two features |
 | Contracts | The project `ThoughtTree.Contracts`: what client and server share, such as the event envelope (ADR-027). Nothing about features belongs there |
 | Slice | Of the state: one state with the way it takes events. Of the work: a small step that is built and looked at before the next (owner, 2026-12-30) |
