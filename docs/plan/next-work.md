@@ -43,7 +43,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/architecture.md` section 5; ADR-105, ADR-106; `docs/reviews/2026-12-26-client-architecture-draft.md`): build a
   small slice, step back, look at what was learned, then the next. Done when an old feature is rebuilt on the framework
   with all its specs green. Building stops when more is built than this feature needs, or when a mistake repeats. The
-  owner decides the first slice; `docs/plan/handover-2026-12-30.md` holds a suggestion. The checks for M4 to M9 and the
+  owner decides the first slice; `docs/plan/handover-2026-12-30.md` holds a suggestion. A small
+  slice finds out how a feature gets its stored events, instead of settling it on paper first (owner, 2026-12-30); an
+  event the core does not name counts as unknown today, and changing that touches the reference model (ADR-035). The checks for M4 to M9 and the
   ADR for Fluxor come with the slices. For M4, what every feature changes today has to give way: the test ids go into
   each feature's folder (owner, 2026-12-30), the styles are "Try whether `app.css` can be split by feature", and the
   tutorial's lines are open.
