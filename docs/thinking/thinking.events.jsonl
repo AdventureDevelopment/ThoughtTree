@@ -818,3 +818,5 @@
 {"at": "2026-12-30T10:59:00+01:00", "action": 277, "by": "me", "event": "item.tagged", "item": "reviewer-reads-all", "tag": "holds"}
 {"at": "2026-12-30T11:17:00+01:00", "action": 278, "by": "me", "event": "item.created", "item": "reviewer-reads-refs", "parent": "docs-reviewer", "title": "The reviewer also reads all ADRs, all referenced documents and the thoughts"}
 {"at": "2026-12-30T11:17:00+01:00", "action": 278, "by": "me", "event": "item.tagged", "item": "reviewer-reads-refs", "tag": "holds"}
+{"at": "2026-12-30T11:21:00+01:00", "event": "item.created", "action": 279, "by": "me", "item": "reviewer-solid", "parent": "docs-reviewer", "title": "Should the reviewer get my SOLID advice too?"}
+{"at": "2026-12-30T11:21:00+01:00", "event": "item.created", "action": 280, "by": "Claude", "item": "solid-in-agents", "parent": "reviewer-solid", "title": "Put it into AGENTS.md instead", "note": "Whoever writes code finds it there, and the reviewer reads it there anyway."}
