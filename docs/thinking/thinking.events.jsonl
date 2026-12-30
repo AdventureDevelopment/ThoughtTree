@@ -826,3 +826,6 @@
 {"at": "2026-12-30T11:29:00+01:00", "action": 283, "by": "me", "event": "item.tagged", "item": "first-thorough", "tag": "holds"}
 {"at": "2026-12-30T15:03:00+01:00", "action": 284, "by": "me", "event": "item.created", "item": "ready-made-first", "parent": "framework-ready-made", "title": "The search for something ready-made comes first", "note": "Before the queue is sorted and before a first slice."}
 {"at": "2026-12-30T15:03:00+01:00", "action": 284, "by": "me", "event": "item.tagged", "item": "ready-made-first", "tag": "holds"}
+{"at": "2026-12-30T15:05:00+01:00", "action": 285, "by": "me", "event": "item.title-changed", "item": "ready-made-first", "title": "The search for something ready-made goes to the first place of the queue"}
+{"at": "2026-12-30T15:05:00+01:00", "action": 285, "by": "Claude", "event": "item.note-changed", "item": "ready-made-first", "note": ""}
+{"at": "2026-12-30T15:05:00+01:00", "action": 285, "by": "Claude", "event": "why.added", "of": 285, "items": ["ready-made-first"], "why": "Claude had taken it as the order to start the search at once, and the old note was Claude's wording"}
