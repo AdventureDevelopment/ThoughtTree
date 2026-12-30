@@ -194,7 +194,7 @@ VS Code cuts it the same way for panes, for dragging (the list does the mechanic
 
 A **form** is like a paper form with blanks: whoever takes it knows the blanks, not who filled them in or why. In the code it is a small interface or record. The four contributions are forms, and so are general events such as "a sheet is wanted, called ___".
 
-The word for it is **contract** (owner, 2026-12-30); where this draft says "form", it means that. Contracts are kept pure, and a check looks after it (owner, 2026-12-30). Thought, same day: a contract is what a feature has to know to be part of the app, and nothing more. There are three directions: what it brings (a command), what it tells ("a sheet is wanted"), what it may use (the tree). Pure means interfaces, messages and small values, no code that does something, and no name of a feature.
+The word for it is **contract** (owner, 2026-12-30), in full **feature contract**, so that nobody takes it for the project `ThoughtTree.Contracts`, which holds what client and server share; where this draft says "form" or "contract", it means the feature contract. Contracts are kept pure, and a check looks after it (owner, 2026-12-30). Thought, same day: a contract is what a feature has to know to be part of the app, and nothing more. There are three directions: what it brings (a command), what it tells ("a sheet is wanted"), what it may use (the tree). Pure means interfaces, messages and small values, no code that does something, and no name of a feature.
 
 The **small core** is what others may know directly. As the last spike suggests:
 

@@ -118,14 +118,14 @@ The target for all client code. As of 2026-12-30 the code is not built this way:
 
 - The app asks each feature what it brings and calls it; no feature knows another. Fluxor and Blazor are parts of the framework
 - A new feature is new files in its own folder and one line in the list of features (owner, 2026-12-27). If it needs more, the core lacks something: that change comes first, on its own
-- A feature uses the core directly, above all the tree. It reaches everything else (menus, sheets, message, log, Back) only through contracts, and those parts do not know the feature either
-- Contracts stay pure: no name of a feature, and no code that does something
+- A feature uses the core directly, above all the tree. It reaches everything else (menus, sheets, message, log, Back) only through feature contracts, and those parts do not know the feature either
+- Feature contracts stay pure: no name of a feature, and no code that does something. They are not the project `ThoughtTree.Contracts`, which holds what client and server share
 - Stored events are handled by their features and by others that have an interest in them, like the cross-cutting concerns; the tree belongs to the core
 - The outline is a feature: one way of looking at the current state of the tree. A document (Focus), maps and maybe a history are others
 - Each state has one owner and is named after what it remembers; what can be worked out is no state (owner, 2026-12-26 and 2026-12-27)
 - The way there is small slices: build one, step back, look at what was learned, then take the next (owner, 2026-12-30). Code outside the slice stays as it is
 
-ADR-053 and ADR-054 go on to hold. ADR-105 (Proposed) gives the contracts, the core and the framework their folders, ADR-106 (Proposed) makes the outline one layout among others; until the owner accepts them, ADR-054 and ADR-062 hold unchanged.
+ADR-053 and ADR-054 go on to hold. ADR-105 (Proposed) gives the feature contracts, the core and the framework their folders, ADR-106 (Proposed) makes the outline one layout among others; until the owner accepts them, ADR-054 and ADR-062 hold unchanged.
 
 **Level 1 – System**
 
@@ -168,7 +168,7 @@ docs/        architecture, ADRs
 
 **Level 2 – Client**
 
-The responsibilities; how features, core and contracts divide them is said under "The client: a framework that carries the features".
+The responsibilities; how features, core and feature contracts divide them is said under "The client: a framework that carries the features".
 
 | Component | Project | Responsibility |
 | --- | --- | --- |
@@ -1150,7 +1150,7 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | M4 | An agent adds a feature | New files in the feature's own folder; of the existing files only the list of features changes (owner, 2026-12-27) | A check that blocks (owner, 2026-12-27); to be built with the new client architecture (`docs/reviews/2026-12-26-client-architecture-draft.md`) |
 | M5 | A feature is taken out: its folder and its line in the list | Everything else builds, passes its specs, and the app starts (owner, 2026-12-26 and 2026-12-27) | A test that leaves out each feature in turn; to be built |
 | M6 | A feature, or a part of the framework, uses another feature | The branch check fails and names both (owner, 2026-12-26) | Architecture test; to be built. In place for the log: `The_log_knows_no_feature` |
-| M7 | Someone puts working code or the name of a feature into the contracts | The branch check fails (owner, 2026-12-30) | Architecture test; to be built |
+| M7 | Someone puts working code or the name of a feature into the feature contracts | The branch check fails (owner, 2026-12-30) | Architecture test; to be built |
 | M8 | A feature brings a stored event of its own | The core stays unchanged and does not name the event (owner, 2026-12-30) | Architecture test; to be built |
 | M9 | A slice of the state does more than calculate, or a component without the smart marker fetches more than its texts | The branch check fails (owner, 2026-12-26) | Architecture tests; to be built |
 
@@ -1214,7 +1214,8 @@ For M4 to M9:
 | Feature | A part of the client in a folder of its own that brings something the app offers, such as Export or the outline; it knows no other feature. Not a tree feature |
 | Framework | The part of the client that carries the features: it asks each what it brings and calls it (owner, 2026-12-30, section 5) |
 | Core | The part of the client that features use directly, above all the tree (section 5) |
-| Contract | What a feature and the framework know of each other instead of knowing each other: interfaces, messages and small values (owner, 2026-12-30, section 5). `ThoughtTree.Contracts` is something else: what client and server share |
+| Feature Contract | What a feature and the framework know of each other instead of knowing each other: interfaces, messages and small values, inside the client only (owner, 2026-12-30, section 5). It lies between the app and a feature, not between two features. Always written in full; "Contracts" alone is the project |
+| Contracts | The project `ThoughtTree.Contracts`: what client and server share, such as the event envelope (ADR-027). Nothing about features belongs there |
 | Slice | Of the state: one state with the way it takes events. Of the work: a small step that is built and looked at before the next (owner, 2026-12-30) |
 | Item | The thing in the tree: a title, an optional note, tags, and optionally a theme and views (later pictures and files); what it is (thought, idea, project, topic, vision) is up to the user, and an item can grow |
 | Branch | An item together with everything below it |

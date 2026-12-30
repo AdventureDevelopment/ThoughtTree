@@ -4,10 +4,11 @@ id: ADR-105 · status: Proposed · kind: constraint
 
 applies_to: `src/ThoughtTree.Client*/**`
 
-Amends ADR-054 (folders by feature: the client also has folders for the contracts, the core and the framework); relies on ADR-053 (dependencies point inwards) and ADR-054 (no "Shared" or "Common" projects). Numbers 103 and 104 are taken by proposals that are not on `main`.
+Amends ADR-054 (folders by feature: the client also has folders for the feature contracts, the core and the framework); relies on ADR-027 (client and server share only `ThoughtTree.Contracts`), ADR-053 (dependencies point inwards) and ADR-054 (no "Shared" or "Common" projects). Numbers 103 and 104 are taken by proposals that are not on `main`.
 
-- **MUST** put every file of Client.App and Client into the folder of one feature, or into `Contracts`, `Core` or `Framework`; the start of the app, the browser adapters and what the platform wants at the top (`Program`, `Root`, `wwwroot`) stay where they are
-- **MUST** put into `Contracts` only interfaces, messages and small values that a feature and the framework need of each other; **MUST NOT** put a feature's name or code that does something there
+- **MUST** put every file of Client.App and Client into the folder of one feature, or into `FeatureContracts`, `Core` or `Framework`; the start of the app, the browser adapters and what the platform wants at the top (`Program`, `Root`, `wwwroot`) stay where they are
+- **MUST** put into `FeatureContracts` only interfaces, messages and small values that a feature and the framework need of each other; **MUST NOT** put a feature's name or code that does something there
+- **MUST NOT** put a feature contract into the project `ThoughtTree.Contracts`, which client and server share (ADR-027), nor what they share into `FeatureContracts`; **MUST** write "feature contract" in full, since "Contracts" alone names the project
 - **MUST** put into `Core` only what features use directly, and into `Framework` what asks the features what they bring and calls them; **MUST NOT** let either know a feature
 - **MUST** name the features in one place only, the list of features
 - **MUST NOT** put something into these three folders because several features could use it; **MUST NOT** add a folder that takes everything, such as "General", "Shared" or "Common"
