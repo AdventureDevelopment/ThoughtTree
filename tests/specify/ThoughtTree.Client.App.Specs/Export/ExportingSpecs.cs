@@ -147,4 +147,57 @@ public sealed class ExportingSpecs
         "Then one file is saved"
             .x(() => device.SavedFiles.Count.ShouldBe(1));
     }
+
+    [Scenario]
+    public void Exporting_a_collapsed_item_saves_its_whole_branch()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' collapsed over 'Draft', which has 'Chapter' inside it"
+            .x(() => device.Write("Ideas", "  Draft", "    Chapter").TapArrowOf("Ideas"));
+
+        "When the user exports 'Ideas'"
+            .x(async () => await device.ExportAsync("Ideas"));
+
+        "Then the file holds all three"
+            .x(() => device.SavedText.ShouldBe(MarkdownStart + "# Ideas\n\n## Draft\n\n### Chapter\n"));
+    }
+
+    [Scenario]
+    [Trait("ADR", "ADR-066")]
+    public void The_inbox_can_be_exported_like_any_item()
+    {
+        var device = new Device();
+
+        "Given a tree with its inbox"
+            .x(() => device.Write("Ideas"));
+
+        "When the user exports the inbox"
+            .x(async () => await device.ExportAsync("Inbox"));
+
+        "Then a file named after the inbox is saved"
+            .x(() => device.SavedFiles.ShouldBe(["Inbox-UNENCRYPTED.md"]));
+    }
+
+    [Scenario]
+    public void D_180_An_item_inside_the_focused_one_is_exported_from_Focus_and_the_page_stays()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Ideas' with 'Draft' inside it"
+            .x(() => device.Write("Ideas", "  Draft").Focus("Ideas"));
+
+        "When the user exports 'Draft'"
+            .x(async () => await device.ExportAsync("Draft"));
+
+        "Then the file holds 'Draft' alone"
+            .x(() => device.SavedText.ShouldBe(MarkdownStart + "# Draft\n"));
+
+        "And the sheet is closed with the page still on 'Ideas'"
+            .x(() =>
+            {
+                device.ExportSheet.ShouldBeNull();
+                device.FocusTitle.ShouldBe("Ideas");
+            });
+    }
 }

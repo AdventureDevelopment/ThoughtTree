@@ -74,4 +74,23 @@ public sealed class ConfirmingTheWarningSpecs
                 device.ExportSheet?.MayExport().ShouldBeTrue();
             });
     }
+
+    [Scenario]
+    public void D_207_Asking_what_this_means_a_second_time_leaves_the_full_text_unfolded()
+    {
+        var device = new Device();
+
+        "Given a later export of 'Ideas' open with its short warning explained"
+            .x(async () =>
+            {
+                await device.Write("Ideas").ExportAsync("Ideas");
+                device.OpenExport("Ideas").AskWhatThisMeans();
+            });
+
+        "When the user asks what this means again"
+            .x(() => device.AskWhatThisMeans());
+
+        "Then the short warning is still explained"
+            .x(() => device.ExportSheet.ShouldNotBeNull().Warning.ShouldBe(ExportWarning.BriefExplained));
+    }
 }
