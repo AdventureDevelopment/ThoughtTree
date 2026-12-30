@@ -2,7 +2,7 @@
 
 ## 1. Introduction and Goals
 
-ThoughtTree is a hierarchical note-taking Progressive Web App for structuring thoughts as an outline tree. It is inspired by the UI of MyLifeOrganized (MLO), but focused on notes and thinking rather than task management.
+ThoughtTree is a hierarchical note-taking Progressive Web App for structuring thoughts as a tree; the outline is one way of looking at it (owner, 2026-12-30). The vision is in `docs/ux-concept.md`. It is inspired by the UI of MyLifeOrganized (MLO), but focused on notes and thinking rather than task management.
 
 **Key requirements**
 
@@ -24,13 +24,15 @@ ThoughtTree is a hierarchical note-taking Progressive Web App for structuring th
 
 **Quality goals**
 
+Section 10 names for each goal its scenarios and the test that secures them, and says which tests are missing.
+
 | Priority | Quality goal | Motivation |
 | --- | --- | --- |
 | 1 | Reliability | No data loss, offline or during sync, merge, import, update or conflict; all devices with the same events and the same app version show the same tree; notes outlive app versions, frameworks and cloud services, so old data stays readable for good |
 | 2 | Privacy & Security | Personal thoughts stay private: end-to-end encryption on the device, the server only relays ciphertext; minimal metadata, in particular nobody operating or observing the server learns where the user is; integrity of events |
 | 3 | Usability | Outliner UX like MLO on touch devices: quick capture, drag-and-drop, gestures; keyboard on desktop; accessible (screen readers, keyboard-only use, contrast, scalable text); English and German; honest about what is protected |
 | 4 | Portability | Runs on phone, tablet and desktop in all major browsers (Chromium-based, Safari, Firefox); installable as PWA, later as store app or package; server self-hostable without Azure; data never locked in (readable export and import) |
-| 5 | Maintainability | Extensible: a new feature is added beside the existing ones, which stay unchanged (owner, 2026-12-27); testable (replaceable time and randomness, device simulation); changeable without breaking stored data (downward-compatible events, format versions); manageable by one developer; one language (C#) across client and server |
+| 5 | Maintainability | Extensible: a new feature is added beside the existing ones, which stay unchanged (owner, 2026-12-27; the client is built for it as a framework, section 5; scenarios M4 to M9); testable (replaceable time and randomness, device simulation); changeable without breaking stored data (downward-compatible events, format versions); manageable by one developer; one language (C#) across client and server |
 | 6 | Performance | Trees with thousands of items stay responsive (targets in section 10) |
 
 **Stakeholders**
@@ -110,6 +112,20 @@ ThoughtTree is a hierarchical note-taking Progressive Web App for structuring th
 - The application layer offers view models shaped for display (for example: item with title, collapsed, has conflict, number of backlinks); the UI binds only to these and never references Domain types
 - Taken from Clean Architecture: the dependency rule, view models instead of domain types in the UI, a structure that shows what the system does; deliberately not taken: interactor, input and output port, request and response model and presenter per use case, and entities with behaviour as the centre
 
+**The client: a framework that carries the features** (owner, 2026-12-30)
+
+The target for all client code. As of 2026-12-30 the code is not built this way: features know each other, and `Projection.cs` names every stored event. The reasons, the parts and what is only thought so far are in the [client architecture draft](reviews/2026-12-26-client-architecture-draft.md); read its section on the part you change.
+
+- The app asks each feature what it brings and calls it; no feature knows another. Fluxor and Blazor are parts of the framework
+- A new feature is new files in its own folder and one line in the list of features (owner, 2026-12-27). If it needs more, the core lacks something: that change comes first, on its own
+- A feature uses the core directly, above all the tree. It reaches everything else (menus, sheets, message, log, Back) only through contracts, and those parts do not know the feature either
+- Contracts stay pure: no name of a feature, and no code that does something
+- Stored events are handled by their features and by others that have an interest in them, like the cross-cutting concerns; the tree belongs to the core
+- The outline is a feature: one way of looking at the current state of the tree. A document (Focus), maps and maybe a history are others
+- Each state has one owner and is named after what it remembers; what can be worked out is no state (owner, 2026-12-26 and 2026-12-27)
+- The way there is small slices: build one, step back, look at what was learned, then take the next (owner, 2026-12-30). Code outside the slice stays as it is
+
+ADR-053 and ADR-054 go on to hold. ADR-054 knows only folders named after features; it needs an amendment before a folder for the contracts or the framework is added.
 
 **Level 1 – System**
 
@@ -151,6 +167,8 @@ docs/        architecture, ADRs
 - Specs are written with LambdaTale in domain language at every level (Domain, application layer, UI, server); end-to-end tests use LambdaTale too but confirm rather than specify
 
 **Level 2 – Client**
+
+The responsibilities; how features, core and contracts divide them is said under "The client: a framework that carries the features".
 
 | Component | Project | Responsibility |
 | --- | --- | --- |
@@ -1077,7 +1095,7 @@ Release 1 is the first public release. It gets the foundation right: everything 
 
 ## 10. Quality Requirements
 
-Scenarios grouped by quality goal; "secured by" names the invariant, test kind or ADR that checks them.
+Scenarios grouped by quality goal; "secured by" names the invariant, test kind or ADR that checks them. A test that is named here need not exist yet; the list at the end of this section says what is missing.
 
 **Reliability**
 
@@ -1128,6 +1146,17 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | M2 | An agent weakens a test, stored test data or a baseline | Blocked; needs human approval | ADR-035 |
 | M3 | An agent adds a package with an incompatible licence | Push gate fails | ADR-050 |
 | M4 | An agent adds a feature | New files in the feature's own folder; of the existing files only the list of features changes (owner, 2026-12-27) | A check that blocks (owner, 2026-12-27); to be built with the new client architecture (`docs/reviews/2026-12-26-client-architecture-draft.md`) |
+| M5 | A feature is taken out: its folder and its line in the list | Everything else builds, passes its specs, and the app starts (owner, 2026-12-26 and 2026-12-27) | A test that leaves out each feature in turn; to be built |
+| M6 | A feature, or a part of the framework, uses another feature | The branch check fails and names both (owner, 2026-12-26) | Architecture test; to be built. In place for the log: `The_log_knows_no_feature` |
+| M7 | Someone puts working code or the name of a feature into the contracts | The branch check fails (owner, 2026-12-30) | Architecture test; to be built |
+| M8 | A feature brings a stored event of its own | The core stays unchanged and does not name the event (owner, 2026-12-30) | Architecture test; to be built |
+| M9 | A slice of the state does more than calculate, or a component without the smart marker fetches more than its texts | The branch check fails (owner, 2026-12-26) | Architecture tests; to be built |
+
+For M4 to M9:
+
+- A red test is a finding about the code, not about the test. No exception is added to get it green
+- What broke a rule before its test existed goes into a list in `eng/`; anything new fails, and the list only gets shorter (owner, 2026-12-26)
+- Tried versions of the checks for M4, M6 and M9 are on the branch `claude/export-with-fluxor`; they are not on `main`
 
 **Performance** (design targets, not tested as absolute numbers)
 
@@ -1142,6 +1171,14 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | PF7 | Readable import of an Obsidian vault with 5,000 notes on an iPad | Within 60 s, with progress and cancel; all or nothing (proposed 2026-11-17, to be confirmed by measuring on the iPad) | Complexity checks, measurement |
 | PF8 | Start from the cache (app installed or cached) | App ready within 1.5 s (owner decision 2026-11-25; spike 1 measured 0.91 to 1.32 s on the phone and tablet with AOT, from the HTTP cache without a service worker) | Design target |
 | PF9 | First start on a phone, good connection | App ready within 3 s (owner decision 2026-11-25; spike 1 measured 1.48 to 1.74 s median, p95 up to 2.79 s on the phone over Wi-Fi; the tablet's connection gave 9.2 s, so it holds only on a good connection) | Design target |
+
+**Tests named above that are not on `main`** (looked up 2026-12-30; whoever adds one takes it off this list)
+
+- Reliability: the simulation of several devices, stored data of earlier formats, tests that name INV-9 or INV-10, all end-to-end scenarios
+- Privacy & Security: the server security tests and the tests of the encrypted format; there is no server yet
+- Portability: UI specifications in WebKit and Firefox, end-to-end tests, container tests
+- Maintainability: the report of weakened tests (M2), the licence check (M3), and M4 to M9 as said there
+- Performance: the size budget (PF5)
 
 ## 11. Risks and Technical Debt
 
