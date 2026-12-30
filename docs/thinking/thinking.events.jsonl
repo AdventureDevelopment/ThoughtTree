@@ -843,3 +843,5 @@
 {"at": "2026-12-30T15:19:00+01:00", "action": 293, "by": "Claude", "event": "item.created", "item": "tree-folder-q", "parent": "action-outline-core", "title": "Should the tree get a folder of its own in Domain, apart from the outline?"}
 {"at": "2026-12-30T15:19:00+01:00", "action": 294, "by": "me", "event": "item.created", "item": "tree-folder", "parent": "tree-folder-q", "title": "Yes, the tree gets its own folder"}
 {"at": "2026-12-30T15:19:00+01:00", "action": 294, "by": "me", "event": "item.tagged", "item": "tree-folder", "tag": "holds"}
+{"at": "2026-12-30T15:23:00+01:00", "action": 295, "by": "Claude", "event": "item.created", "item": "ways-words-q", "parent": "other-views", "title": "Are Focus and the connection map pages of their own, and not layouts?"}
+{"at": "2026-12-30T15:23:00+01:00", "action": 296, "by": "me", "event": "item.created", "item": "ways-words-open", "parent": "ways-words-q", "title": "I don't know. This insight is quite new, so I don't have fixed words for it yet"}
