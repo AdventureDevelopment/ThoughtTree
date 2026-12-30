@@ -810,3 +810,5 @@
 {"at": "2026-12-30T09:59:00+01:00", "action": 272, "by": "me", "event": "item.tagged", "item": "command-in-contracts", "tag": "holds"}
 {"at": "2026-12-30T10:03:00+01:00", "action": 273, "by": "me", "event": "item.created", "item": "log-rule-old", "parent": "adrs-adapt", "title": "Handing lines to the log is only for the features that are not rebuilt yet", "note": "In a feature built on the framework, the log listens."}
 {"at": "2026-12-30T10:03:00+01:00", "action": 273, "by": "me", "event": "item.tagged", "item": "log-rule-old", "tag": "holds"}
+{"at": "2026-12-30T10:04:00+01:00", "event": "item.created", "action": 274, "by": "me", "item": "docs-reviewer", "parent": null, "title": "Let's try one fixed text for an independent reviewer for the docs"}
+{"at": "2026-12-30T10:04:00+01:00", "event": "item.created", "action": 275, "by": "Claude", "item": "docs-reviewer-text", "parent": "docs-reviewer", "title": "The reviewer gets only the branch, and first asks whether the whole makes sense", "note": "It repeats its assignment at the top of the report, and I read the report as it was written."}
