@@ -829,3 +829,6 @@
 {"at": "2026-12-30T15:05:00+01:00", "action": 285, "by": "me", "event": "item.title-changed", "item": "ready-made-first", "title": "The search for something ready-made goes to the first place of the queue"}
 {"at": "2026-12-30T15:05:00+01:00", "action": 285, "by": "Claude", "event": "item.note-changed", "item": "ready-made-first", "note": ""}
 {"at": "2026-12-30T15:05:00+01:00", "action": 285, "by": "Claude", "event": "why.added", "of": 285, "items": ["ready-made-first"], "why": "Claude had taken it as the order to start the search at once, and the old note was Claude's wording"}
+{"at": "2026-12-30T15:06:00+01:00", "action": 286, "by": "Claude", "event": "item.created", "item": "additions-wait-q", "parent": "foundation-first", "title": "Do additions to features we already have wait too?"}
+{"at": "2026-12-30T15:06:00+01:00", "action": 287, "by": "me", "event": "item.created", "item": "additions-wait", "parent": "additions-wait-q", "title": "They wait too"}
+{"at": "2026-12-30T15:06:00+01:00", "action": 287, "by": "me", "event": "item.tagged", "item": "additions-wait", "tag": "holds"}
