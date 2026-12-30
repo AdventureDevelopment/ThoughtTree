@@ -43,7 +43,7 @@ Decided by the owner, 2026-11-17 (decision 4a): the import detects what the vaul
 
 ## Import: identity and re-import
 
-Decided by the owner, 2026-11-17 (decision 4b, ADR-078): the export writes each thought's id (`thoughttree` property) and the id of its export event; importing such files into the tree they came from offers "Update from these files". Known thoughts get ordinary change events, a change made in ThoughtTree since the export becomes a visible conflict, unknown files become new thoughts, missing files are listed and deleted only after the user confirms, and the whole update is one undo step. A first import of a foreign vault is a copy; after one export, round trips update.
+Decided by the owner, 2026-11-17 (decision 4b, ADR-078): the export writes each thought's id (`thoughttree` property) and the id of its export event; importing such files into the tree they came from offers "Update from these files". Known thoughts get ordinary change events, a change made in ThoughtTree since the export becomes a visible conflict, unknown files become new thoughts, missing files are listed and archived only after the user confirms (ADR-091), and the whole update is one undo step. A first import of a foreign vault is a copy; after one export, round trips update.
 
 ## Import: properties and inline fields
 

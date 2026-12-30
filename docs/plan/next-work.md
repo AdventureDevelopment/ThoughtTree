@@ -12,6 +12,8 @@ Two queues (owner, 2026-12-12; cards A, G and I of `docs/reviews/2026-12-12-feat
   - `decision`: the owner decides, no worker starts; the coordinator puts it to the owner as a card. It names the
     items it blocks as "blocks: <item titles>", or "blocks: nothing" (owner, 2026-12-12). A worker that stops for an owner decision keeps its item and marks it `decision`.
   - `waiting: <trigger>`: skipped until the feature named as its trigger is merged; then it becomes `task` or `decision`.
+- Foundation first (owner, 2026-12-30): new features and additions to existing ones wait until "The client framework, in small slices" is done, also
+  where their marker names another trigger; fixes of existing behaviour go on.
 - The device queue holds the checks that need a real device, most of them an iPhone or iPad; it is worked on only when the owner says that device is at hand.
 
 One pull request per item from `main`. The three preview slots of the
@@ -21,6 +23,44 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
+- **Search for something ready-made for the client framework** · `task` (owner, 2026-12-30: first in the queue;
+  `docs/reviews/2026-12-26-client-architecture-draft.md`, "A framework"; `docs/architecture.md` section 5): whether a
+  library or a known pattern covers the part of the framework that Fluxor and Blazor don't. Read-only, reported to the
+  owner before the contracts of the framework are shaped, since the answer could change them. For each candidate: the
+  licence (ADR-050), running in the browser and offline, and the size of the download (PF5).
+- **Try whether `app.css` can be split by feature** · `task` (owner, 2026-12-30; M4 and M5 in `docs/architecture.md`
+  section 10): all styles are in one file, so every feature with a look of its own changes a shared file. A throwaway
+  trial: can each feature bring its styles in its own folder, with the same look, the tokens of ADR-064, the content
+  security policy, offline use and the download size (PF5) kept? `AGENTS.md` section 4b asks for one `app.css` and no
+  CSS isolation; the owner decides on the result whether that changes.
+- **First slice: Export gets its stored events through a contract** · `task` (owner, 2026-12-30: in the new form, with
+  Export as its first feature; part of "The client framework, in small slices"; ADR-105, M8): one contract in
+  `Framework.Contracts` by which a feature hears stored events; the list of features with Export as its only line; the
+  core hands the events over in their agreed order, and again when that order changes, without knowing who listens;
+  Export works out for itself the last format of a thought and whether this device has exported before (D-180), and
+  `LatestExportOf` and `HasExportFrom` leave the projector. No Fluxor, no sheet, no menu, nothing new on the screen. The
+  owner sees the plan, with the lines of the specs that would change, before anything is built. The reference model stays.
+- **The tree gets a folder of its own in Domain** · `decision` · blocks: nothing (owner,
+  2026-12-30; M6 in `docs/architecture.md` section 10): the tree, its items, the projection and the basic events move out
+  of `src/ThoughtTree.Domain/Outline`, since the tree belongs to the core and the outline is a feature. A pull request of
+  its own that only moves files and adapts namespaces, after the first slice (owner, 2026-12-30), which may show what
+  the words should be. The owner still decides the folder's
+  name and whether the relations lie in it too ("Tree, structure and core: the words" in `docs/architecture.md`
+  section 9), and ADR-054 is amended first, since it allows no such folder; `Tree` would clash with the type of that name, and `Trees` is the feature that manages several trees. To settle
+  in the work: what stays in `Outline`.
+- **The client framework, in small slices** · `decision` · blocks: every item that waits for it (owner, 2026-12-30;
+  `docs/architecture.md` section 5; ADR-105, ADR-106; `docs/reviews/2026-12-26-client-architecture-draft.md`): build a
+  small slice, step back, look at what was learned, then the next. Done when an old feature is rebuilt on the framework
+  with all its specs green. Building stops when more is built than this feature needs, or when a mistake repeats. The
+  first slice is an entry of its own above; the owner decides each next one. A small
+  slice finds out how a feature gets its stored events, instead of settling it on paper first (owner, 2026-12-30); an
+  event the core does not name counts as unknown today, and changing that touches the reference model (ADR-035). The checks for M4 to M9 and the
+  ADR for Fluxor come with the slices. For M4, what every feature changes today has to give way: the test ids go into
+  each feature's folder (owner, 2026-12-30), the styles are "Try whether `app.css` can be split by feature", and the
+  tutorial's lines and the adapter of a browser interface that only one feature needs, with its line in `Program`, are
+  open.
+- **A check keeps the framework's contracts pure** · `waiting: the first slice that adds Framework.Contracts` (owner,
+  2026-12-30; M7 in `docs/architecture.md` section 10, ADR-105): no name of a feature and no code that does something.
 - **How a large outline is drawn, and the bounds of an import** · `decision` · blocks: nothing (owner, 2026-12-22; D-204, D-180): level by level, in portions from top to bottom, or only the rows near the screen; the import was measured on the owner's phone with the app log (D-205): `docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, with what it means for each option in "What this means for the open options"; a simpler row is left out (owner, 2026-12-25). It applies to every large tree, not only to imports. Every import arrives fully collapsed (owner, 2026-12-23; D-204), which removes most of the drawing at import; what remains are "Expand all" and a thought with thousands directly inside. Earlier results, one of them on a real device without times: `docs/spikes/2026-12-22-large-outline-drawing.md`, tables 1, 5 and 6. The bounds are provisional until then: 20 MB and 50,000 thoughts (`DocumentBounds`), 100 levels (`Depth.Deepest`); once the owner has set them, the export respects them too, and what it says over a bound needs a frame (owner, 2026-12-22). The files for the phone: `eng/phone-measurement/import_files.py`. How many levels the outline takes is decided here too; note (owner, 2026-12-22): rather allow many more than the provisional 100 and work with the way they are drawn (only the rows near the screen, rows not nested in each other, loading on demand). To find out first: where the crash of table 4 comes from (nested components, nested elements or our own recursion) and what a phone can take. A sketch comes before anything is built. Measured on the phone with the architecture spike, which draws every row (2026-12-28): with 3,000 thoughts, opening and coming back from the map take over a second in Chrome and Firefox; `docs/spikes/2026-12-27-pile.md` on the branch `claude/spike-pile`, section 6. Still to measure on the phone: "Expand all" of a large outline and scrolling through it (goal 6, PF1, PF2; owner, 2026-12-22), files of 20 MB, and 100 levels. How deep levels look is "How deeply nested thoughts are shown".
 - **How deeply nested thoughts are shown** · `decision` · blocks: nothing (owner, 2026-12-23, a screenshot from the phone of `deep-150-levels.opml` in the preview of #92; D-198, ADR-064): each level moves in by one fixed step (`--indent-step`) without a limit, so on the phone titles wrap to one or two letters a line from about level 14, the page scrolls sideways and the dividers end halfway. That breaks D-198 (dividers across the full width) and `docs/architecture.md` section 8 (usable at 320 pixels width without horizontal scrolling). It comes from the outline, not from the import; Focus on a deep thought helps meanwhile. Options for the sketch, none chosen: smaller steps from a certain level on; a left edge that moves along, with the levels above as a path; a view that moves sideways or into a branch at depth (owner's note, 2026-12-22); sideways scrolling with a minimum title width, which breaks the rule of section 8. The sketch considers deep lists in notes too, which get too narrow on a phone after about 13 levels and stay as they are for the time being (owner, 2026-12-22; frame 15f of `docs/ux/sketches/export-import-first-step.html`). How the rows are drawn, how many levels are allowed, and the owner's direction on that, are in "How a large outline is drawn, and the bounds of an import".
 - **A delayed tap closes a sheet that has just opened** · `task` (owner, 2026-12-25; found in the app
@@ -68,20 +108,20 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   hidden, and letting go counts as a tap that ends the editing and selects the held row. Wanted: the hold ends the
   editing and lifts the row, so it can be dragged at once. The inbox stays put.
 - **When steps say one thing** · `task` (owner, 2026-12-25; card R2 of `docs/reviews/2026-12-25-app-log.md`): the specs on `main` get the wording of the three sentences on When steps in AGENTS.md section 4a, in three pull requests one after the other: first the 47 scenarios where only texts change; then the 35 where code moves; then the 41 where the titled step comes first (the Then step looks at the result, some checks change; the nine single cases are split into pairs or scenarios). Source: the list `docs/reviews/2026-12-25-when-steps.md` on the branch `claude/when-steps-list` (c27a7e2), to be compared with `main` first; "and is done" is dropped (owner, 2026-12-25).
-- **Swipes: a row to Focus, back from the edge** · `task` (owner, 2026-12-12; L4 of
+- **Swipes: a row to Focus, back from the edge** · `waiting: "The client framework, in small slices"` (owner, 2026-12-12; L4 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card E; D-72, D-151, D-132, D-133): a swipe on a row towards the start
   of the line opens it in Focus; on iPhone and iPad a swipe from the edge goes back; both mirror in right-to-left text.
   Before "Use ThoughtTree for ThoughtTree" (owner, 2026-12-12); the iPhone and iPad check is in the device queue. (owner, 2026-12-22: the owner reached for it trying the app)
-- **Notes: `##` moves the rest into the note** · `task` (owner, 2026-12-07; D-11, D-78, D-200): the split when editing the
+- **Notes: `##` moves the rest into the note** · `waiting: "The client framework, in small slices"` (owner, 2026-12-07; D-11, D-78, D-200): the split when editing the
   title ends, appended on a new line to an existing note, with the message of D-78
   (no button; none after `##` in Focus's title); the `##` slot of the editing toolbar and of the capture sheet's toolbar (D-75); `\##` keeps `##` in the title (D-11). The message is drawn in section 5 of
   `docs/ux/sketches/capture-to-details.html`. The `##` button stands in the first row of the editing toolbar (D-200); the worker stops for the owner's decision, on the preview, at which width the toolbar switches from one row to two (D-200; owner, 2026-12-22). With it, lesson 3 shows its approved `##` line (D-197). (owner, 2026-12-22: the owner reached for it trying the app)
-- **Focus as a document** · `task` (owner, 2026-12-08; D-155, D-202; owner, 2026-12-22: it carries the details step of the path from capture to details; its look is accepted in the capture-to-details sketch): the rest of D-155's document look after its first step
+- **Focus as a document** · `waiting: "The client framework, in small slices"` (owner, 2026-12-08; D-155, D-202; owner, 2026-12-22: it carries the details step of the path from capture to details; its look is accepted in the capture-to-details sketch): the rest of D-155's document look after its first step
   in D-202: the thoughts inside as headings, deeper thoughts as smaller headings, ● or ▾ marking them as thoughts, and
   their notes written in place, as section 4 of `docs/ux/sketches/capture-to-details.html` draws it (D-155), plus the four-arrow move icon on every heading, which section 4 does not draw (D-155, D-88; owner, 2026-12-22). With it, the breadcrumb above
   the heading that jumps to any level (D-77) and the focused thought's ⋯ at the end of the 🕘 ↗ ↙ line, which opens its
   item menu (D-166; L6 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E).
-- **Undo** · `task` (card D of the feature-list review, F4; ADR-059, ADR-067; D-200): quick undo, the ↩ slot and
+- **Undo** · `waiting: "The client framework, in small slices"` (card D of the feature-list review, F4; ADR-059, ADR-067; D-200): quick undo, the ↩ slot and
   Ctrl+Z, before slice 2. With it, the message after a drop gets Undo (D-89; `docs/design/2026-12-13-dragging.md`), and so does the message after an import (D-204; owner, 2026-12-22).
 - **Focus returns where the user was** · `task` (found writing the full-width spec, now D-198, 2026-12-06; found with
   "Build capture: 📥 and the inbox", 2026-12-08; D-54, D-131; feature-list review, F12): after Done, a tap on the line
@@ -89,7 +129,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   but the caret goes where the browser puts it, not where it was; capturing while writing in Focus does not return to
   the field. With it, back at the very start of the history does nothing and a passing message says "You're at the
   start", so the app does not close by accident (D-131; L8 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E).
-- **Move to… with the target picker** · `task` (owner, 2026-12-12; moved out of "The rest of the outline screen", card E
+- **Move to… with the target picker** · `waiting: "The client framework, in small slices"` (owner, 2026-12-12; moved out of "The rest of the outline screen", card E
   of `docs/reviews/2026-12-12-ux-concept-trace.md`; D-6, D-9, D-58, D-7, D-91): Move to… in the item menu with the search-first target picker; after "Undo",
   so after a move the user stays, a message names the target with Undo and Go there, and the next thought goes
   "↳ Below" the last placed one in one tap (L3). With the picker comes the link to a thought (`[[`) in the note
@@ -116,11 +156,11 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   D-119 has no Archive yet) and the restore view (the list of archived items with Restore and Erase permanently)
   (ADR-064). Before release 1, not needed for the first preview deployment; the question before erasing needs no
   sketch (owner, 2026-11-28).
-- **Archive and restore commands** · `task` (found with "Bring the Domain in line with ADR-091", 2026-12-13;
+- **Archive and restore commands** · `waiting: "The client framework, in small slices"` (found with "Bring the Domain in line with ADR-091", 2026-12-13;
   `docs/design/2026-12-12-adr-091-domain.md`, "Not in this change"; ADR-091, ADR-066): the Domain commands that archive
   and restore an item and a tree, refusing to archive the inbox; their entry points wait for "Archive sketches" and
   "Undo".
-- **Search on the device** · `task` (owner, 2026-12-22: split out of "The rest of the outline screen" with the journey review; decision 3, D-12, D-97, D-129; journey C of `docs/ux-concept.md`): search filters the outline in place, over the whole tree or the focused branch, with the matching rules of `docs/architecture.md` section 8. The target picker of "Move to… with the target picker" uses the same matching rules; whichever comes first builds them.
+- **Search on the device** · `waiting: "The client framework, in small slices"` (owner, 2026-12-22: split out of "The rest of the outline screen" with the journey review; decision 3, D-12, D-97, D-129; journey C of `docs/ux-concept.md`): search filters the outline in place, over the whole tree or the focused branch, with the matching rules of `docs/architecture.md` section 8. The target picker of "Move to… with the target picker" uses the same matching rules; whichever comes first builds them.
 - **Code fences when pasting and while writing** · `task` (owner, 2026-12-22: a fix of existing behaviour, before Paste as Markdown; card A of `docs/reviews/2026-12-21-markdown-titles-and-reading.md` and card B of the design review of `docs/design/2026-12-21-review-85-findings.md`, both moved here by the owner, 2026-12-22; D-61, D-74, D-155, D-70): all three readings of a note use one grammar for code fences (D-70, CommonMark). Left: the reading view and the line under a row learn fenced code blocks (D-74, with a sketch first, ADR-064; a draft sketch is at `fe2a8eb` on `claude/review-85`, `docs/ux/sketches/code-block.html`), and the note editor's live formatting and toolbar state (D-61) know fences; both treat lines inside a fence as Markdown (2026-12-24), and a `## ` line typed inside a fence in Focus becomes a thought (`TypedHeading`). The headings question when pasting (D-155) skips them since #92, with `MarkdownFence`, the grammar the other two take over.
 - **Notes on shared and public devices** · `decision` · blocks: "Slice 2: keep the tree on the device (local store)" (owner, 2026-12-22): research and options for the open decision of that name in `docs/architecture.md` section 9 (lock secrets in browsers, WebAuthn PRF support, session-only storage, the question at first use), then the owner decides; a sketch first for any new UI (ADR-064).
 - **Identity and signed events** · `task` (owner, 2026-12-12; card I of the feature-list review): settle the open
@@ -138,31 +178,31 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   scope", decision 7) and the invariant catalogue in section 8. Padding of event payloads and content blobs (ADR-087)
   follows in step 3; its tests carry `ADR-087` and `ADR-092`, and ADR-081 needs a tagged test before release 1 (card B
   of `docs/reviews/2026-11-29-doc-pointer-rules.md`).
-- **Slice 2: keep the tree on the device (local store)** · `waiting: "Rest of foundation step 2a"` (owner, 2026-12-05): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06), and the place last worked on, so the app opens there: Focus and the scroll position (D-4; L5 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E); its UI specs load the stored state through the spec host, whose loaded state and reset grow with it (`tests/support/README.md`); the spec helpers wait only for the next animation frame after each tap and key, so slice 2 adds a real idle signal that also waits for pending storage writes (review of the spec host pull request, 2026-12-13); it writes the stored-format version with each tree and shows a tree of another format as "not readable" (ADR-085), and stores events only after the payload wrapper of "Rest of foundation step 2a", so the stored format changes once less; until then a phone that drops the page while the file picker of an import is open loses the tree; from when real notes may be stored is open (see "Notes on shared and public devices") (owner, 2026-12-22).
-- **Paste as Markdown** · `task` (owner, 2026-12-14, step 4 of `docs/design/2026-12-14-markdown.md`; D-61, D-62, ADR-052): pasted HTML becomes
+- **Slice 2: keep the tree on the device (local store)** · `waiting: "The client framework, in small slices" and "Rest of foundation step 2a"` (owner, 2026-12-05; that it waits for the framework: owner, 2026-12-30): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06), and the place last worked on, so the app opens there: Focus and the scroll position (D-4; L5 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E); its UI specs load the stored state through the spec host, whose loaded state and reset grow with it (`tests/support/README.md`); the spec helpers wait only for the next animation frame after each tap and key, so slice 2 adds a real idle signal that also waits for pending storage writes (review of the spec host pull request, 2026-12-13); it writes the stored-format version with each tree and shows a tree of another format as "not readable" (ADR-085), and stores events only after the payload wrapper of "Rest of foundation step 2a", so the stored format changes once less; until then a phone that drops the page while the file picker of an import is open loses the tree; from when real notes may be stored is open (see "Notes on shared and public devices") (owner, 2026-12-22).
+- **Paste as Markdown** · `waiting: "The client framework, in small slices"` (owner, 2026-12-14, step 4 of `docs/design/2026-12-14-markdown.md`; D-61, D-62, ADR-052): pasted HTML becomes
   Markdown, "Paste as plain text" and Ctrl+Shift+V; copying gives Markdown as plain text and HTML (D-61). Release 1 core. Includes the owner's decision on headings, put as a card before its design note (owner, 2026-12-20): which
   heading levels become thoughts (D-155's minimal form of 2026-12-07 converts only `## `), whether a note may hold headings
   at all (D-155 'notes hold no headings' against D-152's heading button with levels 1 to 3 and the focus-branch-notes
   sketch), and what the H button does.
-- **Table look while writing a note** · `task` (owner, 2026-12-14; D-152; owner, 2026-12-20: go for the spike #81,
+- **Table look while writing a note** · `waiting: "The client framework, in small slices"` (owner, 2026-12-14; D-152; owner, 2026-12-20: go for the spike #81,
   decision 3 A of `docs/design/2026-12-14-markdown.md`, decorations on the text):
   a table formatted while the cursor is outside it, its Markdown text while inside (sketch frame 6 of
   `markdown-titles-and-notes.html` shows the text lines of D-152). The spike code is on branch `claude/note-table-spike`
   (`spikes/note-table/`).
-- **Sort mode: tick several items, then move, tag or archive them together** · `task` (renamed by the owner, 2026-12-20; owner, 2026-12-20: delayed, nice to have; owner, 2026-12-13: step 2 of
+- **Sort mode: tick several items, then move, tag or archive them together** · `waiting: "The client framework, in small slices"` (renamed by the owner, 2026-12-20; owner, 2026-12-20: delayed, nice to have; owner, 2026-12-13: step 2 of
   "Dragging", whose normal mode was built with `docs/design/2026-12-13-dragging.md`; D-88): the sort mode of D-88, with its band, checkboxes, grips and action bar;
   a design note and a sketch first (ADR-097, ADR-064). Before "Use ThoughtTree for ThoughtTree". Open for
   the sketch (owner, 2026-12-28, after trying the architecture spike of #98 on the phone): the owner expected the circle
   for ticking on the right, D-88 puts it at the start of the row and the grip on the hand side. The sketch shows three
   ways: circle at the start and grip on the hand side (D-88); both on the hand side; circle on the hand side and no
   grip, a row is held to drag it. D-88 stays as it is until the owner has decided on the sketch.
-- **Emoji picker in titles and notes** · `task` (owner, 2026-12-14: typed emojis are enough for now): after the Markdown
+- **Emoji picker in titles and notes** · `waiting: "The client framework, in small slices"` (owner, 2026-12-14: typed emojis are enough for now): after the Markdown
   steps.
 - **Buttons for a selected line** · `decision` · blocks: "The rest of the outline screen" (owner, 2026-12-06): outdent, indent, move up and move down also
   while a line is only selected, not only while editing (D-54; D-91, D-53/D-58, D-88, D-52). Options: in the bottom
   bar while selected, in the ⋯ menu, or as now; a sketch first (ADR-064).
 - **Formatting buttons for titles** · `decision` · blocks: nothing (owner, 2026-12-20; D-54, D-70, D-152, D-200, D-202): a title is formatted only with typed markers or Ctrl+B and Ctrl+I; no toolbar offers bold or italic for a title, in the outline or in Focus, and D-202 does not say what shows while Focus's title is edited. Options: a B/I button in the editing toolbar (its place there is open: the two-row layout of D-200 has no empty slot), the note toolbar for the title too, or as now; a sketch first (ADR-064).
-- **Announcements for indent, outdent and move** · `task` (owner, 2026-12-06): live-region announcements when a line is
+- **Announcements for indent, outdent and move** · `waiting: "The client framework, in small slices"` (owner, 2026-12-06): live-region announcements when a line is
   indented, outdented or moved.
 - **Size of partial types** · `task` (owner, 2026-12-12; card D of the design baseline, D7): `SizeRules` counts a
   partial type whole and covers the spec helpers; `eng/measure/measure_types.py` counts partial types whole. `Phone` is
@@ -193,7 +233,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   against ADR-050; one outside the approved list goes to the owner as a card. Open: updates from a file create conflicts (ADR-078), while "Conflicts" waits for "Exchange and pairing"; what does an update show until then? (coordinator, 2026-12-24)
 - **Export and import a whole tree** · `waiting: "Several trees"` (owner, 2026-12-22; D-179, D-180, D-182, ADR-019,
   ADR-078): "Export…" in More › Trees and "＋ Import a tree…", with the event `tree.exported`.
-- **Import from MLO** · `task` (owner, 2026-12-22; comparison with MLO Web's announcement of 2026-12-19): people coming from MLO bring their outline; check which export formats current MLO offers (the MLO user's guide of 2018, Windows desktop, names MLO XML, tab-delimited text, Excel XML and MindManager XML, no OPML); the route follows from that (ADR-078, ADR-080) (owner, 2026-12-22).
+- **Import from MLO** · `waiting: "The client framework, in small slices"` (owner, 2026-12-22; comparison with MLO Web's announcement of 2026-12-19): people coming from MLO bring their outline; check which export formats current MLO offers (the MLO user's guide of 2018, Windows desktop, names MLO XML, tab-delimited text, Excel XML and MindManager XML, no OPML); the route follows from that (ADR-078, ADR-080) (owner, 2026-12-22).
 - **Trace the UX concept at the checkpoint** · `task` (owner, 2026-12-12; card D of
   `docs/reviews/2026-12-12-ux-concept-trace.md`): a full trace of `docs/ux-concept.md` to code, queue and later, as that
   review ran, by a reviewer that wrote none of the decisions; its cards go to the owner with "Use ThoughtTree for
@@ -202,7 +242,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   ThoughtTree, starting from `docs/ux/owner-product-tree.md`. Export and import of a branch are built (#91, #92); check with the owner
   what is still missing (likely search and moving the tree between phone and desktop, ADR-074; the `waiting:` entries
   of the release 1 features at the end of this queue and decision 3's core list name the rest) and queue it; each slice before is checked against this goal.
-- **Tablet and desktop: three columns** · `task` (owner, 2026-12-12; L2 and card B of
+- **Tablet and desktop: three columns** · `waiting: "The client framework, in small slices"` (owner, 2026-12-12; L2 and card B of
   `docs/reviews/2026-12-12-ux-concept-trace.md`; D-150, D-156, D-157, D-192, ADR-074; sketch `wide-three-columns.html`):
   three columns on wide screens (navigation, outline, details of the selected thought), draggable dividers remembered
   per device, the bar under the middle column, a keyboard shortcut for each bar button, the navigation column listing
@@ -210,10 +250,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Wording after D-151** · `task` (found planning the Notes slice, 2026-12-07; widened by C1 of
   `docs/reviews/2026-12-12-ux-concept-trace.md`, card I): D-10, D-14, D-18, D-56, D-60, D-63, D-64, D-65, D-72, D-77,
   D-85, D-114, D-121 and D-132 in `docs/ux-concept.md` still name "Open", the detail view, the detail page or its strip that D-151 replaced; bring their wording in line with D-151 (owner review, ADR-035).
-- **Focus: `##` in the note** · `task` (found building "Notes: Focus with its note", 2026-12-07; owner, 2026-12-09;
+- **Focus: `##` in the note** · `waiting: "The client framework, in small slices"` (found building "Notes: Focus with its note", 2026-12-07; owner, 2026-12-09;
   D-155; F5 of the feature-list review): the message with Undo after a `## ` line became a thought (its Undo button
   needs a sketch, D-99, D-160); no hint while the line is typed (D-155). The caret stays in the focused thought's note (D-202; owner, 2026-12-22).
-- **Capture: the rest of the sheet** · `task` (found with "Build capture: 📥 and the inbox", 2026-12-08): the empty
+- **Capture: the rest of the sheet** · `waiting: "The client framework, in small slices"` (found with "Build capture: 📥 and the inbox", 2026-12-08): the empty
   inbox's sentence (D-129), ready now; switching to another tree's inbox in the sheet (D-5) once there are several
   trees, and `@@` in the sheet's toolbar (D-75) with relations, stay in this item until then.
 - **More › Inbox** · `decision` · blocks: nothing (found with "Build capture: 📥 and the inbox", 2026-12-08; ADR-066, D-68, D-122): the inbox's full
@@ -223,7 +263,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Keyboard path for moving a line** · `decision` · blocks: "The rest of the outline screen" (found in slice 1, deferred by the owner
   2026-12-05; U1 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card I): the options of open question 21 in
   `docs/ux-concept.md`; Tab reaches the editing toolbar's Move up and Move down since D-196.
-- **The rest of the outline screen** · `task` (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
+- **The rest of the outline screen** · `waiting: "The client framework, in small slices"` (found in slice 1, 2026-12-05; sketched or decided, left out to keep slice 1
   thin): the rest of More (D-52, D-122), the row's ⋯ and
   item menu (D-53, D-58) beyond Focus (built, D-202) and Move to… ("Move to… with the target picker"), the hand setting (D-52) with More › Settings, mirrored by 📥 in the capture sheet; the keyboard path for moving a line once
   the owner decides it ("Keyboard path for moving a line"); the label "Back to selection" above the bar while the
@@ -237,7 +277,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   title field (found on an Android phone, 2026-12-06): Android hides the on-screen keyboard when the focus leaves the
   field, so a second Tab needs a physical keyboard; phone users tap the toolbar, TalkBack users swipe. Weigh the Tab
   path for keyboard users on tablets and desktops and for accessibility.
-- **Slice 3: encrypt local data** · `task` (owner, 2026-12-05): steps 3 and 4 of decision 7; needs the payload wrapper of
+- **Slice 3: encrypt local data** · `waiting: "Slice 2: keep the tree on the device (local store)"` (owner, 2026-12-05): steps 3 and 4 of decision 7; needs the payload wrapper of
   step 2a ("Rest of foundation step 2a") and the padding of step 3 named there.
 - **Checks for the repeat findings** · `task` (`docs/reviews/2026-11-29-item-10-sweep.md`, "Overlap with earlier reviews";
   AGENTS.md section 4, a repeat becomes a check): `NameRules` for names of id-typed values (T3).
@@ -311,7 +351,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   D-193).
 - **Several trees** · `waiting: "Slice 2: keep the tree on the device (local store)"` (owner, 2026-12-12; card C of the same review; decision 3; D-116, D-117, D-119,
   D-164).
-- **This tree… settings** · `task` (owner, 2026-12-12; card C of the same review; decision 3; ADR-079; D-183 to D-185). With the switch "Headings become thoughts", "Keep as one note" changes from bold lines to real headings, for pasting and importing in the same pull request (owner, 2026-12-22; ADR-102).
+- **This tree… settings** · `waiting: "The client framework, in small slices"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-079; D-183 to D-185). With the switch "Headings become thoughts", "Keep as one note" changes from bold lines to real headings, for pasting and importing in the same pull request (owner, 2026-12-22; ADR-102).
 - **Feedback** · `waiting: the owner's answer to "Use ThoughtTree for ThoughtTree"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-051, ADR-070; D-123, D-124). With it: whether agents may read the lines of an app log in a report (ADR-051 allows only the JSON block; coordinator, 2026-12-24). And the performance report (ADR-051, D-188, release 1 core), sent the same way: numbers only. The app log (D-205) already gives platform, browser, screen class, build, AOT or interpreted, the shape of the tree, memory, the parts of the opening and the times of actions, imports, typing and scrolling; missing are, for example, search, sync, the storage engine and the switches, and the JSON block itself. The tutorial says to copy the app log and "pass it on" (lesson 10, D-197); once the app can send feedback, that line names the recipient (coordinator, 2026-12-25).
 - **The export reminder** · `waiting: "Slice 2: keep the tree on the device (local store)"` (owner, 2026-12-12; card C of the same review; decision 3; D-126): before slice 2 nothing stays on the device to count days from (coordinator, 2026-12-24). Then a `decision` first: "Which copies reset the export reminder" in `docs/architecture.md` section 9.
 - **Remove everything from this device** · `waiting: "Slice 2: keep the tree on the device (local store)"` (owner, 2026-12-12; card C of the same review; decision 3;
@@ -321,7 +361,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   - Typing at the end of a long note is slow. Median time per key, formatted notes: about 1,700 characters 0.14 s, 10,000 0.4 s, 25,000 0.7 s, 49,000 1.1 s (0.2 s not slowed); 60,000 plain 0.2 s. Opening in Focus, same order: 1.3, 2.4, 4.0, 5.9 and 1.0 s. Scrolling stayed smooth. Source: the coordinator's Playwright script on the preview of #92 at `b2257b4`, 2026-12-23; headless Chromium slowed 4 times, no phone, one run each of 4 to 16 keys, the three longer formatted notes at the same time. Cause not examined; `main` before #92 not measured.
   - A note of 20,000 characters or more opens in Focus with raw Markdown in lines at its end until a scroll or tap; no text is lost (seen at 20,000 and 49,000, not at 1,700).
   - A link with a blocked scheme (`javascript:`) is styled like a link in the note editor, although a tap does nothing; ADR-052 asks for plain text.
-- **The tutorial in Easy language** · `task` (owner, 2026-12-12; card C of the same review; decision 3; ADR-032; D-146).
+- **The tutorial in Easy language** · `waiting: "The client framework, in small slices"` (owner, 2026-12-12; card C of the same review; decision 3; ADR-032; D-146).
 - **Trace the UX concept before release 1** · `waiting: the last of the release 1 feature entries above` (owner, 2026-12-12; card D of
   `docs/reviews/2026-12-12-ux-concept-trace.md`): a full trace as in "Trace the UX concept at the checkpoint", before
   release 1 fixes the stored formats.

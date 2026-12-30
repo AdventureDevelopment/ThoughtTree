@@ -1,8 +1,8 @@
 # Client architecture: draft of the owner's picture
 
-Status: in progress, 2026-12-27. A record of the talk between the owner and the coordinator. Nothing here is decided except where it names a D-n, the glossary or an owner decision with its date; the rules become ADRs of their own once Export, the first feature built from it, has settled; it is no work order. Replaced since (owner, 2026-12-28): the plan under "The way there", by Export first, inside the running app, with Fluxor as the base (`claude/export-with-fluxor`, draft #100); with it, under "The goal", that the check holds only for a new core, and the open point how a pull request says that it changes the core: there is no exception, shared code comes first in a pull request of its own.
+Status: in progress, 2026-12-30. A record of the talk between the owner and the coordinator. Nothing here is decided except where it names a D-n, the glossary or an owner decision with its date; the rules become ADRs of their own; the first two are ADR-105 and ADR-106 (accepted 2026-12-30); it is no work order. Replaced since (owner, 2026-12-28): the plan under "The way there", by Export first, inside the running app, with Fluxor as the base (`claude/export-with-fluxor`, draft #100); with it, under "The goal", that the check holds only for a new core, and the open point how a pull request says that it changes the core: there is no exception, shared code comes first in a pull request of its own. Adapted on 2026-12-30 to what the owner found that day: a framework, the outline as a feature, who handles stored events, small slices. What is marked "thought" is not decided.
 
-TL;DR: Features contribute commands, views, decorations and shortcuts in the text, and know no other feature. The tree is the structure; the outline and the maps are ways of showing it. Each state has one owner. What the screen shows is worked out from the state; it may be cached, but it is no state. The cross-cutting concerns run through all features without knowing one.
+TL;DR: It is a framework: it carries the features and calls them. Features contribute commands, views, decorations and shortcuts in the text, and know no other feature. The tree is the structure; the outline, a document and the maps are ways of showing it, each a feature. Each state has one owner. What the screen shows is worked out from the state; it may be cached, but it is no state. The cross-cutting concerns run through all features without knowing one.
 
 ## The goal: a feature is added, not woven in
 
@@ -10,7 +10,7 @@ What this architecture is measured by (owner, 2026-12-27): maintainability and e
 
 - **The rule:** a new feature comes as new files in a folder of its own. Existing files stay as they are, except the one list that names the features.
 - If a feature needs a change in the core or in another feature, the core lacks something. That change comes first and on its own, without the feature, and says why.
-- Removing a feature is the counter-check: delete its folder and its line in the list, and everything else still builds and passes its specs.
+- Removing a feature is the counter-check: delete its folders in the client and its line in the list, and everything else still builds and passes its specs; its stored events stay readable (owner, 2026-12-30).
 - Why it needs a check and not only a sentence: warning sign 10 of `docs/design/README.md` ("the feature edits 3 or more existing members") has existed since 2026-12-10, but it only warns (ADR-097), and it did not stop the growth.
 
 Existing files under `src/` that a feature changed when it was merged (`git diff --diff-filter=MR` of each merge, 2026-12-27):
@@ -28,6 +28,17 @@ Existing files under `src/` that a feature changed when it was merged (`git diff
 - **The check blocks** (owner, 2026-12-27): the branch check compares a pull request with `main` and fails when a feature's pull request changes existing files outside its own folder, other than the list of features. It is a rule of its own beside the warning signs of ADR-097, which go on to warn only; the ADR written from this draft states it and amends ADR-097 where the two meet (sign 10).
 - To settle with the check: how a pull request says that it changes the core and not a feature, so that this does not become the way around it.
 - It holds for the new core from its first feature. For the old code it cannot hold.
+
+## A framework
+
+What this draft describes is a framework (owner, 2026-12-30): our code calls a library, a framework calls our code. The app asks each feature what it brings, and no feature knows what else is there. Fluxor and Blazor cover a part of it; whether something ready-made exists for the rest is checked first (owner, 2026-12-30).
+
+A feature uses the core directly. It reaches everything else only through contracts (owner, 2026-12-30).
+
+- **The small core** (below) is above all the tree: Export asks it for an item and everything below it.
+- **Everything else** is menus, sheets, message, log, Back and the like. Export brings a command and says "a sheet is wanted"; it does not know who shows them, and they do not know Export.
+
+The framework must not become the shared layer under the features (see "Rejected"): what several features could use is no reason to put it here.
 
 ## The flow
 
@@ -51,7 +62,7 @@ Command → events → each state takes what concerns it → display is worked o
 | State | What is true at the moment; exactly one owner per state | see below |
 | Listener | Hears events, may have side effects (work outside the stores that takes time and can fail) and may start commands; the outcome comes back as an event | Log, persist, opening the file picker, copying |
 | Saga | A listener with several steps that waits in between | Import; later probably sync and pairing |
-| Skill (working title) | Has no state and knows no feature and no screen; others use it | Formatting, reading and writing Markdown files |
+| Skill (ADR-105, owner, 2026-12-30) | Works only with what it is handed: has no state, knows no feature, no framework and no screen, reaches no browser, storage or network; others use it directly | Formatting, reading and writing Markdown files |
 | Display (working title) | Worked out from the state; decides nothing and remembers nothing but a cache (rule 4) | Rows of the outline, "Focus is not offered" |
 | Smart component | Connects one feature to the store: takes its display, passes it down, turns taps and keys into commands | The export sheet, the outline of one pane |
 | Dumb component | Gets values, draws them and reports what was tapped; knows no store, no command and no feature | What a node looks like, a menu, the frame of a sheet, a button |
@@ -81,7 +92,11 @@ Owner, 2026-12-26; tried in a second spike ([report](https://github.com/Adventur
 | Decoration | What does this item look like? | Decorations, for the nodes |
 | Shortcut in the text | What does this mark in a title mean? | The active line |
 
+A fifth contribution is the **layout** (ADR-106, owner, 2026-12-30): it answers "how is the tree shown?". A view says which items there are, a layout what they look like together. Thought, same day: the pane takes it.
+
 **View.** Whoever shows items does not decide which ones; it is told and carries it out. The whole tree, one branch (Focus) and the matches with their ancestors (search, D-12) have the same form as a saved view: a query and a layout (glossary, ADR-062). Only views the user saves are stored as ADR-062 says. The outline itself keeps the selected item and, for each view, what is collapsed. Where a new line stands belongs to the active line (below); the outline leaves the gap for it.
+
+**The outline is a feature** (owner, 2026-12-30): one aspect, one way to look at the projection, the current state of the tree. A document (as in Focus), maps and maybe a history, like the views of git, are others. An outline alone does not fulfil the purpose of the product (vision in [ux-concept.md](../ux-concept.md)). A history differs from the others: it shows the events, not the state they led to.
 
 **The outline is one way of showing, a map is another** (owner, 2026-12-27). A map has no rows, so it stands beside the outline and is not squeezed into it. Two are in the concept: the connection map (one item in the middle and what it is linked to, D-168 to D-174) and the atlas (the whole tree, everything in its place; a dream, D-149).
 
@@ -163,6 +178,8 @@ Where it comes from: VS Code, whose core knows none of its features and whose [f
 
 ## Outline, active line, overlays, panes, history
 
+Since 2026-12-30 the outline is a feature (above) and no longer one of these parts; what it does stays as described here. Active line, overlays, panes and history remain.
+
 Owner, 2026-12-27. These five take the place of the interaction, which had become a collection of leftovers. Each has one job:
 
 - **Outline:** the rows and what the user does with them, dragging included. It does the mechanics (which row is under the finger, opening a collapsed one while hovering); where something may land and what dropping means is a command.
@@ -177,9 +194,11 @@ VS Code cuts it the same way for panes, for dragging (the list does the mechanic
 
 A **form** is like a paper form with blanks: whoever takes it knows the blanks, not who filled them in or why. In the code it is a small interface or record. The four contributions are forms, and so are general events such as "a sheet is wanted, called ___".
 
+The word for it is **contract** (owner, 2026-12-30), in full **framework contract**, since it lies in `Framework.Contracts` beside `Framework.Parts` (owner, 2026-12-30), so that nobody takes it for the project `ThoughtTree.Contracts`, which holds what client and server share; where this draft says "form" or "contract", it means that. Contracts are kept pure, and a check looks after it (owner, 2026-12-30). Thought, same day: a contract is what a feature has to know to be part of the app, and nothing more. There are two directions: what it brings (a command) and what it tells ("a sheet is wanted"). What it may use directly, such as the tree, is the core and no contract. Pure means interfaces, messages and small values, no code that does something, and no name of a feature.
+
 The **small core** is what others may know directly. As the last spike suggests:
 
-- the tree with its store, and the form of a command;
+- the tree with its store (the contract of a command lies in `Framework.Contracts` since 2026-12-30, owner: a feature brings it, it does not use it);
 - the active line;
 - the views and the function that applies them;
 - which look wins a spot;
@@ -212,8 +231,17 @@ An event that comes in meanwhile waits in a queue, which Fluxor has built in.
 The components, the log, persist and the sagas listen to step 3. The store knows no feature: each feature hands in its slices.
 
 - **Tree store:** the tree, built from its events, lasting and synced. `TreeInMemory` is close to it. An event counts as saved only when the local store has it (ADR-088).
+- **Stored events** (owner, 2026-12-30): events are handled by their features and by others that have an interest in them, like the cross-cutting concerns. The core works out only the structure, and gives them the tree and the events in the agreed order. The tree belongs to the core. The relations are part of the structure (owner, 2026-12-30), so they lie in the core too and every feature may read them; who builds them from their events is as open as for the tree (below).
 - **App store (working title):** every other slice, the current state only, never synced. It listens to the tree store, never the other way round. It is built with Fluxor (below). Some states exist per pane, others once for the app (settings, import), and collapsed per view, so two panes that show the same view share it; Fluxor holds one state per type, so a state per pane is one state with all panes inside, by pane.
 - **Order:** commands that change the tree wait for each other and decide when their turn comes, so a second tap on Archive does not archive twice. A command with tree and app events saves the tree event first, so a failed save keeps the draft.
+
+Thoughts on the stored events, 2026-12-30, not decided:
+
+- **Keeping the events and building the tree are two jobs.** An event store keeps them in the agreed order and understands none of them. Building the tree seems to be a feature of its own (owner): it signs up with the event store as Tags would, and its outcome, the tree, lies in the core. So features know the tree, not its builder.
+- **There are two ways to take an interest.** Whoever works out what is true (the tree, which items carry a tag) gets the events in the agreed order, and again when the order before them has changed. Whoever reacts to what has just happened (the log, the message, the ticks) hears each event once, when it arrives, and whether it was the user's own. The first belongs to the side of the tree store, the second to the app store, so Fluxor serves only the second.
+- **An event stays with its feature.** The others know what all stored events have in common (name, device, clock, action) and the outcome, not the event. Search needs to know which items carry a tag, not who put it on when.
+- **A command such as "create this item" is a contract.** Capture is handed something that carries it out and does not know its type; the feature that builds the tree decides and writes the event. "Tried on paper" has it differently: there Archive puts out the tree events itself.
+- **One action with several features** (`Paper beats screens @@writing`): each adds what it wants, the item has its id from the start, and all events are saved together under one `actionId` (ADR-067). The action knows no feature; its usual name is unit of work. Open: what happens when one of them refuses. The text typed must not get lost.
 
 "Device" is no store: ADR-013 names under it settings, the place where the user left off and unfinished work, which are ordinary slices that are persisted.
 
@@ -344,6 +372,7 @@ Why the plan of a new core did not hold:
 What replaced it, and holds so far:
 
 - **Specs and decisions stay, only the code behind them goes** (owner, 2026-12-28). The feature is rebuilt inside the running app, in small pieces, each with its specs green, and the owner tries it in a preview.
+- **Small slices** (owner, 2026-12-30): build a small one, step back, look at what was learned, then take the next small step, guided by the product vision and the quality goals. A whole feature may be too big to get good code out of it.
 - **Missing specs come first,** written against the old code; otherwise what no spec covers disappears unnoticed.
 - **The first feature has to do something.** The app log only listens; it is the easy result of the architecture, not its driver (owner, 2026-12-28). Export is small and changes no thoughts; Import, with the saga, comes later.
 - **Fluxor from the first piece** (owner, 2026-12-28). The first plan for Export (`claude/export-on-its-own`) left it out and drifted away from this draft.
@@ -373,6 +402,10 @@ To try out:
 - While the user is ticking nothing is written, and a mark waits until the title is finished: both as described above, without the line knowing multi-select.
 - The pile of pages per pane: Focus from the map and a map from inside a Focus, and that pile and History do not keep the same thing twice.
 
+To settle, since the outline is a feature:
+
+- "History" is Back in this draft and the past of an item in D-85.
+
 Known, and to be kept in mind:
 
 - The keyboard lands in a wrong row when two mistakes meet: a pane is told it is active before the outline has taken the event, and a node reports a keyboard it was told to take. Rule: tell after the event, and report only what the user did.
@@ -387,10 +420,10 @@ To measure:
 To settle in the ADRs, without a spike:
 
 - Undo is worked out from the event log (ADR-059), so a command may read the log as well as the tree.
-- The log listens; `AGENTS.md` section 4b still has each feature hand over its lines.
+- The log listens; the features that are not rebuilt yet still hand over their lines (`AGENTS.md` section 4b), and `LogLineRules` on `main` knows only that way until the first command is built the new way.
 - When a component may use several states: a row needs the tree and what is collapsed.
 - Node is how an item appears where it is shown (owner, 2026-12-27); ADR-063 says "in the tree".
 - Collapsed is kept per view; ADR-013 names it per tree only.
 - A view says more than its rows: where a new line goes when it shows none, and that collapsed items open.
 - How a component is marked that needs no state but does something in the browser, such as the note editor.
-- The names. Selected is the one item the user is on (D-91), ticked are the several chosen ones (D-88); VS Code's "focused" and "selected" would clash with Focus and D-91 (owner, 2026-12-27). Overlays is decided (owner, 2026-12-27). App store, app state, app event, display and skill are working titles.
+- The names. Selected is the one item the user is on (D-91), ticked are the several chosen ones (D-88); VS Code's "focused" and "selected" would clash with Focus and D-91 (owner, 2026-12-27). Overlays is decided (owner, 2026-12-27). App store, app state, app event and display are working titles; skill is decided (ADR-105).

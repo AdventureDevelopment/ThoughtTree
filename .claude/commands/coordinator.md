@@ -122,6 +122,8 @@ change nothing before I answer (owner, 2026-12-08).
 
 - When a worker's item is done, open its pull request with `.github/pull_request_template.md`, its section "Specs on
   main that changed" filled from the worker's report.
+- Before a pull request that changes an ADR, `docs/architecture.md` or `docs/ux-concept.md`, ask me whether the
+  independent reader of the docs reads it (`.claude/commands/docs-review.md`; owner, 2026-12-30).
 - Each push to a branch with an open pull request updates its description in the same step, before I review it, never
   after the merge (owner, 2026-12-22).
 - Before you tell me that a preview is ready, look at the run that deploys it, which does not show among the checks of
