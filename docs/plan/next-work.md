@@ -36,8 +36,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **The tree gets a folder of its own in Domain** · `decision` · blocks: "The client framework, in small slices" (owner,
   2026-12-30; M6 in `docs/architecture.md` section 10): the tree, its items, the projection and the basic events move out
   of `src/ThoughtTree.Domain/Outline`, since the tree belongs to the core and the outline is a feature. A pull request of
-  its own that only moves files and adapts namespaces, before the first slice. The owner still chooses the folder's
-  name; `Tree` would clash with the type of that name, and `Trees` is the feature that manages several trees. To settle
+  its own that only moves files and adapts namespaces, before the first slice. The owner still decides the folder's
+  name and whether the relations lie in it too ("Tree, structure and core: the words" in `docs/architecture.md`
+  section 9), and ADR-054 is amended first, since it allows no such folder; `Tree` would clash with the type of that name, and `Trees` is the feature that manages several trees. To settle
   in the work: what stays in `Outline`.
 - **The client framework, in small slices** · `decision` · blocks: every item that waits for it (owner, 2026-12-30;
   `docs/architecture.md` section 5; ADR-105, ADR-106; `docs/reviews/2026-12-26-client-architecture-draft.md`): build a
