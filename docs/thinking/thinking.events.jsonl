@@ -620,3 +620,6 @@
 {"at": "2026-12-30T04:04:00+01:00", "action": 178, "by": "Claude", "event": "item.created", "item": "arch-app-same", "parent": "arch-pr", "title": "The app stays the same, and every agent finds the goal"}
 {"at": "2026-12-30T04:04:00+01:00", "action": 178, "by": "Claude", "event": "item.created", "item": "arch-blocks", "parent": "arch-pr", "title": "New features are blocked until the foundation is built", "note": "They could not be added without touching old files. Fixes and changes inside the old features still pass."}
 {"at": "2026-12-30T04:04:00+01:00", "action": 178, "by": "Claude", "event": "item.created", "item": "arch-tests", "parent": "arch-pr", "title": "Some tests would have nothing to look at yet", "note": "They are green because there is nothing there. The test for the goal itself would be red, and nothing red gets into main."}
+{"at": "2026-12-30T04:09:00+01:00", "action": 179, "by": "me", "event": "item.created", "item": "foundation-first", "parent": "arch-blocks", "title": "Foundation first, new features wait"}
+{"at": "2026-12-30T04:09:00+01:00", "action": 179, "by": "me", "event": "item.tagged", "item": "foundation-first", "tag": "holds"}
+{"at": "2026-12-30T04:09:00+01:00", "action": 180, "by": "Claude", "event": "item.created", "item": "foundation-done", "parent": "arch-pr", "title": "How do we know that the foundation is finished?"}
