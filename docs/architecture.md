@@ -141,7 +141,7 @@ ADR-053 and ADR-054 go on to hold. ADR-105 gives the framework, with its contrac
 **Code organisation**
 
 - A new project only for a real boundary: deployment (browser, container), sharing (client and server), or reuse (simulation, later native app); everything inside a project is separated by namespace and checked by architecture tests
-- Inside each project, folders by feature, named after the glossary and the same in every project: `Outline`, `Relations`, `Conflicts`, `Trees`, `Sync`, `Sharing`, `Search`, `Export`, `Feedback`, `Settings`; cross-cutting parts (`Clock`, `Text`, `Versioning`, `Crypto`) in their own folders; in the client also `Framework/Contracts`, `Framework/Parts` and `Core` (ADR-105)
+- Inside each project, folders by feature, named after the glossary and the same in every project: `Outline`, `Relations`, `Conflicts`, `Trees`, `Sync`, `Sharing`, `Search`, `Export`, `Feedback`, `Settings`; cross-cutting parts (`Clock`, `Text`, `Versioning`, `Crypto`) in their own folders; in the client also `Framework.Contracts`, `Framework.Parts` and `Core` (ADR-105)
 - Shared build settings in the repository root: `Directory.Build.props` (nullable, warnings as errors, analyzers, banned API files), `Directory.Packages.props` (all package versions, checked for licences), `global.json` (fixed SDK), `.editorconfig`
 - Tests are grouped by intent, visible in folders, project names (by kind: `Specs`, `Properties`, `Model`, `Compatibility`, `Simulation`, `Rules`, `Contract`, `Security`, `Budgets`, `EndToEnd`, `Smoke`) and a trait (`Intent = Specify | Secure | Confirm`), and the CI summary is grouped by intent:
 
