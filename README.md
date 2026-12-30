@@ -2,7 +2,7 @@
 
 A hierarchical note-taking app for structuring thoughts as a tree that you can look at in different ways, first of all as an outline. It runs in the browser as an installable Progressive Web App (PWA), built with Blazor WebAssembly and C#.
 
-> **Status: foundation stage.** The architecture, the decisions and the UX concept are written down, and the project skeleton with its test harness builds. There are no features yet and nothing to install or try.
+> **Status: before the first release.** The outline, capture, Focus, readable export and import and the app log are built and can be tried in the previews of pull requests. The tree is kept only in memory and is lost on reload; storing it on the device, encryption, sync and the server are not built yet.
 
 ## What it is meant to be
 
@@ -18,7 +18,7 @@ A hierarchical note-taking app for structuring thoughts as a tree that you can l
 | --- | --- |
 | Architecture (arc42): goals, building blocks, test harness, open decisions | [docs/architecture.md](docs/architecture.md) |
 | Architecture decision records (ADRs), written for humans and coding agents | [docs/adr/](docs/adr/README.md) |
-| UX concept: principles, terms, decisions D-1 to D-165 | [docs/ux-concept.md](docs/ux-concept.md) |
+| UX concept: principles, terms, decisions D-n | [docs/ux-concept.md](docs/ux-concept.md) |
 | Sketches and the clickable HTML prototype | [docs/ux/](docs/ux/) |
 | Plan for the first spike (storage engine and AOT) | [docs/spikes/spike-1-storage-and-aot.md](docs/spikes/spike-1-storage-and-aot.md) |
 | Independent consistency review of the documents | [docs/review/](docs/review/) |

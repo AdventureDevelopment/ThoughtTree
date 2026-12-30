@@ -154,7 +154,7 @@ tests/
   specify/   ThoughtTree.Domain.Specs  ThoughtTree.Contracts.Specs  ThoughtTree.Client.App.Specs  ThoughtTree.Client.Specs  ThoughtTree.Server.Specs
   secure/    ThoughtTree.Domain.Properties  ThoughtTree.Contracts.Properties  ThoughtTree.Client.App.Properties  ThoughtTree.Domain.Model
              ThoughtTree.Formats.Compatibility  ThoughtTree.Simulation  ThoughtTree.Client.Rules  ThoughtTree.Client.App.Rules  ThoughtTree.Server.Contract
-             ThoughtTree.Server.Security  ThoughtTree.Architecture.Rules  ThoughtTree.Performance.Budgets
+             ThoughtTree.Server.Security  ThoughtTree.Architecture.Rules  ThoughtTree.Domain.Budgets
   confirm/   ThoughtTree.EndToEnd  ThoughtTree.Deployment.Smoke
   support/   ThoughtTree.Testing  ThoughtTree.Client.SpecHost
   data/      formats/  regression-seeds/  synthetic-datasets/
@@ -162,6 +162,8 @@ infra/       Bicep templates
 deploy/      Docker Compose example for self-hosting
 docs/        architecture, ADRs
 ```
+
+- Not there yet, as of 2026-12-30: `Server.Specs`, `Formats.Compatibility`, `Simulation`, `Client.Rules`, `Client.App.Rules`, `Server.Contract`, `Server.Security`, `EndToEnd`, `Deployment.Smoke`, `tests/data` and `deploy`
 
 - Where tests of each kind live: Domain specs in `Domain.Specs`; readable file formats in `Client.App.Specs`, their round trips and those of a whole import in `Client.App.Properties`; encrypted and shared formats in `Contracts.Specs` and `Contracts.Properties`; invariants and properties in `Domain.Properties`; use cases in `Client.App.Specs` (Specify); privacy confirmations and language resources as rules in `Client.App.Rules` (Secure); generic component rules (test ids, accessible names, pseudo-localisation) in `Client.Rules`; UI and accessibility specifications in `Client.Specs`; store contract tests in `Server.Contract`
 - `tests/specify/` is protected as a whole: specs may be added, changing or deleting one needs human approval, given by the owner's review of a pull request whose description lists it (ADR-099); every runtime scenario of section 6 is covered by at least one spec that names it
@@ -844,7 +846,7 @@ Performance tests:
 Feedback, reports and signals:
 
 - Private feedback inbox (optional): instead of a GitHub issue, feedback can be sent to the server's inbox, end-to-end encrypted on the device with the operator's public key; the server stores only ciphertext, the operator collects and decrypts it on their own device, and it is deleted from the server after collection; available to accounts with the permission flag, assigned at first as an experiment to a share of accounts (an account is a tree, so the app offers the inbox if any tree on the device has the permission); the operator's public key is reported by the server with the capabilities; an operations flag can switch the inbox off; only on the user's initiative, with the same preview; the IP address is not stored; what arrives is untrusted input, and the operator decides what becomes a GitHub issue
-- App log (the diagnostics view): on demand and only on the device, the app shows what the user and the app did, one line per event with the seconds since the page was opened, as a text to check, change and copy; it calculates and sends nothing; off until switched on, except in previews and on the test site (rules ADR-051, behaviour UX decision D-205); the log is infrastructure: each feature owns the lines it logs, and the folder `Diagnostics` refers to no feature (owner, 2026-12-25; checked by `TypeDependencyRules`); the shape of the tree stands in it as numbers
+- App log (the diagnostics view): on demand and only on the device, the app shows what the user and the app did, one line per event with the seconds since the page was opened, as a text to check, change and copy; it calculates and sends nothing; off until switched on, except in previews and on the test site (rules ADR-051, behaviour UX decision D-205); the log is infrastructure: the folder `Diagnostics` refers to no feature (owner, 2026-12-25; checked by `TypeDependencyRules`); in a feature built on the framework, the log listens and the feature does not know it; a feature that is not rebuilt yet owns the lines it logs (owner, 2026-12-30); the shape of the tree stands in it as numbers
 - Performance report: if a user finds the app too slow, they can send a report containing only numbers: timings, app version, build and environment, storage engine, AOT or interpreted, browser and operating system family, screen size class, the active switches (release, experiment and permission flags, the tree features of the affected tree, whether experimental features are on for this device), and the shape of the tree (number of items and events, depth, maximum width, distribution of note lengths, number of relations and conflicts); never titles, notes, names, device labels, display names, ids or timestamps; the user sees the report before sending and can edit or cancel it
 - The report is sent as a pre-filled GitHub issue that the user submits themselves, or copied or saved as a file, or optionally sent to the private feedback inbox end-to-end encrypted to the operator (ADR-055); never unencrypted through a server; the app says that a GitHub issue is linked to the user's GitHub account and public
 - Reports are untrusted input: the report is a JSON block with a fixed schema; the pipeline reads only that block, validated against the schema, and ignores all free text; agents treat it as data, never as instructions; a human label decides whether a report is worked on
@@ -1008,7 +1010,7 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-100](adr/ADR-100-one-design-note-per-pull-request.md) | One design note per pull request; earlier notes are frozen (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-101](adr/ADR-101-one-document-exports.md) | Readable exports as one document (amends ADR-019, ADR-078, ADR-080) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
 | [ADR-102](adr/ADR-102-bold-lines-until-the-tree-feature.md) | "Keep as one note" makes bold lines until the tree feature exists (amends ADR-079) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
-| [ADR-105](adr/ADR-105-folders-of-the-client-framework.md) | Folders of the client framework (amends ADR-054) | `src/ThoughtTree.Client*/**` |
+| [ADR-105](adr/ADR-105-folders-of-the-client-framework.md) | Folders of the client framework (amends ADR-054) | `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Domain/**` (only the rules for skills) |
 | [ADR-106](adr/ADR-106-the-outline-is-one-layout.md) | The outline is one layout among others (amends ADR-062) | `src/ThoughtTree.Client*/**` |
 
 **Open decisions**
@@ -1152,7 +1154,7 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | M5 | A feature is taken out: its folder and its line in the list | Everything else builds, passes its specs, and the app starts (owner, 2026-12-26 and 2026-12-27) | A test that leaves out each feature in turn; to be built |
 | M6 | A feature uses another feature, or the framework or the core uses a feature | The branch check fails and names both (owner, 2026-12-26) | Architecture test; to be built. In place for the log: `The_log_knows_no_feature` |
 | M7 | Someone puts working code or the name of a feature into `Framework.Contracts`, or a feature uses `Framework.Parts` | The branch check fails (owner, 2026-12-30) | Architecture test; to be built |
-| M8 | A feature brings a stored event of its own | The core and the projection in Domain stay unchanged and do not name the event (owner, 2026-12-30) | Architecture test; to be built |
+| M8 | A feature brings a stored event of its own | The core and the projection in Domain stay unchanged and do not name the event (that features handle their own events: owner, 2026-12-30; that the core does not name them: coordinator, 2026-12-30) | Architecture test; to be built |
 | M9 | A slice of the state does more than calculate, or a component without the smart marker fetches more than its texts | The branch check fails (owner, 2026-12-26) | Architecture tests; to be built |
 
 For M4 to M9:

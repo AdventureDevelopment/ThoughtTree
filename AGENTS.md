@@ -149,7 +149,7 @@ Goal: code is readable at first glance; wherever a reader's eye stops and wonder
 Same form as section 4: when the trigger occurs, do the action. Rules marked "build" are in `.editorconfig` at `warning`, so a breach fails the build [ADR-042].
 
 - **If you reach for a class** (owner, 2026-12-28)**:** follow the SOLID principles, so that the quality goals of architecture.md section 1 are reached. For writing a new class, look at single responsibility. For changing a class, look at the open/closed principle. If a class needs another to do its job, reach for interface segregation. If they need each other, reach for dependency inversion.
-- **If you reach for a test** (owner, 2026-12-28)**:** follow the FIRST rules: fast, isolated, repeatable, self-validating, thorough. Thorough means that it covers what can go wrong, the edges and the failures too, not only the way that works; it does not mean a high coverage number.
+- **If you reach for a test** (owner, 2026-12-28)**:** follow the FIRST rules: fast, isolated, repeatable, self-validating, thorough. Thorough (owner, 2026-12-30) means that it covers what can go wrong, the edges and the failures too, not only the way that works; it does not mean a high coverage number.
 - **If you are about to write a comment:** express it in code instead: a name, an extracted method or variable, or a test. Write a comment only for behaviour outside our code that no name can show (for example a library quirk or how GitHub runs a workflow), one line. Ids belong in traits, test and scenario names and commit messages, never in inline comments; the one exception is the reference model, whose `R-n` markers map it to its `RULES.md`. Every inline comment is listed in `eng/approved-comments.txt`; `CommentRules` in the architecture rules fails the branch check on any other, in C#, CSS, JavaScript, HTML and Razor files.
 - **If you are about to write prose** (comment, doc, pull request text, commit message): lead with the point and cut what the reader does not need to act. Write a decision's history once, in its ADR; elsewhere name the ADR that holds it. Write a measurement once, in its report; everywhere else, the rows of `docs/architecture.md` section 9 included, name the report section and its conclusion, not its numbers. A measurement without a report stays in the one place that records it, with its date and its source (test project or command). Numbers in ADR why lines: `docs/adr/README.md`. In a report, every number in prose comes from a table of the report or names the table it is derived from (section and table). When you change a text that a TL;DR, status line or status column sums up, update the summary in the same edit.
 - **If you are about to coin a word for a convention, a check or a mark:** search the glossary (`docs/architecture.md` section 12) first; if it defines the word, pick another.
@@ -179,7 +179,7 @@ Same form as section 4: when the trigger occurs, do the action. Rules marked "bu
 
 ## 5. Project layout
 
-The six projects exist as a skeleton without business code (foundation stage 1, architecture.md section 9); the solution is `ThoughtTree.slnx`. The layout [ADR-054, architecture.md section 5]:
+The six projects exist; `ThoughtTree.Contracts` and the two server projects have no business code yet. The solution is `ThoughtTree.slnx`. The layout [ADR-054, architecture.md section 5]:
 
 | Project | Role |
 | --- | --- |
