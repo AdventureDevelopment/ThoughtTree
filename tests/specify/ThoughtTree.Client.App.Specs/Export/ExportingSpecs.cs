@@ -1,5 +1,6 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Export;
+using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.App.Specs.Support;
 
 namespace ThoughtTree.Client.App.Specs.Export;
@@ -146,5 +147,87 @@ public sealed class ExportingSpecs
 
         "Then one file is saved"
             .x(() => device.SavedFiles.Count.ShouldBe(1));
+    }
+
+    [Scenario]
+    public void Exporting_a_collapsed_item_saves_its_whole_branch()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' collapsed over 'Draft', which has 'Chapter' inside it"
+            .x(() => device.Write("Ideas", "  Draft", "    Chapter").TapArrowOf("Ideas"));
+
+        "When the user exports 'Ideas'"
+            .x(async () => await device.ExportAsync("Ideas"));
+
+        "Then the file holds all three"
+            .x(() => device.SavedText.ShouldBe(MarkdownStart + "# Ideas\n\n## Draft\n\n### Chapter\n"));
+    }
+
+    [Scenario]
+    [Trait("ADR", "ADR-066")]
+    public void The_inbox_can_be_exported_like_any_item()
+    {
+        var device = new Device();
+
+        "Given a tree with its inbox"
+            .x(() => device.Write("Ideas"));
+
+        "When the user exports the inbox"
+            .x(async () => await device.ExportAsync("Inbox"));
+
+        "Then a file named after the inbox is saved"
+            .x(() => device.SavedFiles.ShouldBe(["Inbox-UNENCRYPTED.md"]));
+    }
+
+    [Scenario]
+    public void D_180_An_item_inside_the_focused_one_is_exported_from_Focus_and_the_page_stays()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Ideas' with 'Draft' inside it"
+            .x(() => device.Write("Ideas", "  Draft").Focus("Ideas"));
+
+        "When the user exports 'Draft'"
+            .x(async () => await device.ExportAsync("Draft"));
+
+        "Then the file holds 'Draft' alone"
+            .x(() => device.SavedText.ShouldBe(MarkdownStart + "# Draft\n"));
+
+        "And the sheet is closed with the page still on 'Ideas'"
+            .x(() =>
+            {
+                device.ExportSheet.ShouldBeNull();
+                device.FocusTitle.ShouldBe("Ideas");
+            });
+    }
+
+    [Scenario]
+    public void D_207_Two_saves_that_end_in_the_other_order_each_keep_their_file()
+    {
+        var device = new Device();
+        Task first = Task.CompletedTask;
+
+        "Given the file of 'Ideas' still being saved, and 'Reading' exported as OPML meanwhile"
+            .x(async () =>
+            {
+                device.Write("Ideas", "Reading").HoldTheNextSave();
+                first = device.ExportAsync("Ideas");
+                await device.OpenExport("Reading").ChooseFormat(FormatChoice.Opml).TickTheWarning().ExportAsync();
+            });
+
+        "When the save of 'Ideas' ends"
+            .x(async () =>
+            {
+                device.FinishTheHeldSave();
+                await first;
+            });
+
+        "Then both files are saved, and the message names the one of 'Ideas'"
+            .x(() =>
+            {
+                device.SavedFiles.ShouldBe(["Reading-UNENCRYPTED.opml", "Ideas-UNENCRYPTED.md"]);
+                device.Message.ShouldBe(new ExportMessage(new ItemCount(1), new ReadableFileName("Ideas-UNENCRYPTED.md")));
+            });
     }
 }
