@@ -695,3 +695,4 @@
 {"at": "2026-12-30T05:15:00+01:00", "action": 223, "by": "me", "event": "item.tagged", "item": "framework", "tag": "holds"}
 {"at": "2026-12-30T05:15:00+01:00", "action": 223, "by": "me", "event": "item.created", "item": "framework-discovery", "parent": "framework", "title": "I think that is a very important discovery"}
 {"at": "2026-12-30T05:15:00+01:00", "action": 224, "by": "Claude", "event": "item.created", "item": "framework-two", "parent": "framework-risk", "title": "One rebuilt feature is not enough as proof, two different ones are better", "note": "Export only reads and exists already. Capture writes thoughts."}
+{"at": "2026-12-30T05:17:00+01:00", "action": 225, "by": "me", "event": "item.created", "item": "framework-draft", "parent": "framework", "title": "Does the architecture draft fit this?", "note": "In the queue, as the next step for later."}
