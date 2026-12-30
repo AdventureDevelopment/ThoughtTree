@@ -33,10 +33,10 @@ Existing files under `src/` that a feature changed when it was merged (`git diff
 
 What this draft describes is a framework (owner, 2026-12-30): our code calls a library, a framework calls our code. The app asks each feature what it brings, and no feature knows what else is there. Fluxor and Blazor cover a part of it; whether something ready-made exists for the rest is checked first (owner, 2026-12-30).
 
-Thought, same day: it has two insides, and the difference matters to a feature:
+A feature uses the core directly. It reaches everything else only through contracts (owner, 2026-12-30).
 
-- **The small core** (below): what a feature may use directly, above all the tree.
-- **The parts of the app:** menus, sheets, message, log, Back and the like. No feature knows them, and they know no feature.
+- **The small core** (below) is above all the tree: Export asks it for an item and everything below it.
+- **Everything else** is menus, sheets, message, log, Back and the like. Export brings a command and says "a sheet is wanted"; it does not know who shows them, and they do not know Export.
 
 The framework must not become the shared layer under the features (see "Rejected"): what several features could use is no reason to put it here.
 
