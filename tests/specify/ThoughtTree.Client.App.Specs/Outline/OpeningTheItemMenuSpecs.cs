@@ -163,4 +163,19 @@ public sealed class OpeningTheItemMenuSpecs
         "Then Import is not in it"
             .x(() => offered.ShouldBe("[Focus], Export"));
     }
+
+    [Scenario]
+    public void D_202_In_Focus_the_item_menu_of_an_item_offers_the_same_entries()
+    {
+        var device = new Device();
+
+        "Given Focus on 'Ideas' with 'Draft' inside it and 'Draft' selected"
+            .x(() => device.Write("Ideas", "  Draft").Focus("Ideas").SelectItem("Draft"));
+
+        "When the user opens the item menu"
+            .x(() => device.OpenItemMenu());
+
+        "Then the item menu offers Focus, highlighted, Export and Import"
+            .x(() => device.ItemMenu.ShouldBe("[Focus], Export, Import"));
+    }
 }

@@ -116,6 +116,8 @@ internal static class OutlinePageScripts
 
     public static string RefuseTheStorage { get; } = Call(nameof(RefuseTheStorage));
 
+    public static string RefuseToSaveFiles { get; } = Call(nameof(RefuseToSaveFiles));
+
     public static string IsSelectedWhole { get; } = Call(nameof(IsSelectedWhole));
 
     public static string LetScrollingEnd { get; } = Call(nameof(LetScrollingEnd));
