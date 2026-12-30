@@ -835,3 +835,8 @@
 {"at": "2026-12-30T15:08:00+01:00", "action": 288, "by": "Claude", "event": "item.created", "item": "store-waits-q", "parent": "foundation-first", "title": "Does keeping the tree on the device wait for the foundation too?", "note": "It is the first to store events on the device, and how features get their stored events is still open."}
 {"at": "2026-12-30T15:08:00+01:00", "action": 289, "by": "me", "event": "item.created", "item": "store-waits", "parent": "store-waits-q", "title": "It waits too"}
 {"at": "2026-12-30T15:08:00+01:00", "action": 289, "by": "me", "event": "item.tagged", "item": "store-waits", "tag": "holds"}
+{"at": "2026-12-30T15:17:00+01:00", "action": 290, "by": "me", "event": "item.created", "item": "m5-stored", "parent": "framework", "title": "When a feature is taken out, its stored events stay readable"}
+{"at": "2026-12-30T15:17:00+01:00", "action": 290, "by": "me", "event": "item.tagged", "item": "m5-stored", "tag": "holds"}
+{"at": "2026-12-30T15:17:00+01:00", "action": 291, "by": "me", "event": "item.created", "item": "testids-feature", "parent": "framework", "title": "The test ids should be per feature too"}
+{"at": "2026-12-30T15:17:00+01:00", "action": 291, "by": "me", "event": "item.tagged", "item": "testids-feature", "tag": "holds"}
+{"at": "2026-12-30T15:17:00+01:00", "action": 292, "by": "me", "event": "item.created", "item": "css-split", "parent": "framework", "title": "Whether app.css can be split would have to be tested", "note": "In the queue, after the framework search."}
