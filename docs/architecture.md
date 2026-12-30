@@ -116,7 +116,7 @@ Section 10 names for each goal its scenarios and the test that secures them, and
 
 The target for all client code. As of 2026-12-30 the code is not built this way: features know each other, and `Projection.cs` names every stored event. The reasons, the parts and what is only thought so far are in the [client architecture draft](reviews/2026-12-26-client-architecture-draft.md); read its section on the part you change.
 
-- The app asks each feature what it brings and calls it; no feature knows another. Fluxor and Blazor are parts of the framework
+- The app asks each feature what it brings and calls it; no feature knows another. Fluxor and Blazor are parts of the framework; as of 2026-12-30 Fluxor is not built in on `main` and its ADR is still to come (decided by the owner, 2026-12-26, in the draft)
 - A new feature is new files in its own folder and one line in the list of features (owner, 2026-12-27). If it needs more, the core lacks something: that change comes first, on its own
 - A feature uses the core directly, above all the tree. It reaches everything else (menus, sheets, message, log, Back) only through the framework's contracts (`Framework.Contracts`); the parts behind them (`Framework.Parts`) do not know the feature either
 - An interface to the browser that only one feature needs lies in the folder of that feature, its adapter with the browser adapters; the list of features belongs to the start of the app (coordinator, 2026-12-30, from ADR-053 and ADR-105)
@@ -1223,6 +1223,7 @@ For M4 to M9:
 | Framework | The part of the client that carries the features: it asks each what it brings and calls it. `Framework.Contracts` is what features may know of it, `Framework.Parts` (menus, sheets, message, log, Back) is what they may not (owner, 2026-12-30, section 5) |
 | Core | The folder `Core` in the client: what features use directly, above all the tree and the relations, which `ThoughtTree.Domain` works out and the core holds (owner, 2026-12-30, ADR-105). Domain is not called the core; "functional core" is only the name of the pattern in ADR-053 |
 | Skill | Code that works only with what it is handed and gives back a result, such as reading Markdown; it remembers nothing, shows nothing, reaches no browser, storage or network, and knows no feature (owner, 2026-12-30, ADR-105) |
+| Smart Component | A component that connects one feature to the store: it takes what it shows from there and turns taps and keys into commands; it carries the smart marker, Fluxor's base class `FluxorComponent`. Every component without the marker is dumb: it shows what it is handed and fetches nothing except its texts (owner, 2026-12-26; scenario M9) |
 | Framework Contract | What a feature and the framework know of each other instead of knowing each other: interfaces, messages and small values, in `Framework.Contracts`, inside the client only (owner, 2026-12-30, section 5). Not a contract between two features |
 | Contracts | The project `ThoughtTree.Contracts`: what client and server share, such as the event envelope (ADR-027). Nothing about features belongs there |
 | Slice | Of the state: one state with the way it takes events. Of the work: a small step that is built and looked at before the next (owner, 2026-12-30) |
