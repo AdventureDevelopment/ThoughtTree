@@ -39,6 +39,12 @@ public sealed class PhoneExport
 
     public async Task SaveWhileAsync(Func<Task> action) => this.download = await this.core.Page.RunAndWaitForDownloadAsync(action);
 
+    public async Task ExportInABrowserThatRefusesAsync()
+    {
+        await this.core.LetTheBrowserRefuseAsync(OutlinePageScripts.RefuseToSaveFiles);
+        await this.TapExportAsync();
+    }
+
     public async Task ExportForTheFirstTimeAsync(string title)
     {
         await this.OpenExportOfAsync(title);
@@ -77,6 +83,15 @@ public sealed class PhoneExport
 
     public async Task ShouldAnnounceTheFileAsync(string name, int items) =>
         await this.phone.Messages.ShouldAnnounceAsync(Texts.OfExport(this.core.Language, ExportTexts.ExportedKeyOf(new(items)), items, name));
+
+    public async Task ShouldSayThatTheFileWasNotSavedAsync() =>
+        await this.phone.Messages.ShouldAnnounceAsync(Texts.OfExport(this.core.Language, ExportTexts.NotSaved));
+
+    public async Task ShouldOfferOpmlAsLastTimeAsync()
+    {
+        await Assertions.Expect(this.sheet.Content.GetByRole(AriaRole.Radio).Last).ToBeCheckedAsync();
+        await Assertions.Expect(this.sheet.Content.GetByTestId(TestIds.SheetOption).Last).ToContainTextAsync(Texts.OfExport(this.core.Language, ExportTexts.AsLastTime));
+    }
 
     private ILocator FullWarning() => this.sheet.Content.GetByText(Texts.OfExport(this.core.Language, ExportTexts.FullWarning));
 
