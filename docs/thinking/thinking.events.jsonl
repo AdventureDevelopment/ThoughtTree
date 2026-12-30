@@ -823,3 +823,4 @@
 {"at": "2026-12-30T11:27:00+01:00", "action": 281, "by": "me", "event": "item.tagged", "item": "solid-in-agents", "tag": "holds"}
 {"at": "2026-12-30T11:27:00+01:00", "action": 281, "by": "me", "event": "item.created", "item": "first-t", "parent": "solid-in-agents", "title": "For us another definition of the T in FIRST is more important"}
 {"at": "2026-12-30T11:27:00+01:00", "action": 282, "by": "Claude", "event": "item.created", "item": "first-thorough", "parent": "first-t", "title": "T for thorough instead of timely"}
+{"at": "2026-12-30T11:29:00+01:00", "action": 283, "by": "me", "event": "item.tagged", "item": "first-thorough", "tag": "holds"}
