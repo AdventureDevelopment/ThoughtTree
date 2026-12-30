@@ -816,3 +816,5 @@
 {"at": "2026-12-30T10:24:00+01:00", "action": 276, "by": "me", "event": "item.tagged", "item": "reviewer-refuses", "tag": "holds"}
 {"at": "2026-12-30T10:59:00+01:00", "action": 277, "by": "me", "event": "item.created", "item": "reviewer-reads-all", "parent": "docs-reviewer", "title": "The reviewer reads architecture.md and ux-concept.md completely"}
 {"at": "2026-12-30T10:59:00+01:00", "action": 277, "by": "me", "event": "item.tagged", "item": "reviewer-reads-all", "tag": "holds"}
+{"at": "2026-12-30T11:17:00+01:00", "action": 278, "by": "me", "event": "item.created", "item": "reviewer-reads-refs", "parent": "docs-reviewer", "title": "The reviewer also reads all ADRs, all referenced documents and the thoughts"}
+{"at": "2026-12-30T11:17:00+01:00", "action": 278, "by": "me", "event": "item.tagged", "item": "reviewer-reads-refs", "tag": "holds"}
