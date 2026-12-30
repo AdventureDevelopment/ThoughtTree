@@ -123,6 +123,7 @@ The target for all client code. As of 2026-12-30 the code is not built this way:
 - The framework's contracts stay pure: no name of a feature, and no code that does something. They are not the project `ThoughtTree.Contracts`, which holds what client and server share
 - Stored events are handled by their features and by others that have an interest in them, like the cross-cutting concerns; the tree belongs to the core
 - The outline is a feature: one way of looking at the current state of the tree. A document (Focus), maps and maybe a history are others
+- Each feature keeps its test ids in its own folder (owner, 2026-12-30); as of that date all of them are in the one file `TestIds.cs`
 - Each state has one owner and is named after what it remembers; what can be worked out is no state (owner, 2026-12-26 and 2026-12-27)
 - The way there is small slices: build one, step back, look at what was learned, then take the next (owner, 2026-12-30). Code outside the slice stays as it is
 
@@ -1151,7 +1152,7 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | M2 | An agent weakens a test, stored test data or a baseline | Blocked; needs human approval | ADR-035 |
 | M3 | An agent adds a package with an incompatible licence | Push gate fails | ADR-050 |
 | M4 | An agent adds a feature | New files in the feature's own folder; of the existing files only the list of features changes (owner, 2026-12-27) | A check that blocks (owner, 2026-12-27); to be built with the new client architecture (`docs/reviews/2026-12-26-client-architecture-draft.md`) |
-| M5 | A feature is taken out: its folder and its line in the list | Everything else builds, passes its specs, and the app starts (owner, 2026-12-26 and 2026-12-27) | A test that leaves out each feature in turn; to be built |
+| M5 | A feature is taken out: its folders in the client and its line in the list; its stored events stay readable (owner, 2026-12-30) | Everything else builds, passes its specs, and the app starts (owner, 2026-12-26 and 2026-12-27) | A test that leaves out each feature in turn; to be built |
 | M6 | A feature uses another feature, or the framework or the core uses a feature | The branch check fails and names both (owner, 2026-12-26) | Architecture test; to be built. In place for the log: `The_log_knows_no_feature` |
 | M7 | Someone puts working code or the name of a feature into `Framework.Contracts`, or a feature uses `Framework.Parts` | The branch check fails (owner, 2026-12-30) | Architecture test; to be built |
 | M8 | A feature brings a stored event of its own | The core and the projection in Domain stay unchanged and do not name the event (that features handle their own events: owner, 2026-12-30; that the core does not name them: coordinator, 2026-12-30) | Architecture test; to be built |
@@ -1183,7 +1184,8 @@ For M4 to M9:
 - Privacy & Security: the server security tests and the tests of the encrypted format; there is no server yet
 - Portability: UI specifications in WebKit and Firefox, end-to-end tests, container tests
 - Maintainability: the report of weakened tests (M2), the licence check (M3), and M4 to M9 as said there
-- Performance: the size budget (PF5)
+- Performance: the size budget (PF5), the checks for search (PF3) and import (PF4, PF7)
+- Usability: the accessibility scan, the keyboard-only run, pseudo-localisation and the component rules in `Client.Rules`
 
 ## 11. Risks and Technical Debt
 

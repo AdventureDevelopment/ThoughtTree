@@ -10,7 +10,7 @@ What this architecture is measured by (owner, 2026-12-27): maintainability and e
 
 - **The rule:** a new feature comes as new files in a folder of its own. Existing files stay as they are, except the one list that names the features.
 - If a feature needs a change in the core or in another feature, the core lacks something. That change comes first and on its own, without the feature, and says why.
-- Removing a feature is the counter-check: delete its folder and its line in the list, and everything else still builds and passes its specs.
+- Removing a feature is the counter-check: delete its folders in the client and its line in the list, and everything else still builds and passes its specs; its stored events stay readable (owner, 2026-12-30).
 - Why it needs a check and not only a sentence: warning sign 10 of `docs/design/README.md` ("the feature edits 3 or more existing members") has existed since 2026-12-10, but it only warns (ADR-097), and it did not stop the growth.
 
 Existing files under `src/` that a feature changed when it was merged (`git diff --diff-filter=MR` of each merge, 2026-12-27):
