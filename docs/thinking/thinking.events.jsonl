@@ -630,3 +630,11 @@
 {"at": "2026-12-30T04:13:00+01:00", "action": 181, "by": "me", "event": "item.tagged", "item": "new-too-big", "tag": "discarded", "why": "It has the same risk as seen with the trial before: it gets too big"}
 {"at": "2026-12-30T04:13:00+01:00", "action": 182, "by": "Claude", "event": "item.created", "item": "capture-first", "parent": "small-enough", "title": "Capture is the smallest one that makes new thoughts", "note": "It has a sheet, writing and the keyboard. It has no stored event of its own."}
 {"at": "2026-12-30T04:13:00+01:00", "action": 183, "by": "Claude", "event": "item.moved", "item": "arch-pr", "parent": null, "why": "It has become a topic of its own"}
+{"at": "2026-12-30T04:18:00+01:00", "action": 184, "by": "Claude", "event": "item.created", "item": "when-stop", "parent": "arch-pr", "title": "What makes us stop building, even if it goes well?"}
+{"at": "2026-12-30T04:18:00+01:00", "action": 184, "by": "Claude", "event": "item.created", "item": "stop-content", "parent": "when-stop", "title": "Content: only what this one feature needs", "note": "Whatever else turns up goes on a list and is not built."}
+{"at": "2026-12-30T04:18:00+01:00", "action": 184, "by": "Claude", "event": "item.created", "item": "stop-repeat", "parent": "when-stop", "title": "A mistake that repeats", "note": "When the same rule is broken a second time, we don't repair it. We stop and ask why."}
+{"at": "2026-12-30T04:18:00+01:00", "action": 184, "by": "Claude", "event": "item.created", "item": "stop-size", "parent": "when-stop", "title": "Size: a number of changed old files"}
+{"at": "2026-12-30T04:18:00+01:00", "action": 184, "by": "Claude", "event": "item.created", "item": "stop-time", "parent": "when-stop", "title": "Time: for example one day"}
+{"at": "2026-12-30T04:18:00+01:00", "action": 185, "by": "me", "event": "item.tagged", "item": "stop-content", "tag": "holds"}
+{"at": "2026-12-30T04:18:00+01:00", "action": 185, "by": "me", "event": "item.tagged", "item": "stop-repeat", "tag": "holds"}
+{"at": "2026-12-30T04:18:00+01:00", "action": 186, "by": "Claude", "event": "item.created", "item": "who-says", "parent": "when-stop", "title": "Who notices that the content grows or a mistake repeats?"}
