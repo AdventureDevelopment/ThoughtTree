@@ -877,3 +877,4 @@
 {"at": "2026-12-30T22:59:00+01:00", "action": 319, "by": "Claude", "event": "item.created", "item": "patterns-first", "parent": "known-patterns", "title": "Compare them first, then write the plan on the chosen one", "note": "Each feature with a projection of its own, asking on demand, going back and replaying, results that do not depend on the order. A suggestion."}
 {"at": "2026-12-30T23:01:00+01:00", "action": 320, "by": "me", "event": "item.created", "item": "patterns-yes", "parent": "patterns-first", "title": "Yes, compare the patterns first"}
 {"at": "2026-12-30T23:01:00+01:00", "action": 320, "by": "me", "event": "item.tagged", "item": "patterns-yes", "tag": "holds"}
+{"at": "2026-12-30T23:01:00+01:00", "action": 321, "by": "Claude", "event": "item.moved", "item": "known-patterns", "parent": "framework", "why": "The branch had grown deeper than the text of the tree can show"}
