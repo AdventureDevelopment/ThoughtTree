@@ -122,7 +122,7 @@ The target for all client code. As of 2026-12-30 the code is not built this way:
 - An interface to the browser that only one feature needs lies in the folder of that feature, its adapter with the browser adapters; the list of features belongs to the start of the app (coordinator, 2026-12-30, from ADR-053 and ADR-105)
 - A skill, such as reading Markdown, works only with what it is handed and gives back a result; features, core and framework use it directly
 - The framework's contracts stay pure: no name of a feature, and no code that does something. They are not the project `ThoughtTree.Contracts`, which holds what client and server share
-- Stored events are handled by their features and by others that have an interest in them, like the cross-cutting concerns; the tree belongs to the core
+- Stored events are handled by their features and by others that have an interest in them, like the cross-cutting concerns; the tree belongs to the core, and so do the relations, which are part of the structure (owner, 2026-12-30); every feature may read both there, while adding, changing and removing a relation belongs to the feature `Relations`
 - In Domain too, the tree lies in a folder of its own and not in the outline's (owner, 2026-12-30); as of that date it lies in `Outline`
 - The outline is a feature: one way of looking at the current state of the tree. A document (Focus), maps and maybe a history are others
 - Each feature keeps its test ids in its own folder (owner, 2026-12-30); as of that date all of them are in the one file `TestIds.cs`
@@ -1221,7 +1221,7 @@ For M4 to M9:
 | Outline | One way of looking at the tree: its items as indented rows. A feature like the others (owner, 2026-12-30) |
 | Feature | A part of the client in a folder of its own that brings something the app offers, such as Export or the outline; it knows no other feature. Not a tree feature |
 | Framework | The part of the client that carries the features: it asks each what it brings and calls it. `Framework.Contracts` is what features may know of it, `Framework.Parts` (menus, sheets, message, log, Back) is what they may not (owner, 2026-12-30, section 5) |
-| Core | The folder `Core` in the client: what features use directly, above all the tree, which `ThoughtTree.Domain` works out and the core holds (owner, 2026-12-30, ADR-105). Domain is not called the core; "functional core" is only the name of the pattern in ADR-053 |
+| Core | The folder `Core` in the client: what features use directly, above all the tree and the relations, which `ThoughtTree.Domain` works out and the core holds (owner, 2026-12-30, ADR-105). Domain is not called the core; "functional core" is only the name of the pattern in ADR-053 |
 | Skill | Code that works only with what it is handed and gives back a result, such as reading Markdown; it remembers nothing, shows nothing, reaches no browser, storage or network, and knows no feature (owner, 2026-12-30, ADR-105) |
 | Framework Contract | What a feature and the framework know of each other instead of knowing each other: interfaces, messages and small values, in `Framework.Contracts`, inside the client only (owner, 2026-12-30, section 5). Not a contract between two features |
 | Contracts | The project `ThoughtTree.Contracts`: what client and server share, such as the event envelope (ADR-027). Nothing about features belongs there |
