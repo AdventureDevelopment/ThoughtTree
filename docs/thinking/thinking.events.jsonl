@@ -638,3 +638,6 @@
 {"at": "2026-12-30T04:18:00+01:00", "action": 185, "by": "me", "event": "item.tagged", "item": "stop-content", "tag": "holds"}
 {"at": "2026-12-30T04:18:00+01:00", "action": 185, "by": "me", "event": "item.tagged", "item": "stop-repeat", "tag": "holds"}
 {"at": "2026-12-30T04:18:00+01:00", "action": 186, "by": "Claude", "event": "item.created", "item": "who-says", "parent": "when-stop", "title": "Who notices that the content grows or a mistake repeats?"}
+{"at": "2026-12-30T04:20:00+01:00", "action": 187, "by": "me", "event": "item.created", "item": "no-trust", "parent": "who-says", "title": "I don't trust Claude's prompting of independent reviewers anymore"}
+{"at": "2026-12-30T04:20:00+01:00", "action": 188, "by": "Claude", "event": "item.created", "item": "fixed-text", "parent": "no-trust", "title": "The assignment is a fixed text that I approve once", "note": "Claude names only the branch. The reviewer repeats at the top of its report what it was told."}
+{"at": "2026-12-30T04:20:00+01:00", "action": 188, "by": "Claude", "event": "item.created", "item": "no-reviewer", "parent": "no-trust", "title": "No reviewer, only tests and one look of mine"}
