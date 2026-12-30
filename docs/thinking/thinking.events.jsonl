@@ -795,3 +795,8 @@
 {"at": "2026-12-30T09:45:00+01:00", "action": 265, "by": "me", "event": "item.tagged", "item": "adr-folders", "tag": "holds"}
 {"at": "2026-12-30T09:45:00+01:00", "action": 265, "by": "me", "event": "item.tagged", "item": "adr-layout", "tag": "holds"}
 {"at": "2026-12-30T09:45:00+01:00", "action": 265, "by": "me", "event": "item.tagged", "item": "framework-names", "tag": "holds"}
+{"at": "2026-12-30T09:49:00+01:00", "action": 266, "by": "me", "event": "item.created", "item": "framework-dot", "parent": "framework-names", "title": "The folder names keep the dot"}
+{"at": "2026-12-30T09:49:00+01:00", "action": 266, "by": "me", "event": "item.tagged", "item": "framework-dot", "tag": "holds"}
+{"at": "2026-12-30T09:49:00+01:00", "action": 267, "by": "Claude", "event": "item.created", "item": "tools-home", "parent": "adr-folders", "title": "Where does something go that several features use and that knows none of them?", "note": "Formatting, for example. ADR-105 has no place for it."}
+{"at": "2026-12-30T09:49:00+01:00", "action": 267, "by": "Claude", "event": "item.created", "item": "two-cores", "parent": "adr-folders", "title": "Core means two things", "note": "Domain is called the core in architecture.md, and ADR-105 has a folder Core in the client. The tree is in Domain."}
+{"at": "2026-12-30T09:49:00+01:00", "action": 267, "by": "Claude", "event": "item.created", "item": "command-home", "parent": "adr-folders", "title": "Does the contract of a command belong to the core or to Framework.Contracts?", "note": "The draft says core, ADR-105 says Framework.Contracts."}
