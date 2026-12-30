@@ -790,3 +790,5 @@
 {"at": "2026-12-30T09:40:00+01:00", "action": 262, "by": "me", "event": "item.created", "item": "contract-mixup", "parent": "adrs-adapt", "title": "No misunderstanding between the contracts of server and client and those of app and features"}
 {"at": "2026-12-30T09:40:00+01:00", "action": 262, "by": "me", "event": "item.tagged", "item": "contract-mixup", "tag": "holds"}
 {"at": "2026-12-30T09:40:00+01:00", "action": 263, "by": "Claude", "event": "item.created", "item": "contract-full", "parent": "contract-mixup", "title": "Say feature contract, and call the folder FeatureContracts", "note": "\"Contracts\" alone already means the project in many of our documents."}
+{"at": "2026-12-30T09:43:00+01:00", "action": 264, "by": "me", "event": "item.tagged", "item": "contract-full", "tag": "discarded", "why": "Not a good name"}
+{"at": "2026-12-30T09:43:00+01:00", "action": 264, "by": "me", "event": "item.created", "item": "framework-names", "parent": "contract-mixup", "title": "How about Framework.Contracts and Framework.Parts?"}
