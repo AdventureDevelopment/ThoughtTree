@@ -122,6 +122,7 @@ The target for all client code. As of 2026-12-30 the code is not built this way:
 - A skill, such as reading Markdown, works only with what it is handed and gives back a result; features, core and framework use it directly
 - The framework's contracts stay pure: no name of a feature, and no code that does something. They are not the project `ThoughtTree.Contracts`, which holds what client and server share
 - Stored events are handled by their features and by others that have an interest in them, like the cross-cutting concerns; the tree belongs to the core
+- In Domain too, the tree lies in a folder of its own and not in the outline's (owner, 2026-12-30); as of that date it lies in `Outline`
 - The outline is a feature: one way of looking at the current state of the tree. A document (Focus), maps and maybe a history are others
 - Each feature keeps its test ids in its own folder (owner, 2026-12-30); as of that date all of them are in the one file `TestIds.cs`
 - Each state has one owner and is named after what it remembers; what can be worked out is no state (owner, 2026-12-26 and 2026-12-27)

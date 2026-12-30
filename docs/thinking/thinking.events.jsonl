@@ -840,3 +840,6 @@
 {"at": "2026-12-30T15:17:00+01:00", "action": 291, "by": "me", "event": "item.created", "item": "testids-feature", "parent": "framework", "title": "The test ids should be per feature too"}
 {"at": "2026-12-30T15:17:00+01:00", "action": 291, "by": "me", "event": "item.tagged", "item": "testids-feature", "tag": "holds"}
 {"at": "2026-12-30T15:17:00+01:00", "action": 292, "by": "me", "event": "item.created", "item": "css-split", "parent": "framework", "title": "Whether app.css can be split would have to be tested", "note": "In the queue, after the framework search."}
+{"at": "2026-12-30T15:19:00+01:00", "action": 293, "by": "Claude", "event": "item.created", "item": "tree-folder-q", "parent": "action-outline-core", "title": "Should the tree get a folder of its own in Domain, apart from the outline?"}
+{"at": "2026-12-30T15:19:00+01:00", "action": 294, "by": "me", "event": "item.created", "item": "tree-folder", "parent": "tree-folder-q", "title": "Yes, the tree gets its own folder"}
+{"at": "2026-12-30T15:19:00+01:00", "action": 294, "by": "me", "event": "item.tagged", "item": "tree-folder", "tag": "holds"}
