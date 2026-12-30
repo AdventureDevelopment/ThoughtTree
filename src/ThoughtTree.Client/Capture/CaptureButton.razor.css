@@ -1,0 +1,27 @@
+.capture-button-place {
+    display: contents;
+}
+
+::deep .capture-button:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: var(--focus-width);
+}
+
+::deep .capture-button {
+    position: fixed;
+    z-index: var(--layer-menu);
+    inset-inline-end: var(--space);
+    inset-block-end: calc(var(--bar-height) + env(safe-area-inset-bottom) + var(--space));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--capture-button-size);
+    block-size: var(--capture-button-size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: var(--floating-shadow);
+    cursor: pointer;
+}

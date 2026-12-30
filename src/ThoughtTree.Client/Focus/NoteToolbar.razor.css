@@ -1,0 +1,128 @@
+.note-toolbar-place {
+    container: note-toolbar / inline-size;
+    anchor-name: --note-toolbar;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--column-width);
+    padding-block-end: env(safe-area-inset-bottom);
+    border-block-start: var(--divider-width) solid var(--divider);
+    background: var(--surface);
+}
+
+.screen:not([data-keyboard="on-screen"]) .note-toolbar-place {
+    order: -1;
+    padding-block-end: 0;
+    border-block: 0 var(--divider-width) solid var(--divider);
+}
+
+@media (pointer: coarse) {
+    .screen[data-keyboard="none"] .note-toolbar-place {
+        display: none;
+    }
+}
+
+.note-toolbar {
+    display: flex;
+    flex-direction: column;
+    padding-inline: var(--space-small);
+}
+
+.note-toolbar-row {
+    display: flex;
+    align-items: center;
+}
+
+.note-toolbar .second-row {
+    justify-content: space-between;
+    border-block-start: var(--divider-width) solid var(--divider);
+}
+
+.note-toolbar[data-second-row="closed"] .second-row {
+    display: none;
+}
+
+.note-toolbar ::deep .tool {
+    flex: none;
+    box-sizing: border-box;
+    min-inline-size: var(--touch-target-compact);
+    block-size: var(--bar-height);
+    padding-inline: var(--space-small);
+}
+
+.note-toolbar ::deep .tool[aria-pressed="true"],
+.note-toolbar ::deep .expand-tool[aria-expanded="true"] {
+    background: var(--selection);
+    color: var(--accent-text);
+}
+
+.note-toolbar ::deep .tool[aria-disabled="true"] {
+    opacity: 0.4;
+}
+
+.note-toolbar ::deep .tool:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--focus-width));
+}
+
+.note-toolbar .mark {
+    inline-size: var(--mark-size);
+    block-size: var(--mark-size);
+    fill: currentColor;
+}
+
+.expand-divider {
+    flex: none;
+    align-self: center;
+    inline-size: var(--divider-width);
+    block-size: calc(var(--bar-height) - 2 * var(--space-small));
+    margin-inline: var(--space-small);
+    background: var(--divider);
+}
+
+.row-gap {
+    flex: 1 1 0;
+}
+
+@container note-toolbar (min-width: 37rem) {
+    .note-toolbar {
+        flex-direction: row;
+    }
+
+    .note-toolbar-row,
+    .note-toolbar[data-second-row] .second-row {
+        display: contents;
+    }
+
+    .note-toolbar ::deep .expand-tool,
+    .note-toolbar .expand-divider {
+        display: none;
+    }
+
+    .note-toolbar ::deep [data-command="Undo"] { order: 1; }
+    .note-toolbar ::deep [data-command="Redo"] { order: 2; }
+    .note-toolbar ::deep [data-command="Bold"] { order: 3; }
+    .note-toolbar ::deep [data-command="Italic"] { order: 4; }
+    .note-toolbar ::deep [data-command="Strikethrough"] { order: 5; }
+    .note-toolbar ::deep [data-command="Code"] { order: 6; }
+    .note-toolbar ::deep [data-command="Heading"] { order: 7; }
+    .note-toolbar ::deep [data-command="BulletList"] { order: 8; }
+    .note-toolbar ::deep [data-command="NumberedList"] { order: 9; }
+    .note-toolbar ::deep [data-command="Quote"] { order: 10; }
+    .note-toolbar ::deep [data-command="Outdent"] { order: 11; }
+    .note-toolbar ::deep [data-command="Indent"] { order: 12; }
+    .note-toolbar ::deep [data-command="Table"] { order: 13; }
+    .note-toolbar ::deep [data-command="WebLink"] { order: 14; }
+    .note-toolbar ::deep [data-command="Divider"] { order: 15; }
+    .note-toolbar .row-gap { order: 16; }
+    .note-toolbar .first-row ::deep > :last-child { order: 17; }
+}
+
+@media (min-width: 48rem) {
+    .note-toolbar-place {
+        margin-inline: auto;
+    }
+
+    .note-toolbar {
+        border-inline: var(--divider-width) solid var(--divider-strong);
+    }
+}

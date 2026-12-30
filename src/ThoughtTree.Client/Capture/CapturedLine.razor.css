@@ -1,0 +1,13 @@
+.captured-mark {
+    flex: none;
+    align-self: stretch;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: calc(var(--first-line-middle) - var(--mark-size) / 2) 0 0;
+    width: var(--mark-column);
+}
+
+.captured {
+    cursor: default;
+}
