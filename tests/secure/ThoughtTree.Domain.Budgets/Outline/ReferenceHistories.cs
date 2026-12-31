@@ -1,4 +1,5 @@
 using ThoughtTree.Domain.Clock;
+using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Domain.Budgets.Outline;
@@ -52,6 +53,14 @@ internal static class ReferenceHistories
         }
 
         return log;
+    }
+
+    public static IReadOnlyList<TreeEvent> WithExports(int events)
+    {
+        const int changesPerExport = 20;
+        return [.. BranchingTree(events).Select((change, index) => index % changesPerExport == changesPerExport - 1
+            ? new ItemExported(change.EventId, change.DeviceId, change.Clock, change.ActionId, ItemNumber(index / changesPerExport), ExportFormat.Markdown, Projector.Empty.Seen())
+            : change)];
     }
 
     public static (IReadOnlyList<TreeEvent> Applied, IReadOnlyList<TreeEvent> ArrivingLate) SyncAfterOfflineWork(int events)

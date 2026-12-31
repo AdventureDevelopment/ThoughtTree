@@ -1,4 +1,5 @@
 using ThoughtTree.Domain.Budgets.Support;
+using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
 using ThoughtTree.Testing.Outline;
 
@@ -41,8 +42,38 @@ public sealed class ReplayBudgets
         });
 
     [Fact]
+    public void PF6_past_exports_taking_events_one_at_a_time_grow_about_linearly() =>
+        LinearGrowth.Assert(size =>
+        {
+            var history = ReferenceHistories.WithExports(size);
+            return () => TakingOneAtATime(history);
+        });
+
+    [Fact]
+    public void PF6_past_exports_starting_over_grow_about_linearly() =>
+        LinearGrowth.Assert(size =>
+        {
+            var log = Projector.Empty.AddRange(ReferenceHistories.WithExports(size));
+            return () => PastExports.Empty.After(log.StoredSince(Projector.Empty));
+        });
+
+    [Fact]
     public void PF6_fails_on_a_quadratic_workload() =>
         Should.Throw<ShouldAssertException>(() => LinearGrowth.Assert(QuadraticWorkload));
+
+    private static PastExports TakingOneAtATime(IReadOnlyList<TreeEvent> history)
+    {
+        var log = Projector.Empty;
+        var past = PastExports.Empty;
+        foreach (var treeEvent in history)
+        {
+            var before = log;
+            log = before.Add(treeEvent);
+            past = past.After(log.StoredSince(before));
+        }
+
+        return past;
+    }
 
     private static Func<object> QuadraticWorkload(int size) => () =>
     {
