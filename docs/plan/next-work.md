@@ -33,11 +33,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   order in `TreeInMemory.Keep`, first the tree and then the event log, can be swapped without a red spec; `FeatureStateRules` checks that a
   rule handed to `Keep` is pure, but not the state it asks: in Client.App no ban on I/O holds, as it does in Domain; without its line in
   the list of features, the app does not start, because the outline asks for Export's state (M5).
-- **`TreeEvent` becomes `DomainEvent`** · `task` (owner,
-  2026-12-31; glossary, "Domain Event"): a rename only, in a pull request of its own, in `src/`, the tests and
-  the reference model, whose change the owner approved with it. No stored format changes.
-- **The graph gets a folder of its own in Domain** · `task` (owner, 2026-12-30 and 2026-12-31; ADR-109; after "`TreeEvent` becomes
-  `DomainEvent`"; M6 in `docs/architecture.md` section 10): the graph, what builds it and its domain events move out of
+- **The graph gets a folder of its own in Domain** · `waiting: #109 merged` (owner, 2026-12-30 and 2026-12-31; ADR-109;
+  M6 in `docs/architecture.md` section 10): the graph, what builds it and its domain events move out of
   `src/ThoughtTree.Domain/Outline` into `Graph`, the tests with them. A pull request of its own that only moves files and adapts
   namespaces (owner, 2026-12-30). All of `Outline` in Domain moves, `OutlineCommands` and `LandingZone` too: Import and Focus
   use the commands as well, and splitting them would be more than a move (coordinator, 2026-12-31).
