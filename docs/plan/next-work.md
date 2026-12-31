@@ -33,6 +33,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   The scenarios of #103 hold what Export does today and stay green word for word.
   Export keeps a projection of its own and starts over when an older event arrives late (owner, 2026-12-31; option B of
   `docs/reviews/2026-12-30-patterns-for-stored-events.md`). A new spec covers the last format after a late export.
+- **`TreeEvent` becomes `DomainEvent`** · `waiting: "First slice: Export gets its stored events through a contract"` (owner,
+  2026-12-31; glossary, "Domain Event"); then `task`: a rename only, in a pull request of its own, in `src/`, the tests and
+  the reference model, whose change the owner approved with it. No stored format changes.
 - **The tree gets a folder of its own in Domain** · `decision` · blocks: nothing (owner,
   2026-12-30; M6 in `docs/architecture.md` section 10): the tree, its items, the projection and the basic events move out
   of `src/ThoughtTree.Domain/Outline`, since the tree belongs to the core and the outline is a feature. A pull request of
