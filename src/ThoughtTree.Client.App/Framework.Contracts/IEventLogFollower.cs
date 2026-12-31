@@ -2,7 +2,7 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Framework.Contracts;
 
-public interface IHandOutEventLogChanges
+public interface IEventLogFollower
 {
-    public void HandOut(EventLogChange change);
+    public void Follow(Projector log);
 }

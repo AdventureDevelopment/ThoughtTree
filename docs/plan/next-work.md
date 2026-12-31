@@ -23,18 +23,16 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **Second slice: Fluxor keeps the last exports** · `task` (owner, 2026-12-31: the framework keeps the state, and Fluxor is the
-  part of it that does; "Build the fluxor slice"; built on `claude/fluxor-keeps-exports`): Fluxor takes the place of `FeatureProjections` and `ExportProjection`; Export gives
-  only its empty state and how an event changes it. The tree stays our own (owner, 2026-12-26). ADR-104
-  (accepted by the owner 2026-12-31) and the design note are on that branch until it merges. Nothing changes on the screen; the sheet of Export
-  follows in the slice after.
 - **Third slice: the sheet of Export** · `decision` · blocks: "The client framework, in small slices" (the owner decides each next slice; ADR-104,
   ADR-106): Fluxor keeps the sheet's state too, changed by app events. Measure the first download again with
   `Fluxor.Blazor.Web`, then bring the 171 KiB in the reasons of ADR-104 up to date (owner, 2026-12-31: not before). To reuse from draft #100 (`claude/export-with-fluxor`): a new store
   in each run of the spec host (`AppStoreInEachRun`, `SpecRun.Part`); what happens when a listener fails (`Listener`, `WaitingListener`,
   `ListenerErrors`, `ShowingAListenersErrorSpecs`); a change arrives together with the changed tree (`HearingAChangedTreeSpecs`; no spec on
   `main` shows it); the checks on components (`SmartComponent`, `AppStoreRules`) and on names (`FeatureNameRules`); the app without one of
-  its features (`StartingWithoutAFeatureSpecs`, `PlantedNeighbour`, `PlantedSheet`).
+  its features (`StartingWithoutAFeatureSpecs`, `PlantedNeighbour`, `PlantedSheet`). Found building the Fluxor slice (2026-12-31): the
+  order in `TreeInMemory.Keep`, first the tree and then the event log, can be swapped without a red spec; `FeatureStateRules` checks that a
+  rule handed to `Keep` is pure, but not the state it asks: in Client.App no ban on I/O holds, as it does in Domain; without its line in
+  the list of features, the app does not start, because the outline asks for Export's state (M5).
 - **`TreeEvent` becomes `DomainEvent`** · `task` (owner,
   2026-12-31; glossary, "Domain Event"): a rename only, in a pull request of its own, in `src/`, the tests and
   the reference model, whose change the owner approved with it. No stored format changes.
@@ -50,8 +48,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/architecture.md` section 5; ADR-105, ADR-106; `docs/reviews/2026-12-26-client-architecture-draft.md`): build a
   small slice, step back, look at what was learned, then the next. Done when an old feature is rebuilt on the framework
   with all its specs green. Building stops when more is built than this feature needs, or when a mistake repeats. The
-  first slice is merged (#104, 2026-12-31): Export gets its domain events through a contract and keeps a projection of its
-  own; Export cannot be taken out yet, because the projection, the commands, the log lines and the outline still name it
+  first slice is merged (#104, 2026-12-31): Export gets its domain events through a contract. The second is
+  merged (#108, 2026-12-31; ADR-104, `docs/design/2026-12-31-fluxor-keeps-exports.md`): Fluxor keeps what Export works out from them. Export cannot be taken out yet, because the projection, the commands, the log lines and the outline still name it
   (M5, M8). The owner decides each next slice. An
   event the core does not name counts as unknown today, and changing that touches the reference model (ADR-035). The checks for M4 to M9
   come with the slices. For M4, what every feature changes today has to give way: the test ids go into
@@ -62,10 +60,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/reviews/2026-12-30-search-for-a-ready-made-framework.md`. Open for the owner when the first state is saved: our
   own code or Fluxor.Persist (same report, last section).
   Still to settle, from the review of the first slice (`docs/reviews/2026-12-31-export-domain-events.md`; that the framework keeps
-  the state and that a failing feature costs the others no event is settled by ADR-104): a change belongs to one tree (before the
-  second tree); where the interface between the tree and the framework lies, since ADR-105 allows in
-  `Framework.Contracts` only what a feature and the framework need of each other. Before the tree is kept in the local
-  store: how a feature's projection gets the older events at the start, when the tree begins from a snapshot and replays
+  the state and that a failing feature costs the others no event is settled by ADR-104): a state per tree, since Fluxor keeps one per type (before
+  the second tree); that the contract between the tree and the framework (`IEventLogFollower`) leaves `Framework.Contracts` once the tree
+  has a folder of its own (ADR-104, ADR-105). Before the tree is kept in the local
+  store: how a feature's state gets the older events at the start, when the tree begins from a snapshot and replays
   only the newer ones.
 - **What the user sees when a feature fails** · `waiting: the first feature after Export whose state shows something the user relies on, such as tags` (owner,
   2026-12-31, with ADR-104): in the Fluxor slice the action goes on, the feature stands still, and the error is only in the browser's console and the
@@ -85,12 +83,19 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   to leave the export's message standing; D-207 (1) lets it go at the next action. First a scenario that shows it.
 - **Left by the clean-code review of #104** · `waiting: the next clean-code review` (`docs/reviews/2026-12-31-clean-code-first-slice.md`; owner,
   2026-12-31: what is wrong is fixed at once, the rest waits here; that review ran before ADR-108, so this is the only large one that leaves an
-  entry). Done with #106: C1, T1, T3, T6 to T10. Coming with the Fluxor slice: D4, C2, C5, C6, T5 and the spec of D5 and N2. D3 and N1 are in
+  entry). Done with #106: C1, T1, T3, T6 to T10. Done with the Fluxor slice: D4, C2, C3, C5, C6, T5, the spec of D5
+  and N2; of T2 three of the four loops (`FollowedExports`), of D1 the pair both fixtures built by hand (`FeaturesInSpecs`). D3 and N1 are in
   "Slice 2: keep the tree on the device (local store)", T4 in "Export specs that also pass without a sheet or an export". Left: who owns the
   life of a feature's state once a stored tree is opened (D5), D2 (the outline carries Export's state through), D6 (writing exports stays with
-  the tree), the rest of D1, D7 and C3 after the Fluxor slice, T2 (the same loop four times), C4 (two constructors), T11 (a step text), N3 (count sign 10
+  the tree), the rest of D1 (the screen still gets the event log's follower and the state one by one) and of D7 (Export's
+  file services stay in `Program`), the fourth loop of T2 (`CollectedClocks`), C4 (two constructors), T11 (a step text), N3 (count sign 10
   over all types together).
-- **Shorten the paragraph on `bool` in AGENTS.md** · `waiting: "Second slice: Fluxor keeps the last exports"` (owner, 2026-12-31, card R2 of
+- **Left by the review of #108** · `waiting: the next clean-code review` (ADR-108; owner, 2026-12-31): the check that Fluxor started at
+  once (`FeatureStates`) can be removed with all specs green; `FeatureStateRules` checks the form of the rule given to `Keep`, not what
+  `After` does (see "Third slice: the sheet of Export"); "no full trimming" and "only the package `Fluxor` in Client.App" of ADR-104 have no
+  check; after a failure a feature takes everything since then again and reports an error at every later event until it recovers, which can
+  fill the app log.
+- **Shorten the paragraph on `bool` in AGENTS.md** · `task` (owner, 2026-12-31, card R2 of
   `docs/reviews/2026-12-31-clean-code-first-slice.md`): the rule and one example stay, the details go into the messages of `PrimitiveRules`,
   `StateSwitchRules` and `VisitorRules`, which have to say them first. Only this paragraph, and no new rule.
 - **Export specs that also pass without a sheet or an export** · `task` (finding 8 of

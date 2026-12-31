@@ -238,7 +238,7 @@ The components, the log, persist and the sagas listen to step 3. The store knows
 Thoughts on the stored events, 2026-12-30, not decided:
 
 - **Keeping the events and building the tree are two jobs.** An event store keeps them in the agreed order and understands none of them. Building the tree seems to be a feature of its own (owner): it signs up with the event store as Tags would, and its outcome, the tree, lies in the core. So features know the tree, not its builder.
-- **There are two ways to take an interest.** Whoever works out what is true (the tree, which items carry a tag) gets the events in the agreed order, and again when the order before them has changed. Whoever reacts to what has just happened (the log, the message, the ticks) hears each event once, when it arrives, and whether it was the user's own. The first belongs to the side of the tree store, the second to the app store, so Fluxor serves only the second.
+- **There are two ways to take an interest.** Whoever works out what is true (the tree, which items carry a tag) gets the events in the agreed order, and again when the order before them has changed. Whoever reacts to what has just happened (the log, the message, the ticks) hears each event once, when it arrives, and whether it was the user's own. The first belongs to the side of the tree store, the second to the app store, so Fluxor serves only the second. Decided otherwise since (owner, 2026-12-31, ADR-104): Fluxor also keeps what a feature works out from the domain events, and the framework gives it the agreed order; the tree itself stays our own.
 - **An event stays with its feature.** The others know what all stored events have in common (name, device, clock, action) and the outcome, not the event. Search needs to know which items carry a tag, not who put it on when.
 - **A command such as "create this item" is a contract.** Capture is handed something that carries it out and does not know its type; the feature that builds the tree decides and writes the event. "Tried on paper" has it differently: there Archive puts out the tree events itself.
 - **One action with several features** (`Paper beats screens @@writing`): each adds what it wants, the item has its id from the start, and all events are saved together under one `actionId` (ADR-067). The action knows no feature; its usual name is unit of work. Open: what happens when one of them refuses. The text typed must not get lost.
@@ -322,7 +322,7 @@ The code breaks the first rule, so the known breaches go into a list in `eng/`, 
 
 ## Library: Fluxor
 
-Owner decision, 2026-12-26: Fluxor (MIT) for the app store; a proven library weighs more than what our own store does better. The tree store stays our own. The [spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md) compared both; it recommended our own store. Its ADR follows with the others.
+Owner decision, 2026-12-26: Fluxor (MIT) for the app store; a proven library weighs more than what our own store does better. The tree store stays our own. The [spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md) compared both; it recommended our own store. Its ADR is ADR-104 (accepted 2026-12-31).
 
 What we have to look after with Fluxor:
 

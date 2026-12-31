@@ -1,7 +1,7 @@
 using LambdaTale;
 using ThoughtTree.Client.App.Specs.Support;
 
-namespace ThoughtTree.Client.App.Specs.Outline;
+namespace ThoughtTree.Client.App.Specs.Framework.Contracts;
 
 [Trait("Intent", "Specify")]
 [Trait("ADR", "ADR-105")]

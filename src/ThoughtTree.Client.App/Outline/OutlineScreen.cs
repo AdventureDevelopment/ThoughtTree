@@ -1,3 +1,4 @@
+using Fluxor;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
@@ -5,6 +6,7 @@ using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Framework.Contracts;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Domain.Clock;
+using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
@@ -18,10 +20,10 @@ public sealed class OutlineScreen : IDragTarget
     private readonly ShownNodes shownOutline = new();
     private readonly ShownNodes shownBranch = new();
 
-    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, FeatureLog log, IHandOutEventLogChanges changes, ExportProjection exports)
+    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, FeatureLog log, IEventLogFollower follower, IState<PastExports> exports)
     {
         this.Log = log;
-        this.tree = new TreeInMemory(time, ids, changes);
+        this.tree = new TreeInMemory(time, ids, follower);
         this.tree.CreateInbox(start.Inbox.ToTitle());
         this.tree.CreateAll(start.Tutorial);
         this.tree.Written += written => log.TellCounted(TreeLines.Of(written.Kind), written.Times.ForTheLog());
