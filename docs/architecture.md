@@ -1017,6 +1017,7 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-105](adr/ADR-105-folders-of-the-client-framework.md) | Folders of the client framework (amends ADR-054) | `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Domain/**` (only the rules for skills) |
 | [ADR-106](adr/ADR-106-the-outline-is-one-layout.md) | The outline is one layout among others (amends ADR-062) | `src/ThoughtTree.Client*/**` |
 | [ADR-107](adr/ADR-107-reviewer-sees-the-plan-last.md) | The clean-code reviewer opens the design note only after its own findings (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
+| [ADR-108](adr/ADR-108-small-review-before-large-review-after.md) | A small review before each merge, a clean-code review over two to three slices (Proposed; amends ADR-097 and ADR-107) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 
 **Open decisions**
 
