@@ -900,3 +900,5 @@
 {"at": "2026-12-31T07:30:00+01:00", "action": 335, "by": "me", "event": "item.created", "item": "why-the-plan", "parent": "framework", "title": "Why would an independent reviewer get the plan?", "note": "It gets the rules, not the plan and not our reasons."}
 {"at": "2026-12-31T07:30:00+01:00", "action": 335, "by": "me", "event": "item.tagged", "item": "why-the-plan", "tag": "holds"}
 {"at": "2026-12-31T07:30:00+01:00", "action": 336, "by": "Claude", "event": "item.created", "item": "framework-keeps-state", "parent": "own-projection", "title": "A feature gives only its empty state and how an event changes it; the framework does the rest", "note": "From the independent review of the first slice. To talk about before the next slice."}
+{"at": "2026-12-31T07:44:00+01:00", "action": 337, "by": "me", "event": "item.created", "item": "plan-last", "parent": "why-the-plan", "title": "The clean-code reviewer gets the plan only after its own findings"}
+{"at": "2026-12-31T07:44:00+01:00", "action": 337, "by": "me", "event": "item.tagged", "item": "plan-last", "tag": "holds"}
