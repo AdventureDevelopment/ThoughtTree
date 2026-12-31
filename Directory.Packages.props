@@ -17,6 +17,8 @@
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.1" />
     <!-- MIT (ADR-050): texts from resource files in English and German (ADR-032). -->
     <PackageVersion Include="Microsoft.Extensions.Localization" Version="11.0.1" />
+    <!-- MIT (ADR-050): keeps the states of the features (ADR-104). -->
+    <PackageVersion Include="Fluxor" Version="6.11.0" />
   </ItemGroup>
 
   <ItemGroup Label="Tests (ADR-075: xUnit v2 and LambdaTale 2.9.x; changing these is a human decision)">
@@ -35,5 +37,7 @@
     <PackageVersion Include="Microsoft.Playwright" Version="1.63.0" />
     <!-- MIT (ADR-050): the specs' clock, whose timers follow the time a spec sets (ADR-034). -->
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
+    <!-- MIT (ADR-050): the specs put the features' states together the way the app does (ADR-104). -->
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
   </ItemGroup>
 </Project>
