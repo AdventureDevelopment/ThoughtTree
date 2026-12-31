@@ -29,7 +29,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   (accepted by the owner 2026-12-31) and the design note are on that branch until it merges. Nothing changes on the screen; the sheet of Export
   follows in the slice after.
 - **Third slice: the sheet of Export** · `decision` · blocks: "The client framework, in small slices" (the owner decides each next slice; ADR-104,
-  ADR-106): Fluxor keeps the sheet's state too, changed by app events. To reuse from draft #100 (`claude/export-with-fluxor`): a new store
+  ADR-106): Fluxor keeps the sheet's state too, changed by app events. Measure the first download again with
+  `Fluxor.Blazor.Web`, then bring the 171 KiB in the reasons of ADR-104 up to date (owner, 2026-12-31: not before). To reuse from draft #100 (`claude/export-with-fluxor`): a new store
   in each run of the spec host (`AppStoreInEachRun`, `SpecRun.Part`); what happens when a listener fails (`Listener`, `WaitingListener`,
   `ListenerErrors`, `ShowingAListenersErrorSpecs`); a change arrives together with the changed tree (`HearingAChangedTreeSpecs`; no spec on
   `main` shows it); the checks on components (`SmartComponent`, `AppStoreRules`) and on names (`FeatureNameRules`); the app without one of
