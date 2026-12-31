@@ -83,8 +83,13 @@ public sealed record Projector
 
     internal static Projector WithCheckpointInterval(int eventsPerCheckpoint) => new(eventsPerCheckpoint);
 
-    private bool Continues(Projector before) =>
-        before.AppliedInAgreedOrder is [.., var last] && this.AppliedInAgreedOrder[before.AppliedInAgreedOrder.Count - 1].EventId == last.EventId;
+    private bool Continues(Projector before)
+    {
+        var known = before.AppliedInAgreedOrder;
+        return known is [.., var last]
+            && known.Count <= this.AppliedInAgreedOrder.Count
+            && this.AppliedInAgreedOrder[known.Count - 1].EventId == last.EventId;
+    }
 
     private Projector Rebuilt(Projector withNewEvents, int earliestNew) =>
         earliestNew == this.AppliedInAgreedOrder.Count
