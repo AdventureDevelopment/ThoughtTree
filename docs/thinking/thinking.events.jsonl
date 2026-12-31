@@ -902,3 +902,6 @@
 {"at": "2026-12-31T07:30:00+01:00", "action": 336, "by": "Claude", "event": "item.created", "item": "framework-keeps-state", "parent": "own-projection", "title": "A feature gives only its empty state and how an event changes it; the framework does the rest", "note": "From the independent review of the first slice. To talk about before the next slice."}
 {"at": "2026-12-31T07:44:00+01:00", "action": 337, "by": "me", "event": "item.created", "item": "plan-last", "parent": "why-the-plan", "title": "The clean-code reviewer gets the plan only after its own findings"}
 {"at": "2026-12-31T07:44:00+01:00", "action": 337, "by": "me", "event": "item.tagged", "item": "plan-last", "tag": "holds"}
+{"at": "2026-12-31T10:00:00+01:00", "action": 338, "by": "me", "event": "item.created", "item": "framework-keeps-state-yes", "parent": "framework-keeps-state", "title": "Yes, the framework keeps the state"}
+{"at": "2026-12-31T10:00:00+01:00", "action": 338, "by": "me", "event": "item.tagged", "item": "framework-keeps-state-yes", "tag": "holds"}
+{"at": "2026-12-31T10:00:00+01:00", "action": 339, "by": "me", "event": "item.created", "item": "when-fluxor", "parent": "framework", "title": "This is what Fluxor does. When will we bring it in?"}
