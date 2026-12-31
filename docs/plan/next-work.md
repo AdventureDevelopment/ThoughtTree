@@ -76,6 +76,12 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **An older message may stay after a tap that does nothing** · `task` (found while the scenarios of #103 were written,
   2026-12-30; read in the code, not tried): a tap on "Export unencrypted" before the tick, and Cancel of an import, seem
   to leave the export's message standing; D-207 (1) lets it go at the next action. First a scenario that shows it.
+- **Export specs that also pass without a sheet or an export** · `task` (finding 8 of
+  `docs/reviews/2026-12-31-export-domain-events.md`): lines with `?.` before a `Should…` call in `ExportingSpecs`,
+  `OpeningTheExportSheetSpecs` and `ConfirmingTheWarningSpecs` check nothing when the value is missing. Make them
+  fail then; the change to specs on `main` is listed in the pull request (ADR-099). Tried on the branch of #104,
+  2026-12-31: with `!.` instead, all of them pass, so none hides a mistake there. An architecture rule with a planted
+  breach finds the form from then on.
 - **A delayed tap closes a sheet that has just opened** · `task` (owner, 2026-12-25; found in the app
   log of an import of 49,000 thoughts on the owner's phone): at the end of reading a large file the screen stands
   still (`docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, tables 1 and 7). A tap made meanwhile is delivered once the import sheet is open, hits the area beside it and
