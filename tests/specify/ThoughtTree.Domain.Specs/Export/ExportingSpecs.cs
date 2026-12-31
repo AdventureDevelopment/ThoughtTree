@@ -2,7 +2,7 @@ using LambdaTale;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
-using ThoughtTree.Domain.Specs.Outline;
+using ThoughtTree.Domain.Specs.Graph;
 
 namespace ThoughtTree.Domain.Specs.Export;
 

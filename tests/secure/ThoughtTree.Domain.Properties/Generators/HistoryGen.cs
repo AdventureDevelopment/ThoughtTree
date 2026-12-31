@@ -2,7 +2,7 @@ using CsCheck;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
-using ThoughtTree.Testing.Outline;
+using ThoughtTree.Testing.Graph;
 
 namespace ThoughtTree.Domain.Properties.Generators;
 
