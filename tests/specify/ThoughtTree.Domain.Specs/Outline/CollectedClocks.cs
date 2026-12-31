@@ -7,8 +7,11 @@ internal sealed class CollectedClocks
 {
     private Projector log = Projector.Empty;
     private ImmutableList<long> clocks = [];
+    private ImmutableList<long> handedOutLast = [];
 
     public IReadOnlyList<long> Clocks => this.clocks;
+
+    public IReadOnlyList<long> HandedOutLast => this.handedOutLast;
 
     public void Receive(Log received) => this.GoTo(this.log.AddRange(received.Events));
 
@@ -16,7 +19,11 @@ internal sealed class CollectedClocks
 
     private void GoTo(Projector next)
     {
-        this.clocks = next.ChangeSince(this.log).Replay(this.clocks, [], (collected, treeEvent) => collected.Add(treeEvent.Clock.Value));
+        var change = next.ChangeSince(this.log);
+        this.clocks = change.Replay(this.clocks, [], WithClock);
+        this.handedOutLast = change.Replay(ImmutableList<long>.Empty, [], WithClock);
         this.log = next;
     }
+
+    private static ImmutableList<long> WithClock(ImmutableList<long> collected, TreeEvent treeEvent) => collected.Add(treeEvent.Clock.Value);
 }
