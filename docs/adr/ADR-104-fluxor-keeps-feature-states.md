@@ -10,10 +10,10 @@ For the owner to confirm: what happens after an error, reading through `IState`,
 
 - **MUST** keep in Fluxor what a feature works out from the domain events; the tree, the event log and their storage stay our own
 - **MUST** let a feature bring only its empty state and how one domain event changes it; `Framework.Parts` does the rest: it hands over what is new, starts over when an older event arrives late, and handles errors
-- **MUST** let the rule that changes a state only calculate: it captures nothing, reaches nothing outside its state, and gives the same answer each time, since the same event can reach it again
-- **MUST** let each state remember the event log it last took, and work out from there what is new to it
+- **MUST** make the rule a feature brings a pure function: same state and same event, same result, nothing else touched; so starting over, or trying again after an error, gives the same state. It need not be idempotent
+- **MUST** take the event log idempotently: the same log or the same event again changes no state; each state remembers the log it last took and works out from there what is new to it
 - **MUST NOT** let an error in one feature, or in a listener of its state, cost another feature an event
-- **MUST** leave a state as it was, and its log not taken, when its rule fails; no event is skipped or counted twice; the user's action goes on, and the error is reported in the browser's console and the app log
+- **MUST** leave a state as it was, and its log not taken, when its rule fails, so that no event is skipped or counted twice; the user's action goes on, and the error is reported in the browser's console and the app log
 - **MUST** let a spec turn red when a feature reports an error, in the application layer inside the user's action
 - **MUST** set Fluxor up with `AddFluxor`, its documented way, also when no feature brings a state, and with its services as singletons (`StoreLifetime.Singleton`); its default, scoped, does not fit the singletons that read a state
 - **MUST** start Fluxor before anything reads a state, without waiting for a component, and fail if the start has not finished at once

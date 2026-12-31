@@ -1,6 +1,6 @@
 # Design note: Fluxor keeps what Export works out
 
-- Queue entry and sources: "The client framework, in small slices"; ADR-002, 041, 050, 053, 105, proposed 104; builds on `2026-12-31-export-stored-events.md`; draft #100.
+- Queue entry and sources: "The client framework, in small slices"; ADR-002, 041, 050, 053, 104, 105; `2026-12-31-export-stored-events.md`; draft #100.
 - UX decisions, all current: D-180 (touched); D-128, D-182, D-204, D-205, D-207.
 - Behaviour: unchanged.
 
@@ -16,35 +16,31 @@ states.Keep(TaggedItems.Empty, static (tagged, treeEvent) => tagged.After(treeEv
 states.AddExport();
 ```
 
-Client does not see Domain; hence `AddExport`. **The slice after:** the sheet changes by app events, which a second `Keep` takes: `states.Keep(ChosenExport.None, static (chosen, appEvent) => chosen.After(appEvent))`.
+Client cannot see Domain; hence `AddExport`. **The slice after:** a second `Keep` takes the sheet's app events: `states.Keep(ChosenExport.None, static (chosen, appEvent) => chosen.After(appEvent))`.
 
 ## How it works
 
-`TreeInMemory.Keep` hands over the whole log after each write. Each state asks `ChangeSince` what is new since the log it last took. Inside the error handling it works out the state, remembers the log, then sets the state; if a listener throws then, no event is lost or counts twice.
+`TreeInMemory.Keep` hands over the whole log after each write. Each state asks `ChangeSince` what is new since the log it last took. Inside the error handling it works out the state, remembers the log, then sets the state. So the log is taken **idempotently**: the same log or event again changes nothing, also after an error, a throwing listener or a write during a dispatch (tried). The rule given to `Keep` is a **pure function**; it need not be idempotent (it may count).
 
-**`ChangeSince` stays (D3).** It is right for any earlier state of the same log (a log only grows, and a late event shifts the last known one) and for another tree (no shared event id). It can be wrong only for logs that share events and each lack some, which needs a stored log (card A).
+**`ChangeSince` stays (D3).** It is right for any earlier state of the same log (a log only grows; a late event shifts the last known one) and for another tree (no shared event id). It can skip events only between logs that each lack some of the other's, once one is stored (card A).
 
 ## Two checks on Fluxor 6.11.0
 
-1. **Start:** events written before the store starts wait in order and arrive when it starts. `FeatureStates` calls `InitializeAsync()` when made and throws if it has not finished at once (#100). Its services are singletons, as `OutlineScreen` is; scoped, the default, the app does not open.
-2. **A rule throws:** the caller sees it; the failing state and those registered after it lose the event. So `KeptState` catches and reports it. The state stays, failing there until an event before it, a new tree or a corrected app helps.
+1. **Start:** events written before the store starts wait in order and arrive when it starts. `FeatureStates` calls `InitializeAsync()` when made and throws unless it finishes at once (#100). Its services are singletons, like `OutlineScreen`; scoped, the default, the app does not open.
+2. **A rule throws:** the caller sees it; the failing state and those registered after it lose the event. So `KeptState` catches and reports it. The state stays until an event before it, a new tree or a corrected app helps.
 
 ## Files
 
-Go: `IFeatureProjection`, `IHandOutEventLogChanges`, `FeatureProjections`, `ExportProjection`. New: the names below; package `Fluxor`.
+Go: `IFeatureProjection`, `IHandOutEventLogChanges`, `FeatureProjections`, `ExportProjection`. New: the names below, `Fluxor`. Change: `TreeInMemory`, `OutlineScreen`, `ScreenContext`, `Exporting`, `PastExports`, `Features`, `Program`; project files; the queue entry.
 
-Change: `TreeInMemory`, `OutlineScreen`, `ScreenContext`, `Exporting`, `PastExports`, `Features`, `Program`; project files; the queue entry.
+## Names (Fluxor's in brackets; the owner settles them in the pull request)
 
-## Names (Fluxor's word in brackets)
+`Framework.Contracts`:
 
-The owner settles them in the pull request.
-
-In `Framework.Contracts`:
-
-- `IFeatureStates.Keep(empty, after)`: keep my state (initial state, reducer)
+- `IFeatureStates.Keep(empty, after)` (initial state, reducer)
 - `IEventLogFollower.Follow(log)`: hears that the log grew
 
-In `Framework.Parts`:
+`Framework.Parts`:
 
 - `FeatureStates`: starts Fluxor, passes the log (store)
 - `KeptState`: a state and the log last taken (feature)
@@ -65,41 +61,38 @@ Lines: `TreeInMemory` 124 -> 123, `ScreenContext` 104, `OutlineScreen` 327, `Pro
 
 ## Specs
 
-First commits, on the old code:
+First commits, on the old code; afterwards only helpers change inside:
 
-1. `PastExportsProperties` (pieces and order) and two `ReplayBudgets` move onto `FollowedExports` (`tests/support`). Mistakes: first export wins; each change starts over; replay quadratic.
+1. `PastExportsProperties` (order) and two `ReplayBudgets` move onto `FollowedExports` (`tests/support`). Mistakes: first export wins; each change starts over; replay quadratic.
 2. `ReadingDomainEventsSpecs` moves from `Outline` to `Framework.Contracts`, onto `ReadingFeature`. Mistakes: start or import not handed out; whole log each time.
 
-Afterwards only the inside of helpers changes.
-
-**Specs turn red when a feature fails:** `Device` and `TutorialOnTheDevice` get their states from `FeaturesInSpecs`, whose log throws inside the user's action and which refuses scoped services. In the browser the console error does it.
-
-Spec host unchanged: a run's first event starts the states over.
+**Specs turn red when a feature fails:** `Device` and `TutorialOnTheDevice` use `FeaturesInSpecs`, whose log throws inside the user's action and which refuses scoped services; in the browser the console error does it. Spec host unchanged.
 
 New, in `Framework.Parts`, with planted mistakes:
 
 - `ReadingFeatureStatesSpecs` (display: a feature's state)
   - A late event starts it over: old answer kept.
   - So does a new, longer tree: only lengths compared.
+  - Taking the same events again changes nothing (a rule that counts): last known event handed out again.
   - A failing feature, registered first, costs no other an event: not caught.
   - It stays as it was after the next event: failed event taken.
   - It recovers through a late event: never tried again.
-  - A throwing listener makes no event count twice: state set first.
-- `ShowingFailedFeaturesSpecs` (display: the reported error): swallowed.
+  - A throwing listener doubles no event: state set first.
+- `ShowingFailedFeaturesSpecs` (display: the error): swallowed.
 - `StartingTheAppSpecs` (command: start), without any feature: empty list refused.
 
-Existing: `OpeningTheExportSheetSpecs` (store not started), `ExportingScreenSpecs` (Export not listed). Tried, except first commits.
+Existing: `OpeningTheExportSheetSpecs` (store not started), `ExportingScreenSpecs` (Export missing). Tried, except first commits.
 
 New rules, with breaches, after `AppStoreRules` of #100:
 
 - Only `Framework.Parts` uses Fluxor's store, dispatcher or features; no Fluxor type in `Framework.Contracts`; no assembly search.
-- What `Keep` is given only calculates: it captures nothing and calls only its own state.
+- The rule given to `Keep` is pure: it captures nothing, calls only its own state.
 
 ## M4 to M9
 
 **M4:** for keeping a state, not reading it. **M5:** no start without Export. **M7:** contracts name no feature or Fluxor type. **M8:** unchanged. **M9:** checked for `Keep`.
 
-Open: several trees. Fluxor keeps one state per type: it must hold all trees, the hand-over name one.
+Open: several trees. one state per type must hold them all, the hand-over name one.
 
 ## Findings
 
@@ -107,17 +100,15 @@ Open: several trees. Fluxor keeps one state per type: it must hold all trees, th
 
 ## Cost
 
-`Fluxor` 6.11.0, MIT; its dependency and the specs' `Microsoft.Extensions.DependencyInjection` (both MIT) are in the app. Download: 171 KiB with `Fluxor.Blazor.Web` (spike, table 2), which comes later.
+`Fluxor` 6.11.0, MIT; its dependency and the specs' `Microsoft.Extensions.DependencyInjection` (MIT) are in the app. Download: 171 KiB with `Fluxor.Blazor.Web` (spike, table 2), which comes later.
 
 ## Alternative considered
 
 Fluxor's `[FeatureState]` and `[ReducerMethod]`: each feature would write starting over.
 
-## Decisions for the owner
+## Decisions for the owner (first one taken, coordinator)
 
-Taken: the first (coordinator).
-
-1. **A feature fails:** the action goes on, the error goes to console and app log. Risk: an old format, no sign on the screen. Instead: the action stops, or Blazor's error bar shows (#100).
+1. **A feature fails:** the action goes on, the error goes to console and app log. Risk: old format, no sign on screen. Instead: the action stops, or Blazor shows the error (#100).
 2. **Reading:** Fluxor's `IState<…>`; features name Fluxor. Instead: our own contract.
 3. **Hand-over:** `IEventLogFollower` in `Framework.Contracts` until the tree has its own folder; features see it. Instead: the tree tells Fluxor; breaks ADR-105 and ADR-104.
 4. **Setup:** `AddFluxor`, documented; no full trimming. Instead: `FeatureStates` makes store and dispatcher; trims fully (design reviewer), undocumented, unknown with `Fluxor.Blazor.Web`.
