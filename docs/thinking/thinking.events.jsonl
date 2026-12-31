@@ -928,3 +928,5 @@
 {"at": "2026-12-31T12:14:00+01:00", "action": 356, "by": "me", "event": "item.tagged", "item": "fix-or-queue-wrong", "tag": "holds"}
 {"at": "2026-12-31T12:14:00+01:00", "action": 356, "by": "me", "event": "item.tagged", "item": "wrong-names", "tag": "holds"}
 {"at": "2026-12-31T12:14:00+01:00", "action": 356, "by": "me", "event": "item.tagged", "item": "wrong-names-test", "tag": "holds"}
+{"at": "2026-12-31T12:38:00+01:00", "action": 357, "by": "me", "event": "item.created", "item": "tests-move-first", "parent": null, "title": "Should the tests be moved first, when the code should change?"}
+{"at": "2026-12-31T12:38:00+01:00", "action": 358, "by": "Claude", "event": "item.created", "item": "tests-move-first-yes", "parent": "tests-move-first", "title": "Yes: first the tests onto a helper while the code is still the old one, then the code, and no test line changes with it", "note": "Then green tests prove that the behaviour stayed. Never both in one step. A view, not decided."}
