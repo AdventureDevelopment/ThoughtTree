@@ -41,7 +41,8 @@ public sealed partial class Device
         var actions = new ActionLog(this.log, pictures, page.Cause);
         var features = new FeatureLog(this.log, actions, pictures);
         this.reports = new PageLog(this.log, this.clock);
-        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle), features, new FeatureProjections([new ExportProjection(), this.planted]));
+        var exports = new ExportProjection();
+        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle), features, new FeatureProjections([exports, this.planted]), exports);
         this.controls = new AppLogControls(this.log, actions, pictures, this.reports, this.page, this.page.Cause, build, new LogOnScreen(this.screen));
         this.editor = new FakeNoteEditor(this.screen);
         this.formatting = new NoteFormatting(this.editor, features);

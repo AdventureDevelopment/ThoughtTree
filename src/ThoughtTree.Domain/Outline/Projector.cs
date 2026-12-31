@@ -73,10 +73,6 @@ public sealed record Projector
 
     public ExportPoint Seen() => ExportPoint.After(this.AppliedInAgreedOrder);
 
-    public ItemExported? LatestExportOf(ItemId item) => this.AppliedInAgreedOrder.OfType<ItemExported>().LastOrDefault(exported => exported.ItemId == item);
-
-    public bool HasExportFrom(DeviceId device) => this.AppliedInAgreedOrder.OfType<ItemExported>().Any(exported => exported.DeviceId == device);
-
     public StoredEvents StoredSince(Projector before)
     {
         var known = before.AppliedInAgreedOrder.Count;

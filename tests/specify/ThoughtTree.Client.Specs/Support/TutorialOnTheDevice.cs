@@ -31,7 +31,8 @@ public sealed class TutorialOnTheDevice
     private TutorialOnTheDevice(TreeStart start)
     {
         var clock = new SpecClock();
-        this.screen = new OutlineScreen(clock, new CountingIds(), start, SpecLog.NotKept(clock), new FeatureProjections([]));
+        var exports = new ExportProjection();
+        this.screen = new OutlineScreen(clock, new CountingIds(), start, SpecLog.NotKept(clock), new FeatureProjections([exports]), exports);
     }
 
     public static IReadOnlyList<string> Languages { get; } =

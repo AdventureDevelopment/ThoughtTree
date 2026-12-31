@@ -11,7 +11,6 @@ internal sealed class TreeInMemory
     private readonly TimeProvider time;
     private readonly IIdGenerator ids;
     private readonly IHandOutStoredEvents features;
-    private readonly DeviceId device;
     private Projector projector = Projector.Empty;
 
     public TreeInMemory(TimeProvider time, IIdGenerator ids, IHandOutStoredEvents features)
@@ -19,10 +18,12 @@ internal sealed class TreeInMemory
         this.time = time;
         this.ids = ids;
         this.features = features;
-        this.device = new DeviceId(this.NextId());
+        this.Device = new DeviceId(this.NextId());
     }
 
     public event Action<WrittenEvents>? Written;
+
+    public DeviceId Device { get; }
 
     public Tree Tree => this.projector.Tree;
 
@@ -81,10 +82,6 @@ internal sealed class TreeInMemory
 
     public ExportPoint Seen() => this.projector.Seen();
 
-    public ItemExported? LatestExportOf(ItemId item) => this.projector.LatestExportOf(item);
-
-    public bool HasExported() => this.projector.HasExportFrom(this.device);
-
     public void Export(ItemId item, ExportFormat format, ExportPoint seen) =>
         this.Write(this.NewAction(), stamp => OutlineCommands.Export(stamp, item, format, seen));
 
@@ -127,7 +124,7 @@ internal sealed class TreeInMemory
     }
 
     private Stamp StampAfter(EventClock? highest, ActionId action) =>
-        Stamp.Next(this.device, this.time.GetUtcNow(), highest, new EventId(this.NextId()), action);
+        Stamp.Next(this.Device, this.time.GetUtcNow(), highest, new EventId(this.NextId()), action);
 
     private ActionId NewAction() => new(this.NextId());
 

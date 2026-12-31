@@ -18,7 +18,7 @@ public sealed class OutlineScreen : IDragTarget
     private readonly ShownNodes shownOutline = new();
     private readonly ShownNodes shownBranch = new();
 
-    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, FeatureLog log, IHandOutStoredEvents features)
+    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, FeatureLog log, IHandOutStoredEvents features, ExportProjection exports)
     {
         this.Log = log;
         this.tree = new TreeInMemory(time, ids, features);
@@ -27,7 +27,7 @@ public sealed class OutlineScreen : IDragTarget
         this.tree.Written += written => log.TellCounted(TreeLines.Of(written.Kind), written.Times.ForTheLog());
         this.focus = new FocusTrail(this.tree);
         this.navigator = new Navigator(this.tree, log);
-        this.context = new ScreenContext(this.tree, this.navigator, this.focus, log);
+        this.context = new ScreenContext(this.tree, this.navigator, this.focus, log, exports);
         this.ImportSteps = new ImportSteps(this.context, time, this.DrawAgain);
         this.ExportSteps = new ExportSteps(this.context);
     }

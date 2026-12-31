@@ -1,15 +1,16 @@
 using ThoughtTree.Client.App.Export.Formats;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Export;
 
 internal static class BranchExport
 {
-    public static ExportSheet SheetFor(ItemId item, TreeInMemory tree)
+    public static ExportSheet SheetFor(ItemId item, TreeInMemory tree, PastExports past)
     {
-        FormatChoice? lastFormat = tree.LatestExportOf(item) is { } last ? FormatChoices.Of(last.Format) : null;
-        var warning = tree.HasExported() ? ExportWarning.Brief : ExportWarning.FullUnread;
+        FormatChoice? lastFormat = past.LatestExportOf(item) is { } last ? FormatChoices.Of(last.Format) : null;
+        var warning = past.HasExportFrom(tree.Device) ? ExportWarning.Brief : ExportWarning.FullUnread;
         return new(TitleOf(item, tree.Tree).WithoutMarkers(), new ItemCount(Branch(item, tree.Tree).Count), lastFormat, warning);
     }
 
