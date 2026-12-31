@@ -37,7 +37,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   M6 in `docs/architecture.md` section 10): the graph, what builds it and its domain events move out of
   `src/ThoughtTree.Domain/Outline` into `Graph`, the tests with them. A pull request of its own that only moves files and adapts
   namespaces (owner, 2026-12-30). All of `Outline` in Domain moves, `OutlineCommands` and `LandingZone` too: Import and Focus
-  use the commands as well, and splitting them would be more than a move (coordinator, 2026-12-31).
+  use some of the commands as well, `LandingZone` is needed by them, and splitting them would be more than a move (coordinator, 2026-12-31;
+  ADR-109 limits what may stay in `Outline`). What the outline alone needs goes back with the next entry.
 - **Types named after the graph** · `decision` · blocks: nothing (coordinator's suggestion, 2026-12-31; the owner does not know yet): `TreeBuilder`
   as `GraphBuilder`; `Projector` apart into the event log and what builds the graph; `Tree` also holds the tree's name, its inbox and whether it
   is archived, so it is more than a rename. With it: which commands of `OutlineCommands` the outline alone needs. After the folder.
