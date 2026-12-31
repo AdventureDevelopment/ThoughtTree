@@ -58,6 +58,11 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   No library covers what Fluxor and Blazor don't; the patterns to look at when a contract is shaped are in
   `docs/reviews/2026-12-30-search-for-a-ready-made-framework.md`. Open for the owner when the first state is saved: our
   own code or Fluxor.Persist (same report, last section).
+  To settle before the next slice, from the review of the first one (`docs/reviews/2026-12-31-export-domain-events.md`):
+  whether a feature gives only its empty state and how an event changes it, and the framework keeps the state; a feature
+  that fails must not cost the others an event (before the second feature); a change belongs to one tree (before the
+  second tree); where the interface between the tree and the framework lies, since ADR-105 allows in
+  `Framework.Contracts` only what a feature and the framework need of each other.
 - **Split `app.css` by feature** · `waiting: the first slice that shows something on the screen` (owner, 2026-12-30; M4
   and M5 in `docs/architecture.md` section 10); then `decision`. The trial says it can be split:
   `docs/spikes/2026-12-30-app-css-by-feature.md`, "Consequences and risks"; its code is on `claude/spike-css-by-feature`.
