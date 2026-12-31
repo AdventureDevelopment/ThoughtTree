@@ -77,7 +77,18 @@ public sealed record Projector
 
     public bool HasExportFrom(DeviceId device) => this.AppliedInAgreedOrder.OfType<ItemExported>().Any(exported => exported.DeviceId == device);
 
+    public StoredEvents StoredSince(Projector before)
+    {
+        var known = before.AppliedInAgreedOrder.Count;
+        return this.Continues(before)
+            ? new AddedAtTheEnd(this.AppliedInAgreedOrder.GetRange(known, this.AppliedInAgreedOrder.Count - known))
+            : new FromTheStart(this.AppliedInAgreedOrder);
+    }
+
     internal static Projector WithCheckpointInterval(int eventsPerCheckpoint) => new(eventsPerCheckpoint);
+
+    private bool Continues(Projector before) =>
+        before.AppliedInAgreedOrder is [.., var last] && this.AppliedInAgreedOrder[before.AppliedInAgreedOrder.Count - 1].EventId == last.EventId;
 
     private Projector Rebuilt(Projector withNewEvents, int earliestNew) =>
         earliestNew == this.AppliedInAgreedOrder.Count

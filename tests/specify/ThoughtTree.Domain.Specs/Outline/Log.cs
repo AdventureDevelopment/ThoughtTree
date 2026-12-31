@@ -1,4 +1,5 @@
 using ThoughtTree.Domain.Clock;
+using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
 using ThoughtTree.Testing.Outline;
 
@@ -57,6 +58,9 @@ internal sealed class Log(string device = Log.Laptop)
 
     public Log MarkInbox(long time, string item) =>
         this.Add(time, null, header => new TreeInboxSet(header.EventId, header.Device, header.Clock, header.Action, Id(item)));
+
+    public Log Export(long time, string item, ExportFormat format) =>
+        this.Add(time, null, header => new ItemExported(header.EventId, header.Device, header.Clock, header.Action, Id(item), format, Projector.Empty.Seen()));
 
     public Log Unknown(long time) =>
         this.Add(time, null, header => new FutureEvent(header.EventId, header.Device, header.Clock, header.Action));
