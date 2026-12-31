@@ -73,6 +73,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **An older message may stay after a tap that does nothing** · `task` (found while the scenarios of #103 were written,
   2026-12-30; read in the code, not tried): a tap on "Export unencrypted" before the tick, and Cancel of an import, seem
   to leave the export's message standing; D-207 (1) lets it go at the next action. First a scenario that shows it.
+- **Left by the review of #104** · `waiting: the next clean-code review` (`docs/reviews/2026-12-31-clean-code-first-slice.md`; owner,
+  2026-12-31: what is wrong is fixed at once, the rest waits here, ADR-108): D2 (the outline carries Export's state through), D6 (writing exports stays with
+  the tree), the rest of D1, D7 and C3 after the Fluxor slice, T2 (the same loop four times), C4 (two constructors), T11 (a step text), N3 (count sign 10
+  over all types together).
 - **Export specs that also pass without a sheet or an export** · `task` (finding 8 of
   `docs/reviews/2026-12-31-export-domain-events.md`, and the same form found in two more classes): lines with `?.` before a `Should…` call in `ExportingSpecs`,
   `OpeningTheExportSheetSpecs` and `ConfirmingTheWarningSpecs` check nothing when the value is missing. Make them
