@@ -18,11 +18,15 @@ internal sealed class TwoFeatures
 
     public TwoFeatures() => this.features = FeaturesInSpecs.ReportingErrorsTo(this.errors, Keep);
 
+    private TwoFeatures(FeaturesInSpecs features) => this.features = features;
+
     public IReadOnlyList<long> ReadByTheStrictOne => this.features.StateOf<StrictClocks>().Value.Read;
 
     public IReadOnlyList<long> ReadByTheOther => this.features.StateOf<AnyClocks>().Value.Read;
 
     public IReadOnlyList<Exception> Errors => this.errors;
+
+    public static TwoFeatures ThrowingErrors() => new(FeaturesInSpecs.ThrowingErrors(Keep));
 
     public void Create(string item, params long[] clocks) => this.GoTo(this.log.AddRange(clocks.Select(clock => this.Created(clock, item))));
 

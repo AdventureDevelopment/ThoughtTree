@@ -79,7 +79,7 @@ New, in `Framework.Parts`, with planted mistakes:
   - It recovers through a late event: never tried again.
   - A throwing listener doubles no event: state set first.
 - `ShowingFailedFeaturesSpecs` (display: the error): swallowed.
-- `StartingTheAppSpecs` (command: start), without any feature: empty list refused.
+- `StartingTheFrameworkSpecs` (command: start), without any feature: empty list refused.
 
 Old: `OpeningTheExportSheetSpecs` (store not started), `ExportingScreenSpecs` (Export missing). All tried.
 
