@@ -3,7 +3,7 @@ description: Coordinate the work queue through one worker session per item, keep
 ---
 
 You are the coordinator for this repository and branch. Keep your own context small: do no code work, read no code or
-test output yourself.
+test output yourself, except to check the findings and fixes of a small review (ADR-108).
 
 First read the newest coordinator handover: `docs/plan/handover-*.md` on main or on the newest remote branches
 (list them by last commit date). Then tell me in a few short lines the state it leaves (open pull requests, running
@@ -74,8 +74,7 @@ change nothing before I answer (owner, 2026-12-08).
   specs that guard them checked first (`docs/design/README.md`, "Restructure first"), and after it merges the worker
   measures its note again on the new `main` and the design step runs again.
 - Put each decision card of the reviewer to me the same way as a worker's.
-- After the feature's pull request merges, the clean-code review compares the code with its design note and reports a
-  drift as a finding.
+- The next clean-code review compares the code with its design note and reports a drift as a finding.
 
 ## At any time
 
@@ -128,15 +127,16 @@ change nothing before I answer (owner, 2026-12-08).
   after the merge (owner, 2026-12-22).
 - Before you tell me that a preview is ready, look at the run that deploys it, which does not show among the checks of
   the pull request, ask the preview several times, and start the app in it (owner, 2026-12-25).
-- After a pull request that changes production code (`src/**`) is merged, ask me whether it gets one independent
-  clean-code review; changes outside `src/**` (harness, CI, workflows, docs, spikes) do not count, so a pull request
-  without production code gets none (owner, 2026-12-06). If I say yes, run /clean-code-review on the pull requests I
-  pick and wait for its report. Put its decision cards to me one at a time the same way.
+- Before I try the preview of a pull request that changes production code (`src/**`), run /pull-request-review on it
+  once; it says which pull requests get none, what is fixed and what goes into the queue (owner, 2026-12-31, ADR-108).
+- After the second merged slice since the last clean-code review, and at the latest after the third, ask me whether it
+  runs now; changes outside `src/**` (harness, CI, workflows, docs, spikes) do not count (owner, 2026-12-06 and
+  2026-12-31). If I say yes, run /clean-code-review on the pull requests I pick and wait for its report. Put its decision cards to me one at a time the same way.
 - Then start one worker on the review's branch that carries out the review there: it records my decisions in the
   review file (each card marked with the decision and date), follows the refactoring order and the decisions, and
   marks each finding as done or says why not; same rules as any worker. The review's pull request holds all of it; add
   no item "Act on the review" to docs/plan/next-work.md (owner, 2026-12-06), except a design finding of the effort
-  "item" that I move to the queue (ADR-097).
+  "item" that I move to the queue (ADR-097); the entry a small review leaves is another thing (ADR-108).
 - A kind of finding that comes back in a later review becomes a check (architecture rule, analyzer or `.editorconfig`
   setting) where one can catch it, otherwise one short rule in AGENTS.md, not another finding.
 - Then tell me in a few short lines what was done, what the review found and what is next, and ask before starting the

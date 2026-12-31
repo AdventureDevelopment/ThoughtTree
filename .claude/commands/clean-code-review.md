@@ -1,6 +1,9 @@
 ---
-description: Start one independent clean-code review of the merged pull requests the owner picks (or a given commit range) in its own session
+description: Start one independent clean-code review of architecture and design over the merged pull requests the owner picks (or a given commit range) in its own session
 ---
+
+It covers two to three merged slices and asks whether the structure holds; what is wrong in a single pull request is
+found before its merge by `.claude/commands/pull-request-review.md` (owner, 2026-12-31, ADR-108).
 
 Start one reviewer session (create_session) on this repository and branch, same permission mode as yours, never plan
 mode. One reviewer at a time; do no review work yourself. Scope: the
@@ -13,6 +16,7 @@ scope filled in:
 - Review in two steps (ADR-097): the design first, then the lines. Read those pull requests' diffs and `main` as
   context, but leave out `docs/design/` until the comparison with the design notes below (ADR-107), and say so in the
   report if you saw part of a note before. Code that cannot be understood without its note is a finding.
+- Look at the slices together: who depends on whom, what each new feature had to repeat, what grew with each of them.
 - Step 1, design: read every type in the scope whole on `main`, its spec helpers included. Measure the
   warning signs of `docs/design/README.md` (of that folder, open only this file; signs 1 to 3 and 7 with
   the measuring script of AGENTS.md section 6). Ask of each type: how many reasons to change does it have; how many
@@ -29,6 +33,9 @@ scope filled in:
 - Then the comparison with the design notes (ADR-107): commit a first version of the review file (named
   below) with the findings of both steps, which the later steps complete, and only then open the design notes of those pull requests in `docs/design/`. Report each drift from a note as a finding, in a
   section of its own. Change or remove none of your findings because of a note; you may add a line that names it.
+- Then go through the entries "Left by the review of …" and "Left by the clean-code review of …" in docs/plan/next-work.md (ADR-108), which you leave unread
+  until here. Give each line of them one outcome in a section of its own: a finding of this review (name it), dropped
+  (say why), or an item of its own.
 - Step 3, rules (owner, 2026-12-13): read AGENTS.md whole against the work in scope and ask of each rule whether it
   helped, slowed the work without catching anything, repeats another rule or a check, or no longer fits the stage of
   the product. Propose removing, merging or shortening rules, and lighter owner steps, as cards; a proposed new rule
@@ -37,8 +44,8 @@ scope filled in:
   "known (file, finding id)". For each known kind, propose the check (architecture rule,
   analyzer or `.editorconfig` setting) that would catch it from now on, or one short rule for AGENTS.md if no check can.
 - Write `docs/reviews/<date>-<topic>.md` in the style of `docs/reviews/2026-11-26-clean-code.md`: TL;DR, how the review
-  ran, refactoring order, then the design findings, the line findings, the drift from the design notes and
-  the rules; per finding an id, `file:line`, what, why,
+  ran, refactoring order, then the design findings, the line findings, the drift from the design notes, what the small
+  reviews left, and the rules; per finding an id, `file:line`, what, why,
   fix, effort (S, M, L) and protected path (yes or no); a design finding may name types instead of `file:line` and may
   have the effort "item" (too large for the review's pull request; the owner decides whether it becomes an entry in
   docs/plan/next-work.md); findings that need an owner decision end as neutral cards (options with consequences and risks, no
@@ -50,4 +57,5 @@ scope filled in:
 
 Check the reviewer with get_session and its newest result events only. When the report arrives, archive the reviewer. The
 review's branch and pull request also carry out the review (owner, 2026-12-06): once the owner has decided the cards,
-the coordinator starts one worker that acts on the review in the same branch.
+the coordinator starts one worker that acts on the review in the same branch, and that worker removes the entries the
+review cleared. The review's pull request gets no review of its own; if it changes behaviour, ask the owner (ADR-108).
