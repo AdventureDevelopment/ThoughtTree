@@ -198,6 +198,7 @@ Scenario classes against what they name: `OpeningTheExportSheetSpecs` (command; 
 ## Decision cards
 
 **Card A · What `ChangeSince` promises (D3)**
+Decided (owner, 2026-12-31): (d), settled first in "Slice 2: keep the tree on the device (local store)".
 - (a) Only a later state of the same log: the scenario "A shorter event log than before starts the collecting over" and the length check go. Consequence: less code, and one spec on `main` is deleted. Risk: a later caller with another log gets a wrong answer without an error, unless the precondition is in the name (`ChangeSinceEarlier`) or fails loudly.
 - (b) Any log: `Continues` compares every known event. Consequence: the promise of the spec holds everywhere. Risk: each written event costs time in proportion to the log, against PF6, unless the comparison stops early where both lists share their nodes.
 - (c) The log answers with its change: `Add` and `AddRange` return the new projector together with the change. Consequence: two logs are never compared, and the wrong call cannot be written. Risk: every caller of `Add` and `AddRange` changes, and an import that adds in several steps has to join its changes.
