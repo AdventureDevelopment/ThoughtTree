@@ -252,6 +252,7 @@ Decided (owner, 2026-12-31): another way than the options: the tests move first,
 - (c) Keep the rule, and give every stand-in an entry in the queue that names when it goes. Consequence: nothing in the specs changes early. Risk: one more list to keep.
 
 **Card R2 · What a check already says (AGENTS.md section 4b, mostly)**
+Decided (owner, 2026-12-31): (c), once, and no new rule; a queue entry after the Fluxor slice.
 - Seen here: 25 sentences, about 1,500 of 6,900 words, describe what a rule class fails on; the paragraph on `bool` alone has 368 words. Every session reads them, and the failing check says the same when it matters.
 - (a) As it is. Consequence: a worker knows the check before the first build. Risk: the text grows with every check, and it can differ from what the check does.
 - (b) Mark such rules "(checked)", as "(build)" does, and leave the details to the check's message. Consequence: up to a fifth of the file goes. Risk: a worker learns details only from a red run; the messages have to be good enough first.

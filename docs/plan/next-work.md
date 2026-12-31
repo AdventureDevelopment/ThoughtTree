@@ -77,6 +77,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   2026-12-31: what is wrong is fixed at once, the rest waits here, ADR-108): D2 (the outline carries Export's state through), D6 (writing exports stays with
   the tree), the rest of D1, D7 and C3 after the Fluxor slice, T2 (the same loop four times), C4 (two constructors), T11 (a step text), N3 (count sign 10
   over all types together).
+- **Shorten the paragraph on `bool` in AGENTS.md** · `waiting: "Second slice: Fluxor keeps the last exports"` (owner, 2026-12-31, card R2 of
+  `docs/reviews/2026-12-31-clean-code-first-slice.md`): the rule and one example stay, the details go into the messages of `PrimitiveRules`,
+  `StateSwitchRules` and `VisitorRules`, which have to say them first. Only this paragraph, and no new rule.
 - **Export specs that also pass without a sheet or an export** · `task` (finding 8 of
   `docs/reviews/2026-12-31-export-domain-events.md`, and the same form found in two more classes): lines with `?.` before a `Should…` call in `ExportingSpecs`,
   `OpeningTheExportSheetSpecs` and `ConfirmingTheWarningSpecs` check nothing when the value is missing. Make them
