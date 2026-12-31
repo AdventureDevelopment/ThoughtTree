@@ -878,3 +878,7 @@
 {"at": "2026-12-30T23:01:00+01:00", "action": 320, "by": "me", "event": "item.created", "item": "patterns-yes", "parent": "patterns-first", "title": "Yes, compare the patterns first"}
 {"at": "2026-12-30T23:01:00+01:00", "action": 320, "by": "me", "event": "item.tagged", "item": "patterns-yes", "tag": "holds"}
 {"at": "2026-12-30T23:01:00+01:00", "action": 321, "by": "Claude", "event": "item.moved", "item": "known-patterns", "parent": "framework", "why": "The branch had grown deeper than the text of the tree can show"}
+{"at": "2026-12-31T03:48:00+01:00", "action": 322, "by": "me", "event": "item.created", "item": "b-in-tags", "parent": "known-patterns", "title": "What would a projection of its own look like in tags?"}
+{"at": "2026-12-31T03:48:00+01:00", "action": 323, "by": "Claude", "event": "item.created", "item": "b-in-tags-answer", "parent": "b-in-tags", "title": "Tags keep only who carries which tag; name and place of a tag come from the tree"}
+{"at": "2026-12-31T03:48:00+01:00", "action": 324, "by": "me", "event": "item.created", "item": "own-projection", "parent": "known-patterns", "title": "Each feature keeps its own projection and starts over when an older entry arrives late"}
+{"at": "2026-12-31T03:48:00+01:00", "action": 324, "by": "me", "event": "item.tagged", "item": "own-projection", "tag": "holds"}
