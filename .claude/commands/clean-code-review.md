@@ -33,7 +33,7 @@ scope filled in:
 - Then the comparison with the design notes (ADR-107): commit a first version of the review file (named
   below) with the findings of both steps, which the later steps complete, and only then open the design notes of those pull requests in `docs/design/`. Report each drift from a note as a finding, in a
   section of its own. Change or remove none of your findings because of a note; you may add a line that names it.
-- Then go through the entries "Left by the review of …" in docs/plan/next-work.md (ADR-108), which you leave unread
+- Then go through the entries "Left by the review of …" and "Left by the clean-code review of …" in docs/plan/next-work.md (ADR-108), which you leave unread
   until here. Give each line of them one outcome in a section of its own: a finding of this review (name it), dropped
   (say why), or an item of its own.
 - Step 3, rules (owner, 2026-12-13): read AGENTS.md whole against the work in scope and ask of each rule whether it

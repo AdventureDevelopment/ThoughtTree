@@ -3,7 +3,7 @@ description: Coordinate the work queue through one worker session per item, keep
 ---
 
 You are the coordinator for this repository and branch. Keep your own context small: do no code work, read no code or
-test output yourself.
+test output yourself, except to check the findings and fixes of a small review (ADR-108).
 
 First read the newest coordinator handover: `docs/plan/handover-*.md` on main or on the newest remote branches
 (list them by last commit date). Then tell me in a few short lines the state it leaves (open pull requests, running
