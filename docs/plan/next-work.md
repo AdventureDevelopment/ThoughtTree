@@ -37,28 +37,24 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/architecture.md` section 5; ADR-105, ADR-106; `docs/reviews/2026-12-26-client-architecture-draft.md`): build a
   small slice, step back, look at what was learned, then the next. Done when an old feature is rebuilt on the framework
   with all its specs green. Building stops when more is built than this feature needs, or when a mistake repeats. The
-  first slice is merged (#104, 2026-12-31): Export gets its domain events through a contract. The
-  second is built (2026-12-31, ADR-104, `docs/design/2026-12-31-fluxor-keeps-exports.md`): Fluxor keeps what Export works
-  out from them. Export cannot be taken out yet, because the projection, the commands, the log lines and the outline still name it
+  first slice is merged (#104, 2026-12-31): Export gets its domain events through a contract and keeps a projection of its
+  own; Export cannot be taken out yet, because the projection, the commands, the log lines and the outline still name it
   (M5, M8). The owner decides each next slice. An
-  event the core does not name counts as unknown today, and changing that touches the reference model (ADR-035). The checks for M4 to M9
-  come with the slices; of M9, `FeatureStateRules` checks the rules handed to `Keep`. For M4, what every feature changes today has to give way: the test ids go into
+  event the core does not name counts as unknown today, and changing that touches the reference model (ADR-035). The checks for M4 to M9 and the
+  ADR for Fluxor come with the slices. For M4, what every feature changes today has to give way: the test ids go into
   each feature's folder (owner, 2026-12-30), the styles are "Split `app.css` by feature", and the
   tutorial's lines and the adapter of a browser interface that only one feature needs, with its line in `Program`, are
   open.
   No library covers what Fluxor and Blazor don't; the patterns to look at when a contract is shaped are in
   `docs/reviews/2026-12-30-search-for-a-ready-made-framework.md`. Open for the owner when the first state is saved: our
   own code or Fluxor.Persist (same report, last section).
-  Open from the first two slices: a state per tree, since Fluxor keeps one per type (before the second tree); the
-  contract between the tree and the framework (`IEventLogFollower`) leaves `Framework.Contracts` when the tree has a
-  folder of its own (ADR-104, ADR-105). Before the tree is kept in the local store: how a feature's state gets the older
-  events at the start, when the tree begins from a snapshot and replays only the newer ones, and what `ChangeSince` says
-  about two logs that each lack some of the other's events (card A of the clean-code review of the first slice).
-  With the sheet of Export, from draft #100 (`claude/export-with-fluxor`): the states anew in each run of the shared UI
-  specs, since a sheet's state has no event log that starts it over (`AppStoreInEachRun`); errors of listeners, also after
-  a wait (`ListenerErrors`, `ShowingAListenersErrorSpecs`); a spec that a listener hears a change together with the
-  changed tree (`HearingAChangedTreeSpecs`): on 2026-12-31 the order in `TreeInMemory.Keep` could be swapped without a red
-  spec; that a rule handed to `Keep` stays pure when its state lies in Client.App, where no ban on I/O holds.
+  To settle before the next slice, from the review of the first one (`docs/reviews/2026-12-31-export-domain-events.md`):
+  whether a feature gives only its empty state and how an event changes it, and the framework keeps the state; a feature
+  that fails must not cost the others an event (before the second feature); a change belongs to one tree (before the
+  second tree); where the interface between the tree and the framework lies, since ADR-105 allows in
+  `Framework.Contracts` only what a feature and the framework need of each other. Before the tree is kept in the local
+  store: how a feature's projection gets the older events at the start, when the tree begins from a snapshot and replays
+  only the newer ones.
 - **Split `app.css` by feature** · `waiting: the first slice that shows something on the screen` (owner, 2026-12-30; M4
   and M5 in `docs/architecture.md` section 10); then `decision`. The trial says it can be split:
   `docs/spikes/2026-12-30-app-css-by-feature.md`, "Consequences and risks"; its code is on `claude/spike-css-by-feature`.
