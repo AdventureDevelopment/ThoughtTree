@@ -1,4 +1,5 @@
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Framework.Contracts;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
@@ -9,17 +10,20 @@ internal sealed class TreeInMemory
 {
     private readonly TimeProvider time;
     private readonly IIdGenerator ids;
-    private readonly DeviceId device;
+    private readonly IHandOutEventLogChanges changes;
     private Projector projector = Projector.Empty;
 
-    public TreeInMemory(TimeProvider time, IIdGenerator ids)
+    public TreeInMemory(TimeProvider time, IIdGenerator ids, IHandOutEventLogChanges changes)
     {
         this.time = time;
         this.ids = ids;
-        this.device = new DeviceId(this.NextId());
+        this.changes = changes;
+        this.Device = new DeviceId(this.NextId());
     }
 
     public event Action<WrittenEvents>? Written;
+
+    public DeviceId Device { get; }
 
     public Tree Tree => this.projector.Tree;
 
@@ -78,10 +82,6 @@ internal sealed class TreeInMemory
 
     public ExportPoint Seen() => this.projector.Seen();
 
-    public ItemExported? LatestExportOf(ItemId item) => this.projector.LatestExportOf(item);
-
-    public bool HasExported() => this.projector.HasExportFrom(this.device);
-
     public void Export(ItemId item, ExportFormat format, ExportPoint seen) =>
         this.Write(this.NewAction(), stamp => OutlineCommands.Export(stamp, item, format, seen));
 
@@ -98,7 +98,7 @@ internal sealed class TreeInMemory
             return AddOutcome.TreeChanged;
         }
 
-        this.projector = branch.WithBranch;
+        this.Keep(branch.WithBranch);
         if (!branch.Created.IsNone())
         {
             this.Written?.Invoke(WrittenEvents.Created(branch.Created));
@@ -111,13 +111,20 @@ internal sealed class TreeInMemory
         where TEvent : TreeEvent
     {
         var treeEvent = command(this.StampAfter(this.projector.HighestClock, action));
-        this.projector = this.projector.Add(treeEvent);
+        this.Keep(this.projector.Add(treeEvent));
         this.Written?.Invoke(WrittenEvents.One(treeEvent));
         return treeEvent;
     }
 
+    private void Keep(Projector next)
+    {
+        var before = this.projector;
+        this.projector = next;
+        this.changes.HandOut(next.ChangeSince(before));
+    }
+
     private Stamp StampAfter(EventClock? highest, ActionId action) =>
-        Stamp.Next(this.device, this.time.GetUtcNow(), highest, new EventId(this.NextId()), action);
+        Stamp.Next(this.Device, this.time.GetUtcNow(), highest, new EventId(this.NextId()), action);
 
     private ActionId NewAction() => new(this.NextId());
 

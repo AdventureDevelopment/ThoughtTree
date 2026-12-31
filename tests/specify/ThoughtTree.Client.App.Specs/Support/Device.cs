@@ -1,5 +1,7 @@
 using ThoughtTree.Client.App.Diagnostics;
+using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.Framework.Parts;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Testing;
@@ -14,6 +16,7 @@ public sealed partial class Device
 
     private readonly OutlineScreen screen;
     private readonly SpecClock clock = new();
+    private readonly PlantedProjection planted = new();
     private readonly FakeNoteEditor editor;
     private readonly NoteFormatting formatting;
     private readonly PageKeyboard keyboard;
@@ -38,7 +41,8 @@ public sealed partial class Device
         var actions = new ActionLog(this.log, pictures, page.Cause);
         var features = new FeatureLog(this.log, actions, pictures);
         this.reports = new PageLog(this.log, this.clock);
-        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle), features);
+        var exports = new ExportProjection();
+        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle), features, new FeatureProjections([exports, this.planted]), exports);
         this.controls = new AppLogControls(this.log, actions, pictures, this.reports, this.page, this.page.Cause, build, new LogOnScreen(this.screen));
         this.editor = new FakeNoteEditor(this.screen);
         this.formatting = new NoteFormatting(this.editor, features);
@@ -49,6 +53,10 @@ public sealed partial class Device
     public string Outline => OutlineText.Of(Lines(this.screen.Nodes.Where(node => node.Title != InboxTitle).ToList(), 0));
 
     public string OutlineWithInbox => OutlineText.Of(Lines(this.screen.Nodes, 0));
+
+    public IReadOnlyList<string> TitlesAFeatureHasRead => this.planted.Titles;
+
+    public int EventsAFeatureReadLast => this.planted.EventsInTheLastChange;
 
     public static Device FirstStart(params string[] tutorialLines) => new(IndentedTree.Parse(string.Join('\n', tutorialLines)));
 
