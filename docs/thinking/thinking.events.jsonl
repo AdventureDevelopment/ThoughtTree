@@ -935,3 +935,5 @@
 {"at": "2026-12-31T13:11:00+01:00", "action": 361, "by": "me", "event": "item.tagged", "item": "tests-move-first-yes", "tag": "holds"}
 {"at": "2026-12-31T13:11:00+01:00", "action": 361, "by": "me", "event": "item.tagged", "item": "tests-folder-answer", "tag": "holds"}
 {"at": "2026-12-31T13:26:00+01:00", "action": 362, "by": "me", "event": "item.created", "item": "gtd", "parent": null, "title": "We nearly follow the pattern of Getting Things Done", "note": "Maybe we should formalize it to make thinking easier?"}
+{"at": "2026-12-31T14:48:00+01:00", "action": 363, "by": "me", "event": "item.created", "item": "idempotent", "parent": "slice-fluxor", "title": "That the same event can arrive twice without harm is called idempotent; call it by its name", "note": "It is a cornerstone in event driven systems."}
+{"at": "2026-12-31T14:48:00+01:00", "action": 364, "by": "Claude", "event": "item.created", "item": "idempotent-pure", "parent": "idempotent", "title": "Two known names: the framework takes the event log idempotently, a feature's rule is a pure function", "note": "The framework makes sure that no event counts twice, so a rule that counts may stay simple."}
