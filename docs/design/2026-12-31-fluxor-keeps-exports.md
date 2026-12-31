@@ -81,9 +81,9 @@ New, in `Framework.Parts`, with planted mistakes:
 - `ShowingFailedFeaturesSpecs` (display: the error): swallowed.
 - `StartingTheAppSpecs` (command: start), without any feature: empty list refused.
 
-Existing: `OpeningTheExportSheetSpecs` (store not started), `ExportingScreenSpecs` (Export missing). Tried, except first commits.
+Old: `OpeningTheExportSheetSpecs` (store not started), `ExportingScreenSpecs` (Export missing). All tried.
 
-New rules, with breaches, after `AppStoreRules` of #100:
+`FeatureStateRules`, with breaches, after #100:
 
 - Only `Framework.Parts` uses Fluxor's store, dispatcher or features; no Fluxor type in `Framework.Contracts`; no assembly search.
 - The rule given to `Keep` is pure: it captures nothing, calls only its own state.
@@ -100,7 +100,7 @@ Open: several trees. one state per type must hold them all, the hand-over name o
 
 ## Cost
 
-`Fluxor` 6.11.0, MIT; its dependency and the specs' `Microsoft.Extensions.DependencyInjection` (MIT) are in the app. Download: 171 KiB with `Fluxor.Blazor.Web` (spike, table 2), which comes later.
+`Fluxor` 6.11.0, MIT; its dependency and the specs' `Microsoft.Extensions.DependencyInjection` (MIT) are in the app. Download, not AOT: 49 KiB over `main` (Brotli files of `dotnet publish src/ThoughtTree.Client -c Release`, 2026-12-31).
 
 ## Alternative considered
 
