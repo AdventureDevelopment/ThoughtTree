@@ -1008,7 +1008,7 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-094](adr/ADR-094-spec-screenshots-on-the-preview.md) | The screenshots of the UI specifications are shown on the pull request's preview (amends ADR-064, ADR-093) | `tests/specify/**`, `.github/workflows/preview-build.yml`, `.github/pull_request_template.md`, `eng/deploy/**` |
 | [ADR-095](adr/ADR-095-new-lessons-in-existing-tutorials.md) | New lessons reach a tutorial that already exists (Proposed) | `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**` |
 | [ADR-096](adr/ADR-096-inter-as-base-font.md) | Inter is the base font, shipped with the app (amends ADR-061) | `src/ThoughtTree.Client*/**`, `eng/fonts/**` |
-| [ADR-097](adr/ADR-097-design-step-and-two-step-review.md) | A design step before a feature's first spec; reviews look at the design first (amends D-46; amended by ADR-098, ADR-100 and ADR-107) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
+| [ADR-097](adr/ADR-097-design-step-and-two-step-review.md) | A design step before a feature's first spec; reviews look at the design first (amends D-46; amended by ADR-098, ADR-100, ADR-107 and ADR-108) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-098](adr/ADR-098-design-note-only-for-new-state.md) | A design note only for a new type, state or event, or when the large-class signs fire (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-099](adr/ADR-099-spec-changes-approved-in-the-pull-request-review.md) | The owner's pull request review approves the spec changes its description lists (amends ADR-035) | `tests/specify/**`, `.github/**`, `.claude/commands/**` |
 | [ADR-100](adr/ADR-100-one-design-note-per-pull-request.md) | One design note per pull request; earlier notes are frozen (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
@@ -1016,7 +1016,8 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-102](adr/ADR-102-bold-lines-until-the-tree-feature.md) | "Keep as one note" makes bold lines until the tree feature exists (amends ADR-079) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
 | [ADR-105](adr/ADR-105-folders-of-the-client-framework.md) | Folders of the client framework (amends ADR-054) | `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Domain/**` (only the rules for skills) |
 | [ADR-106](adr/ADR-106-the-outline-is-one-layout.md) | The outline is one layout among others (amends ADR-062) | `src/ThoughtTree.Client*/**` |
-| [ADR-107](adr/ADR-107-reviewer-sees-the-plan-last.md) | The clean-code reviewer opens the design note only after its own findings (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
+| [ADR-107](adr/ADR-107-reviewer-sees-the-plan-last.md) | The clean-code reviewer opens the design note only after its own findings (amends ADR-097; amended by ADR-108) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
+| [ADR-108](adr/ADR-108-small-review-before-large-review-after.md) | A small review before each merge, a clean-code review over two to three slices (amends ADR-097 and ADR-107) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 
 **Open decisions**
 
@@ -1252,6 +1253,8 @@ For M4 to M9:
 | Event | Short for domain event, wherever no app event is near |
 | Event Log | The sequence of all domain events of one tree (owner, 2026-12-31) |
 | Projection | What is worked out by replaying events: the tree, and in the client framework also what a feature keeps for itself, such as the last export format of each item (owner, 2026-12-31) |
+| Idempotent | Handling the same event or the same event log again changes nothing: no event is skipped, none counts twice; what the framework promises when it hands the event log to the features' states (owner, 2026-12-31, ADR-104) |
+| Pure Function | Same input, same result, nothing else touched; what a feature's rule for changing its state has to be, so that starting over gives the same state; it need not be idempotent (owner, 2026-12-31, ADR-104) |
 | Snapshot | A saved projection of the tree, used to speed up replay |
 | App Ready | The moment the started app can show content, before the tree is loaded; app start is measured up to it (PF8, PF9), the tree from it (PF1) |
 | Event Block | A local, rebuildable encrypted copy of about 1,000 events, used to speed up replay (ADR-086) |

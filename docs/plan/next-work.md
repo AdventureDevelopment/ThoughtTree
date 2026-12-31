@@ -11,7 +11,7 @@ Two queues (owner, 2026-12-12; cards A, G and I of `docs/reviews/2026-12-12-feat
   - `task`: work for one worker session; "next" is the first `task` item.
   - `decision`: the owner decides, no worker starts; the coordinator puts it to the owner as a card. It names the
     items it blocks as "blocks: <item titles>", or "blocks: nothing" (owner, 2026-12-12). A worker that stops for an owner decision keeps its item and marks it `decision`.
-  - `waiting: <trigger>`: skipped until the feature named as its trigger is merged; then it becomes `task` or `decision`.
+  - `waiting: <trigger>`: skipped until its trigger has happened, mostly a feature that is merged; then it becomes `task` or `decision`.
 - Foundation first (owner, 2026-12-30): new features and additions to existing ones wait until "The client framework, in small slices" is done, also
   where their marker names another trigger; fixes of existing behaviour go on.
 - The device queue holds the checks that need a real device, most of them an iPhone or iPad; it is worked on only when the owner says that device is at hand.
@@ -23,6 +23,17 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
+- **Second slice: Fluxor keeps the last exports** · `task` (owner, 2026-12-31: the framework keeps the state, and Fluxor is the
+  part of it that does; "Build the fluxor slice"; built on `claude/fluxor-keeps-exports`): Fluxor takes the place of `FeatureProjections` and `ExportProjection`; Export gives
+  only its empty state and how an event changes it. The tree stays our own (owner, 2026-12-26). ADR-104
+  (accepted by the owner 2026-12-31) and the design note are on that branch until it merges. Nothing changes on the screen; the sheet of Export
+  follows in the slice after.
+- **Third slice: the sheet of Export** · `decision` · blocks: "The client framework, in small slices" (the owner decides each next slice; ADR-104,
+  ADR-106): Fluxor keeps the sheet's state too, changed by app events. To reuse from draft #100 (`claude/export-with-fluxor`): a new store
+  in each run of the spec host (`AppStoreInEachRun`, `SpecRun.Part`); what happens when a listener fails (`Listener`, `WaitingListener`,
+  `ListenerErrors`, `ShowingAListenersErrorSpecs`); a change arrives together with the changed tree (`HearingAChangedTreeSpecs`; no spec on
+  `main` shows it); the checks on components (`SmartComponent`, `AppStoreRules`) and on names (`FeatureNameRules`); the app without one of
+  its features (`StartingWithoutAFeatureSpecs`, `PlantedNeighbour`, `PlantedSheet`).
 - **`TreeEvent` becomes `DomainEvent`** · `task` (owner,
   2026-12-31; glossary, "Domain Event"): a rename only, in a pull request of its own, in `src/`, the tests and
   the reference model, whose change the owner approved with it. No stored format changes.
@@ -40,21 +51,23 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   first slice is merged (#104, 2026-12-31): Export gets its domain events through a contract and keeps a projection of its
   own; Export cannot be taken out yet, because the projection, the commands, the log lines and the outline still name it
   (M5, M8). The owner decides each next slice. An
-  event the core does not name counts as unknown today, and changing that touches the reference model (ADR-035). The checks for M4 to M9 and the
-  ADR for Fluxor come with the slices. For M4, what every feature changes today has to give way: the test ids go into
+  event the core does not name counts as unknown today, and changing that touches the reference model (ADR-035). The checks for M4 to M9
+  come with the slices. For M4, what every feature changes today has to give way: the test ids go into
   each feature's folder (owner, 2026-12-30), the styles are "Split `app.css` by feature", and the
   tutorial's lines and the adapter of a browser interface that only one feature needs, with its line in `Program`, are
   open.
   No library covers what Fluxor and Blazor don't; the patterns to look at when a contract is shaped are in
   `docs/reviews/2026-12-30-search-for-a-ready-made-framework.md`. Open for the owner when the first state is saved: our
   own code or Fluxor.Persist (same report, last section).
-  To settle before the next slice, from the review of the first one (`docs/reviews/2026-12-31-export-domain-events.md`):
-  whether a feature gives only its empty state and how an event changes it, and the framework keeps the state; a feature
-  that fails must not cost the others an event (before the second feature); a change belongs to one tree (before the
+  Still to settle, from the review of the first slice (`docs/reviews/2026-12-31-export-domain-events.md`; that the framework keeps
+  the state and that a failing feature costs the others no event is settled by ADR-104): a change belongs to one tree (before the
   second tree); where the interface between the tree and the framework lies, since ADR-105 allows in
   `Framework.Contracts` only what a feature and the framework need of each other. Before the tree is kept in the local
   store: how a feature's projection gets the older events at the start, when the tree begins from a snapshot and replays
   only the newer ones.
+- **What the user sees when a feature fails** · `waiting: the first feature after Export whose state shows something the user relies on, such as tags` (owner,
+  2026-12-31, with ADR-104): in the Fluxor slice the action goes on, the feature stands still, and the error is only in the browser's console and the
+  app log. Draft #100 showed Blazor's error bar. The owner decides before that feature is built.
 - **Split `app.css` by feature** · `waiting: the first slice that shows something on the screen` (owner, 2026-12-30; M4
   and M5 in `docs/architecture.md` section 10); then `decision`. The trial says it can be split:
   `docs/spikes/2026-12-30-app-css-by-feature.md`, "Consequences and risks"; its code is on `claude/spike-css-by-feature`.
@@ -68,6 +81,16 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **An older message may stay after a tap that does nothing** · `task` (found while the scenarios of #103 were written,
   2026-12-30; read in the code, not tried): a tap on "Export unencrypted" before the tick, and Cancel of an import, seem
   to leave the export's message standing; D-207 (1) lets it go at the next action. First a scenario that shows it.
+- **Left by the clean-code review of #104** · `waiting: the next clean-code review` (`docs/reviews/2026-12-31-clean-code-first-slice.md`; owner,
+  2026-12-31: what is wrong is fixed at once, the rest waits here; that review ran before ADR-108, so this is the only large one that leaves an
+  entry). Done with #106: C1, T1, T3, T6 to T10. Coming with the Fluxor slice: D4, C2, C5, C6, T5 and the spec of D5 and N2. D3 and N1 are in
+  "Slice 2: keep the tree on the device (local store)", T4 in "Export specs that also pass without a sheet or an export". Left: who owns the
+  life of a feature's state once a stored tree is opened (D5), D2 (the outline carries Export's state through), D6 (writing exports stays with
+  the tree), the rest of D1, D7 and C3 after the Fluxor slice, T2 (the same loop four times), C4 (two constructors), T11 (a step text), N3 (count sign 10
+  over all types together).
+- **Shorten the paragraph on `bool` in AGENTS.md** · `waiting: "Second slice: Fluxor keeps the last exports"` (owner, 2026-12-31, card R2 of
+  `docs/reviews/2026-12-31-clean-code-first-slice.md`): the rule and one example stay, the details go into the messages of `PrimitiveRules`,
+  `StateSwitchRules` and `VisitorRules`, which have to say them first. Only this paragraph, and no new rule.
 - **Export specs that also pass without a sheet or an export** · `task` (finding 8 of
   `docs/reviews/2026-12-31-export-domain-events.md`, and the same form found in two more classes): lines with `?.` before a `Should…` call in
   `OpeningTheExportSheetSpecs` and `ConfirmingTheWarningSpecs` check nothing when the value is missing. Make them
@@ -189,7 +212,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   scope", decision 7) and the invariant catalogue in section 8. Padding of event payloads and content blobs (ADR-087)
   follows in step 3; its tests carry `ADR-087` and `ADR-092`, and ADR-081 needs a tagged test before release 1 (card B
   of `docs/reviews/2026-11-29-doc-pointer-rules.md`).
-- **Slice 2: keep the tree on the device (local store)** · `waiting: "The client framework, in small slices" and "Rest of foundation step 2a"` (owner, 2026-12-05; that it waits for the framework: owner, 2026-12-30): step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06), and the place last worked on, so the app opens there: Focus and the scroll position (D-4; L5 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E); its UI specs load the stored state through the spec host, whose loaded state and reset grow with it (`tests/support/README.md`); the spec helpers wait only for the next animation frame after each tap and key, so slice 2 adds a real idle signal that also waits for pending storage writes (review of the spec host pull request, 2026-12-13); it writes the stored-format version with each tree and shows a tree of another format as "not readable" (ADR-085), and stores events only after the payload wrapper of "Rest of foundation step 2a", so the stored format changes once less; until then a phone that drops the page while the file picker of an import is open loses the tree; from when real notes may be stored is open (see "Notes on shared and public devices") (owner, 2026-12-22).
+- **Slice 2: keep the tree on the device (local store)** · `waiting: "The client framework, in small slices" and "Rest of foundation step 2a"` (owner, 2026-12-05; that it waits for the framework: owner, 2026-12-30): to settle first (owner, 2026-12-31): what `Projector.ChangeSince` promises once two logs can share events and each lack some, a stored one and a newer one (card A of `docs/reviews/2026-12-31-clean-code-first-slice.md`). Step 4 of decision 7; it keeps the collapsed items too, per tree (ADR-013; found with "Expand and collapse", 2026-12-06), and the place last worked on, so the app opens there: Focus and the scroll position (D-4; L5 of `docs/reviews/2026-12-12-ux-concept-trace.md`, card E); its UI specs load the stored state through the spec host, whose loaded state and reset grow with it (`tests/support/README.md`); the spec helpers wait only for the next animation frame after each tap and key, so slice 2 adds a real idle signal that also waits for pending storage writes (review of the spec host pull request, 2026-12-13); it writes the stored-format version with each tree and shows a tree of another format as "not readable" (ADR-085), and stores events only after the payload wrapper of "Rest of foundation step 2a", so the stored format changes once less; until then a phone that drops the page while the file picker of an import is open loses the tree; from when real notes may be stored is open (see "Notes on shared and public devices") (owner, 2026-12-22).
 - **Paste as Markdown** · `waiting: "The client framework, in small slices"` (owner, 2026-12-14, step 4 of `docs/design/2026-12-14-markdown.md`; D-61, D-62, ADR-052): pasted HTML becomes
   Markdown, "Paste as plain text" and Ctrl+Shift+V; copying gives Markdown as plain text and HTML (D-61). Release 1 core. Includes the owner's decision on headings, put as a card before its design note (owner, 2026-12-20): which
   heading levels become thoughts (D-155's minimal form of 2026-12-07 converts only `## `), whether a note may hold headings
