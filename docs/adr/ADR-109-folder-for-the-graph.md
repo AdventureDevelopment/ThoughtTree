@@ -1,10 +1,10 @@
 # ADR-109: A folder for the graph in Domain
 
-id: ADR-109 · status: Proposed · kind: constraint
+id: ADR-109 · status: Accepted · kind: constraint
 
 applies_to: `src/ThoughtTree.Domain/**`, `tests/**/ThoughtTree.Domain.*/**`
 
-Amends ADR-054 (folders by feature: Domain also has the folder `Graph`); owner decisions 2026-12-30 (a folder of its own for the tree) and 2026-12-31 (its name); relies on ADR-105 (the core and the skills) and ADR-053 (dependencies point inwards).
+Amends ADR-054 (folders by feature: Domain also has the folder `Graph`); owner decisions 2026-12-30 (a folder of its own for the tree) and 2026-12-31 (its name), accepted by the owner 2026-12-31; relies on ADR-105 (the core and the skills) and ADR-053 (dependencies point inwards).
 
 - **MUST** put into the folder `Graph` of Domain the graph (the items with their texts, their nesting and, once built, the relations), what builds it from the domain events, and the basic domain events, also those about the tree itself (its inbox, archiving it)
 - **MUST** keep the event log and the order of its events in `Graph` until they have a folder of their own

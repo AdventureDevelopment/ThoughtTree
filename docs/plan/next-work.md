@@ -36,8 +36,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **`TreeEvent` becomes `DomainEvent`** · `task` (owner,
   2026-12-31; glossary, "Domain Event"): a rename only, in a pull request of its own, in `src/`, the tests and
   the reference model, whose change the owner approved with it. No stored format changes.
-- **The graph gets a folder of its own in Domain** · `waiting: ADR-109 accepted` (owner,
-  2026-12-30 and 2026-12-31; M6 in `docs/architecture.md` section 10): the graph, what builds it and its domain events move out of
+- **The graph gets a folder of its own in Domain** · `task` (owner, 2026-12-30 and 2026-12-31; ADR-109; after "`TreeEvent` becomes
+  `DomainEvent`"; M6 in `docs/architecture.md` section 10): the graph, what builds it and its domain events move out of
   `src/ThoughtTree.Domain/Outline` into `Graph`, the tests with them. A pull request of its own that only moves files and adapts
   namespaces (owner, 2026-12-30). To settle in the work: what stays in `Outline`; `LandingZone` and `OutlineCommands` are the candidates,
   and Import and Capture use `OutlineCommands` too.
