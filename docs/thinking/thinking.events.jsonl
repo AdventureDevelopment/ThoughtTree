@@ -884,3 +884,5 @@
 {"at": "2026-12-31T03:48:00+01:00", "action": 324, "by": "me", "event": "item.tagged", "item": "own-projection", "tag": "holds"}
 {"at": "2026-12-31T05:43:00+01:00", "action": 325, "by": "me", "event": "item.created", "item": "part-calls-features", "parent": "own-projection", "title": "A small part of the framework passes the stored entries on to the features, not the tree's own code"}
 {"at": "2026-12-31T05:43:00+01:00", "action": 325, "by": "me", "event": "item.tagged", "item": "part-calls-features", "tag": "holds"}
+{"at": "2026-12-31T05:50:00+01:00", "action": 326, "by": "me", "event": "item.created", "item": "lines-stay", "parent": "own-projection", "title": "The existing test lines stay word for word; a small test helper answers them"}
+{"at": "2026-12-31T05:50:00+01:00", "action": 326, "by": "me", "event": "item.tagged", "item": "lines-stay", "tag": "holds"}
