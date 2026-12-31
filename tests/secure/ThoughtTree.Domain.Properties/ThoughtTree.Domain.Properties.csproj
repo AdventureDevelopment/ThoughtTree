@@ -10,8 +10,4 @@
     <ProjectReference Include="..\ThoughtTree.Domain.Model\ThoughtTree.Domain.Model.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Using Include="ThoughtTree.Testing.Export" />
-  </ItemGroup>
-
 </Project>
