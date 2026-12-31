@@ -38,13 +38,14 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **`TreeEvent` becomes `DomainEvent`** · `task` (owner,
   2026-12-31; glossary, "Domain Event"): a rename only, in a pull request of its own, in `src/`, the tests and
   the reference model, whose change the owner approved with it. No stored format changes.
-- **The tree gets a folder of its own in Domain** · `decision` · blocks: nothing (owner,
-  2026-12-30; M6 in `docs/architecture.md` section 10): the tree, its items, the projection and the basic events move out
-  of `src/ThoughtTree.Domain/Outline`, since the tree belongs to the core and the outline is a feature. A pull request of
-  its own that only moves files and adapts namespaces (owner, 2026-12-30). The owner still decides the folder's
-  name; that the relations belong with the tree's nesting, as the graph, is decided ("Tree, structure and core: the words" in `docs/architecture.md`
-  section 9), and ADR-054 is amended first, since it allows no such folder; `Tree` would clash with the type of that name, and `Trees` is the feature that manages several trees. To settle
-  in the work: what stays in `Outline`.
+- **The graph gets a folder of its own in Domain** · `waiting: ADR-109 accepted` (owner,
+  2026-12-30 and 2026-12-31; M6 in `docs/architecture.md` section 10): the graph, what builds it and its domain events move out of
+  `src/ThoughtTree.Domain/Outline` into `Graph`, the tests with them. A pull request of its own that only moves files and adapts
+  namespaces (owner, 2026-12-30). To settle in the work: what stays in `Outline`; `LandingZone` and `OutlineCommands` are the candidates,
+  and Import and Capture use `OutlineCommands` too.
+- **Types named after the graph** · `decision` · blocks: nothing (coordinator's suggestion, 2026-12-31; the owner does not know yet): `TreeBuilder`
+  as `GraphBuilder`; `Projector` apart into the event log and what builds the graph; `Tree` also holds the tree's name, its inbox and whether it
+  is archived, so it is more than a rename. After the folder.
 - **The client framework, in small slices** · `decision` · blocks: every item that waits for it (owner, 2026-12-30;
   `docs/architecture.md` section 5; ADR-105, ADR-106; `docs/reviews/2026-12-26-client-architecture-draft.md`): build a
   small slice, step back, look at what was learned, then the next. Done when an old feature is rebuilt on the framework
