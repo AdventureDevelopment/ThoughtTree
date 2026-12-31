@@ -882,3 +882,5 @@
 {"at": "2026-12-31T03:48:00+01:00", "action": 323, "by": "Claude", "event": "item.created", "item": "b-in-tags-answer", "parent": "b-in-tags", "title": "Tags keep only who carries which tag; name and place of a tag come from the tree"}
 {"at": "2026-12-31T03:48:00+01:00", "action": 324, "by": "me", "event": "item.created", "item": "own-projection", "parent": "known-patterns", "title": "Each feature keeps its own projection and starts over when an older entry arrives late"}
 {"at": "2026-12-31T03:48:00+01:00", "action": 324, "by": "me", "event": "item.tagged", "item": "own-projection", "tag": "holds"}
+{"at": "2026-12-31T05:43:00+01:00", "action": 325, "by": "me", "event": "item.created", "item": "part-calls-features", "parent": "own-projection", "title": "A small part of the framework passes the stored entries on to the features, not the tree's own code"}
+{"at": "2026-12-31T05:43:00+01:00", "action": 325, "by": "me", "event": "item.tagged", "item": "part-calls-features", "tag": "holds"}
