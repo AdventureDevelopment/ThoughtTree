@@ -1,10 +1,10 @@
 # ADR-108: A small review before each merge, a clean-code review over two to three slices
 
-id: ADR-108 · status: Proposed · kind: constraint
+id: ADR-108 · status: Accepted · kind: constraint
 
 applies_to: `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**`
 
-Amends ADR-097 (the clean-code review covers two to three merged slices, and a small review comes before each merge) and ADR-107 (the reviewer before the merge does not get the design note at all); the content decided by the owner 2026-12-31; relies on ADR-097 (the clean-code review in two steps) and ADR-107 (own findings before the design notes).
+Amends ADR-097 (the clean-code review covers two to three merged slices, and a small review comes before each merge) and ADR-107 (the reviewer before the merge does not get the design note at all); owner decision 2026-12-31, accepted by the owner 2026-12-31; relies on ADR-097 (the clean-code review in two steps) and ADR-107 (own findings before the design notes).
 
 - **MUST** have each pull request that changes `src/**` read once by one independent reviewer before the merge, except a pure rename, a fix without new type or state, and the pull request of a clean-code review
 - **MUST** fix in the pull request only what it brought in and is wrong: the app does something wrong or loses something; a rule, an ADR or an owner decision is broken; a new or changed test misses the mistake it should find; a name does not fit the purpose

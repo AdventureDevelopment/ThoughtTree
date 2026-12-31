@@ -260,7 +260,7 @@ Decided (owner, 2026-12-31): (c), once, and no new rule; a queue entry after the
 - (c) Shorten only the `bool` paragraph: the rule and one example, the rest in the messages of its three checks. Consequence: the longest paragraph becomes readable. Risk: small gain.
 
 **Card R3 · Two independent readers for one small slice (`.claude/commands/coordinator.md`, `.claude/commands/clean-code-review.md`)**
-Decided (owner, 2026-12-31): one small review before each merge, this one over two to three slices (ADR-108, proposed).
+Decided (owner, 2026-12-31): one small review before each merge, this one over two to three slices (ADR-108).
 - Seen here: #104 was read at c40d542 before the merge and here after it. The first review planted mistakes and led to five fixes; of the 24 findings here 3 repeat it and 4 more overlap in part. The fixes after the first review were read by nobody until this one.
 - (a) Both for every slice. Consequence: the most is found. Risk: two reports and two rounds of cards per slice for the owner.
 - (b) One reader before the merge for each slice; the clean-code review after several slices. Consequence: one round per slice. Risk: names and contracts settle before the clean-code review sees them.
