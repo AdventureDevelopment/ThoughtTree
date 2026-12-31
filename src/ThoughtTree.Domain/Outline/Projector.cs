@@ -26,45 +26,45 @@ public sealed record Projector
 
     private ImmutableHashSet<EventId> Ids { get; init; } = [];
 
-    private ImmutableList<TreeEvent> AppliedInAgreedOrder { get; init; } = [];
+    private ImmutableList<DomainEvent> AppliedInAgreedOrder { get; init; } = [];
 
     private ImmutableList<Checkpoint> Checkpoints { get; init; }
 
-    public Projector Add(TreeEvent treeEvent)
+    public Projector Add(DomainEvent domainEvent)
     {
-        if (this.Ids.Contains(treeEvent.EventId))
+        if (this.Ids.Contains(domainEvent.EventId))
         {
             return this;
         }
 
-        var position = ~this.AppliedInAgreedOrder.BinarySearch(treeEvent, EventKey.AgreedOrder);
+        var position = ~this.AppliedInAgreedOrder.BinarySearch(domainEvent, EventKey.AgreedOrder);
         var withEvent = this with
         {
-            Ids = this.Ids.Add(treeEvent.EventId),
-            AppliedInAgreedOrder = this.AppliedInAgreedOrder.Insert(position, treeEvent),
+            Ids = this.Ids.Add(domainEvent.EventId),
+            AppliedInAgreedOrder = this.AppliedInAgreedOrder.Insert(position, domainEvent),
         };
 
         return this.Rebuilt(withEvent, position);
     }
 
-    public Projector AddRange(IEnumerable<TreeEvent> events)
+    public Projector AddRange(IEnumerable<DomainEvent> events)
     {
-        var newEvents = events.DistinctBy(treeEvent => treeEvent.EventId).Where(treeEvent => !this.Ids.Contains(treeEvent.EventId)).Order(EventKey.AgreedOrder).ToList();
+        var newEvents = events.DistinctBy(domainEvent => domainEvent.EventId).Where(domainEvent => !this.Ids.Contains(domainEvent.EventId)).Order(EventKey.AgreedOrder).ToList();
         if (newEvents.Count == 0)
         {
             return this;
         }
 
         var applied = this.AppliedInAgreedOrder;
-        foreach (var treeEvent in newEvents)
+        foreach (var domainEvent in newEvents)
         {
-            applied = applied.Insert(~applied.BinarySearch(treeEvent, EventKey.AgreedOrder), treeEvent);
+            applied = applied.Insert(~applied.BinarySearch(domainEvent, EventKey.AgreedOrder), domainEvent);
         }
 
         var earliestNew = applied.BinarySearch(newEvents[0], EventKey.AgreedOrder);
         var withEvents = this with
         {
-            Ids = this.Ids.Union(newEvents.Select(treeEvent => treeEvent.EventId)),
+            Ids = this.Ids.Union(newEvents.Select(domainEvent => domainEvent.EventId)),
             AppliedInAgreedOrder = applied,
         };
 

@@ -11,9 +11,9 @@ public sealed class FollowedExports
 
     public static PastExports StartingOver(Projector log) => After(PastExports.Empty, log.ChangeSince(Projector.Empty));
 
-    public void Receive(TreeEvent treeEvent) => this.GoTo(this.log.Add(treeEvent));
+    public void Receive(DomainEvent domainEvent) => this.GoTo(this.log.Add(domainEvent));
 
-    public void Receive(IEnumerable<TreeEvent> events) => this.GoTo(this.log.AddRange(events));
+    public void Receive(IEnumerable<DomainEvent> events) => this.GoTo(this.log.AddRange(events));
 
     private void GoTo(Projector next)
     {
@@ -22,5 +22,5 @@ public sealed class FollowedExports
     }
 
     private static PastExports After(PastExports past, EventLogChange change) =>
-        change.Replay(past, PastExports.Empty, static (pastSoFar, treeEvent) => pastSoFar.After(treeEvent));
+        change.Replay(past, PastExports.Empty, static (pastSoFar, domainEvent) => pastSoFar.After(domainEvent));
 }

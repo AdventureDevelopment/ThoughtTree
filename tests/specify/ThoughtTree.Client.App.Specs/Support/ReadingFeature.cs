@@ -12,15 +12,15 @@ internal sealed class ReadingFeature
 
     public IEventLogFollower CountingFrom(IEventLogFollower follower) => new CountingFollower(this, follower);
 
-    private TitlesRead CountAndRead(TitlesRead read, TreeEvent treeEvent)
+    private TitlesRead CountAndRead(TitlesRead read, DomainEvent domainEvent)
     {
         this.EventsInTheLastChange++;
-        return read.After(treeEvent);
+        return read.After(domainEvent);
     }
 
     internal sealed record TitlesRead(ImmutableList<string> Titles)
     {
-        public TitlesRead After(TreeEvent treeEvent) => treeEvent is ItemCreated { Title: { } title } ? new(this.Titles.Add(title.Text)) : this;
+        public TitlesRead After(DomainEvent domainEvent) => domainEvent is ItemCreated { Title: { } title } ? new(this.Titles.Add(title.Text)) : this;
     }
 
     private sealed class CountingFollower : IEventLogFollower

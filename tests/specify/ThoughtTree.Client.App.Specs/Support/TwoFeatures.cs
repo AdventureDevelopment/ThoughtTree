@@ -54,8 +54,8 @@ internal sealed class TwoFeatures
 
     private static void Keep(IFeatureStates states)
     {
-        states.Keep(new StrictClocks([], []), static (clocks, treeEvent) => clocks.After(treeEvent));
-        states.Keep(new AnyClocks([]), static (clocks, treeEvent) => clocks.After(treeEvent));
+        states.Keep(new StrictClocks([], []), static (clocks, domainEvent) => clocks.After(domainEvent));
+        states.Keep(new AnyClocks([]), static (clocks, domainEvent) => clocks.After(domainEvent));
     }
 
     private void GoTo(Projector next)
@@ -74,16 +74,16 @@ internal sealed class TwoFeatures
 
     private sealed record AnyClocks(ImmutableList<long> Read)
     {
-        public AnyClocks After(TreeEvent treeEvent) => new(this.Read.Add(treeEvent.Clock.Value));
+        public AnyClocks After(DomainEvent domainEvent) => new(this.Read.Add(domainEvent.Clock.Value));
     }
 
     private sealed record StrictClocks(ImmutableHashSet<ItemId> Known, ImmutableList<long> Read)
     {
-        public StrictClocks After(TreeEvent treeEvent) => treeEvent switch
+        public StrictClocks After(DomainEvent domainEvent) => domainEvent switch
         {
             ItemCreated created => new(this.Known.Add(created.ItemId), this.Read.Add(created.Clock.Value)),
             ItemTitleChanged renamed when !this.Known.Contains(renamed.ItemId) => throw new InvalidOperationException("planted for an unknown item"),
-            _ => this with { Read = this.Read.Add(treeEvent.Clock.Value) },
+            _ => this with { Read = this.Read.Add(domainEvent.Clock.Value) },
         };
     }
 }

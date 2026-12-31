@@ -26,7 +26,7 @@ public static class FeatureStatesSetup
             this.options = options;
         }
 
-        public void Keep<TState>(TState empty, Func<TState, TreeEvent, TState> after)
+        public void Keep<TState>(TState empty, Func<TState, DomainEvent, TState> after)
             where TState : class
         {
             this.services.AddSingleton(new StateRule<TState>(empty, after));

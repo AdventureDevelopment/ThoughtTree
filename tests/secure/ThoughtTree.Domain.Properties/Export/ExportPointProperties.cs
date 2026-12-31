@@ -18,7 +18,7 @@ public sealed class ExportPointProperties
             var seen = Projector.Empty.AddRange(history).Seen();
             foreach (var device in HistoryGen.Devices.Select(device => new DeviceId(device)))
             {
-                var clocks = history.Where(treeEvent => treeEvent.DeviceId == device).Select(treeEvent => (EventClock?)treeEvent.Clock);
+                var clocks = history.Where(domainEvent => domainEvent.DeviceId == device).Select(domainEvent => (EventClock?)domainEvent.Clock);
                 seen.HighestClockOf(device).ShouldBe(clocks.MaxBy(clock => clock?.Value));
             }
         });
@@ -53,7 +53,7 @@ public sealed class ExportPointProperties
         HistoryGen.History.SampleFixed(history =>
         {
             var tree = Projection.Replay(history);
-            var withoutExports = Projection.Replay(history.Where(treeEvent => treeEvent is not ItemExported));
+            var withoutExports = Projection.Replay(history.Where(domainEvent => domainEvent is not ItemExported));
             tree.VisibleOutline().ShouldBe(withoutExports.VisibleOutline());
         });
     }

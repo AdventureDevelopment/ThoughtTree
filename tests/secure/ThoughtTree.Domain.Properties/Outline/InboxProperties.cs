@@ -13,7 +13,7 @@ public sealed class InboxProperties
     private static readonly Gen<TreeInboxSet[]> Markings = Gen.Select(Gen.Int[0, HistoryGen.ItemPool - 1], Gen.Int[0, HistoryGen.Devices.Count - 1], Gen.Long[1, 12],
         (item, device, time) => (item, device, time)).List[1, 3].Select(drafts => drafts.Select(Marking).ToArray());
 
-    private static readonly Gen<(TreeEvent[] Events, TreeEvent[] Shuffled)> HistoryWithMarkings =
+    private static readonly Gen<(DomainEvent[] Events, DomainEvent[] Shuffled)> HistoryWithMarkings =
         Gen.Select(HistoryGen.History, Markings, (history, markings) => history.Concat(markings).ToArray())
             .SelectMany(history => Gen.Shuffle(history.ToArray()), (history, shuffled) => (history, shuffled));
 

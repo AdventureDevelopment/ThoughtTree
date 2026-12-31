@@ -8,28 +8,28 @@ namespace ThoughtTree.Domain.Model;
 
 public static partial class ReferenceModel
 {
-    public static string ReplayToCanonicalText(IEnumerable<TreeEvent> events)
+    public static string ReplayToCanonicalText(IEnumerable<DomainEvent> events)
     {
         ArgumentNullException.ThrowIfNull(events);
         var state = new State();
-        foreach (var treeEvent in Order(events))
+        foreach (var domainEvent in Order(events))
         {
-            state.Apply(treeEvent);
+            state.Apply(domainEvent);
         }
 
         return state.Render();
     }
 
-    private static List<TreeEvent> Order(IEnumerable<TreeEvent> events)
+    private static List<DomainEvent> Order(IEnumerable<DomainEvent> events)
     {
         // R1
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        var kept = new List<TreeEvent>();
-        foreach (var treeEvent in events)
+        var kept = new List<DomainEvent>();
+        foreach (var domainEvent in events)
         {
-            if (seen.Add(treeEvent.EventId.Value))
+            if (seen.Add(domainEvent.EventId.Value))
             {
-                kept.Add(treeEvent);
+                kept.Add(domainEvent);
             }
         }
 
@@ -111,9 +111,9 @@ public static partial class ReferenceModel
         private Lifecycle treeLifecycle = Lifecycle.Live;
         private string? inbox;
 
-        public void Apply(TreeEvent treeEvent)
+        public void Apply(DomainEvent domainEvent)
         {
-            switch (treeEvent)
+            switch (domainEvent)
             {
                 case ItemCreated creation:
                     this.Create(creation);
@@ -152,7 +152,7 @@ public static partial class ReferenceModel
                     _ = this.Existing(exportEvent, exportEvent.ItemId); // R31
                     break;
                 default:
-                    this.reports.Add(new Report("unknown-event-type", treeEvent.EventId.Value, null)); // R16
+                    this.reports.Add(new Report("unknown-event-type", domainEvent.EventId.Value, null)); // R16
                     break;
             }
         }
@@ -264,14 +264,14 @@ public static partial class ReferenceModel
             this.Place(id, parent, after);
         }
 
-        private Node? Existing(TreeEvent treeEvent, ItemId itemId)
+        private Node? Existing(DomainEvent domainEvent, ItemId itemId)
         {
             if (this.items.TryGetValue(itemId.Value, out var node))
             {
                 return node;
             }
 
-            this.reports.Add(new Report("unknown-item", treeEvent.EventId.Value, itemId.Value)); // R6
+            this.reports.Add(new Report("unknown-item", domainEvent.EventId.Value, itemId.Value)); // R6
             return null;
         }
 

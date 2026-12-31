@@ -25,5 +25,5 @@ internal sealed class CollectedClocks
         this.log = next;
     }
 
-    private static ImmutableList<long> WithClock(ImmutableList<long> collected, TreeEvent treeEvent) => collected.Add(treeEvent.Clock.Value);
+    private static ImmutableList<long> WithClock(ImmutableList<long> collected, DomainEvent domainEvent) => collected.Add(domainEvent.Clock.Value);
 }

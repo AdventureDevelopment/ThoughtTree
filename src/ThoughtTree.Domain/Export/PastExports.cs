@@ -16,7 +16,7 @@ public sealed record PastExports
 
     private ImmutableHashSet<DeviceId> Devices { get; init; } = [];
 
-    public PastExports After(TreeEvent treeEvent) => treeEvent is ItemExported exported ? this.With(exported) : this;
+    public PastExports After(DomainEvent domainEvent) => domainEvent is ItemExported exported ? this.With(exported) : this;
 
     public ItemExported? LatestExportOf(ItemId item) => this.LatestByItem.GetValueOrDefault(item);
 

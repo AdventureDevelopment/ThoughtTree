@@ -11,9 +11,9 @@ internal static class ReferenceHistories
     private static readonly DeviceId Laptop = new("a0000000-0000-0000-0000-000000000001");
     private static readonly DeviceId Phone = new("b0000000-0000-0000-0000-000000000002");
 
-    public static IReadOnlyList<TreeEvent> BranchingTree(int events)
+    public static IReadOnlyList<DomainEvent> BranchingTree(int events)
     {
-        var log = new List<TreeEvent>(events);
+        var log = new List<DomainEvent>(events);
         var created = 0;
         for (var index = 0; index < events; index++)
         {
@@ -42,9 +42,9 @@ internal static class ReferenceHistories
         return log;
     }
 
-    public static IReadOnlyList<TreeEvent> WideParent(int events)
+    public static IReadOnlyList<DomainEvent> WideParent(int events)
     {
-        var log = new List<TreeEvent>(events)
+        var log = new List<DomainEvent>(events)
         {
             new ItemCreated(EventNumber(0), Laptop, new EventClock(1), ActionNumber(0), ItemNumber(0), null, null, new Title("inbox")),
         };
@@ -57,16 +57,16 @@ internal static class ReferenceHistories
         return log;
     }
 
-    public static IReadOnlyList<TreeEvent> ExportsInsteadOfArchives(int events) =>
+    public static IReadOnlyList<DomainEvent> ExportsInsteadOfArchives(int events) =>
         [.. BranchingTree(events).Select((change, index) => index % EventsPerCycle == EventsPerCycle - 1
             ? new ItemExported(change.EventId, change.DeviceId, change.Clock, change.ActionId, ItemNumber(index / EventsPerCycle), ExportFormat.Markdown, Projector.Empty.Seen())
             : change)];
 
-    public static (IReadOnlyList<TreeEvent> Applied, IReadOnlyList<TreeEvent> ArrivingLate) SyncAfterOfflineWork(int events)
+    public static (IReadOnlyList<DomainEvent> Applied, IReadOnlyList<DomainEvent> ArrivingLate) SyncAfterOfflineWork(int events)
     {
         var applied = BranchingTree(events - (events / 10));
         var late = Enumerable.Range(0, events / 10)
-            .Select(index => (TreeEvent)new ItemTitleChanged(EventNumber(events + index), Phone, new EventClock((index * 9) + 1), ActionNumber(events + index), ItemNumber(0), new Title($"p{index}")))
+            .Select(index => (DomainEvent)new ItemTitleChanged(EventNumber(events + index), Phone, new EventClock((index * 9) + 1), ActionNumber(events + index), ItemNumber(0), new Title($"p{index}")))
             .ToList();
         return (applied, late);
     }
