@@ -39,11 +39,11 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **The graph gets a folder of its own in Domain** · `task` (owner, 2026-12-30 and 2026-12-31; ADR-109; after "`TreeEvent` becomes
   `DomainEvent`"; M6 in `docs/architecture.md` section 10): the graph, what builds it and its domain events move out of
   `src/ThoughtTree.Domain/Outline` into `Graph`, the tests with them. A pull request of its own that only moves files and adapts
-  namespaces (owner, 2026-12-30). To settle in the work: what stays in `Outline`; `LandingZone` and `OutlineCommands` are the candidates,
-  and Import and Capture use `OutlineCommands` too.
+  namespaces (owner, 2026-12-30). All of `Outline` in Domain moves, `OutlineCommands` and `LandingZone` too: Import and Focus
+  use the commands as well, and splitting them would be more than a move (coordinator, 2026-12-31).
 - **Types named after the graph** · `decision` · blocks: nothing (coordinator's suggestion, 2026-12-31; the owner does not know yet): `TreeBuilder`
   as `GraphBuilder`; `Projector` apart into the event log and what builds the graph; `Tree` also holds the tree's name, its inbox and whether it
-  is archived, so it is more than a rename. After the folder.
+  is archived, so it is more than a rename. With it: which commands of `OutlineCommands` the outline alone needs. After the folder.
 - **The client framework, in small slices** · `decision` · blocks: every item that waits for it (owner, 2026-12-30;
   `docs/architecture.md` section 5; ADR-105, ADR-106; `docs/reviews/2026-12-26-client-architecture-draft.md`): build a
   small slice, step back, look at what was learned, then the next. Done when an old feature is rebuilt on the framework
@@ -62,7 +62,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   Still to settle, from the review of the first slice (`docs/reviews/2026-12-31-export-domain-events.md`; that the framework keeps
   the state and that a failing feature costs the others no event is settled by ADR-104): a state per tree, since Fluxor keeps one per type (before
   the second tree); that the contract between the tree and the framework (`IEventLogFollower`) leaves `Framework.Contracts` once the tree
-  has a folder of its own (ADR-104, ADR-105). Before the tree is kept in the local
+  has a folder of its own in the client, not only `Graph` in Domain (ADR-104, ADR-105). Before the tree is kept in the local
   store: how a feature's state gets the older events at the start, when the tree begins from a snapshot and replays
   only the newer ones.
 - **What the user sees when a feature fails** · `waiting: the first feature after Export whose state shows something the user relies on, such as tags` (owner,

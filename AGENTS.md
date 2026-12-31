@@ -87,7 +87,7 @@ Rules read as trigger and action, the way hooks do: when the trigger occurs, do 
 
 - Package `bbv.LambdaTale` on xUnit v2 [ADR-075], version in `Directory.Packages.props`.
 - Syntax verified against the package's README (on its NuGet page): `[Scenario]` on the method, `using LambdaTale;`, steps as `"Given ...".x(() => ...)`, async steps as `.x(async () => ...)`. Share state through variables declared in the scenario method. Do not use anything not in the README (for example `[Example]`) without checking the docs first.
-- Location: `tests/specify/ThoughtTree.<Project>.Specs/<Folder>/...Specs.cs`, in the folder with the same name as the folder of the code it tests: a feature, a skill, `Framework.Contracts`, `Framework.Parts` or `Core` [ADR-054, ADR-105] (owner, 2026-12-31). Tag the class `[Trait("Intent", "Specify")]`, plus `[Trait("ADR", "ADR-0xx")]` for each ADR it secures; name `INV-n` or `D-n` in the scenario title.
+- Location: `tests/specify/ThoughtTree.<Project>.Specs/<Folder>/...Specs.cs`, in the folder with the same name as the folder of the code it tests: a feature, a skill, `Framework.Contracts`, `Framework.Parts`, `Core` or, in Domain, `Graph` [ADR-054, ADR-105, ADR-109] (owner, 2026-12-31). Tag the class `[Trait("Intent", "Specify")]`, plus `[Trait("ADR", "ADR-0xx")]` for each ADR it secures; name `INV-n` or `D-n` in the scenario title.
 
 ```csharp
 // placeholder types: not implemented yet
