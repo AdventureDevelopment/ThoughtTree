@@ -60,6 +60,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `Framework.Contracts` only what a feature and the framework need of each other. Before the tree is kept in the local
   store: how a feature's projection gets the older events at the start, when the tree begins from a snapshot and replays
   only the newer ones.
+- **What the user sees when a feature fails** · `waiting: the first feature after Export whose state shows something the user relies on, such as tags` (owner,
+  2026-12-31, with ADR-104): in the Fluxor slice the action goes on, the feature stands still, and the error is only in the browser's console and the
+  app log. Draft #100 showed Blazor's error bar. The owner decides before that feature is built.
 - **Split `app.css` by feature** · `waiting: the first slice that shows something on the screen` (owner, 2026-12-30; M4
   and M5 in `docs/architecture.md` section 10); then `decision`. The trial says it can be split:
   `docs/spikes/2026-12-30-app-css-by-feature.md`, "Consequences and risks"; its code is on `claude/spike-css-by-feature`.

@@ -1253,6 +1253,8 @@ For M4 to M9:
 | Event | Short for domain event, wherever no app event is near |
 | Event Log | The sequence of all domain events of one tree (owner, 2026-12-31) |
 | Projection | What is worked out by replaying events: the tree, and in the client framework also what a feature keeps for itself, such as the last export format of each item (owner, 2026-12-31) |
+| Idempotent | Handling the same event or the same event log again changes nothing: no event is skipped, none counts twice; what the framework promises when it hands the event log to the features' states (owner, 2026-12-31, ADR-104) |
+| Pure Function | Same input, same result, nothing else touched; what a feature's rule for changing its state has to be, so that starting over gives the same state; it need not be idempotent (owner, 2026-12-31, ADR-104) |
 | Snapshot | A saved projection of the tree, used to speed up replay |
 | App Ready | The moment the started app can show content, before the tree is loaded; app start is measured up to it (PF8, PF9), the tree from it (PF1) |
 | Event Block | A local, rebuildable encrypted copy of about 1,000 events, used to speed up replay (ADR-086) |
