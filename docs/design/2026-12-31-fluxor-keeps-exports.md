@@ -92,11 +92,11 @@ Old: `OpeningTheExportSheetSpecs` (store not started), `ExportingScreenSpecs` (E
 
 **M4:** for keeping a state, not reading it. **M5:** no start without Export. **M7:** contracts name no feature or Fluxor type. **M8:** unchanged. **M9:** checked for `Keep`.
 
-Open: several trees. one state per type must hold them all, the hand-over name one.
+Open: several trees. One state per type must hold them all, the hand-over name one.
 
 ## Findings
 
-**Review of #104:** settles 2; 4 stays guarded; 3 open. **Clean-code review:** settles D4 (card B (b)), C2, C5, C6, T5, D5's spec; partly D1, D7, C3. Open: D2, D6. Card A (c) no longer fits. Not here: T1 to T4, T6 to T11, C1, C4.
+**Review of #104:** settles 2; 4 stays guarded; 3 open. **Clean-code review:** settles D4 (card B (b)), C2, C3, C5, C6, T5, D5's spec; partly D1, D7, T2. Open: D2, D6. Not here: the rest.
 
 ## Cost
 
@@ -106,7 +106,7 @@ Open: several trees. one state per type must hold them all, the hand-over name o
 
 Fluxor's `[FeatureState]` and `[ReducerMethod]`: each feature would write starting over.
 
-## Decisions for the owner (first one decided, 2026-12-31)
+## Decided by the owner, 2026-12-31 (ADR-104)
 
 1. **A feature fails:** the action goes on, the error goes to console and app log. Risk: old format, no sign on screen. Instead: the action stops, or Blazor shows the error (#100).
 2. **Reading:** Fluxor's `IState<…>`; features name Fluxor. Instead: our own contract.

@@ -1164,7 +1164,7 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | M6 | A feature uses another feature, or the framework or the core uses a feature | The branch check fails and names both (owner, 2026-12-26) | Architecture test; to be built. In place for the log: `The_log_knows_no_feature` |
 | M7 | Someone puts working code or the name of a feature into `Framework.Contracts`, or a feature uses `Framework.Parts` | The branch check fails (owner, 2026-12-30) | Architecture test; to be built |
 | M8 | A feature brings a domain event of its own | The core and the projection in Domain stay unchanged and do not name the event (that features handle their own events: owner, 2026-12-30; that the core does not name them: coordinator, 2026-12-30). Open: an event the projection does not name counts as unknown today (ADR-016, rule 16 of the reference model) | Architecture test; to be built |
-| M9 | A slice of the state does more than calculate, or a component without the smart marker fetches more than its texts | The branch check fails (owner, 2026-12-26) | Architecture tests; to be built |
+| M9 | A slice of the state does more than calculate, or a component without the smart marker fetches more than its texts | The branch check fails (owner, 2026-12-26) | Architecture tests; in place for the rule a feature hands to `Keep` (`FeatureStateRules`, ADR-104), the rest to be built |
 
 For M4 to M9:
 
