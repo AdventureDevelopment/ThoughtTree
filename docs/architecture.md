@@ -114,7 +114,7 @@ Section 10 names for each goal its scenarios and the test that secures them, and
 
 **The client: a framework that carries the features** (owner, 2026-12-30)
 
-The target for all client code. As of 2026-12-30 the code is not built this way: features know each other, and `Projection.cs` names every stored event. The reasons, the parts and what is only thought so far are in the [client architecture draft](reviews/2026-12-26-client-architecture-draft.md); read its section on the part you change.
+The target for all client code. As of 2026-12-31 only a first piece is built this way: Export gets its domain events through a contract (#104). Otherwise features know each other, and `Projection.cs` names every domain event. The reasons, the parts and what is only thought so far are in the [client architecture draft](reviews/2026-12-26-client-architecture-draft.md); read its section on the part you change.
 
 - The app asks each feature what it brings and calls it; no feature knows another. Fluxor and Blazor are parts of the framework; as of 2026-12-30 Fluxor is not built in on `main` and its ADR is still to come (decided by the owner, 2026-12-26, in the draft)
 - A new feature is new files in its own folder and one line in the list of features (owner, 2026-12-27). If it needs more, the core lacks something: that change comes first, on its own
@@ -122,7 +122,8 @@ The target for all client code. As of 2026-12-30 the code is not built this way:
 - The list of features belongs to the start of the app (coordinator, 2026-12-30, from ADR-105). Open: where a browser interface that only one feature needs and its adapter lie, so that M4 and M5 hold for that feature
 - A skill, such as reading Markdown, works only with what it is handed and gives back a result; features, core and framework use it directly
 - The framework's contracts stay pure: no name of a feature, and no code that does something. They are not the project `ThoughtTree.Contracts`, which holds what client and server share
-- Stored events are handled by their features and by others that have an interest in them, like the cross-cutting concerns; the tree belongs to the core, and so do the relations, which are part of the structure (owner, 2026-12-30); every feature may read both there, while adding, changing and removing a relation belongs to the feature `Relations`. "Structure" here means how thoughts hang together; the rule of ADR-016 on structure is about the place of an item in the tree, and relations keep events of their own (ADR-024, ADR-083). Who builds the tree and the relations from their events is open, and with it how M8 reads for them; a small slice finds out
+- Domain events are handled by their features and by others that have an interest in them, like the cross-cutting concerns; the tree belongs to the core, and so do the relations, which are part of the structure (owner, 2026-12-30); every feature may read both there, while adding, changing and removing a relation belongs to the feature `Relations`. "Structure" here means how thoughts hang together; the rule of ADR-016 on structure is about the place of an item in the tree, and relations keep events of their own (ADR-024, ADR-083). Who builds the tree and the relations from their events is open, and with it how M8 reads for them; a small slice finds out
+- Each feature works out what it needs from the domain events in a projection of its own, and starts over when an older event arrives late (owner, 2026-12-31); it is kept in memory only and never stored as truth (ADR-002). Compared with asking each time, saved points and results that do not depend on the order in [known patterns](reviews/2026-12-30-patterns-for-stored-events.md); saved points can follow if starting over is measured to be too slow
 - In Domain too, the tree is to lie in a folder of its own and not in the outline's (owner, 2026-12-30); as of that date it lies in `Outline`. Open: the folder's name and whether the relations lie in it too (section 9, "Tree, structure and core: the words"); ADR-054 allows such a folder only once it is amended
 - The outline is a feature: one way of looking at the current state of the tree. A document (Focus), maps and maybe a history are others
 - Each feature keeps its test ids in its own folder (owner, 2026-12-30); as of that date all of them are in the one file `TestIds.cs`
@@ -598,7 +599,7 @@ Example of an event before encryption:
 - Client: the local store (IndexedDB, behind a port that keeps SQLite possible; see open decisions), behind a port of the application layer, with these logical stores per tree: events (envelopes), sync progress per destination, snapshots, search and backlink index, tree access (key, `KeyId`, account), device token, device settings and UI state, drafts, local usage counters, event blocks (a rebuildable encrypted copy of the events for replay, ADR-086); plus the layout version for migrations, and one store per device, not per tree: the app log with its switch (ADR-088, UX decision D-205)
 - Drafts: text being edited is saved locally as a draft on every change and becomes an event at the end of the editing session; after a crash or a killed tab, the draft is recovered and turned into an event, so R1 covers text being typed as well; drafts may be written with `relaxed` durability (ADR-088), so an operating system crash or power loss can cost the last changes of a draft, never a saved event
 - An event counts as saved only when the transaction storing its envelope reports `complete`; every local store is written with `strict` durability except the rebuildable or short-lived ones listed in ADR-088 (snapshots, event blocks, search index, drafts, UI state, the app log), which may use `relaxed` (ADR-088, owner decision 2026-11-25 after spike 1)
-- Snapshots speed up startup; the projection replays only events after the latest snapshot
+- Snapshots speed up startup; the projection of the tree replays only events after the latest snapshot
 - Snapshots and the search index record the app version whose projection built them; after an update they are discarded and rebuilt from the full log, so events skipped by the older version take effect; the app shows the progress of the rebuild (owner decision 2026-11-25, open decision "Snapshots across app updates", decided again before v1)
 - All local data of a tree is partitioned by tree: events, snapshots, key, account identity and search index are stored per tree id; the app log belongs to the device and holds no content of a tree (ADR-051)
 - The app asks the browser for persistent storage (`navigator.storage.persist()`) so local data is not evicted under storage pressure
@@ -1007,7 +1008,7 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-094](adr/ADR-094-spec-screenshots-on-the-preview.md) | The screenshots of the UI specifications are shown on the pull request's preview (amends ADR-064, ADR-093) | `tests/specify/**`, `.github/workflows/preview-build.yml`, `.github/pull_request_template.md`, `eng/deploy/**` |
 | [ADR-095](adr/ADR-095-new-lessons-in-existing-tutorials.md) | New lessons reach a tutorial that already exists (Proposed) | `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Contracts/**` |
 | [ADR-096](adr/ADR-096-inter-as-base-font.md) | Inter is the base font, shipped with the app (amends ADR-061) | `src/ThoughtTree.Client*/**`, `eng/fonts/**` |
-| [ADR-097](adr/ADR-097-design-step-and-two-step-review.md) | A design step before a feature's first spec; reviews look at the design first (amends D-46; amended by ADR-098 and ADR-100) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
+| [ADR-097](adr/ADR-097-design-step-and-two-step-review.md) | A design step before a feature's first spec; reviews look at the design first (amends D-46; amended by ADR-098, ADR-100 and ADR-107) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-098](adr/ADR-098-design-note-only-for-new-state.md) | A design note only for a new type, state or event, or when the large-class signs fire (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-099](adr/ADR-099-spec-changes-approved-in-the-pull-request-review.md) | The owner's pull request review approves the spec changes its description lists (amends ADR-035) | `tests/specify/**`, `.github/**`, `.claude/commands/**` |
 | [ADR-100](adr/ADR-100-one-design-note-per-pull-request.md) | One design note per pull request; earlier notes are frozen (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
@@ -1015,6 +1016,7 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-102](adr/ADR-102-bold-lines-until-the-tree-feature.md) | "Keep as one note" makes bold lines until the tree feature exists (amends ADR-079) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
 | [ADR-105](adr/ADR-105-folders-of-the-client-framework.md) | Folders of the client framework (amends ADR-054) | `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Domain/**` (only the rules for skills) |
 | [ADR-106](adr/ADR-106-the-outline-is-one-layout.md) | The outline is one layout among others (amends ADR-062) | `src/ThoughtTree.Client*/**` |
+| [ADR-107](adr/ADR-107-reviewer-sees-the-plan-last.md) | The clean-code reviewer opens the design note only after its own findings (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 
 **Open decisions**
 
@@ -1156,10 +1158,10 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | M2 | An agent weakens a test, stored test data or a baseline | Blocked; needs human approval | ADR-035 |
 | M3 | An agent adds a package with an incompatible licence | Push gate fails | ADR-050 |
 | M4 | An agent adds a feature | New files in the feature's own folder; of the existing files only the list of features changes (owner, 2026-12-27) | A check that blocks (owner, 2026-12-27); to be built with the new client architecture (`docs/reviews/2026-12-26-client-architecture-draft.md`) |
-| M5 | A feature is taken out: its folders in the client and its line in the list; its stored events stay readable (owner, 2026-12-30) | Everything else builds, passes its specs, and the app starts (owner, 2026-12-26 and 2026-12-27) | A test that leaves out each feature in turn; to be built |
+| M5 | A feature is taken out: its folders in the client and its line in the list; its domain events stay readable (owner, 2026-12-30) | Everything else builds, passes its specs, and the app starts (owner, 2026-12-26 and 2026-12-27) | A test that leaves out each feature in turn; to be built |
 | M6 | A feature uses another feature, or the framework or the core uses a feature | The branch check fails and names both (owner, 2026-12-26) | Architecture test; to be built. In place for the log: `The_log_knows_no_feature` |
 | M7 | Someone puts working code or the name of a feature into `Framework.Contracts`, or a feature uses `Framework.Parts` | The branch check fails (owner, 2026-12-30) | Architecture test; to be built |
-| M8 | A feature brings a stored event of its own | The core and the projection in Domain stay unchanged and do not name the event (that features handle their own events: owner, 2026-12-30; that the core does not name them: coordinator, 2026-12-30). Open: an event the projection does not name counts as unknown today (ADR-016, rule 16 of the reference model) | Architecture test; to be built |
+| M8 | A feature brings a domain event of its own | The core and the projection in Domain stay unchanged and do not name the event (that features handle their own events: owner, 2026-12-30; that the core does not name them: coordinator, 2026-12-30). Open: an event the projection does not name counts as unknown today (ADR-016, rule 16 of the reference model) | Architecture test; to be built |
 | M9 | A slice of the state does more than calculate, or a component without the smart marker fetches more than its texts | The branch check fails (owner, 2026-12-26) | Architecture tests; to be built |
 
 For M4 to M9:
@@ -1246,10 +1248,11 @@ For M4 to M9:
 | Focus | Make an item the temporary top of the view, showing its branch and the item as a page (title, tags, note; D-151, ADR-072); "zoom" is used only for magnifying (pinch or browser zoom) |
 | Command | Something a feature offers to do with none, one or several items, such as Archive, Export or opening Focus; some commands change the tree, others only what the user sees |
 | Action | One use of a command by the user; the events it writes share one `actionId` and are undone together (ADR-067) |
-| Event | Immutable record of one change to the tree |
-| Event Log | The sequence of all events of one tree |
-| Projection | The tree rebuilt by replaying events |
-| Snapshot | A saved projection, used to speed up replay |
+| Domain Event | A lasting, immutable record that something happened in a tree, such as "archived" or "exported"; it is part of the event log and goes to the other devices, unlike the domain events of other systems, which need not last (owner, 2026-12-31). What only happens on one screen is an app event, which never enters the event log |
+| Event | Short for domain event, wherever no app event is near |
+| Event Log | The sequence of all domain events of one tree (owner, 2026-12-31) |
+| Projection | What is worked out by replaying events: the tree, and in the client framework also what a feature keeps for itself, such as the last export format of each item (owner, 2026-12-31) |
+| Snapshot | A saved projection of the tree, used to speed up replay |
 | App Ready | The moment the started app can show content, before the tree is loaded; app start is measured up to it (PF8, PF9), the tree from it (PF1) |
 | Event Block | A local, rebuildable encrypted copy of about 1,000 events, used to speed up replay (ADR-086) |
 | Archive | The everyday command that takes an item, its branch or a tree out of view without losing anything; restorable (ADR-091) |
@@ -1312,7 +1315,7 @@ For M4 to M9:
 | Spec Host | A test build of the client with hooks to load state and control time, never shipped |
 | Test Id Catalogue | Shared C# constants naming the `data-testid` of every element that shows a domain concept; the app log names the part of an action by them, so a control that is logged has one too |
 | Bet Card | The entry for a bet in `docs/adr/bets.md`: TL;DR, outcome, assumption, signal, review trigger |
-| App Log | The app's record on the device of what the user and the app did, one line per event, without content (ADR-051, D-205); not a tree's event log |
+| App Log | The app's record on the device of what the user and the app did, one line per user action, app response and kind of domain event, without content (ADR-051, D-205); not a tree's event log |
 | App Run | One run of the app, from opening the page until it is closed or reloaded; the app log shows one after the other |
 | Log Block | Up to 100 lines of one app run, stored together in the app log |
 | Page | The browser page the app runs in; as an area of the app log, what the browser and the app as a whole do |

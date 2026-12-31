@@ -10,14 +10,14 @@ CI, workflows, docs and spikes in those pull requests are context, not scope. $A
 scope filled in:
 
 - Read AGENTS.md, `docs/adr/README.md` and every `Accepted` ADR whose `applies_to` matches a file in the scope.
-- Review in two steps (ADR-097): the design first, then the lines. Read those pull requests' whole diffs and `main` as
-  context.
-- Step 1, design: read every type in the scope whole on `main`, its spec helpers included, and the design notes in
-  `docs/design/` of those pull requests. Measure the warning signs of `docs/design/README.md` (signs 1 to 3 and 7 with
+- Review in two steps (ADR-097): the design first, then the lines. Read those pull requests' diffs and `main` as
+  context, but leave out `docs/design/` until the comparison with the design notes below (ADR-107), and say so in the
+  report if you saw part of a note before. Code that cannot be understood without its note is a finding.
+- Step 1, design: read every type in the scope whole on `main`, its spec helpers included. Measure the
+  warning signs of `docs/design/README.md` (of that folder, open only this file; signs 1 to 3 and 7 with
   the measuring script of AGENTS.md section 6). Ask of each type: how many reasons to change does it have; how many
   existing members did each feature change to add its behaviour; what does each caller use of it; which combinations
-  of its state can be represented, and which of them should be impossible. Report a drift from a feature's design
-  note as a finding. Earlier decisions and the size-limit exceptions of `eng/size-limits.txt` in scope may be
+  of its state can be represented, and which of them should be impossible. Earlier decisions and the size-limit exceptions of `eng/size-limits.txt` in scope may be
   questioned as cards.
 - Step 2, lines: review the code, specifications and tests changed in the scope.
 - Yardstick: the goal of AGENTS.md section 4b, code readable at first glance; report every place where the eye stops
@@ -25,16 +25,20 @@ scope filled in:
 - Emphasis: clean code (naming, size and responsibility, duplication, dead code, terms of the glossary, ADR-063); names
   of tests and specifications and their rules (AGENTS.md section 4a, ADR-054, ADR-035); refactoring opportunities
   ordered by value and risk; other ideas that make the code easier to maintain.
+- Check each scenario's class against the behaviour its class names: in a command class of Client.App and Client against its When step, in a display class (`Showing…`, `Reading…`) against its Then step (AGENTS.md section 4a); no check can read what a step means.
+- Then the comparison with the design notes (ADR-107): commit a first version of the review file (named
+  below) with the findings of both steps, which the later steps complete, and only then open the design notes of those pull requests in `docs/design/`. Report each drift from a note as a finding, in a
+  section of its own. Change or remove none of your findings because of a note; you may add a line that names it.
 - Step 3, rules (owner, 2026-12-13): read AGENTS.md whole against the work in scope and ask of each rule whether it
   helped, slowed the work without catching anything, repeats another rule or a check, or no longer fits the stage of
   the product. Propose removing, merging or shortening rules, and lighter owner steps, as cards; a proposed new rule
-  or check names a rule it replaces where it can. Report this as its own section after the line findings.
-- Check each scenario's class against the behaviour its class names: in a command class of Client.App and Client against its When step, in a display class (`Showing…`, `Reading…`) against its Then step (AGENTS.md section 4a); no check can read what a step means.
-- Form your own findings first. Only then read the earlier files in `docs/reviews/` and mark each repeat as
-  "known (file, finding id)" instead of writing it again. For each known kind, propose the check (architecture rule,
+  or check names a rule it replaces where it can. Report this as its own section at the end.
+- Only after that read the earlier files in `docs/reviews/` and mark each of your findings that repeats one as
+  "known (file, finding id)". For each known kind, propose the check (architecture rule,
   analyzer or `.editorconfig` setting) that would catch it from now on, or one short rule for AGENTS.md if no check can.
 - Write `docs/reviews/<date>-<topic>.md` in the style of `docs/reviews/2026-11-26-clean-code.md`: TL;DR, how the review
-  ran, refactoring order, then the design findings, then the line findings; per finding an id, `file:line`, what, why,
+  ran, refactoring order, then the design findings, the line findings, the drift from the design notes and
+  the rules; per finding an id, `file:line`, what, why,
   fix, effort (S, M, L) and protected path (yes or no); a design finding may name types instead of `file:line` and may
   have the effort "item" (too large for the review's pull request; the owner decides whether it becomes an entry in
   docs/plan/next-work.md); findings that need an owner decision end as neutral cards (options with consequences and risks, no
