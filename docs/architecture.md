@@ -1249,7 +1249,7 @@ For M4 to M9:
 | Action | One use of a command by the user; the events it writes share one `actionId` and are undone together (ADR-067) |
 | Domain Event | A lasting, immutable record that something happened to the thoughts of a tree, such as "archived" or "exported"; it is part of the event log and goes to the other devices, unlike the domain events of other systems, which need not last (owner, 2026-12-31). What only happens on one screen is an app event, which never enters the event log |
 | Event | Short for domain event, wherever no app event is near |
-| Event Log | The sequence of all events of one tree |
+| Event Log | The sequence of all domain events of one tree (owner, 2026-12-31) |
 | Projection | What is worked out by replaying events: the tree, and in the client framework also what a feature keeps for itself, such as the last export format of each item (owner, 2026-12-31) |
 | Snapshot | A saved projection, used to speed up replay |
 | App Ready | The moment the started app can show content, before the tree is loaded; app start is measured up to it (PF8, PF9), the tree from it (PF1) |
@@ -1314,7 +1314,7 @@ For M4 to M9:
 | Spec Host | A test build of the client with hooks to load state and control time, never shipped |
 | Test Id Catalogue | Shared C# constants naming the `data-testid` of every element that shows a domain concept; the app log names the part of an action by them, so a control that is logged has one too |
 | Bet Card | The entry for a bet in `docs/adr/bets.md`: TL;DR, outcome, assumption, signal, review trigger |
-| App Log | The app's record on the device of what the user and the app did, one line per event, without content (ADR-051, D-205); not a tree's event log |
+| App Log | The app's record on the device of what the user and the app did, one line for each thing that happens, without content (ADR-051, D-205); not a tree's event log |
 | App Run | One run of the app, from opening the page until it is closed or reloaded; the app log shows one after the other |
 | Log Block | Up to 100 lines of one app run, stored together in the app log |
 | Page | The browser page the app runs in; as an area of the app log, what the browser and the app as a whole do |

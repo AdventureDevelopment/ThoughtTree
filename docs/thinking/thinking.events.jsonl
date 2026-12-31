@@ -895,3 +895,5 @@
 {"at": "2026-12-31T06:32:00+01:00", "action": 331, "by": "me", "event": "item.tagged", "item": "domain-and-app", "tag": "holds"}
 {"at": "2026-12-31T06:39:00+01:00", "action": 332, "by": "me", "event": "item.created", "item": "name-event-log", "parent": "name-stored-event", "title": "Is event log still the right name?"}
 {"at": "2026-12-31T06:39:00+01:00", "action": 333, "by": "Claude", "event": "item.created", "item": "event-log-answer", "parent": "name-event-log", "title": "Yes: only domain events are in it, and it is the known term", "note": "The app log is the one that needs care: its glossary row says one line per event. A view, not decided."}
+{"at": "2026-12-31T06:43:00+01:00", "action": 334, "by": "me", "event": "item.created", "item": "event-log-stays", "parent": "name-stored-event", "title": "Event log stays; what a feature is handed is an event log change"}
+{"at": "2026-12-31T06:43:00+01:00", "action": 334, "by": "me", "event": "item.tagged", "item": "event-log-stays", "tag": "holds"}
