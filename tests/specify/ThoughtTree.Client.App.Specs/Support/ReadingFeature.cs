@@ -4,7 +4,7 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Support;
 
-internal sealed class PlantedProjection : IFeatureProjection
+internal sealed class ReadingFeature : IFeatureProjection
 {
     private ImmutableList<string> titles = [];
 
