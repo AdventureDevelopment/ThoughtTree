@@ -23,24 +23,13 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **First slice: Export gets its stored events through a contract** · `task` (owner, 2026-12-30: in the new form, with
-  Export as its first feature; part of "The client framework, in small slices"; ADR-105, M8): one contract in
-  `Framework.Contracts` by which a feature hears stored events; the list of features with Export as its only line; the
-  core hands the events over in their agreed order, and again when that order changes, without knowing who listens;
-  Export works out for itself the last format of a thought and whether this device has exported before (D-180), and
-  `LatestExportOf` and `HasExportFrom` leave the projector. No Fluxor, no sheet, no menu, nothing new on the screen. The
-  owner sees the plan, with the lines of the specs that would change, before anything is built. The reference model stays.
-  The scenarios of #103 hold what Export does today and stay green word for word.
-  Export keeps a projection of its own and starts over when an older event arrives late (owner, 2026-12-31; option B of
-  `docs/reviews/2026-12-30-patterns-for-stored-events.md`). A new spec covers the last format after a late export.
-- **`TreeEvent` becomes `DomainEvent`** · `waiting: "First slice: Export gets its stored events through a contract"` (owner,
-  2026-12-31; glossary, "Domain Event"); then `task`: a rename only, in a pull request of its own, in `src/`, the tests and
+- **`TreeEvent` becomes `DomainEvent`** · `task` (owner,
+  2026-12-31; glossary, "Domain Event"): a rename only, in a pull request of its own, in `src/`, the tests and
   the reference model, whose change the owner approved with it. No stored format changes.
 - **The tree gets a folder of its own in Domain** · `decision` · blocks: nothing (owner,
   2026-12-30; M6 in `docs/architecture.md` section 10): the tree, its items, the projection and the basic events move out
   of `src/ThoughtTree.Domain/Outline`, since the tree belongs to the core and the outline is a feature. A pull request of
-  its own that only moves files and adapts namespaces, after the first slice (owner, 2026-12-30), which may show what
-  the words should be. The owner still decides the folder's
+  its own that only moves files and adapts namespaces (owner, 2026-12-30). The owner still decides the folder's
   name and whether the relations lie in it too ("Tree, structure and core: the words" in `docs/architecture.md`
   section 9), and ADR-054 is amended first, since it allows no such folder; `Tree` would clash with the type of that name, and `Trees` is the feature that manages several trees. To settle
   in the work: what stays in `Outline`.
@@ -48,8 +37,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/architecture.md` section 5; ADR-105, ADR-106; `docs/reviews/2026-12-26-client-architecture-draft.md`): build a
   small slice, step back, look at what was learned, then the next. Done when an old feature is rebuilt on the framework
   with all its specs green. Building stops when more is built than this feature needs, or when a mistake repeats. The
-  first slice is an entry of its own above; the owner decides each next one. A small
-  slice finds out how a feature gets its stored events, instead of settling it on paper first (owner, 2026-12-30); an
+  first slice is merged (#104, 2026-12-31): Export gets its domain events through a contract and keeps a projection of its
+  own; Export cannot be taken out yet, because the projection, the commands, the log lines and the outline still name it
+  (M5, M8). The owner decides each next slice. An
   event the core does not name counts as unknown today, and changing that touches the reference model (ADR-035). The checks for M4 to M9 and the
   ADR for Fluxor come with the slices. For M4, what every feature changes today has to give way: the test ids go into
   each feature's folder (owner, 2026-12-30), the styles are "Split `app.css` by feature", and the
@@ -69,7 +59,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   The options: a plain `.css` file per feature that the build joins, Blazor's CSS isolation, or SCSS with one line per
   feature in a shared list (looked up on 2026-12-30, not tried; the licence of a compiler is not checked, ADR-050).
   `AGENTS.md` section 4b ("one `app.css`, no CSS isolation") holds until then.
-- **A check keeps the framework's contracts pure** · `waiting: the first slice that adds Framework.Contracts` (owner,
+- **A check keeps the framework's contracts pure** · `task` (owner,
   2026-12-30; M7 in `docs/architecture.md` section 10, ADR-105): no name of a feature and no code that does something.
 - **How a large outline is drawn, and the bounds of an import** · `decision` · blocks: nothing (owner, 2026-12-22; D-204, D-180): level by level, in portions from top to bottom, or only the rows near the screen; the import was measured on the owner's phone with the app log (D-205): `docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, with what it means for each option in "What this means for the open options"; a simpler row is left out (owner, 2026-12-25). It applies to every large tree, not only to imports. Every import arrives fully collapsed (owner, 2026-12-23; D-204), which removes most of the drawing at import; what remains are "Expand all" and a thought with thousands directly inside. Earlier results, one of them on a real device without times: `docs/spikes/2026-12-22-large-outline-drawing.md`, tables 1, 5 and 6. The bounds are provisional until then: 20 MB and 50,000 thoughts (`DocumentBounds`), 100 levels (`Depth.Deepest`); once the owner has set them, the export respects them too, and what it says over a bound needs a frame (owner, 2026-12-22). The files for the phone: `eng/phone-measurement/import_files.py`. How many levels the outline takes is decided here too; note (owner, 2026-12-22): rather allow many more than the provisional 100 and work with the way they are drawn (only the rows near the screen, rows not nested in each other, loading on demand). To find out first: where the crash of table 4 comes from (nested components, nested elements or our own recursion) and what a phone can take. A sketch comes before anything is built. Measured on the phone with the architecture spike, which draws every row (2026-12-28): with 3,000 thoughts, opening and coming back from the map take over a second in Chrome and Firefox; `docs/spikes/2026-12-27-pile.md` on the branch `claude/spike-pile`, section 6. Still to measure on the phone: "Expand all" of a large outline and scrolling through it (goal 6, PF1, PF2; owner, 2026-12-22), files of 20 MB, and 100 levels. How deep levels look is "How deeply nested thoughts are shown".
 - **How deeply nested thoughts are shown** · `decision` · blocks: nothing (owner, 2026-12-23, a screenshot from the phone of `deep-150-levels.opml` in the preview of #92; D-198, ADR-064): each level moves in by one fixed step (`--indent-step`) without a limit, so on the phone titles wrap to one or two letters a line from about level 14, the page scrolls sideways and the dividers end halfway. That breaks D-198 (dividers across the full width) and `docs/architecture.md` section 8 (usable at 320 pixels width without horizontal scrolling). It comes from the outline, not from the import; Focus on a deep thought helps meanwhile. Options for the sketch, none chosen: smaller steps from a certain level on; a left edge that moves along, with the levels above as a path; a view that moves sideways or into a branch at depth (owner's note, 2026-12-22); sideways scrolling with a minimum title width, which breaks the rule of section 8. The sketch considers deep lists in notes too, which get too narrow on a phone after about 13 levels and stay as they are for the time being (owner, 2026-12-22; frame 15f of `docs/ux/sketches/export-import-first-step.html`). How the rows are drawn, how many levels are allowed, and the owner's direction on that, are in "How a large outline is drawn, and the bounds of an import".

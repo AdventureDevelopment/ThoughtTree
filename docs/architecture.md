@@ -114,7 +114,7 @@ Section 10 names for each goal its scenarios and the test that secures them, and
 
 **The client: a framework that carries the features** (owner, 2026-12-30)
 
-The target for all client code. As of 2026-12-30 the code is not built this way: features know each other, and `Projection.cs` names every domain event. The reasons, the parts and what is only thought so far are in the [client architecture draft](reviews/2026-12-26-client-architecture-draft.md); read its section on the part you change.
+The target for all client code. As of 2026-12-31 only a first piece is built this way: Export gets its domain events through a contract (#104). Otherwise features know each other, and `Projection.cs` names every domain event. The reasons, the parts and what is only thought so far are in the [client architecture draft](reviews/2026-12-26-client-architecture-draft.md); read its section on the part you change.
 
 - The app asks each feature what it brings and calls it; no feature knows another. Fluxor and Blazor are parts of the framework; as of 2026-12-30 Fluxor is not built in on `main` and its ADR is still to come (decided by the owner, 2026-12-26, in the draft)
 - A new feature is new files in its own folder and one line in the list of features (owner, 2026-12-27). If it needs more, the core lacks something: that change comes first, on its own
