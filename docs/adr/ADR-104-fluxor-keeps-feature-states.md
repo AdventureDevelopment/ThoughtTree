@@ -1,12 +1,12 @@
 # ADR-104: Fluxor keeps the states of the features
 
-id: ADR-104 · status: Proposed · kind: bet ([bet card](bets.md#adr-104))
+id: ADR-104 · status: Accepted · kind: bet ([bet card](bets.md#adr-104))
 
 applies_to: `src/ThoughtTree.Client*/**`, `Directory.Packages.props`
 
-Owner decisions 2026-12-26 (Fluxor instead of a store of our own; the tree store stays our own) and 2026-12-31 (Fluxor is the part of the framework that keeps the state of a feature); relies on ADR-002 (the tree is worked out from the event log), ADR-041 (Client.App without Razor), ADR-050 (MIT is an approved licence) and ADR-105 (`Framework.Contracts` and `Framework.Parts`).
+Owner decisions 2026-12-26 (Fluxor instead of a store of our own; the tree store stays our own) and 2026-12-31 (Fluxor is the part of the framework that keeps the state of a feature), accepted by the owner 2026-12-31; relies on ADR-002 (the tree is worked out from the event log), ADR-041 (Client.App without Razor), ADR-050 (MIT is an approved licence) and ADR-105 (`Framework.Contracts` and `Framework.Parts`).
 
-For the owner to confirm: what happens after an error, reading through `IState`, the hand-over through a contract, and `AddFluxor`; the alternatives are in `docs/design/2026-12-31-fluxor-keeps-exports.md`, last section. Compared with the trial on `claude/export-with-fluxor` (draft #100).
+Decided with it: what happens after an error, reading through `IState`, the hand-over through a contract, and `AddFluxor`; the alternatives not chosen are in `docs/design/2026-12-31-fluxor-keeps-exports.md`, last section. Compared with the trial on `claude/export-with-fluxor` (draft #100).
 
 - **MUST** keep in Fluxor what a feature works out from the domain events; the tree, the event log and their storage stay our own
 - **MUST** let a feature bring only its empty state and how one domain event changes it; `Framework.Parts` does the rest: it hands over what is new, starts over when an older event arrives late, and handles errors

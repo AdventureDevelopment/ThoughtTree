@@ -106,7 +106,7 @@ Open: several trees. one state per type must hold them all, the hand-over name o
 
 Fluxor's `[FeatureState]` and `[ReducerMethod]`: each feature would write starting over.
 
-## Decisions for the owner (first one taken, coordinator)
+## Decisions for the owner (first one decided, 2026-12-31)
 
 1. **A feature fails:** the action goes on, the error goes to console and app log. Risk: old format, no sign on screen. Instead: the action stops, or Blazor shows the error (#100).
 2. **Reading:** Fluxor's `IState<…>`; features name Fluxor. Instead: our own contract.

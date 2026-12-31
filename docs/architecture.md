@@ -116,7 +116,7 @@ Section 10 names for each goal its scenarios and the test that secures them, and
 
 The target for all client code. As of 2026-12-31 only a first piece is built this way: Export gets its domain events through a contract (#104). Otherwise features know each other, and `Projection.cs` names every domain event. The reasons, the parts and what is only thought so far are in the [client architecture draft](reviews/2026-12-26-client-architecture-draft.md); read its section on the part you change.
 
-- The app asks each feature what it brings and calls it; no feature knows another. Fluxor and Blazor are parts of the framework; as of 2026-12-31 Fluxor is not built in on `main` and its ADR is proposed (ADR-104; Fluxor decided by the owner, 2026-12-26, in the draft)
+- The app asks each feature what it brings and calls it; no feature knows another. Fluxor and Blazor are parts of the framework; as of 2026-12-31 Fluxor is not built in on `main` and ADR-104 says how it is used (accepted by the owner, 2026-12-31)
 - A new feature is new files in its own folder and one line in the list of features (owner, 2026-12-27). If it needs more, the core lacks something: that change comes first, on its own
 - A feature uses the core directly, above all the tree. It reaches everything else (menus, sheets, message, log, Back) only through the framework's contracts (`Framework.Contracts`); the parts behind them (`Framework.Parts`) do not know the feature either
 - The list of features belongs to the start of the app (coordinator, 2026-12-30, from ADR-105). Open: where a browser interface that only one feature needs and its adapter lie, so that M4 and M5 hold for that feature
@@ -1014,7 +1014,7 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-100](adr/ADR-100-one-design-note-per-pull-request.md) | One design note per pull request; earlier notes are frozen (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-101](adr/ADR-101-one-document-exports.md) | Readable exports as one document (amends ADR-019, ADR-078, ADR-080) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
 | [ADR-102](adr/ADR-102-bold-lines-until-the-tree-feature.md) | "Keep as one note" makes bold lines until the tree feature exists (amends ADR-079) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
-| [ADR-104](adr/ADR-104-fluxor-keeps-feature-states.md) | Fluxor keeps the states of the features (Proposed) | `src/ThoughtTree.Client*/**`, `Directory.Packages.props` |
+| [ADR-104](adr/ADR-104-fluxor-keeps-feature-states.md) | Fluxor keeps the states of the features | `src/ThoughtTree.Client*/**`, `Directory.Packages.props` |
 | [ADR-105](adr/ADR-105-folders-of-the-client-framework.md) | Folders of the client framework (amends ADR-054) | `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Domain/**` (only the rules for skills) |
 | [ADR-106](adr/ADR-106-the-outline-is-one-layout.md) | The outline is one layout among others (amends ADR-062) | `src/ThoughtTree.Client*/**` |
 | [ADR-107](adr/ADR-107-reviewer-sees-the-plan-last.md) | The clean-code reviewer opens the design note only after its own findings (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
