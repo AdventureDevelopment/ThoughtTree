@@ -23,6 +23,11 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
+- **Second slice: Fluxor keeps the last exports** · `decision` · blocks: "The client framework, in small slices" (owner,
+  2026-12-31: the framework keeps the state, and Fluxor is the part of it that does; the plan is being written, the owner
+  sees it before anything is built): Fluxor takes the place of `FeatureProjections` and `ExportProjection`; Export gives
+  only its empty state and how an event changes it. The tree stays our own (owner, 2026-12-26). The ADR for Fluxor comes
+  with the plan, as a proposal. Nothing changes on the screen; the sheet of Export follows in the slice after.
 - **`TreeEvent` becomes `DomainEvent`** · `task` (owner,
   2026-12-31; glossary, "Domain Event"): a rename only, in a pull request of its own, in `src/`, the tests and
   the reference model, whose change the owner approved with it. No stored format changes.
