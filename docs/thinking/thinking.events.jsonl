@@ -886,3 +886,5 @@
 {"at": "2026-12-31T05:43:00+01:00", "action": 325, "by": "me", "event": "item.tagged", "item": "part-calls-features", "tag": "holds"}
 {"at": "2026-12-31T05:50:00+01:00", "action": 326, "by": "me", "event": "item.created", "item": "lines-stay", "parent": "own-projection", "title": "The existing test lines stay word for word; a small test helper answers them"}
 {"at": "2026-12-31T05:50:00+01:00", "action": 326, "by": "me", "event": "item.tagged", "item": "lines-stay", "tag": "holds"}
+{"at": "2026-12-31T05:52:00+01:00", "action": 327, "by": "me", "event": "item.created", "item": "build-slice-one", "parent": "own-projection", "title": "Yes, build the first slice"}
+{"at": "2026-12-31T05:52:00+01:00", "action": 327, "by": "me", "event": "item.tagged", "item": "build-slice-one", "tag": "holds"}
