@@ -4,6 +4,7 @@ using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
 using ThoughtTree.Domain.Properties.Generators;
 using ThoughtTree.Domain.Properties.Support;
+using ThoughtTree.Testing.Export;
 
 namespace ThoughtTree.Domain.Properties.Export;
 
@@ -20,16 +21,13 @@ public sealed class PastExportsProperties
         Gen.Select(HistoryGen.HistoryAndShuffle, Gen.Int[1, 8].List[1, 10]).SampleFixed(sample =>
         {
             var (history, pieceSizes) = sample;
-            var log = Projector.Empty;
-            var past = PastExports.Empty;
+            var exports = new FollowedExports();
             foreach (var piece in InPieces([.. history.Shuffled, .. history.Shuffled.Take(EventsArrivingAgain)], pieceSizes))
             {
-                var before = log;
-                log = before.AddRange(piece);
-                past = past.After(log.ChangeSince(before));
+                exports.Receive(piece);
             }
 
-            AnswersOf(past).ShouldBe(AnswersIn(history.Events));
+            AnswersOf(exports.Past).ShouldBe(AnswersIn(history.Events));
         });
     }
 
@@ -38,10 +36,11 @@ public sealed class PastExportsProperties
     public void Past_exports_print_only_how_many_there_are()
     {
         var exported = new ItemExported(new EventId("e1"), new DeviceId("d"), new EventClock(1), new ActionId("a1"), new ItemId("n"), ExportFormat.Markdown, Projector.Empty.Seen());
-        var log = Projector.Empty.Add(exported);
+        var exports = new FollowedExports();
+        exports.Receive(exported);
 
         PastExports.Empty.ToString().ShouldBe("Past exports of 0 items from 0 devices");
-        PastExports.Empty.After(log.ChangeSince(Projector.Empty)).ToString().ShouldBe("Past exports of 1 items from 1 devices");
+        exports.Past.ToString().ShouldBe("Past exports of 1 items from 1 devices");
     }
 
     private static IEnumerable<IEnumerable<TreeEvent>> InPieces(TreeEvent[] events, List<int> sizes)

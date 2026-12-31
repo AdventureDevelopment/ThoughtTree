@@ -5,15 +5,8 @@ namespace ThoughtTree.Client;
 
 public static class Features
 {
-    public static void AddFeatures(this IServiceCollection services)
+    public static void AddTo(IFeatureStates states)
     {
-        services.AddProjection<ExportProjection>();
-    }
-
-    private static void AddProjection<TProjection>(this IServiceCollection services)
-        where TProjection : class, IFeatureProjection
-    {
-        services.AddSingleton<TProjection>();
-        services.AddTransient<IFeatureProjection>(provider => provider.GetRequiredService<TProjection>());
+        states.AddExport();
     }
 }

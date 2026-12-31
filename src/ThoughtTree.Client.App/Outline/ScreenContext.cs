@@ -1,7 +1,9 @@
+using Fluxor;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Import;
+using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
@@ -10,7 +12,7 @@ internal sealed class ScreenContext
 {
     private ArrivedFile? waitingFile;
 
-    public ScreenContext(TreeInMemory tree, Navigator navigator, FocusTrail focus, FeatureLog log, ExportProjection exports)
+    public ScreenContext(TreeInMemory tree, Navigator navigator, FocusTrail focus, FeatureLog log, IState<PastExports> exports)
     {
         this.Tree = tree;
         this.Navigator = navigator;
@@ -27,7 +29,7 @@ internal sealed class ScreenContext
 
     public FeatureLog Log { get; }
 
-    public ExportProjection Exports { get; }
+    public IState<PastExports> Exports { get; }
 
     public ScreenState State { get; private set; } = Browsing.With(null);
 
