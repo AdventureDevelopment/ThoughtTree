@@ -9,6 +9,7 @@
 ```csharp
 // Client.App/Framework.Contracts
 public interface IFeatureProjection { void Take(StoredEvents events); }
+public interface IHandOutStoredEvents { void HandOut(StoredEvents events); }
 
 // Domain/Outline, beside Projector; closed: AddedAtTheEnd, FromTheStart
 public abstract record StoredEvents
@@ -22,7 +23,7 @@ public StoredEvents StoredSince(Projector before);
 
 - **Starting over** lies in `Replay`: `AddedAtTheEnd` applies its events to `soFar`, `FromTheStart` applies all events to `empty`. A feature writes only `apply`.
 - **`StoredSince`** holds only if `before` is an earlier state of the same log; `Keep` ensures it, since `Adopt` refuses a branch made from another state. If the last event of `before` still has its position, only the end is new. Otherwise, or if `before` is empty, it answers `FromTheStart`.
-- **One path for all:** `TreeInMemory` gets one private `Keep(Projector next)`, used by `Write` and `Adopt`. It hands `next.StoredSince(before)` to each projection.
+- **One path for all:** `TreeInMemory` gets one private `Keep(Projector next)`, used by `Write` and `Adopt`. It gives `next.StoredSince(before)` to `IHandOutStoredEvents`; `FeatureProjections` passes it to each projection in the list.
   - Start of the app: the first event starts every projection over.
   - New event: one event at the end.
   - Import: `Adopt` hands over the events of the whole branch, read from the log.
@@ -34,13 +35,14 @@ public StoredEvents StoredSince(Projector before);
 | --- | --- | --- |
 | `StoredEvents` | Domain/Outline | what is new in the log |
 | `PastExports` | Domain/Export | immutable: latest export per item, devices that exported; `After(StoredEvents)`, `LatestExportOf`, `HasExportFrom` |
-| `IFeatureProjection` | Client.App/Framework.Contracts | the contract |
+| `IFeatureProjection`, `IHandOutStoredEvents` | Client.App/Framework.Contracts | the two contracts |
+| `FeatureProjections` | Client.App/Framework.Parts | one loop over the projections; keeps nothing else |
 | `ExportProjection` | Client.App/Export | holds the current `PastExports` |
 | `Features` | Client, beside `Program` | the list; holds `AddProjection` |
 
 The list's only line: `services.AddProjection<ExportProjection>();`
 
-`AddProjection` registers **one** instance for both types: `ExportProjection` as a singleton, `IFeatureProjection` as a transient that fetches it. `OutlineScreen` receives them separately; with two instances the sheet would always show the full warning and never a last format. `ExportingScreenSpecs` guards this through the real `Program`.
+`AddProjection` registers **one** instance for both types: `ExportProjection` as a singleton, `IFeatureProjection` as a transient that fetches it. `Program` registers `FeatureProjections` as a transient too: a singleton would hold on to the first spec run's projection. `OutlineScreen` receives `IHandOutStoredEvents` and `ExportProjection`; with two instances the sheet would never show a last format. `ExportingScreenSpecs` guards this through the real `Program`.
 
 ## State
 
@@ -56,11 +58,11 @@ The list's only line: `services.AddProjection<ExportProjection>();`
 | `ScreenContext` | 101 -> about 104 | 20 -> 21 | 7 -> 7 |
 | `OutlineScreen` | 327 -> about 328 | 75 -> 75 | 1, 3, 7 -> same |
 
-- `BranchExport` (48), `Exporting` (25), `Program` (48 -> 49): no sign.
+- `BranchExport` (48), `Exporting` (25), `Program` (48 -> 50): no sign.
 - Measured at `21b2857` in a shallow clone (sign 7: fetched history only). Sign 2: 0 or 1 field, unchanged.
 - `TreeInMemory`: `LatestExportOf` and `HasExported` go, `Device` comes; constructor, `Write` and `Adopt` change once (sign 10, a false alarm per the reviewer: later features do not touch them).
-- `OutlineScreen`: only the constructor changes (the projections, and `ExportProjection` for the context).
-- Helpers: the constructor call in `Device` (signs 3, 7) and `TutorialOnTheDevice` (7). `SpecHostProgram` (31 lines, no sign) rebuilds `OutlineScreen` per spec run, so it replaces `ExportProjection` too, or it would survive the run. The transient follows, so `AddProjection` itself stays under test.
+- `OutlineScreen`: only the constructor changes (`IHandOutStoredEvents` for the tree, `ExportProjection` for the context).
+- Helpers: the constructor call in `Device` (signs 3, 7) and `TutorialOnTheDevice` (7). `SpecHostProgram` (31 lines, no sign) rebuilds `OutlineScreen` per spec run, so it replaces `ExportProjection` too, or it would survive the run. The transients follow, so `AddProjection` itself stays under test.
 - Guarded by: `ProjectorSpecs`, `ExportingSpecs`, `OpeningTheExportSheetSpecs`, the import specs, `ExportPointProperties`.
 
 ## Existing tests
@@ -96,22 +98,19 @@ The 39 scenarios of #103 stay word for word. Five lines ask the projector for wh
 
 ## Left out
 
-Saved points, Fluxor, `Framework.Parts`, a log listener, relations, tags. Each late batch costs a full pass.
+Saved points, Fluxor, a log listener, relations, tags. Each late batch costs a full pass.
 
-Afterwards we know whether one function per feature is enough, and what the outline still needs from Export.
+Afterwards we know whether one function per feature is enough, and what the outline still needs.
 
 ## Alternative considered
 
 Redux-style reducers; not chosen, because the core would hold state of types it does not know.
 
-## Decisions for the owner
+## Owner decisions
 
-**1. Who calls the projections?** The queue says the core hands the events over.
+**1. Who calls the projections?** A class in `Framework.Parts`, behind a second contract (owner, 2026-12-31); ADR-105 stays as it is.
 
-- (a) `TreeInMemory` loops over the contract (written above). Least code. Conflicts with ADR-105 (`Framework.Parts` MUST hold what calls the features); the owner would have to amend it first.
-- (b) A class in `Framework.Parts` loops, behind a second contract. Follows ADR-105; one more type and interface.
-
-**2. What happens to the five test lines?**
+**2. What happens to the five test lines?** Open.
 
 - (a) They stay word for word: extension methods of the same names in `tests/support/ThoughtTree.Testing` answer through `StoredSince` and `PastExports`. The lines read as if the log answered.
 - (b) They change to `PastExports.Empty.After(log.StoredSince(Projector.Empty))…`; step texts and assertions stay. The pull request lists them (ADR-099).
@@ -122,5 +121,5 @@ Both always replay from the start.
 
 1. `spec`: Domain specs, with `StoredEvents`, `StoredSince`, `PastExports`.
 2. `test`: property and budgets.
-3. `feat`: contract, `ExportProjection`, list, `Keep`; its specs.
+3. `feat`: both contracts, `FeatureProjections`, `ExportProjection`, list, `Keep`; its specs.
 4. `refactor`: the sheet asks `ExportProjection`; the old methods go; decision 2.
