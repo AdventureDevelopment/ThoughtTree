@@ -33,12 +33,13 @@ public sealed class PastExportsProperties
 
     [Fact]
     [Trait("ADR", "ADR-089")]
-    public void Past_exports_and_event_log_changes_print_only_how_many_there_are()
+    public void Past_exports_print_only_how_many_there_are()
     {
-        var log = Projector.Empty.Add(new ItemCreated(new EventId("e1"), new DeviceId("d"), new EventClock(1), new ActionId("a1"), new ItemId("n"), null, null, new Title("secret-title")));
+        var exported = new ItemExported(new EventId("e1"), new DeviceId("d"), new EventClock(1), new ActionId("a1"), new ItemId("n"), ExportFormat.Markdown, Projector.Empty.Seen());
+        var log = Projector.Empty.Add(exported);
 
-        log.ChangeSince(Projector.Empty).ToString().ShouldBe("FromTheStart with 1 events");
         PastExports.Empty.ToString().ShouldBe("Past exports of 0 items from 0 devices");
+        PastExports.Empty.After(log.ChangeSince(Projector.Empty)).ToString().ShouldBe("Past exports of 1 items from 1 devices");
     }
 
     private static IEnumerable<IEnumerable<TreeEvent>> InPieces(TreeEvent[] events, List<int> sizes)
