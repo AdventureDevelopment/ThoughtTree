@@ -7,11 +7,12 @@ using Microsoft.Extensions.Options;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
-using ThoughtTree.Client.App.Framework.Parts;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Outline;
+using ThoughtTree.Domain.Export;
 using ThoughtTree.Testing;
 using ThoughtTree.Testing.Diagnostics;
+using ThoughtTree.Testing.Framework.Parts;
 using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.Specs.Support;
@@ -31,8 +32,8 @@ public sealed class TutorialOnTheDevice
     private TutorialOnTheDevice(TreeStart start)
     {
         var clock = new SpecClock();
-        var exports = new ExportProjection();
-        this.screen = new OutlineScreen(clock, new CountingIds(), start, SpecLog.NotKept(clock), new FeatureProjections([exports]), exports);
+        var features = FeaturesInSpecs.ThrowingErrors(Features.AddTo);
+        this.screen = new OutlineScreen(clock, new CountingIds(), start, SpecLog.NotKept(clock), features.Follower, features.StateOf<PastExports>());
     }
 
     public static IReadOnlyList<string> Languages { get; } =

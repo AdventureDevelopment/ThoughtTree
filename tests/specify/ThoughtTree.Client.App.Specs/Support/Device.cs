@@ -1,11 +1,12 @@
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Formatting;
-using ThoughtTree.Client.App.Framework.Parts;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Domain.Clock;
+using ThoughtTree.Domain.Export;
 using ThoughtTree.Testing;
 using ThoughtTree.Testing.Diagnostics;
+using ThoughtTree.Testing.Framework.Parts;
 using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Client.App.Specs.Support;
@@ -17,6 +18,7 @@ public sealed partial class Device
     private readonly OutlineScreen screen;
     private readonly SpecClock clock = new();
     private readonly ReadingFeature reading = new();
+    private readonly FeaturesInSpecs features;
     private readonly FakeNoteEditor editor;
     private readonly NoteFormatting formatting;
     private readonly PageKeyboard keyboard;
@@ -39,22 +41,26 @@ public sealed partial class Device
         this.log = new AppLog(this.clock, new CountingIds(), logStore, build);
         var pictures = new PictureLog(this.log, this.page);
         var actions = new ActionLog(this.log, pictures, page.Cause);
-        var features = new FeatureLog(this.log, actions, pictures);
+        var featureLog = new FeatureLog(this.log, actions, pictures);
         this.reports = new PageLog(this.log, this.clock);
-        var exports = new ExportProjection();
-        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle), features, new FeatureProjections([exports, this.reading]), exports);
+        this.features = FeaturesInSpecs.ThrowingErrors(states =>
+        {
+            states.AddExport();
+            this.reading.AddTo(states);
+        });
+        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle), featureLog, this.reading.CountingFrom(this.features.Follower), this.features.StateOf<PastExports>());
         this.controls = new AppLogControls(this.log, actions, pictures, this.reports, this.page, this.page.Cause, build, new LogOnScreen(this.screen));
         this.editor = new FakeNoteEditor(this.screen);
-        this.formatting = new NoteFormatting(this.editor, features);
+        this.formatting = new NoteFormatting(this.editor, featureLog);
         this.editor.ReportTo(this.formatting);
-        this.keyboard = new PageKeyboard(features);
+        this.keyboard = new PageKeyboard(featureLog);
     }
 
     public string Outline => OutlineText.Of(Lines(this.screen.Nodes.Where(node => node.Title != InboxTitle).ToList(), 0));
 
     public string OutlineWithInbox => OutlineText.Of(Lines(this.screen.Nodes, 0));
 
-    public IReadOnlyList<string> TitlesAFeatureHasRead => this.reading.Titles;
+    public IReadOnlyList<string> TitlesAFeatureHasRead => this.features.StateOf<ReadingFeature.TitlesRead>().Value.Titles;
 
     public int EventsAFeatureReadLast => this.reading.EventsInTheLastChange;
 

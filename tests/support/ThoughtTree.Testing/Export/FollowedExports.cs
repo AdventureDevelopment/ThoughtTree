@@ -21,5 +21,6 @@ public sealed class FollowedExports
         this.log = next;
     }
 
-    private static PastExports After(PastExports past, EventLogChange change) => past.After(change);
+    private static PastExports After(PastExports past, EventLogChange change) =>
+        change.Replay(past, PastExports.Empty, static (pastSoFar, treeEvent) => pastSoFar.After(treeEvent));
 }
