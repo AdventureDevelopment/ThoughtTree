@@ -53,16 +53,16 @@ The list's only line: `services.AddProjection<ExportProjection>();`
 
 | Type | Lines, limit 400 | Public members | Signs before -> after |
 | --- | --- | --- | --- |
-| `Projector` | 103 -> about 110 | 8 -> 7 | none -> none |
-| `TreeInMemory` | 118 -> about 122 | 19 -> 18 | 7 -> 7, 10 |
-| `ScreenContext` | 101 -> about 104 | 20 -> 21 | 7 -> 7 |
-| `OutlineScreen` | 327 -> about 328 | 75 -> 75 | 1, 3, 7 -> same |
+| `Projector` | 103 -> 110 | 8 -> 7 | none -> none |
+| `TreeInMemory` | 118 -> 124 | 19 -> 18 | 7 -> 7, 10 |
+| `ScreenContext` | 101 -> 104 | 20 -> 21 | 7 -> 7 |
+| `OutlineScreen` | 327 -> 327 | 75 -> 75 | 1, 3, 7 -> same |
 
 - `BranchExport` (48), `Exporting` (25), `Program` (48 -> 50): no sign.
 - Measured at `21b2857` in a shallow clone (sign 7: fetched history only). Sign 2: 0 or 1 field, unchanged.
 - `TreeInMemory`: `LatestExportOf` and `HasExported` go, `Device` comes; constructor, `Write` and `Adopt` change once (sign 10, a false alarm per the reviewer: later features do not touch them).
 - `OutlineScreen`: only the constructor changes (`IHandOutStoredEvents` for the tree, `ExportProjection` for the context).
-- Helpers: the constructor call in `Device` (signs 3, 7) and `TutorialOnTheDevice` (7). `SpecHostProgram` (31 lines, no sign) rebuilds `OutlineScreen` per spec run, so it replaces `ExportProjection` too, or it would survive the run. The transients follow, so `AddProjection` itself stays under test.
+- Helpers: `Log` can write an export; the constructor call in `Device` (signs 3, 7; it always plants a projection) and `TutorialOnTheDevice` (7). `SpecHostProgram` (31 lines, no sign) rebuilds `OutlineScreen` per spec run, so it replaces `ExportProjection` too, or it would survive the run. The transients follow, so `AddProjection` itself stays under test.
 - Guarded by: `ProjectorSpecs`, `ExportingSpecs`, `OpeningTheExportSheetSpecs`, the import specs, `ExportPointProperties`.
 
 ## Existing tests
