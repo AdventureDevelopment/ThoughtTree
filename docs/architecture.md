@@ -599,7 +599,7 @@ Example of an event before encryption:
 - Client: the local store (IndexedDB, behind a port that keeps SQLite possible; see open decisions), behind a port of the application layer, with these logical stores per tree: events (envelopes), sync progress per destination, snapshots, search and backlink index, tree access (key, `KeyId`, account), device token, device settings and UI state, drafts, local usage counters, event blocks (a rebuildable encrypted copy of the events for replay, ADR-086); plus the layout version for migrations, and one store per device, not per tree: the app log with its switch (ADR-088, UX decision D-205)
 - Drafts: text being edited is saved locally as a draft on every change and becomes an event at the end of the editing session; after a crash or a killed tab, the draft is recovered and turned into an event, so R1 covers text being typed as well; drafts may be written with `relaxed` durability (ADR-088), so an operating system crash or power loss can cost the last changes of a draft, never a saved event
 - An event counts as saved only when the transaction storing its envelope reports `complete`; every local store is written with `strict` durability except the rebuildable or short-lived ones listed in ADR-088 (snapshots, event blocks, search index, drafts, UI state, the app log), which may use `relaxed` (ADR-088, owner decision 2026-11-25 after spike 1)
-- Snapshots speed up startup; the projection replays only events after the latest snapshot
+- Snapshots speed up startup; the projection of the tree replays only events after the latest snapshot
 - Snapshots and the search index record the app version whose projection built them; after an update they are discarded and rebuilt from the full log, so events skipped by the older version take effect; the app shows the progress of the rebuild (owner decision 2026-11-25, open decision "Snapshots across app updates", decided again before v1)
 - All local data of a tree is partitioned by tree: events, snapshots, key, account identity and search index are stored per tree id; the app log belongs to the device and holds no content of a tree (ADR-051)
 - The app asks the browser for persistent storage (`navigator.storage.persist()`) so local data is not evicted under storage pressure
@@ -1248,11 +1248,11 @@ For M4 to M9:
 | Focus | Make an item the temporary top of the view, showing its branch and the item as a page (title, tags, note; D-151, ADR-072); "zoom" is used only for magnifying (pinch or browser zoom) |
 | Command | Something a feature offers to do with none, one or several items, such as Archive, Export or opening Focus; some commands change the tree, others only what the user sees |
 | Action | One use of a command by the user; the events it writes share one `actionId` and are undone together (ADR-067) |
-| Domain Event | A lasting, immutable record that something happened to the thoughts of a tree, such as "archived" or "exported"; it is part of the event log and goes to the other devices, unlike the domain events of other systems, which need not last (owner, 2026-12-31). What only happens on one screen is an app event, which never enters the event log |
+| Domain Event | A lasting, immutable record that something happened in a tree, such as "archived" or "exported"; it is part of the event log and goes to the other devices, unlike the domain events of other systems, which need not last (owner, 2026-12-31). What only happens on one screen is an app event, which never enters the event log |
 | Event | Short for domain event, wherever no app event is near |
 | Event Log | The sequence of all domain events of one tree (owner, 2026-12-31) |
 | Projection | What is worked out by replaying events: the tree, and in the client framework also what a feature keeps for itself, such as the last export format of each item (owner, 2026-12-31) |
-| Snapshot | A saved projection, used to speed up replay |
+| Snapshot | A saved projection of the tree, used to speed up replay |
 | App Ready | The moment the started app can show content, before the tree is loaded; app start is measured up to it (PF8, PF9), the tree from it (PF1) |
 | Event Block | A local, rebuildable encrypted copy of about 1,000 events, used to speed up replay (ADR-086) |
 | Archive | The everyday command that takes an item, its branch or a tree out of view without losing anything; restorable (ADR-091) |
@@ -1315,7 +1315,7 @@ For M4 to M9:
 | Spec Host | A test build of the client with hooks to load state and control time, never shipped |
 | Test Id Catalogue | Shared C# constants naming the `data-testid` of every element that shows a domain concept; the app log names the part of an action by them, so a control that is logged has one too |
 | Bet Card | The entry for a bet in `docs/adr/bets.md`: TL;DR, outcome, assumption, signal, review trigger |
-| App Log | The app's record on the device of what the user and the app did, one line for each thing that happens, without content (ADR-051, D-205); not a tree's event log |
+| App Log | The app's record on the device of what the user and the app did, one line per user action, app response and kind of domain event, without content (ADR-051, D-205); not a tree's event log |
 | App Run | One run of the app, from opening the page until it is closed or reloaded; the app log shows one after the other |
 | Log Block | Up to 100 lines of one app run, stored together in the app log |
 | Page | The browser page the app runs in; as an area of the app log, what the browser and the app as a whole do |

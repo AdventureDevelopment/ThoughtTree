@@ -52,7 +52,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   whether a feature gives only its empty state and how an event changes it, and the framework keeps the state; a feature
   that fails must not cost the others an event (before the second feature); a change belongs to one tree (before the
   second tree); where the interface between the tree and the framework lies, since ADR-105 allows in
-  `Framework.Contracts` only what a feature and the framework need of each other.
+  `Framework.Contracts` only what a feature and the framework need of each other. Before the tree is kept in the local
+  store: how a feature's projection gets the older events at the start, when the tree begins from a snapshot and replays
+  only the newer ones.
 - **Split `app.css` by feature** · `waiting: the first slice that shows something on the screen` (owner, 2026-12-30; M4
   and M5 in `docs/architecture.md` section 10); then `decision`. The trial says it can be split:
   `docs/spikes/2026-12-30-app-css-by-feature.md`, "Consequences and risks"; its code is on `claude/spike-css-by-feature`.
@@ -67,7 +69,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   2026-12-30; read in the code, not tried): a tap on "Export unencrypted" before the tick, and Cancel of an import, seem
   to leave the export's message standing; D-207 (1) lets it go at the next action. First a scenario that shows it.
 - **Export specs that also pass without a sheet or an export** · `task` (finding 8 of
-  `docs/reviews/2026-12-31-export-domain-events.md`): lines with `?.` before a `Should…` call in `ExportingSpecs`,
+  `docs/reviews/2026-12-31-export-domain-events.md`, and the same form found in two more classes): lines with `?.` before a `Should…` call in `ExportingSpecs`,
   `OpeningTheExportSheetSpecs` and `ConfirmingTheWarningSpecs` check nothing when the value is missing. Make them
   fail then; the change to specs on `main` is listed in the pull request (ADR-099). Tried on the branch of #104,
   2026-12-31: with `!.` instead, all of them pass, so none hides a mistake there. An architecture rule with a planted
