@@ -130,7 +130,7 @@ public sealed class TypeDependencyRules
     }
 
     [Fact]
-    [Trait("ADR", "ADR-054")]
+    [Trait("ADR", "ADR-109")]
     public void The_graph_knows_no_feature()
     {
         var listed = Repository.ListedLines("eng", GraphUses).ToList();
@@ -140,12 +140,12 @@ public sealed class TypeDependencyRules
     }
 
     [Fact]
-    [Trait("ADR", "ADR-054")]
+    [Trait("ADR", "ADR-109")]
     public void Every_listed_use_of_a_feature_by_the_graph_still_exists() =>
         StaleUses(Repository.ListedLines("eng", GraphUses).ToList(), Instance).ShouldBeEmpty($"remove stale lines from eng/{GraphUses}");
 
     [Fact]
-    [Trait("ADR", "ADR-054")]
+    [Trait("ADR", "ADR-109")]
     public void A_use_of_a_feature_is_found_and_a_stale_line_too()
     {
         const string planted = "ThoughtTree.Architecture.Rules.Dependencies.PlantedFolders";
