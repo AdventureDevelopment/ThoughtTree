@@ -905,3 +905,4 @@
 {"at": "2026-12-31T10:00:00+01:00", "action": 338, "by": "me", "event": "item.created", "item": "framework-keeps-state-yes", "parent": "framework-keeps-state", "title": "Yes, the framework keeps the state"}
 {"at": "2026-12-31T10:00:00+01:00", "action": 338, "by": "me", "event": "item.tagged", "item": "framework-keeps-state-yes", "tag": "holds"}
 {"at": "2026-12-31T10:00:00+01:00", "action": 339, "by": "me", "event": "item.created", "item": "when-fluxor", "parent": "framework", "title": "This is what Fluxor does. When will we bring it in?"}
+{"at": "2026-12-31T10:01:00+01:00", "action": 340, "by": "Claude", "event": "item.created", "item": "when-fluxor-answer", "parent": "when-fluxor", "title": "In the next slice, with the sheet of Export", "note": "For what is open or chosen on the screen. What a feature works out from the domain events stays with our own code: Fluxor knows no agreed order and no starting over. A view, not decided."}
