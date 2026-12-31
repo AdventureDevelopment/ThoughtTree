@@ -1,4 +1,4 @@
-namespace ThoughtTree.Domain.Outline;
+namespace ThoughtTree.Domain.Graph;
 
 public sealed record Place(ItemId? Parent, ItemId? After)
 {

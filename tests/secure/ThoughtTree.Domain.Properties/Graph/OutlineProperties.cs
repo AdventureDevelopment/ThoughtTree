@@ -1,7 +1,7 @@
 using CsCheck;
 using ThoughtTree.Domain.Export;
+using ThoughtTree.Domain.Graph;
 using ThoughtTree.Domain.Model;
-using ThoughtTree.Domain.Outline;
 using ThoughtTree.Domain.Properties.Generators;
 using ThoughtTree.Domain.Properties.Support;
 using ThoughtTree.Testing.Graph;

@@ -1,6 +1,6 @@
 using LambdaTale;
 using ThoughtTree.Domain.Clock;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 using ThoughtTree.Domain.Specs.Graph;
 
 namespace ThoughtTree.Domain.Specs.Clock;

@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace ThoughtTree.Domain.Outline;
+namespace ThoughtTree.Domain.Graph;
 
 internal sealed class TreeBuilder
 {

@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Export;
 
-namespace ThoughtTree.Domain.Outline;
+namespace ThoughtTree.Domain.Graph;
 
 public sealed record Projector
 {

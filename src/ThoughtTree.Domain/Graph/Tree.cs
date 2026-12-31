@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.Immutable;
 
-namespace ThoughtTree.Domain.Outline;
+namespace ThoughtTree.Domain.Graph;
 
 public sealed record Tree
 {

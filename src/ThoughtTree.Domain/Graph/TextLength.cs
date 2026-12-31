@@ -1,4 +1,4 @@
-namespace ThoughtTree.Domain.Outline;
+namespace ThoughtTree.Domain.Graph;
 
 public readonly record struct TextLength(int Characters)
 {

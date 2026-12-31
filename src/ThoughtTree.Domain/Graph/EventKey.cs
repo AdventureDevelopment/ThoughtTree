@@ -1,6 +1,6 @@
 using ThoughtTree.Domain.Clock;
 
-namespace ThoughtTree.Domain.Outline;
+namespace ThoughtTree.Domain.Graph;
 
 public readonly record struct EventKey(EventClock Clock, EventId EventId)
 {

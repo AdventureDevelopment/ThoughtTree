@@ -1,6 +1,6 @@
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Export;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 using ThoughtTree.Testing.Graph;
 
 namespace ThoughtTree.Domain.Specs.Graph;

@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Client.App.Outline;
 

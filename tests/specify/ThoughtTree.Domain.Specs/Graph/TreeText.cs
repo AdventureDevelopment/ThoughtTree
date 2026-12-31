@@ -1,4 +1,4 @@
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 using ThoughtTree.Testing.Outline;
 
 namespace ThoughtTree.Domain.Specs.Graph;

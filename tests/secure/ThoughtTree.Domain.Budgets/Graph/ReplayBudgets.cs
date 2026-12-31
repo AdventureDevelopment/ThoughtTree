@@ -1,6 +1,6 @@
 using ThoughtTree.Domain.Budgets.Support;
 using ThoughtTree.Domain.Export;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 using ThoughtTree.Testing.Export;
 using ThoughtTree.Testing.Graph;
 

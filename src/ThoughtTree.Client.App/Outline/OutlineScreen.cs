@@ -7,7 +7,7 @@ using ThoughtTree.Client.App.Framework.Contracts;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Export;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Client.App.Outline;
 

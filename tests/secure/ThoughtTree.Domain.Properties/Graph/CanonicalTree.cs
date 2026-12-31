@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Domain.Properties.Graph;
 

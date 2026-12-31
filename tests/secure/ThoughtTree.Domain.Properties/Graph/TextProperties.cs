@@ -2,7 +2,7 @@ using System.Buffers;
 using System.Text;
 using CsCheck;
 using ThoughtTree.Domain.Clock;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 using ThoughtTree.Domain.Properties.Support;
 
 namespace ThoughtTree.Domain.Properties.Graph;

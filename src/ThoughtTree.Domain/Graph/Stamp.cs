@@ -1,6 +1,6 @@
 using ThoughtTree.Domain.Clock;
 
-namespace ThoughtTree.Domain.Outline;
+namespace ThoughtTree.Domain.Graph;
 
 public sealed record Stamp(EventId EventId, DeviceId Device, EventClock Clock, ActionId Action)
 {

@@ -1,4 +1,4 @@
-namespace ThoughtTree.Domain.Outline;
+namespace ThoughtTree.Domain.Graph;
 
 public abstract record EventLogChange
 {

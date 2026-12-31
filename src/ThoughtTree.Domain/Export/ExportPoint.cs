@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using ThoughtTree.Domain.Clock;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Domain.Export;
 

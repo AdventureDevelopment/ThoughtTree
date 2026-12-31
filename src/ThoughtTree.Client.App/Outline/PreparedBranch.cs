@@ -1,7 +1,7 @@
 using ThoughtTree.Client.App.Export.Formats;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Domain.Clock;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Client.App.Outline;
 

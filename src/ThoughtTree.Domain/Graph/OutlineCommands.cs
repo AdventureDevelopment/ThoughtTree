@@ -1,6 +1,6 @@
 using ThoughtTree.Domain.Export;
 
-namespace ThoughtTree.Domain.Outline;
+namespace ThoughtTree.Domain.Graph;
 
 public static class OutlineCommands
 {

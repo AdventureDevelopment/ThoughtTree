@@ -1,6 +1,6 @@
 using ThoughtTree.Domain.Clock;
 
-namespace ThoughtTree.Domain.Outline;
+namespace ThoughtTree.Domain.Graph;
 
 public abstract record DomainEvent(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId)
 {

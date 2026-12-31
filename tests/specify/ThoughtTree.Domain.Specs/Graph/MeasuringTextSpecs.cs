@@ -1,5 +1,5 @@
 using LambdaTale;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Domain.Specs.Graph;
 

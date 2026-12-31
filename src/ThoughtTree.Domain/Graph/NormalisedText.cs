@@ -1,7 +1,7 @@
 using System.Buffers;
 using System.Text;
 
-namespace ThoughtTree.Domain.Outline;
+namespace ThoughtTree.Domain.Graph;
 
 internal static class NormalisedText
 {
