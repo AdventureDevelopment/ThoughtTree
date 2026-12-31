@@ -33,11 +33,15 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   order in `TreeInMemory.Keep`, first the tree and then the event log, can be swapped without a red spec; `FeatureStateRules` checks that a
   rule handed to `Keep` is pure, but not the state it asks: in Client.App no ban on I/O holds, as it does in Domain; without its line in
   the list of features, the app does not start, because the outline asks for Export's state (M5).
+- **The outline's part goes back to `Outline` in Domain** · `task` (owner, 2026-12-31; ADR-109; right after the move into `Graph`): the
+  move took all of `Outline` along, because the outline's commands share the class `OutlineCommands` with commands that Import and
+  Focus use, and the pull request was only to move files. Only the outline uses `Indented`, `Outdented`, `MovedUp`, `MovedDown`,
+  `LandingPlace` and `LandingZone`. Their tests go first: `LandingSpecs`, and their scenarios in `OutlineCommandSpecs` and
+  `PlacingAroundTheInboxSpecs`. The budget tests of the past exports in `ReplayBudgets` go to `Export`. Then `The_graph_knows_no_feature`
+  also finds a use of `Outline`.
 - **Types named after the graph** · `decision` · blocks: nothing (coordinator's suggestion, 2026-12-31; the owner does not know yet): `TreeBuilder`
   as `GraphBuilder`; `Projector` apart into the event log and what builds the graph; `Tree` also holds the tree's name, its inbox and whether it
-  is archived, so it is more than a rename. With it: what the outline alone needs goes back from `Graph` to `Outline` in Domain (ADR-109). All of it
-  moved to `Graph`, `OutlineCommands` and `LandingZone` too, because Import and Focus use some of the commands as well, the commands need
-  `LandingZone`, and splitting them would have been more than a move (coordinator, 2026-12-31).
+  is archived, so it is more than a rename.
 - **The check on the graph also sees a copied constant** · `task` (found building the check, 2026-12-31; ADR-109): the compiler copies a constant or an
   enum value of a feature, so `The_graph_knows_no_feature` misses a type of `Graph` that uses nothing else of it; the log has a check of its source files for this.
 - **The client framework, in small slices** · `decision` · blocks: every item that waits for it (owner, 2026-12-30;
