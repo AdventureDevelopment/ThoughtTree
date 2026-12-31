@@ -88,6 +88,11 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   the tree), the rest of D1 (the screen still gets the event log's follower and the state one by one) and of D7 (Export's
   file services stay in `Program`), the fourth loop of T2 (`CollectedClocks`), C4 (two constructors), T11 (a step text), N3 (count sign 10
   over all types together).
+- **Left by the review of #108** · `waiting: the next clean-code review` (ADR-108; owner, 2026-12-31): the check that Fluxor started at
+  once (`FeatureStates`) can be removed with all specs green; `FeatureStateRules` checks the form of the rule given to `Keep`, not what
+  `After` does (see "Third slice: the sheet of Export"); "no full trimming" and "only the package `Fluxor` in Client.App" of ADR-104 have no
+  check; after a failure a feature takes everything since then again and reports an error at every later event until it recovers, which can
+  fill the app log.
 - **Shorten the paragraph on `bool` in AGENTS.md** · `task` (owner, 2026-12-31, card R2 of
   `docs/reviews/2026-12-31-clean-code-first-slice.md`): the rule and one example stay, the details go into the messages of `PrimitiveRules`,
   `StateSwitchRules` and `VisitorRules`, which have to say them first. Only this paragraph, and no new rule.
