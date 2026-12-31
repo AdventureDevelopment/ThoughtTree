@@ -888,3 +888,4 @@
 {"at": "2026-12-31T05:50:00+01:00", "action": 326, "by": "me", "event": "item.tagged", "item": "lines-stay", "tag": "holds"}
 {"at": "2026-12-31T05:52:00+01:00", "action": 327, "by": "me", "event": "item.created", "item": "build-slice-one", "parent": "own-projection", "title": "Yes, build the first slice"}
 {"at": "2026-12-31T05:52:00+01:00", "action": 327, "by": "me", "event": "item.tagged", "item": "build-slice-one", "tag": "holds"}
+{"at": "2026-12-31T06:26:00+01:00", "action": 328, "by": "me", "event": "item.created", "item": "name-stored-event", "parent": "framework", "title": "Let's talk about the name stored event"}
