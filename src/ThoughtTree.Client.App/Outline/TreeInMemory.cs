@@ -1,4 +1,5 @@
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Framework.Contracts;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Outline;
@@ -9,13 +10,15 @@ internal sealed class TreeInMemory
 {
     private readonly TimeProvider time;
     private readonly IIdGenerator ids;
+    private readonly IHandOutStoredEvents features;
     private readonly DeviceId device;
     private Projector projector = Projector.Empty;
 
-    public TreeInMemory(TimeProvider time, IIdGenerator ids)
+    public TreeInMemory(TimeProvider time, IIdGenerator ids, IHandOutStoredEvents features)
     {
         this.time = time;
         this.ids = ids;
+        this.features = features;
         this.device = new DeviceId(this.NextId());
     }
 
@@ -98,7 +101,7 @@ internal sealed class TreeInMemory
             return AddOutcome.TreeChanged;
         }
 
-        this.projector = branch.WithBranch;
+        this.Keep(branch.WithBranch);
         if (!branch.Created.IsNone())
         {
             this.Written?.Invoke(WrittenEvents.Created(branch.Created));
@@ -111,9 +114,16 @@ internal sealed class TreeInMemory
         where TEvent : TreeEvent
     {
         var treeEvent = command(this.StampAfter(this.projector.HighestClock, action));
-        this.projector = this.projector.Add(treeEvent);
+        this.Keep(this.projector.Add(treeEvent));
         this.Written?.Invoke(WrittenEvents.One(treeEvent));
         return treeEvent;
+    }
+
+    private void Keep(Projector next)
+    {
+        var before = this.projector;
+        this.projector = next;
+        this.features.HandOut(next.StoredSince(before));
     }
 
     private Stamp StampAfter(EventClock? highest, ActionId action) =>

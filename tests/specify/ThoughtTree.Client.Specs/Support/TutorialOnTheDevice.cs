@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Framework.Parts;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Outline;
 using ThoughtTree.Testing;
@@ -30,7 +31,7 @@ public sealed class TutorialOnTheDevice
     private TutorialOnTheDevice(TreeStart start)
     {
         var clock = new SpecClock();
-        this.screen = new OutlineScreen(clock, new CountingIds(), start, SpecLog.NotKept(clock));
+        this.screen = new OutlineScreen(clock, new CountingIds(), start, SpecLog.NotKept(clock), new FeatureProjections([]));
     }
 
     public static IReadOnlyList<string> Languages { get; } =

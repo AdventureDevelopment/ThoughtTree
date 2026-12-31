@@ -1,0 +1,15 @@
+using System.Collections.Immutable;
+using ThoughtTree.Client.App.Framework.Contracts;
+using ThoughtTree.Domain.Outline;
+
+namespace ThoughtTree.Client.App.Specs.Support;
+
+internal sealed class PlantedProjection : IFeatureProjection
+{
+    private ImmutableList<string> titles = [];
+
+    public IReadOnlyList<string> Titles => this.titles;
+
+    public void Take(StoredEvents events) =>
+        this.titles = events.Replay(this.titles, [], (read, treeEvent) => treeEvent is ItemCreated { Title: { } title } ? read.Add(title.Text) : read);
+}

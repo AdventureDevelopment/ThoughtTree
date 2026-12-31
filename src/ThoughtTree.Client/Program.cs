@@ -8,6 +8,8 @@ using ThoughtTree.Client.App;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Formatting;
+using ThoughtTree.Client.App.Framework.Contracts;
+using ThoughtTree.Client.App.Framework.Parts;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Client.Import;
@@ -45,6 +47,8 @@ public partial class Program
         builder.Services.AddSingleton<PageLog>();
         builder.Services.AddTransient<ILoggedScreen, LogOnScreen>();
         builder.Services.AddTransient<AppLogControls>();
+        builder.Services.AddFeatures();
+        builder.Services.AddTransient<IHandOutStoredEvents, FeatureProjections>();
         builder.Services.AddSingleton<OutlineScreen>();
         builder.Services.AddSingleton<BrowserPage>();
         builder.Services.AddSingleton<IBrowserPage>(services => services.GetRequiredService<BrowserPage>());

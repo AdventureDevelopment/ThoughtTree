@@ -5,6 +5,7 @@ using Microsoft.JSInterop;
 using ThoughtTree.Client.Adapters;
 using ThoughtTree.Client.App;
 using ThoughtTree.Client.App.Diagnostics;
+using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
 
@@ -23,6 +24,7 @@ public static class SpecHostProgram
         builder.Services.Replace(ServiceDescriptor.Transient<IIdGenerator>(services => services.GetRequiredService<SpecRun>().Ids));
         builder.Services.Replace(ServiceDescriptor.Transient(services => services.GetRequiredService<SpecRun>().Build));
         builder.Services.Replace(ServiceDescriptor.Transient(services => services.GetRequiredService<SpecRun>().Start));
+        MakeAnewInEachRun<ExportProjection>(builder.Services);
         MakeAnewInEachRun<OutlineScreen>(builder.Services);
         MakeAnewInEachRun<NoteFormatting>(builder.Services);
         MakeAnewInEachRun<AppLog>(builder.Services);
