@@ -123,6 +123,7 @@ The target for all client code. As of 2026-12-30 the code is not built this way:
 - A skill, such as reading Markdown, works only with what it is handed and gives back a result; features, core and framework use it directly
 - The framework's contracts stay pure: no name of a feature, and no code that does something. They are not the project `ThoughtTree.Contracts`, which holds what client and server share
 - Stored events are handled by their features and by others that have an interest in them, like the cross-cutting concerns; the tree belongs to the core, and so do the relations, which are part of the structure (owner, 2026-12-30); every feature may read both there, while adding, changing and removing a relation belongs to the feature `Relations`. "Structure" here means how thoughts hang together; the rule of ADR-016 on structure is about the place of an item in the tree, and relations keep events of their own (ADR-024, ADR-083). Who builds the tree and the relations from their events is open, and with it how M8 reads for them; a small slice finds out
+- Each feature works out what it needs from the stored events in a projection of its own, and starts over when an older event arrives late (owner, 2026-12-31); it is kept in memory only and never stored as truth (ADR-002). Compared with asking each time, saved points and results that do not depend on the order in [known patterns](reviews/2026-12-30-patterns-for-stored-events.md); saved points can follow if starting over is measured to be too slow
 - In Domain too, the tree is to lie in a folder of its own and not in the outline's (owner, 2026-12-30); as of that date it lies in `Outline`. Open: the folder's name and whether the relations lie in it too (section 9, "Tree, structure and core: the words"); ADR-054 allows such a folder only once it is amended
 - The outline is a feature: one way of looking at the current state of the tree. A document (Focus), maps and maybe a history are others
 - Each feature keeps its test ids in its own folder (owner, 2026-12-30); as of that date all of them are in the one file `TestIds.cs`
@@ -1248,7 +1249,7 @@ For M4 to M9:
 | Action | One use of a command by the user; the events it writes share one `actionId` and are undone together (ADR-067) |
 | Event | Immutable record of one change to the tree |
 | Event Log | The sequence of all events of one tree |
-| Projection | The tree rebuilt by replaying events |
+| Projection | What is worked out by replaying events: the tree, and in the client framework also what a feature keeps for itself, such as the last export format of each item (owner, 2026-12-31) |
 | Snapshot | A saved projection, used to speed up replay |
 | App Ready | The moment the started app can show content, before the tree is loaded; app start is measured up to it (PF8, PF9), the tree from it (PF1) |
 | Event Block | A local, rebuildable encrypted copy of about 1,000 events, used to speed up replay (ADR-086) |

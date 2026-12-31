@@ -31,8 +31,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `LatestExportOf` and `HasExportFrom` leave the projector. No Fluxor, no sheet, no menu, nothing new on the screen. The
   owner sees the plan, with the lines of the specs that would change, before anything is built. The reference model stays.
   The scenarios of #103 hold what Export does today and stay green word for word.
-  Before the plan, the known patterns are compared on one page and the owner chooses (owner, 2026-12-30): how a feature
-  learns what was stored, and what happens when an older event arrives late.
+  Export keeps a projection of its own and starts over when an older event arrives late (owner, 2026-12-31; option B of
+  `docs/reviews/2026-12-30-patterns-for-stored-events.md`). A new spec covers the last format after a late export.
 - **The tree gets a folder of its own in Domain** · `decision` · blocks: nothing (owner,
   2026-12-30; M6 in `docs/architecture.md` section 10): the tree, its items, the projection and the basic events move out
   of `src/ThoughtTree.Domain/Outline`, since the tree belongs to the core and the outline is a feature. A pull request of
