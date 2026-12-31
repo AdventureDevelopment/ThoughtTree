@@ -33,7 +33,7 @@ This concept uses the following terms (decision D-45, replacing D-44). The archi
 
 | Term | Meaning |
 | --- | --- |
-| Tree | The items and how they are nested, independent of every other tree, with its own key and event log, for example "Private" or "Work" |
+| Tree | The whole: everything worked out from one event log, such as the items with their texts, the nesting, tags, relations and the inbox, with a key of its own and independent of every other tree, for example "Private" or "Work" (owner, 2026-12-31) |
 | Outline | One way of looking at the tree: its items as indented rows; a document (Focus) and maps are others (owner, 2026-12-30) |
 | Item | The thing in the tree: a title, a note, tags, and optionally a theme and views; later also pictures and files. What it is (a thought, an idea, a seed, a project, a topic, a vision) is the user's to decide, for example with tags; an item can grow |
 | Thought | The user-facing word for an item: the app's texts say thought(s) (D-140, D-161 "Gedanke"); item stays the technical term in documents, code and tests (ADR-063) |

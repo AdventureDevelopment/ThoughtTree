@@ -42,7 +42,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   2026-12-30; M6 in `docs/architecture.md` section 10): the tree, its items, the projection and the basic events move out
   of `src/ThoughtTree.Domain/Outline`, since the tree belongs to the core and the outline is a feature. A pull request of
   its own that only moves files and adapts namespaces (owner, 2026-12-30). The owner still decides the folder's
-  name and whether the relations lie in it too ("Tree, structure and core: the words" in `docs/architecture.md`
+  name; that the relations belong with the tree's nesting, as the graph, is decided ("Tree, structure and core: the words" in `docs/architecture.md`
   section 9), and ADR-054 is amended first, since it allows no such folder; `Tree` would clash with the type of that name, and `Trees` is the feature that manages several trees. To settle
   in the work: what stays in `Outline`.
 - **The client framework, in small slices** · `decision` · blocks: every item that waits for it (owner, 2026-12-30;
