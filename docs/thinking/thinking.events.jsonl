@@ -889,3 +889,5 @@
 {"at": "2026-12-31T05:52:00+01:00", "action": 327, "by": "me", "event": "item.created", "item": "build-slice-one", "parent": "own-projection", "title": "Yes, build the first slice"}
 {"at": "2026-12-31T05:52:00+01:00", "action": 327, "by": "me", "event": "item.tagged", "item": "build-slice-one", "tag": "holds"}
 {"at": "2026-12-31T06:26:00+01:00", "action": 328, "by": "me", "event": "item.created", "item": "name-stored-event", "parent": "framework", "title": "Let's talk about the name stored event"}
+{"at": "2026-12-31T06:29:00+01:00", "action": 329, "by": "me", "event": "item.created", "item": "domain-event", "parent": "name-stored-event", "title": "Domain event, as opposed to app event?"}
+{"at": "2026-12-31T06:29:00+01:00", "action": 330, "by": "Claude", "event": "item.created", "item": "domain-event-answer", "parent": "domain-event", "title": "Better than tree event: it also fits an export, and the two names follow our two layers", "note": "In the literature a domain event need not last, so the glossary has to say that ours do. A view, not decided."}
