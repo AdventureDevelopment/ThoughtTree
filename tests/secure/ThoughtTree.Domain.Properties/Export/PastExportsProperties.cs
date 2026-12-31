@@ -12,15 +12,17 @@ namespace ThoughtTree.Domain.Properties.Export;
 [Trait("ADR", "ADR-078")]
 public sealed class PastExportsProperties
 {
+    private const int EventsArrivingAgain = 3;
+
     [Fact]
-    public void Events_taken_in_any_pieces_and_order_and_twice_give_the_exports_of_the_whole_log()
+    public void Events_taken_in_any_pieces_and_order_and_some_of_them_again_give_the_exports_of_the_whole_log()
     {
         Gen.Select(HistoryGen.HistoryAndShuffle, Gen.Int[1, 8].List[1, 10]).SampleFixed(sample =>
         {
             var (history, pieceSizes) = sample;
             var log = Projector.Empty;
             var past = PastExports.Empty;
-            foreach (var piece in InPieces([.. history.Shuffled, .. history.Shuffled.Take(3)], pieceSizes))
+            foreach (var piece in InPieces([.. history.Shuffled, .. history.Shuffled.Take(EventsArrivingAgain)], pieceSizes))
             {
                 var before = log;
                 log = before.AddRange(piece);
@@ -33,22 +35,23 @@ public sealed class PastExportsProperties
 
     [Fact]
     [Trait("ADR", "ADR-089")]
-    public void Past_exports_and_event_log_changes_print_only_how_many_there_are()
+    public void Past_exports_print_only_how_many_there_are()
     {
-        var log = Projector.Empty.Add(new ItemCreated(new EventId("e1"), new DeviceId("d"), new EventClock(1), new ActionId("a1"), new ItemId("n"), null, null, new Title("secret-title")));
+        var exported = new ItemExported(new EventId("e1"), new DeviceId("d"), new EventClock(1), new ActionId("a1"), new ItemId("n"), ExportFormat.Markdown, Projector.Empty.Seen());
+        var log = Projector.Empty.Add(exported);
 
-        log.ChangeSince(Projector.Empty).ToString().ShouldBe("FromTheStart with 1 events");
         PastExports.Empty.ToString().ShouldBe("Past exports of 0 items from 0 devices");
+        PastExports.Empty.After(log.ChangeSince(Projector.Empty)).ToString().ShouldBe("Past exports of 1 items from 1 devices");
     }
 
     private static IEnumerable<IEnumerable<TreeEvent>> InPieces(TreeEvent[] events, List<int> sizes)
     {
-        var remaining = events.AsEnumerable();
-        for (var piece = 0; remaining.Any(); piece++)
+        var start = 0;
+        for (var piece = 0; start < events.Length; piece++)
         {
-            var size = sizes[piece % sizes.Count];
-            yield return remaining.Take(size);
-            remaining = remaining.Skip(size);
+            var end = start + sizes[piece % sizes.Count];
+            yield return events.Take(start..end);
+            start = end;
         }
     }
 

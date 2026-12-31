@@ -45,7 +45,7 @@ public sealed class ReplayBudgets
     public void PF6_past_exports_taking_events_one_at_a_time_grow_about_linearly() =>
         LinearGrowth.Assert(size =>
         {
-            var history = ReferenceHistories.WithExports(size);
+            var history = ReferenceHistories.ExportsInsteadOfArchives(size);
             return () => TakingOneAtATime(history);
         });
 
@@ -53,7 +53,7 @@ public sealed class ReplayBudgets
     public void PF6_past_exports_starting_over_grow_about_linearly() =>
         LinearGrowth.Assert(size =>
         {
-            var log = Projector.Empty.AddRange(ReferenceHistories.WithExports(size));
+            var log = Projector.Empty.AddRange(ReferenceHistories.ExportsInsteadOfArchives(size));
             return () => PastExports.Empty.After(log.ChangeSince(Projector.Empty));
         });
 

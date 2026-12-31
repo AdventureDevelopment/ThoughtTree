@@ -25,4 +25,14 @@ public sealed class PrintingRules
 
         printed.ShouldAllBe(text => !text.Contains(SecretTitle) && !text.Contains(SecretNote));
     }
+
+    [Fact]
+    public void Event_log_changes_print_only_how_many_events_they_hand_out()
+    {
+        var created = Projector.Empty.Add(new ItemCreated(new EventId("e1"), new DeviceId("d"), new EventClock(1), new ActionId("a1"), new ItemId("n"), null, null, new Title(SecretTitle)));
+        var renamed = created.Add(new ItemTitleChanged(new EventId("e2"), new DeviceId("d"), new EventClock(2), new ActionId("a2"), new ItemId("n"), new Title(SecretTitle)));
+
+        renamed.ChangeSince(Projector.Empty).ToString().ShouldBe("FromTheStart with 2 events");
+        renamed.ChangeSince(created).ToString().ShouldBe("AddedAtTheEnd with 1 events");
+    }
 }
