@@ -159,3 +159,14 @@ Signals respect privacy (see the conventions in [README.md](README.md)). Reviews
 - **Assumption:** Replay with content blobs stays within spike 2's decision rule on the phone (about 10 to 20 % of today's format), or "structure first, text on demand" is acceptable as a UX choice.
 - **Signal:** Spike 2's measurements on the owner's phone and tablet; later, performance reports (numbers only, ADR-051); no data is collected.
 - **Review when:** spike 2's phone numbers miss the decision rule · a performance report shows replay or sync with blobs above the load budgets · erasure is asked for on something that is not content (for example ids).
+
+<a id="adr-104"></a>
+
+## ADR-104: Fluxor keeps the states of the features
+
+**TL;DR:** We bet that a proven library for the states is worth its download and its limits compared with a small store of our own.
+
+- **Outcome:** A feature brings its empty state and one function; how the state is kept follows a documented pattern that a newcomer or an agent can look up.
+- **Assumption:** Fluxor stays maintained and works with the .NET version in use; replacing it stays affordable, because only `Framework.Parts` and the places that read a state know it.
+- **Signal:** Room left in the size budget (CI); the owner's own look at Fluxor's releases when a review trigger below is considered; no data is collected.
+- **Review when:** Fluxor does not work with a new .NET version, or its maintainer archives it · the size budget cannot be kept · full trimming is needed · the framework has to work around Fluxor in a second place besides errors.
