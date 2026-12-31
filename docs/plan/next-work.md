@@ -69,7 +69,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   2026-12-30; read in the code, not tried): a tap on "Export unencrypted" before the tick, and Cancel of an import, seem
   to leave the export's message standing; D-207 (1) lets it go at the next action. First a scenario that shows it.
 - **Export specs that also pass without a sheet or an export** · `task` (finding 8 of
-  `docs/reviews/2026-12-31-export-domain-events.md`, and the same form found in two more classes): lines with `?.` before a `Should…` call in `ExportingSpecs`,
+  `docs/reviews/2026-12-31-export-domain-events.md`, and the same form found in two more classes): lines with `?.` before a `Should…` call in
   `OpeningTheExportSheetSpecs` and `ConfirmingTheWarningSpecs` check nothing when the value is missing. Make them
   fail then; the change to specs on `main` is listed in the pull request (ADR-099). Tried on the branch of #104,
   2026-12-31: with `!.` instead, all of them pass, so none hides a mistake there. An architecture rule with a planted

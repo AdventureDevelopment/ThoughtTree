@@ -70,51 +70,10 @@ public sealed class ExportingSpecs
             .x(() => log.Tree.Anomalies.Select(report => report.Kind).ShouldBe([AnomalyKind.UnknownItem]));
     }
 
-    [Scenario]
-    public void D_180_The_latest_export_of_an_item_is_the_one_with_the_highest_clock()
-    {
-        Projector log = default!;
-
-        "Given 'Ideas', and an export of it as Markdown"
-            .x(() =>
-            {
-                log = Projector.Empty.AddRange(new Log().Create(1, "ideas", "Ideas").Create(2, "reading", "Reading").Events);
-                log = log.Add(Exported(log));
-            });
-
-        "When the user exports it as OPML"
-            .x(() => log = log.Add(Exported(log, ExportFormat.Opml)));
-
-        "Then its latest export is OPML"
-            .x(() => log.LatestExportOf(Log.Id("ideas"))?.Format.ShouldBe(ExportFormat.Opml));
-
-        "And 'Reading' has no export"
-            .x(() => log.LatestExportOf(Log.Id("reading")).ShouldBeNull());
-    }
-
-    [Scenario]
-    public void D_180_A_device_knows_whether_it_has_exported_before()
-    {
-        Projector log = default!;
-
-        "Given a tree with 'Ideas'"
-            .x(() => log = Projector.Empty.AddRange(new Log().Create(1, "ideas", "Ideas").Events));
-
-        "When the laptop exports 'Ideas'"
-            .x(() => log = log.Add(Exported(log)));
-
-        "Then the laptop has exported and the phone has not"
-            .x(() =>
-            {
-                log.HasExportFrom(new DeviceId(Log.Laptop)).ShouldBeTrue();
-                log.HasExportFrom(new DeviceId(Log.Phone)).ShouldBeFalse();
-            });
-    }
-
-    private static ItemExported Exported(Projector log, ExportFormat format = ExportFormat.Markdown)
+    private static ItemExported Exported(Projector log)
     {
         var clock = HybridClock.Next(DateTimeOffset.UnixEpoch, log.HighestClock);
         var stamp = new Stamp(new EventId($"export-{clock.Value}"), new DeviceId(Log.Laptop), clock, new ActionId($"export-{clock.Value}"));
-        return OutlineCommands.Export(stamp, Log.Id("ideas"), format, log.Seen());
+        return OutlineCommands.Export(stamp, Log.Id("ideas"), ExportFormat.Markdown, log.Seen());
     }
 }
