@@ -24,7 +24,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 ## Main queue
 
 - **Third slice: the sheet of Export** · `decision` · blocks: "The client framework, in small slices" (the owner decides each next slice; ADR-104,
-  ADR-106): Fluxor keeps the sheet's state too, changed by app events. To reuse from draft #100 (`claude/export-with-fluxor`): a new store
+  ADR-106): Fluxor keeps the sheet's state too, changed by app events. Measure the first download again with
+  `Fluxor.Blazor.Web`, then bring the 171 KiB in the reasons of ADR-104 up to date (owner, 2026-12-31: not before). To reuse from draft #100 (`claude/export-with-fluxor`): a new store
   in each run of the spec host (`AppStoreInEachRun`, `SpecRun.Part`); what happens when a listener fails (`Listener`, `WaitingListener`,
   `ListenerErrors`, `ShowingAListenersErrorSpecs`); a change arrives together with the changed tree (`HearingAChangedTreeSpecs`; no spec on
   `main` shows it); the checks on components (`SmartComponent`, `AppStoreRules`) and on names (`FeatureNameRules`); the app without one of
@@ -32,22 +33,21 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   order in `TreeInMemory.Keep`, first the tree and then the event log, can be swapped without a red spec; `FeatureStateRules` checks that a
   rule handed to `Keep` is pure, but not the state it asks: in Client.App no ban on I/O holds, as it does in Domain; without its line in
   the list of features, the app does not start, because the outline asks for Export's state (M5).
-- **`TreeEvent` becomes `DomainEvent`** · `task` (owner,
-  2026-12-31; glossary, "Domain Event"): a rename only, in a pull request of its own, in `src/`, the tests and
-  the reference model, whose change the owner approved with it. No stored format changes.
-- **The tree gets a folder of its own in Domain** · `decision` · blocks: nothing (owner,
-  2026-12-30; M6 in `docs/architecture.md` section 10): the tree, its items, the projection and the basic events move out
-  of `src/ThoughtTree.Domain/Outline`, since the tree belongs to the core and the outline is a feature. A pull request of
-  its own that only moves files and adapts namespaces (owner, 2026-12-30). The owner still decides the folder's
-  name and whether the relations lie in it too ("Tree, structure and core: the words" in `docs/architecture.md`
-  section 9), and ADR-054 is amended first, since it allows no such folder; `Tree` would clash with the type of that name, and `Trees` is the feature that manages several trees. To settle
-  in the work: what stays in `Outline`.
+- **The graph gets a folder of its own in Domain** · `task` (owner, 2026-12-30 and 2026-12-31; ADR-109;
+  M6 in `docs/architecture.md` section 10): the graph, what builds it and its domain events move out of
+  `src/ThoughtTree.Domain/Outline` into `Graph`, the tests with them. A pull request of its own that only moves files and adapts
+  namespaces (owner, 2026-12-30). All of `Outline` in Domain moves, `OutlineCommands` and `LandingZone` too: Import and Focus
+  use some of the commands as well, `LandingZone` is needed by them, and splitting them would be more than a move (coordinator, 2026-12-31;
+  ADR-109 limits what may stay in `Outline`). What the outline alone needs goes back with the next entry.
+- **Types named after the graph** · `decision` · blocks: nothing (coordinator's suggestion, 2026-12-31; the owner does not know yet): `TreeBuilder`
+  as `GraphBuilder`; `Projector` apart into the event log and what builds the graph; `Tree` also holds the tree's name, its inbox and whether it
+  is archived, so it is more than a rename. With it: which commands of `OutlineCommands` the outline alone needs. After the folder.
 - **The client framework, in small slices** · `decision` · blocks: every item that waits for it (owner, 2026-12-30;
   `docs/architecture.md` section 5; ADR-105, ADR-106; `docs/reviews/2026-12-26-client-architecture-draft.md`): build a
   small slice, step back, look at what was learned, then the next. Done when an old feature is rebuilt on the framework
   with all its specs green. Building stops when more is built than this feature needs, or when a mistake repeats. The
   first slice is merged (#104, 2026-12-31): Export gets its domain events through a contract. The second is
-  built (2026-12-31, ADR-104, `docs/design/2026-12-31-fluxor-keeps-exports.md`): Fluxor keeps what Export works out from them. Export cannot be taken out yet, because the projection, the commands, the log lines and the outline still name it
+  merged (#108, 2026-12-31; ADR-104, `docs/design/2026-12-31-fluxor-keeps-exports.md`): Fluxor keeps what Export works out from them. Export cannot be taken out yet, because the projection, the commands, the log lines and the outline still name it
   (M5, M8). The owner decides each next slice. An
   event the core does not name counts as unknown today, and changing that touches the reference model (ADR-035). The checks for M4 to M9
   come with the slices. For M4, what every feature changes today has to give way: the test ids go into
@@ -60,7 +60,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   Still to settle, from the review of the first slice (`docs/reviews/2026-12-31-export-domain-events.md`; that the framework keeps
   the state and that a failing feature costs the others no event is settled by ADR-104): a state per tree, since Fluxor keeps one per type (before
   the second tree); that the contract between the tree and the framework (`IEventLogFollower`) leaves `Framework.Contracts` once the tree
-  has a folder of its own (ADR-104, ADR-105). Before the tree is kept in the local
+  has a folder of its own in the client, not only `Graph` in Domain (ADR-104, ADR-105). Before the tree is kept in the local
   store: how a feature's state gets the older events at the start, when the tree begins from a snapshot and replays
   only the newer ones.
 - **What the user sees when a feature fails** · `waiting: the first feature after Export whose state shows something the user relies on, such as tags` (owner,
