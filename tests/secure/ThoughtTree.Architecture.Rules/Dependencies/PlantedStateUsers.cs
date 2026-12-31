@@ -24,14 +24,22 @@ namespace ThoughtTree.Architecture.Rules.Dependencies.Beds
         private IFeature<Garden> Feature { get; set; } = default!;
     }
 
-    internal sealed class StoreFinder(IServiceProvider services)
+    internal sealed class StoreFinder
     {
-        public object Find() => services.GetRequiredService<IStore>();
+        private readonly IServiceProvider services;
+
+        public StoreFinder(IServiceProvider services) => this.services = services;
+
+        public object Find() => this.services.GetRequiredService<IStore>();
     }
 
-    internal sealed class StateReader(IState<Garden> state)
+    internal sealed class StateReader
     {
-        public Garden Read() => state.Value;
+        private readonly IState<Garden> state;
+
+        public StateReader(IState<Garden> state) => this.state = state;
+
+        public Garden Read() => this.state.Value;
     }
 }
 
@@ -45,8 +53,12 @@ namespace ThoughtTree.Architecture.Rules.Dependencies.Beds.Framework.Contracts
 
 namespace ThoughtTree.Architecture.Rules.Dependencies.Beds.Framework.Parts
 {
-    internal sealed class StoreKeeper(IStore store)
+    internal sealed class StoreKeeper
     {
-        public Task StartAsync() => store.InitializeAsync();
+        private readonly IStore store;
+
+        public StoreKeeper(IStore store) => this.store = store;
+
+        public Task StartAsync() => this.store.InitializeAsync();
     }
 }
