@@ -965,3 +965,5 @@
 {"at": "2026-12-31T17:44:00+01:00", "action": 382, "by": "me", "event": "item.tagged", "item": "graph-types-open", "tag": "holds"}
 {"at": "2026-12-31T18:10:00+01:00", "action": 384, "by": "me", "event": "item.created", "item": "graph-and-edge", "parent": "names-again", "title": "So graph and edge? And tree and relation?"}
 {"at": "2026-12-31T18:10:00+01:00", "action": 385, "by": "Claude", "event": "item.created", "item": "edge-two-kinds", "parent": "names-again", "title": "An edge is any line in the graph; nesting and relation are its two kinds", "note": "The tree is the whole and holds the graph, so tree and relation are no pair. Edge would be a technical word for both kinds together; nothing needs it yet."}
+{"at": "2026-12-31T18:11:00+01:00", "action": 386, "by": "me", "event": "item.created", "item": "no-task-examples", "parent": "names-again", "title": "Don't take examples from task managers"}
+{"at": "2026-12-31T18:11:00+01:00", "action": 386, "by": "me", "event": "item.tagged", "item": "no-task-examples", "tag": "holds"}
