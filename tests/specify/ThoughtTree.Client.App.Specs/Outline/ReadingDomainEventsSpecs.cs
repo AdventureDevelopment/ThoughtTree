@@ -33,4 +33,19 @@ public sealed class ReadingDomainEventsSpecs
         "Then a feature has read the three items after what was there before"
             .x(() => device.TitlesAFeatureHasRead.ShouldBe(["Inbox", "Ideas", "Plan", "Step", "Goal"]));
     }
+
+    [Scenario]
+    public void A_feature_reads_only_the_new_event_after_a_change()
+    {
+        Device device = default!;
+
+        "Given a tree with 'Ideas' and 'Reading'"
+            .x(() => device = Device.FirstStart("Ideas", "Reading"));
+
+        "When the user renames 'Ideas' to 'Plans'"
+            .x(() => device.Edit("Ideas").Type("Plans").Done());
+
+        "Then a feature has read one event more"
+            .x(() => device.EventsAFeatureReadLast.ShouldBe(1));
+    }
 }

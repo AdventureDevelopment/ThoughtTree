@@ -56,6 +56,8 @@ public sealed partial class Device
 
     public IReadOnlyList<string> TitlesAFeatureHasRead => this.planted.Titles;
 
+    public int EventsAFeatureReadLast => this.planted.EventsInTheLastChange;
+
     public static Device FirstStart(params string[] tutorialLines) => new(IndentedTree.Parse(string.Join('\n', tutorialLines)));
 
     public static Device FirstStartWith(string tutorialDocument) => new(Tutorial.From(new NoteText(tutorialDocument)));
