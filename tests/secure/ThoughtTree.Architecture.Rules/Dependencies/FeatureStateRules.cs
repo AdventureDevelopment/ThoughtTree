@@ -1,5 +1,4 @@
 using ArchUnitNET.Domain;
-using ArchUnitNET.Loader;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -77,8 +76,6 @@ public sealed class FeatureStateRules
         name.StartsWith(AnyFluxorType, StringComparison.Ordinal) && (IsIn(ContractsFolder, user) || !name.StartsWith(ReadingAState, StringComparison.Ordinal));
 
     private static bool IsIn(string folder, IType type) => $"{type.Namespace.FullName}.".Contains($"{folder}.", StringComparison.Ordinal);
-
-    private static ArchUnitNET.Domain.Architecture Planted() => new ArchLoader().LoadAssemblies(typeof(FeatureStateRules).Assembly).Build();
 
     private static bool SearchesAnAssembly(string code) =>
         CSharpSyntaxTree.ParseText(code).GetRoot().DescendantNodes().OfType<IdentifierNameSyntax>().Any(name => name.Identifier.ValueText == SearchingAnAssembly);

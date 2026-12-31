@@ -10,6 +10,8 @@ internal static class SourceArchitecture
         .LoadAssemblies(SourceProjects.All.Select(Load).ToArray())
         .Build();
 
+    public static ArchUnitNET.Domain.Architecture Planted() => new ArchLoader().LoadAssemblies(typeof(SourceArchitecture).Assembly).Build();
+
     public static System.Reflection.Assembly Load(string project) => System.Reflection.Assembly.Load(project);
 
     public static void ShouldHold(this IArchRule rule)

@@ -1,0 +1,12 @@
+# What the graph may use of the source projects (ADR-109). The first line is the namespace of the graph. A line that ends
+# with a dot is a namespace every type of the graph may use. A line "user :: used" lets one type use one other type; these
+# stay until writing an export moves to Export (ADR-109). TypeDependencyRules in tests/secure/ThoughtTree.Architecture.Rules
+# fails on any other use, and on a line "user :: used" that no longer holds.
+
+ThoughtTree.Domain.Graph.
+ThoughtTree.Domain.Clock.
+ThoughtTree.Domain.Graph.OutlineCommands :: ThoughtTree.Domain.Export.ExportFormat
+ThoughtTree.Domain.Graph.OutlineCommands :: ThoughtTree.Domain.Export.ExportPoint
+ThoughtTree.Domain.Graph.OutlineCommands :: ThoughtTree.Domain.Export.ItemExported
+ThoughtTree.Domain.Graph.Projection :: ThoughtTree.Domain.Export.ItemExported
+ThoughtTree.Domain.Graph.Projector :: ThoughtTree.Domain.Export.ExportPoint
