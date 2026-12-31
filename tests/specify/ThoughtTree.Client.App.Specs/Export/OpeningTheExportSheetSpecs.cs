@@ -227,4 +227,28 @@ public sealed class OpeningTheExportSheetSpecs
         "Then Markdown is marked as last time"
             .x(() => device.ExportSheet.ShouldNotBeNull().LastFormat.ShouldBe(FormatChoice.Markdown));
     }
+
+    [Scenario]
+    [Trait("ADR", "ADR-078")]
+    public void D_180_After_an_import_the_format_of_the_last_export_is_still_marked()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' exported as OPML, and a file imported into it afterwards"
+            .x(async () =>
+            {
+                await device.Write("Ideas").OpenExport("Ideas").ChooseFormat(FormatChoice.Opml).TickTheWarning().ExportAsync();
+                await device.ImportFileAsync("Ideas", "plan.opml", """<opml><body><outline text="Plan"/></body></opml>""");
+            });
+
+        "When the user opens the export of 'Ideas' again"
+            .x(() => device.OpenExport("Ideas"));
+
+        "Then the short warning shows, and OPML is marked as last time"
+            .x(() =>
+            {
+                device.ExportSheet.ShouldNotBeNull().Warning.ShouldBe(ExportWarning.Brief);
+                device.ExportSheet.ShouldNotBeNull().LastFormat.ShouldBe(FormatChoice.Opml);
+            });
+    }
 }

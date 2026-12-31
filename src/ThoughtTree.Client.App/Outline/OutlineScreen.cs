@@ -2,6 +2,7 @@ using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Framework.Contracts;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Outline;
@@ -17,16 +18,16 @@ public sealed class OutlineScreen : IDragTarget
     private readonly ShownNodes shownOutline = new();
     private readonly ShownNodes shownBranch = new();
 
-    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, FeatureLog log)
+    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, FeatureLog log, IHandOutEventLogChanges changes, ExportProjection exports)
     {
         this.Log = log;
-        this.tree = new TreeInMemory(time, ids);
+        this.tree = new TreeInMemory(time, ids, changes);
         this.tree.CreateInbox(start.Inbox.ToTitle());
         this.tree.CreateAll(start.Tutorial);
         this.tree.Written += written => log.TellCounted(TreeLines.Of(written.Kind), written.Times.ForTheLog());
         this.focus = new FocusTrail(this.tree);
         this.navigator = new Navigator(this.tree, log);
-        this.context = new ScreenContext(this.tree, this.navigator, this.focus, log);
+        this.context = new ScreenContext(this.tree, this.navigator, this.focus, log, exports);
         this.ImportSteps = new ImportSteps(this.context, time, this.DrawAgain);
         this.ExportSteps = new ExportSteps(this.context);
     }
