@@ -934,3 +934,4 @@
 {"at": "2026-12-31T12:45:00+01:00", "action": 360, "by": "Claude", "event": "item.created", "item": "tests-folder-answer", "parent": "tests-folder", "title": "The folder Export was right before the code was; the class is not", "note": "They lay in Export while the code still lay in Outline, which was a hint. They belong to the tests about remembering exports. A view, not decided."}
 {"at": "2026-12-31T13:11:00+01:00", "action": 361, "by": "me", "event": "item.tagged", "item": "tests-move-first-yes", "tag": "holds"}
 {"at": "2026-12-31T13:11:00+01:00", "action": 361, "by": "me", "event": "item.tagged", "item": "tests-folder-answer", "tag": "holds"}
+{"at": "2026-12-31T13:26:00+01:00", "action": 362, "by": "me", "event": "item.created", "item": "gtd", "parent": null, "title": "We nearly follow the pattern of Getting Things Done", "note": "Maybe we should formalize it to make thinking easier?"}
