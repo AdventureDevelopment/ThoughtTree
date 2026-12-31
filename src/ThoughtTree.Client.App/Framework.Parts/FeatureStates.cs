@@ -14,7 +14,7 @@ public sealed class FeatureStates : IEventLogFollower
         StartAtOnce(store);
     }
 
-    public void Follow(Projector log) => this.dispatcher.Dispatch(new EventLogGrew(log));
+    public void Follow(Projector log) => this.dispatcher.Dispatch(new EventLogHandedOver(log));
 
     private static void StartAtOnce(IStore store)
     {

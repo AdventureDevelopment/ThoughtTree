@@ -21,11 +21,11 @@ internal sealed partial class KeptState<TState> : Feature<TState>
 
     public override void ReceiveDispatchNotificationFromStore(object action)
     {
-        if (action is EventLogGrew grown)
+        if (action is EventLogHandedOver handedOver)
         {
             try
             {
-                this.Take(grown.Log);
+                this.Take(handedOver.Log);
             }
             catch (Exception error)
             {

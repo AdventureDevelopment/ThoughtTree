@@ -38,13 +38,13 @@ Go: `IFeatureProjection`, `IHandOutEventLogChanges`, `FeatureProjections`, `Expo
 `Framework.Contracts`:
 
 - `IFeatureStates.Keep(empty, after)` (initial state, reducer)
-- `IEventLogFollower.Follow(log)`: hears that the log grew
+- `IEventLogFollower.Follow(log)`: is handed the log
 
 `Framework.Parts`:
 
 - `FeatureStates`: starts Fluxor, passes the log (store)
 - `KeptState`: a state and the log last taken (feature)
-- `StateRule`; `EventLogGrew`: carries the log (action); `AddFeatureStates` (`AddFluxor`)
+- `StateRule`; `EventLogHandedOver`: carries the log (action); `AddFeatureStates` (`AddFluxor`)
 
 Elsewhere:
 
