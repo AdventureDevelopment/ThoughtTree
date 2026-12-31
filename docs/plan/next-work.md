@@ -84,7 +84,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `docs/reviews/2026-12-31-clean-code-first-slice.md`): the rule and one example stay, the details go into the messages of `PrimitiveRules`,
   `StateSwitchRules` and `VisitorRules`, which have to say them first. Only this paragraph, and no new rule.
 - **Export specs that also pass without a sheet or an export** · `task` (finding 8 of
-  `docs/reviews/2026-12-31-export-domain-events.md`, and the same form found in two more classes): lines with `?.` before a `Should…` call in `ExportingSpecs`,
+  `docs/reviews/2026-12-31-export-domain-events.md`, and the same form found in two more classes): lines with `?.` before a `Should…` call in
   `OpeningTheExportSheetSpecs` and `ConfirmingTheWarningSpecs` check nothing when the value is missing. Make them
   fail then; the change to specs on `main` is listed in the pull request (ADR-099). Tried on the branch of #104,
   2026-12-31: with `!.` instead, all of them pass, so none hides a mistake there. An architecture rule with a planted

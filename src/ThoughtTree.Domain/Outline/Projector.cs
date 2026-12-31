@@ -75,9 +75,9 @@ public sealed record Projector
 
     public EventLogChange ChangeSince(Projector before)
     {
-        var known = before.AppliedInAgreedOrder.Count;
+        var knownCount = before.AppliedInAgreedOrder.Count;
         return this.Continues(before)
-            ? new AddedAtTheEnd(this.AppliedInAgreedOrder.GetRange(known, this.AppliedInAgreedOrder.Count - known))
+            ? new AddedAtTheEnd(this.AppliedInAgreedOrder.GetRange(knownCount, this.AppliedInAgreedOrder.Count - knownCount))
             : new FromTheStart(this.AppliedInAgreedOrder);
     }
 
@@ -85,10 +85,14 @@ public sealed record Projector
 
     private bool Continues(Projector before)
     {
-        var known = before.AppliedInAgreedOrder;
-        return known is [.., var last]
-            && known.Count <= this.AppliedInAgreedOrder.Count
-            && this.AppliedInAgreedOrder[known.Count - 1].EventId == last.EventId;
+        var knownEvents = before.AppliedInAgreedOrder;
+        if (knownEvents.IsEmpty)
+        {
+            return false;
+        }
+
+        return knownEvents.Count <= this.AppliedInAgreedOrder.Count
+            && this.AppliedInAgreedOrder[knownEvents.Count - 1].EventId == knownEvents[^1].EventId;
     }
 
     private Projector Rebuilt(Projector withNewEvents, int earliestNew) =>

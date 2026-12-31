@@ -244,11 +244,27 @@ public sealed class OpeningTheExportSheetSpecs
         "When the user opens the export of 'Ideas' again"
             .x(() => device.OpenExport("Ideas"));
 
-        "Then the short warning shows, and OPML is marked as last time"
-            .x(() =>
+        "Then OPML is marked as last time"
+            .x(() => device.ExportSheet.ShouldNotBeNull().LastFormat.ShouldBe(FormatChoice.Opml));
+    }
+
+    [Scenario]
+    [Trait("ADR", "ADR-078")]
+    public void D_180_After_an_import_the_next_export_still_shows_the_short_warning()
+    {
+        var device = new Device();
+
+        "Given 'Ideas' exported, and a file imported into it afterwards"
+            .x(async () =>
             {
-                device.ExportSheet.ShouldNotBeNull().Warning.ShouldBe(ExportWarning.Brief);
-                device.ExportSheet.ShouldNotBeNull().LastFormat.ShouldBe(FormatChoice.Opml);
+                await device.Write("Ideas").ExportAsync("Ideas");
+                await device.ImportFileAsync("Ideas", "plan.opml", """<opml><body><outline text="Plan"/></body></opml>""");
             });
+
+        "When the user opens the export of 'Ideas' again"
+            .x(() => device.OpenExport("Ideas"));
+
+        "Then the short warning shows"
+            .x(() => device.ExportSheet.ShouldNotBeNull().Warning.ShouldBe(ExportWarning.Brief));
     }
 }

@@ -76,4 +76,41 @@ public sealed class RememberingExportsSpecs
                 exports.HasExportFrom(Log.Laptop).ShouldBeFalse();
             });
     }
+
+    [Scenario]
+    public void D_180_The_latest_export_of_an_item_is_the_one_with_the_highest_clock()
+    {
+        var exports = new ExportsOfOneTree();
+
+        "Given 'Ideas', and an export of it as Markdown"
+            .x(() => exports.Receive(new Log().Create(1, "ideas", "Ideas").Create(2, "reading", "Reading").Export(3, "ideas", ExportFormat.Markdown)));
+
+        "When the user exports it as OPML"
+            .x(() => exports.Receive(new Log().Export(4, "ideas", ExportFormat.Opml)));
+
+        "Then its latest export is OPML"
+            .x(() => exports.LastFormatOf("ideas").ShouldBe(ExportFormat.Opml));
+
+        "And 'Reading' has no export"
+            .x(() => exports.LastFormatOf("reading").ShouldBeNull());
+    }
+
+    [Scenario]
+    public void D_180_A_device_knows_whether_it_has_exported_before()
+    {
+        var exports = new ExportsOfOneTree();
+
+        "Given a tree with 'Ideas'"
+            .x(() => exports.Receive(new Log().Create(1, "ideas", "Ideas")));
+
+        "When the laptop exports 'Ideas'"
+            .x(() => exports.Receive(new Log().Export(2, "ideas", ExportFormat.Markdown)));
+
+        "Then the laptop has exported and the phone has not"
+            .x(() =>
+            {
+                exports.HasExportFrom(Log.Laptop).ShouldBeTrue();
+                exports.HasExportFrom(Log.Phone).ShouldBeFalse();
+            });
+    }
 }

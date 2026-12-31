@@ -6,6 +6,8 @@ namespace ThoughtTree.Domain.Budgets.Outline;
 
 internal static class ReferenceHistories
 {
+    private const int EventsPerCycle = 20;
+
     private static readonly DeviceId Laptop = new("a0000000-0000-0000-0000-000000000001");
     private static readonly DeviceId Phone = new("b0000000-0000-0000-0000-000000000002");
 
@@ -16,7 +18,7 @@ internal static class ReferenceHistories
         for (var index = 0; index < events; index++)
         {
             var clock = new EventClock(index + 1);
-            var kind = index % 20;
+            var kind = index % EventsPerCycle;
             if (created < 2 || kind < 13)
             {
                 var parent = created == 0 ? (ItemId?)null : ItemNumber((created - 1) / 10);
@@ -55,13 +57,10 @@ internal static class ReferenceHistories
         return log;
     }
 
-    public static IReadOnlyList<TreeEvent> WithExports(int events)
-    {
-        const int changesPerExport = 20;
-        return [.. BranchingTree(events).Select((change, index) => index % changesPerExport == changesPerExport - 1
-            ? new ItemExported(change.EventId, change.DeviceId, change.Clock, change.ActionId, ItemNumber(index / changesPerExport), ExportFormat.Markdown, Projector.Empty.Seen())
+    public static IReadOnlyList<TreeEvent> ExportsInsteadOfArchives(int events) =>
+        [.. BranchingTree(events).Select((change, index) => index % EventsPerCycle == EventsPerCycle - 1
+            ? new ItemExported(change.EventId, change.DeviceId, change.Clock, change.ActionId, ItemNumber(index / EventsPerCycle), ExportFormat.Markdown, Projector.Empty.Seen())
             : change)];
-    }
 
     public static (IReadOnlyList<TreeEvent> Applied, IReadOnlyList<TreeEvent> ArrivingLate) SyncAfterOfflineWork(int events)
     {
