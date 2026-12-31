@@ -33,15 +33,13 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   order in `TreeInMemory.Keep`, first the tree and then the event log, can be swapped without a red spec; `FeatureStateRules` checks that a
   rule handed to `Keep` is pure, but not the state it asks: in Client.App no ban on I/O holds, as it does in Domain; without its line in
   the list of features, the app does not start, because the outline asks for Export's state (M5).
-- **The graph gets a folder of its own in Domain** · `task` (owner, 2026-12-30 and 2026-12-31; ADR-109;
-  M6 in `docs/architecture.md` section 10): the graph, what builds it and its domain events move out of
-  `src/ThoughtTree.Domain/Outline` into `Graph`, the tests with them. A pull request of its own that only moves files and adapts
-  namespaces (owner, 2026-12-30). All of `Outline` in Domain moves, `OutlineCommands` and `LandingZone` too: Import and Focus
-  use some of the commands as well, `LandingZone` is needed by them, and splitting them would be more than a move (coordinator, 2026-12-31;
-  ADR-109 limits what may stay in `Outline`). What the outline alone needs goes back with the next entry.
 - **Types named after the graph** · `decision` · blocks: nothing (coordinator's suggestion, 2026-12-31; the owner does not know yet): `TreeBuilder`
   as `GraphBuilder`; `Projector` apart into the event log and what builds the graph; `Tree` also holds the tree's name, its inbox and whether it
-  is archived, so it is more than a rename. With it: which commands of `OutlineCommands` the outline alone needs. After the folder.
+  is archived, so it is more than a rename. With it: what the outline alone needs goes back from `Graph` to `Outline` in Domain (ADR-109). All of it
+  moved to `Graph`, `OutlineCommands` and `LandingZone` too, because Import and Focus use some of the commands as well, the commands need
+  `LandingZone`, and splitting them would have been more than a move (coordinator, 2026-12-31).
+- **The check on the graph also sees a copied constant** · `task` (found building the check, 2026-12-31; ADR-109): the compiler copies a constant or an
+  enum value of a feature, so `The_graph_knows_no_feature` misses a type of `Graph` that uses nothing else of it; the log has a check of its source files for this.
 - **The client framework, in small slices** · `decision` · blocks: every item that waits for it (owner, 2026-12-30;
   `docs/architecture.md` section 5; ADR-105, ADR-106; `docs/reviews/2026-12-26-client-architecture-draft.md`): build a
   small slice, step back, look at what was learned, then the next. Done when an old feature is rebuilt on the framework
