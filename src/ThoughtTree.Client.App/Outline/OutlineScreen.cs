@@ -18,7 +18,7 @@ public sealed class OutlineScreen : IDragTarget
     private readonly ShownNodes shownOutline = new();
     private readonly ShownNodes shownBranch = new();
 
-    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, FeatureLog log, IHandOutStoredEvents features, ExportProjection exports)
+    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, FeatureLog log, IHandOutEventLogChanges features, ExportProjection exports)
     {
         this.Log = log;
         this.tree = new TreeInMemory(time, ids, features);

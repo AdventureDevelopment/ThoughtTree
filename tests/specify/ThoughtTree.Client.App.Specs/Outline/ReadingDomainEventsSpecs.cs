@@ -5,7 +5,7 @@ namespace ThoughtTree.Client.App.Specs.Outline;
 
 [Trait("Intent", "Specify")]
 [Trait("ADR", "ADR-105")]
-public sealed class ReadingStoredEventsSpecs
+public sealed class ReadingDomainEventsSpecs
 {
     [Scenario]
     public void A_feature_reads_the_inbox_and_the_tutorial_from_the_start()

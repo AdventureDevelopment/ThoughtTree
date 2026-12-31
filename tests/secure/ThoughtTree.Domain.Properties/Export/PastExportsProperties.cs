@@ -24,7 +24,7 @@ public sealed class PastExportsProperties
             {
                 var before = log;
                 log = before.AddRange(piece);
-                past = past.After(log.StoredSince(before));
+                past = past.After(log.ChangeSince(before));
             }
 
             AnswersOf(past).ShouldBe(AnswersIn(history.Events));
@@ -33,11 +33,11 @@ public sealed class PastExportsProperties
 
     [Fact]
     [Trait("ADR", "ADR-089")]
-    public void Past_exports_and_stored_events_print_only_how_many_there_are()
+    public void Past_exports_and_event_log_changes_print_only_how_many_there_are()
     {
         var log = Projector.Empty.Add(new ItemCreated(new EventId("e1"), new DeviceId("d"), new EventClock(1), new ActionId("a1"), new ItemId("n"), null, null, new Title("secret-title")));
 
-        log.StoredSince(Projector.Empty).ToString().ShouldBe("FromTheStart with 1 events");
+        log.ChangeSince(Projector.Empty).ToString().ShouldBe("FromTheStart with 1 events");
         PastExports.Empty.ToString().ShouldBe("Past exports of 0 items from 0 devices");
     }
 

@@ -10,10 +10,10 @@ internal sealed class TreeInMemory
 {
     private readonly TimeProvider time;
     private readonly IIdGenerator ids;
-    private readonly IHandOutStoredEvents features;
+    private readonly IHandOutEventLogChanges features;
     private Projector projector = Projector.Empty;
 
-    public TreeInMemory(TimeProvider time, IIdGenerator ids, IHandOutStoredEvents features)
+    public TreeInMemory(TimeProvider time, IIdGenerator ids, IHandOutEventLogChanges features)
     {
         this.time = time;
         this.ids = ids;
@@ -120,7 +120,7 @@ internal sealed class TreeInMemory
     {
         var before = this.projector;
         this.projector = next;
-        this.features.HandOut(next.StoredSince(before));
+        this.features.HandOut(next.ChangeSince(before));
     }
 
     private Stamp StampAfter(EventClock? highest, ActionId action) =>

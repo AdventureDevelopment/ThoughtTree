@@ -54,7 +54,7 @@ public sealed class ReplayBudgets
         LinearGrowth.Assert(size =>
         {
             var log = Projector.Empty.AddRange(ReferenceHistories.WithExports(size));
-            return () => PastExports.Empty.After(log.StoredSince(Projector.Empty));
+            return () => PastExports.Empty.After(log.ChangeSince(Projector.Empty));
         });
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class ReplayBudgets
         {
             var before = log;
             log = before.Add(treeEvent);
-            past = past.After(log.StoredSince(before));
+            past = past.After(log.ChangeSince(before));
         }
 
         return past;

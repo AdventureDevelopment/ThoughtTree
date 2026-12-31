@@ -14,7 +14,7 @@ internal sealed class ExportsOfOneTree
     {
         var before = this.log;
         this.log = before.AddRange(logs.SelectMany(received => received.Events));
-        this.past = this.past.After(this.log.StoredSince(before));
+        this.past = this.past.After(this.log.ChangeSince(before));
     }
 
     public ExportFormat? LastFormatOf(string item) => this.past.LatestExportOf(Log.Id(item))?.Format;

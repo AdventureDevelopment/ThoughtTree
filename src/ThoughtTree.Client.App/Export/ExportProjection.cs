@@ -8,5 +8,5 @@ public sealed class ExportProjection : IFeatureProjection
 {
     internal PastExports Past { get; private set; } = PastExports.Empty;
 
-    public void Take(StoredEvents events) => this.Past = this.Past.After(events);
+    public void Take(EventLogChange change) => this.Past = this.Past.After(change);
 }

@@ -10,5 +10,5 @@ public static class ExportsInTheLog
 
     public static bool HasExportFrom(this Projector log, DeviceId device) => ExportsIn(log).HasExportFrom(device);
 
-    private static PastExports ExportsIn(Projector log) => PastExports.Empty.After(log.StoredSince(Projector.Empty));
+    private static PastExports ExportsIn(Projector log) => PastExports.Empty.After(log.ChangeSince(Projector.Empty));
 }

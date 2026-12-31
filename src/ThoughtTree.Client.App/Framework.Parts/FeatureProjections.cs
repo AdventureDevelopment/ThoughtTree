@@ -3,7 +3,7 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Framework.Parts;
 
-public sealed class FeatureProjections : IHandOutStoredEvents
+public sealed class FeatureProjections : IHandOutEventLogChanges
 {
     private readonly IEnumerable<IFeatureProjection> projections;
 
@@ -12,11 +12,11 @@ public sealed class FeatureProjections : IHandOutStoredEvents
         this.projections = projections;
     }
 
-    public void HandOut(StoredEvents events)
+    public void HandOut(EventLogChange change)
     {
         foreach (var projection in this.projections)
         {
-            projection.Take(events);
+            projection.Take(change);
         }
     }
 }

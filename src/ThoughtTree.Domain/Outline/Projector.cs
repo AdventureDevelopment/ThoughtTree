@@ -73,7 +73,7 @@ public sealed record Projector
 
     public ExportPoint Seen() => ExportPoint.After(this.AppliedInAgreedOrder);
 
-    public StoredEvents StoredSince(Projector before)
+    public EventLogChange ChangeSince(Projector before)
     {
         var known = before.AppliedInAgreedOrder.Count;
         return this.Continues(before)

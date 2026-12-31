@@ -10,6 +10,6 @@ internal sealed class PlantedProjection : IFeatureProjection
 
     public IReadOnlyList<string> Titles => this.titles;
 
-    public void Take(StoredEvents events) =>
-        this.titles = events.Replay(this.titles, [], (read, treeEvent) => treeEvent is ItemCreated { Title: { } title } ? read.Add(title.Text) : read);
+    public void Take(EventLogChange change) =>
+        this.titles = change.Replay(this.titles, [], (read, treeEvent) => treeEvent is ItemCreated { Title: { } title } ? read.Add(title.Text) : read);
 }

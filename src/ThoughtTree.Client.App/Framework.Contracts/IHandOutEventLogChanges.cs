@@ -2,7 +2,7 @@ using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Framework.Contracts;
 
-public interface IHandOutStoredEvents
+public interface IHandOutEventLogChanges
 {
-    public void HandOut(StoredEvents events);
+    public void HandOut(EventLogChange change);
 }
