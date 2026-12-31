@@ -949,3 +949,5 @@
 {"at": "2026-12-31T16:42:00+01:00", "action": 370, "by": "Claude", "event": "item.created", "item": "tree-not-device", "parent": "names-again", "title": "Not in the tree: what belongs to one device", "note": "What is collapsed, where I am, the app events and the app log. They are not shared."}
 {"at": "2026-12-31T16:45:00+01:00", "action": 371, "by": "me", "event": "item.created", "item": "structure-unsure", "parent": "names-again", "title": "I'm not sure of the word structure, it is used for so many things"}
 {"at": "2026-12-31T16:45:00+01:00", "action": 372, "by": "Claude", "event": "item.created", "item": "no-word-needed", "parent": "names-again", "title": "Do we need one word for both at all?", "note": "We can say nesting and relations, and structure stays an everyday word without a fixed meaning. A suggestion."}
+{"at": "2026-12-31T16:48:00+01:00", "action": 373, "by": "me", "event": "item.created", "item": "graph", "parent": "names-again", "title": "I like graph for the thoughts with their nesting and relations"}
+{"at": "2026-12-31T16:48:00+01:00", "action": 373, "by": "me", "event": "item.tagged", "item": "graph", "tag": "holds"}
