@@ -67,7 +67,7 @@ The list's only line: `services.AddProjection<ExportProjection>();`
 
 ## Existing tests
 
-The 39 scenarios of #103 stay word for word. Five lines ask the projector for what leaves it (decision 2):
+The 39 scenarios of #103 stay word for word. Five lines ask the projector for what leaves it; they stay too:
 
 - `ExportingSpecs.cs:89`: `log.LatestExportOf(Log.Id("ideas"))?.Format.ShouldBe(ExportFormat.Opml)`
 - `:92`: `log.LatestExportOf(Log.Id("reading")).ShouldBeNull()`
@@ -75,10 +75,9 @@ The 39 scenarios of #103 stay word for word. Five lines ask the projector for wh
 - `:110`: `log.HasExportFrom(new DeviceId(Log.Phone)).ShouldBeFalse()`
 - `ExportPointProperties.cs:57`: `….Where(log.HasExportFrom)…`
 
-
 ## New specs and tests
 
-- `Domain.Specs/Export/RememberingExportsSpecs`
+- `Domain.Specs/Export/RememberingExportsSpecs`; a missing export fails here, while line 89 passes (`?.`)
   - `D_180_An_export_that_arrives_late_does_not_replace_the_format_of_a_later_one`
   - `D_180_A_late_export_of_an_item_never_exported_gives_its_last_format`
   - `D_180_Of_exports_that_arrive_together_the_one_with_the_highest_clock_is_the_last`
@@ -90,7 +89,7 @@ The 39 scenarios of #103 stay word for word. Five lines ask the projector for wh
   - `A_feature_reads_every_item_of_an_import_in_the_agreed_order`
 - `Domain.Properties/Export/PastExportsProperties`: any pieces, order and duplicates give the same answers as all at once.
 - `ReplayBudgets`: taking events one at a time, and starting over, each grow about linearly up to 100,000 events.
-- No architecture check: that for pure contracts is its own queue entry.
+- No architecture check: a queue entry has it.
 
 ## What still names the export event
 
@@ -110,16 +109,11 @@ Redux-style reducers; not chosen, because the core would hold state of types it 
 
 **1. Who calls the projections?** A class in `Framework.Parts`, behind a second contract (owner, 2026-12-31); ADR-105 stays as it is.
 
-**2. What happens to the five test lines?** Open.
-
-- (a) They stay word for word: extension methods of the same names in `tests/support/ThoughtTree.Testing` answer through `StoredSince` and `PastExports`. The lines read as if the log answered.
-- (b) They change to `PastExports.Empty.After(log.StoredSince(Projector.Empty))…`; step texts and assertions stay. The pull request lists them (ADR-099).
-
-Both always replay from the start.
+**2. What happens to the five test lines?** They stay word for word (owner, 2026-12-31): extension methods of the same names in `tests/support/ThoughtTree.Testing` answer through `StoredSince` and `PastExports`, with a global `Using` in both test projects. They always replay from the start.
 
 ## Steps
 
 1. `spec`: Domain specs, with `StoredEvents`, `StoredSince`, `PastExports`.
 2. `test`: property and budgets.
 3. `feat`: both contracts, `FeatureProjections`, `ExportProjection`, list, `Keep`; its specs.
-4. `refactor`: the sheet asks `ExportProjection`; the old methods go; decision 2.
+4. `refactor`: the sheet asks `ExportProjection`; the old methods go, the test helper comes.
