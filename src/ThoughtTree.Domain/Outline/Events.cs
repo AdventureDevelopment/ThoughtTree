@@ -2,7 +2,7 @@ using ThoughtTree.Domain.Clock;
 
 namespace ThoughtTree.Domain.Outline;
 
-public abstract record TreeEvent(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId)
+public abstract record DomainEvent(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId)
 {
     public EventId? Reverts { get; init; }
 
@@ -10,7 +10,7 @@ public abstract record TreeEvent(EventId EventId, DeviceId DeviceId, EventClock 
 }
 
 public abstract record ItemEvent(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId, ItemId ItemId)
-    : TreeEvent(EventId, DeviceId, Clock, ActionId);
+    : DomainEvent(EventId, DeviceId, Clock, ActionId);
 
 public sealed record ItemCreated(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId,
     ItemId ItemId, ItemId? ParentId, ItemId? AfterItemId, Title? Title = null, Note? Note = null)
@@ -33,7 +33,7 @@ public sealed record ItemLifecycleChanged(EventId EventId, DeviceId DeviceId, Ev
     : ItemEvent(EventId, DeviceId, Clock, ActionId, ItemId);
 
 public sealed record TreeLifecycleChanged(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId, Lifecycle Lifecycle)
-    : TreeEvent(EventId, DeviceId, Clock, ActionId);
+    : DomainEvent(EventId, DeviceId, Clock, ActionId);
 
 public sealed record TreeInboxSet(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId, ItemId ItemId)
     : ItemEvent(EventId, DeviceId, Clock, ActionId, ItemId);

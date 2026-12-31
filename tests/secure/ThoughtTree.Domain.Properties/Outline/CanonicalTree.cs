@@ -6,7 +6,7 @@ namespace ThoughtTree.Domain.Properties.Outline;
 
 public static class CanonicalTree
 {
-    public static string OfReplay(IEnumerable<TreeEvent> events) => Render(Projection.Replay(events));
+    public static string OfReplay(IEnumerable<DomainEvent> events) => Render(Projection.Replay(events));
 
     public static string Render(Tree tree)
     {

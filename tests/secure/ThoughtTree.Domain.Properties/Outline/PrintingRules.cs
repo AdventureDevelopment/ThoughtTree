@@ -13,7 +13,7 @@ public sealed class PrintingRules
     [Fact]
     public void Events_items_and_trees_print_without_titles_or_notes()
     {
-        TreeEvent[] events =
+        DomainEvent[] events =
         [
             new ItemCreated(new EventId("e1"), new DeviceId("d"), new EventClock(1), new ActionId("a1"), new ItemId("n"), null, null, new Title(SecretTitle), new Note(SecretNote)),
             new ItemTitleChanged(new EventId("e2"), new DeviceId("d"), new EventClock(2), new ActionId("a2"), new ItemId("n"), new Title(SecretTitle)),
@@ -21,7 +21,7 @@ public sealed class PrintingRules
         ];
         var tree = Projection.Replay(events);
 
-        string[] printed = [.. events.Select(treeEvent => treeEvent.ToString()), tree.Find(new ItemId("n"))!.ToString(), tree.ToString()];
+        string[] printed = [.. events.Select(domainEvent => domainEvent.ToString()), tree.Find(new ItemId("n"))!.ToString(), tree.ToString()];
 
         printed.ShouldAllBe(text => !text.Contains(SecretTitle) && !text.Contains(SecretNote));
     }

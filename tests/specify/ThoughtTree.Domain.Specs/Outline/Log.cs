@@ -17,7 +17,7 @@ internal sealed class Log(string device = Log.Laptop)
 
     private int count;
 
-    public List<TreeEvent> Events { get; } = [];
+    public List<DomainEvent> Events { get; } = [];
 
     public static ItemId Id(string name) => new(name);
 
@@ -73,7 +73,7 @@ internal sealed class Log(string device = Log.Laptop)
     private Log ChangeTreeLifecycle(long time, Lifecycle lifecycle) =>
         this.Add(time, null, header => new TreeLifecycleChanged(header.EventId, header.Device, header.Clock, header.Action, lifecycle));
 
-    private Log Add(long time, string? eventId, Func<(EventId EventId, DeviceId Device, EventClock Clock, ActionId Action), TreeEvent> write)
+    private Log Add(long time, string? eventId, Func<(EventId EventId, DeviceId Device, EventClock Clock, ActionId Action), DomainEvent> write)
     {
         this.count++;
         var header = (

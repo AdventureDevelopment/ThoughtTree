@@ -198,7 +198,7 @@ public sealed class OutlineCommandSpecs
     public void INV_8_A_new_event_is_stamped_after_the_highest_clock_in_the_log_when_the_device_time_is_behind()
     {
         Projector log = default!;
-        TreeEvent created = default!;
+        DomainEvent created = default!;
 
         "Given a log whose latest event has the clock 500"
             .x(() => log = Replay(new Log().Create(500, "ideas", "Ideas")));
@@ -289,7 +289,7 @@ public sealed class OutlineCommandSpecs
     [Scenario]
     public void INV_8_The_first_event_of_an_empty_log_takes_the_device_time()
     {
-        TreeEvent created = default!;
+        DomainEvent created = default!;
 
         "When a device whose time reads 100 writes the first item of an empty log"
             .x(() => created = OutlineCommands.Create(Stamp.Next(Device, DateTimeOffset.FromUnixTimeMilliseconds(100), Projector.Empty.HighestClock, new EventId("e"), new ActionId("a")),

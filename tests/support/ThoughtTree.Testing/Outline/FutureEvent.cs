@@ -4,4 +4,4 @@ using ThoughtTree.Domain.Outline;
 namespace ThoughtTree.Testing.Outline;
 
 public sealed record FutureEvent(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId)
-    : TreeEvent(EventId, DeviceId, Clock, ActionId);
+    : DomainEvent(EventId, DeviceId, Clock, ActionId);

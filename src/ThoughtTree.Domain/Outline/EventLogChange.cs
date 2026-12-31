@@ -2,26 +2,26 @@ namespace ThoughtTree.Domain.Outline;
 
 public abstract record EventLogChange
 {
-    private protected EventLogChange(IReadOnlyCollection<TreeEvent> inAgreedOrder)
+    private protected EventLogChange(IReadOnlyCollection<DomainEvent> inAgreedOrder)
     {
         this.InAgreedOrder = inAgreedOrder;
     }
 
-    private protected IReadOnlyCollection<TreeEvent> InAgreedOrder { get; }
+    private protected IReadOnlyCollection<DomainEvent> InAgreedOrder { get; }
 
-    public abstract TResult Replay<TResult>(TResult soFar, TResult empty, Func<TResult, TreeEvent, TResult> apply);
+    public abstract TResult Replay<TResult>(TResult soFar, TResult empty, Func<TResult, DomainEvent, TResult> apply);
 
     public sealed override string ToString() => $"{this.GetType().Name} with {this.InAgreedOrder.Count} events";
 }
 
-internal sealed record AddedAtTheEnd(IReadOnlyCollection<TreeEvent> InAgreedOrder) : EventLogChange(InAgreedOrder)
+internal sealed record AddedAtTheEnd(IReadOnlyCollection<DomainEvent> InAgreedOrder) : EventLogChange(InAgreedOrder)
 {
-    public override TResult Replay<TResult>(TResult soFar, TResult empty, Func<TResult, TreeEvent, TResult> apply) =>
+    public override TResult Replay<TResult>(TResult soFar, TResult empty, Func<TResult, DomainEvent, TResult> apply) =>
         this.InAgreedOrder.Aggregate(soFar, apply);
 }
 
-internal sealed record FromTheStart(IReadOnlyCollection<TreeEvent> InAgreedOrder) : EventLogChange(InAgreedOrder)
+internal sealed record FromTheStart(IReadOnlyCollection<DomainEvent> InAgreedOrder) : EventLogChange(InAgreedOrder)
 {
-    public override TResult Replay<TResult>(TResult soFar, TResult empty, Func<TResult, TreeEvent, TResult> apply) =>
+    public override TResult Replay<TResult>(TResult soFar, TResult empty, Func<TResult, DomainEvent, TResult> apply) =>
         this.InAgreedOrder.Aggregate(empty, apply);
 }

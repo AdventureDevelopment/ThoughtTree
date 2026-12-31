@@ -52,8 +52,8 @@ internal sealed class TreeBuilder
 
     internal void SetItem(Item item) => this.items[item.Id] = item;
 
-    internal void AddAnomaly(AnomalyKind kind, TreeEvent treeEvent, ItemId? item) =>
-        this.reports.Insert(this.EndOfReportGroup(item), new Anomaly(kind, treeEvent.EventId, item));
+    internal void AddAnomaly(AnomalyKind kind, DomainEvent domainEvent, ItemId? item) =>
+        this.reports.Insert(this.EndOfReportGroup(item), new Anomaly(kind, domainEvent.EventId, item));
 
     internal bool IsSameOrDescendant(ItemId candidate, ItemId ancestor)
     {

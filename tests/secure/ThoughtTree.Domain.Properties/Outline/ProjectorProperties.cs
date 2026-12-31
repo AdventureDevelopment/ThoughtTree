@@ -20,11 +20,11 @@ public sealed class ProjectorProperties
         Gen.Select(HistoryGen.HistoryAndShuffle, EmptyProjectors).SampleFixed(sample =>
         {
             var (history, projector) = sample;
-            var arrived = new List<TreeEvent>();
-            foreach (var treeEvent in history.Shuffled)
+            var arrived = new List<DomainEvent>();
+            foreach (var domainEvent in history.Shuffled)
             {
-                projector = projector.Add(treeEvent);
-                arrived.Add(treeEvent);
+                projector = projector.Add(domainEvent);
+                arrived.Add(domainEvent);
                 CanonicalTree.Render(projector.Tree).ShouldBe(CanonicalTree.OfReplay(arrived));
             }
         });
@@ -74,7 +74,7 @@ public sealed class ProjectorProperties
         {
             var (history, interval) = sample;
             var projector = Projector.WithCheckpointInterval(interval).TakingOneAtATime(history.Shuffled);
-            var applied = history.Shuffled.DistinctBy(treeEvent => treeEvent.EventId).Count();
+            var applied = history.Shuffled.DistinctBy(domainEvent => domainEvent.EventId).Count();
 
             projector.CheckpointCount.ShouldBe((applied / interval) + 1);
         });
