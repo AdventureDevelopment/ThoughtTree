@@ -43,7 +43,7 @@ public sealed class PastExportsProperties
         exports.Past.ToString().ShouldBe("Past exports of 1 items from 1 devices");
     }
 
-    private static IEnumerable<IEnumerable<TreeEvent>> InPieces(TreeEvent[] events, List<int> sizes)
+    private static IEnumerable<IEnumerable<DomainEvent>> InPieces(DomainEvent[] events, List<int> sizes)
     {
         var start = 0;
         for (var piece = 0; start < events.Length; piece++)
@@ -57,7 +57,7 @@ public sealed class PastExportsProperties
     private static List<string> AnswersOf(PastExports past) =>
         Answers(item => past.LatestExportOf(item)?.EventId, past.HasExportFrom);
 
-    private static List<string> AnswersIn(TreeEvent[] history)
+    private static List<string> AnswersIn(DomainEvent[] history)
     {
         var exports = history.OfType<ItemExported>().OrderBy(EventKey.Of, EventKey.Comparer).ToList();
         return Answers(item => exports.LastOrDefault(exported => exported.ItemId == item)?.EventId, device => exports.Exists(exported => exported.DeviceId == device));

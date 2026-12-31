@@ -62,12 +62,12 @@ public sealed class ReplayBudgets
     public void PF6_fails_on_a_quadratic_workload() =>
         Should.Throw<ShouldAssertException>(() => LinearGrowth.Assert(QuadraticWorkload));
 
-    private static PastExports TakingOneAtATime(IReadOnlyList<TreeEvent> history)
+    private static PastExports TakingOneAtATime(IReadOnlyList<DomainEvent> history)
     {
         var exports = new FollowedExports();
-        foreach (var treeEvent in history)
+        foreach (var domainEvent in history)
         {
-            exports.Receive(treeEvent);
+            exports.Receive(domainEvent);
         }
 
         return exports.Past;

@@ -26,12 +26,12 @@ public sealed record ExportPoint
 
     public override string ToString() => $"Export point of {this.highestClocks.Count} devices";
 
-    internal static ExportPoint After(IEnumerable<TreeEvent> eventsInAgreedOrder)
+    internal static ExportPoint After(IEnumerable<DomainEvent> eventsInAgreedOrder)
     {
         var highestClocks = ImmutableSortedDictionary.CreateBuilder<string, EventClock>(StringComparer.Ordinal);
-        foreach (var treeEvent in eventsInAgreedOrder)
+        foreach (var domainEvent in eventsInAgreedOrder)
         {
-            highestClocks[treeEvent.DeviceId.Value] = treeEvent.Clock;
+            highestClocks[domainEvent.DeviceId.Value] = domainEvent.Clock;
         }
 
         return new(highestClocks.ToImmutable());

@@ -108,12 +108,12 @@ internal sealed class TreeInMemory
     }
 
     private TEvent Write<TEvent>(ActionId action, Func<Stamp, TEvent> command)
-        where TEvent : TreeEvent
+        where TEvent : DomainEvent
     {
-        var treeEvent = command(this.StampAfter(this.projector.HighestClock, action));
-        this.Keep(this.projector.Add(treeEvent));
-        this.Written?.Invoke(WrittenEvents.One(treeEvent));
-        return treeEvent;
+        var domainEvent = command(this.StampAfter(this.projector.HighestClock, action));
+        this.Keep(this.projector.Add(domainEvent));
+        this.Written?.Invoke(WrittenEvents.One(domainEvent));
+        return domainEvent;
     }
 
     private void Keep(Projector next)

@@ -4,7 +4,7 @@ namespace ThoughtTree.Domain.Outline;
 
 public readonly record struct EventKey(EventClock Clock, EventId EventId)
 {
-    public static EventKey Of(TreeEvent treeEvent) => new(treeEvent.Clock, treeEvent.EventId);
+    public static EventKey Of(DomainEvent domainEvent) => new(domainEvent.Clock, domainEvent.EventId);
 
     public static IComparer<EventKey> Comparer { get; } = Comparer<EventKey>.Create(static (first, second) =>
     {
@@ -12,5 +12,5 @@ public readonly record struct EventKey(EventClock Clock, EventId EventId)
         return byClock != 0 ? byClock : string.CompareOrdinal(first.EventId.Value, second.EventId.Value);
     });
 
-    internal static IComparer<TreeEvent> AgreedOrder { get; } = Comparer<TreeEvent>.Create(static (first, second) => Comparer.Compare(Of(first), Of(second)));
+    internal static IComparer<DomainEvent> AgreedOrder { get; } = Comparer<DomainEvent>.Create(static (first, second) => Comparer.Compare(Of(first), Of(second)));
 }

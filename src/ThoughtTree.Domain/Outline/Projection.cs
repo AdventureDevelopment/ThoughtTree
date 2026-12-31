@@ -4,34 +4,34 @@ namespace ThoughtTree.Domain.Outline;
 
 public static class Projection
 {
-    public static Tree Replay(IEnumerable<TreeEvent> events)
+    public static Tree Replay(IEnumerable<DomainEvent> events)
     {
         var ordered = events
-            .DistinctBy(treeEvent => treeEvent.EventId)
+            .DistinctBy(domainEvent => domainEvent.EventId)
             .Order(EventKey.AgreedOrder)
             .ToList();
 
         var builder = Tree.Empty.ToBuilder();
-        foreach (var treeEvent in ordered)
+        foreach (var domainEvent in ordered)
         {
-            Apply(builder, treeEvent);
+            Apply(builder, domainEvent);
         }
 
         return builder.ToImmutable();
     }
 
-    internal static void Apply(TreeBuilder builder, TreeEvent treeEvent)
+    internal static void Apply(TreeBuilder builder, DomainEvent domainEvent)
     {
-        if (treeEvent is ItemEvent { ItemId: var id } and not ItemCreated && !builder.Contains(id))
+        if (domainEvent is ItemEvent { ItemId: var id } and not ItemCreated && !builder.Contains(id))
         {
-            builder.AddAnomaly(AnomalyKind.UnknownItem, treeEvent, id);
+            builder.AddAnomaly(AnomalyKind.UnknownItem, domainEvent, id);
             return;
         }
 
-        switch (treeEvent)
+        switch (domainEvent)
         {
             case ItemCreated created when builder.Contains(created.ItemId):
-                builder.AddAnomaly(AnomalyKind.DuplicateCreate, treeEvent, created.ItemId);
+                builder.AddAnomaly(AnomalyKind.DuplicateCreate, domainEvent, created.ItemId);
                 break;
             case ItemCreated created:
                 CreateWithFallbackPlace(builder, created);
@@ -61,7 +61,7 @@ public static class Projection
             case ItemExported:
                 break;
             default:
-                builder.AddAnomaly(AnomalyKind.UnknownEventType, treeEvent, null);
+                builder.AddAnomaly(AnomalyKind.UnknownEventType, domainEvent, null);
                 break;
         }
     }

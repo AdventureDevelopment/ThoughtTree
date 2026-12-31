@@ -68,7 +68,7 @@ public static class HistoryGen
 
     public static ItemId Item(int index) => new($"b0000000-0000-0000-0000-{index:D12}");
 
-    public static Gen<TreeEvent[]> History { get; } =
+    public static Gen<DomainEvent[]> History { get; } =
         Gen.Select(
             Gen.Int[2, ItemPool],
             Gen.Select(CreateDraft(0), CreateDraft(1), CreateDraft(2), CreateDraft(3), CreateDraft(4), CreateDraft(5),
@@ -77,12 +77,12 @@ public static class HistoryGen
             DraftGen.List[0, 14],
             (itemCount, creates, duplicateCreates, others) => Build(creates.Take(itemCount).Concat(duplicateCreates).Concat(others).ToList()));
 
-    public static Gen<(TreeEvent[] Events, TreeEvent[] Shuffled)> HistoryAndShuffle { get; } =
+    public static Gen<(DomainEvent[] Events, DomainEvent[] Shuffled)> HistoryAndShuffle { get; } =
         History.SelectMany(history => Gen.Shuffle(history), (history, shuffled) => (history, shuffled));
 
-    private static TreeEvent[] Build(List<Draft> drafts)
+    private static DomainEvent[] Build(List<Draft> drafts)
     {
-        var result = new List<TreeEvent>();
+        var result = new List<DomainEvent>();
 
         EventId EventId() => new($"e0000000-0000-0000-0000-{result.Count * ScrambleStep % ScrambleModulus:D12}");
         ActionId Action() => new($"c0000000-0000-0000-0000-{result.Count:D12}");

@@ -10,7 +10,7 @@ public sealed class LoggingTheTreeSpecs
     private static readonly string[] StoredEvents = ["app.item.create", "app.item.move", "app.item.change-title", "app.item.change-note"];
 
     [Scenario]
-    public void D_205_Tree_events_of_one_kind_in_a_row_are_one_line_with_their_number()
+    public void D_205_Domain_events_of_one_kind_in_a_row_are_one_line_with_their_number()
     {
         Device device = default!;
         var before = 0;

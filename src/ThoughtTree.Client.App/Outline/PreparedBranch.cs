@@ -32,7 +32,7 @@ internal sealed class PreparedBranch
     public void Add(IReadOnlyList<ReadableItem> items)
     {
         var clock = this.WithBranch.HighestClock;
-        var created = new List<TreeEvent>(items.Count);
+        var created = new List<DomainEvent>(items.Count);
         foreach (var item in items)
         {
             var stamp = this.nextStamp(clock);
