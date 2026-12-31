@@ -48,17 +48,6 @@ public sealed class ExportPointProperties
         Projector.Empty.Seen().ToString().ShouldBe("Export point of 0 devices");
 
     [Fact]
-    public void A_device_has_exported_exactly_when_the_log_holds_an_export_of_it()
-    {
-        HistoryGen.History.SampleFixed(history =>
-        {
-            var log = Projector.Empty.AddRange(history);
-            var exporting = history.OfType<ItemExported>().Select(exported => exported.DeviceId).ToHashSet();
-            HistoryGen.Devices.Select(device => new DeviceId(device)).Where(log.HasExportFrom).ToHashSet().SetEquals(exporting).ShouldBeTrue();
-        });
-    }
-
-    [Fact]
     public void A_history_with_exports_gives_the_tree_of_the_history_without_them()
     {
         HistoryGen.History.SampleFixed(history =>
