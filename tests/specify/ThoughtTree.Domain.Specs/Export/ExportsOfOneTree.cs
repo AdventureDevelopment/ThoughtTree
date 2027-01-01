@@ -1,6 +1,6 @@
 using ThoughtTree.Domain.Export;
-using ThoughtTree.Domain.Outline;
-using ThoughtTree.Domain.Specs.Outline;
+using ThoughtTree.Domain.Graph;
+using ThoughtTree.Domain.Specs.Graph;
 using ThoughtTree.Testing.Export;
 
 namespace ThoughtTree.Domain.Specs.Export;

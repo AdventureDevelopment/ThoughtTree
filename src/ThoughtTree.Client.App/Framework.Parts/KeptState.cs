@@ -1,6 +1,6 @@
 using Fluxor;
 using Microsoft.Extensions.Logging;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Client.App.Framework.Parts;
 

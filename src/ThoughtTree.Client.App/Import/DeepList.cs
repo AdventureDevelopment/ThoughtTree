@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using ThoughtTree.Client.App.Export.Formats;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Client.App.Import;
 

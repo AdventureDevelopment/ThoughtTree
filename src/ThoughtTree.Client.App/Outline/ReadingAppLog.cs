@@ -1,7 +1,7 @@
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Focus;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Client.App.Outline;
 

@@ -1,0 +1,7 @@
+using ThoughtTree.Domain.Clock;
+using ThoughtTree.Domain.Graph;
+
+namespace ThoughtTree.Testing.Graph;
+
+public sealed record FutureEvent(EventId EventId, DeviceId DeviceId, EventClock Clock, ActionId ActionId)
+    : DomainEvent(EventId, DeviceId, Clock, ActionId);

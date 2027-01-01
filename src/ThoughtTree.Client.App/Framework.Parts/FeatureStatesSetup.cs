@@ -2,7 +2,7 @@ using Fluxor;
 using Fluxor.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
 using ThoughtTree.Client.App.Framework.Contracts;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Client.App.Framework.Parts;
 
