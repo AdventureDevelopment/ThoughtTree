@@ -38,7 +38,7 @@ internal sealed class PreparedBranch
             var stamp = this.nextStamp(clock);
             var id = this.newId();
             var place = this.places.Next(id, item.Depth);
-            created.Add(OutlineCommands.Create(stamp, id, place, new Title(item.Title), new Note(item.Note)));
+            created.Add(ItemCommands.Create(stamp, id, place, new Title(item.Title), new Note(item.Note)));
             if (item.Depth > 0 && place.Parent is { } parent)
             {
                 this.withItemsInside.Add(parent);

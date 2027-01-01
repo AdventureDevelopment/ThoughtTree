@@ -5,8 +5,8 @@
 
 ThoughtTree.Domain.Graph.
 ThoughtTree.Domain.Clock.
-ThoughtTree.Domain.Graph.OutlineCommands :: ThoughtTree.Domain.Export.ExportFormat
-ThoughtTree.Domain.Graph.OutlineCommands :: ThoughtTree.Domain.Export.ExportPoint
-ThoughtTree.Domain.Graph.OutlineCommands :: ThoughtTree.Domain.Export.ItemExported
+ThoughtTree.Domain.Graph.ItemCommands :: ThoughtTree.Domain.Export.ExportFormat
+ThoughtTree.Domain.Graph.ItemCommands :: ThoughtTree.Domain.Export.ExportPoint
+ThoughtTree.Domain.Graph.ItemCommands :: ThoughtTree.Domain.Export.ItemExported
 ThoughtTree.Domain.Graph.Projection :: ThoughtTree.Domain.Export.ItemExported
 ThoughtTree.Domain.Graph.Projector :: ThoughtTree.Domain.Export.ExportPoint

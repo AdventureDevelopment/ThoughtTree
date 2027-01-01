@@ -14,14 +14,14 @@ internal sealed record ImportPlace(ItemId Into, Depth Depth, ImportPosition Posi
         if (path.Count > Depth.Deepest.Levels)
         {
             var above = path[Depth.Deepest.Levels - LevelsKeptFree];
-            return new(above, new Depth(Depth.Deepest.Levels - LevelsKeptFree), ImportPosition.LastAbove, OutlineCommands.EndOf(tree, above));
+            return new(above, new Depth(Depth.Deepest.Levels - LevelsKeptFree), ImportPosition.LastAbove, ItemCommands.EndOf(tree, above));
         }
 
         var depth = new Depth(path.Count - 1);
         return context.Navigator.MarkOf(target) switch
         {
-            Mark.Collapsed => new(target, depth, ImportPosition.LastInCollapsed, OutlineCommands.EndOf(tree, target)),
-            Mark.Dot or Mark.Expanded => new(target, depth, ImportPosition.First, OutlineCommands.FirstChildOf(target)),
+            Mark.Collapsed => new(target, depth, ImportPosition.LastInCollapsed, ItemCommands.EndOf(tree, target)),
+            Mark.Dot or Mark.Expanded => new(target, depth, ImportPosition.First, ItemCommands.FirstChildOf(target)),
         };
     }
 

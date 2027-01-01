@@ -1,5 +1,6 @@
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Domain.Graph;
+using ThoughtTree.Domain.Outline;
 
 namespace ThoughtTree.Client.App.Outline;
 
@@ -55,7 +56,7 @@ internal abstract record LineState : ScreenState
     {
         var (line, saved) = this.Save(context);
         return saved is { } item
-            ? line with { Edited = NewLine.EmptyAt(OutlineCommands.Below(context.Tree.Tree, item), context.Tree) }
+            ? line with { Edited = NewLine.EmptyAt(ItemCommands.Below(context.Tree.Tree, item), context.Tree) }
             : line.Close(context);
     }
 
