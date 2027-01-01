@@ -36,6 +36,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Types named after the graph** · `decision` · blocks: nothing (coordinator's suggestion, 2026-12-31; the owner does not know yet): `TreeBuilder`
   as `GraphBuilder`; `Projector` apart into the event log and what builds the graph; `Tree` also holds the tree's name, its inbox and whether it
   is archived, so it is more than a rename.
+- **`ItemCommands` in `Graph`** · `decision` · blocks: nothing (owner, 2027-01-01: stays for now): the owner doubts that the name is needed.
+  The coordinator's suggestion: the places go to `Place`, and each event makes itself, `ItemExported` in the folder `Export`, which also
+  ends its exceptions in `eng/graph-uses.txt`. `CanMove` and half of `Below` exist only because of the inbox, which the owner is thinking about, so that comes first.
 - **The check on the graph also sees copied constants and type arguments of interfaces** · `task` (found building the check, 2026-12-31, and by the
   review of #111; ADR-109): `The_graph_knows_no_feature` misses two uses of a feature when a type of `Graph` uses nothing else of it. The compiler copies a
   constant or an enum value; the log has a check of its source files for this. And a feature's type that is only the type argument of an
