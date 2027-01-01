@@ -157,7 +157,7 @@ public sealed class TypeDependencyRules
             $"{planted}.Soil.FormerUser :: {planted}.Harvest.Basket",
         ];
 
-        UnlistedUses(listed, Planted()).ShouldBe(
+        UnlistedUses(listed, PlantedArchitecture.Load()).ShouldBe(
         [
             $"{planted}.Soil.ListedUser :: {planted}.Harvest.Crop",
             $"{planted}.Soil.FieldUser :: {planted}.Harvest.Crop",
@@ -167,7 +167,7 @@ public sealed class TypeDependencyRules
             $"{planted}.Soil.OuterUser :: {planted}.Harvest.Crop",
             $"{planted}.Soil.Deep.DeepUser :: {planted}.Harvest.Crop",
         ], ignoreOrder: true);
-        StaleUses(listed, Planted()).ShouldBe([listed[^1]]);
+        StaleUses(listed, PlantedArchitecture.Load()).ShouldBe([listed[^1]]);
     }
 
     [Fact]
@@ -270,8 +270,8 @@ public sealed class TypeDependencyRules
 
     private static bool IsSingleUse(string line) => line.Contains(Separator, StringComparison.Ordinal);
 
-    private static IEnumerable<IType> TypesBelow(string folder, ArchUnitNET.Domain.Architecture architecture) =>
-        architecture.Types.Where(type => type.FullName.StartsWith(folder, StringComparison.Ordinal));
+    private static IEnumerable<IType> TypesBelow(string namespaceWithDot, ArchUnitNET.Domain.Architecture architecture) =>
+        architecture.Types.Where(type => type.FullName.StartsWith(namespaceWithDot, StringComparison.Ordinal));
 
     private static string OutermostTypeOf(string name) => name.Split('+')[0];
 

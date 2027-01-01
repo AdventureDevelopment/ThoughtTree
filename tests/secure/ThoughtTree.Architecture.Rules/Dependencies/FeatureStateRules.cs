@@ -33,7 +33,7 @@ public sealed class FeatureStateRules
 
     [Fact]
     public void A_type_that_uses_fluxor_outside_the_parts_is_found() =>
-        TypesThatUseFluxor(Planted(), typeof(FeatureStateRules).Assembly.GetName().Name!)
+        TypesThatUseFluxor(PlantedArchitecture.Load(), typeof(FeatureStateRules).Assembly.GetName().Name!)
             .ShouldBe([nameof(Beds.StoreHolder), nameof(Beds.DispatcherHolder), nameof(Beds.FeatureHolder), nameof(Beds.StoreFinder), nameof(Beds.Framework.Contracts.IStateToRead)], ignoreOrder: true);
 
     [Fact]
