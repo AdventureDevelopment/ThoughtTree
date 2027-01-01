@@ -1,6 +1,6 @@
 using ThoughtTree.Client.App.Diagnostics;
 using ThoughtTree.Client.App.Outline;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Client.App.Import;
 

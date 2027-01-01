@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using ArchUnitNET.Domain;
 using ThoughtTree.Architecture.Rules.Support;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 using static ThoughtTree.Architecture.Rules.Support.DependencyConditions;
@@ -16,6 +17,8 @@ public sealed class TypeDependencyRules
     private const string DomainTypes = @"^ThoughtTree\.Domain\.";
     private const string LogFolder = "Diagnostics";
     private const string LayoutFolder = "Layout";
+    private const string GraphUses = "graph-uses.txt";
+    private const string Separator = " :: ";
 
     private const string AnythingTheLogMayNotUse =
         $@"^ThoughtTree\.(?!Client\.(App\.)?({LogFolder}\b|[A-Za-z0-9`+]+$)|Client\.{LayoutFolder}\.)";
@@ -120,11 +123,51 @@ public sealed class TypeDependencyRules
     public void Readers_of_untrusted_files_use_no_use_case()
     {
         var allowed = Repository.ListedLines("eng", "untrusted-readers.txt").ToList();
-        var anythingElse = $"^(?!{string.Join('|', allowed.Select(entry => entry.EndsWith('.') ? Escape(entry) : Escape(entry) + "$"))}){Escape(RootNamespace)}";
         Types().That().ResideInNamespace(allowed[0].TrimEnd('.'))
-            .Should().FollowCustomCondition(UsesNoTypeMatching(anythingElse), "use only what eng/untrusted-readers.txt lists")
+            .Should().FollowCustomCondition(UsesNoTypeMatching(AnythingElseThan(allowed)), "use only what eng/untrusted-readers.txt lists")
             .Because("ADR-052: a file is untrusted input, so what reads it cannot reach stored data or a use case")
             .ShouldHold();
+    }
+
+    [Fact]
+    [Trait("ADR", "ADR-109")]
+    public void The_graph_knows_no_feature()
+    {
+        var listed = Repository.ListedLines("eng", GraphUses).ToList();
+
+        TypesBelow(listed[0], Instance).ShouldNotBeEmpty();
+        UnlistedUses(listed, Instance).ShouldBeEmpty($"ADR-109: a feature may use the graph, the graph no feature; what it may use is in eng/{GraphUses}");
+    }
+
+    [Fact]
+    [Trait("ADR", "ADR-109")]
+    public void Every_listed_use_of_a_feature_by_the_graph_still_exists() =>
+        StaleUses(Repository.ListedLines("eng", GraphUses).ToList(), Instance).ShouldBeEmpty($"remove stale lines from eng/{GraphUses}");
+
+    [Fact]
+    [Trait("ADR", "ADR-109")]
+    public void A_use_of_a_feature_is_found_and_a_stale_line_too()
+    {
+        const string planted = "ThoughtTree.Architecture.Rules.Dependencies.PlantedFolders";
+        string[] listed =
+        [
+            $"{planted}.Soil.",
+            $"{planted}.Weather.",
+            $"{planted}.Soil.ListedUser :: {planted}.Harvest.Basket",
+            $"{planted}.Soil.FormerUser :: {planted}.Harvest.Basket",
+        ];
+
+        UnlistedUses(listed, PlantedArchitecture.Load()).ShouldBe(
+        [
+            $"{planted}.Soil.ListedUser :: {planted}.Harvest.Crop",
+            $"{planted}.Soil.FieldUser :: {planted}.Harvest.Crop",
+            $"{planted}.Soil.PatternUser :: {planted}.Harvest.Crop",
+            $"{planted}.Soil.LambdaUser :: {planted}.Harvest.Crop",
+            $"{planted}.Soil.ListUser :: {planted}.Harvest.Crop",
+            $"{planted}.Soil.OuterUser :: {planted}.Harvest.Crop",
+            $"{planted}.Soil.Deep.DeepUser :: {planted}.Harvest.Crop",
+        ], ignoreOrder: true);
+        StaleUses(listed, PlantedArchitecture.Load()).ShouldBe([listed[^1]]);
     }
 
     [Fact]
@@ -209,6 +252,31 @@ public sealed class TypeDependencyRules
     }
 
     public static TheoryData<string> SourceNames() => [.. All];
+
+    private static IEnumerable<string> UnlistedUses(IReadOnlyList<string> listed, ArchUnitNET.Domain.Architecture architecture) =>
+        UsesOfAnythingElse(listed, architecture).Except(listed);
+
+    private static IEnumerable<string> StaleUses(IReadOnlyList<string> listed, ArchUnitNET.Domain.Architecture architecture) =>
+        listed.Where(IsSingleUse).Except(UsesOfAnythingElse(listed, architecture));
+
+    private static IEnumerable<string> UsesOfAnythingElse(IReadOnlyList<string> listed, ArchUnitNET.Domain.Architecture architecture)
+    {
+        var anythingElse = new Regex(AnythingElseThan(listed.Where(line => !IsSingleUse(line))), RegexOptions.CultureInvariant);
+        return TypesBelow(listed[0], architecture)
+            .SelectMany(user => user.Dependencies.Select(dependency => dependency.Target.FullName).Where(used => anythingElse.IsMatch(used))
+                .Select(used => $"{OutermostTypeOf(user.FullName)}{Separator}{OutermostTypeOf(used)}"))
+            .Distinct();
+    }
+
+    private static bool IsSingleUse(string line) => line.Contains(Separator, StringComparison.Ordinal);
+
+    private static IEnumerable<IType> TypesBelow(string namespaceWithDot, ArchUnitNET.Domain.Architecture architecture) =>
+        architecture.Types.Where(type => type.FullName.StartsWith(namespaceWithDot, StringComparison.Ordinal));
+
+    private static string OutermostTypeOf(string name) => name.Split('+')[0];
+
+    private static string AnythingElseThan(IEnumerable<string> allowed) =>
+        $"^(?!{string.Join('|', allowed.Select(entry => entry.EndsWith('.') ? Escape(entry) : Escape(entry) + "$"))}){Escape(RootNamespace)}";
 
     private static string[] LogFolders() => [$"src/{ClientAppProject}/{LogFolder}", $"src/{ClientProject}/{LogFolder}"];
 

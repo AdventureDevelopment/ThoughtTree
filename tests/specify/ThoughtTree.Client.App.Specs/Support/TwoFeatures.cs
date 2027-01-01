@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 using ThoughtTree.Client.App.Framework.Contracts;
 using ThoughtTree.Domain.Clock;
-using ThoughtTree.Domain.Outline;
+using ThoughtTree.Domain.Graph;
 using ThoughtTree.Testing.Framework.Parts;
 
 namespace ThoughtTree.Client.App.Specs.Support;

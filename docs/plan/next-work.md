@@ -33,15 +33,19 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   order in `TreeInMemory.Keep`, first the tree and then the event log, can be swapped without a red spec; `FeatureStateRules` checks that a
   rule handed to `Keep` is pure, but not the state it asks: in Client.App no ban on I/O holds, as it does in Domain; without its line in
   the list of features, the app does not start, because the outline asks for Export's state (M5).
-- **The graph gets a folder of its own in Domain** · `task` (owner, 2026-12-30 and 2026-12-31; ADR-109;
-  M6 in `docs/architecture.md` section 10): the graph, what builds it and its domain events move out of
-  `src/ThoughtTree.Domain/Outline` into `Graph`, the tests with them. A pull request of its own that only moves files and adapts
-  namespaces (owner, 2026-12-30). All of `Outline` in Domain moves, `OutlineCommands` and `LandingZone` too: Import and Focus
-  use some of the commands as well, `LandingZone` is needed by them, and splitting them would be more than a move (coordinator, 2026-12-31;
-  ADR-109 limits what may stay in `Outline`). What the outline alone needs goes back with the next entry.
+- **The outline's part goes back to `Outline` in Domain** · `task` (owner, 2026-12-31; ADR-109; right after the move into `Graph`): the
+  move took all of `Outline` along, because the outline's commands share the class `OutlineCommands` with commands that Import and
+  Focus use, and the pull request was only to move files. Only the outline uses `Indented`, `Outdented`, `MovedUp`, `MovedDown`,
+  `LandingPlace` and `LandingZone`. Their tests go first: `LandingSpecs`, and their scenarios in `OutlineCommandSpecs`,
+  `PlacingAroundTheInboxSpecs` and `InboxProperties` (`Domain.Properties/Graph`; it uses `Indented`, `Outdented`, `MovedUp` and `MovedDown`). The budget tests of the past exports in `ReplayBudgets` go to `Export`. Then `The_graph_knows_no_feature`
+  also finds a use of `Outline`.
 - **Types named after the graph** · `decision` · blocks: nothing (coordinator's suggestion, 2026-12-31; the owner does not know yet): `TreeBuilder`
   as `GraphBuilder`; `Projector` apart into the event log and what builds the graph; `Tree` also holds the tree's name, its inbox and whether it
-  is archived, so it is more than a rename. With it: which commands of `OutlineCommands` the outline alone needs. After the folder.
+  is archived, so it is more than a rename.
+- **The check on the graph also sees copied constants and type arguments of interfaces** · `task` (found building the check, 2026-12-31, and by the
+  review of #111; ADR-109): `The_graph_knows_no_feature` misses two uses of a feature when a type of `Graph` uses nothing else of it. The compiler copies a
+  constant or an enum value; the log has a check of its source files for this. And a feature's type that is only the type argument of an
+  implemented interface (`class X : IMarker<ItemExported>`, no member names it) is not seen.
 - **The client framework, in small slices** · `decision` · blocks: every item that waits for it (owner, 2026-12-30;
   `docs/architecture.md` section 5; ADR-105, ADR-106; `docs/reviews/2026-12-26-client-architecture-draft.md`): build a
   small slice, step back, look at what was learned, then the next. Done when an old feature is rebuilt on the framework
@@ -93,6 +97,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `After` does (see "Third slice: the sheet of Export"); "no full trimming" and "only the package `Fluxor` in Client.App" of ADR-104 have no
   check; after a failure a feature takes everything since then again and reports an error at every later event until it recovers, which can
   fill the app log.
+- **Left by the review of #111** · `waiting: the next clean-code review` (ADR-108, ADR-109): `eng/graph-uses.txt` is not in `.github/CODEOWNERS`, so a
+  new exception needs no owner's review; neither is `eng/untrusted-readers.txt`, which the owner decided on 2026-12-24
+  (`docs/reviews/2026-12-24-readable-export-and-import.md`, card B). `A_use_of_a_feature_is_found_and_a_stale_line_too` stays green when
+  `OutermostTypeOf(used)` becomes `used`, because no nested type is planted on the used side; the same test checks two behaviours.
 - **Shorten the paragraph on `bool` in AGENTS.md** · `task` (owner, 2026-12-31, card R2 of
   `docs/reviews/2026-12-31-clean-code-first-slice.md`): the rule and one example stay, the details go into the messages of `PrimitiveRules`,
   `StateSwitchRules` and `VisitorRules`, which have to say them first. Only this paragraph, and no new rule.

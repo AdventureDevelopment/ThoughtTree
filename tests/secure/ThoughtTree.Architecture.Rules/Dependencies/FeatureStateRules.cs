@@ -1,5 +1,4 @@
 using ArchUnitNET.Domain;
-using ArchUnitNET.Loader;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -34,7 +33,7 @@ public sealed class FeatureStateRules
 
     [Fact]
     public void A_type_that_uses_fluxor_outside_the_parts_is_found() =>
-        TypesThatUseFluxor(Planted(), typeof(FeatureStateRules).Assembly.GetName().Name!)
+        TypesThatUseFluxor(PlantedArchitecture.Load(), typeof(FeatureStateRules).Assembly.GetName().Name!)
             .ShouldBe([nameof(Beds.StoreHolder), nameof(Beds.DispatcherHolder), nameof(Beds.FeatureHolder), nameof(Beds.StoreFinder), nameof(Beds.Framework.Contracts.IStateToRead)], ignoreOrder: true);
 
     [Fact]
@@ -77,8 +76,6 @@ public sealed class FeatureStateRules
         name.StartsWith(AnyFluxorType, StringComparison.Ordinal) && (IsIn(ContractsFolder, user) || !name.StartsWith(ReadingAState, StringComparison.Ordinal));
 
     private static bool IsIn(string folder, IType type) => $"{type.Namespace.FullName}.".Contains($"{folder}.", StringComparison.Ordinal);
-
-    private static ArchUnitNET.Domain.Architecture Planted() => new ArchLoader().LoadAssemblies(typeof(FeatureStateRules).Assembly).Build();
 
     private static bool SearchesAnAssembly(string code) =>
         CSharpSyntaxTree.ParseText(code).GetRoot().DescendantNodes().OfType<IdentifierNameSyntax>().Any(name => name.Identifier.ValueText == SearchingAnAssembly);
