@@ -1,12 +1,11 @@
 using ThoughtTree.Domain.Clock;
-using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Domain.Budgets.Graph;
 
 internal static class ReferenceHistories
 {
-    private const int EventsPerCycle = 20;
+    public const int EventsPerCycle = 20;
 
     private static readonly DeviceId Laptop = new("a0000000-0000-0000-0000-000000000001");
     private static readonly DeviceId Phone = new("b0000000-0000-0000-0000-000000000002");
@@ -57,10 +56,7 @@ internal static class ReferenceHistories
         return log;
     }
 
-    public static IReadOnlyList<DomainEvent> ExportsInsteadOfArchives(int events) =>
-        [.. BranchingTree(events).Select((change, index) => index % EventsPerCycle == EventsPerCycle - 1
-            ? new ItemExported(change.EventId, change.DeviceId, change.Clock, change.ActionId, ItemNumber(index / EventsPerCycle), ExportFormat.Markdown, Projector.Empty.Seen())
-            : change)];
+    public static ItemId ItemNumber(int number) => new($"c0000000-0000-0000-0000-{number:D12}");
 
     public static (IReadOnlyList<DomainEvent> Applied, IReadOnlyList<DomainEvent> ArrivingLate) SyncAfterOfflineWork(int events)
     {
@@ -70,8 +66,6 @@ internal static class ReferenceHistories
             .ToList();
         return (applied, late);
     }
-
-    private static ItemId ItemNumber(int number) => new($"c0000000-0000-0000-0000-{number:D12}");
 
     private static EventId EventNumber(int number) => new($"e0000000-0000-0000-0000-{number:D12}");
 
