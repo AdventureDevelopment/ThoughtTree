@@ -116,7 +116,7 @@ Section 10 names for each goal its scenarios and the test that secures them, and
 
 The target for all client code. As of 2026-12-31 only a first piece is built this way: Export gets its domain events through a contract (#104), and Fluxor keeps what it works out from them (ADR-104). Otherwise features know each other, and `Projection.cs` names every domain event. The reasons, the parts and what is only thought so far are in the [client architecture draft](reviews/2026-12-26-client-architecture-draft.md); read its section on the part you change.
 
-- The app asks each feature what it brings and calls it; no feature knows another. Fluxor and Blazor are parts of the framework; ADR-104 says how Fluxor is used (accepted by the owner, 2026-12-31)
+- The app asks each feature what it brings and calls it; no feature knows another. Fluxor and Blazor are parts of the framework; ADR-104 (accepted by the owner, 2026-12-31) and ADR-111 (accepted by the owner, 2027-01-02) say how Fluxor is used
 - A new feature is new files in its own folder and one line in the list of features (owner, 2026-12-27). If it needs more, the core lacks something: that change comes first, on its own
 - A feature uses the core directly, above all the graph. It reaches everything else (menus, sheets, message, log, Back) only through the framework's contracts (`Framework.Contracts`); the parts behind them (`Framework.Parts`) do not know the feature either
 - The list of features belongs to the start of the app (coordinator, 2026-12-30, from ADR-105). Open: where a browser interface that only one feature needs and its adapter lie, so that M4 and M5 hold for that feature
@@ -124,10 +124,12 @@ The target for all client code. As of 2026-12-31 only a first piece is built thi
 - The framework's contracts stay pure: no name of a feature, and no code that does something. They are not the project `ThoughtTree.Contracts`, which holds what client and server share
 - Domain events are handled by their features and by others that have an interest in them, like the cross-cutting concerns; the graph, which is the items with their nesting and the relations, belongs to the core (owner, 2026-12-30 and 2026-12-31); every feature may read it there, while adding, changing and removing a relation belongs to the feature `Relations`, and relations keep events of their own (ADR-024, ADR-083). The graph is built in the folder `Graph` of Domain (ADR-109). Open, and with it how M8 reads for relations: how the relations get into it: they lie in `Graph` as ADR-109 names them there, but their events belong to the feature `Relations`, and `Graph` knows no feature; the slice that builds relations finds out
 - Each feature works out what it needs from the domain events in a projection of its own: it gives only its empty state and a pure function that takes one event, and the framework keeps the state and starts it over when an older event arrives late (owner, 2026-12-31; ADR-104); it is kept in memory only and never stored as truth (ADR-002). Compared with asking each time, saved points and results that do not depend on the order in [known patterns](reviews/2026-12-30-patterns-for-stored-events.md); saved points can follow if starting over is measured to be too slow
+- What is only true on the screen, such as the chosen format, is a state of its own: the feature gives its empty state and a pure function that takes one app event. A state hears domain events or app events, never both (owner, 2027-01-02; ADR-111)
+- A component is smart or dumb; what each may do is in ADR-110 (owner, 2027-01-02)
 - In Domain, the graph lies in a folder of its own, `Graph` (owner, 2026-12-30 and 2026-12-31; ADR-109); the relations belong there too, once they are built. `TypeDependencyRules` fails the branch check when the graph uses anything of ours but itself and the clock (it misses a copied constant and a type that only stands as the type argument of an implemented interface, see the queue); the uses of Export that ADR-109 lets stay are in `eng/graph-uses.txt`. What the outline alone needs, where an item goes when it moves by one step or is dragged (`OutlinePlaces`, `LandingZone`), lies in the folder `Outline` (owner, 2026-12-31). **Each event makes itself from a `Stamp` (`ItemMoved.Of`), the event of a feature in the folder of that feature (`ItemExported`), and the places that every feature may use are functions of `Place` (owner, 2027-01-02).** `Place.Below` and `Tree.CanMove` stay in `Graph` although only the outline calls them: they are about the nesting and the inbox (coordinator, 2027-01-01)
 - The outline is a feature: one way of looking at the current state of the tree. A document (Focus), maps and maybe a history are others
 - Each feature keeps its test ids in its own folder (owner, 2026-12-30); as of that date all of them are in the one file `TestIds.cs`
-- Each state has one owner and is named after what it remembers; what can be worked out is no state (owner, 2026-12-26 and 2026-12-27)
+- Each state has one owner and is named after what it remembers; what can be worked out is no state (owner, 2026-12-26 and 2026-12-27; ADR-110)
 - The way there is small slices: build one, step back, look at what was learned, then take the next (owner, 2026-12-30). Code outside the slice stays as it is
 
 ADR-053 and ADR-054 go on to hold. ADR-105 gives the framework, with its contracts and parts, the core and each skill their folders; ADR-106 makes the outline one layout among others.
@@ -1014,14 +1016,14 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-100](adr/ADR-100-one-design-note-per-pull-request.md) | One design note per pull request; earlier notes are frozen (amends ADR-097) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-101](adr/ADR-101-one-document-exports.md) | Readable exports as one document (amends ADR-019, ADR-078, ADR-080) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
 | [ADR-102](adr/ADR-102-bold-lines-until-the-tree-feature.md) | "Keep as one note" makes bold lines until the tree feature exists (amends ADR-079) | `src/ThoughtTree.Domain/**`, `src/ThoughtTree.Client*/**` |
-| [ADR-104](adr/ADR-104-fluxor-keeps-feature-states.md) | Fluxor keeps the states of the features | `src/ThoughtTree.Client*/**`, `Directory.Packages.props` |
+| [ADR-104](adr/ADR-104-fluxor-keeps-feature-states.md) | Fluxor keeps the states of the features (amended by ADR-111) | `src/ThoughtTree.Client*/**`, `Directory.Packages.props` |
 | [ADR-105](adr/ADR-105-folders-of-the-client-framework.md) | Folders of the client framework (amends ADR-054) | `src/ThoughtTree.Client*/**`, `src/ThoughtTree.Domain/**` (only the rules for skills) |
 | [ADR-106](adr/ADR-106-the-outline-is-one-layout.md) | The outline is one layout among others (amends ADR-062) | `src/ThoughtTree.Client*/**` |
 | [ADR-107](adr/ADR-107-reviewer-sees-the-plan-last.md) | The clean-code reviewer opens the design note only after its own findings (amends ADR-097; amended by ADR-108) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-108](adr/ADR-108-small-review-before-large-review-after.md) | A small review before each merge, a clean-code review over two to three slices (amends ADR-097 and ADR-107) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-109](adr/ADR-109-folder-for-the-graph.md) | A folder for the graph in Domain (amends ADR-054) | `src/ThoughtTree.Domain/**`, `tests/**/ThoughtTree.Domain.*/**` |
-| [ADR-110](adr/ADR-110-components-and-states-of-the-client.md) | Components and states of the client (Proposed) | `src/ThoughtTree.Client*/**` |
-| [ADR-111](adr/ADR-111-app-events-and-fluxor-on-the-screen.md) | App events change states too, and Fluxor on the screen (Proposed; amends ADR-104) | `src/ThoughtTree.Client*/**` |
+| [ADR-110](adr/ADR-110-components-and-states-of-the-client.md) | Components and states of the client | `src/ThoughtTree.Client*/**` |
+| [ADR-111](adr/ADR-111-app-events-and-fluxor-on-the-screen.md) | App events change states too, and Fluxor on the screen (amends ADR-104) | `src/ThoughtTree.Client*/**` |
 
 **Open decisions**
 
@@ -1167,7 +1169,7 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | M6 | A feature uses another feature, or the framework or the core uses a feature | The branch check fails and names both (owner, 2026-12-26) | Architecture test; to be built. In place for the log: `The_log_knows_no_feature`, and for the graph in Domain: `The_graph_knows_no_feature` |
 | M7 | Someone puts working code or the name of a feature into `Framework.Contracts`, or a feature uses `Framework.Parts` | The branch check fails (owner, 2026-12-30) | Architecture test; to be built |
 | M8 | A feature brings a domain event of its own | The core and the projection in Domain stay unchanged and do not name the event (that features handle their own events: owner, 2026-12-30; that the core does not name them: coordinator, 2026-12-30). Open: an event the projection does not name counts as unknown today (ADR-016, rule 16 of the reference model) | Architecture test; to be built |
-| M9 | A slice of the state does more than calculate, or a component without the smart marker fetches more than its texts | The branch check fails (owner, 2026-12-26) | Architecture tests; in place for the rule a feature hands to `Keep` (`FeatureStateRules`, ADR-104), the rest to be built |
+| M9 | A slice of the state does more than calculate, or a component without the smart marker fetches more than its texts | The branch check fails (owner, 2026-12-26) | Architecture tests; in place for the rule a feature hands to `Keep` (`FeatureStateRules`, ADR-104), the rest to be built (ADR-110, ADR-111) |
 
 For M4 to M9:
 
@@ -1233,7 +1235,7 @@ For M4 to M9:
 | Framework | The part of the client that carries the features: it asks each what it brings and calls it. `Framework.Contracts` is what features may know of it, `Framework.Parts` (menus, sheets, message, log, Back) is what they may not (owner, 2026-12-30, section 5) |
 | Core | The folder `Core` in the client: what features use directly, above all the graph; `ThoughtTree.Domain` works it out and the core holds it (owner, 2026-12-30, ADR-105), and how the relations get into it is open (section 5). Domain is not called the core; "functional core" is only the name of the pattern in ADR-053 |
 | Skill | Code that works only with what it is handed and gives back a result, such as reading Markdown; it remembers nothing, shows nothing, reaches no browser, storage or network, and knows no feature (owner, 2026-12-30, ADR-105) |
-| Smart Component | A component that connects one feature to the store: it takes what it shows from there and turns taps and keys into commands; it carries the smart marker, Fluxor's base class `FluxorComponent`. Every component without the marker is dumb: it shows what it is handed and fetches nothing except its texts (owner, 2026-12-26; scenario M9) |
+| Smart Component | A component that connects one feature to its state: it takes what it shows from there and turns taps and keys into commands; it carries the smart marker, Fluxor's base class `FluxorComponent`. Every component without the marker is dumb: it shows what it is handed and fetches nothing except its texts (owner, 2026-12-26; ADR-110; scenario M9) |
 | Framework Contract | What a feature and the framework know of each other instead of knowing each other: interfaces, messages and small values, in `Framework.Contracts`, inside the client only (owner, 2026-12-30, section 5). Not a contract between two features |
 | Contracts | The project `ThoughtTree.Contracts`: what client and server share, such as the event envelope (ADR-027). Nothing about features belongs there |
 | Slice | Of the state: one state with the way it takes events. Of the work: a small step that is built and looked at before the next (owner, 2026-12-30) |
@@ -1255,7 +1257,8 @@ For M4 to M9:
 | Focus | Make an item the temporary top of the view, showing its branch and the item as a page (title, tags, note; D-151, ADR-072); "zoom" is used only for magnifying (pinch or browser zoom) |
 | Command | Something a feature offers to do with none, one or several items, such as Archive, Export or opening Focus; some commands change the tree, others only what the user sees |
 | Action | One use of a command by the user; the events it writes share one `actionId` and are undone together (ADR-067) |
-| Domain Event | A lasting, immutable record that something happened in a tree, such as "archived" or "exported"; it is part of the event log and goes to the other devices, unlike the domain events of other systems, which need not last (owner, 2026-12-31). What only happens on one screen is an app event, which never enters the event log |
+| Domain Event | A lasting, immutable record that something happened in a tree, such as "archived" or "exported"; it is part of the event log and goes to the other devices, unlike the domain events of other systems, which need not last (owner, 2026-12-31). What only happens on one screen is an app event |
+| App Event | Something that happened on one screen, such as "format chosen"; it is short-lived, is never stored and never enters the event log (owner, 2027-01-02, ADR-110) |
 | Event | Short for domain event, wherever no app event is near |
 | Event Log | The sequence of all domain events of one tree (owner, 2026-12-31) |
 | Projection | What is worked out by replaying events: the tree with its graph, and in the client framework also what a feature keeps for itself, such as the last export format of each item (owner, 2026-12-31) |

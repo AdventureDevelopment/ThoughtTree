@@ -1,10 +1,10 @@
 # ADR-111: App events change states too, and Fluxor on the screen
 
-id: ADR-111 · status: Proposed · kind: bet ([bet card of ADR-104](bets.md#adr-104))
+id: ADR-111 · status: Accepted · kind: bet ([bet card of ADR-104](bets.md#adr-104))
 
 applies_to: `src/ThoughtTree.Client*/**`
 
-Amends ADR-104 (a feature may bring a rule for app events too; what holds after an error; the smart marker; states of the screen); owner decision 2026-12-26 (Fluxor for the state of the app), draft asked for by the owner 2027-01-02; relies on ADR-104 (the pure rule, error handling, `Framework.Parts`), ADR-063 (our terms) and ADR-110 (smart and dumb components, app events).
+Amends ADR-104 (a feature may bring a rule for app events too; what holds after an error; the smart marker; states of the screen); owner decision 2026-12-26 (Fluxor for the state of the app), accepted by the owner 2027-01-02; relies on ADR-104 (the pure rule, error handling, `Framework.Parts`), ADR-063 (our terms) and ADR-110 (smart and dumb components, app events).
 
 - **MAY** let a feature also bring how one app event changes its state; the rule is pure, as for a domain event
 - **MUST NOT** hand out an app event again after an error; the state stays as it was, the error is reported, and no other feature loses the event

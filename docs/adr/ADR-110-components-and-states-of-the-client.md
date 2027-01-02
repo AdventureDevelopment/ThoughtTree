@@ -1,10 +1,10 @@
 # ADR-110: Components and states of the client
 
-id: ADR-110 · status: Proposed · kind: constraint
+id: ADR-110 · status: Accepted · kind: constraint
 
 applies_to: `src/ThoughtTree.Client*/**`
 
-Owner decisions 2026-12-26 and 2026-12-27 (recorded in `docs/reviews/2026-12-26-client-architecture-draft.md`), draft asked for by the owner 2027-01-02; relies on ADR-002 (the tree is worked out from the event log), ADR-013 (device state stays out of the event log), ADR-041 (thin components), ADR-104 (Fluxor keeps the states of the features; the pure rule) and ADR-105 (the folders). Words: glossary, `docs/architecture.md` section 12.
+Owner decisions 2026-12-26 and 2026-12-27 (recorded in `docs/reviews/2026-12-26-client-architecture-draft.md`), accepted by the owner 2027-01-02; relies on ADR-002 (the tree is worked out from the event log), ADR-013 (device state stays out of the event log), ADR-041 (thin components), ADR-104 (Fluxor keeps the states of the features; the pure rule) and ADR-105 (the folders). Words: glossary, `docs/architecture.md` section 12.
 
 Components:
 

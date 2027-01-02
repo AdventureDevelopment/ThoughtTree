@@ -1,6 +1,6 @@
 # Design note: the sheet of Export on Fluxor
 
-- Queue entry and sources: "Third slice: the sheet of Export"; ADR-019, 041, 042, 045, 051, 064, 080, 089, 104 to 106, 109, 110 and 111 (Proposed); `2026-12-31-fluxor-keeps-exports.md`; #100.
+- Queue entry and sources: "Third slice: the sheet of Export"; ADR-019, 041, 042, 045, 051, 064, 080, 089, 104 to 106, 109 to 111; `2026-12-31-fluxor-keeps-exports.md`; #100.
 - UX decisions, all current: D-180, D-206, D-207 (coordinator, not confirmed by the owner), D-208 (from #100) (touched); D-53, D-87, D-128, D-131, D-162, D-166, D-167 (provisional), D-179, D-182, D-185 (provisional), D-202, D-204, D-205.
 - Behaviour: as on `main`, except the number of thoughts (D-208). No sketch, no tutorial line.
 
@@ -71,14 +71,14 @@ New, with planted mistakes (first class is new):
 
 Checked, with planted breaches:
 
-- Components without the marker fetch only texts; 14 old ones in `eng/fetching-components.txt`.
+- Components without the marker fetch only texts, strictly; 14 old ones in `eng/client-breaches.txt`.
 - Kept states reach no port or I/O; no state hears both kinds of events; no type is both kinds.
 - No component reads two `IState`. Ours reads one; `ExportDisplay` adds only the tree. `BranchFiles.Open` reads `PastExports`, but is no component.
 - Of `Fluxor.Blazor.Web`, only `FluxorComponent`; none subscribes to events through it.
 
 By scenario: no app event twice. By review, as no check can judge it: owner, names, worked out or not, deciding, where an event lies. Not here: state per pane.
 
-Known breaches, unlisted: `ScreenState` writes events while changing; Export calls message and log; "open" stands in the screen and in `ChosenExport`.
+On that list by hand: `ScreenState` writes events while changing. Unlisted: Export calls message and log; "open" stands in the screen and in `ChosenExport`.
 
 ## 6. Steps, each green
 
@@ -103,4 +103,4 @@ Fluxor's `[ReducerMethod]` and `IDispatcher` in the component (#100): against AD
 
 ## Decisions for the owner
 
-Answered 2027-01-02: **A** (owner): commands get their form next slice. **B** (coordinator): `app.css` waits for a feature with own styles. **C** (coordinator): `FluxorComponent`. D-209 stays out. Open, before step 1: ADR-110, ADR-111.
+Answered 2027-01-02: **A** (owner): commands get their form next slice. **B** (coordinator): `app.css` waits for a feature with own styles. **C** (coordinator): `FluxorComponent`. D-209 stays out. ADR-110, ADR-111: accepted (owner).
