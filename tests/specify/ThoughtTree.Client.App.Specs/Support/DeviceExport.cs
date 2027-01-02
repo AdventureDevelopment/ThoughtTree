@@ -7,8 +7,9 @@ namespace ThoughtTree.Client.App.Specs.Support;
 public sealed partial class Device
 {
     private readonly FakeReadableFiles files = new();
+    private ExportDisplay? exportDisplay;
 
-    public ExportSheet? ExportSheet => new ExportDisplay(this.screen).SheetOf(this.features.StateOf<ChosenExport>().Value);
+    public ExportSheet? ExportSheet => (this.exportDisplay ??= new ExportDisplay(this.screen)).SheetOf(this.features.StateOf<ChosenExport>().Value);
 
     public IReadOnlyList<string> SavedFiles => this.files.Names;
 

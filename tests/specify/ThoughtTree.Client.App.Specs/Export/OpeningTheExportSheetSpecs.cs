@@ -272,19 +272,41 @@ public sealed class OpeningTheExportSheetSpecs
     public void D_208_The_number_of_items_follows_an_import_that_ends_in_the_same_item()
     {
         var device = new Device();
+        int? before = null;
 
         "Given the export of 'Ideas' open while a file with two items is still being added to it"
             .x(async () =>
             {
                 await device.Write("Ideas").ChooseFileAsync("Ideas", "plan.opml", """<opml><body><outline text="Plan"><outline text="Step"/></outline></body></opml>""");
                 device.StartASlowImport().OpenExport("Ideas");
+                before = device.ExportSheet?.Items.Value;
             });
 
         "When the import ends"
             .x(async () => await device.FinishItAsync());
 
-        "Then the sheet counts three items"
-            .x(() => device.ExportSheet.ShouldNotBeNull().Items.Value.ShouldBe(3));
+        "Then the sheet counts three items instead of one"
+            .x(() => (before, device.ExportSheet?.Items.Value).ShouldBe((1, 3)));
+    }
+
+    [Scenario]
+    public void D_180_The_sheet_counts_the_branch_of_its_own_item_after_another_one_was_open()
+    {
+        var device = new Device();
+        int? before = null;
+
+        "Given the export of 'Ideas' with one item inside closed again"
+            .x(() =>
+            {
+                before = device.Write("Ideas", "  Draft", "Reading").OpenExport("Ideas").ExportSheet?.Items.Value;
+                device.CloseTheSheet();
+            });
+
+        "When the user opens the export of 'Reading'"
+            .x(() => device.OpenExport("Reading"));
+
+        "Then the sheet counts one item instead of two"
+            .x(() => (before, device.ExportSheet?.Items.Value).ShouldBe((2, 1)));
     }
 
     [Scenario]

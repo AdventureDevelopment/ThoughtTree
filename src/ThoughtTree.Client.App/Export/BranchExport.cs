@@ -14,8 +14,9 @@ internal static class BranchExport
         return new(item, lastFormat, past.HasExportFrom(device) ? ExportWarning.Brief : ExportWarning.FullUnread);
     }
 
-    public static ExportSheet SheetOf(ChosenExport.Open choice, Tree tree) =>
-        new(TitleOf(choice.Item, tree).WithoutMarkers(), new ItemCount(ItemsFrom(choice.Item, tree).Count()), choice);
+    public static ExportSheet SheetOf(ChosenExport.Open choice, ItemCount items, Tree tree) => new(TitleOf(choice.Item, tree).WithoutMarkers(), items, choice);
+
+    public static ItemCount Count(ItemId top, Tree tree) => new(ItemsFrom(top, tree).Count());
 
     public static PreparedExport Prepare(ChosenExport.Open choice, TreeInMemory tree)
     {
