@@ -28,6 +28,22 @@ public sealed class OutlineCommandSpecs
     }
 
     [Scenario]
+    public void D_2_Indenting_places_the_item_after_all_children_of_the_item_above_it()
+    {
+        Projector log = default!;
+
+        "Given 'Ideas' with the children 'Draft' and 'Notes', then 'Sketch' at the top level"
+            .x(() => log = new Log().Create(1, "ideas", "Ideas").Create(2, "draft", "Draft", parent: "ideas")
+                .Create(3, "notes", "Notes", parent: "ideas", after: "draft").Create(4, "sketch", "Sketch", after: "ideas").Replay());
+
+        "When the user indents 'Sketch'"
+            .x(() => log = MoveItem(log, "sketch", OutlineMoves.Indent));
+
+        "Then 'Sketch' stands inside 'Ideas' after 'Draft' and 'Notes'"
+            .x(() => log.Tree.ToOutline().ShouldBe("- Ideas\n  - Draft\n  - Notes\n  - Sketch"));
+    }
+
+    [Scenario]
     public void D_2_The_first_item_of_its_level_has_no_place_to_indent_to()
     {
         Projector log = default!;

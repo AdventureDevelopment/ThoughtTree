@@ -59,6 +59,23 @@ public sealed class LandingSpecs
     }
 
     [Scenario]
+    public void D_89_The_middle_of_a_row_with_several_children_lands_the_item_after_all_of_them()
+    {
+        Tree tree = default!;
+        Place? place = default!;
+
+        "Given 'Ideas' with the children 'Draft' and 'Sketch', then 'Travel'"
+            .x(() => tree = new Log().Create(1, "ideas", "Ideas").Create(2, "draft", "Draft", parent: "ideas")
+                .Create(3, "sketch", "Sketch", parent: "ideas", after: "draft").Create(4, "travel", "Travel", after: "ideas").Replay().Tree);
+
+        "When 'Travel' is dragged over the middle of 'Ideas'"
+            .x(() => place = OutlineMoves.LandingPlace(tree, Log.Id("travel"), Log.Id("ideas"), LandingZone.Inside));
+
+        "Then it lands inside 'Ideas' after 'Sketch'"
+            .x(() => place.ShouldBe(new Place(Log.Id("ideas"), Log.Id("sketch"))));
+    }
+
+    [Scenario]
     public void D_89_The_bottom_third_of_a_row_lands_the_item_below_that_row_at_its_depth()
     {
         Tree tree = default!;
