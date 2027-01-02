@@ -8,6 +8,8 @@ Owner decisions 2026-12-26 (Fluxor instead of a store of our own; the tree store
 
 Amended by ADR-111 (a feature may bring a rule for app events too; no second try for an app event after an error; the smart marker; states of the screen); owner decision 2026-12-26, accepted by the owner 2027-01-02.
 
+Why line corrected 2027-01-02, as the owner asked on 2026-12-31: the download, measured again with `Fluxor.Blazor.Web` (`dotnet publish src/ThoughtTree.Client -c Release`, Brotli files, the app with the sheet of Export against a copy with a small store of our own; before: 171 KiB, spike, 2026-12-26, report table 2).
+
 Decided with it: what happens after an error, reading through `IState`, the hand-over through a contract, and `AddFluxor`; the alternatives not chosen are in `docs/design/2026-12-31-fluxor-keeps-exports.md`, last section. Compared with the trial on `claude/export-with-fluxor` (draft #100).
 
 - **MUST** keep in Fluxor what a feature works out from the domain events; the tree, the event log and their storage stay our own (amended by ADR-111: also a state that app events change)
@@ -34,4 +36,4 @@ verify:
 dotnet test --filter "ADR=ADR-104"
 ```
 
-why: A documented library that others have tried weighs more than a store of our own (owner, 2026-12-26), which would save 171 KiB of the first download (spike, 2026-12-26, report table 2, on `claude/spike-app-store`); left to itself, Fluxor lets a failing state cost the states after it an event, so the framework stands between it and the features.
+why: A documented library that others have tried weighs more than a store of our own (owner, 2026-12-26), which would save 135 KiB of the first download with AOT and 64 KiB without (2027-01-02, line above); left to itself, Fluxor lets a failing state cost the states after it an event, so the framework stands between it and the features.

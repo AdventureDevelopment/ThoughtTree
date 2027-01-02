@@ -15,7 +15,7 @@ Beside today's `Keep` (tried).
 - **State** `ChosenExport`, a closed record: none, or open with item, format (`FormatChoice`), last format, warning (`ExportWarning`).
 - **Opening:** `ItemMenuPopover` calls `BranchFiles.Open`, which hands the screen an `ExportOpened`. `NamedSheetOpen` carries it, and `ScreenContext.Enter` alone tells: if the instance changed (by reference; a second opening can be equal), first `SheetClosed`, then the new one.
 - **Inside:** `BranchFiles` tells `FormatChosen`, `WarningTicked`, `WarningExplained`, and clears the message first, as today (D-207 (1)).
-- **Worked out:** title, number of thoughts, `MayExport`. The number counts ids, builds no texts. Last format and warning stay as opened.
+- **Worked out:** title, number of thoughts, `MayExport`. The number counts ids, builds no texts, and is cached per tree and item (a tap with 49,000 thoughts: 215 ms without, 15 with; no AOT). Last format and warning stay as opened.
 - **Screen:** new `SmartExportSheet` (`FluxorComponent`) reads `IState<ChosenExport>`, gets the sheet from `ExportDisplay`, hands it to the dumb `ExportSheetView` and calls `BranchFiles` until commands have their form.
 - **None:** it draws nothing, `BranchFiles` exports nothing. On closing, it redraws before the page removes it (tried); `ExportOpened` can fail.
 - **Redraw after an import:** the page does not redraw it, even with a callback (tried); it listens to `OutlineScreen.ChangedByItself`, raised by the import (tried).
@@ -26,15 +26,15 @@ Beside today's `Keep` (tried).
 | --- | --- | --- |
 | `Client.App/Outline` | 11 files | 7: menu (3), message (2), `TreeInMemory`, `TreeLines` |
 | `Client/Outline` | 9 files | 9; `OutlinePage` only draws the sheet |
-| Without Export's line (M5) | no start | starts; the item menu fails |
+| Without Export's line (M5) | no start | published: starts, item menu fails; development: no start, `Program` registers Export's services |
 
 `ScreenState`, `ScreenContext`, `Browsing`, `OutlineScreen` no longer name Export. Focus, Import and the tutorial still use `Export/Formats`. Through `SheetSteps`, Export gets selected item, tree, message and log. M4, M6 not reached. Later: sheets drawn by name (`DynamicComponent`), a message contract, formats moved.
 
 ## Types
 
-- New, `Framework.Contracts`: `IAppEvent`, `IAppEvents.Tell`, `ISheetOpened`, `SheetClosed`, `SheetName`. `Framework.Parts`: `HeardState`, `AppEventRule`, sharing error handling with `KeptState`. `Outline`: `NamedSheetOpen`, `SheetSteps`. Export: `ChosenExport`, its four events, `ExportDisplay`, `SmartExportSheet`, `ExportTestIds` (the sheet's).
+- New, `Framework.Contracts`: `IAppEvent`, `IAppEvents.Tell`, `ISheetOpened`, `SheetClosed`, `SheetName`. `Framework.Parts`: `HeardState`, `AppEventRule`, sharing error handling with `KeptState`. `Outline`: `NamedSheetOpen`, `SheetSteps`. Export: `ChosenExport`, its four events, `ExportDisplay`, `SmartExportSheet`.
 - Gone: `Exporting`, `ExportSteps`.
-- Change: `ExportFeature`, `FeatureStateRules`, `FeatureStates`, `FeatureStatesSetup`, `KeptState`, `IFeatureStates`, `OutlineScreen`, `ScreenState`, `ScreenContext`, `Browsing`, `BranchFiles`, `BranchExport`, `ExportSheet`, `ExportSheetView`, `OutlinePage`, `ItemMenuPopover`, `Program`, `TestIds`. Helpers: `Device`, `DeviceExport`, `TutorialOnTheDevice`, `PhoneExport`, `FeaturesInSpecs`, `SpecRun`, `SpecHostProgram`.
+- Change: `ExportFeature`, `FeatureStateRules`, `FeatureStates`, `FeatureStatesSetup`, `KeptState`, `IFeatureStates`, `OutlineScreen`, `ScreenState`, `ScreenContext`, `Browsing`, `BranchFiles`, `BranchExport`, `ExportSheet`, `ExportSheetView`, `OutlinePage`, `ItemMenuPopover`, `Program`. Helpers: `Device`, `DeviceExport`, `TutorialOnTheDevice`, `PhoneExport`, `FeaturesInSpecs`, `SpecRun`, `SpecHostProgram`.
 - Domain events, stored formats: none.
 
 **Warning signs, `main` -> planned** (limit 400 lines):
@@ -46,7 +46,6 @@ Beside today's `Keep` (tried).
 | `Browsing` | 87 -> 85 | 28 -> 27 | 3 stays |
 | `ScreenContext` | 104 -> 106 | 21 | none |
 | `BranchFiles` | 35 -> 50 | 5 -> 6 | 10: four members |
-| `TestIds` | 137 -> 135 | 67 -> 66 | 3 stays |
 
 The others: none of 1 to 3 and 7; `Device`: 3.
 
@@ -54,7 +53,7 @@ The others: none of 1 to 3 and 7; `Device`: 3.
 
 - Not used: `StoreInitializer`; it holds an `eval` (ADR-045), and `FeatureStates` starts the store.
 - `FeatureStateRules` turns red on `FluxorComponent` (tried); it will allow that one, in Client.
-- Download: 17 KiB without AOT (Brotli files of `dotnet publish src/ThoughtTree.Client -c Release`, trial on `main`, 2027-01-02). With AOT: after step 4, also against the app without Fluxor; then ADR-104's number.
+- Download (Brotli files of `dotnet publish`, 2027-01-02): over `main` 37 KiB with AOT, 23 without; over the app without Fluxor 135 and 64.
 
 ## 4. Specs
 

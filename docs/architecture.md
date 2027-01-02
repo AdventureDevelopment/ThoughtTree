@@ -114,7 +114,7 @@ Section 10 names for each goal its scenarios and the test that secures them, and
 
 **The client: a framework that carries the features** (owner, 2026-12-30)
 
-The target for all client code. As of 2026-12-31 only a first piece is built this way: Export gets its domain events through a contract (#104), and Fluxor keeps what it works out from them (ADR-104). Otherwise features know each other, and `Projection.cs` names every domain event. The reasons, the parts and what is only thought so far are in the [client architecture draft](reviews/2026-12-26-client-architecture-draft.md); read its section on the part you change.
+The target for all client code. As of 2027-01-02 only parts of Export are built this way: it gets its domain events through a contract (#104), Fluxor keeps what it works out from them and the state of its sheet (ADR-104, ADR-111), and the screen knows the sheet only by its name. Its menu entry, message, log lines and services are not. Otherwise features know each other, and `Projection.cs` names every domain event. The reasons, the parts and what is only thought so far are in the [client architecture draft](reviews/2026-12-26-client-architecture-draft.md); read its section on the part you change.
 
 - The app asks each feature what it brings and calls it; no feature knows another. Fluxor and Blazor are parts of the framework; ADR-104 (accepted by the owner, 2026-12-31) and ADR-111 (accepted by the owner, 2027-01-02) say how Fluxor is used
 - A new feature is new files in its own folder and one line in the list of features (owner, 2026-12-27). If it needs more, the core lacks something: that change comes first, on its own
@@ -1169,13 +1169,13 @@ Scenarios grouped by quality goal; "secured by" names the invariant, test kind o
 | M6 | A feature uses another feature, or the framework or the core uses a feature | The branch check fails and names both (owner, 2026-12-26) | Architecture test; to be built. In place for the log: `The_log_knows_no_feature`, and for the graph in Domain: `The_graph_knows_no_feature` |
 | M7 | Someone puts working code or the name of a feature into `Framework.Contracts`, or a feature uses `Framework.Parts` | The branch check fails (owner, 2026-12-30) | Architecture test; to be built |
 | M8 | A feature brings a domain event of its own | The core and the projection in Domain stay unchanged and do not name the event (that features handle their own events: owner, 2026-12-30; that the core does not name them: coordinator, 2026-12-30). Open: an event the projection does not name counts as unknown today (ADR-016, rule 16 of the reference model) | Architecture test; to be built |
-| M9 | A slice of the state does more than calculate, or a component without the smart marker fetches more than its texts | The branch check fails (owner, 2026-12-26) | Architecture tests; in place for the rule a feature hands to `Keep` (`FeatureStateRules`, ADR-104), the rest to be built (ADR-110, ADR-111) |
+| M9 | A slice of the state does more than calculate, or a component without the smart marker fetches more than its texts | The branch check fails (owner, 2026-12-26) | Architecture tests, in place (ADR-104, ADR-110, ADR-111): `FeatureStateRules` and `KeptStateRules` for what a feature hands to `Keep`, `ComponentFetchRules` for components; what broke the rules before is in `eng/client-breaches.txt`. Not checked: a state that is not handed to `Keep`, such as `ScreenState` |
 
 For M4 to M9:
 
 - A red test is a finding about the code, not about the test. No exception is added to get it green
 - What broke a rule before its test existed goes into a list in `eng/`; anything new fails, and the list only gets shorter (owner, 2026-12-26)
-- Tried versions of the checks for M4, M6 and M9 are on the branch `claude/export-with-fluxor`; they are not on `main`
+- Tried versions of the checks for M4 and M6 are on the branch `claude/export-with-fluxor`; they are not on `main`
 
 **Performance** (design targets, not tested as absolute numbers)
 

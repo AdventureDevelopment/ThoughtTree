@@ -23,16 +23,16 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 
 ## Main queue
 
-- **Third slice: the sheet of Export** · `decision` · blocks: "The client framework, in small slices" (the owner decides each next slice; ADR-104,
-  ADR-106): Fluxor keeps the sheet's state too, changed by app events. Measure the first download again with
-  `Fluxor.Blazor.Web`, then bring the 171 KiB in the reasons of ADR-104 up to date (owner, 2026-12-31: not before). To reuse from draft #100 (`claude/export-with-fluxor`): a new store
-  in each run of the spec host (`AppStoreInEachRun`, `SpecRun.Part`); what happens when a listener fails (`Listener`, `WaitingListener`,
-  `ListenerErrors`, `ShowingAListenersErrorSpecs`); a change arrives together with the changed tree (`HearingAChangedTreeSpecs`; no spec on
-  `main` shows it); the checks on components (`SmartComponent`, `AppStoreRules`) and on names (`FeatureNameRules`); the app without one of
-  its features (`StartingWithoutAFeatureSpecs`, `PlantedNeighbour`, `PlantedSheet`). Found building the Fluxor slice (2026-12-31): the
-  order in `TreeInMemory.Keep`, first the tree and then the event log, can be swapped without a red spec; `FeatureStateRules` checks that a
-  rule handed to `Keep` is pure, but not the state it asks: in Client.App no ban on I/O holds, as it does in Domain; without its line in
-  the list of features, the app does not start, because the outline asks for Export's state (M5).
+- **Left by the sheet of Export** · `waiting: "The client framework, in small slices", its next slices` (found building the third slice, 2027-01-02; `docs/design/2027-01-02-export-sheet-on-fluxor.md`):
+  without Export's line in the list of features a published app starts and only its item menu fails, but a development build and the spec host do
+  not start, because `Program` still registers Export's services (M5; tried). The sheet's test id stays in `TestIds.cs`: the app log knows only the
+  ids listed there, so a feature needs a way to bring its own. To reuse from draft #100 (`claude/export-with-fluxor`), with menu and sheets by name:
+  the app without one of its features (`StartingWithoutAFeatureSpecs`, `PlantedNeighbour`, `PlantedSheet`) and the check on names
+  (`FeatureNameRules`); with the first listener: what happens when one fails (`Listener`, `WaitingListener`, `ListenerErrors`,
+  `ShowingAListenersErrorSpecs`) and that a change arrives together with the changed tree (`HearingAChangedTreeSpecs`; the order in
+  `TreeInMemory.Keep`, first the tree and then the event log, can be swapped without a red spec).
+  Found while measuring: with AOT the files of a first load come to about 6.7 MB Brotli, over the 4.8 MB of PF5, on `main` as well; an AOT build
+  still needs the workaround of `docs/spikes/2026-12-25-first-app-log-from-a-phone.md`, and no workflow makes one.
 - **Types named after the graph** · `decision` · blocks: nothing (coordinator's suggestion, 2026-12-31; the owner does not know yet): `TreeBuilder`
   as `GraphBuilder`; `Projector` apart into the event log and what builds the graph; `Tree` also holds the tree's name, its inbox and whether it
   is archived, so it is more than a rename.
@@ -88,7 +88,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   over all types together).
 - **Left by the review of #108** · `waiting: the next clean-code review` (ADR-108; owner, 2026-12-31): the check that Fluxor started at
   once (`FeatureStates`) can be removed with all specs green; `FeatureStateRules` checks the form of the rule given to `Keep`, not what
-  `After` does (see "Third slice: the sheet of Export"); "no full trimming" and "only the package `Fluxor` in Client.App" of ADR-104 have no
+  `After` does (settled with the third slice: `KeptStateRules`); "no full trimming" and "only the package `Fluxor` in Client.App" of ADR-104 have no
   check; after a failure a feature takes everything since then again and reports an error at every later event until it recovers, which can
   fill the app log.
 - **Left by the review of #111** · `waiting: the next clean-code review` (ADR-108, ADR-109): `eng/graph-uses.txt` is not in `.github/CODEOWNERS`, so a
