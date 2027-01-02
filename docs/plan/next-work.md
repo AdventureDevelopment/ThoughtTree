@@ -36,9 +36,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Types named after the graph** · `decision` · blocks: nothing (coordinator's suggestion, 2026-12-31; the owner does not know yet): `TreeBuilder`
   as `GraphBuilder`; `Projector` apart into the event log and what builds the graph; `Tree` also holds the tree's name, its inbox and whether it
   is archived, so it is more than a rename.
-- **`ItemCommands` in `Graph`** · `decision` · blocks: nothing (owner, 2027-01-01: stays for now): the owner doubts that the name is needed.
-  The coordinator's suggestion: the places go to `Place`, and each event makes itself, `ItemExported` in the folder `Export`, which also
-  ends its exceptions in `eng/graph-uses.txt`. `CanMove` and half of `Below` exist only because of the inbox, which the owner is thinking about, so that comes first.
 - **The check on the graph also sees copied constants and type arguments of interfaces** · `task` (found building the check, 2026-12-31, and by the
   review of #111; ADR-109): `The_graph_knows_no_feature` misses two uses of a feature when a type of `Graph` uses nothing else of it. The compiler copies a
   constant or an enum value; the log has a check of its source files for this. And a feature's type that is only the type argument of an
@@ -48,7 +45,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   small slice, step back, look at what was learned, then the next. Done when an old feature is rebuilt on the framework
   with all its specs green. Building stops when more is built than this feature needs, or when a mistake repeats. The
   first slice is merged (#104, 2026-12-31): Export gets its domain events through a contract. The second is
-  merged (#108, 2026-12-31; ADR-104, `docs/design/2026-12-31-fluxor-keeps-exports.md`): Fluxor keeps what Export works out from them. Export cannot be taken out yet, because the projection, the commands, the log lines and the outline still name it
+  merged (#108, 2026-12-31; ADR-104, `docs/design/2026-12-31-fluxor-keeps-exports.md`): Fluxor keeps what Export works out from them. Export cannot be taken out yet, because the projection, the log lines and the outline still name it
   (M5, M8). The owner decides each next slice. An
   event the core does not name counts as unknown today, and changing that touches the reference model (ADR-035). The checks for M4 to M9
   come with the slices. For M4, what every feature changes today has to give way: the test ids go into
@@ -99,10 +96,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   (`docs/reviews/2026-12-24-readable-export-and-import.md`, card B). `A_use_of_a_feature_is_found_and_a_stale_line_too` stays green when
   `OutermostTypeOf(used)` becomes `used`, because no nested type is planted on the used side; the same test checks two behaviours.
 - **Left by the review of #112** · `waiting: the next clean-code review` (ADR-108): the delegate `Place.Move` lies in `Graph`, but only the
-  outline and Capture's line use it (belongs to "`ItemCommands` in `Graph`"); in `Domain.Specs/Export/ExportingSpecs.cs` the helper calls
-  `ItemCommands.Export` directly, while the other command specs go through `WrittenEvents`, and another line writes out what `Log.Replay()`
+  outline and Capture's line use it; in `Domain.Specs/Export/ExportingSpecs.cs` the helper calls
+  `ItemExported.Of` directly, while the other specs of written events go through `WrittenEvents`, and another line writes out what `Log.Replay()`
   does; `Domain.Budgets/Export/ExportHistories.cs` finds the archive events by position (`EventsPerCycle - 1`), so that constant and
-  `ItemNumber` of `ReferenceHistories` had to be opened up; in `OutlineCommandSpecs`, there before, "moves 'Travel' up and 'Ideas' down"
+  `ItemNumber` of `ReferenceHistories` had to be opened up; in `MovingByOneStepSpecs`, there before, "moves 'Travel' up and 'Ideas' down"
   has two actions in one When.
 - **Shorten the paragraph on `bool` in AGENTS.md** · `task` (owner, 2026-12-31, card R2 of
   `docs/reviews/2026-12-31-clean-code-first-slice.md`): the rule and one example stay, the details go into the messages of `PrimitiveRules`,
