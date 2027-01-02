@@ -44,7 +44,7 @@ internal abstract record LineState : ScreenState
             return this;
         }
 
-        if (this.PlaceAfter(OutlineCommands.Outdented, context) is { } place)
+        if (this.PlaceAfter(OutlinePlaces.Outdented, context) is { } place)
         {
             return this.MovedTo(place, context);
         }
@@ -56,7 +56,7 @@ internal abstract record LineState : ScreenState
     {
         var (line, saved) = this.Save(context);
         return saved is { } item
-            ? line with { Edited = NewLine.EmptyAt(ItemCommands.Below(context.Tree.Tree, item), context.Tree) }
+            ? line with { Edited = NewLine.EmptyAt(Place.Below(context.Tree.Tree, item), context.Tree) }
             : line.Close(context);
     }
 
@@ -87,13 +87,13 @@ internal abstract record LineState : ScreenState
         KeyboardReturn.Usable => this,
     };
 
-    public override ScreenState Indent(ScreenContext context) => this.Move(OutlineCommands.Indented, context);
+    public override ScreenState Indent(ScreenContext context) => this.Move(OutlinePlaces.Indented, context);
 
-    public override ScreenState Outdent(ScreenContext context) => this.Move(OutlineCommands.Outdented, context);
+    public override ScreenState Outdent(ScreenContext context) => this.Move(OutlinePlaces.Outdented, context);
 
-    public override ScreenState MoveUp(ScreenContext context) => this.Reorder(OutlineCommands.MovedUp, context);
+    public override ScreenState MoveUp(ScreenContext context) => this.Reorder(OutlinePlaces.MovedUp, context);
 
-    public override ScreenState MoveDown(ScreenContext context) => this.Reorder(OutlineCommands.MovedDown, context);
+    public override ScreenState MoveDown(ScreenContext context) => this.Reorder(OutlinePlaces.MovedDown, context);
 
     public abstract ScreenState Close(ScreenContext context);
 
@@ -131,7 +131,7 @@ internal abstract record LineState : ScreenState
 
     private ScreenState TypeInto(TitleText draft, ScreenContext context)
     {
-        var nests = this.Edited.Draft.IsEmpty() && draft == TitleText.Space && this.PlaceAfter(OutlineCommands.Indented, context) is not null;
+        var nests = this.Edited.Draft.IsEmpty() && draft == TitleText.Space && this.PlaceAfter(OutlinePlaces.Indented, context) is not null;
         return nests ? this.Indent(context) : this.Drafted(draft);
     }
 

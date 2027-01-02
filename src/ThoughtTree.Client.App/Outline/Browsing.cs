@@ -39,7 +39,7 @@ internal sealed record Browsing(ItemId? Selection, ItemId? EnterPressedOn, Scrol
 
     public override ScreenState Lift(ItemId item, ScreenContext context)
     {
-        if (!ItemCommands.CanMove(context.Tree.Tree, item) || context.IsOnFocusPage())
+        if (!context.Tree.Tree.CanMove(item) || context.IsOnFocusPage())
         {
             return this;
         }

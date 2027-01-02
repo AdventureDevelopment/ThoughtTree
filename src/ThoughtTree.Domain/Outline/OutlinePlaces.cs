@@ -2,7 +2,7 @@ using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Domain.Outline;
 
-public static class OutlineCommands
+public static class OutlinePlaces
 {
     public static Place.Move Indented { get; } = NotForInbox(IndentedPlace);
 
@@ -14,7 +14,7 @@ public static class OutlineCommands
 
     public static Place? LandingPlace(Tree tree, ItemId movingItem, ItemId row, LandingZone zone)
     {
-        if (!ItemCommands.CanMove(tree, movingItem) || tree.IsSameOrDescendant(row, movingItem))
+        if (!tree.CanMove(movingItem) || tree.IsSameOrDescendant(row, movingItem))
         {
             return null;
         }
@@ -29,7 +29,7 @@ public static class OutlineCommands
     }
 
     private static Place.Move NotForInbox(Place.Move move) =>
-        (tree, place, movingItem) => ItemCommands.CanMove(tree, movingItem) ? move(tree, place, movingItem) : null;
+        (tree, place, movingItem) => tree.CanMove(movingItem) ? move(tree, place, movingItem) : null;
 
     private static Place? IndentedPlace(Tree tree, Place place, ItemId movingItem) =>
         place.After is { } above ? new Place(above, LastOf(ChildrenWithout(tree, above, movingItem))) : null;
