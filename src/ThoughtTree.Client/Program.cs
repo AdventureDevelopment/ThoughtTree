@@ -60,6 +60,7 @@ public partial class Program
         builder.Services.AddSingleton<PageKeyboard>();
         builder.Services.AddSingleton<IReadableFiles, ReadableFiles>();
         builder.Services.AddTransient<BranchFiles>();
+        builder.Services.AddTransient<ExportDisplay>();
         builder.Services.AddSingleton<IChosenFiles, ChosenFiles>();
         builder.Services.AddSingleton<ITextDecoding, TextDecoding>();
         builder.Services.AddSingleton<IImportTexts, ReportWords>();

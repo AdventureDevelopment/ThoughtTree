@@ -1,5 +1,6 @@
 using ThoughtTree.Client.App.Export.Formats;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Domain.Clock;
 using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Graph;
 
@@ -7,18 +8,20 @@ namespace ThoughtTree.Client.App.Export;
 
 internal static class BranchExport
 {
-    public static ExportSheet SheetFor(ItemId item, TreeInMemory tree, PastExports past)
+    public static ExportOpened OpenedFor(ItemId item, PastExports past, DeviceId device)
     {
         FormatChoice? lastFormat = past.LatestExportOf(item) is { } last ? FormatChoices.Of(last.Format) : null;
-        var warning = past.HasExportFrom(tree.Device) ? ExportWarning.Brief : ExportWarning.FullUnread;
-        return new(TitleOf(item, tree.Tree).WithoutMarkers(), new ItemCount(Branch(item, tree.Tree).Count), lastFormat, warning);
+        return new(item, lastFormat, past.HasExportFrom(device) ? ExportWarning.Brief : ExportWarning.FullUnread);
     }
 
-    public static PreparedExport Prepare(ItemId item, ExportSheet sheet, TreeInMemory tree)
+    public static ExportSheet SheetOf(ChosenExport.Open choice, Tree tree) =>
+        new(TitleOf(choice.Item, tree).WithoutMarkers(), new ItemCount(ItemsFrom(choice.Item, tree).Count()), choice);
+
+    public static PreparedExport Prepare(ChosenExport.Open choice, TreeInMemory tree)
     {
-        var branch = Branch(item, tree.Tree);
-        var file = new ReadableFile(ReadableFileName.Of(TitleOf(item, tree.Tree), sheet.Format), sheet.Format.Written(branch));
-        return new(item, new ItemCount(branch.Count), sheet.Format, tree.Seen(), file);
+        var branch = Branch(choice.Item, tree.Tree);
+        var file = new ReadableFile(ReadableFileName.Of(TitleOf(choice.Item, tree.Tree), choice.Format), choice.Format.Written(branch));
+        return new(choice.Item, new ItemCount(branch.Count), choice.Format, tree.Seen(), file);
     }
 
     public static ScreenMessage Finish(PreparedExport prepared, SaveOutcome outcome, TreeInMemory tree) => outcome switch
@@ -38,18 +41,21 @@ internal static class BranchExport
     private static List<ReadableItem> Branch(ItemId top, Tree tree)
     {
         var links = new ItemLinks(tree);
-        var branch = new List<ReadableItem>();
+        return [.. ItemsFrom(top, tree).Select(placed => ReadableOf(tree.Get(placed.Item), placed.Depth, links))];
+    }
+
+    private static ReadableItem ReadableOf(Item item, int depth, ItemLinks links) => new(depth, links.AsText(item.Title).Text, links.AsText(item.Note).Text);
+
+    private static IEnumerable<(ItemId Item, int Depth)> ItemsFrom(ItemId top, Tree tree)
+    {
         var waiting = new Stack<(ItemId Item, int Depth)>([(top, 0)]);
         while (waiting.TryPop(out var next))
         {
-            var item = tree.Get(next.Item);
-            branch.Add(new ReadableItem(next.Depth, links.AsText(item.Title).Text, links.AsText(item.Note).Text));
+            yield return next;
             foreach (var child in tree.ChildrenOf(next.Item).Reverse())
             {
                 waiting.Push((child, next.Depth + 1));
             }
         }
-
-        return branch;
     }
 }

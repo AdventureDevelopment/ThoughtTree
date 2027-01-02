@@ -267,4 +267,64 @@ public sealed class OpeningTheExportSheetSpecs
         "Then the short warning shows"
             .x(() => device.ExportSheet.ShouldNotBeNull().Warning.ShouldBe(ExportWarning.Brief));
     }
+
+    [Scenario]
+    public void D_208_The_number_of_items_follows_an_import_that_ends_in_the_same_item()
+    {
+        var device = new Device();
+
+        "Given the export of 'Ideas' open while a file with two items is still being added to it"
+            .x(async () =>
+            {
+                await device.Write("Ideas").ChooseFileAsync("Ideas", "plan.opml", """<opml><body><outline text="Plan"><outline text="Step"/></outline></body></opml>""");
+                device.StartASlowImport().OpenExport("Ideas");
+            });
+
+        "When the import ends"
+            .x(async () => await device.FinishItAsync());
+
+        "Then the sheet counts three items"
+            .x(() => device.ExportSheet.ShouldNotBeNull().Items.Value.ShouldBe(3));
+    }
+
+    [Scenario]
+    [Trait("ADR", "ADR-078")]
+    public void D_208_As_last_time_stays_as_the_sheet_opened_when_an_earlier_export_ends()
+    {
+        var device = new Device();
+        Task first = Task.CompletedTask;
+
+        "Given the export of 'Ideas' open again while its first file is still being saved"
+            .x(() =>
+            {
+                device.Write("Ideas").HoldTheNextSave();
+                first = device.ExportAsync("Ideas");
+                device.OpenExport("Ideas");
+            });
+
+        "When the save ends"
+            .x(async () =>
+            {
+                device.FinishTheHeldSave();
+                await first;
+            });
+
+        "Then no format is marked as last time"
+            .x(() => device.ExportSheet.ShouldNotBeNull().LastFormat.ShouldBeNull());
+    }
+
+    [Scenario]
+    public void D_180_Opening_the_export_a_second_time_starts_it_afresh()
+    {
+        var device = new Device();
+
+        "Given the first export of 'Ideas' open with its warning ticked"
+            .x(() => device.Write("Ideas").OpenExport("Ideas").TickTheWarning());
+
+        "When the export of 'Ideas' is opened again"
+            .x(() => device.OpenExportOfTheSelection());
+
+        "Then the full warning waits to be read"
+            .x(() => device.ExportSheet.ShouldNotBeNull().Warning.ShouldBe(ExportWarning.FullUnread));
+    }
 }

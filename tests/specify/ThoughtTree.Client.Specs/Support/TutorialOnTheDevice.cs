@@ -27,13 +27,14 @@ public sealed class TutorialOnTheDevice
 
     private static readonly TitleText Inbox = new("Inbox");
 
+    private readonly FeaturesInSpecs features = FeaturesInSpecs.ThrowingErrors(Features.AddTo);
+
     private readonly OutlineScreen screen;
 
     private TutorialOnTheDevice(TreeStart start)
     {
         var clock = new SpecClock();
-        var features = FeaturesInSpecs.ThrowingErrors(Features.AddTo);
-        this.screen = new OutlineScreen(clock, new CountingIds(), start, SpecLog.NotKept(clock), features.Follower, features.StateOf<PastExports>());
+        this.screen = new OutlineScreen(clock, new CountingIds(), start, SpecLog.NotKept(clock), this.features.Follower, this.features.AppEvents);
     }
 
     public static IReadOnlyList<string> Languages { get; } =
@@ -62,9 +63,9 @@ public sealed class TutorialOnTheDevice
     public async Task<string> ExportAsync()
     {
         this.screen.SelectFirst();
-        this.screen.OpenExport();
         var files = new WrittenFile();
-        var export = new BranchFiles(this.screen, files);
+        var export = new BranchFiles(this.screen, this.features.AppEvents, this.features.StateOf<ChosenExport>(), this.features.StateOf<PastExports>(), files);
+        export.Open();
         export.Choose(FormatChoice.Markdown);
         export.Tick();
         await export.ExportAsync();

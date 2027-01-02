@@ -30,6 +30,9 @@ public sealed partial class OutlinePage : IAsyncDisposable
     private BranchFiles Files { get; set; } = default!;
 
     [Inject]
+    private ExportDisplay Exported { get; set; } = default!;
+
+    [Inject]
     private FileImport FileImport { get; set; } = default!;
 
     [Inject]

@@ -81,4 +81,19 @@ public sealed class ClosingTheExportSheetSpecs
         "Then no sheet is open and the keyboard is on the line of 'Ideas'"
             .x(() => (device.ExportSheet, device.Selected, device.KeyboardTarget).ShouldBe((null, "Ideas", KeyboardTarget.Line)));
     }
+
+    [Scenario]
+    public void D_180_Nothing_is_exported_after_capturing_took_the_place_of_the_sheet()
+    {
+        var device = new Device();
+
+        "Given the export of 'Ideas' ticked, and capturing started over it"
+            .x(() => device.Write("Ideas").OpenExport("Ideas").TickTheWarning().Capture());
+
+        "When the export is confirmed"
+            .x(async () => await device.ExportAsync());
+
+        "Then no sheet of an export is open, and nothing is saved"
+            .x(() => (device.ExportSheet, device.SavedFiles.Count).ShouldBe((null, 0)));
+    }
 }

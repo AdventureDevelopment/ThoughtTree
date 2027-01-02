@@ -1,56 +1,32 @@
+using ThoughtTree.Client.App.Framework.Contracts;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Export;
 
 public sealed record ExportSheet
 {
-    internal ExportSheet(TitleText subject, ItemCount items, FormatChoice? lastFormat, ExportWarning warning)
+    private readonly ChosenExport.Open choice;
+
+    internal ExportSheet(TitleText subject, ItemCount items, ChosenExport.Open choice)
     {
         this.Subject = subject;
         this.Items = items;
-        this.LastFormat = lastFormat;
-        this.Format = lastFormat ?? FormatChoice.Markdown;
-        this.Warning = warning;
+        this.choice = choice;
     }
+
+    public static SheetName Name => ExportOpened.NameOfTheSheet;
 
     public TitleText Subject { get; }
 
     public ItemCount Items { get; }
 
-    public FormatChoice? LastFormat { get; }
+    public FormatChoice? LastFormat => this.choice.LastFormat;
 
-    public FormatChoice Format { get; private init; }
+    public FormatChoice Format => this.choice.Format;
 
-    public ExportWarning Warning { get; private init; }
+    public ExportWarning Warning => this.choice.Warning;
 
-    public ExportSheet Choose(FormatChoice format) => this with { Format = format };
-
-    public ExportSheet Tick() => this with
-    {
-        Warning = this.Warning switch
-        {
-            ExportWarning.FullUnread => ExportWarning.FullRead,
-            ExportWarning.FullRead => ExportWarning.FullUnread,
-            ExportWarning.Brief => ExportWarning.Brief,
-            ExportWarning.BriefExplained => ExportWarning.BriefExplained,
-        },
-    };
-
-    public ExportSheet Explain() => this with
-    {
-        Warning = this.Warning switch
-        {
-            ExportWarning.Brief or ExportWarning.BriefExplained => ExportWarning.BriefExplained,
-            ExportWarning.FullUnread => ExportWarning.FullUnread,
-            ExportWarning.FullRead => ExportWarning.FullRead,
-        },
-    };
-
-    public bool MayExport() => this.Warning switch
-    {
-        ExportWarning.FullUnread => false,
-        ExportWarning.FullRead or ExportWarning.Brief or ExportWarning.BriefExplained => true,
-    };
+    public bool MayExport() => this.choice.MayExport();
 
     public override string ToString() => $"Export of {this.Items.Value} items as {this.Format}, {this.Warning}";
 }

@@ -46,13 +46,13 @@ public sealed class KeptStateRules
         var kept = KeptStates.In(Features.AddTo);
 
         kept.ShouldNotBeEmpty();
-        StatesWithAWayOut(kept, SourceArchitecture.Instance).ShouldBeEmpty("ADR-110: a state that takes an event reaches no port, no clock, no file and no store, also not through a helper");
+        WaysOutOf(kept, SourceArchitecture.Instance).ShouldBeEmpty("ADR-110: a state that takes an event reaches no port, no clock, no file and no store, also not through a helper");
     }
 
     [Fact]
     [Trait("ADR", "ADR-110")]
     public void A_kept_state_with_a_way_out_is_found() =>
-        StatesWithAWayOut(KeptStates.In(PlantedPonds.AddTo), PlantedArchitecture.Load())
+        WaysOutOf(KeptStates.In(PlantedPonds.AddTo), PlantedArchitecture.Load()).Select(way => way.State).Distinct()
             .ShouldBe([nameof(Waiting), nameof(AskingAPort), nameof(ReadingTheClock), nameof(ReachingThroughAHelper)], ignoreOrder: true);
 
     private static IEnumerable<string> StatesThatHearTwoKinds(IReadOnlyList<(Type State, Type Kind)> kept) =>
@@ -68,10 +68,10 @@ public sealed class KeptStateRules
         return planted.CreateType();
     }
 
-    private static IEnumerable<string> StatesWithAWayOut(IReadOnlyList<(Type State, Type Kind)> kept, ArchUnitNET.Domain.Architecture architecture)
+    private static IEnumerable<(string State, string Way)> WaysOutOf(IReadOnlyList<(Type State, Type Kind)> kept, ArchUnitNET.Domain.Architecture architecture)
     {
         var types = architecture.Types.GroupBy(type => type.FullName).ToDictionary(named => named.Key, named => named.First());
-        return kept.Select(one => one.State).Distinct().Where(state => ReachedFrom(types[state.FullName!], types).Any(IsAWayOut)).Select(state => state.Name);
+        return kept.Select(one => one.State).Distinct().SelectMany(state => ReachedFrom(types[state.FullName!], types).Where(IsAWayOut).Select(way => (state.Name, way.FullName)));
     }
 
     private static IEnumerable<IType> ReachedFrom(IType state, Dictionary<string, IType> types)

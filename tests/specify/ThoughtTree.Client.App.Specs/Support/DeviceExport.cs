@@ -1,5 +1,6 @@
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Export;
+using ThoughtTree.Domain.Export;
 
 namespace ThoughtTree.Client.App.Specs.Support;
 
@@ -7,7 +8,7 @@ public sealed partial class Device
 {
     private readonly FakeReadableFiles files = new();
 
-    public ExportSheet? ExportSheet => this.screen.ExportSheet;
+    public ExportSheet? ExportSheet => new ExportDisplay(this.screen, this.features.StateOf<ChosenExport>()).Sheet;
 
     public IReadOnlyList<string> SavedFiles => this.files.Names;
 
@@ -16,10 +17,10 @@ public sealed partial class Device
     public Device OpenExport(string title)
     {
         this.SelectItem(title).OpenItemMenu();
-        return this.Do(this.screen.OpenExport);
+        return this.OpenExportOfTheSelection();
     }
 
-    public Device OpenExportOfTheSelection() => this.Do(this.screen.OpenExport);
+    public Device OpenExportOfTheSelection() => this.Do(this.NewExport().Open);
 
     public Device LinkInTheNoteOf(string title, string linked)
     {
@@ -42,7 +43,7 @@ public sealed partial class Device
     public async Task ExportAsync(string title)
     {
         this.OpenExport(title);
-        if (this.screen.ExportSheet is { Warning: ExportWarning.FullUnread })
+        if (this.ExportSheet is { Warning: ExportWarning.FullUnread })
         {
             this.TickTheWarning();
         }
@@ -56,5 +57,5 @@ public sealed partial class Device
 
     public Device FinishTheHeldSave() => this.Do(this.files.FinishTheHeld);
 
-    private BranchFiles NewExport() => new(this.screen, this.files);
+    private BranchFiles NewExport() => new(this.screen, this.features.AppEvents, this.features.StateOf<ChosenExport>(), this.features.StateOf<PastExports>(), this.files);
 }

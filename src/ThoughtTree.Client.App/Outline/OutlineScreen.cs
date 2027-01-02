@@ -1,12 +1,9 @@
-using Fluxor;
 using ThoughtTree.Client.App.Capture;
 using ThoughtTree.Client.App.Diagnostics;
-using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
 using ThoughtTree.Client.App.Framework.Contracts;
 using ThoughtTree.Client.App.Import;
 using ThoughtTree.Domain.Clock;
-using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Client.App.Outline;
@@ -20,7 +17,7 @@ public sealed class OutlineScreen : IDragTarget
     private readonly ShownNodes shownOutline = new();
     private readonly ShownNodes shownBranch = new();
 
-    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, FeatureLog log, IEventLogFollower follower, IState<PastExports> exports)
+    public OutlineScreen(TimeProvider time, IIdGenerator ids, TreeStart start, FeatureLog log, IEventLogFollower follower, IAppEvents happened)
     {
         this.Log = log;
         this.tree = new TreeInMemory(time, ids, follower);
@@ -29,9 +26,9 @@ public sealed class OutlineScreen : IDragTarget
         this.tree.Written += written => log.TellCounted(TreeLines.Of(written.Kind), written.Times.ForTheLog());
         this.focus = new FocusTrail(this.tree);
         this.navigator = new Navigator(this.tree, log);
-        this.context = new ScreenContext(this.tree, this.navigator, this.focus, log, exports);
+        this.context = new ScreenContext(this.tree, this.navigator, this.focus, log, happened);
         this.ImportSteps = new ImportSteps(this.context, time, this.DrawAgain);
-        this.ExportSteps = new ExportSteps(this.context);
+        this.SheetSteps = new SheetSteps(this.context);
     }
 
     public event Action? ChangedByItself;
@@ -40,7 +37,7 @@ public sealed class OutlineScreen : IDragTarget
 
     public ItemMenu ItemMenu => this.state.ItemMenu;
 
-    public ExportSheet? ExportSheet => this.state.ExportSheet;
+    public SheetName? NamedSheet => this.state.OpenedSheet?.Sheet;
 
     public ImportSheet? ImportSheet => this.state.ArrivedFile?.Sheet;
 
@@ -78,7 +75,7 @@ public sealed class OutlineScreen : IDragTarget
 
     internal ImportSteps ImportSteps { get; }
 
-    internal ExportSteps ExportSteps { get; }
+    internal SheetSteps SheetSteps { get; }
 
     private ItemId? Root => this.context.Root;
 
@@ -125,8 +122,6 @@ public sealed class OutlineScreen : IDragTarget
     public void OpenItemMenu() => this.Act(MenuLines.OpenItemMenu, () => this.state.End(this.context).OpenItemMenu(this.context));
 
     public void CloseItemMenu() => this.Act(MenuLines.CloseItemMenu, () => this.state.CloseItemMenu());
-
-    public void OpenExport() => this.Act(ExportLines.Open, () => this.state.End(this.context).OpenExport(this.context));
 
     public void CloseSheet() => this.Act(OutlineLines.CloseSheet, () => this.state.CloseSheet(this.context));
 
@@ -259,8 +254,6 @@ public sealed class OutlineScreen : IDragTarget
         this.context.Show(new LogCopiedMessage());
         this.DrawAgain();
     }
-
-    internal void Show(ExportSheet sheet) => this.ActQuietly(() => this.state.Show(sheet));
 
     internal void Show(AppLogSheet sheet)
     {

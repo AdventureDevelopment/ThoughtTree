@@ -1,24 +1,23 @@
-using Fluxor;
 using ThoughtTree.Client.App.Diagnostics;
-using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Focus;
+using ThoughtTree.Client.App.Framework.Contracts;
 using ThoughtTree.Client.App.Import;
-using ThoughtTree.Domain.Export;
 using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Client.App.Outline;
 
 internal sealed class ScreenContext
 {
+    private readonly IAppEvents happened;
     private ArrivedFile? waitingFile;
 
-    public ScreenContext(TreeInMemory tree, Navigator navigator, FocusTrail focus, FeatureLog log, IState<PastExports> exports)
+    public ScreenContext(TreeInMemory tree, Navigator navigator, FocusTrail focus, FeatureLog log, IAppEvents happened)
     {
         this.Tree = tree;
         this.Navigator = navigator;
         this.Focus = focus;
         this.Log = log;
-        this.Exports = exports;
+        this.happened = happened;
     }
 
     public TreeInMemory Tree { get; }
@@ -28,8 +27,6 @@ internal sealed class ScreenContext
     public FocusTrail Focus { get; }
 
     public FeatureLog Log { get; }
-
-    public IState<PastExports> Exports { get; }
 
     public ScreenState State { get; private set; } = Browsing.With(null);
 
@@ -52,7 +49,9 @@ internal sealed class ScreenContext
 
     public void Enter(ScreenState next)
     {
+        var before = this.State.OpenedSheet;
         this.State = next;
+        this.TellWhatHappenedToTheSheet(before, next.OpenedSheet);
         this.LetTheWaitingFileIn();
     }
 
@@ -101,6 +100,24 @@ internal sealed class ScreenContext
     {
         this.Import = null;
         this.waitingFile = null;
+    }
+
+    private void TellWhatHappenedToTheSheet(ISheetOpened? before, ISheetOpened? now)
+    {
+        if (ReferenceEquals(before, now))
+        {
+            return;
+        }
+
+        if (before is not null)
+        {
+            this.happened.Tell(new SheetClosed(before.Sheet));
+        }
+
+        if (now is not null)
+        {
+            this.happened.Tell(now);
+        }
     }
 
     private void LetTheWaitingFileIn()

@@ -1,40 +1,63 @@
+using Fluxor;
 using ThoughtTree.Client.App.Diagnostics;
+using ThoughtTree.Client.App.Framework.Contracts;
 using ThoughtTree.Client.App.Outline;
+using ThoughtTree.Domain.Export;
+using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Client.App.Export;
 
 public sealed class BranchFiles
 {
-    private readonly OutlineScreen screen;
+    private readonly SheetSteps steps;
+    private readonly IAppEvents happened;
+    private readonly IState<ChosenExport> chosen;
+    private readonly IState<PastExports> past;
     private readonly IReadableFiles files;
 
-    public BranchFiles(OutlineScreen screen, IReadableFiles files)
+    public BranchFiles(OutlineScreen screen, IAppEvents happened, IState<ChosenExport> chosen, IState<PastExports> past, IReadableFiles files)
     {
-        this.screen = screen;
+        this.steps = screen.SheetSteps;
+        this.happened = happened;
+        this.chosen = chosen;
+        this.past = past;
         this.files = files;
     }
 
-    public void Choose(FormatChoice format) => this.Change(ExportLines.ChooseFormat, sheet => sheet.Choose(format));
+    private ChosenExport.Open? Choice => this.chosen.Value.Match<ChosenExport.Open?>(() => null, choice => choice);
 
-    public void Tick() => this.Change(ExportLines.ConfirmWarning, sheet => sheet.Tick());
+    public void Open()
+    {
+        this.steps.Log.Did(ExportLines.Open);
+        this.steps.Open(this.OpenedFor);
+    }
 
-    public void Explain() => this.Change(ExportLines.ExplainWarning, sheet => sheet.Explain());
+    public void Choose(FormatChoice format) => this.Change(ExportLines.ChooseFormat, new FormatChosen(format));
+
+    public void Tick() => this.Change(ExportLines.ConfirmWarning, new WarningTicked());
+
+    public void Explain() => this.Change(ExportLines.ExplainWarning, new WarningExplained());
 
     public async Task ExportAsync()
     {
-        this.screen.Log.Did(ExportLines.Save);
-        if (this.screen.ExportSteps.Confirm() is { } prepared)
+        this.steps.Log.Did(ExportLines.Save);
+        if (this.Choice is { } choice && choice.MayExport())
         {
-            this.screen.ExportSteps.Finish(prepared, await this.files.SaveAsync(prepared.File));
+            var prepared = BranchExport.Prepare(choice, this.steps.Tree);
+            this.steps.Close();
+            this.steps.Show(BranchExport.Finish(prepared, await this.files.SaveAsync(prepared.File), this.steps.Tree));
         }
     }
 
-    private void Change(LogLine action, Func<ExportSheet, ExportSheet> change)
+    private ExportOpened OpenedFor(ItemId item) => BranchExport.OpenedFor(item, this.past.Value, this.steps.Tree.Device);
+
+    private void Change(LogLine action, IAppEvent change)
     {
-        this.screen.Log.Did(action);
-        if (this.screen.ExportSheet is { } sheet)
+        this.steps.Log.Did(action);
+        if (this.Choice is not null)
         {
-            this.screen.Show(change(sheet));
+            this.steps.TakeTheMessageAway();
+            this.happened.Tell(change);
         }
     }
 }

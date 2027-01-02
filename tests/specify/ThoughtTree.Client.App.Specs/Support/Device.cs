@@ -3,7 +3,6 @@ using ThoughtTree.Client.App.Export;
 using ThoughtTree.Client.App.Formatting;
 using ThoughtTree.Client.App.Outline;
 using ThoughtTree.Domain.Clock;
-using ThoughtTree.Domain.Export;
 using ThoughtTree.Testing;
 using ThoughtTree.Testing.Diagnostics;
 using ThoughtTree.Testing.Framework.Parts;
@@ -48,7 +47,7 @@ public sealed partial class Device
             states.AddExport();
             this.reading.AddTo(states);
         });
-        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle), featureLog, this.reading.CountingFrom(this.features.Follower), this.features.StateOf<PastExports>());
+        this.screen = new OutlineScreen(this.clock, new CountingIds(), new TreeStart(tutorial, InboxTitle), featureLog, this.reading.CountingFrom(this.features.Follower), this.features.AppEvents);
         this.controls = new AppLogControls(this.log, actions, pictures, this.reports, this.page, this.page.Cause, build, new LogOnScreen(this.screen));
         this.editor = new FakeNoteEditor(this.screen);
         this.formatting = new NoteFormatting(this.editor, featureLog);
