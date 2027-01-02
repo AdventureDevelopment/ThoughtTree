@@ -33,6 +33,9 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   order in `TreeInMemory.Keep`, first the tree and then the event log, can be swapped without a red spec; `FeatureStateRules` checks that a
   rule handed to `Keep` is pure, but not the state it asks: in Client.App no ban on I/O holds, as it does in Domain; without its line in
   the list of features, the app does not start, because the outline asks for Export's state (M5).
+- **Tab stays inside the open export sheet** · `waiting: "Third slice: the sheet of Export"` (owner, 2026-12-28): decided with draft #100 and
+  built only there; its row D-209 stands only on `claude/export-with-fluxor` and comes to `docs/ux-concept.md` with this item. Found by the
+  third slice's worker, 2027-01-02.
 - **Types named after the graph** · `decision` · blocks: nothing (coordinator's suggestion, 2026-12-31; the owner does not know yet): `TreeBuilder`
   as `GraphBuilder`; `Projector` apart into the event log and what builds the graph; `Tree` also holds the tree's name, its inbox and whether it
   is archived, so it is more than a rename.
