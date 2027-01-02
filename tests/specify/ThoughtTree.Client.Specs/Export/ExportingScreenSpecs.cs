@@ -232,4 +232,31 @@ public sealed class ExportingScreenSpecs(BrowserFixture browser)
         "Then a message says that the file was not saved"
             .x(async () => await export.ShouldSayThatTheFileWasNotSavedAsync());
     }
+
+    [Scenario]
+    public void D_208_The_number_in_the_open_sheet_follows_an_import_that_ends()
+    {
+        Phone phone = default!;
+        PhoneExport export = default!;
+        PhoneImport import = default!;
+
+        "Given the export of 'Ideas' open while 301 thoughts are still being added to it on a slow phone"
+            .x(async () =>
+            {
+                (phone, import) = await PhoneImport.OpenWithIdeasAsync(browser);
+                export = new PhoneExport(phone);
+                await import.ChooseFileForAsync("Ideas", "archive.opml", ImportSamples.Large(300));
+                await import.SlowTheDeviceDownAsync();
+                await import.TapImportAsync(301);
+                await export.OpenExportOfAsync("Ideas");
+                await export.ShouldNameTheItemAndItsCountAsync("Ideas", 2);
+            })
+            .Teardown(async () => await phone.CloseAsync());
+
+        "When the import ends"
+            .x(async () => await import.LetItEndAsync());
+
+        "Then the sheet counts 303 thoughts"
+            .x(async () => await export.ShouldNameTheItemAndItsCountAsync("Ideas", 303));
+    }
 }

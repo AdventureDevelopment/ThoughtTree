@@ -1,4 +1,5 @@
 using ArchUnitNET.Domain;
+using ArchUnitNET.Domain.Dependencies;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -24,17 +25,36 @@ public sealed class FeatureStateRules
 
     private const string ReadingAState = "Fluxor.IState`1";
 
+    private const string SmartMarker = "Fluxor.Blazor.Web.Components.FluxorComponent";
+
+    private const string HearingEvents = "SubscribeToAction";
+
+    private const string NoProject = "";
+
+    private static readonly string PlantedProject = typeof(FeatureStateRules).Assembly.GetName().Name!;
+
+    private static readonly string[] Rules = [nameof(FeatureStateRules), nameof(ComponentFetchRules)];
+
     private static readonly string[] ClientFolders = [$"src/{ClientAppProject}", $"src/{ClientProject}"];
 
     [Fact]
     public void Only_the_parts_of_the_framework_use_more_of_fluxor_than_reading_a_state() =>
-        TypesThatUseFluxor(Instance, ClientAppProject, ClientProject)
-            .ShouldBeEmpty("ADR-104: a feature reads its state through IState; whoever has the store, the dispatcher or a Fluxor feature could put back an earlier state");
+        TypesThatUseFluxor(Instance, ClientProject, ClientAppProject, ClientProject)
+            .ShouldBeEmpty("ADR-104: a feature reads its state through IState; whoever has the store, the dispatcher or a Fluxor feature could put back an earlier state; ADR-111: in the UI a component may carry the smart marker, and nothing else of its package");
 
     [Fact]
     public void A_type_that_uses_fluxor_outside_the_parts_is_found() =>
-        TypesThatUseFluxor(PlantedArchitecture.Load(), typeof(FeatureStateRules).Assembly.GetName().Name!)
-            .ShouldBe([nameof(Beds.StoreHolder), nameof(Beds.DispatcherHolder), nameof(Beds.FeatureHolder), nameof(Beds.StoreFinder), nameof(Beds.Framework.Contracts.IStateToRead)], ignoreOrder: true);
+        TypesThatUseFluxor(PlantedArchitecture.Load(), PlantedProject, PlantedProject)
+            .ShouldBe(
+                [
+                    nameof(Beds.StoreHolder), nameof(Beds.DispatcherHolder), nameof(Beds.FeatureHolder), nameof(Beds.StoreFinder), nameof(Beds.Framework.Contracts.IStateToRead),
+                    nameof(Beds.EventKeeper), nameof(Beds.MarkedLayout), nameof(Beds.StarterOfTheStore),
+                ],
+                ignoreOrder: true);
+
+    [Fact]
+    public void The_smart_marker_outside_the_ui_is_found() =>
+        TypesThatUseFluxor(PlantedArchitecture.Load(), NoProject, PlantedProject).ShouldContain(nameof(Beds.MarkedReader));
 
     [Fact]
     public void No_state_is_found_by_a_search_of_a_whole_assembly() =>
@@ -66,14 +86,22 @@ public sealed class FeatureStateRules
     [InlineData("states.Keep<Garden>(Garden.Empty, this.After);", false)]
     public void A_rule_that_does_more_is_found(string code, bool pure) => RulesIn(code).Select(IsPure).ShouldBe([pure]);
 
-    private static IEnumerable<string> TypesThatUseFluxor(ArchUnitNET.Domain.Architecture architecture, params string[] assemblies) =>
+    private static IEnumerable<string> TypesThatUseFluxor(ArchUnitNET.Domain.Architecture architecture, string projectOfTheUi, params string[] assemblies) =>
         architecture.Types
-            .Where(type => assemblies.Contains(type.Assembly.Name.Split(',')[0]) && !IsIn(PartsFolder, type) && !type.FullName.Contains(nameof(FeatureStateRules), StringComparison.Ordinal))
-            .Where(type => type.Dependencies.Select(dependency => dependency.Target.FullName).Any(name => IsForbidden(name, type)))
+            .Where(type => assemblies.Contains(ProjectOf(type)) && !IsIn(PartsFolder, type) && !HoldsTheRules(type))
+            .Where(type => type.Dependencies.Any(dependency => IsForbidden(dependency, type, projectOfTheUi)))
             .Select(type => type.Name);
 
-    private static bool IsForbidden(string name, IType user) =>
-        name.StartsWith(AnyFluxorType, StringComparison.Ordinal) && (IsIn(ContractsFolder, user) || !name.StartsWith(ReadingAState, StringComparison.Ordinal));
+    private static bool IsForbidden(ITypeDependency dependency, IType user, string projectOfTheUi) =>
+        dependency.Target.FullName is var name && name.StartsWith(AnyFluxorType, StringComparison.Ordinal)
+        && (IsIn(ContractsFolder, user) || !(name.StartsWith(ReadingAState, StringComparison.Ordinal) || (ProjectOf(user) == projectOfTheUi && IsOnlyTheMarker(dependency))));
+
+    private static bool IsOnlyTheMarker(ITypeDependency dependency) =>
+        dependency.Target.FullName == SmartMarker && !(dependency is MethodCallDependency call && call.TargetMember.Name.StartsWith(HearingEvents, StringComparison.Ordinal));
+
+    private static string ProjectOf(IType type) => type.Assembly.Name.Split(',')[0];
+
+    private static bool HoldsTheRules(IType type) => Rules.Any(rules => type.FullName.Contains(rules, StringComparison.Ordinal));
 
     private static bool IsIn(string folder, IType type) => $"{type.Namespace.FullName}.".Contains($"{folder}.", StringComparison.Ordinal);
 

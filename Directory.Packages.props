@@ -19,6 +19,8 @@
     <PackageVersion Include="Microsoft.Extensions.Localization" Version="11.0.1" />
     <!-- MIT (ADR-050): keeps the states of the features (ADR-104). -->
     <PackageVersion Include="Fluxor" Version="6.11.0" />
+    <!-- MIT (ADR-050): the base class of a smart component (ADR-111). -->
+    <PackageVersion Include="Fluxor.Blazor.Web" Version="6.11.0" />
   </ItemGroup>
 
   <ItemGroup Label="Tests (ADR-075: xUnit v2 and LambdaTale 2.9.x; changing these is a human decision)">

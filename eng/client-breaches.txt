@@ -1,0 +1,21 @@
+# What in the client broke the rules on components and states when they were accepted (ADR-110, 2027-01-02). The list only gets
+# shorter; new code keeps to the rules. ComponentFetchRules in tests/secure/ThoughtTree.Architecture.Rules fails on any other
+# component that fetches more than its texts without the smart marker, on a listed one that no longer does, and on a type
+# named by hand that is gone.
+# Format: the class name of a component; or "by hand" and a type, then "#" and what it does.
+
+AppLogRun
+AppLogSheetView
+CaptureSheet
+EditingToolbar
+FocusPage
+ImportProgressBand
+ItemMenuEntryView
+ItemMenuPopover
+LinkPiece
+MoreMenuEntry
+OutlineLine
+OutlinePage
+SheetFrame
+TitleField
+by hand ScreenState  # some of its changes write domain events into the event log

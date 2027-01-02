@@ -27,12 +27,6 @@ public sealed partial class OutlinePage : IAsyncDisposable
     private IStringLocalizer<OutlineTexts> Texts { get; set; } = default!;
 
     [Inject]
-    private BranchFiles Files { get; set; } = default!;
-
-    [Inject]
-    private ExportDisplay Exported { get; set; } = default!;
-
-    [Inject]
     private FileImport FileImport { get; set; } = default!;
 
     [Inject]
@@ -67,6 +61,8 @@ public sealed partial class OutlinePage : IAsyncDisposable
     };
 
     private string AriaMoreExpanded => this.IsMoreOpen ? Aria.True : Aria.False;
+
+    private bool ShowsExportSheet => this.Screen.NamedSheet == ExportSheet.Name;
 
     private bool ShowsCaptureButton => this.Screen.Mode is not (ScreenMode.Capturing or ScreenMode.Dragging);
 

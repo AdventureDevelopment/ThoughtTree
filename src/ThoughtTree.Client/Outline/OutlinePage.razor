@@ -69,13 +69,9 @@
             break;
     }
 
-    @switch (this.Exported.Sheet)
+    @if (this.ShowsExportSheet)
     {
-        case { } sheet:
-            <ExportSheetView Sheet="sheet" OnChooseFormat="this.Files.Choose" OnTick="this.Files.Tick" OnExplain="this.Files.Explain" OnClose="this.Screen.CloseSheet" OnExport="this.Files.ExportAsync" />
-            break;
-        case null:
-            break;
+        <SmartExportSheet OnClose="this.Screen.CloseSheet" />
     }
 
     @switch (this.Screen.ImportSheet)

@@ -345,6 +345,7 @@
       "thoughttree.client": {
         "type": "Project",
         "dependencies": {
+          "Fluxor.Blazor.Web": "[6.11.0, )",
           "Microsoft.AspNetCore.Components.WebAssembly": "[11.0.1, )",
           "Microsoft.Extensions.Localization": "[11.0.1, )",
           "ThoughtTree.Client.App": "[1.0.0, )",
@@ -383,6 +384,16 @@
         "requested": "[6.11.0, )",
         "resolved": "6.11.0",
         "contentHash": "UP8iahTHOk1oeht5psBzyUiC91mkWgJBvSn/5mhZFvHkR8rJnEtScqW6n2SxmwiH6/mvZMpqANLqg4Ib6ToQ1Q=="
+      },
+      "Fluxor.Blazor.Web": {
+        "type": "CentralTransitive",
+        "requested": "[6.11.0, )",
+        "resolved": "6.11.0",
+        "contentHash": "JdND7CBamv72lpBFa2iheMuh4amDcWc4rl+ltHaNppj5YLBKbD5p3U5q/K3n2NhgTDE/bwcwsUnOUydGQk6ibg==",
+        "dependencies": {
+          "Fluxor": "6.11.0",
+          "Microsoft.AspNetCore.Components.Web": "8.0.0"
+        }
       },
       "Microsoft.AspNetCore.Components.WebAssembly": {
         "type": "CentralTransitive",

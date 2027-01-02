@@ -1,4 +1,3 @@
-using Fluxor;
 using ThoughtTree.Client.App.Outline;
 
 namespace ThoughtTree.Client.App.Export;
@@ -6,13 +5,8 @@ namespace ThoughtTree.Client.App.Export;
 public sealed class ExportDisplay
 {
     private readonly SheetSteps steps;
-    private readonly IState<ChosenExport> chosen;
 
-    public ExportDisplay(OutlineScreen screen, IState<ChosenExport> chosen)
-    {
-        this.steps = screen.SheetSteps;
-        this.chosen = chosen;
-    }
+    public ExportDisplay(OutlineScreen screen) => this.steps = screen.SheetSteps;
 
-    public ExportSheet? Sheet => this.chosen.Value.Match<ExportSheet?>(() => null, choice => BranchExport.SheetOf(choice, this.steps.Tree.Tree));
+    public ExportSheet? SheetOf(ChosenExport chosen) => chosen.Match<ExportSheet?>(() => null, choice => BranchExport.SheetOf(choice, this.steps.Tree.Tree));
 }

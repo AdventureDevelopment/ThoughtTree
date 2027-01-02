@@ -28,7 +28,7 @@ public sealed class OutlineScreen : IDragTarget
         this.navigator = new Navigator(this.tree, log);
         this.context = new ScreenContext(this.tree, this.navigator, this.focus, log, happened);
         this.ImportSteps = new ImportSteps(this.context, time, this.DrawAgain);
-        this.SheetSteps = new SheetSteps(this.context);
+        this.SheetSteps = new SheetSteps(this.context, this.DrawAgain);
     }
 
     public event Action? ChangedByItself;

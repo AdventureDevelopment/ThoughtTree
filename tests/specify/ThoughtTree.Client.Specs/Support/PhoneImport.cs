@@ -10,6 +10,8 @@ public sealed class PhoneImport
 {
     private const string AnyType = "application/octet-stream";
 
+    private const int MoreSlicesThanALargeFileTakes = 10;
+
     private static readonly TimeSpan LongerThanASlice = TimeSpan.FromMilliseconds(60);
 
     private readonly Phone phone;
@@ -62,6 +64,14 @@ public sealed class PhoneImport
 
     public async Task SlowTheDeviceDownAsync() =>
         await this.core.Page.EvaluateAsync(OutlinePageScripts.LetTimePassWithEachLook, LongerThanASlice.TotalSeconds);
+
+    public async Task LetItEndAsync()
+    {
+        for (var slice = 0; slice < MoreSlicesThanALargeFileTakes; slice++)
+        {
+            await this.phone.AdvanceTimeAsync(LongerThanASlice);
+        }
+    }
 
     public async Task ShouldShowTheSheetWithTheKeyboardAsync(string title)
     {

@@ -1,10 +1,16 @@
 using Fluxor;
+using Fluxor.Blazor.Web;
+using Fluxor.Blazor.Web.Components;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace ThoughtTree.Architecture.Rules.Dependencies.Beds
 {
     internal sealed record Garden;
+
+    internal sealed record Fence;
 
     internal sealed class StoreHolder : ComponentBase
     {
@@ -40,6 +46,60 @@ namespace ThoughtTree.Architecture.Rules.Dependencies.Beds
         public StateReader(IState<Garden> state) => this.state = state;
 
         public Garden Read() => this.state.Value;
+    }
+
+    internal sealed class TextReader : ComponentBase
+    {
+        [Inject]
+        private IStringLocalizer<Garden> Texts { get; set; } = default!;
+    }
+
+    internal sealed class HandedByTheConstructor : ComponentBase
+    {
+        private readonly TimeProvider time;
+
+        public HandedByTheConstructor(TimeProvider time) => this.time = time;
+
+        public override string ToString() => $"{this.time}";
+    }
+
+    internal sealed class ProviderOwner : OwningComponentBase;
+
+    internal sealed class MarkedReader : FluxorComponent
+    {
+        [Inject]
+        private IState<Garden> State { get; set; } = default!;
+    }
+
+    internal sealed class ReaderOfTwoStates : FluxorComponent
+    {
+        [Inject]
+        private IState<Garden> State { get; set; } = default!;
+
+        [Inject]
+        private IState<Fence> Other { get; set; } = default!;
+    }
+
+    internal sealed class EventKeeper : FluxorComponent
+    {
+        public object? Kept { get; private set; }
+
+        protected override void OnInitialized()
+        {
+            base.OnInitialized();
+            this.SubscribeToAction<Garden>(happened => this.Kept = happened);
+        }
+    }
+
+    internal sealed class MarkedLayout : FluxorLayout;
+
+    internal sealed class StarterOfTheStore : ComponentBase
+    {
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<StoreInitializer>(0);
+            builder.CloseComponent();
+        }
     }
 }
 

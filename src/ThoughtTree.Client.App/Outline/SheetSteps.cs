@@ -7,8 +7,13 @@ namespace ThoughtTree.Client.App.Outline;
 internal sealed class SheetSteps
 {
     private readonly ScreenContext context;
+    private readonly Action drawAgain;
 
-    public SheetSteps(ScreenContext context) => this.context = context;
+    public SheetSteps(ScreenContext context, Action drawAgain)
+    {
+        this.context = context;
+        this.drawAgain = drawAgain;
+    }
 
     public FeatureLog Log => this.context.Log;
 
@@ -21,9 +26,21 @@ internal sealed class SheetSteps
         this.context.Enter(ended.Selected is { } item ? new NamedSheetOpen(item, open(item)) : ended);
     }
 
-    public void Close() => this.context.CloseSheet();
+    public void Close()
+    {
+        this.context.CloseSheet();
+        this.drawAgain();
+    }
 
-    public void TakeTheMessageAway() => this.context.Show(null);
+    public void TakeTheMessageAway()
+    {
+        this.context.Show(null);
+        this.drawAgain();
+    }
 
-    public void Show(ScreenMessage message) => this.context.Show(message);
+    public void Show(ScreenMessage message)
+    {
+        this.context.Show(message);
+        this.drawAgain();
+    }
 }

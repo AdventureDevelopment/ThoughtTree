@@ -8,7 +8,7 @@ public sealed partial class Device
 {
     private readonly FakeReadableFiles files = new();
 
-    public ExportSheet? ExportSheet => new ExportDisplay(this.screen, this.features.StateOf<ChosenExport>()).Sheet;
+    public ExportSheet? ExportSheet => new ExportDisplay(this.screen).SheetOf(this.features.StateOf<ChosenExport>().Value);
 
     public IReadOnlyList<string> SavedFiles => this.files.Names;
 
