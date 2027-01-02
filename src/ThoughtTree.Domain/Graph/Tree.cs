@@ -72,6 +72,8 @@ public sealed record Tree
 
     public bool IsInbox(ItemId item) => item == this.Inbox;
 
+    public bool CanMove(ItemId item) => !this.IsInbox(item);
+
     public bool IsInside(ItemId item, ItemId ancestor) => item != ancestor && this.IsSameOrDescendant(item, ancestor);
 
     public bool IsSameOrDescendant(ItemId candidate, ItemId ancestor)

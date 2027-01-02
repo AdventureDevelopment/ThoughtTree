@@ -1,4 +1,4 @@
-namespace ThoughtTree.Domain.Graph;
+namespace ThoughtTree.Domain.Outline;
 
 public enum LandingZone
 {

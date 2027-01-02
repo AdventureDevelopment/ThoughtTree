@@ -32,14 +32,14 @@ internal sealed class TreeInMemory
     public ItemId NewItemId() => new(this.NextId());
 
     public void Create(ItemId item, Place place, Title title, Note note) =>
-        this.Write(this.NewAction(), stamp => OutlineCommands.Create(stamp, item, place, title, note));
+        this.Write(this.NewAction(), stamp => ItemCreated.Of(stamp, item, place, title, note));
 
     public void CreateInbox(Title title)
     {
         var inbox = this.NewItemId();
         var action = this.NewAction();
-        this.Write(action, stamp => OutlineCommands.Create(stamp, inbox, OutlineCommands.EndOf(this.Tree, null), title));
-        this.Write(action, stamp => OutlineCommands.MarkInbox(stamp, inbox));
+        this.Write(action, stamp => ItemCreated.Of(stamp, inbox, Place.EndOf(this.Tree, null), title));
+        this.Write(action, stamp => TreeInboxSet.Of(stamp, inbox));
     }
 
     public void CreateAll(Tutorial tutorial)
@@ -53,37 +53,37 @@ internal sealed class TreeInMemory
     }
 
     public void Rename(ItemId item, Title title) =>
-        this.Write(this.NewAction(), stamp => OutlineCommands.Rename(stamp, item, title));
+        this.Write(this.NewAction(), stamp => ItemTitleChanged.Of(stamp, item, title));
 
     public void ChangeNote(ItemId item, Note note) =>
-        this.Write(this.NewAction(), stamp => OutlineCommands.ChangeNote(stamp, item, note));
+        this.Write(this.NewAction(), stamp => ItemNoteChanged.Of(stamp, item, note));
 
     public void ChangeNoteAndCreate(ItemId item, Note note, IReadOnlyList<PlacedItem> created)
     {
         var action = this.NewAction();
-        this.Write(action, stamp => OutlineCommands.ChangeNote(stamp, item, note));
+        this.Write(action, stamp => ItemNoteChanged.Of(stamp, item, note));
         foreach (var placed in created)
         {
-            this.Write(action, stamp => OutlineCommands.Create(stamp, placed.Item, placed.Place, placed.Title, placed.Note));
+            this.Write(action, stamp => ItemCreated.Of(stamp, placed.Item, placed.Place, placed.Title, placed.Note));
         }
     }
 
     public ItemMoved Move(ItemId item, Place place) =>
-        this.Write(this.NewAction(), stamp => OutlineCommands.Move(stamp, item, place));
+        this.Write(this.NewAction(), stamp => ItemMoved.Of(stamp, item, place));
 
     public void MoveBack(IEnumerable<MadeMove> moves)
     {
         var action = this.NewAction();
         foreach (var made in moves.Reverse())
         {
-            this.Write(action, stamp => OutlineCommands.MoveBack(stamp, made.Move, made.Before));
+            this.Write(action, stamp => made.Move.BackTo(stamp, made.Before));
         }
     }
 
     public ExportPoint Seen() => this.projector.Seen();
 
     public void Export(ItemId item, ExportFormat format, ExportPoint seen) =>
-        this.Write(this.NewAction(), stamp => OutlineCommands.Export(stamp, item, format, seen));
+        this.Write(this.NewAction(), stamp => ItemExported.Of(stamp, item, format, seen));
 
     public PreparedBranch Prepare(Place place)
     {
