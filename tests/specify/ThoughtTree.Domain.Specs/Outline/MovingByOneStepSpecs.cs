@@ -10,7 +10,7 @@ namespace ThoughtTree.Domain.Specs.Outline;
 [Trait("ADR", "ADR-004")]
 [Trait("ADR", "ADR-027")]
 [Trait("ADR", "ADR-053")]
-public sealed class OutlineCommandSpecs
+public sealed class MovingByOneStepSpecs
 {
     [Scenario]
     public void D_2_Indenting_makes_the_item_the_last_child_of_the_item_above_it()
