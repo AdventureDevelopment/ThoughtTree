@@ -98,6 +98,12 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   new exception needs no owner's review; neither is `eng/untrusted-readers.txt`, which the owner decided on 2026-12-24
   (`docs/reviews/2026-12-24-readable-export-and-import.md`, card B). `A_use_of_a_feature_is_found_and_a_stale_line_too` stays green when
   `OutermostTypeOf(used)` becomes `used`, because no nested type is planted on the used side; the same test checks two behaviours.
+- **Left by the review of #112** · `waiting: the next clean-code review` (ADR-108): the delegate `Place.Move` lies in `Graph`, but only the
+  outline and Capture's line use it (belongs to "`ItemCommands` in `Graph`"); in `Domain.Specs/Export/ExportingSpecs.cs` the helper calls
+  `ItemCommands.Export` directly, while the other command specs go through `WrittenEvents`, and another line writes out what `Log.Replay()`
+  does; `Domain.Budgets/Export/ExportHistories.cs` finds the archive events by position (`EventsPerCycle - 1`), so that constant and
+  `ItemNumber` of `ReferenceHistories` had to be opened up; in `OutlineCommandSpecs`, there before, "moves 'Travel' up and 'Ideas' down"
+  has two actions in one When.
 - **Shorten the paragraph on `bool` in AGENTS.md** · `task` (owner, 2026-12-31, card R2 of
   `docs/reviews/2026-12-31-clean-code-first-slice.md`): the rule and one example stay, the details go into the messages of `PrimitiveRules`,
   `StateSwitchRules` and `VisitorRules`, which have to say them first. Only this paragraph, and no new rule.
