@@ -72,6 +72,22 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   has a folder of its own in the client, not only `Graph` in Domain (ADR-104, ADR-105). Before the tree is kept in the local
   store: how a feature's state gets the older events at the start, when the tree begins from a snapshot and replays
   only the newer ones.
+- **Take the rest of the architecture draft into ADRs** · `waiting: each part's slice, named below` (owner, 2027-01-02: take over as much as is
+  reasonable; `docs/reviews/2026-12-26-client-architecture-draft.md`): a draft binds nobody, so
+  each slice brings the rules it needs as a proposed ADR, and the coordinator removes the line here. An ADR that is rewritten is compared
+  with its old version first, and the owner sees what dropped out.
+  - with "The form of a command": a command only decides and its output is events; it is handed its items; commands that change the tree
+    wait for each other; tree events are saved before app events ("The flow", "The stores and their slices", "Order"); places and the
+    list of features ("The cross-cutting concerns")
+  - when Import is rebuilt: listeners and sagas, side effects only there, one saga with named steps and a run number; the old rule "one
+    effect per step" needs a new wording, since features no longer touch Fluxor's effects (ADR-104)
+  - when the message and the app log are rebuilt: they hear events and no feature knows them
+  - when the outline is rebuilt: a row is a thin smart shell and a dumb inside, decorations, views, "item, node, row", the cached display,
+    the keyboard as part of the state
+  - with the second pane or "Tablet and desktop: three columns": panes, overlays and History (Back)
+  - with "Slice 2: keep the tree on the device (local store)": storing the screen's state (persist)
+  - with the first map: a second layout beside the outline (ADR-106)
+  - with the check for M4: a pull request with a feature changes no file outside its folder
 - **What the user sees when a feature fails** · `waiting: the first feature after Export whose state shows something the user relies on, such as tags` (owner,
   2026-12-31, with ADR-104): in the Fluxor slice the action goes on, the feature stands still, and the error is only in the browser's console and the
   app log. Draft #100 showed Blazor's error bar. The owner decides before that feature is built.
