@@ -36,7 +36,7 @@ What this draft describes is a framework (owner, 2026-12-30): our code calls a l
 A feature uses the core directly. It reaches everything else only through contracts (owner, 2026-12-30).
 
 - **The small core** (below) is above all the tree: Export asks it for an item and everything below it.
-- **Everything else** is menus, sheets, message, log, Back and the like. Export brings a command and says "a sheet is wanted"; it does not know who shows them, and they do not know Export.
+- **Everything else** is menus, sheets, message, log, Back and the like. Export brings a command and says "a sheet was opened" (corrected on 2027-01-02 after ADR-110, here and below: an app event says what happened); it does not know who shows them, and they do not know Export.
 
 The framework must not become the shared layer under the features (see "Rejected"): what several features could use is no reason to put it here.
 
@@ -64,7 +64,7 @@ Command → events → each state takes what concerns it → display is worked o
 | Saga | A listener with several steps that waits in between | Import; later probably sync and pairing |
 | Skill (ADR-105, owner, 2026-12-30) | Works only with what it is handed: has no state, knows no feature, no framework and no screen, reaches no browser, storage or network; others use it directly | Formatting, reading and writing Markdown files |
 | Display (working title) | Worked out from the state; decides nothing and remembers nothing but a cache (rule 4) | Rows of the outline, "Focus is not offered" |
-| Smart component | Connects one feature to the store: takes its display, passes it down, turns taps and keys into commands | The export sheet, the outline of one pane |
+| Smart component | Connects one feature to its state: takes its display, passes it down, turns taps and keys into commands | The export sheet, the outline of one pane |
 | Dumb component | Gets values, draws them and reports what was tapped; knows no store, no command and no feature | What a node looks like, a menu, the frame of a sheet, a button |
 
 Smart and dumb components (owner, 2026-12-26):
@@ -192,9 +192,9 @@ VS Code cuts it the same way for panes, for dragging (the list does the mechanic
 
 ## Forms and the small core
 
-A **form** is like a paper form with blanks: whoever takes it knows the blanks, not who filled them in or why. In the code it is a small interface or record. The four contributions are forms, and so are general events such as "a sheet is wanted, called ___".
+A **form** is like a paper form with blanks: whoever takes it knows the blanks, not who filled them in or why. In the code it is a small interface or record. The four contributions are forms, and so are general events such as "a sheet was opened, called ___" (corrected 2027-01-02).
 
-The word for it is **contract** (owner, 2026-12-30), in full **framework contract**, since it lies in `Framework.Contracts` beside `Framework.Parts` (owner, 2026-12-30), so that nobody takes it for the project `ThoughtTree.Contracts`, which holds what client and server share; where this draft says "form" or "contract", it means that. Contracts are kept pure, and a check looks after it (owner, 2026-12-30). Thought, same day: a contract is what a feature has to know to be part of the app, and nothing more. There are two directions: what it brings (a command) and what it tells ("a sheet is wanted"). What it may use directly, such as the tree, is the core and no contract. Pure means interfaces, messages and small values, no code that does something, and no name of a feature.
+The word for it is **contract** (owner, 2026-12-30), in full **framework contract**, since it lies in `Framework.Contracts` beside `Framework.Parts` (owner, 2026-12-30), so that nobody takes it for the project `ThoughtTree.Contracts`, which holds what client and server share; where this draft says "form" or "contract", it means that. Contracts are kept pure, and a check looks after it (owner, 2026-12-30). Thought, same day: a contract is what a feature has to know to be part of the app, and nothing more. There are two directions: what it brings (a command) and what it tells ("a sheet was opened", corrected 2027-01-02). What it may use directly, such as the tree, is the core and no contract. Pure means interfaces, messages and small values, no code that does something, and no name of a feature.
 
 The **small core** is what others may know directly. As the last spike suggests:
 
@@ -272,7 +272,7 @@ The log, persist, menus and bars, undo. They run through all features and know n
 
 - Archive does not ask for a message or a log line; it puts out "was archived", and message and log hear it.
 - Export does not ask what is selected; the menu hands the command the items.
-- Export does not open its sheet; it puts out "a sheet is wanted, called export", and the overlays pass the name on without understanding it.
+- Export does not open its sheet; it puts out "a sheet was opened, called export" (corrected 2027-01-02), and the overlays pass the name on without understanding it.
 - App events that concern more than one part are general and have a place of their own; "import: 3,000 read" stays in Import.
 
 Places (owner, 2026-12-26): pages, panes, dialogs and menus offer places and know no feature. Features and parts register what fills them, by name.
@@ -322,7 +322,7 @@ The code breaks the first rule, so the known breaches go into a list in `eng/`, 
 
 ## Library: Fluxor
 
-Owner decision, 2026-12-26: Fluxor (MIT) for the app store; a proven library weighs more than what our own store does better. The tree store stays our own. The [spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md) compared both; it recommended our own store. Its ADR is ADR-104 (accepted 2026-12-31).
+Owner decision, 2026-12-26: Fluxor (MIT) for the app store; a proven library weighs more than what our own store does better. The tree store stays our own. The [spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md) compared both; it recommended our own store. Its ADRs are ADR-104 (accepted 2026-12-31) and ADR-111 (accepted 2027-01-02).
 
 What we have to look after with Fluxor:
 
@@ -415,15 +415,15 @@ Known, and to be kept in mind:
 To measure:
 
 - The split row on a phone with about 3,000 items. The split stays (owner, 2026-12-27); at 10,000 items it costs memory and time on opening (report of the frame, table 1).
-- The download of the real app with Fluxor and AOT, only to know where it stands against the budget (PF5). It does not reopen the choice of Fluxor (owner, 2026-12-27): the growth is small ([spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md), table 2), and what it brings is worth it.
+- Measured 2027-01-02 (ADR-104; against PF5: "Left by the sheet of Export" in `docs/plan/next-work.md`): the download of the real app with Fluxor and AOT, only to know where it stands against the budget (PF5). It does not reopen the choice of Fluxor (owner, 2026-12-27): the growth is small ([spike report](https://github.com/AdventureDevelopment/ThoughtTree/blob/claude/spike-app-store/docs/spikes/2026-12-26-app-store.md), table 2), and what it brings is worth it.
 
 To settle in the ADRs, without a spike:
 
 - Undo is worked out from the event log (ADR-059), so a command may read the log as well as the tree.
 - The log listens; the features that are not rebuilt yet still hand over their lines (`AGENTS.md` section 4b), and `LogLineRules` on `main` knows only that way until the first command is built the new way.
-- When a component may use several states: a row needs the tree and what is collapsed.
+- When a component may use several states: a row needs the tree and what is collapsed. Answered 2027-01-02 by ADR-111: never two Fluxor states; the tree is none, so a row may use both.
 - Node is how an item appears where it is shown (owner, 2026-12-27); ADR-063 says "in the tree".
 - Collapsed is kept per view; ADR-013 names it per tree only.
 - A view says more than its rows: where a new line goes when it shows none, and that collapsed items open.
-- How a component is marked that needs no state but does something in the browser, such as the note editor.
+- How a component is marked that needs no state but does something in the browser, such as the note editor. Answered 2027-01-02 by ADR-111: it carries no marker, so it is dumb. How the note editor keeps to that is looked at when Focus is rebuilt (`FocusPage` is in `eng/client-breaches.txt`).
 - The names. Selected is the one item the user is on (D-91), ticked are the several chosen ones (D-88); VS Code's "focused" and "selected" would clash with Focus and D-91 (owner, 2026-12-27). Overlays is decided (owner, 2026-12-27). App store, app state and display are working titles; skill (ADR-105) and app event (owner, 2027-01-02, ADR-110) are decided.

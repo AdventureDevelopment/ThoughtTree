@@ -8,7 +8,7 @@ Owner decisions 2026-12-26 (Fluxor instead of a store of our own; the tree store
 
 Amended by ADR-111 (a feature may bring a rule for app events too; no second try for an app event after an error; the smart marker; states of the screen); owner decision 2026-12-26, accepted by the owner 2027-01-02.
 
-Why line corrected 2027-01-02, as the owner asked on 2026-12-31: the download, measured again with `Fluxor.Blazor.Web` (`dotnet publish src/ThoughtTree.Client -c Release`, Brotli files, the app with the sheet of Export against a copy with a small store of our own; before: 171 KiB, spike, 2026-12-26, report table 2).
+Why line corrected 2027-01-02 at the owner's request of 2026-12-31: 135 KiB and 64 KiB instead of 171 KiB (measured by the worker who built the sheet of Export: `dotnet publish src/ThoughtTree.Client -c Release`, Brotli files, the app against a copy with a small store of our own instead of Fluxor; the 171 KiB were from the spike of 2026-12-26, report table 2).
 
 Decided with it: what happens after an error, reading through `IState`, the hand-over through a contract, and `AddFluxor`; the alternatives not chosen are in `docs/design/2026-12-31-fluxor-keeps-exports.md`, last section. Compared with the trial on `claude/export-with-fluxor` (draft #100).
 

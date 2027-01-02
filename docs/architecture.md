@@ -114,7 +114,7 @@ Section 10 names for each goal its scenarios and the test that secures them, and
 
 **The client: a framework that carries the features** (owner, 2026-12-30)
 
-The target for all client code. As of 2027-01-02 only parts of Export are built this way: it gets its domain events through a contract (#104), Fluxor keeps what it works out from them and the state of its sheet (ADR-104, ADR-111), and the screen knows the sheet only by its name. Its menu entry, message, log lines and services are not. Otherwise features know each other, and `Projection.cs` names every domain event. The reasons, the parts and what is only thought so far are in the [client architecture draft](reviews/2026-12-26-client-architecture-draft.md); read its section on the part you change.
+The target for all client code. As of 2027-01-02 only parts of Export are built this way: it gets its domain events through a contract (#104), Fluxor keeps what it works out from them and the state of its sheet (ADR-104, ADR-111), and in Client.App the screen knows the sheet only by its name; the page still draws it (`OutlinePage`). Its menu entry, message, log lines and services are not. Otherwise features know each other, and `Projection.cs` names every domain event. The reasons, the parts and what is only thought so far are in the [client architecture draft](reviews/2026-12-26-client-architecture-draft.md); read its section on the part you change.
 
 - The app asks each feature what it brings and calls it; no feature knows another. Fluxor and Blazor are parts of the framework; ADR-104 (accepted by the owner, 2026-12-31) and ADR-111 (accepted by the owner, 2027-01-02) say how Fluxor is used
 - A new feature is new files in its own folder and one line in the list of features (owner, 2026-12-27). If it needs more, the core lacks something: that change comes first, on its own
@@ -1196,7 +1196,7 @@ For M4 to M9:
 - Reliability: the simulation of several devices, stored data of earlier formats, tests that name INV-9 or INV-10, all end-to-end scenarios
 - Privacy & Security: the server security tests and the tests of the encrypted format; there is no server yet
 - Portability: UI specifications in WebKit and Firefox, end-to-end tests, container tests
-- Maintainability: the report of weakened tests (M2), the licence check (M3), and M4 to M9 as said there
+- Maintainability: the report of weakened tests (M2), the licence check (M3), and M4 to M8 as said there
 - Performance: the size budget (PF5), the checks for search (PF3) and import (PF4, PF7)
 - Usability: the accessibility scan, the keyboard-only run, pseudo-localisation and the component rules in `Client.Rules`
 

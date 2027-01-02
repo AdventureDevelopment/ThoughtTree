@@ -15,7 +15,7 @@ Beside today's `Keep` (tried).
 - **State** `ChosenExport`, a closed record: none, or open with item, format (`FormatChoice`), last format, warning (`ExportWarning`).
 - **Opening:** `ItemMenuPopover` calls `BranchFiles.Open`, which hands the screen an `ExportOpened`. `NamedSheetOpen` carries it, and `ScreenContext.Enter` alone tells: if the instance changed (by reference; a second opening can be equal), first `SheetClosed`, then the new one.
 - **Inside:** `BranchFiles` tells `FormatChosen`, `WarningTicked`, `WarningExplained`, and clears the message first, as today (D-207 (1)).
-- **Worked out:** title, number of thoughts, `MayExport`. The number counts ids, builds no texts, and is cached per tree and item (a tap with 49,000 thoughts: 215 ms without, 15 with; no AOT). Last format and warning stay as opened.
+- **Worked out:** title, number of thoughts, `MayExport`. The number counts ids, not texts, and is cached per tree and item (a tap with 49,000 thoughts: 215 ms without, 15 with; no AOT). Last format and warning stay as opened.
 - **Screen:** new `SmartExportSheet` (`FluxorComponent`) reads `IState<ChosenExport>`, gets the sheet from `ExportDisplay`, hands it to the dumb `ExportSheetView` and calls `BranchFiles` until commands have their form.
 - **None:** it draws nothing, `BranchFiles` exports nothing. On closing, it redraws before the page removes it (tried); `ExportOpened` can fail.
 - **Redraw after an import:** the page does not redraw it, even with a callback (tried); it listens to `OutlineScreen.ChangedByItself`, raised by the import (tried).
@@ -28,13 +28,13 @@ Beside today's `Keep` (tried).
 | `Client/Outline` | 9 files | 9; `OutlinePage` only draws the sheet |
 | Without Export's line (M5) | no start | published: starts, item menu fails; development: no start, `Program` registers Export's services |
 
-`ScreenState`, `ScreenContext`, `Browsing`, `OutlineScreen` no longer name Export. Focus, Import and the tutorial still use `Export/Formats`. Through `SheetSteps`, Export gets selected item, tree, message and log. M4, M6 not reached. Later: sheets drawn by name (`DynamicComponent`), a message contract, formats moved.
+`ScreenState`, `ScreenContext`, `Browsing`, `OutlineScreen` no longer name Export. Focus, Import and the tutorial still use `Export/Formats`. Through `SheetSteps`, Export gets selected item, tree, message and log. M4, M6: not yet. Later: sheets by name (`DynamicComponent`), a message contract, formats.
 
 ## Types
 
 - New, `Framework.Contracts`: `IAppEvent`, `IAppEvents.Tell`, `ISheetOpened`, `SheetClosed`, `SheetName`. `Framework.Parts`: `HeardState`, `AppEventRule`, sharing error handling with `KeptState`. `Outline`: `NamedSheetOpen`, `SheetSteps`. Export: `ChosenExport`, its four events, `ExportDisplay`, `SmartExportSheet`.
 - Gone: `Exporting`, `ExportSteps`.
-- Change: `ExportFeature`, `FeatureStateRules`, `FeatureStates`, `FeatureStatesSetup`, `KeptState`, `IFeatureStates`, `OutlineScreen`, `ScreenState`, `ScreenContext`, `Browsing`, `BranchFiles`, `BranchExport`, `ExportSheet`, `ExportSheetView`, `OutlinePage`, `ItemMenuPopover`, `Program`. Helpers: `Device`, `DeviceExport`, `TutorialOnTheDevice`, `PhoneExport`, `FeaturesInSpecs`, `SpecRun`, `SpecHostProgram`.
+- Change: `ExportFeature`, `FeatureStateRules`, `FeatureStates`, `FeatureStatesSetup`, `KeptState`, `IFeatureStates`, `OutlineScreen`, `ScreenState`, `ScreenContext`, `Browsing`, `BranchFiles`, `BranchExport`, `ExportSheet`, `ExportSheetView`, `OutlinePage`, `ItemMenuPopover`, `Program`. Helpers: `Device`, `DeviceExport`, `TutorialOnTheDevice`, `PhoneImport`, `FeaturesInSpecs`, `SpecRun`, `SpecHostProgram`.
 - Domain events, stored formats: none.
 
 **Warning signs, `main` -> planned** (limit 400 lines):
@@ -44,16 +44,16 @@ Beside today's `Keep` (tried).
 | `OutlineScreen` | 327 -> 322 | 75 -> 74 | 1, 3 stay |
 | `ScreenState` | 150 -> 146 | 64 -> 62 | 3 stays |
 | `Browsing` | 87 -> 85 | 28 -> 27 | 3 stays |
-| `ScreenContext` | 104 -> 106 | 21 | none |
-| `BranchFiles` | 35 -> 50 | 5 -> 6 | 10: four members |
+| `ScreenContext` | 104 -> 123 | 21 -> 20 | none |
+| `BranchFiles` | 35 -> 54 | 5 -> 6 | 10: four members |
 
-The others: none of 1 to 3 and 7; `Device`: 3.
+Others: none of 1 to 3, 7; `Device`: 3.
 
 ## 3. Fluxor on the screen
 
 - Not used: `StoreInitializer`; it holds an `eval` (ADR-045), and `FeatureStates` starts the store.
 - `FeatureStateRules` turns red on `FluxorComponent` (tried); it will allow that one, in Client.
-- Download (Brotli files of `dotnet publish`, 2027-01-02): over `main` 37 KiB with AOT, 23 without; over the app without Fluxor 135 and 64.
+- Download (Brotli files of `dotnet publish`, 2027-01-02): over `main` 37 KiB with AOT, 23 without; over a copy with a small store of our own instead of Fluxor 135 and 64.
 
 ## 4. Specs
 
@@ -61,7 +61,7 @@ The 53 application and 22 screen scenarios on the sheet stay word for word; none
 
 New, with planted mistakes (first class is new):
 
-- `HearingAppEventsSpecs`: an app event changes the state; a failing rule leaves it, harms no other state, is reported.
+- `HearingAppEventsSpecs`: an app event changes the state; a failing rule harms no state and is reported.
 - `StartingTheFrameworkSpecs`: the outline starts without any feature.
 - `OpeningTheExportSheetSpecs`: the number follows an import (D-208; on the screen too); "as last time" stays (D-208); opened twice, the second sheet starts afresh.
 - `ClosingTheExportSheetSpecs`: after arriving elsewhere, saving exports nothing.
@@ -98,8 +98,8 @@ On that list by hand: `ScreenState` writes events while changing. Unlisted: Expo
 
 ## Alternative considered
 
-Fluxor's `[ReducerMethod]` and `IDispatcher` in the component (#100): against ADR-104.
+`[ReducerMethod]` and `IDispatcher` in the component (#100): against ADR-104.
 
 ## Decisions for the owner
 
-Answered 2027-01-02: **A** (owner): commands get their form next slice. **B** (coordinator): `app.css` waits for a feature with own styles. **C** (coordinator): `FluxorComponent`. D-209 stays out. ADR-110, ADR-111: accepted (owner).
+Answered 2027-01-02: **A** (owner): commands get their form next slice. **B** (coordinator): `app.css` waits for a feature with own styles. **C** (coordinator): `FluxorComponent`. D-209 stays out. ADR-110, ADR-111: accepted.

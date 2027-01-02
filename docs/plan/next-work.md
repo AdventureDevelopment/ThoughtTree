@@ -26,7 +26,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Left by the sheet of Export** · `waiting: "The client framework, in small slices", its next slices` (found building the third slice, 2027-01-02; `docs/design/2027-01-02-export-sheet-on-fluxor.md`):
   without Export's line in the list of features a published app starts and only its item menu fails, but a development build and the spec host do
   not start, because `Program` still registers Export's services (M5; tried). The sheet's test id stays in `TestIds.cs`: the app log knows only the
-  ids listed there, so a feature needs a way to bring its own. To reuse from draft #100 (`claude/export-with-fluxor`), with menu and sheets by name:
+  ids listed there, so a feature needs a way to bring its own. Two breaches of ADR-110 that no check finds: Export calls message and log directly, and that its sheet
+  is open stands in the screen and in `ChosenExport`. To reuse from draft #100 (`claude/export-with-fluxor`), with menu and sheets by name:
   the app without one of its features (`StartingWithoutAFeatureSpecs`, `PlantedNeighbour`, `PlantedSheet`) and the check on names
   (`FeatureNameRules`); with the first listener: what happens when one fails (`Listener`, `WaitingListener`, `ListenerErrors`,
   `ShowingAListenersErrorSpecs`) and that a change arrives together with the changed tree (`HearingAChangedTreeSpecs`; the order in
@@ -45,7 +46,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   small slice, step back, look at what was learned, then the next. Done when an old feature is rebuilt on the framework
   with all its specs green. Building stops when more is built than this feature needs, or when a mistake repeats. The
   first slice is merged (#104, 2026-12-31): Export gets its domain events through a contract. The second is
-  merged (#108, 2026-12-31; ADR-104, `docs/design/2026-12-31-fluxor-keeps-exports.md`): Fluxor keeps what Export works out from them. Export cannot be taken out yet, because the projection, the log lines and the outline still name it
+  merged (#108, 2026-12-31; ADR-104, `docs/design/2026-12-31-fluxor-keeps-exports.md`): Fluxor keeps what Export works out from them.
+  The third is done (2027-01-02; ADR-110, ADR-111, `docs/design/2027-01-02-export-sheet-on-fluxor.md`): Fluxor keeps the state of Export's sheet, changed by app events. Export cannot be taken out yet, because the projection, the log lines and the outline still name it
   (M5, M8). The owner decides each next slice. An
   event the core does not name counts as unknown today, and changing that touches the reference model (ADR-035). The checks for M4 to M9
   come with the slices. For M4, what every feature changes today has to give way: the test ids go into
@@ -80,10 +82,10 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **Left by the clean-code review of #104** · `waiting: the next clean-code review` (`docs/reviews/2026-12-31-clean-code-first-slice.md`; owner,
   2026-12-31: what is wrong is fixed at once, the rest waits here; that review ran before ADR-108, so this is the only large one that leaves an
   entry). Done with #106: C1, T1, T3, T6 to T10. Done with the Fluxor slice: D4, C2, C3, C5, C6, T5, the spec of D5
-  and N2; of T2 three of the four loops (`FollowedExports`), of D1 the pair both fixtures built by hand (`FeaturesInSpecs`). D3 and N1 are in
+  and N2. Done with the sheet of Export: D2 (the outline no longer carries Export's state through), of D1 that the screen gets each state one by one; of T2 three of the four loops (`FollowedExports`), of D1 the pair both fixtures built by hand (`FeaturesInSpecs`). D3 and N1 are in
   "Slice 2: keep the tree on the device (local store)", T4 in "Export specs that also pass without a sheet or an export". Left: who owns the
-  life of a feature's state once a stored tree is opened (D5), D2 (the outline carries Export's state through), D6 (writing exports stays with
-  the tree), the rest of D1 (the screen still gets the event log's follower and the state one by one) and of D7 (Export's
+  life of a feature's state once a stored tree is opened (D5), D6 (writing exports stays with
+  the tree), the rest of D1 (the screen still gets the event log's follower, and now what it tells app events to) and of D7 (Export's
   file services stay in `Program`), the fourth loop of T2 (`CollectedClocks`), C4 (two constructors), T11 (a step text), N3 (count sign 10
   over all types together).
 - **Left by the review of #108** · `waiting: the next clean-code review` (ADR-108; owner, 2026-12-31): the check that Fluxor started at
