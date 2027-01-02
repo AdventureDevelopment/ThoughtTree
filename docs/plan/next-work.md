@@ -33,6 +33,14 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   order in `TreeInMemory.Keep`, first the tree and then the event log, can be swapped without a red spec; `FeatureStateRules` checks that a
   rule handed to `Keep` is pure, but not the state it asks: in Client.App no ban on I/O holds, as it does in Domain; without its line in
   the list of features, the app does not start, because the outline asks for Export's state (M5).
+- **The form of a command** · `waiting: "Third slice: the sheet of Export"` · blocks: "The client framework, in small slices" (owner, 2027-01-02:
+  the slice right after the sheet, with a second command, and a plan the owner sees first; M4, M5; ADR-105, D-206; glossary, "Command"):
+  a command brings its name, its text and icon, whether it can be done with these items, and what it does, in place of today's pieces in the
+  screen state, the log lines, the menu, the texts and the test ids. Its contract lies in `Framework.Contracts` (owner, 2026-12-30); the text
+  stays in Client, which alone has languages. Sources: `docs/reviews/2026-12-26-client-architecture-draft.md` and draft #100 (`IItemCommand`,
+  `OfferedLook`), which built it for Export alone. To settle in the plan: which second command (Import opens its picker during the tap, Focus
+  hands over the scroll position, Open link is a link); how keys belong to it; how old and new commands stand side by side; what happens when
+  one is refused. Until then the whole menu of an item fails without Export's line in the list of features.
 - **Tab stays inside the open export sheet** · `waiting: "Third slice: the sheet of Export"` (owner, 2026-12-28): decided with draft #100 and
   built only there; its row D-209 stands only on `claude/export-with-fluxor` and comes to `docs/ux-concept.md` with this item. Found by the
   third slice's worker, 2027-01-02.
@@ -67,7 +75,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
 - **What the user sees when a feature fails** · `waiting: the first feature after Export whose state shows something the user relies on, such as tags` (owner,
   2026-12-31, with ADR-104): in the Fluxor slice the action goes on, the feature stands still, and the error is only in the browser's console and the
   app log. Draft #100 showed Blazor's error bar. The owner decides before that feature is built.
-- **Split `app.css` by feature** · `waiting: the first slice that shows something on the screen` (owner, 2026-12-30; M4
+- **Split `app.css` by feature** · `waiting: the first feature on the framework with styles of its own` (owner, 2026-12-30, for the first slice
+  that shows something; the sheet of Export uses only shared styles, so it waits on: coordinator, 2027-01-02; M4
   and M5 in `docs/architecture.md` section 10); then `decision`. The trial says it can be split:
   `docs/spikes/2026-12-30-app-css-by-feature.md`, "Consequences and risks"; its code is on `claude/spike-css-by-feature`.
   The options: a plain `.css` file per feature that the build joins, Blazor's CSS isolation, or SCSS with one line per
