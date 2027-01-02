@@ -12,7 +12,7 @@ internal sealed class PlacesByDepth
 
     public static IReadOnlyList<PlacedItem> Of(ItemId focused, IEnumerable<ReadableItem> items, Func<ItemId> newId)
     {
-        var places = new PlacesByDepth(OutlineCommands.FirstChildOf(focused));
+        var places = new PlacesByDepth(Place.FirstChildOf(focused));
         return items.Select(item => places.Placed(newId(), item)).ToList();
     }
 
@@ -21,7 +21,7 @@ internal sealed class PlacesByDepth
         var place = this.nextPlaces[depth];
         this.nextPlaces.RemoveRange(depth, this.nextPlaces.Count - depth);
         this.nextPlaces.Add(place with { After = created });
-        this.nextPlaces.Add(OutlineCommands.FirstChildOf(created));
+        this.nextPlaces.Add(Place.FirstChildOf(created));
         return place;
     }
 

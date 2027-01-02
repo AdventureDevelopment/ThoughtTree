@@ -6,11 +6,11 @@ internal static class AddHerePlace
 {
     public static Place Of(Tree tree, ItemId? root, ItemId? selected, CollapsedItems collapsed) => selected switch
     {
-        null => OutlineCommands.EndOf(tree, root),
+        null => Place.EndOf(tree, root),
         { } item => collapsed.MarkOf(tree, item) switch
         {
-            Mark.Expanded => OutlineCommands.FirstChildOf(item),
-            Mark.Dot or Mark.Collapsed => OutlineCommands.Below(tree, item),
+            Mark.Expanded => Place.FirstChildOf(item),
+            Mark.Dot or Mark.Collapsed => Place.Below(tree, item),
         },
     };
 }

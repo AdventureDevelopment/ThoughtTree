@@ -33,12 +33,6 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   order in `TreeInMemory.Keep`, first the tree and then the event log, can be swapped without a red spec; `FeatureStateRules` checks that a
   rule handed to `Keep` is pure, but not the state it asks: in Client.App no ban on I/O holds, as it does in Domain; without its line in
   the list of features, the app does not start, because the outline asks for Export's state (M5).
-- **The outline's part goes back to `Outline` in Domain** · `task` (owner, 2026-12-31; ADR-109; right after the move into `Graph`): the
-  move took all of `Outline` along, because the outline's commands share the class `OutlineCommands` with commands that Import and
-  Focus use, and the pull request was only to move files. Only the outline uses `Indented`, `Outdented`, `MovedUp`, `MovedDown`,
-  `LandingPlace` and `LandingZone`. Their tests go first: `LandingSpecs`, and their scenarios in `OutlineCommandSpecs`,
-  `PlacingAroundTheInboxSpecs` and `InboxProperties` (`Domain.Properties/Graph`; it uses `Indented`, `Outdented`, `MovedUp` and `MovedDown`). The budget tests of the past exports in `ReplayBudgets` go to `Export`. Then `The_graph_knows_no_feature`
-  also finds a use of `Outline`.
 - **Types named after the graph** · `decision` · blocks: nothing (coordinator's suggestion, 2026-12-31; the owner does not know yet): `TreeBuilder`
   as `GraphBuilder`; `Projector` apart into the event log and what builds the graph; `Tree` also holds the tree's name, its inbox and whether it
   is archived, so it is more than a rename.
@@ -51,7 +45,7 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   small slice, step back, look at what was learned, then the next. Done when an old feature is rebuilt on the framework
   with all its specs green. Building stops when more is built than this feature needs, or when a mistake repeats. The
   first slice is merged (#104, 2026-12-31): Export gets its domain events through a contract. The second is
-  merged (#108, 2026-12-31; ADR-104, `docs/design/2026-12-31-fluxor-keeps-exports.md`): Fluxor keeps what Export works out from them. Export cannot be taken out yet, because the projection, the commands, the log lines and the outline still name it
+  merged (#108, 2026-12-31; ADR-104, `docs/design/2026-12-31-fluxor-keeps-exports.md`): Fluxor keeps what Export works out from them. Export cannot be taken out yet, because the projection, the log lines and the outline still name it
   (M5, M8). The owner decides each next slice. An
   event the core does not name counts as unknown today, and changing that touches the reference model (ADR-035). The checks for M4 to M9
   come with the slices. For M4, what every feature changes today has to give way: the test ids go into
@@ -101,6 +95,12 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   new exception needs no owner's review; neither is `eng/untrusted-readers.txt`, which the owner decided on 2026-12-24
   (`docs/reviews/2026-12-24-readable-export-and-import.md`, card B). `A_use_of_a_feature_is_found_and_a_stale_line_too` stays green when
   `OutermostTypeOf(used)` becomes `used`, because no nested type is planted on the used side; the same test checks two behaviours.
+- **Left by the review of #112** · `waiting: the next clean-code review` (ADR-108): the delegate `Place.Move` lies in `Graph`, but only the
+  outline and Capture's line use it; in `Domain.Specs/Export/ExportingSpecs.cs` the helper calls
+  `ItemExported.Of` directly, while the other specs of written events go through `WrittenEvents`, and another line writes out what `Log.Replay()`
+  does; `Domain.Budgets/Export/ExportHistories.cs` finds the archive events by position (`EventsPerCycle - 1`), so that constant and
+  `ItemNumber` of `ReferenceHistories` had to be opened up; in `MovingByOneStepSpecs`, there before, "moves 'Travel' up and 'Ideas' down"
+  has two actions in one When.
 - **Shorten the paragraph on `bool` in AGENTS.md** · `task` (owner, 2026-12-31, card R2 of
   `docs/reviews/2026-12-31-clean-code-first-slice.md`): the rule and one example stay, the details go into the messages of `PrimitiveRules`,
   `StateSwitchRules` and `VisitorRules`, which have to say them first. Only this paragraph, and no new rule.

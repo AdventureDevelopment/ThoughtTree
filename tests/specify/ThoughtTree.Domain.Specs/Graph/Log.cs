@@ -65,6 +65,8 @@ internal sealed class Log(string device = Log.Laptop)
     public Log Unknown(long time) =>
         this.Add(time, null, header => new FutureEvent(header.EventId, header.Device, header.Clock, header.Action));
 
+    public Projector Replay() => Projector.Empty.AddRange(this.Events);
+
     private static ItemId? OptionalId(string? name) => name is null ? null : Id(name);
 
     private Log ChangeLifecycle(long time, string item, Lifecycle lifecycle) =>

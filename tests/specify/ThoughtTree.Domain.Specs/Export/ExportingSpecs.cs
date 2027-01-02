@@ -74,6 +74,6 @@ public sealed class ExportingSpecs
     {
         var clock = HybridClock.Next(DateTimeOffset.UnixEpoch, log.HighestClock);
         var stamp = new Stamp(new EventId($"export-{clock.Value}"), new DeviceId(Log.Laptop), clock, new ActionId($"export-{clock.Value}"));
-        return OutlineCommands.Export(stamp, Log.Id("ideas"), ExportFormat.Markdown, log.Seen());
+        return ItemExported.Of(stamp, Log.Id("ideas"), ExportFormat.Markdown, log.Seen());
     }
 }
