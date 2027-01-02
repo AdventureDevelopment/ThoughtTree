@@ -100,7 +100,8 @@ with a preview starts only if a slot is free by the time it pushes; merging free
   `ItemExported.Of` directly, while the other specs of written events go through `WrittenEvents`, and another line writes out what `Log.Replay()`
   does; `Domain.Budgets/Export/ExportHistories.cs` finds the archive events by position (`EventsPerCycle - 1`), so that constant and
   `ItemNumber` of `ReferenceHistories` had to be opened up; in `MovingByOneStepSpecs`, there before, "moves 'Travel' up and 'Ideas' down"
-  has two actions in one When.
+  has two actions in one When. No spec checks which
+  action an export belongs to (`ItemExported.Of` with another action id stays green; found by the coordinator, there before).
 - **Shorten the paragraph on `bool` in AGENTS.md** · `task` (owner, 2026-12-31, card R2 of
   `docs/reviews/2026-12-31-clean-code-first-slice.md`): the rule and one example stay, the details go into the messages of `PrimitiveRules`,
   `StateSwitchRules` and `VisitorRules`, which have to say them first. Only this paragraph, and no new rule.
