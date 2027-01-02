@@ -58,9 +58,9 @@ The others: none of 1 to 3 and 7; `Device`: 3.
 
 ## 4. Specs
 
-The 53 application and 22 screen scenarios on the sheet stay word for word; no test moves first.
+The 53 application and 22 screen scenarios on the sheet stay word for word; none moves.
 
-New, with planted mistakes (new class: the first):
+New, with planted mistakes (first class is new):
 
 - `HearingAppEventsSpecs`: an app event changes the state; a failing rule leaves it, harms no other state, is reported.
 - `StartingTheFrameworkSpecs`: the outline starts without any feature.
@@ -76,7 +76,7 @@ Checked, with planted breaches:
 - No component reads two `IState`. Ours reads one; `ExportDisplay` adds only the tree. `BranchFiles.Open` reads `PastExports`, but is no component.
 - Of `Fluxor.Blazor.Web`, only `FluxorComponent`; none subscribes to events through it.
 
-By scenario: no app event twice. By review, as no check can judge it: owner, names, worked out or not, deciding, where an event lies. Not here: state per pane (no panes).
+By scenario: no app event twice. By review, as no check can judge it: owner, names, worked out or not, deciding, where an event lies. Not here: state per pane.
 
 Known breaches, unlisted: `ScreenState` writes events while changing; Export calls message and log; "open" stands in the screen and in `ChosenExport`.
 
@@ -85,7 +85,7 @@ Known breaches, unlisted: `ScreenState` writes events while changing; Export cal
 1. App events, second `Keep`.
 2. Spec host: new store per run.
 3. `ChosenExport`; the screen knows the sheet by name.
-4. Smart component, rule, package.
+4. Smart component, rules, package.
 5. Measure; queue, `architecture.md`.
 
 ## From #100 and the queue
