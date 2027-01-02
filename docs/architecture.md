@@ -1020,6 +1020,8 @@ Each decision is a separate, agent-optimised record in [`docs/adr`](adr/README.m
 | [ADR-107](adr/ADR-107-reviewer-sees-the-plan-last.md) | The clean-code reviewer opens the design note only after its own findings (amends ADR-097; amended by ADR-108) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-108](adr/ADR-108-small-review-before-large-review-after.md) | A small review before each merge, a clean-code review over two to three slices (amends ADR-097 and ADR-107) | `src/**`, `tests/specify/**`, `docs/design/**`, `.claude/commands/**` |
 | [ADR-109](adr/ADR-109-folder-for-the-graph.md) | A folder for the graph in Domain (amends ADR-054) | `src/ThoughtTree.Domain/**`, `tests/**/ThoughtTree.Domain.*/**` |
+| [ADR-110](adr/ADR-110-components-and-states-of-the-client.md) | Components and states of the client (Proposed) | `src/ThoughtTree.Client*/**` |
+| [ADR-111](adr/ADR-111-app-events-and-fluxor-on-the-screen.md) | App events change states too, and Fluxor on the screen (Proposed; amends ADR-104) | `src/ThoughtTree.Client*/**` |
 
 **Open decisions**
 
