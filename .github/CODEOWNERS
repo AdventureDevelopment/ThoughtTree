@@ -16,6 +16,7 @@
 /eng/approved-component-fields.txt          @ProductOwnerRole
 /eng/approved-log-words.txt                 @ProductOwnerRole
 /eng/log-areas.txt                          @ProductOwnerRole
+/eng/client-breaches.txt                    @ProductOwnerRole
 
 # Documentation, including all ADRs and the invariant catalogue
 /docs/                                       @ProductOwnerRole
