@@ -19,9 +19,12 @@ public sealed class FeaturesInSpecs
             .AddFeatureStates(features)
             .BuildServiceProvider(validateScopes: true);
         this.Follower = this.services.GetRequiredService<IEventLogFollower>();
+        this.AppEvents = this.services.GetRequiredService<IAppEvents>();
     }
 
     public IEventLogFollower Follower { get; }
+
+    public IAppEvents AppEvents { get; }
 
     public static FeaturesInSpecs ThrowingErrors(Action<IFeatureStates> features) => new(features, error => ExceptionDispatchInfo.Capture(error).Throw());
 

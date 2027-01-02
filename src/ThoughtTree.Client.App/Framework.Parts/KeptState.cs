@@ -4,7 +4,7 @@ using ThoughtTree.Domain.Graph;
 
 namespace ThoughtTree.Client.App.Framework.Parts;
 
-internal sealed partial class KeptState<TState> : Feature<TState>
+internal sealed class KeptState<TState> : Feature<TState>
     where TState : class
 {
     private readonly StateRule<TState> rule;
@@ -23,21 +23,11 @@ internal sealed partial class KeptState<TState> : Feature<TState>
     {
         if (action is EventLogHandedOver handedOver)
         {
-            try
-            {
-                this.Take(handedOver.Log);
-            }
-            catch (Exception error)
-            {
-                LogError(this.errors, this.GetName(), error);
-            }
+            FeatureStates.ReportErrorsOf(this, this.errors, () => this.Take(handedOver.Log));
         }
     }
 
     protected override TState GetInitialState() => this.rule.Empty;
-
-    [LoggerMessage(LogLevel.Error, "The state {State} did not take an event, or one of its readers failed")]
-    private static partial void LogError(ILogger errors, string state, Exception error);
 
     private void Take(Projector log)
     {

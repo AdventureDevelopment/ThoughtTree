@@ -12,7 +12,9 @@ public static class FeatureStatesSetup
 
     public static IServiceCollection AddFeatureStates(this IServiceCollection services, Action<IFeatureStates> features) =>
         services
-            .AddSingleton<IEventLogFollower, FeatureStates>()
+            .AddSingleton<FeatureStates>()
+            .AddSingleton<IEventLogFollower>(provider => provider.GetRequiredService<FeatureStates>())
+            .AddSingleton<IAppEvents>(provider => provider.GetRequiredService<FeatureStates>())
             .AddFluxor(options => features(new StatesInFluxor(services, options.WithLifetime(StoreLifetime.Singleton).ScanTypes(NoState))));
 
     private sealed class StatesInFluxor : IFeatureStates
@@ -31,6 +33,13 @@ public static class FeatureStatesSetup
         {
             this.services.AddSingleton(new StateRule<TState>(empty, after));
             this.options.ScanTypes(typeof(KeptState<TState>));
+        }
+
+        public void Keep<TState>(TState empty, Func<TState, IAppEvent, TState> after)
+            where TState : class
+        {
+            this.services.AddSingleton(new AppEventRule<TState>(empty, after));
+            this.options.ScanTypes(typeof(HeardState<TState>));
         }
     }
 }
